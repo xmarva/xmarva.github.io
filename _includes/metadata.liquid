@@ -31,6 +31,8 @@
   {% endif %}
   {% if page.full_title %}
     {{ page.full_title }}
+  {% elsif site.data.seo_titles[page.url] %}
+    {{ site.data.seo_titles[page.url] }} | {{ title }}
   {% elsif page.url == '/blog/index.html' %}
     {{ page.title }} | {{ title }}
   {% elsif page.type == 'tag' or page.type == 'category' %}
