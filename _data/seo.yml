@@ -10,6 +10,7 @@
 /blog/2025/building-a-transformer/: "Positional encoding, self-attention, multi-head attention and cross-attention explained and implemented in PyTorch, building a Transformer layer by layer."
 /blog/2025/adapters/: "Adapters, LoRA, prefix and prompt tuning, BitFit, (IA)³ and Compacter: parameter-efficient fine-tuning (PEFT) in PyTorch, measured on one task."
 /blog/2025/inference-optimization/: "Why LLM decoding is memory-bound, measured on a free GPU, and what vLLM does about it: KV cache, continuous batching, quantization, speculative decoding."
+/blog/2025/minds-as-computers/: "The computational theory of mind from McCulloch and Pitts to Newell and Simon's physical symbol system hypothesis, the Chinese Room and language models."
 /blog/2025/antonio-damasio/: "Damasio's somatic marker hypothesis: a patient who could reason but not decide, the Iowa Gambling Task, and the evidence for and against the theory."
 /blog/2026/transformers-from-scratch-04-evaluation/: "Evaluate English–Russian machine translation with BLEU, chrF and COMET written from scratch: references, agreement with translators, significance tests."
 /blog/2026/transformers-from-scratch-05-llama/: "Pre-norm, RMSNorm, SwiGLU and RoPE: what Llama changed in the 2017 Transformer, written in PyTorch and measured one change at a time against seed noise."

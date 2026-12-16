@@ -1,6 +1,7 @@
 {% comment %}
   "Read next" at the end of a post: up to three posts, chosen in order from those listed for it in _data/related.yml,
   those that share a tag with this one, those in the same category, then the newest. Each is a card with its cover.
+  A page listed by hand (a tool, say) is shown too, with its card_label in place of the date and category.
 {% endcomment %}
 {% assign limit = site.related_blog_posts.max_related | default: 3 %}
 {% if limit > 3 %}{% assign limit = 3 %}{% endif %}
@@ -12,6 +13,7 @@
 {% for url in chosen %}
   {% if picked.size >= limit %}{% break %}{% endif %}
   {% assign candidate = site.posts | where: 'url', url | first %}
+  {% unless candidate %}{% assign candidate = site.pages | where: 'url', url | first %}{% endunless %}
   {% if candidate %}
     {% assign picked = picked | push: candidate %}
     {% assign picked_urls = picked_urls | append: candidate.url | append: '|' %}
@@ -59,7 +61,7 @@
     <p class="read-next-title" id="read-next-title">Read next</p>
     <div class="read-next-grid">
       {% for post in picked %}
-        {% assign post_category = post.categories | first %}
+        {% assign post_category = post.categories | first | default: post.card_label %}
         <a class="read-next-card" href="{{ post.url | relative_url }}">
           <span class="read-next-thumb{% unless post.thumbnail %} post-row-thumb-empty{% endunless %}">
             {% if post.thumbnail %}
@@ -69,8 +71,8 @@
             {% endif %}
           </span>
           <span class="read-next-meta">
-            {{- post.date | date: '%b %Y' -}}
-            {%- if post_category %} &middot; {{ post_category }}{% endif -%}
+            {%- if post.date -%}{{- post.date | date: '%b %Y' -}}{%- if post_category %} &middot; {% endif -%}{%- endif -%}
+            {%- if post_category %}{{ post_category }}{% endif -%}
           </span>
           <span class="read-next-name">{{ post.title }}</span>
         </a>

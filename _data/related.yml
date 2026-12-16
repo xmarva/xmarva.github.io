@@ -1,4 +1,4 @@
-# "Read next" at the end of a post, chosen by hand: post URL -> up to three post URLs, in order.
+# "Read next" at the end of a post, chosen by hand: post URL -> up to three post or page URLs, in order.
 # Posts not listed here fall back to shared tags, then category (_includes/related_posts.liquid).
 # Lessons don't list their neighbours: the course navigation above "Read next" already links them.
 
@@ -39,9 +39,9 @@
   - /blog/2024/llms-for-those-who-missed-out/
   - /blog/2026/transformers-from-scratch-06-sweeps/
 /blog/2025/inference-optimization/:
+  - /tools/kv-cache-calculator/
   - /blog/2026/transformers-from-scratch-08-serving/
   - /blog/2026/transformers-from-scratch-05-llama/
-  - /blog/2026/transformers-from-scratch-03-training/
 /blog/2025/antonio-damasio/:
   - /blog/2026/theories-of-consciousness/
   - /blog/2025/minds-as-computers/
@@ -98,3 +98,7 @@
   - /blog/2026/brain-and-ai-models/
   - /blog/2026/theories-of-consciousness/
   - /blog/2025/antonio-damasio/
+/blog/2026/hybrid-attention/:
+  - /tools/kv-cache-calculator/
+/blog/2026/transformer-architectures-08-kv/:
+  - /tools/kv-cache-calculator/

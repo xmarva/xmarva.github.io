@@ -17,6 +17,9 @@
 {% capture author_name %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{% endcapture %}
 
 <!-- Standard metadata -->
+{% comment %} The search title: from _data/seo_titles.yml by URL, else the page's own seo_title. The visible
+   headline stays the page's title. {% endcomment %}
+{% assign seo_title = site.data.seo_titles[page.url] | default: page.seo_title %}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -36,8 +39,8 @@
     Posts from {{ page.date | date: '%Y' }} | {{ title }}
   {% elsif page.url == '/' and site.home_title %}
     {{ title }} · {{ site.home_title }}
-  {% elsif page.seo_title %}
-    {{ page.seo_title }} | {{ title }}
+  {% elsif seo_title %}
+    {{ seo_title }} | {{ title }}
   {% elsif page.title != 'blank' and page.url != '/' %}
     {% if page.title == null or page.title == '' %}
       {{ page.date | date: '%Y' }} | {{ title }}
@@ -83,7 +86,7 @@
   <!-- OpenGraph -->
   <meta property="og:site_name" content="{{ title }}">
   <meta property="og:type" content="{% if is_blog_post %}article{% else %}website{% endif %}">
-  <meta property="og:title" content="{% if page.url == '/' %}{{ title }}{% elsif page.full_title %}{{ page.full_title }}{% elsif page.seo_title %}{{ page.seo_title }}{% elsif page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
+  <meta property="og:title" content="{% if page.url == '/' %}{{ title }}{% elsif page.full_title %}{{ page.full_title }}{% elsif seo_title %}{{ seo_title }}{% elsif page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
   <meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url | remove_first: 'index.html' }}">
   <meta property="og:description" content="{{ meta_description | escape }}">
   {% if page.og_image or site.og_image %}
@@ -111,7 +114,7 @@
 
   <!-- Twitter card: a large image when the page has its own cover -->
   <meta name="twitter:card" content="{% if page.og_image %}summary_large_image{% else %}summary{% endif %}">
-  <meta name="twitter:title" content="{% if page.url == '/' %}{{ title }}{% elsif page.full_title %}{{ page.full_title }}{% elsif page.seo_title %}{{ page.seo_title }}{% elsif page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
+  <meta name="twitter:title" content="{% if page.url == '/' %}{{ title }}{% elsif page.full_title %}{{ page.full_title }}{% elsif seo_title %}{{ seo_title }}{% elsif page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
   <meta name="twitter:description" content="{{ meta_description | escape }}">
   {% if page.og_image or site.og_image %}
     <meta name="twitter:image" content="{% if page.og_image %}{{ page.og_image }}{% else %}{{ site.og_image }}{% endif %}">
@@ -319,7 +322,7 @@
     {% elsif page.url == '/teaching/' %}
       {% assign routed = site.data.courses | where: 'show', true %}
       {"@context": "https://schema.org", "@type": "CollectionPage", "url": {{ page_url | jsonify }},
-       "name": {{ page.seo_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
+       "name": {{ seo_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
        "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
        "mainEntity": {"@type": "ItemList", "itemListOrder": "https://schema.org/ItemListOrderAscending",
         "numberOfItems": {{ routed.size }}, "itemListElement": [
@@ -398,7 +401,7 @@
        "author": {{ person_json }}}
     {% else %}
       {"@context": "https://schema.org", "@type": "WebPage",
-       "name": {{ page.seo_title | default: page.title | default: title | jsonify }},
+       "name": {{ seo_title | default: page.title | default: title | jsonify }},
        "description": {{ meta_description | jsonify }},
        "url": {{ page_url | jsonify }},
        {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}

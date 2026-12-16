@@ -6,6 +6,7 @@ img: assets/img/projects/personal/pandemic-vision-cover.png
 importance: 10
 category: personal
 related_publications: false
+sitemap: false
 
 domains: 
   - Computer Vision

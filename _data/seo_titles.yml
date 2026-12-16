@@ -1,0 +1,9 @@
+# Titles for search results, by page URL, where a page's own title does not say what people search for.
+# The visible headline on the site stays as the author wrote it; this changes only <title> and the share cards.
+# Each was checked with seo-studio check-meta (length, the site's title rules, the page's queries, nothing the
+# page does not cover) and logged as a change there, so its effect is measured.
+
+/blog/2025/building-a-transformer/: "Self-attention and cross-attention in a PyTorch Transformer"
+/blog/2025/tokenization/: "Writing a BPE tokenizer in Python with byte-pair encoding"
+/blog/2025/minds-as-computers/: "The computational theory of mind and physical symbol systems"
+/blog/2025/adapters/: "PEFT in PyTorch with adapters, LoRA and prefix tuning"
