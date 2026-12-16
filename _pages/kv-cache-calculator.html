@@ -5,6 +5,7 @@ permalink: /tools/kv-cache-calculator/
 description: "How much GPU memory a language model needs for its weights and its KV cache, for any Hugging Face model id: grouped-query attention, DeepSeek's latent attention, sliding windows and hybrid models, counted from the model's own config."
 seo_title: "KV cache and GPU memory calculator for Hugging Face LLMs"
 nav: false
+card_label: tool
 ---
 
 <p class="kvc-lead">Type a model's id from the Hugging Face hub. The page reads the model's <code>config.json</code> in your browser and counts what one token costs in its cache, layer by layer, and how much memory the weights and the cache need together at the context length and number of conversations you choose. The arithmetic is the one written out in <a href="/blog/2026/transformer-architectures-08-kv/">lesson 8 of the architectures course</a>.</p>

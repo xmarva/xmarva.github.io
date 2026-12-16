@@ -11,8 +11,12 @@
   url: /blog/2024/llms-for-those-who-missed-out/
 - pattern: '\bKV[- ]cache\b|\bspeculative decoding\b|\bcontinuous batching\b|\bPagedAttention\b'
   url: /blog/2025/inference-optimization/
+- pattern: '\bmixtures? of experts\b|\bmixture-of-experts\b'
+  url: /blog/2026/mixture-of-experts/
 - pattern: '\bFlashAttention\b'
   url: /blog/2026/transformers-from-scratch-05-llama/
+- pattern: '\blong[- ]context\b'
+  url: /blog/2026/transformer-architectures-09-long/
 - pattern: '\b(?:[Bb]yte[- ][Pp]air [Ee]ncoding|BPE)\b|\btokeniz(?:er|ers|ation)\b'
   case_sensitive: true
   url: /blog/2026/transformers-from-scratch-01-tokenization/
