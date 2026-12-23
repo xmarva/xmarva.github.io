@@ -292,8 +292,13 @@
       kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-02-a-neuron-as-a-deep-network
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c02_biological_neuron.ipynb
       cover: assets/img/teaching/cog-02.png
-    - title: "Perception as Bayesian inference, from visual illusions to hallucinations"
-      about: "Illusions as optimal guesses under good priors, and hallucinations as the same arithmetic with priors that are too strong. A Bayesian observer for speed and for vision with touch, and a predictive coding network."
+    - title: "Perception as Bayesian inference, from optical illusions to hallucinations"
+      short: "The Bayesian brain"
+      about: "The dress survey, dot estimates with a known prior and a prior for slow motion read out of speed judgments. An orientation prior from photographs that only works with efficient coding, the same optical illusions for people and a vision language model, 447 people who heard tones that were never played, and a predictive coding network that sees digits in noise."
+      url: /blog/2026/cognitive-science-03-bayesian-brain/
+      kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-03-the-bayesian-brain
+      colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c03_bayesian_brain.ipynb
+      cover: assets/img/teaching/cog-03.png
     - title: "Vision models and the ventral stream, from tuning curves to shape bias"
       about: "Tuning curves, lesions and representational similarity on a vision model, against fMRI of people looking at thousands of objects, and why better accuracy on ImageNet stopped meaning a better model of the brain."
     - title: "Attention, working memory and the binding problem in people and VLMs"
