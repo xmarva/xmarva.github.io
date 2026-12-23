@@ -5,6 +5,8 @@
 # A course:
 #   id, slug          a short name for the templates, and the address of the course page
 #   title             the course's name, one plain clause without a colon
+#   card_tab, card_line   optional: the tab and the line under the title on the course's preview card
+#                     (bin/course-card.py), instead of "course N of M" and the count of lessons
 #   badge             names the course in a lesson's kicker and on the blog's rows (default "Course")
 #   summary           a sentence or two for the route on /teaching/ and the top of the course page
 #   about             the course page's opening paragraphs, one item per paragraph
@@ -243,3 +245,83 @@
       cover: assets/img/teaching/arch-14.png
     - title: "Diffusion Transformers from DiT to Stable Diffusion 3"
       about: "Denoising diffusion and flow matching, the adaLN-Zero block, a small DiT trained on butterflies, and the MM-DiT of Stable Diffusion 3."
+
+- id: cog
+  slug: computational-cognitive-science
+  show: true
+  badge: "Cognitive science"
+  title: "Computational Cognitive Science"
+  card_tab: "c01_fmri_encoding.ipynb"
+  card_line: "Where AI models, the human brain and psychology meet"
+  summary: "Cognitive science where AI models, the human brain and psychology meet. Each lesson takes one finding about the mind, from neurons to consciousness, and works through it on real data from people or brains, next to the models that try to explain it."
+  about:
+    - "The course is written for four kinds of readers at once. AI engineers get working models and what the brain suggests for the systems they build. Neuroscientists and psychologists get open data and comparisons that state their own limits. Philosophers get the arguments together with the evidence that bears on them."
+    - "Every lesson follows one plan: the phenomenon in people, the model written from scratch, an experiment that sets the two side by side on a free GPU, and the open debate around the result. A card at the end of each lesson states the claim, the evidence for and against it, and where it stands today."
+    - "A map of the mind grows by one entry per lesson. It records how much of each ability today's AI has, has in part, or lacks, as the lessons test them one by one."
+  before: "You need to read Python and know what a regression is. Every model is explained from its first line, and the neuroscience and psychology are introduced as they come. The lessons run on a free T4 on Kaggle or Colab."
+  level: Intermediate
+  seo_title: "Computational Cognitive Science, a free online course"
+  seo_description: "A free course in 21 lessons: cognitive science tested in code on real brain and behaviour data, from fMRI encoding models to memory and consciousness."
+  github: https://github.com/mlsamurai/computational-cognitive-science
+  license: MIT
+  parts:
+    - title: "Brain and model"
+      from: 1
+    - title: "Seeing and attending"
+      from: 4
+    - title: "Memory and knowledge"
+      from: 7
+    - title: "Learning, choosing, acting"
+      from: 11
+    - title: "Language and intelligence"
+      from: 15
+    - title: "Other minds and inner life"
+      from: 18
+  lessons:
+    - title: "fMRI encoding models predict brain activity from GPT-2"
+      short: "fMRI encoding"
+      about: "Sixteen hours of one person's fMRI while listening to stories, and GPT-2's activations for every word they heard. Ridge regression from scratch for 81,126 voxels, a noise ceiling from ten listenings, layers, model sizes and hours of data, and which twenty seconds of a story someone heard, read from their brain."
+      url: /blog/2026/cognitive-science-01-fmri-encoding/
+      kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-01-fmri-encoding-models
+      colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c01_fmri_encoding.ipynb
+      cover: assets/img/teaching/cog-01.png
+    - title: "Dendrites, spikes and learning without backpropagation"
+      about: "Why one cortical neuron computes like a small deep network, and how a network can learn when its feedback weights are random. Feedback alignment against backpropagation, and Hebbian learning from scratch."
+    - title: "Perception as Bayesian inference, from visual illusions to hallucinations"
+      about: "Illusions as optimal guesses under good priors, and hallucinations as the same arithmetic with priors that are too strong. A Bayesian observer for speed and for vision with touch, and a predictive coding network."
+    - title: "Vision models and the ventral stream, from tuning curves to shape bias"
+      about: "Tuning curves, lesions and representational similarity on a vision model, against fMRI of people looking at thousands of objects, and why better accuracy on ImageNet stopped meaning a better model of the brain."
+    - title: "Attention, working memory and the binding problem in people and VLMs"
+      about: "How little people notice, how vision-language models confuse which colour belongs to which shape, and the U-shaped memory of language models for the middle of a long text."
+    - title: "Intuitive physics and core knowledge in infants and V-JEPA"
+      about: "Infants are surprised by objects that pass through walls. A video model that predicts in feature space is surprised by them too, and models that predict pixels much less."
+    - title: "False memories, replay and memory as reconstruction"
+      about: "Memory rebuilds the past every time it is recalled. False memories in people and in language models, catastrophic forgetting, and replay as the way two memory systems share the work."
+    - title: "Place cells, grid cells and cognitive maps of abstract spaces"
+      about: "A recurrent network that keeps track of where it is grows grid-like units, under some settings and not others. How the hippocampus maps concepts as well as places, and why a Transformer resembles a model of it."
+    - title: "How people organize concepts, from millions of odd-one-out choices"
+      about: "Millions of human judgments of which object is the odd one out fit a few dozen dimensions a person can name. The same space learned from scratch, set against CLIP and language models."
+    - title: "Compositional generalization, from Fodor and Pylyshyn to meta-learning"
+      about: "The 1988 argument that neural networks can't be systematic, the tasks that seemed to prove it, and the meta-learning network that generalizes the way people do, mistakes included."
+    - title: "Dopamine, TD learning, habits and plans"
+      about: "Temporal-difference learning from scratch and the dopamine neurons that signal its error, each tuned to its own part of a distribution. Habits and plans compete in the two-step task, for agents and for language models."
+    - title: "Prospect theory, cognitive biases and resource-rational decisions"
+      about: "Thirteen thousand gambles chosen by people, fitted by prospect theory, by a neural network and by language models, and the case that many biases are good decisions under limited time and attention."
+    - title: "Causal learning in children and AI agents with the blicket detector"
+      about: "Children explore the way scientists do and pay for knowledge with lost rewards. A Bayesian learner and a language-model agent face the task developmental psychologists give to four-year-olds."
+    - title: "Motor control, forward models and why you cannot tickle yourself"
+      about: "The brain predicts the feel of its own movements and subtracts it. A forward model of a simulated arm, and why what a toddler does easily is the hardest part for robots."
+    - title: "Language and thought, from reading times to Russian blues"
+      about: "The brain's language network stays quiet during maths and logic. Surprisal of language models of many sizes against human reading times, and the effect of colour words on colour perception."
+    - title: "Learning language from a child's data with BabyLM"
+      about: "Language models read thousands of times more words than a child hears. A model trained on ten million words, its grammar tested on BLiMP, and the old argument about the poverty of the stimulus."
+    - title: "Fluid intelligence, analogy and the ARC benchmark"
+      about: "Intelligence measured as the speed of learning new skills. ARC puzzles for a program search and for language models, and analogies that break when the alphabet is shuffled."
+    - title: "Theory of mind, false-belief tests and cultural learning in LLMs"
+      about: "Language models pass false-belief tests and fail small changes to them. Probes for what a model represents about another mind, and what children learn from others that models don't."
+    - title: "Emotions, interoception and homeostatic reinforcement learning"
+      about: "Emotions as the brain's predictions about the state of the body. An agent that keeps its own variables in range and gets its motivation from that."
+    - title: "Consciousness, metacognition and global workspace ignition"
+      about: "Theories of consciousness turned into claims a model can be tested on, the largest adversarial test of two of them, and how well language models know what they know."
+    - title: "Cognitive architectures for AI agents, from ACT-R to CoALA"
+      about: "An agent assembled from the modules of the course, from memory to planning to monitoring itself, and ablations that show what each module buys. The last entry of the map of the mind."

@@ -57,3 +57,5 @@
   url: /blog/2026/polymarket-accuracy/
 - pattern: '\bfree[- ]energy principle\b|\bactive inference\b|\bpredictive (?:coding|processing)\b'
   url: /blog/2026/free-energy-principle/
+- pattern: '\b(?:fMRI |voxelwise |language )?encoding models?\b'
+  url: /blog/2026/cognitive-science-01-fmri-encoding/

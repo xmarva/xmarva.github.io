@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT.parent.parent / "teaching" / "transformers-from-scratch" / "src" / "tfs" / "viz" / "fonts"
 W, H = 2400, 1260
 BG, DOT, INK, MUTED, FAINT, RED, LINE = "#161618", "#232327", "#F2F3F5", "#9DA3AE", "#6E7380", "#FF3636", "#4A4D55"
-WORDS = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
 
 
 def font(folder, name, size):
@@ -116,11 +115,12 @@ def main():
             line = f"{n} lessons with notebooks on Kaggle and Colab, {course['price']} {course['currency']}"
         else:
             line = f"{n} free lessons with notebooks on Kaggle and Colab"
-        card(args.fonts, f"course {number} of {len(courses)}", course["title"], line, covers,
+        # a course may word its card itself (card_tab, card_line in _data/courses.yml)
+        tab = course.get("card_tab", f"course {number} of {len(courses)}")
+        card(args.fonts, tab, course["title"], course.get("card_line", line), covers,
              ROOT / "assets" / "img" / "teaching" / f"card-{course['slug']}.png")
-    lessons = sum(len(course["lessons"]) for course in courses)
-    card(args.fonts, "teaching", "Courses on Transformers",
-         f"{WORDS.get(len(courses), len(courses))} free courses, {lessons} lessons, in PyTorch from scratch",
+    card(args.fonts, "teaching", "Courses on AI and the mind",
+         "Free courses, from a Transformer in PyTorch to models of the brain",
          newest[::-1][:3], ROOT / "assets" / "img" / "teaching" / "card-teaching.png")
 
 
