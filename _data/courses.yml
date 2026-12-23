@@ -285,8 +285,13 @@
       kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-01-fmri-encoding-models
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c01_fmri_encoding.ipynb
       cover: assets/img/teaching/cog-01.png
-    - title: "Dendrites, spikes and learning without backpropagation"
-      about: "Why one cortical neuron computes like a small deep network, and how a network can learn when its feedback weights are random. Feedback alignment against backpropagation, and Hebbian learning from scratch."
+    - title: "A single biological neuron computes like a deep neural network"
+      short: "A neuron as a deep network"
+      about: "A human neuron from the Allen Cell Types Database and a leaky integrate-and-fire model fitted to its spikes. A simulated cortical cell that takes a seven-layer network to copy, NMDA spikes in its dendrites, and learning without backpropagation, from random feedback to Hebb's rule and a sparse code for photographs."
+      url: /blog/2026/cognitive-science-02-biological-neuron/
+      kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-02-a-neuron-as-a-deep-network
+      colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c02_biological_neuron.ipynb
+      cover: assets/img/teaching/cog-02.png
     - title: "Perception as Bayesian inference, from visual illusions to hallucinations"
       about: "Illusions as optimal guesses under good priors, and hallucinations as the same arithmetic with priors that are too strong. A Bayesian observer for speed and for vision with touch, and a predictive coding network."
     - title: "Vision models and the ventral stream, from tuning curves to shape bias"

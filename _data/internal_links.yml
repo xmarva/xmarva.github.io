@@ -59,3 +59,5 @@
   url: /blog/2026/free-energy-principle/
 - pattern: '\b(?:fMRI |voxelwise |language )?encoding models?\b'
   url: /blog/2026/cognitive-science-01-fmri-encoding/
+- pattern: '\bfeedback alignment\b|\bweight transport problem\b|\bNMDA spikes?\b|\bdendritic computation\b|\bleaky integrate-and-fire\b'
+  url: /blog/2026/cognitive-science-02-biological-neuron/
