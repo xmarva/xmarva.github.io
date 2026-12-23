@@ -50,3 +50,4 @@
 /blog/category/cybersecurity/: "AI security articles on trading agents and LLM attacks"
 /blog/category/code/: "Programming articles on readable Python"
 /blog/2026/cognitive-science-01-fmri-encoding/: "fMRI encoding model in Python that predicts brain activity from GPT-2"
+/blog/2026/cognitive-science-02-biological-neuron/: "Biological neuron vs artificial neuron, one cortical cell as a deep network"

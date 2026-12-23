@@ -23,7 +23,7 @@ layout: default
       <nav class="post-kicker course-crumbs" aria-label="Breadcrumbs">
         <a href="{{ '/teaching/' | relative_url }}">Teaching</a>
         <span aria-hidden="true">/</span>
-        <span>Course {{ course.number }} of {{ routed.size }}</span>
+        <span>{{ course.badge | default: course.title }}</span>
       </nav>
       <h1 class="post-title">{{ course.title }}</h1>
       <p class="post-dek">{{ course.summary }}</p>
@@ -137,20 +137,20 @@ layout: default
       {% if course.number > 1 %}
         {% assign other = routed[previous_index] %}
         <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="prev">
-          <span class="course-nav-label">&larr; Course {{ other.number }}</span>
+          <span class="course-nav-label">&larr; Previous course</span>
           <span class="course-nav-title">{{ other.title }}</span>
         </a>
       {% endif %}
     </div>
     <a class="course-nav-all" href="{{ '/teaching/' | relative_url }}">
-      <span class="course-nav-label">Course {{ course.number }} of {{ routed.size }}</span>
+      <span class="course-nav-label">Teaching</span>
       <span class="course-nav-title">All courses</span>
     </a>
     <div class="course-nav-side course-nav-side-next">
       {% assign other = routed[course.number] %}
       {% if other %}
         <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="next">
-          <span class="course-nav-label">Course {{ other.number }} &rarr;</span>
+          <span class="course-nav-label">Next course &rarr;</span>
           <span class="course-nav-title">{{ other.title }}</span>
         </a>
       {% endif %}
