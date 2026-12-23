@@ -49,3 +49,4 @@
 /blog/category/finance/: "Finance articles on prediction markets and AI trading"
 /blog/category/cybersecurity/: "AI security articles on trading agents and LLM attacks"
 /blog/category/code/: "Programming articles on readable Python"
+/blog/2026/cognitive-science-01-fmri-encoding/: "fMRI encoding model in Python that predicts brain activity from GPT-2"
