@@ -347,7 +347,7 @@ voxels with missing values in some story, set to zero: 10</code></pre>
 
 ## 3. What fMRI measures, the BOLD signal and the haemodynamic response
 
-fMRI doesn't see neurons. It sees blood. When neurons in a patch of cortex work harder, the blood flow to that patch
+fMRI measures blood. When neurons in a patch of cortex work harder, the blood flow to that patch
 rises more than their oxygen use does, so the blood there becomes more oxygenated.
 
 Oxygenated and deoxygenated haemoglobin differ in how they distort the scanner's magnetic field, and the local signal rises by a few percent at most. That is the **BOLD** signal, *blood-oxygen-level dependent*.
@@ -368,7 +368,7 @@ The voxels are coarse too. Logothetis estimated that *"a typical unfiltered fMRI
 
 Ours are a third of that volume. Whatever an encoding model finds, it finds in the pooled blood supply of a crowd.
 
-So a model of fMRI during a story has two problems a model of images doesn't. The brain answers seconds late, and
+So a model of fMRI during a story has two extra problems. The brain answers seconds late, and
 every answer is smeared over the next ten seconds.
 
 Before any of that, though, a simpler question. How much of what
@@ -740,7 +740,7 @@ plt.show()
 
 This is a map of how strongly a story drives the cortex, before any model. The auditory cortex is brightest, as it should be: it follows the sound itself.
 
-But the reliable patches spread far beyond it, along the temporal lobe, into the parietal cortex behind it and into the frontal lobe, in both hemispheres. Listening to a story is not a job for a small language area.
+But the reliable patches spread far beyond it, along the temporal lobe, into the parietal cortex behind it and into the frontal lobe, in both hemispheres. Listening to a story keeps a large part of the cortex busy.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Key point</p>
@@ -1093,8 +1093,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/output-04.png" alt="Word and phoneme rate predict the auditory cortex and little else" loading="lazy">
 
-Word and phoneme rate light up the auditory cortex of both hemispheres and almost nothing else. These are the
-regions that follow the sound of speech rather than its sense, and they set the bar for everything that follows.
+Word and phoneme rate light up the auditory cortex of both hemispheres and almost nothing else. These regions follow the sound of speech, and they set the bar for everything that follows.
 
 <div class="callout" markdown="1">
 <p class="callout-label">For engineers</p>
@@ -1291,7 +1290,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/output-06.png" alt="Which layer of GPT-2 predicts the brain best" loading="lazy">
 
-Three things in one picture. The embedding layer alone, a lookup table that knows nothing of context, already beats English1000. The middle layers beat both, and the last layers fall back: the network is most like the cortex halfway through, not at its output.
+Three things in one picture. The embedding layer alone, a lookup table that knows nothing of context, already beats English1000. The middle layers beat both, and the last layers fall back: the network is most like the cortex halfway through its depth.
 
 Caucheteux and King found the same in 100 people reading sentences in Dutch: *"the best brain-mapping are obtained from the middle layers"*<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Reference 19: Caucheteux, C., &amp; King, J.-R. (2022). Brains and algorithms partially converge in natural language processing. Communications Biology, 5, 134.">19</a>]</sup>. A common reading is that the last layers specialise in guessing the next token, while the middle ones keep more of what the text is about.
 
@@ -1300,8 +1299,7 @@ because even random layers mix each word with its neighbours, and that mix carri
 which words come back.
 
 Schrimpf and colleagues saw this across 43 models: *"untrained GPT2-xl achieves an average
-predictivity of ∼51%, only ∼20% lower than the trained network"*<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Reference 20: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">20</a>]</sup>. Here the gap is larger, and the trained layers win clearly. What
-training on text adds is real; it is not all of the score.
+predictivity of ∼51%, only ∼20% lower than the trained network"*<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Reference 20: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">20</a>]</sup>. Here the gap is larger, and the trained layers win clearly. Training on text adds a lot, and the untrained curve shows how much of the score comes without any.
 
 The best layer is picked on the validation stories, so the test story still chooses nothing.
 
@@ -1347,7 +1345,7 @@ plt.show()
 
 Two voxels from the map. The first is the reliable voxel word rate predicts best, and GPT-2 follows it closely: its job is the sound of the words.
 
-The second is the voxel where GPT-2 gains the most over the rates, and its response follows the model's prediction, not the speaker's tempo. Something in what the story says drives it.
+The second is the voxel where GPT-2 gains the most over the rates, and its response follows the model's prediction where the rates had little to say. Something in what the story says drives it.
 
 ```python
 fig, ax = plt.subplots(figsize=(5.4, 4.6))
@@ -1374,7 +1372,7 @@ explain there, this is how much one layer of the smallest GPT-2 explains.
 
 ## 8. How much of the score is the rate of words
 
-A high correlation is not yet a reason to celebrate. Feghhi and colleagues took a popular dataset of sentences and found that most of what GPT2-XL predicted there was explained by sentence length, position in the passage and plain word embeddings<sup class="cite">[<a href="#ref-16" id="cite-22" data-ref="16" aria-label="Reference 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
+A high correlation still has one check to pass. Feghhi and colleagues took a popular dataset of sentences and found that most of what GPT2-XL predicted there was explained by sentence length, position in the passage and plain word embeddings<sup class="cite">[<a href="#ref-16" id="cite-22" data-ref="16" aria-label="Reference 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
 
 Our stories have their own trivial features, and the first of them is the tempo of speech, which GPT-2's vectors partly encode.
 
@@ -1412,11 +1410,9 @@ reliable voxels, variance the rates and GPT-2 share: 0.027</code></pre>
 
 The rates and GPT-2 share only a small part of the variance. Most of what GPT-2 explains on the reliable voxels, nearly three times the shared part, it explains alone.
 
-On the map, that part lies outside the auditory cortex rather than inside it: along the temporal lobe around it, in the parietal cortex and in the frontal lobe near Broca's area. Inside the auditory cortex the rates had already done most of the work.
+On the map, that part lies around the auditory cortex: along the temporal lobe, in the parietal cortex and in the frontal lobe near Broca's area. Inside the auditory cortex the rates had already done most of the work.
 
-On this dataset, then, the tempo of speech is not what GPT-2's score is made of. That is a finding about these
-stories and this listener, not a licence to skip the check: on the sentences Feghhi studied, the answer was the
-opposite.
+On this dataset, then, the tempo of speech accounts for a small part of GPT-2's score. That holds for these stories and this listener. On the sentences Feghhi studied the answer was the opposite, so the check belongs in every study.
 
 ## 9. Longer context helps the regions further from the ear
 
@@ -1700,9 +1696,9 @@ The fair status is *in part*: language models capture much of what the language 
 <div class="callout" markdown="1">
 <p class="callout-label">For philosophers</p>
 
-An encoding model is a hypothesis test, not an explanation. That GPT-2's best layer predicts a
-voxel means the voxel carries information GPT-2's features carry; it doesn't mean the voxel computes what GPT-2
-computes, any more than a thermometer that predicts ice cream sales is a model of appetite.
+An encoding model tests a hypothesis about what information a voxel carries. When GPT-2's best
+layer predicts a voxel, the voxel carries information that GPT-2's features carry. How the voxel computes it is a
+separate question: a thermometer predicts ice cream sales well and tells you nothing about appetite.
 </div>
 
 The map of the mind gets its first entry.
