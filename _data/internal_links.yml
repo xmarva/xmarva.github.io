@@ -61,3 +61,5 @@
   url: /blog/2026/cognitive-science-01-fmri-encoding/
 - pattern: '\bfeedback alignment\b|\bweight transport problem\b|\bNMDA spikes?\b|\bdendritic computation\b|\bleaky integrate-and-fire\b'
   url: /blog/2026/cognitive-science-02-biological-neuron/
+- pattern: '\bBayesian brain\b|\bconditioned hallucinations?\b|\bcentral tendency\b'
+  url: /blog/2026/cognitive-science-03-bayesian-brain/
