@@ -1669,7 +1669,7 @@ what someone heard. Tang's decoder had to generate the candidates itself. Both r
 encoding model fitted to one person's sixteen hours, which is also why the privacy experiments came out as they did.
 
 <div class="callout" markdown="1">
-<p class="callout-label">For psychologists</p>
+<p class="callout-label">Privacy</p>
 
 Cooperation is built into the method. The model needs many hours of a person lying still and
 listening, it is fitted to that person's brain alone, and in Tang's experiments a listener who silently named
