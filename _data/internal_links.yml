@@ -63,3 +63,5 @@
   url: /blog/2026/cognitive-science-02-biological-neuron/
 - pattern: '\bBayesian brain\b|\bconditioned hallucinations?\b|\bcentral tendency\b'
   url: /blog/2026/cognitive-science-03-bayesian-brain/
+- pattern: '\bventral stream\b|\bshape bias\b|\bBrain-Score\b|\binferior temporal cortex\b'
+  url: /blog/2026/cognitive-science-04-ventral-stream/

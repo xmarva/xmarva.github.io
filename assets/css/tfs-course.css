@@ -65,6 +65,14 @@ pre.tfs-printed code {
   min-width: 7rem;
 }
 
+/* on a wide screen a table of many numeric columns fits the text column instead of scrolling, and words stay whole */
+@media (min-width: 992px) {
+  .tfs-table-wrap td {
+    min-width: 5.5rem;
+    overflow-wrap: break-word;
+  }
+}
+
 .tfs-table-wrap .tfs-table {
   color: var(--global-text-color);
   background: transparent;
