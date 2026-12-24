@@ -300,7 +300,12 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c03_bayesian_brain.ipynb
       cover: assets/img/teaching/cog-03.png
     - title: "Vision models and the ventral stream, from tuning curves to shape bias"
-      about: "Tuning curves, lesions and representational similarity on a vision model, against fMRI of people looking at thousands of objects, and why better accuracy on ImageNet stopped meaning a better model of the brain."
+      short: "The ventral stream"
+      about: "Hubel and Wiesel's gratings on a ResNet, category channels and what their lesions cost, 168 IT sites of two monkeys predicted by ridge regression, human and monkey IT on 92 images, cats with elephant skin for people and networks, and twenty models from AlexNet to ViT-H, where better ImageNet accuracy stopped meaning a better model of IT."
+      url: /blog/2026/cognitive-science-04-ventral-stream/
+      kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-04-the-ventral-stream
+      colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c04_ventral_stream.ipynb
+      cover: assets/img/teaching/cog-04.png
     - title: "Attention, working memory and the binding problem in people and VLMs"
       about: "How little people notice, how vision-language models confuse which colour belongs to which shape, and the U-shaped memory of language models for the middle of a long text."
     - title: "Intuitive physics and core knowledge in infants and V-JEPA"
