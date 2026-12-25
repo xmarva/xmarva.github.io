@@ -120,3 +120,7 @@
   - /blog/2026/brain-and-ai-models/
   - /blog/2026/cognitive-science-01-fmri-encoding/
   - /blog/2026/transformer-architectures-11-vit/
+/blog/2026/cognitive-science-05-attention-binding/:
+  - /blog/2026/cognitive-science-04-ventral-stream/
+  - /blog/2026/cognitive-science-03-bayesian-brain/
+  - /blog/2026/transformer-architectures-12-clip/

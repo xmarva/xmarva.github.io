@@ -307,7 +307,12 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c04_ventral_stream.ipynb
       cover: assets/img/teaching/cog-04.png
     - title: "Attention, working memory and the binding problem in people and VLMs"
-      about: "How little people notice, how vision-language models confuse which colour belongs to which shape, and the U-shaped memory of language models for the middle of a long text."
+      short: "Attention and binding"
+      about: "Visual search in 29 people and Guided Search fitted from scratch, the same displays for a vision language model and its attention maps, dots counted after flashes of 40 to 640 ms, Treisman's illusory conjunctions in people and in the model, swap errors in working memory, and a spotlight that lets the model search like a person with time to look."
+      url: /blog/2026/cognitive-science-05-attention-binding/
+      kaggle: https://www.kaggle.com/code/qmarva/cognitive-science-05-attention-and-binding
+      colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c05_attention_binding.ipynb
+      cover: assets/img/teaching/cog-05.png
     - title: "Intuitive physics and core knowledge in infants and V-JEPA"
       about: "Infants are surprised by objects that pass through walls. A video model that predicts in feature space is surprised by them too, and models that predict pixels much less."
     - title: "False memories, replay and memory as reconstruction"
