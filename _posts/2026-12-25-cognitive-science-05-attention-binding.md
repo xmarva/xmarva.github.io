@@ -1,0 +1,2547 @@
+---
+layout: post
+title: "Attention, working memory and the binding problem in people and VLMs"
+date: 2026-12-25 09:05:00
+description: "The binding problem in people and vision language models, with visual search, Guided Search, illusory conjunctions, swap errors and Qwen3-VL in Python."
+tags: [cognitive-science, attention, visual-search, binding-problem, working-memory, vision-language-models, illusory-conjunctions, guided-search]
+categories: [machine-learning, cognitive-science]
+thumbnail: /assets/posts/cog/05/cover.png
+og_image: https://blog.korolevalab.com/assets/posts/cog/05/cover.png
+stylesheets: [/assets/css/tfs-course.css]
+toc:
+  beginning: true
+---
+{% raw %}
+
+<p class="tfs-links"><strong>Computational Cognitive Science</strong> · lesson 5 of 21 · <a href="/teaching/computational-cognitive-science/">all lessons</a> · <a href="https://www.kaggle.com/code/qmarva/cognitive-science-05-attention-and-binding">run on Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c05_attention_binding.ipynb">open in Colab</a> · <a href="https://github.com/mlsamurai/computational-cognitive-science">code on GitHub</a></p>
+
+In 2024 Declan Campbell, Taylor Webb and colleagues gave GPT-4o, Claude 3.5 Sonnet and Gemini Ultra 1.5 the classic test of the psychology of attention.
+
+Find a green L among red Ls and green Ts. With five objects on the screen, the models were right about nine times in ten; with more, they got steadily worse.
+
+Finding one green circle among red ones stayed perfect at fifty objects. The same models counted almost perfectly up to five and badly beyond, and their descriptions of scenes went wrong most where shapes and colours were shared between objects<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Campbell, D., Rane, S., Giallanza, T., De Sabbata, C. N., Ghods, K., Joshi, A., Ku, A., Frankland, S. M., Griffiths, T. L., Cohen, J. D., &amp; Webb, T. W. (2024). Understanding the limits of vision language models through the lens of the binding problem. Advances in Neural Information Processing Systems, 37, 113436–113460.">1</a>]</sup>.
+
+Anne Treisman would have recognised every one of these errors. In the early 1980s she flashed rows of coloured letters at people for a tenth to a fifth of a second and found that they reported letters in colours the letters didn't have, colours that belonged to other letters in the row.
+
+The people were sure of what they had seen, and *"very surprised to hear that they had made so many conjunction errors"* ([Treisman & Schmidt, 1982](https://doi.org/10.1016/0010-0285(82)90006-8)).
+
+The errors were what her theory, published two years earlier, predicted, and the theory became one of the most influential ideas in cognitive science: the brain registers colours, shapes and orientations in parallel and separately, and only attention, visiting one object at a time, binds them together.
+
+Campbell and colleagues concluded that vision language models fail where people fail when there is no time for that visit.
+
+That is a strong claim about a machine trained on billions of images, and it can be tested properly.
+
+This lesson puts it against four sets of human data, each with time on the record: visual search timed to the millisecond in people who looked as long as they liked, dots counted after flashes of 40 to 640 ms, Treisman's coloured letters flashed for 150 ms, and colours seen for 100 ms to 2 s and then held in memory.
+
+On the other side is an open model, Qwen3-VL-4B, whose attention weights we can read, and five relatives from 2 to 9 billion parameters.
+
+<aside class="tldr" markdown="1">
+<p class="tldr-label">In short</p>
+
+Qwen3-VL-4B searches like a person with no time to look through the display.
+
+It finds a red bar among green ones without a mistake however many there are, and loses a red vertical bar among red horizontal and green vertical ones as the display fills, along the curve that people's own reaction times give when their answers are cut off at 575 ms. Asked the colour of a letter, it answers with another letter's colour as soon as letters share one of its image tokens, the illusory conjunctions Anne Treisman found in people, and far less often with a colour that isn't on the screen.
+
+Its attention singles out a target defined by one feature, 44 times over a distractor, and one defined by two features only 2.5 times. Shown the display one item at a time, the way human attention visits it, the model searches perfectly, at the price of one forward pass per item.
+
+<div class="stats">
+<div class="stat"><span class="stat-value">575 ms</span><span class="stat-label">the deadline at which people's search for a red vertical bar looks like Qwen3-VL-4B's, from 3 to 18 items</span></div>
+<div class="stat"><span class="stat-value">38%</span><span class="stat-label">of the model's probability goes to the two other letters' colours when three letters sit 12 pixels apart, against 0.1% at 48 pixels; people after a 150 ms flash, 26%</span></div>
+<div class="stat"><span class="stat-value">0.79 → 3.64</span><span class="stat-label">the model's sensitivity d′ in conjunction search among 48 items, from one look at the whole display to one look per item</span></div>
+</div>
+
+</aside>
+
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/05/hero-light.png" width="760" alt="Illusory conjunctions in people and in a vision language model. On the left, a string of a digit, three coloured letters and a digit, 7 H X T 4, flashed for 150 ms; asked for the colour of the X, 200 people named its own colour 51% of the time, the colour of another letter on the screen 26% and a colour that wasn&#x27;t there 23%. On the right, a string like it, 5 S X O 2, shown to Qwen3-VL-4B with the letters 12 pixels apart, so that two or three characters share one image token of 32 by 32 pixels: the model names the X&#x27;s own colour 52% of the time, another letter&#x27;s 38% and an absent colour 11%; with the letters 48 pixels apart it names the right colour 98.9% of the time" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/hero-dark.png" width="760" alt="Illusory conjunctions in people and in a vision language model. On the left, a string of a digit, three coloured letters and a digit, 7 H X T 4, flashed for 150 ms; asked for the colour of the X, 200 people named its own colour 51% of the time, the colour of another letter on the screen 26% and a colour that wasn&#x27;t there 23%. On the right, a string like it, 5 S X O 2, shown to Qwen3-VL-4B with the letters 12 pixels apart, so that two or three characters share one image token of 32 by 32 pixels: the model names the X&#x27;s own colour 52% of the time, another letter&#x27;s 38% and an absent colour 11%; with the letters 48 pixels apart it names the right colour 98.9% of the time" loading="lazy">
+
+**What you'll do**
+
+1. Measure visual search in 29 people over 116,000 trials, and see when finding a target costs time.
+2. Build Guided Search, the standard model of how attention scans a display, and fit it to those people.
+3. Put people against the clock, and see what their search looks like when time runs out.
+4. Give the same displays to an open vision language model and look at where its attention goes.
+5. Count dots with people who saw them for 40 to 640 ms, and with the model.
+6. Flash coloured letters like Anne Treisman did, and count illusory conjunctions in people and in the model.
+7. Fit a mixture model of working memory and find swap errors, the binding failures of memory.
+8. Give the model a spotlight of attention, and see what it costs and what it buys.
+9. Run the same tests on six models, from Qwen3-VL-2B to Qwen3.5-9B.
+
+**What you need**: a GPU. On Kaggle, *Settings → Accelerator → GPU T4 x2*; on Colab, *Runtime → Change runtime type → T4 GPU*.
+
+The notebook downloads the human data from their original sources, about 75 MB, and the weights of the vision language models, 9 GB for Qwen3-VL-4B and about 65 GB for all six, deleting each model after use. With two T4s the run takes about 55 minutes; with one, the two largest models are skipped.
+
+## Setup
+
+One small helper package, `tfs`, draws the course's plots and token chips and knows where the notebook runs
+(Kaggle, Colab or your own machine). Everything the lesson teaches is written out in the notebook itself.
+
+```python
+import importlib.util
+import subprocess
+import sys
+
+TFS = "git+https://github.com/mlsamurai/transformers-from-scratch@main"
+if importlib.util.find_spec("tfs") is None:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", TFS])
+
+from tfs import env
+from tfs.viz import table, token_chips, use_course_style
+
+env.quiet()  # no progress bars or environment warnings in the outputs
+SEED = 42
+env.seed_everything(SEED)
+COLORS = use_course_style()
+WORK_DIR = env.work_dir()
+```
+
+```python
+import gc
+import math
+import time
+import urllib.request
+import warnings
+
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from IPython.display import display
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from scipy.io import loadmat
+from scipy.optimize import minimize
+from scipy.special import i0e
+from scipy.stats import norm
+import torch
+from huggingface_hub import scan_cache_dir
+
+warnings.filterwarnings(
+    "ignore", category=FutureWarning
+)  # library deprecations, not the lesson
+SMOKE = env.smoke()  # a quick check runs the lesson on a slice; you run it in full
+device = "cuda" if torch.cuda.is_available() else "cpu"
+if device == "cuda":
+    print("GPU:", torch.cuda.get_device_name(0), "x", torch.cuda.device_count())
+DATA = WORK_DIR / "c05"
+DATA.mkdir(parents=True, exist_ok=True)
+
+
+def fetch(url, name, attempts=5):
+    """Download a file once into the lesson's folder; servers drop connections at times."""
+    path = DATA / name
+    if path.exists():
+        return path
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(url, timeout=600) as response:
+                path.write_bytes(response.read())
+            return path
+        except OSError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(5 * (attempt + 1))
+    return path
+```
+
+<pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4 x 2</code></pre>
+
+## 1. Two meanings of attention
+
+"Every one knows what attention is," William James wrote in 1890, and then said what it is: *"the taking possession by the mind, in clear and vivid form, of one out of what seem several simultaneously possible objects or trains of thought"*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: James, W. (1890). The Principles of Psychology, Vol. 1, Chapter XI, Attention. Henry Holt.">2</a>]</sup>.
+
+The word that matters is *one*. For a psychologist, attention is a bottleneck. The world offers more than the mind can process at once, and attention decides what gets through and in what order.
+
+Machine learning borrowed the word in 2014. Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio let a translation network look back at the words of the source sentence and weigh them, and called the weighing attention <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Reference 3: Bahdanau, D., Cho, K., &amp; Bengio, Y. (2015). Neural machine translation by jointly learning to align and translate. ICLR 2015.">3</a>]</sup>.
+
+Three years later the Transformer was built on it <sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Reference 4: Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.">4</a>]</sup>. This attention is a weighted average.
+
+Every token scores every other token, turns the scores into weights that sum to one and takes in all of them at once, a lot of some and a little of the rest. Dozens of heads in dozens of layers do this side by side, and nothing waits its turn.
+
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/05/two-attentions-light.png" width="760" alt="Attention in psychology and in a Transformer side by side. On the left, six objects on a screen and a spotlight of attention that moves from one object to the next, visiting them in order, one, two, three; the features inside the spotlight are bound into one object. On the right, one token of a Transformer looks at six tokens at once, with lines whose thickness shows its attention weights, 0.41, 0.22, 0.14, 0.10, 0.08 and 0.05, which sum to one; in Qwen3-VL-4B, 32 heads in each of 36 layers do this side by side" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/two-attentions-dark.png" width="760" alt="Attention in psychology and in a Transformer side by side. On the left, six objects on a screen and a spotlight of attention that moves from one object to the next, visiting them in order, one, two, three; the features inside the spotlight are bound into one object. On the right, one token of a Transformer looks at six tokens at once, with lines whose thickness shows its attention weights, 0.41, 0.22, 0.14, 0.10, 0.08 and 0.05, which sum to one; in Qwen3-VL-4B, 32 heads in each of 36 layers do this side by side" loading="lazy">
+
+The two meanings meet over an old problem of the brain. Vision splits a scene into features early on: some cells care about colour, others about orientation, others about motion, and they sit in partly separate places.
+
+Show someone a red vertical bar next to a green horizontal one and the cells for red, green, vertical and horizontal all fire. Nothing in that list says which colour goes with which bar. This is the binding problem ([Treisman, 1996](https://doi.org/10.1016/S0959-4388(96)80070-5)), and networks have it too.
+
+Christoph von der Malsburg's favourite example comes from a 1961 report by Frank Rosenblatt: a network with one unit for a triangle, one for a square, one for "top" and one for "bottom".
+
+If all four are on, *"it is not clear whether the triangle or the square is in the upper position"* ([von der Malsburg, 1999](https://doi.org/10.1016/S0896-6273(00)80825-9)). Rosenblatt himself had a fix for it, and he called the fix selective attention.
+
+Anne Treisman gave attention the job of binding. In her feature integration theory, features are registered in
+parallel across the visual field, each in its own map, and attention, moving from one location to the next, glues
+the features it finds there into an object ([Treisman & Gelade, 1980](https://doi.org/10.1016/0010-0285(80)90005-5)).
+Where attention hasn't been, features float free, and the mind may join them wrongly.
+
+A vision language model has the first half of this architecture in abundance. Its vision encoder turns every patch
+of the image into a vector, all patches at once. Whether it has anything like the second half, a way to deal with
+objects one at a time, is the question of this lesson.
+
+## 2. Visual search in people
+
+Treisman tested her theory with visual search. You look for a target among distractors and press one key if it's there and another if it isn't, as fast as you can.
+
+If the target differs from everything else by one feature, a red bar among green ones, it pops out: the feature maps find it in parallel, and the time to answer barely depends on how many distractors there are.
+
+If the target is defined by a conjunction, red *and* vertical among red horizontal and green vertical bars, no single map can find it. Attention has to visit the items, and every extra item costs time.
+
+Treisman and Gelade found that cost, and something sharper: the cost per item when the target was absent was
+about twice the cost when it was present. A search that checks items one by one and stops at the target checks
+half of them on average when the target is there and all of them when it isn't.
+
+Jeremy Wolfe, Evan Palmer and Todd Horowitz ran the three classic searches with about 4,000 trials per person, enough to see the whole distribution of reaction times along with its mean<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Reference 5: Wolfe, J. M., Palmer, E. M., &amp; Horowitz, T. S. (2010). Reaction time distributions constrain models of visual search. Vision Research, 50(14), 1304–1311. Data: Wolfe lab data sets.">5</a>]</sup>.
+
+Feature search: a red vertical bar among green vertical bars. Conjunction search: the red vertical bar among red horizontal and green vertical bars. Spatial configuration search: a digital 2 among digital 5s, the same strokes arranged differently.
+
+The displays stayed on until the answer. The lab posts the trials for anyone to use, asking only that readers be
+told where they came from, so the notebook downloads them from the lab's page. We drop reaction times under 200 ms
+and over 4 s (8 s for the digits), as the authors did.
+
+```python
+WOLFE = "https://search.bwh.harvard.edu/new/data_sets/"
+FILES = {
+    "feature": "FeatureSearch4000trials.csv",
+    "conjunction": "Full%20Data%20Sets%20to%20Post/ConjunctionSearch4000trials.csv",
+    "spatial": "Full%20Data%20Sets%20to%20Post/2_vs_5_4000trials.csv",
+}
+parts = []
+for task, name in FILES.items():
+    raw = pd.read_csv(fetch(WOLFE + name, task + ".csv"), encoding="utf-8-sig")
+    raw.columns = [c.strip() for c in raw.columns]
+    if "BlockReport" in raw:  # the feature file keeps its practice trials
+        raw = raw[raw["BlockReport"] == "experiment"]
+    part = pd.DataFrame(
+        {
+            "task": task,
+            "person": task + "-" + raw.iloc[:, 0].astype(str),
+            "set size": raw["setsize"],
+            "present": raw["message"].isin(["HIT", "MISS"]),
+            "said yes": raw["message"].isin(["HIT", "FA"]),
+            "rt": raw["RT"] if "RT" in raw else raw["RT(ms)"],
+        }
+    )
+    parts.append(part)
+search = pd.concat(parts, ignore_index=True)
+search["correct"] = search["present"] == search["said yes"]
+longest = np.where(search["task"] == "spatial", 8000, 4000)  # Wolfe's own cut-offs
+search = search[(search["rt"] >= 200) & (search["rt"] <= longest)]
+print(f"{search['person'].nunique()} people, {len(search):,} trials")
+display(table(search.groupby("task")["person"].nunique().rename("people").reset_index()))
+search.head()
+```
+
+<pre class="tfs-printed" markdown="0"><code>29 people, 115,696 trials</code></pre>
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">task</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">people</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr></tbody></table></div>
+
+<div class="tfs-table-wrap"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>task</th>
+      <th>person</th>
+      <th>set size</th>
+      <th>present</th>
+      <th>said yes</th>
+      <th>rt</th>
+      <th>correct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>feature</td>
+      <td>feature-mp</td>
+      <td>18</td>
+      <td>True</td>
+      <td>True</td>
+      <td>388</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>feature</td>
+      <td>feature-mp</td>
+      <td>3</td>
+      <td>False</td>
+      <td>False</td>
+      <td>713</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>feature</td>
+      <td>feature-mp</td>
+      <td>6</td>
+      <td>True</td>
+      <td>True</td>
+      <td>405</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>feature</td>
+      <td>feature-mp</td>
+      <td>6</td>
+      <td>True</td>
+      <td>True</td>
+      <td>326</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>feature</td>
+      <td>feature-mp</td>
+      <td>6</td>
+      <td>False</td>
+      <td>False</td>
+      <td>351</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+
+```python
+correct_rt = (
+    search[search["correct"]]
+    .groupby(["task", "present", "set size", "person"])["rt"]
+    .mean()
+    .groupby(["task", "present", "set size"])
+    .mean()
+)
+SIZES = [3, 6, 12, 18]
+TASKS = ["feature", "conjunction", "spatial"]
+TASK_NAMES = {
+    "feature": "Feature search\nred among green",
+    "conjunction": "Conjunction search\nred vertical among red horizontal\n"
+    "and green vertical",
+    "spatial": "Spatial configuration search\na 2 among 5s",
+}
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
+slopes = []
+for ax, task in zip(axes, TASKS):
+    for present, style in [(True, "o-"), (False, "s--")]:
+        rts = correct_rt[task, present].reindex(SIZES)
+        slope = np.polyfit(SIZES, rts.values, 1)[0]
+        slopes.append([task, "present" if present else "absent", round(slope, 1)])
+        which = "target present" if present else "target absent"
+        label = f"{which}, {slope:.0f} ms per item"
+        ax.plot(SIZES, rts.values, style, color=COLORS["dec"], label=label)
+    ax.set_title(TASK_NAMES[task], fontsize=9)
+    ax.set_xlabel("items on the screen")
+    ax.set_xticks(SIZES)
+    ax.legend(fontsize=7, loc="upper left")
+axes[0].set_ylabel("mean correct reaction time, ms")
+plt.tight_layout()
+plt.show()
+slopes = pd.DataFrame(slopes, columns=["task", "target", "ms per item"])
+slopes = slopes.pivot(index="task", columns="target", values="ms per item")
+table(slopes.loc[TASKS].reset_index())
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-01.png" alt="Output of the code above" loading="lazy">
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">task</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">absent</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">present</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.20</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">43.10</td></tr></tbody></table></div>
+
+The red bar pops out: an extra item costs about 1 ms, which is nothing. Conjunction search costs 9 ms per item when the target is there and 26 ms when it isn't.
+
+A 2 among 5s costs 43 and 95 ms, and eighteen items keep a person looking for well over two seconds before they say no. In both hard searches the absent slope is at least twice the present one, 2.8 times for the conjunction and 2.2 for the digits, close to or above the two to one of a search that stops at the target.
+
+Wolfe's conjunction search is much faster than Treisman's original one, and that is typical. Pooling slopes from many studies, Wolfe found one continuous spread from flat to steep, with no gap between a parallel cluster and a serial one<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Reference 6: Wolfe, J. M. (1998). What can 1 million trials tell us about visual search? Psychological Science, 9(1), 33–39.">6</a>]</sup>.
+
+Red-and-vertical is an easy conjunction, because colour and orientation can both steer attention towards the target. How they steer it is the subject of the next section.
+
+```python
+errors = 1 - search.groupby(["task", "present", "set size"])["correct"].mean()
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4))
+for task, colour in zip(TASKS, [COLORS["data"], COLORS["dec"], COLORS["att"]]):
+    axes[0].plot(SIZES, errors[task, True].values * 100, "o-", color=colour, label=task)
+    false_alarms = errors[task, False].values * 100
+    axes[0].plot(SIZES, false_alarms, "s--", color=colour, alpha=0.6)
+axes[0].set_xlabel("items on the screen")
+axes[0].set_ylabel("errors, %")
+axes[0].set_xticks(SIZES)
+axes[0].set_title("Misses (solid) and false alarms (dashed)", fontsize=10)
+axes[0].legend(fontsize=8)
+conj = search[search["correct"] & search["present"] & (search["task"] == "conjunction")]
+for size, alpha in zip(SIZES, [1, 0.75, 0.5, 0.3]):
+    axes[1].hist(
+        conj.loc[conj["set size"] == size, "rt"],
+        bins=np.arange(200, 2000, 40),
+        histtype="step",
+        density=True,
+        color=COLORS["dec"],
+        alpha=alpha,
+        lw=1.6,
+        label=f"{size} items",
+    )
+axes[1].set_xlabel("reaction time, ms")
+axes[1].set_ylabel("density")
+axes[1].set_title("Conjunction search, target present", fontsize=10)
+axes[1].legend(fontsize=8)
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-02.png" alt="Misses (solid) and false alarms (dashed)" loading="lazy">
+
+Errors tell the same story from the other side. Misses grow with the number of items in the hard searches, from 2% to 5% for the conjunction and from 2% to 9% for the digits, while false alarms stay low: when people fail, they fail to find the target, and rarely see one that isn't there.
+
+On the right, the distribution of reaction times in conjunction search widens with every step in set size, its right tail stretching out as the search sometimes gets to the target late.
+
+## 3. Guided Search from scratch
+
+Feature integration theory had a problem with exactly this kind of data. If attention picked items at random, conjunction search would cost as much as any other serial search, and often it costs far less.
+
+Wolfe, Kyle Cave and Susan Franzel proposed that the parallel stage does more than find pop-out targets: it computes a map of priorities from the features, weighted by what you are looking for, and attention visits items in order of priority<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Wolfe, J. M., Cave, K. R., &amp; Franzel, S. L. (1989). Guided search: an alternative to the feature integration model for visual search. Journal of Experimental Psychology: Human Perception and Performance, 15(3), 419–433.">7</a>]</sup>.
+
+When you look for a red vertical bar, every red item gets a boost and every vertical item gets a boost, so the target, which is both, tends to be visited early. Noise in the map keeps the guidance imperfect. The model, Guided Search, is now in its sixth version<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Wolfe, J. M. (2021). Guided Search 6.0: an updated model of visual search. Psychonomic Bulletin &amp; Review, 28(4), 1060–1092.">8</a>]</sup>.
+
+We build it in two halves. The parallel half works on the pixels of a display like Wolfe's, drawn at 448 × 448
+pixels, the size we'll later give a vision language model. The serial half works on items, and we fit it to the
+people.
+
+```python
+def search_display(task, n, present, rng, size=448, grid=8):
+    image = Image.new("RGB", (size, size), "white")
+    draw = ImageDraw.Draw(image)
+    step = size / grid
+    centres = []
+    for k in rng.choice(grid * grid, n, replace=False):
+        row, col = divmod(int(k), grid)
+        x = (col + 0.5) * step + rng.uniform(-8, 8)
+        y = (row + 0.5) * step + rng.uniform(-8, 8)
+        centres.append((x, y))
+    for i, (x, y) in enumerate(centres):
+        target = present and i == 0
+        if task == "feature":
+            draw_bar(draw, x, y, "red" if target else "green", vertical=True)
+        elif task == "conjunction":
+            if target:
+                draw_bar(draw, x, y, "red", vertical=True)
+            elif i % 2 == 0:
+                draw_bar(draw, x, y, "red", vertical=False)
+            else:
+                draw_bar(draw, x, y, "green", vertical=True)
+        else:
+            draw_digit(draw, x, y, "2" if target else "5")
+    return image, centres
+
+
+BAR_COLOURS = {"red": (215, 35, 35), "green": (35, 155, 60)}
+SEGMENTS = {  # a seven-segment digit on a 1 x 2 box
+    "top": (0, 0, 1, 0),
+    "upper left": (0, 0, 0, 1),
+    "upper right": (1, 0, 1, 1),
+    "middle": (0, 1, 1, 1),
+    "lower left": (0, 1, 0, 2),
+    "lower right": (1, 1, 1, 2),
+    "bottom": (0, 2, 1, 2),
+}
+DIGITS = {
+    "2": ["top", "upper right", "middle", "lower left", "bottom"],
+    "5": ["top", "upper left", "middle", "lower right", "bottom"],
+}
+
+
+def draw_bar(draw, x, y, colour, vertical, long=30, short=9):
+    w, h = (short, long) if vertical else (long, short)
+    draw.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], fill=BAR_COLOURS[colour])
+
+
+def draw_digit(draw, x, y, digit, scale=13):
+    for name in DIGITS[digit]:
+        x0, y0, x1, y1 = SEGMENTS[name]
+        start = (x + (x0 - 0.5) * scale, y + (y0 - 1) * scale)
+        end = (x + (x1 - 0.5) * scale, y + (y1 - 1) * scale)
+        draw.line([start, end], fill=(25, 25, 25), width=4)
+
+
+rng = np.random.default_rng(SEED)
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.5))
+examples = {}
+for ax, task in zip(axes, TASKS):
+    image, centres = search_display(task, 18, True, rng)
+    examples[task] = (image, centres)
+    ax.imshow(image)
+    ax.set_title(TASK_NAMES[task], fontsize=9)
+    ax.set_axis_off()
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-03.png" alt="Output of the code above" loading="lazy">
+
+The parallel stage splits the picture into feature maps, as in Treisman's diagrams: a map of red, a map of green, a map of vertical, a map of horizontal. Colour is a threshold on the pixel values.
+
+Orientation is a morphological opening, which keeps the parts of a shape that a long thin probe can slide through: a vertical probe passes through vertical bars and not through horizontal ones.
+
+Each map is computed for the whole image at once, and none of them knows anything about the others. Then the pixels are grouped into items, and each item gets its share of each map.
+
+```python
+def feature_maps(image):
+    pixels = np.asarray(image).astype(float)
+    red = (pixels[..., 0] > 150) & (pixels[..., 1] < 100)
+    green = (pixels[..., 1] > 120) & (pixels[..., 0] < 100)
+    ink = red | green
+    # a bar survives an opening with a long thin structure only along its own direction
+    vertical = ndimage.binary_opening(ink, structure=np.ones((21, 1)))
+    horizontal = ndimage.binary_opening(ink, structure=np.ones((1, 21)))
+    return {"red": red, "green": green, "vertical": vertical, "horizontal": horizontal}
+
+
+def items_of(image):
+    maps = feature_maps(image)
+    labels, count = ndimage.label(maps["red"] | maps["green"])
+    rows = []
+    for k in range(1, count + 1):
+        pixels = labels == k
+        ys, xs = np.nonzero(pixels)
+        row = {"x": xs.mean(), "y": ys.mean()}
+        for name, m in maps.items():
+            row[name] = m[pixels].mean()
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+image, centres = examples["conjunction"]
+items = items_of(image)
+print(len(items), "items found in the picture")
+items.round(2).head()
+```
+
+<pre class="tfs-printed" markdown="0"><code>18 items found in the picture</code></pre>
+
+<div class="tfs-table-wrap"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>x</th>
+      <th>y</th>
+      <th>red</th>
+      <th>green</th>
+      <th>vertical</th>
+      <th>horizontal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>366.5</td>
+      <td>24.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>422.5</td>
+      <td>27.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>143.0</td>
+      <td>26.5</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>366.5</td>
+      <td>84.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>306.5</td>
+      <td>89.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+
+```python
+maps = feature_maps(image)
+fig, axes = plt.subplots(1, 6, figsize=(12, 2.4))
+axes[0].imshow(image)
+axes[0].set_title("the display", fontsize=9)
+for ax, name in zip(axes[1:], ["red", "green", "vertical", "horizontal"]):
+    ax.imshow(maps[name], cmap="Greys")
+    ax.set_title(f"{name} map", fontsize=9)
+for ax in axes:
+    ax.set_xticks([])
+    ax.set_yticks([])
+priority = ndimage.gaussian_filter(
+    maps["red"].astype(float) + maps["vertical"].astype(float), 6
+)
+axes[5].imshow(priority, cmap="magma")
+axes[5].set_title("priority, red + vertical", fontsize=9)
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-04.png" alt="the display" loading="lazy">
+
+Each map, taken alone, is useless for this search: the red map lights up the target and every red horizontal bar, the vertical map the target and every green vertical bar.
+
+Adding the two maps the observer cares about gives the target 2 and every distractor 1, and the target lights up in the priority map. In a real brain the maps are noisy, and the noise decides how much of that advantage survives. That is the one quantity the serial stage needs.
+
+The serial stage gives each item a priority: the target gets `guidance` plus noise, every distractor gets noise alone, with the guidance measured in units of the noise's standard deviation.
+
+Attention visits items from the highest priority down. If the target is above a `threshold`, the search finds it; the number of visits is the target's rank.
+
+Items below the threshold are never visited, so a search for an absent target ends after the items above it, and so does a search whose target fell below it, which becomes a miss. Each visit costs a fixed time, on top of a base time for saying yes and another for saying no.
+
+Before fitting anything, a check we can do in our heads. With no guidance and no threshold, the target's rank among
+n items is equally likely to be anything from 1 to n, (n + 1)/2 visits on average, and an absent target needs all n.
+Each extra item adds half a visit when the target is there and a whole visit when it isn't: Treisman and Gelade's
+two to one. With three items, that is two visits and three.
+
+```python
+def visit_counts(guidance, threshold, n, trials, rng):
+    noise = rng.normal(size=(trials, n))
+    target = noise.copy()
+    target[:, 0] += guidance  # item 0 is the target
+    above = target > threshold
+    found = above[:, 0]
+    rank = 1 + (target[:, 1:] > target[:, :1]).sum(axis=1)
+    present = np.where(found, rank, np.maximum(above.sum(axis=1), 1))
+    absent = np.maximum((noise > threshold).sum(axis=1), 1)
+    return present, absent, found
+
+
+rng = np.random.default_rng(SEED)
+present, absent, found = visit_counts(0, -np.inf, 3, 100_000, rng)
+print("no guidance, three items, every item checked when the target is absent")
+print(f"  target present: {present.mean():.2f} items visited on average")
+print(f"  target absent:  {absent.mean():.2f}")
+```
+
+<pre class="tfs-printed" markdown="0"><code>no guidance, three items, every item checked when the target is absent
+  target present: 2.00 items visited on average
+  target absent:  3.00</code></pre>
+
+The simulation agrees. Now the fit: five numbers per search, guidance, threshold, time per visit and the two base times, chosen to match each group's mean correct reaction times at every set size and its misses.
+
+Each guess is scored on the same random draws, which keeps the score smooth enough for the Nelder–Mead simplex, an optimiser that needs no gradients, to follow.
+
+The bars are the same in feature and conjunction search, so once attention is on a bar, checking it should take the same time in both: we fit the conjunction first and give the feature search its time per visit.
+
+```python
+observed = {}
+for task in TASKS:
+    rows = search[search["task"] == task]
+    miss = 1 - rows[rows["present"]].groupby("set size")["correct"].mean()
+    observed[task] = (correct_rt[task], miss)
+
+
+def predict(params, task, trials=4000):
+    guidance, threshold, per_item, base_yes, base_no = params
+    rows = []
+    for n in SIZES:
+        rng = np.random.default_rng(n)
+        present, absent, found = visit_counts(guidance, threshold, n, trials, rng)
+        rows.append(
+            {
+                "set size": n,
+                "present": base_yes + per_item * present[found].mean(),
+                "absent": base_no + per_item * absent.mean(),
+                "misses": 1 - found.mean(),
+            }
+        )
+    return pd.DataFrame(rows).set_index("set size")
+
+
+def misfit(params, task):
+    rts, miss = observed[task]
+    pred = predict(params, task)
+    error_yes = (pred["present"] - rts[True]) / 20  # 20 ms of reaction time
+    error_no = (pred["absent"] - rts[False]) / 20
+    error_miss = (pred["misses"] - miss) / 0.01  # weigh as much as 1% of misses
+    return (error_yes**2 + error_no**2 + error_miss**2).sum()
+
+
+def fit(task, bounds):
+    best = None
+    for guidance in [0.5, 1.5, 3.0]:
+        for threshold in [-1.0, 0.0, 1.0]:
+            per_item = min(max(50, bounds[2][0]), bounds[2][1])
+            start = [guidance, threshold, per_item, 450, 500]
+            options = {"maxiter": 3000, "xatol": 1e-3, "fatol": 1e-3}
+            result = minimize(
+                misfit,
+                start,
+                args=(task,),
+                method="Nelder-Mead",
+                bounds=bounds,
+                options=options,
+            )
+            if best is None or result.fun < best.fun:
+                best = result
+    return best.x
+
+
+# guidance, threshold, ms per visit, base times for yes and no; time can't run backwards
+BOUNDS = [(0, 10), (-4, 4), (0, 300), (200, 1000), (200, 1000)]
+fits = {"conjunction": fit("conjunction", BOUNDS), "spatial": fit("spatial", BOUNDS)}
+# the same bars in both searches take the same time to check once attention is on them
+same_visit = fits["conjunction"][2]
+fits["feature"] = fit("feature", BOUNDS[:2] + [(same_visit, same_visit)] + BOUNDS[3:])
+for task in TASKS:
+    guidance, threshold, per_item, base_yes, base_no = fits[task]
+    print(
+        f"{task}: guidance {guidance:.2f}, threshold {threshold:.2f}, "
+        f"{per_item:.1f} ms per item, base {base_yes:.0f} / {base_no:.0f} ms"
+    )
+```
+
+<pre class="tfs-printed" markdown="0"><code>feature: guidance 4.45, threshold 2.48, 29.1 ms per item, base 402 / 445 ms
+conjunction: guidance 0.59, threshold -1.26, 29.1 ms per item, base 463 / 480 ms
+spatial: guidance 0.11, threshold -1.62, 99.1 ms per item, base 507 / 603 ms</code></pre>
+
+```python
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
+for ax, task in zip(axes, TASKS):
+    pred = predict(fits[task], task)
+    rts, miss = observed[task]
+    ax.plot(SIZES, rts[True].values, "o", color=COLORS["dec"], label="people, present")
+    ax.plot(SIZES, rts[False].values, "s", color=COLORS["dec"], label="people, absent")
+    ax.plot(SIZES, pred["present"], "-", color=COLORS["att"], label="Guided Search")
+    ax.plot(SIZES, pred["absent"], "--", color=COLORS["att"])
+    ax.set_title(TASK_NAMES[task], fontsize=9)
+    ax.set_xlabel("items on the screen")
+    ax.set_xticks(SIZES)
+axes[0].set_ylabel("mean correct reaction time, ms")
+axes[0].legend(fontsize=7, loc="upper left")
+plt.tight_layout()
+plt.show()
+comparison = []
+for task in TASKS:
+    pred = predict(fits[task], task)
+    rts, miss = observed[task]
+    for n in SIZES:
+        model_miss = pred.loc[n, "misses"]
+        comparison.append([task, n, round(100 * miss[n], 1), round(100 * model_miss, 1)])
+comparison = pd.DataFrame(comparison, columns=["task", "set size", "misses, %", "model, %"])
+comparison = comparison.pivot(
+    index="task", columns="set size", values=["misses, %", "model, %"]
+)
+table(comparison.loc[TASKS].reset_index())
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-05.png" alt="Output of the code above" loading="lazy">
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">(&#x27;task&#x27;, &#x27;&#x27;)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 18)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 18)</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td></tr></tbody></table></div>
+
+Guided Search fits all three searches with one mechanism and three amounts of guidance. The red bar among green ones sits 4.5 noise units above the rest and is visited first almost every time, so set size doesn't matter.
+
+The red vertical bar gets 0.59 units of guidance, enough to put it ahead of chance and too little to put it first, at 29 ms per visit.
+
+The 2 among 5s gets almost nothing, 0.11, because 2s and 5s share every feature and differ only in how the strokes are arranged, and each visit takes 99 ms, the time to tell a 2 from a 5 once you're looking at it.
+
+Treisman and Gelade read about 60 ms per item off their slopes, and Guided Search 6 has attention pick a new item *"approximately 20 times per second"*<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Reference 8: Wolfe, J. M. (2021). Guided Search 6.0: an updated model of visual search. Psychonomic Bulletin &amp; Review, 28(4), 1060–1092.">8</a>]</sup>.
+
+The misses are where Guided Search, in this form, is too simple. It predicts misses that barely change with the display, 2% to 4%, while people miss more as it grows.
+
+Guided Search 6 ends a search when a quitting signal, accumulating over time, reaches a threshold that grows with the number of items and moves after every mistake. Our fixed threshold can't do that. Here is one search through a display, with the fitted guidance and noise.
+
+```python
+guidance = fits["conjunction"][0]
+rng = np.random.default_rng(3)
+image, centres = search_display("conjunction", 24, True, rng)
+items = items_of(image)
+signal = items["red"] + items["vertical"]  # the target scores 2, every distractor 1
+noisy = signal + rng.normal(scale=1 / guidance, size=len(items))
+order = np.argsort(-noisy.values)
+target = int(np.argmax(signal.values))
+visited = []
+for k in order:
+    visited.append(k)
+    if k == target:
+        break
+path = items.loc[visited, ["x", "y"]].values
+fig, ax = plt.subplots(figsize=(4.6, 4.6))
+ax.imshow(image)
+ax.plot(path[:, 0], path[:, 1], "-", color=COLORS["att"], lw=1.2, alpha=0.7)
+for step, (x, y) in enumerate(path):
+    ax.text(x + 9, y - 9, str(step + 1), fontsize=9, color=COLORS["att"], fontweight="bold")
+ax.set_title(f"Attention reaches the target on visit {len(visited)}", fontsize=10)
+ax.set_xticks([])
+ax.set_yticks([])
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-06.png" alt="Output of the code above" loading="lazy">
+
+## 4. Search against the clock
+
+Wolfe's observers could look for as long as they liked, and they paid for hard searches in time. Treisman's
+illusory conjunctions, which come in section 8, appear when people can't: a display flashed for a fraction of a
+second and then masked.
+
+The same reaction times show what visual search looks like under time pressure, given one assumption. Suppose each person had to answer by a deadline, and every trial on which their answer would have come later became a coin toss.
+
+Then a hit is a yes in time or a lucky guess, and so is a false alarm, and the two give a sensitivity d′, the distance between the target-present and target-absent trials in units of noise: 0 is chance, and 3 is about seven errors in a hundred for an unbiased observer.
+
+Real deadlines also change how people search, which this arithmetic leaves out. What it keeps is the effect of the clock alone on the same search.
+
+```python
+def rates_by(deadline, rows):
+    present = rows[rows["present"]]
+    absent = rows[~rows["present"]]
+    late_p = present["rt"] > deadline
+    late_a = absent["rt"] > deadline
+    # an answer that would come after the deadline becomes a coin toss
+    hit = (present["said yes"] & ~late_p).mean() + 0.5 * late_p.mean()
+    false_alarm = (absent["said yes"] & ~late_a).mean() + 0.5 * late_a.mean()
+    return hit, false_alarm
+
+
+def d_prime(hit, false_alarm, floor=0.005):
+    hit = min(max(hit, floor), 1 - floor)
+    false_alarm = min(max(false_alarm, floor), 1 - floor)
+    return norm.ppf(hit) - norm.ppf(false_alarm)
+
+
+DEADLINES = [400, 500, 700, 1000, 1500]
+against_clock = []
+for task in TASKS:
+    for n in SIZES:
+        rows = search[(search["task"] == task) & (search["set size"] == n)]
+        for deadline in DEADLINES:
+            hit, false_alarm = rates_by(deadline, rows)
+            against_clock.append([task, n, deadline, d_prime(hit, false_alarm)])
+against_clock = pd.DataFrame(against_clock, columns=["task", "set size", "deadline", "d'"])
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
+for ax, task in zip(axes, TASKS):
+    rows = against_clock[against_clock["task"] == task]
+    for deadline, alpha in zip(DEADLINES, [0.25, 0.4, 0.6, 0.8, 1.0]):
+        line = rows[rows["deadline"] == deadline]
+        label = f"{deadline} ms"
+        ax.plot(SIZES, line["d'"], "o-", color=COLORS["dec"], alpha=alpha, label=label)
+    ax.set_title(TASK_NAMES[task], fontsize=9)
+    ax.set_xlabel("items on the screen")
+    ax.set_xticks(SIZES)
+axes[0].set_ylabel("sensitivity d′")
+axes[0].legend(fontsize=7, title="answer by", title_fontsize=7)
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-07.png" alt="answer by" loading="lazy">
+
+Under a deadline the cost of search moves from time into errors. Feature search keeps its flat line at every deadline: at 500 ms people are as good with eighteen items as with three.
+
+Conjunction search loses accuracy with every added item, and the earlier the deadline, the steeper the fall: at 700 ms, d′ drops from 3.0 with three items to 1.4 with eighteen.
+
+Spatial configuration search falls apart. A visual system with no time for serial attention keeps feature search and loses search for conjunctions as the display fills up.
+
+This is the benchmark a vision language model will be held to. Asked for a one-word yes or no, as it will be here,
+the model answers in one forward pass, with no way to spend more time on a harder display. If it has only the
+parallel half of vision, it should search like a person with a deadline.
+
+## 5. A vision language model searches
+
+Now the same displays for a machine. Qwen3-VL is Alibaba's open family of vision language models, released in the autumn of 2025 in sizes from 2 to 235 billion parameters<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Reference 9: Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631.">9</a>]</sup>.
+
+The 4-billion-parameter instruct model fits a free T4 in 16-bit floats and answers a question about a picture in a fraction of a second. We load it with the plain ("eager") attention code so that, in the next section, it can hand us its attention weights.
+
+```python
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+VLM = "Qwen/Qwen3-VL-4B-Instruct"  # Apache-2.0; in float16 it fits one T4
+if device == "cuda":
+    processor = AutoProcessor.from_pretrained(VLM)
+    processor.tokenizer.padding_side = (
+        "left"  # in a batch, every prompt ends at the last position
+    )
+    vlm = AutoModelForImageTextToText.from_pretrained(
+        VLM, dtype=torch.float16, device_map="cuda", attn_implementation="eager"
+    ).eval()
+    text_config = vlm.config.text_config
+    print(
+        f"{VLM}: {sum(p.numel() for p in vlm.parameters()) / 1e9:.1f} billion parameters, "
+        f"{text_config.num_hidden_layers} layers of {text_config.num_attention_heads} heads"
+    )
+else:
+    print("the vision language model needs a GPU; the people's half runs without one")
+```
+
+<pre class="tfs-printed" markdown="0"><code>Qwen/Qwen3-VL-4B-Instruct: 4.4 billion parameters, 36 layers of 32 heads</code></pre>
+
+```python
+def conversation(image, question):
+    content = [{"type": "image", "image": image}, {"type": "text", "text": question}]
+    return [{"role": "user", "content": content}]
+
+
+def prompts(images, questions):
+    conversations = [conversation(im, q) for im, q in zip(images, questions)]
+    options = {}
+    if (
+        "enable_thinking" in processor.chat_template
+    ):  # Qwen3.5 thinks aloud unless told not to
+        options["enable_thinking"] = False
+    return processor.apply_chat_template(
+        conversations,
+        tokenize=True,
+        add_generation_prompt=True,
+        return_dict=True,
+        return_tensors="pt",
+        processor_kwargs={"padding": True},
+        **options,
+    ).to(vlm.device)
+
+
+SEARCH_QUESTIONS = {
+    "feature": "Is there a red bar in this image? Answer yes or no.",
+    "conjunction": "Is there a red vertical bar in this image? Answer yes or no.",
+    "spatial": "Is there a digit 2 in this image? Answer yes or no.",
+}
+if device == "cuda":
+    image, centres = examples["conjunction"]
+    inputs = prompts([image], [SEARCH_QUESTIONS["conjunction"]])
+    ids = inputs["input_ids"][0]
+    image_tokens = (ids == vlm.config.image_token_id).sum().item()
+    print(
+        "patches of 16 x 16 pixels:",
+        inputs["image_grid_thw"][0].tolist(),
+        "(frames, rows, columns)",
+    )
+    print("image tokens after merging 2 x 2 patches:", image_tokens)
+    print("tokens in the whole prompt:", len(ids))
+    text = processor.tokenizer.decode(ids)
+    print(text.replace("<|image_pad|>" * image_tokens, f"<|image_pad|> x {image_tokens}"))
+```
+
+<pre class="tfs-printed" markdown="0"><code>patches of 16 x 16 pixels: [1, 28, 28] (frames, rows, columns)
+image tokens after merging 2 x 2 patches: 196
+tokens in the whole prompt: 221
+&lt;|im_start|&gt;user
+&lt;|vision_start|&gt;&lt;|image_pad|&gt; x 196&lt;|vision_end|&gt;Is there a red vertical bar in this image? Answer yes or no.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant</code></pre>
+
+```python
+def first_token(word):
+    return processor.tokenizer(word, add_special_tokens=False).input_ids[0]
+
+
+@torch.no_grad()
+def next_token_logprobs(images, questions):
+    inputs = prompts(images, questions)
+    logits = vlm(**inputs).logits[:, -1].float()
+    return torch.log_softmax(logits, dim=-1)
+
+
+if device == "cuda":
+    logprobs = next_token_logprobs([image], [SEARCH_QUESTIONS["conjunction"]])[0]
+    top = torch.topk(logprobs, 5)
+    for lp, k in zip(top.values, top.indices):
+        print(f"{processor.tokenizer.decode([k])!r:10} {lp.exp().item():.3f}")
+    YES = [first_token("Yes"), first_token("yes")]
+    NO = [first_token("No"), first_token("no")]
+```
+
+<pre class="tfs-printed" markdown="0"><code>&#x27;yes&#x27;      0.630
+&#x27;Yes&#x27;      0.370
+&#x27; yes&#x27;     0.000
+&#x27;YES&#x27;      0.000
+&#x27; Yes&#x27;     0.000</code></pre>
+
+```python
+def yes_margins(images, question, batch=16):
+    margins = []
+    for i in range(0, len(images), batch):
+        chunk = images[i : i + batch]
+        logprobs = next_token_logprobs(chunk, [question] * len(chunk))
+        yes = torch.logsumexp(logprobs[:, YES], dim=1)
+        no = torch.logsumexp(logprobs[:, NO], dim=1)
+        margins.extend((yes - no).tolist())
+    return np.array(margins)
+
+
+def auc(present, absent):
+    # how often a target-present display gets a higher yes margin than a target-absent one
+    above = (present[:, None] > absent[None, :]).mean()
+    ties = (present[:, None] == absent[None, :]).mean()
+    return above + 0.5 * ties
+
+
+def d_prime_from_auc(area, floor=0.005):
+    return math.sqrt(2) * norm.ppf(min(max(area, floor), 1 - floor))
+
+
+if device == "cuda":
+    rng = np.random.default_rng(SEED)
+    check = [search_display("conjunction", 12, k % 2 == 0, rng)[0] for k in range(8)]
+    one_by_one = np.array(
+        [yes_margins([im], SEARCH_QUESTIONS["conjunction"])[0] for im in check]
+    )
+    batched = yes_margins(check, SEARCH_QUESTIONS["conjunction"])
+    print("one at a time:", one_by_one.round(2))
+    print("in one batch: ", batched.round(2))
+```
+
+<pre class="tfs-printed" markdown="0"><code>one at a time: [ 20.11  10.96 -10.37  15.77  -3.07  -7.97  19.56   0.73]
+in one batch:  [ 20.14  11.24 -10.53  15.71  -3.16  -8.07  19.68   0.7 ]</code></pre>
+
+```python
+MODEL_SIZES = [3, 6, 12, 18, 24, 36, 48]
+REPEATS = 4 if SMOKE else 40
+if device == "cuda":
+    rng = np.random.default_rng(SEED)
+    start = time.time()
+    rows = []
+    for task in TASKS:
+        for n in MODEL_SIZES:
+            present = [search_display(task, n, True, rng)[0] for _ in range(REPEATS)]
+            absent = [search_display(task, n, False, rng)[0] for _ in range(REPEATS)]
+            yes_p = yes_margins(present, SEARCH_QUESTIONS[task])
+            yes_a = yes_margins(absent, SEARCH_QUESTIONS[task])
+            area = auc(yes_p, yes_a)
+            hits, false_alarms = (yes_p > 0).mean(), (yes_a > 0).mean()
+            rows.append([task, n, area, d_prime_from_auc(area), hits, false_alarms])
+    model_search = pd.DataFrame(
+        rows, columns=["task", "set size", "AUC", "d'", "hits", "false alarms"]
+    )
+    shown = len(TASKS) * len(MODEL_SIZES) * 2 * REPEATS
+    print(f"{shown} displays in {time.time() - start:.0f} s")
+    display(
+        table(
+            model_search.pivot(index="task", columns="set size", values="AUC")
+            .loc[TASKS]
+            .round(2)
+            .reset_index()
+        )
+    )
+```
+
+<pre class="tfs-printed" markdown="0"><code>1680 displays in 339 s</code></pre>
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">task</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">3</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">6</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">12</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">18</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">24</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">36</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">48</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.98</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.83</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.67</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.72</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.82</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.67</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.58</td></tr></tbody></table></div>
+
+```python
+def people_d_prime(task, deadline):
+    curve = []
+    for n in SIZES:
+        rows = search[(search["task"] == task) & (search["set size"] == n)]
+        curve.append(d_prime(*rates_by(deadline, rows)))
+    return np.array(curve)
+
+
+FINE = range(300, 2001, 25)
+if device == "cuda":
+    matches = {}
+    for task in TASKS:
+        model_curve = model_search[model_search["task"] == task].set_index("set size")["d'"]
+        model_curve = model_curve.loc[SIZES].values
+        errors = [((people_d_prime(task, d) - model_curve) ** 2).mean() for d in FINE]
+        matches[task] = list(FINE)[int(np.argmin(errors))]
+        if model_search[model_search["task"] == task]["AUC"].min() > 0.99:
+            print(f"{task}: the model is at ceiling at every set size")
+        else:
+            closest = matches[task]
+            print(
+                f"{task}: the model's d′ at 3 to 18 items is closest to people "
+                f"answering by {closest} ms"
+            )
+```
+
+<pre class="tfs-printed" markdown="0"><code>feature: the model is at ceiling at every set size
+conjunction: the model&#x27;s d′ at 3 to 18 items is closest to people answering by 575 ms
+spatial: the model&#x27;s d′ at 3 to 18 items is closest to people answering by 1150 ms</code></pre>
+
+```python
+if device == "cuda":
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
+    for ax, task in zip(axes, TASKS):
+        rows = model_search[model_search["task"] == task]
+        ax.plot(
+            rows["set size"], rows["d'"], "o-", color=COLORS["enc"], label=VLM.split("/")[1]
+        )
+        deadline = matches[task]
+        if model_search[model_search["task"] == task]["AUC"].min() <= 0.99:
+            label = f"people, answer by {deadline} ms"
+            curve = people_d_prime(task, deadline)
+            ax.plot(SIZES, curve, "s--", color=COLORS["dec"], label=label)
+        ax.plot(
+            SIZES,
+            people_d_prime(task, 4000),
+            "s:",
+            color=COLORS["dec"],
+            alpha=0.5,
+            label="people, no deadline",
+        )
+        ax.set_title(TASK_NAMES[task], fontsize=9)
+        ax.set_xlabel("items on the screen")
+        ax.set_xticks(MODEL_SIZES)
+    axes[0].set_ylabel("sensitivity d′")
+    for ax in axes:
+        ax.legend(fontsize=7, loc="upper right")
+    plt.tight_layout()
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-08.png" alt="Output of the code above" loading="lazy">
+
+The model finds the red bar among green ones without a single mistake at every set size, from 3 items to 48: an AUC of 1.00, the probability that a display with the target gets a stronger yes than a display without it.
+
+(We cap d′ at 3.64, the value for an AUC of 0.995, so a perfect score doesn't become infinite.)
+
+Conjunction search starts almost as well, 0.98 with three items, falls to 0.65 by twelve and stays between 0.60 and 0.72 after that, nearer a coin toss than a person. The 2 among 5s goes the same way, from 1.00 with three items to 0.59 with eighteen.
+
+Next to people answering against the clock, the curves line up. From 3 to 18 items the model's conjunction search is closest to people whose search is cut off at 575 ms after the display appears, and its search for the 2 to people cut off at 1,150 ms. In Wolfe's feature search, people's correct answers took 420 to 480 ms on average, so 575 ms leaves time for the parallel stage of vision and very little for anything after it.
+
+The model searches like a person who has seen the display and had no time to look through it.
+
+## 6. Where the model looks
+
+A Transformer's attention leaves a trace we can read. At the last position of the prompt, where the model is about to say yes or no, every head of every layer spreads its attention over the 196 image tokens.
+
+If that attention worked like Treisman's spotlight, it would settle on the target. If it works like the priority map of Guided Search, it should favour the target strongly when one feature defines it and weakly when it takes two.
+
+Each image token covers 32 × 32 pixels of the display, and each bar sits in one of them, so we can compare the
+attention on the target's token with the attention on an average distractor's token, layer by layer, over 30
+displays of 24 items for each search. The eager attention code returns the weights for all 36 layers at once.
+
+```python
+TOKEN = 32  # pixels per image token: 16-pixel patches merged two by two
+
+
+def token_of(x, y, columns):
+    return int(y // TOKEN) * columns + int(x // TOKEN)
+
+
+@torch.no_grad()
+def attention_to_image(image, question):
+    inputs = prompts([image], [question])
+    outputs = vlm(**inputs, output_attentions=True)
+    where = (inputs["input_ids"][0] == vlm.config.image_token_id).nonzero()[:, 0]
+    columns = inputs["image_grid_thw"][0, 2].item() // 2
+    # for every layer: how the last position spreads its attention over the image tokens
+    per_layer = torch.stack(
+        [a[0, :, -1, where].float().mean(0) for a in outputs.attentions]
+    )
+    return per_layer.cpu().numpy(), columns
+
+
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 1)
+    looks = []
+    trials = 3 if SMOKE else 30
+    for task in ["feature", "conjunction"]:
+        for _ in range(trials):
+            image, centres = search_display(task, 24, True, rng)
+            per_layer, columns = attention_to_image(image, SEARCH_QUESTIONS[task])
+            target = token_of(*centres[0], columns)
+            others = [token_of(x, y, columns) for x, y in centres[1:]]
+            # attention on the target's token and on the average distractor's token
+            looks.append(
+                {
+                    "task": task,
+                    "target": per_layer[:, target],
+                    "target xy": centres[0],
+                    "other": per_layer[:, others].mean(axis=1),
+                    "map": per_layer,
+                    "image": image,
+                }
+            )
+    layers = len(looks[0]["target"])
+    fig, ax = plt.subplots(figsize=(7.6, 3.6))
+    for task, colour in [("feature", COLORS["data"]), ("conjunction", COLORS["att"])]:
+        target = np.mean([look["target"] for look in looks if look["task"] == task], axis=0)
+        other = np.mean([look["other"] for look in looks if look["task"] == task], axis=0)
+        ax.plot(
+            range(1, layers + 1),
+            np.log2(target / other),
+            "o-",
+            color=colour,
+            ms=3,
+            label=task,
+        )
+    ax.axhline(0, color=COLORS["line"], lw=0.8)
+    ax.set_xlabel("layer of the language model")
+    ax.set_ylabel("log2 of target / distractor attention")
+    ax.set_title(
+        "How much more the answer looks at the target than at a distractor", fontsize=10
+    )
+    ax.legend(fontsize=8)
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-09.png" alt="How much more the answer looks at the target than at a distractor" loading="lazy">
+
+```python
+if device == "cuda":
+    target = np.mean(
+        [look["target"] for look in looks if look["task"] == "feature"], axis=0
+    )
+    other = np.mean([look["other"] for look in looks if look["task"] == "feature"], axis=0)
+    best_layer = int(np.argmax(target / other))  # where the feature target stands out most
+    feature_ratio = target[best_layer] / other[best_layer]
+    print(
+        f"layer {best_layer + 1}: the feature target gets {feature_ratio:.0f} times the "
+        "attention of an average distractor"
+    )
+    conj_target = np.mean(
+        [lk["target"] for lk in looks if lk["task"] == "conjunction"], axis=0
+    )
+    conj_other = np.mean(
+        [lk["other"] for lk in looks if lk["task"] == "conjunction"], axis=0
+    )
+    ratio = conj_target[best_layer] / conj_other[best_layer]
+    print(f"           the conjunction target gets {ratio:.1f} times")
+```
+
+<pre class="tfs-printed" markdown="0"><code>layer 24: the feature target gets 44 times the attention of an average distractor
+           the conjunction target gets 2.5 times</code></pre>
+
+```python
+def around_target(look, layer, reach=3):
+    # the attention on the tokens around the target, the target in the middle
+    grid = look["map"][layer].reshape(-1, columns)
+    x, y = look["target xy"]
+    row, col = int(y // TOKEN), int(x // TOKEN)
+    patch = np.full((2 * reach + 1, 2 * reach + 1), np.nan)
+    for dr in range(-reach, reach + 1):
+        for dc in range(-reach, reach + 1):
+            if 0 <= row + dr < grid.shape[0] and 0 <= col + dc < grid.shape[1]:
+                patch[dr + reach, dc + reach] = grid[row + dr, col + dc]
+    return patch / np.nanmean(grid)  # 1 is the average image token
+
+
+if device == "cuda":
+    fig, axes = plt.subplots(1, 4, figsize=(13, 3.4), layout="constrained")
+    for k, task in enumerate(["feature", "conjunction"]):
+        group = [look for look in looks if look["task"] == task]
+        # a typical display: the one whose target gets the median share at this layer
+        shares = [look["target"][best_layer] / look["other"][best_layer] for look in group]
+        look = group[int(np.argsort(shares)[len(shares) // 2])]
+        grid = look["map"][best_layer].reshape(-1, columns)
+        heat = np.kron(grid / grid.max(), np.ones((TOKEN, TOKEN)))  # one square per token
+        glow = np.zeros(heat.shape + (4,))
+        glow[..., :3] = matplotlib.colors.to_rgb(COLORS["att"])
+        glow[..., 3] = 0.85 * heat  # the more attention, the less transparent
+        axes[k].imshow(look["image"])
+        axes[k].imshow(glow)
+        x, y = look["target xy"]
+        axes[k].add_patch(plt.Circle((x, y), 24, fill=False, color=COLORS["dec"], lw=1.5))
+        axes[k].set_title(f"a typical {task} display", fontsize=9)
+        average = np.nanmean([around_target(look, best_layer) for look in group], axis=0)
+        shown = axes[k + 2].imshow(average, cmap="magma", vmin=0, vmax=8)
+        middle = average.shape[0] // 2
+        box = plt.Rectangle(
+            (middle - 0.5, middle - 0.5), 1, 1, fill=False, color=COLORS["dec"], lw=1.5
+        )
+        axes[k + 2].add_patch(box)
+        axes[k + 2].set_title(f"{task}, around the target", fontsize=9)
+    for ax in axes:
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.colorbar(shown, ax=list(axes[2:]), shrink=0.9, label="× an average token")
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-10.png" alt="Output of the code above" loading="lazy">
+
+In the first layers the answer barely tells the target from the distractors in either search. In feature search the preference builds from about layer 16 and peaks at layer 24 of 36, where the red bar gets 44 times the attention of an average green one.
+
+In conjunction search the target gets 2.5 times the attention of an average distractor at the same layer, and less elsewhere. Averaged over all 30 displays, the tokens around the target show it plainly, a bright centre for the feature target and nothing in particular for the conjunction target.
+
+One display at a time looks messier. Much of the answer's attention goes to a few tokens of empty background, which
+Transformers use as scratch space; in vision transformers such tokens were described by Timothée Darcet and
+colleagues<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Reference 10: Darcet, T., Oquab, M., Mairal, J., &amp; Bojanowski, P. (2024). Vision transformers need registers. ICLR 2024.">10</a>]</sup>. For search, what matters is how the rest is
+shared among the bars.
+
+This behaves like the parallel stage of Guided Search, with the same ordering. A single feature that sets the target apart gives it a large lead; a conjunction, whose halves are shared with every distractor, gives it a small one, as the 4.5 and 0.59 noise units fitted to people did.
+
+People follow a weak priority map with serial visits that check one item at a time. Asked for one yes or no, the model makes no visits, so a small lead becomes a weak answer.
+
+## 7. How many dots
+
+In 1871 the economist William Stanley Jevons threw handfuls of black beans into a box, glanced at them and called out how many there were, 1,027 times. With three or four beans he was never wrong; five he got wrong 5% of the time, and his errors grew from there<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Reference 11: Jevons, W. S. (1871). The power of numerical discrimination. Nature, 3(67), 281–282.">11</a>]</sup>.
+
+Nearly eighty years later E. L. Kaufman and colleagues named the effortless range *subitizing*, from the Latin *subitus*, sudden<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Reference 12: Kaufman, E. L., Lord, M. W., Reese, T. W., &amp; Volkmann, J. (1949). The discrimination of visual number. American Journal of Psychology, 62(4), 498–525.">12</a>]</sup>. People take in up to about four things at a glance and estimate larger sets, with errors that grow with the number.
+
+Counting is also where vision language models are famously weak, and Campbell and colleagues found their accuracy collapsing above five objects. Samuel Cheyette and Steven Piantadosi measured the human side with the clock running.
+
+People saw between 1 and 15 dots, flashed for 40, 80, 160, 320 or 640 ms and followed by a noise mask, and typed how many they had seen<sup class="cite">[<a href="#ref-13" id="cite-14" data-ref="13" aria-label="Reference 13: Cheyette, S. J., &amp; Piantadosi, S. T. (2020). A unified account of numerosity perception. Nature Human Behaviour, 4(12), 1265–1272. Data: OSF.">13</a>]</sup>.
+
+Their trials are on OSF without a licence, so the notebook downloads them and shows only summaries. The file has one row per dot; we keep one per trial.
+
+```python
+columns = ["uniqueid", "cond", "trial_id", "exp_dur", "n_shown", "n_guess"]
+path = fetch("https://osf.io/download/2r96z/", "numerosity.csv")
+dots = pd.read_csv(path, usecols=columns)
+trials = dots.drop_duplicates(["uniqueid", "trial_id"])  # the file has one row per dot
+timed = trials[trials["cond"] == "DURATION"]
+exposures = sorted(int(t) for t in timed["exp_dur"].unique())
+people = timed["uniqueid"].nunique()
+print(f"{people} people, {len(timed):,} trials, exposures {exposures} ms")
+exact = timed["n_guess"] == timed["n_shown"]
+people_count = exact.groupby([timed["exp_dur"], timed["n_shown"]]).mean().unstack("exp_dur")
+EXPOSURES = list(people_count.columns)
+fig, ax = plt.subplots(figsize=(7.6, 3.8))
+for exposure, alpha in zip(EXPOSURES, [0.25, 0.4, 0.6, 0.8, 1.0]):
+    ax.plot(
+        people_count.index,
+        people_count[exposure] * 100,
+        "o-",
+        color=COLORS["dec"],
+        alpha=alpha,
+        label=f"{exposure} ms",
+    )
+ax.set_xlabel("dots shown")
+ax.set_ylabel("exact answers, %")
+ax.set_xticks(range(1, 16))
+ax.legend(fontsize=8, title="dots visible for", title_fontsize=8)
+ax.set_title("People count small sets at a glance and estimate the rest", fontsize=10)
+plt.show()
+table((people_count * 100).round(0).astype(int).reset_index())
+```
+
+<pre class="tfs-printed" markdown="0"><code>379 people, 52,995 trials, exposures [40, 80, 160, 320, 640] ms</code></pre>
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-11.png" alt="dots visible for" loading="lazy">
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">n_shown</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">40</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">80</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">160</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">320</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">640</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">86</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">96</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">86</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">96</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">78</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">97</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">39</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">75</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">87</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">94</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">74</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">84</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">35</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">53</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">53</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">35</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">45</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">18</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td></tr></tbody></table></div>
+
+Seen for 640 ms, one to four dots are counted almost without error, 94% to 97% of the time, five 84% and six 68%, and from eleven dots on the exact answer is a lucky estimate, 11% to 19% of the time.
+
+Shorten the exposure and the range shrinks from the top: four dots are still 87% right at 320 ms, three are 90% right at 160 ms and two 86% at 80 ms, while at 40 ms even a single dot is reported correctly only 68% of the time.
+
+Cheyette and Piantadosi read this as a subitizing range that *"flexibly responds to the amount of information that is visually available"*.
+
+The model gets the same task: dots on a grey ground, between 1 and 15 of them, and the question "How many dots are in this image?".
+
+Campbell and colleagues found that counting got easier for their models when every object had its own colour, so we draw the dots twice, all dark and in eight colours, 20 displays of each kind for every number, and read the model's short answers.
+
+```python
+# the eight colours of the letter study in section 8: tab10 without grey and olive
+PALETTE = {
+    "blue": "#1f77b4",
+    "orange": "#ff7f0e",
+    "green": "#2ca02c",
+    "red": "#d62728",
+    "purple": "#9467bd",
+    "brown": "#8c564b",
+    "pink": "#e377c2",
+    "cyan": "#17becf",
+}
+
+
+def dot_display(n, rng, coloured=False):
+    image = Image.new("RGB", (448, 448), (128, 128, 128))
+    draw = ImageDraw.Draw(image)
+    step = 448 / 8
+    for k in rng.choice(64, n, replace=False):
+        row, col = divmod(int(k), 8)
+        x = (col + 0.5) * step + rng.uniform(-12, 12)
+        y = (row + 0.5) * step + rng.uniform(-12, 12)
+        r = rng.uniform(7, 13)
+        colour = list(PALETTE.values())[rng.integers(8)] if coloured else (26, 26, 26)
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=colour)
+    return image
+
+
+@torch.no_grad()
+def short_answers(images, question, batch=16, tokens=4):
+    answers = []
+    for i in range(0, len(images), batch):
+        chunk = images[i : i + batch]
+        inputs = prompts(chunk, [question] * len(chunk))
+        out = vlm.generate(**inputs, max_new_tokens=tokens, do_sample=False)
+        new = out[:, inputs["input_ids"].shape[1] :]
+        answers.extend(processor.tokenizer.batch_decode(new, skip_special_tokens=True))
+    return answers
+
+
+def as_number(answer):
+    digits = "".join(ch for ch in answer if ch.isdigit())
+    return int(digits) if digits else -1
+
+
+COUNT_QUESTION = "How many dots are in this image? Answer with a number."
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 2)
+    rows = []
+    repeats = 2 if SMOKE else 20
+    for coloured in [False, True]:
+        for n in range(1, 16):
+            images = [dot_display(n, rng, coloured) for _ in range(repeats)]
+            for answer in short_answers(images, COUNT_QUESTION):
+                rows.append([coloured, n, as_number(answer)])
+    model_count = pd.DataFrame(rows, columns=["coloured", "dots", "answer"])
+    model_exact = (
+        (model_count["answer"] == model_count["dots"])
+        .groupby([model_count["coloured"], model_count["dots"]])
+        .mean()
+        .unstack("coloured")
+    )
+    errors = []
+    for exposure in EXPOSURES:
+        errors.append(((people_count[exposure] - model_exact[False]) ** 2).mean())
+    closest = EXPOSURES[int(np.argmin(errors))]
+    print(
+        f"the model's exact answers are closest to people who saw the dots for {closest} ms"
+    )
+```
+
+<pre class="tfs-printed" markdown="0"><code>the model&#x27;s exact answers are closest to people who saw the dots for 640 ms</code></pre>
+
+```python
+if device == "cuda":
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    for ax, coloured in zip(axes, [False, True]):
+        for exposure, alpha in zip(EXPOSURES, [0.2, 0.3, 0.45, 0.6, 0.8]):
+            ax.plot(
+                people_count.index,
+                people_count[exposure] * 100,
+                "-",
+                color=COLORS["dec"],
+                alpha=alpha,
+                lw=1.2,
+            )
+        ax.plot(
+            model_exact.index,
+            model_exact[coloured] * 100,
+            "o-",
+            color=COLORS["enc"],
+            label=VLM.split("/")[1],
+        )
+        ax.plot([], [], "-", color=COLORS["dec"], label="people, 40 to 640 ms")
+        ax.set_xlabel("dots shown")
+        ax.set_xticks(range(1, 16))
+        ax.set_title("dark dots" if not coloured else "dots in eight colours", fontsize=10)
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("exact answers, %")
+    plt.tight_layout()
+    plt.show()
+    for coloured, label in [(False, "dark"), (True, "coloured")]:
+        group = model_count[model_count["coloured"] == coloured]
+        for low, high in [(1, 6), (7, 15)]:
+            rows = group[(group["dots"] >= low) & (group["dots"] <= high)]
+            exact = (rows["answer"] == rows["dots"]).mean()
+            print(f"{low} to {high} {label} dots: {exact:.0%} exact")
+    dark = model_count[~model_count["coloured"]]
+    for n in [9, 11, 12, 13, 14]:
+        common = dark[dark["dots"] == n]["answer"].value_counts().head(3).to_dict()
+        print(f"{n} dark dots, the model's most common answers: {common}")
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-12.png" alt="dark dots" loading="lazy">
+
+<pre class="tfs-printed" markdown="0"><code>1 to 6 dark dots: 99% exact
+7 to 15 dark dots: 44% exact
+1 to 6 coloured dots: 98% exact
+7 to 15 coloured dots: 59% exact
+9 dark dots, the model&#x27;s most common answers: {8: 10, 9: 7, 10: 3}
+11 dark dots, the model&#x27;s most common answers: {10: 17, 12: 2, 13: 1}
+12 dark dots, the model&#x27;s most common answers: {13: 11, 12: 4, 14: 3}
+13 dark dots, the model&#x27;s most common answers: {14: 13, 13: 4, 15: 2}
+14 dark dots, the model&#x27;s most common answers: {15: 12, 14: 6, 16: 1}</code></pre>
+
+Up to six dots the model is nearly perfect, 99% exact for dark dots and 98% for coloured ones, better than people at any exposure. Beyond six it estimates, and its estimates have favourite numbers.
+
+Eleven dots are called ten 17 times out of 20, twelve to fourteen dots are usually called one more than they are, and ten and fifteen dots come out right far more often than their neighbours.
+
+Colour helps, as Campbell and colleagues found: from 7 to 15 dots, exact answers rise from 44% for dark dots to 59% for coloured ones.
+
+Matched on exact answers, the model counts most like people who saw the dots for 640 ms, the longest exposure in
+the study. Its errors follow their own pattern, with round numbers pulling its estimates, where people's estimates
+simply spread out as the number grows.
+
+## 8. Illusory conjunctions
+
+Anne Treisman and Hilary Schmidt flashed a row of coloured letters between two black digits and asked people for the digits first ([Treisman & Schmidt, 1982](https://doi.org/10.1016/0010-0285(82)90006-8)).
+
+The digits held attention, the flash was brief, and when people then reported the letters, they often gave a letter the colour of its neighbour. They called these errors illusory conjunctions: the features were seen, and joined wrongly.
+
+Forty years later Lukas Gunschera and colleagues ran the same task online with 200 men, as part of a study of psychopathy (psychopathic traits turned out to have nothing to do with it), and put the data on OSF under CC BY 4.0 <sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Reference 14: Gunschera, L. J., Verschuere, B., Murphy, R. A., Temple-McCune, A., Dutton, K., &amp; Fox, E. (2023). No impaired integration in psychopathy: evidence from an illusory conjunction paradigm. Personality Disorders: Theory, Research, and Treatment, 14(5), 479–489. Data: OSF, CC BY 4.0.">14</a>]</sup>.
+
+A fixation cross for 250 ms, then for 150 ms a string like 7 H X T 4: three letters in three of eight colours, one of them the target X or N, the others from H, S, T and O. People typed the two digits and then clicked the colour of the target letter.
+
+```python
+path = fetch("https://osf.io/download/vs8qw/", "conjunctions.csv")
+raw = pd.read_csv(path, low_memory=False)
+flashes = raw[raw["blockcode"].astype(str).str.startswith("ICT")]
+flashes = flashes[flashes["trialcode"] == "colorResponse"]
+# the response buttons follow the order of PALETTE
+button = flashes["colorResponse"].str.replace("shape", "").astype(int)
+answer = button.map(lambda k: list(PALETTE.values())[k - 1])
+others = (answer == flashes["d1_color"]) | (answer == flashes["d2_color"])
+people_letters = pd.DataFrame(
+    {
+        "person": flashes["subject"],
+        "right colour": answer == flashes["t_color"],
+        "another letter's colour": others,
+        "a colour not on the screen": (answer != flashes["t_color"]) & ~others,
+    }
+)
+print(
+    f"{people_letters['person'].nunique()} people, {len(people_letters):,} flashes of "
+    f"{flashes['targetDuration'].iloc[0]} ms"
+)
+digits_right = (flashes["digitResponse"] == flashes["correctdigit"]).mean()
+print(f"both digits right on {digits_right:.0%} of trials")
+table(
+    people_letters.drop(columns="person")
+    .mean()
+    .mul(100)
+    .round(1)
+    .rename("% of answers")
+    .reset_index()
+    .rename(columns={"index": "answer"})
+)
+```
+
+<pre class="tfs-printed" markdown="0"><code>200 people, 20,000 flashes of 150 ms
+both digits right on 90% of trials</code></pre>
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">answer</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">% of answers</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">right colour</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50.80</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">another letter&#x27;s colour</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26.40</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a colour not on the screen</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">22.80</td></tr></tbody></table></div>
+
+```python
+def mixture_from_rates(right, others, absent, colours, distractors):
+    # right, others, absent: shares of answers; the model: knows (a), swaps (b), guesses (g)
+    per_colour_guess = absent / (colours - 1 - distractors)
+    guess = per_colour_guess * colours
+    swap = others - distractors * per_colour_guess
+    know = right - per_colour_guess
+    return know, swap, guess
+
+
+people_shares = people_letters.drop(columns="person").mean()
+people_other = people_shares["another letter's colour"]
+errors = people_other + people_shares["a colour not on the screen"]
+print(
+    f"of the wrong answers, {people_other / errors:.0%} are another letter's colour; "
+    f"a blind guess would give {2 / 7:.0%}"
+)
+know, swap, guess = mixture_from_rates(*people_shares.values, colours=8, distractors=2)
+print(
+    f"people after 150 ms: know the colour {know:.1%}, take another letter's {swap:.1%}, "
+    f"guess {guess:.1%}"
+)
+```
+
+<pre class="tfs-printed" markdown="0"><code>of the wrong answers, 54% are another letter&#x27;s colour; a blind guess would give 29%
+people after 150 ms: know the colour 46.3%, take another letter&#x27;s 17.3%, guess 36.5%</code></pre>
+
+People get it wrong half the time. A blind guess would land on one of the two other letters' colours 2 times in 7, 29% of the errors; here 54% of the errors take another letter's colour.
+
+A discrete version of the mixture model that Paul Bays and colleagues fit to colour memory (section 9), solved in closed form, says how much of each kind there is: with probability $$\alpha$$ a person knows the colour, with $$\beta$$ they take another letter's, with $$\gamma$$ they guess among all eight.
+
+Then the right colour comes up with probability $$\alpha+\gamma/8$$, each of the other letters' colours with $$\beta/2+\gamma/8$$, and each absent colour with $$\gamma/8$$, three equations that give the three shares.
+
+After 150 ms people know the colour 46% of the time, give the target another letter's colour 17% of the time and guess the rest.
+
+Now the machine. We draw strings like the ones Gunschera's participants saw, on the same light grey with the same eight colours, and ask *"What colour is the letter X?"*, listing the eight colour names.
+
+The model's first answer token gives a probability for each name, so every string gives us the model's whole leaning across the eight colours, and that is what we average.
+
+Two things vary that were fixed in Gunschera's study: the number of letters, 3, 5 or 7, and how close together they are, from 48 pixels between neighbours down to 12, with the letters shrinking to fit. An image token is 32 pixels wide, so below that spacing two or three letters fall into one token.
+
+```python
+from matplotlib import font_manager
+from PIL import ImageFont
+
+FONT = font_manager.findfont("DejaVu Sans:bold")
+TARGETS, OTHER_LETTERS = ["X", "N"], list("HSTOKL")
+
+
+def letter_string(n, spacing, rng):
+    target = TARGETS[rng.integers(2)]
+    letters = [target] + list(rng.choice(OTHER_LETTERS, n - 1, replace=False))
+    order = rng.permutation(n)
+    letters = [letters[i] for i in order]
+    colours = list(rng.choice(list(PALETTE), n, replace=False))
+    digits = [str(d) for d in rng.integers(1, 10, 2)]
+    image = Image.new("RGB", (448, 224), "#fafaf9")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(FONT, int(round(spacing * 1.15)))
+    marks = [(digits[0], "#000000")]
+    marks += [(letter, PALETTE[c]) for letter, c in zip(letters, colours)]
+    marks += [(digits[1], "#000000")]
+    x = 224 - spacing * (len(marks) - 1) / 2
+    for mark, colour in marks:
+        draw.text((x, 112), mark, fill=colour, font=font, anchor="mm")
+        x += spacing
+    where = letters.index(target)
+    rest = [c for i, c in enumerate(colours) if i != where]
+    return image, target, colours[where], rest
+
+
+rng = np.random.default_rng(SEED)
+fig, axes = plt.subplots(1, 3, figsize=(10, 1.9))
+for ax, (n, spacing) in zip(axes, [(3, 48), (5, 24), (7, 16)]):
+    image, target, colour, rest = letter_string(n, spacing, rng)
+    ax.imshow(image)
+    ax.set_title(f"{n} letters, {spacing} px apart; {target} is {colour}", fontsize=9)
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-13.png" alt="Output of the code above" loading="lazy">
+
+```python
+NAMES = list(PALETTE)
+ANSWER_COLOURS = "Answer with one word: " + ", ".join(NAMES[:-1]) + " or " + NAMES[-1] + "."
+if device == "cuda":
+    COLOUR_TOKENS = [first_token(name) for name in NAMES]
+    print("first tokens:", [processor.tokenizer.decode([t]) for t in COLOUR_TOKENS])
+    assert len(set(COLOUR_TOKENS)) == len(NAMES)  # each colour starts with its own token
+
+
+def colour_probabilities(images, questions, batch=16):
+    out = []
+    for i in range(0, len(images), batch):
+        logprobs = next_token_logprobs(images[i : i + batch], questions[i : i + batch])
+        out.append(torch.softmax(logprobs[:, COLOUR_TOKENS], dim=1).cpu().numpy())
+    return np.concatenate(out)
+
+
+def answer_shares(probabilities, right, rest):
+    # the model's probability for the right colour, the other items' colours and the rest
+    shares = []
+    for p, colour, others in zip(probabilities, right, rest):
+        k = NAMES.index(colour)
+        on_screen = [NAMES.index(c) for c in others]
+        shares.append([p[k], p[on_screen].sum(), 1 - p[k] - p[on_screen].sum()])
+    return np.array(shares).mean(axis=0)
+
+
+SPACINGS = [12, 16, 24, 32, 48]
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 3)
+    rows = []
+    repeats = 4 if SMOKE else 40
+    for n in [3, 5, 7]:
+        for spacing in SPACINGS:
+            if (n + 2) * spacing > 440:
+                continue  # the string wouldn't fit the picture
+            strings = [letter_string(n, spacing, rng) for _ in range(repeats)]
+            questions = [
+                f"What colour is the letter {s[1]}? {ANSWER_COLOURS}" for s in strings
+            ]
+            p = colour_probabilities([s[0] for s in strings], questions)
+            right, others, absent = answer_shares(
+                p, [s[2] for s in strings], [s[3] for s in strings]
+            )
+            rows.append([n, spacing, right, others, absent])
+    columns = [
+        "letters",
+        "spacing",
+        "right colour",
+        "another letter's",
+        "not on the screen",
+    ]
+    model_letters = pd.DataFrame(rows, columns=columns)
+    display(table(model_letters.round(3)))
+```
+
+<pre class="tfs-printed" markdown="0"><code>first tokens: [&#x27;blue&#x27;, &#x27;orange&#x27;, &#x27;green&#x27;, &#x27;red&#x27;, &#x27;purple&#x27;, &#x27;brown&#x27;, &#x27;pink&#x27;, &#x27;cyan&#x27;]</code></pre>
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">letters</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">spacing</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">right colour</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">another letter&#x27;s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">not on the screen</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.52</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.11</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.35</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.02</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.52</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.83</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.19</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.98</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.02</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr></tbody></table></div>
+
+```python
+if device == "cuda":
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    for n, alpha in zip([3, 5, 7], [0.45, 0.7, 1.0]):
+        rows = model_letters[model_letters["letters"] == n]
+        ax.plot(
+            rows["spacing"],
+            rows["another letter's"] * 100,
+            "o-",
+            color=COLORS["enc"],
+            alpha=alpha,
+            label=f"{VLM.split('/')[1]}, {n} letters",
+        )
+    ax.axhline(
+        people_other * 100,
+        color=COLORS["dec"],
+        ls="--",
+        lw=1.2,
+        label="people, 3 letters flashed for 150 ms",
+    )
+    ax.axvline(TOKEN, color=COLORS["line"], lw=0.8)
+    ax.text(
+        TOKEN + 0.6,
+        ax.get_ylim()[1] * 0.92,
+        "one image token",
+        fontsize=8,
+        color=COLORS["muted"],
+    )
+    ax.set_xlabel("distance between neighbouring letters, pixels")
+    ax.set_ylabel("answers with another letter's colour, %")
+    ax.set_xticks(SPACINGS)
+    ax.legend(fontsize=8)
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-14.png" alt="Output of the code above" loading="lazy">
+
+With the letters 48 pixels apart, one to a token, the model names the target's colour 99% of the time or better, whatever the number of letters. Bring them closer and it starts doing what Treisman's subjects did.
+
+At 12 pixels, two or three letters share each token, and with three letters the model puts 38% of its probability on the two other letters' colours and 11% on the five colours that aren't there: 19% per colour on the screen against 2% per absent one, far from the even spread a blind guess would give. These are illusory conjunctions.
+
+With more letters the share of other letters' colours grows, 59% with five and 71% with seven, though with seven only one colour is left absent, so that row says little about where the errors come from.
+
+All the curves fall steeply until about one token per letter and are close to zero beyond it. At 12 pixels the letters are only 14 pixels tall, and some errors may come from not finding the X at all.
+
+People make the same kind of error for a related reason. Asher Cohen and Richard Ivry flashed two coloured letters outside the focus of attention and found illusory conjunctions *"only if the letters were less than 1 degree apart"*; inside the focus of attention distance didn't matter<sup class="cite">[<a href="#ref-15" id="cite-16" data-ref="15" aria-label="Reference 15: Cohen, A., &amp; Ivry, R. (1989). Illusory conjunctions inside and outside the focus of attention. Journal of Experimental Psychology: Human Perception and Performance, 15(4), 650–663.">15</a>]</sup>.
+
+Their explanation was that features outside attention are registered with only coarse information about where they are. A vision language model's coarse location is its image token. Two letters in one token become one vector, a mixture of two colours and two shapes, and nothing downstream in this model takes them apart again.
+
+The same question can be asked of shapes, and in Treisman's other format, a free report of everything on the
+screen. Here are the shapes, eight kinds in eight colours, drawn large on a 4 × 4 grid or small on an 8 × 8 one.
+
+```python
+SHAPE_NAMES = [
+    "circle",
+    "square",
+    "triangle",
+    "star",
+    "diamond",
+    "hexagon",
+    "cross",
+    "heart",
+]
+
+
+def polygon(cx, cy, r, points, start=-math.pi / 2, inner=None):
+    corners = []
+    steps = points * 2 if inner else points
+    for k in range(steps):
+        a = start + 2 * math.pi * k / steps
+        radius = inner * r if inner and k % 2 else r
+        corners.append((cx + radius * math.cos(a), cy + radius * math.sin(a)))
+    return corners
+
+
+def draw_shape(draw, x, y, kind, colour, r):
+    if kind == "circle":
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=colour)
+    elif kind == "square":
+        draw.rectangle(
+            [x - 0.85 * r, y - 0.85 * r, x + 0.85 * r, y + 0.85 * r], fill=colour
+        )
+    elif kind == "triangle":
+        draw.polygon(polygon(x, y + 0.2 * r, 1.1 * r, 3), fill=colour)
+    elif kind == "star":
+        draw.polygon(polygon(x, y, 1.1 * r, 5, inner=0.45), fill=colour)
+    elif kind == "diamond":
+        draw.polygon(
+            [(x, y - r), (x + 0.75 * r, y), (x, y + r), (x - 0.75 * r, y)], fill=colour
+        )
+    elif kind == "hexagon":
+        draw.polygon(polygon(x, y, r, 6, start=0), fill=colour)
+    elif kind == "cross":
+        t = 0.38 * r
+        draw.rectangle([x - r, y - t, x + r, y + t], fill=colour)
+        draw.rectangle([x - t, y - r, x + t, y + r], fill=colour)
+    else:  # a heart: two circles and a triangle
+        a = 0.55 * r
+        draw.ellipse([x - 2 * a, y - 1.6 * a, x, y + 0.4 * a], fill=colour)
+        draw.ellipse([x, y - 1.6 * a, x + 2 * a, y + 0.4 * a], fill=colour)
+        draw.polygon(
+            [(x - 1.95 * a, y - 0.3 * a), (x + 1.95 * a, y - 0.3 * a), (x, y + 1.9 * a)],
+            fill=colour,
+        )
+
+
+def scene(objects, rng, grid, r):
+    image = Image.new("RGB", (448, 448), "white")
+    draw = ImageDraw.Draw(image)
+    step = 448 / grid
+    for (colour, kind), k in zip(
+        objects, rng.choice(grid * grid, len(objects), replace=False)
+    ):
+        row, col = divmod(int(k), grid)
+        x = (col + 0.5) * step + rng.uniform(-(step / 2 - r - 3), step / 2 - r - 3)
+        y = (row + 0.5) * step + rng.uniform(-(step / 2 - r - 3), step / 2 - r - 3)
+        draw_shape(draw, x, y, kind, PALETTE[colour], r)
+    return image
+
+
+rng = np.random.default_rng(SEED)
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.5))
+for ax, (grid, r) in zip(axes, [(4, 22), (8, 11)]):
+    objects = list(
+        zip(rng.choice(NAMES, 6, replace=False), rng.choice(SHAPE_NAMES, 6, replace=False))
+    )
+    ax.imshow(scene(objects, rng, grid, r))
+    ax.set_title(
+        "large, on a 4 x 4 grid" if grid == 4 else "small, on an 8 x 8 grid", fontsize=10
+    )
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-15.png" alt="large, on a 4 x 4 grid" loading="lazy">
+
+First the free report: scenes of 4, 6 and 8 large shapes, spread over the picture, with colours and shapes drawn at random so that several objects often share a colour or a shape, the condition in which Campbell's models made most of their mistakes.
+
+The model lists the shapes, and we score every item it reports as right, as an illusory conjunction (a colour and a shape that were both in the scene, on different objects) or as a feature error (a colour or a shape that wasn't there at all).
+
+A random wrong answer would sometimes be a conjunction by accident, so we also compute how often, for each scene.
+
+```python
+DESCRIBE = (
+    "List every shape in the image, one per line, as its colour and its shape, for example "
+    "'red circle'. Colours: "
+    + ", ".join(NAMES)
+    + ". Shapes: "
+    + ", ".join(SHAPE_NAMES)
+    + "."
+)
+
+
+def read_list(answer):
+    found = []
+    for line in answer.lower().splitlines():
+        colour = [c for c in NAMES if c in line]
+        kind = [k for k in SHAPE_NAMES if k in line]
+        if len(colour) == 1 and len(kind) == 1:
+            found.append((colour[0], kind[0]))
+    return found
+
+
+def chance_conjunction(objects):
+    # if a wrong answer were a random colour and shape, how often would it be a conjunction?
+    colours = {c for c, k in objects}
+    kinds = {k for c, k in objects}
+    wrong = len(NAMES) * len(SHAPE_NAMES) - len(set(objects))
+    conjunctions = len(colours) * len(kinds) - len(set(objects))
+    return conjunctions / wrong
+
+
+def classify(reported, objects):
+    colours = {c for c, k in objects}
+    kinds = {k for c, k in objects}
+    if reported in objects:
+        return "right"
+    if reported[0] in colours and reported[1] in kinds:
+        return "illusory conjunction"  # both features were there, on different objects
+    return "feature error"  # a colour or a shape that wasn't there at all
+
+
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 4)
+    rows = []
+    repeats = 2 if SMOKE else 24
+    for n in [4, 6, 8]:
+        scenes = []
+        for _ in range(repeats):
+            # colours and shapes repeat, so objects share features
+            colours = rng.choice(NAMES, n)
+            kinds = rng.choice(SHAPE_NAMES, n)
+            objects = list(zip(colours, kinds))
+            scenes.append((scene(objects, rng, 4, 22), objects))
+        answers = short_answers([s[0] for s in scenes], DESCRIBE, batch=8, tokens=12 * n)
+        for (_, objects), answer in zip(scenes, answers):
+            for reported in read_list(answer):
+                rows.append([n, classify(reported, objects), chance_conjunction(objects)])
+    reports = pd.DataFrame(rows, columns=["objects", "report", "chance"])
+    shares = pd.crosstab(reports["objects"], reports["report"], normalize="index") * 100
+    display(table(shares.round(1).reset_index()))
+    wrong = reports[reports["report"] != "right"]
+    for n, group in wrong.groupby("objects"):
+        observed = (group["report"] == "illusory conjunction").mean()
+        print(
+            f"{n} objects: {observed:.0%} of wrong reports are illusory conjunctions, "
+            f"{group['chance'].mean():.0%} if errors were random"
+        )
+    print("one description:", answers[-1].replace("\n", "; "))
+    print("what was there:  ", "; ".join(f"{c} {k}" for c, k in scenes[-1][1]))
+```
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">objects</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">feature error</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">illusory conjunction</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">right</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">92.60</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">87.40</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">85.90</td></tr></tbody></table></div>
+
+<pre class="tfs-printed" markdown="0"><code>4 objects: 14% of wrong reports are illusory conjunctions, 8% if errors were random
+6 objects: 24% of wrong reports are illusory conjunctions, 28% if errors were random
+8 objects: 54% of wrong reports are illusory conjunctions, 39% if errors were random
+one description: cyan heart; brown triangle; blue square; orange star; red circle; orange cross
+what was there:   blue square; brown hexagon; red circle; red cross; orange cross; cyan heart; orange star; brown diamond</code></pre>
+
+In free report the model is good with large shapes: 93% of the items it lists are right with four shapes and 86% with eight. Its errors change as the scene fills.
+
+With four or six shapes they are mostly feature errors, a triangle where there was a hexagon or a diamond, and illusory conjunctions stay near what random mistakes would give, 14% of the errors against 8% by chance with four shapes, out of few errors, and 24% against 28% with six. With eight shapes, 54% of the errors are illusory conjunctions, against 39% by chance.
+
+Treisman and Schmidt's subjects did worse. In their fourth experiment, four coloured shapes between two digits, flashed for about 200 ms, 18% of reports were illusory conjunctions and 6% had a feature that wasn't on the screen.
+
+The model, looking at large separate shapes for as long as a forward pass takes, binds better than people with a fifth of a second, and its binding starts to slip only with many objects that share features, the condition Campbell and colleagues found hardest.
+
+## 9. Swap errors in working memory
+
+Binding has to survive in memory too. Steven Luck and Edward Vogel showed people a few coloured squares for a tenth of a second and, after a short blank, asked whether anything had changed.
+
+People held about four items, and four items with four features each were held as well as four colours<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Reference 16: Luck, S. J., &amp; Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions. Nature, 390(6657), 279–281.">16</a>]</sup>. Objects, in other words, are stored as bound units, up to a point.
+
+Paul Bays, Raquel Catalao and Masud Husain looked at what happens beyond that point with a finer measure. People saw one to six coloured squares, then one location was marked and they picked its colour on a colour wheel, a continuous answer that shows how far off they were<sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Reference 17: Bays, P. M., Catalao, R. F. G., &amp; Husain, M. (2009). The precision of visual working memory is set by allocation of a shared resource. Journal of Vision, 9(10):7, 1–11. Data: OSF.">17</a>]</sup>.
+
+A wrong answer can be wrong in three ways. The colour may be remembered imprecisely, landing near the true one; a person may report, quite precisely, the colour of *another* square, a swap error, the binding between a colour and its location lost in memory; or the answer may be a pure guess.
+
+Bays and colleagues separated the three with a mixture model, and it is the second key model of the lesson:
+
+$$\begin{aligned} p(\hat\theta) \;=\; {} & \alpha\,\phi_\kappa(\hat\theta-\theta) \\ & +\; \beta\,\frac{1}{m}\sum_{j=1}^{m}\phi_\kappa(\hat\theta-\varphi_j) \\ & +\; \gamma\,\frac{1}{2\pi}. \end{aligned}$$
+
+Here $$\hat\theta$$ is the reported colour as an angle on the wheel, $$\theta$$ the true colour of the cued square and
+$$\varphi_1,\dots,\varphi_m$$ the colours of the other $$m$$ squares. $$\phi_\kappa$$ is a von Mises distribution, the
+circular cousin of the normal, centred at zero with precision $$\kappa$$. With probability $$\alpha$$ the person reports
+the target with noise, with probability $$\beta$$ one of the other colours with the same noise, and with probability
+$$\gamma$$ a random colour; $$\alpha+\beta+\gamma=1$$.
+
+Expectation–maximisation fits it in a few lines. The E step asks, for every trial, how much of its probability comes from each component: a report close to a non-target's colour is mostly a swap, a report far from every colour is mostly a guess.
+
+The M step sets each share to the average of these responsibilities, and $$\kappa$$ to the value whose von Mises has the same mean cosine as the weighted errors. Before trusting it with people, we give it simulated reports whose answer we know.
+
+```python
+def von_mises(x, kappa):
+    # exp(kappa * cos x) / (2 pi I0(kappa)), written so that large kappa doesn't overflow
+    return np.exp(kappa * (np.cos(x) - 1)) / (2 * np.pi * i0e(kappa))
+
+
+def kappa_from(r):
+    # the inverse of the mean resultant length of a von Mises distribution (Fisher, 1993)
+    if r < 0.53:
+        return 2 * r + r**3 + 5 * r**5 / 6
+    if r < 0.85:
+        return -0.4 + 1.39 * r + 0.43 / (1 - r)
+    return 1 / (r**3 - 4 * r**2 + 3 * r)
+
+
+def wrap(angle):
+    return (angle + np.pi) % (2 * np.pi) - np.pi
+
+
+def fit_mixture(error, swap_error, steps=300):
+    # error: response minus target; swap_error: response minus each non-target, trials x m
+    m = swap_error.shape[1]
+    know, swap, guess, kappa = 0.8, (0.1 if m else 0.0), 0.1, 5.0
+    for _ in range(steps):
+        # E step: how much each trial looks like each kind of answer
+        like_know = know * von_mises(error, kappa)
+        like_swap = swap / max(m, 1) * von_mises(swap_error, kappa)
+        like_guess = guess / (2 * np.pi)
+        total = like_know + like_swap.sum(axis=1) + like_guess
+        w_know = like_know / total
+        w_swap = like_swap / total[:, None]
+        w_guess = like_guess / total
+        # M step: the shares, and the precision from the answers that remembered something
+        know, swap, guess = w_know.mean(), w_swap.sum(axis=1).mean(), w_guess.mean()
+        aligned = (w_know * np.cos(error)).sum() + (w_swap * np.cos(swap_error)).sum()
+        kappa = kappa_from(aligned / (w_know.sum() + w_swap.sum()))
+    return know, swap, guess, kappa
+```
+
+```python
+def simulate_reports(n_trials, items, know, swap, kappa, rng):
+    colours = rng.uniform(-np.pi, np.pi, size=(n_trials, items))  # column 0 is the target
+    kind = rng.choice(3, size=n_trials, p=[know, swap, 1 - know - swap])
+    centre = colours[:, 0].copy()
+    swapped = kind == 1
+    centre[swapped] = colours[swapped, rng.integers(1, items, swapped.sum())]
+    response = wrap(centre + rng.vonmises(0, kappa, n_trials))
+    response[kind == 2] = rng.uniform(-np.pi, np.pi, (kind == 2).sum())
+    return colours, response
+
+
+rng = np.random.default_rng(SEED)
+colours, response = simulate_reports(3000, 4, know=0.6, swap=0.25, kappa=8, rng=rng)
+error = wrap(response - colours[:, 0])
+swap_error = wrap(response[:, None] - colours[:, 1:])
+recovered = fit_mixture(error, swap_error)
+print("true:      know 0.60, swap 0.25, guess 0.15, kappa 8.0")
+print("recovered: know {:.2f}, swap {:.2f}, guess {:.2f}, kappa {:.1f}".format(*recovered))
+```
+
+<pre class="tfs-printed" markdown="0"><code>true:      know 0.60, swap 0.25, guess 0.15, kappa 8.0
+recovered: know 0.59, swap 0.25, guess 0.16, kappa 8.5</code></pre>
+
+```python
+bays = loadmat(fetch("https://osf.io/download/dfhys/", "bays2009.mat"), squeeze_me=True)
+memory = pd.DataFrame(
+    {
+        "person": bays["subject"],
+        "items": bays["n_items"],
+        "shown for": bays["delay"],  # the field holds how long the colours were visible
+    }
+)
+error = wrap(bays["response"] - bays["target"])
+swap_error = wrap(bays["response"][:, None] - np.atleast_2d(bays["nontarget"]))
+squares = sorted(int(n) for n in memory["items"].unique())
+durations = sorted(int(t) for t in memory["shown for"].unique())
+print(
+    f"{memory['person'].nunique()} people, {len(memory):,} trials, {squares} squares, "
+    f"shown for {durations} ms"
+)
+rows = []
+for (person, items), group in memory.groupby(["person", "items"]):
+    k = group.index.values
+    shares = fit_mixture(error[k], swap_error[k, : items - 1])
+    rows.append([person, items, *shares])
+columns = ["person", "items", "know", "swap", "guess", "kappa"]
+people_memory = pd.DataFrame(rows, columns=columns)
+by_items = people_memory.groupby("items")[["know", "swap", "guess", "kappa"]].mean()
+table(by_items.round(3).reset_index())
+```
+
+<pre class="tfs-printed" markdown="0"><code>12 people, 7,271 trials, [1, 2, 4, 6] squares, shown for [100, 500, 2000] ms</code></pre>
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">items</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">know</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">swap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">guess</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">kappa</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.92</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.05</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11.04</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.18</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.83</td></tr></tbody></table></div>
+
+```python
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4))
+bottom = np.zeros(len(by_items))
+labels = {"know": "remembered", "swap": "another square's colour", "guess": "a guess"}
+part_colours = {"know": COLORS["dec"], "swap": COLORS["att"], "guess": COLORS["line"]}
+for part, colour in part_colours.items():
+    axes[0].bar(
+        by_items.index.astype(str),
+        by_items[part],
+        bottom=bottom,
+        color=colour,
+        label=labels[part],
+    )
+    bottom += by_items[part].values
+axes[0].set_xlabel("coloured squares to remember")
+axes[0].set_ylabel("share of answers")
+axes[0].set_ylim(0, 1.32)
+axes[0].legend(fontsize=8, loc="upper center", ncol=3)
+for items, alpha in zip([2, 4, 6], [0.4, 0.7, 1.0]):
+    k = memory.index[memory["items"] == items]
+    bins = np.linspace(-np.pi, np.pi, 37)
+    axes[1].hist(
+        error[k],
+        bins=bins,
+        density=True,
+        histtype="step",
+        color=COLORS["dec"],
+        alpha=alpha,
+        lw=1.6,
+        label=f"{items} squares",
+    )
+axes[1].set_xlabel("reported colour minus true colour, radians")
+axes[1].set_ylabel("density")
+axes[1].legend(fontsize=8)
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-16.png" alt="Output of the code above" loading="lazy">
+
+With one square people remember its colour almost perfectly, $$\kappa$$ about 19, and, with no other square to take a colour from, can't swap. Each added square makes the memory less precise and the swaps more frequent: 3% of answers with two squares, 10% with four, 27% with six.
+
+At six, more than a quarter of all answers are a colour remembered well and attached to the wrong square.
+
+Bays and colleagues also varied how long the squares stayed on the screen, and found that a longer look mostly cut down the random guesses. Pooling everyone's trials for four and six squares shows what it does to each kind of answer.
+
+```python
+rows = []
+for (items, shown), group in memory[memory["items"] >= 4].groupby(["items", "shown for"]):
+    k = group.index.values
+    know, swap, guess, kappa = fit_mixture(error[k], swap_error[k, : items - 1])
+    rows.append([items, shown, know, swap, guess])
+by_duration = pd.DataFrame(
+    rows, columns=["items", "shown for, ms", "know", "swap", "guess"]
+)
+table(by_duration.round(3))
+```
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">items</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">shown for, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">know</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">swap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">guess</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.18</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.81</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.21</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.13</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.58</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.15</td></tr></tbody></table></div>
+
+A longer look fills memory with more colours: with four squares, guesses drop from 28% of answers after 100 ms to 9% after 2 s. The swaps don't drop with them.
+
+They stay between 7% and 11% for four squares and between 27% and 32% for six, whether the squares were seen for a tenth of a second or for two seconds. People can take in more colours by looking longer, and holding several of them still mixes up which colour belonged where.
+
+A vision language model never has to remember a picture: it stays in the context, and every layer can look at it again.
+
+So the fair question for the model is the perceptual one, *"What colour is the star?"*, with one to six shapes of different kinds and colours, large or small, each in its own cell of the grid and never sharing a token. Answered in the same closed form as the letters, it gives the same three shares.
+
+```python
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 5)
+    rows = []
+    repeats = 4 if SMOKE else 40
+    for grid, r in [(4, 22), (8, 11)]:
+        for n in [1, 2, 4, 6]:
+            images, questions, right, rest = [], [], [], []
+            for _ in range(repeats):
+                colours = list(rng.choice(NAMES, n, replace=False))
+                kinds = list(rng.choice(SHAPE_NAMES, n, replace=False))
+                images.append(scene(list(zip(colours, kinds)), rng, grid, r))
+                questions.append(f"What colour is the {kinds[0]}? {ANSWER_COLOURS}")
+                right.append(colours[0])
+                rest.append(colours[1:])
+            p = colour_probabilities(images, questions)
+            shares = answer_shares(p, right, rest)
+            know, swap_share, guess = mixture_from_rates(*shares, 8, n - 1)
+            # a share can't be negative; a little below zero is noise
+            swap_share = max(swap_share, 0)
+            rows.append(
+                [
+                    "large" if grid == 4 else "small",
+                    n,
+                    know,
+                    swap_share,
+                    guess,
+                ]
+            )
+    model_swaps = pd.DataFrame(rows, columns=["layout", "items", "know", "swap", "guess"])
+    display(table(model_swaps.round(3)))
+```
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">layout</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">items</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">know</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">swap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">guess</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.92</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">small</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">small</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">small</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.03</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">small</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.98</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr></tbody></table></div>
+
+```python
+if device == "cuda":
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    ax.plot(
+        by_items.index,
+        by_items["swap"] * 100,
+        "s--",
+        color=COLORS["dec"],
+        label="people, remembering coloured squares",
+    )
+    for layout, alpha in [("large", 0.5), ("small", 1.0)]:
+        rows = model_swaps[model_swaps["layout"] == layout]
+        ax.plot(
+            rows["items"],
+            rows["swap"] * 100,
+            "o-",
+            color=COLORS["enc"],
+            alpha=alpha,
+            label=f"{VLM.split('/')[1]}, {layout} shapes",
+        )
+    ax.set_xlabel("items")
+    ax.set_ylabel("swap errors, % of answers")
+    ax.set_xticks([1, 2, 4, 6])
+    ax.legend(fontsize=8)
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-17.png" alt="Output of the code above" loading="lazy">
+
+The model answers 92% to 100% of these questions right in every layout, and its share of swaps never passes 7%, against people's 27% for six remembered colours.
+
+Separate objects in separate tokens give it no trouble, at least up to six of them. Its binding errors come from the two places seen above: features crowded into one token, and a single pass that has to find an object by a combination of features.
+
+## 10. A spotlight for the model
+
+If what the model lacks is the serial stage, it can be bolted on from outside. Cut the display into windows, ask the same question of each window in its own forward pass, and say yes if any window says yes: four windows, sixteen, and finally one item per look, the way people's attention visits items.
+
+Each look holds fewer items, so fewer features compete inside one pass. The price is the number of passes, which grows with the display, just as people's search time does.
+
+Engineers have arrived at the same trick. Izadi and colleagues drew three horizontal lines across images and told GPT-4o to scan them line by line, which raised its counting accuracy on their synthetic scenes from 12% to 39% <sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Reference 18: Izadi, A., Banayeeanzade, M. A., Askari, F., Rahimiakbar, A., Vahedi, M. M., Hasani, H., &amp; Soleymani Baghshah, M. (2025). Visual structures helps visual reasoning: addressing the binding problem in VLMs. Advances in Neural Information Processing Systems, 38.">18</a>]</sup>.
+
+OpenAI's o3 and o4-mini crop, zoom and rotate images in the middle of their reasoning<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Reference 19: OpenAI (2025). Thinking with images. Blog post, 16 April 2025.">19</a>]</sup>. Here is the simplest version, on our conjunction displays. A window keeps its place on an empty canvas of the full size; a single item gets the model's smallest picture, 256 pixels square.
+
+```python
+def windows(image, k):
+    # the k x k windows of a display, each pasted back in place on an empty canvas
+    step = image.width // k
+    out = []
+    for i in range(k):
+        for j in range(k):
+            box = (j * step, i * step, (j + 1) * step, (i + 1) * step)
+            canvas = Image.new("RGB", image.size, "white")
+            canvas.paste(image.crop(box), box[:2])
+            out.append(canvas)
+    return out
+
+
+def item_windows(image, centres, cell=56):
+    # one look per item: its cell of the display, alone on a small empty canvas
+    looks = []
+    for x, y in centres:
+        col, row = int(x // cell), int(y // cell)
+        canvas = Image.new("RGB", (256, 256), "white")  # the model's smallest picture
+        piece = image.crop((col * cell, row * cell, (col + 1) * cell, (row + 1) * cell))
+        canvas.paste(piece, (100, 100))
+        looks.append(canvas)
+    return looks
+
+
+rng = np.random.default_rng(SEED)
+image, centres = search_display("conjunction", 36, True, rng)
+fig, axes = plt.subplots(1, 6, figsize=(12, 2.3))
+axes[0].imshow(image)
+axes[0].set_title("the whole display", fontsize=9)
+x, y = centres[0]  # the target
+shown = []
+for k in [2, 4]:
+    step = 448 // k
+    with_target = int(y // step) * k + int(x // step)
+    shown += [(k, with_target), (k, (with_target + k + 1) % (k * k))]
+for ax, (k, part) in zip(axes[1:], shown):
+    ax.imshow(windows(image, k)[part])
+    ax.set_title(f"window {part + 1} of {k * k}", fontsize=9)
+axes[5].imshow(item_windows(image, centres[:1])[0])
+axes[5].set_title("one item, 256 px", fontsize=9)
+for ax in axes:
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-18.png" alt="the whole display" loading="lazy">
+
+```python
+def scan(displays, how):
+    # yes if any look says yes: the margin of the most convincing look
+    best = []
+    for image, centres in displays:
+        looks = item_windows(image, centres) if how == "items" else windows(image, how)
+        best.append(yes_margins(looks, SEARCH_QUESTIONS["conjunction"]).max())
+    return np.array(best)
+
+
+GRIDS = [1, 2, 4]
+if device == "cuda":
+    rng = np.random.default_rng(SEED + 6)
+    repeats = 3 if SMOKE else 24
+    rows = []
+    for n in [24, 48]:
+        present = [search_display("conjunction", n, True, rng) for _ in range(repeats)]
+        absent = [search_display("conjunction", n, False, rng) for _ in range(repeats)]
+        for how in GRIDS + ["items"]:
+            area = auc(scan(present, how), scan(absent, how))
+            looks = n if how == "items" else how * how
+            rows.append(
+                [
+                    n,
+                    looks,
+                    "one item per look" if how == "items" else f"{how} x {how}",
+                    area,
+                    d_prime_from_auc(area),
+                ]
+            )
+    spotlight = pd.DataFrame(rows, columns=["items", "looks", "windows", "AUC", "d'"])
+    display(table(spotlight.round(2)))
+```
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">items</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">looks</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">windows</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">AUC</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">d&#x27;</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1 x 1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.83</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2 x 2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.72</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">4 x 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.51</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">one item per look</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1 x 1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.79</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2 x 2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.72</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">4 x 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.69</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">one item per look</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td></tr></tbody></table></div>
+
+```python
+if device == "cuda":
+    fig, ax = plt.subplots(figsize=(7.6, 3.6))
+    for n, alpha in [(24, 0.55), (48, 1.0)]:
+        rows = spotlight[spotlight["items"] == n]
+        ax.plot(
+            rows["looks"],
+            rows["d'"],
+            "o-",
+            color=COLORS["enc"],
+            alpha=alpha,
+            label=f"{n} items",
+        )
+    ax.axhline(
+        people_d_prime("conjunction", 4000)[-1],
+        color=COLORS["dec"],
+        ls=":",
+        label="people with 18 items, no deadline",
+    )
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 4, 16, 24, 48])
+    ax.set_xticklabels(["1", "4", "16", "24", "48"])
+    ax.set_xlabel("looks per display, one forward pass each")
+    ax.set_ylabel("sensitivity d′, conjunction search")
+    ax.legend(fontsize=8)
+    plt.show()
+```
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-19.png" alt="Output of the code above" loading="lazy">
+
+Four windows do nothing. With 6 to 12 items in each, every window is a conjunction search of its own, and the most convincing yes among them is as unreliable as the yes for the whole display.
+
+Sixteen windows, one to four items in each, lift d′ from 0.83 to 2.51 with 24 items and from 0.79 to 1.69 with 48. One item per look makes the search as good as the measure allows, an AUC of 1.00 at both sizes.
+
+A look per item means 24 or 48 forward passes per display where one used to do, for displays with and without the target alike, since every look is taken before the answer.
+
+A scan that stopped at the first convincing yes would halve the cost when the target is there, as Treisman and Gelade's observers did. The weights of the model stay as they were throughout; only the way the display is shown to it changes.
+
+## 11. Six models of two families
+
+Is all this a small-model problem? The same tests go to Qwen3-VL at 2, 4 and 8 billion parameters and to Qwen3.5, released in February 2026 at 2, 4 and 9 billion<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Reference 20: Qwen Team (2026). Qwen3.5: towards native multimodal agents. Blog post, February 2026.">20</a>]</sup>.
+
+Qwen3.5 was trained on images and text together from the start, and three of every four of its layers replace softmax attention with a linear recurrence, Gated DeltaNet, so it differs from Qwen3-VL in how it processes an image, a difference that may matter more than size.
+
+The 8B and 9B models need two T4s in float16 and run on Kaggle; on a single GPU the loop skips them.
+
+Every model gets 32 displays per condition for the three searches at 3, 12, 24 and 48 items, and 10 counting displays for every number from 1 to 15. These are new displays, so the 4B's numbers here differ a little from those of sections 5 and 7.
+
+```python
+# the lesson's model comes first and is measured while it's still loaded
+FAMILY = [
+    ("Qwen/Qwen3-VL-4B-Instruct", 1),
+    ("Qwen/Qwen3-VL-2B-Instruct", 1),
+    ("Qwen/Qwen3-VL-8B-Instruct", 2),  # 17 GB in float16: two T4s, as on Kaggle
+    ("Qwen/Qwen3.5-2B", 1),
+    ("Qwen/Qwen3.5-4B", 1),
+    ("Qwen/Qwen3.5-9B", 2),
+]
+FAMILY_SIZES = [3, 12, 24, 48]
+
+
+def load_vlm(name, gpus):
+    loaded = AutoProcessor.from_pretrained(name)
+    loaded.tokenizer.padding_side = "left"
+    placement = "cuda" if gpus == 1 else "auto"
+    model = AutoModelForImageTextToText.from_pretrained(
+        name, dtype=torch.float16, device_map=placement
+    ).eval()
+    return loaded, model
+
+
+def forget(name):
+    # the weights of six models don't fit the disk together
+    cache = scan_cache_dir()
+    for repo in cache.repos:
+        if repo.repo_id == name:
+            hashes = [revision.commit_hash for revision in repo.revisions]
+            cache.delete_revisions(*hashes).execute()
+
+
+def measure(rng, repeats):
+    row = {}
+    for task in TASKS:
+        for n in FAMILY_SIZES:
+            present = [search_display(task, n, True, rng)[0] for _ in range(repeats)]
+            absent = [search_display(task, n, False, rng)[0] for _ in range(repeats)]
+            question = SEARCH_QUESTIONS[task]
+            area = auc(yes_margins(present, question), yes_margins(absent, question))
+            row[(task, n)] = d_prime_from_auc(area)
+    counts, answers = [], {}
+    for n in range(1, 16):
+        images = [dot_display(n, rng) for _ in range(repeats // 3)]
+        answers[n] = short_answers(images, COUNT_QUESTION)
+        counts += [as_number(a) == n for a in answers[n]]
+    row["counting"] = np.mean(counts)
+    row["answers to 12 dots"] = answers[12]
+    return row
+```
+
+```python
+if device == "cuda":
+    gpus = torch.cuda.device_count()
+    family = {}
+    repeats = 3 if SMOKE else 32
+    for name, needs in FAMILY:
+        if needs > gpus:
+            print(f"{name}: needs {needs} GPUs, skipped")
+            continue
+        start = time.time()
+        if name != VLM:  # the lesson's model is still loaded
+            del vlm
+            gc.collect()
+            torch.cuda.empty_cache()
+            processor, vlm = load_vlm(name, needs)
+        YES = [first_token("Yes"), first_token("yes")]
+        NO = [first_token("No"), first_token("no")]
+        family[name.split("/")[1]] = measure(np.random.default_rng(SEED + 7), repeats)
+        if name != VLM:
+            forget(name)
+        print(f"{name}: {time.time() - start:.0f} s")
+```
+
+<pre class="tfs-printed" markdown="0"><code>Qwen/Qwen3-VL-4B-Instruct: 191 s
+Qwen/Qwen3-VL-2B-Instruct: 139 s
+Qwen/Qwen3-VL-8B-Instruct: 412 s
+Qwen/Qwen3.5-2B: 161 s
+Qwen/Qwen3.5-4B: 286 s
+Qwen/Qwen3.5-9B: 483 s</code></pre>
+
+```python
+if device == "cuda":
+    rows = []
+    for name, row in family.items():
+        rows.append(
+            [name]
+            + [row[("conjunction", n)] for n in FAMILY_SIZES]
+            + [row[("feature", 48)], row[("spatial", 48)], row["counting"] * 100]
+        )
+    columns = (
+        ["model"]
+        + [f"conjunction, {n}" for n in FAMILY_SIZES]
+        + ["feature, 48", "2 among 5s, 48", "counting 1-15, % exact"]
+    )
+    display(table(pd.DataFrame(rows, columns=columns).round(2)))
+    for name, row in family.items():
+        print(
+            f"{name}, answers to 12 dots:", [a.strip() for a in row["answers to 12 dots"]]
+        )
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    for name, row in family.items():
+        colour = COLORS["enc"] if name.startswith("Qwen3-VL") else COLORS["att"]
+        size = float(name.split("-")[-2 if name.startswith("Qwen3-VL") else -1].rstrip("B"))
+        alpha = {2: 0.4, 4: 0.7}.get(int(size), 1.0)  # paler for smaller models
+        style = "o-" if name.startswith("Qwen3-VL") else "s--"
+        curve = [row[("conjunction", n)] for n in FAMILY_SIZES]
+        ax.plot(FAMILY_SIZES, curve, style, color=colour, alpha=alpha, label=name)
+    ax.plot(SIZES, people_d_prime("conjunction", 4000), "k:", label="people, no deadline")
+    ax.set_xlabel("items on the screen")
+    ax.set_ylabel("sensitivity d′, conjunction search")
+    ax.set_xticks(FAMILY_SIZES)
+    ax.legend(fontsize=7)
+    plt.show()
+```
+
+<div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">conjunction, 3</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">conjunction, 12</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">conjunction, 24</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">conjunction, 48</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">feature, 48</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">2 among 5s, 48</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">counting 1-15, % exact</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-VL-4B-Instruct</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.68</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">66.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-VL-2B-Instruct</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.21</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.67</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">45.33</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-VL-8B-Instruct</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.58</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.57</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">78.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3.5-2B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.87</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3.5-4B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">77.33</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3.5-9B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.04</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">41.33</td></tr></tbody></table></div>
+
+<pre class="tfs-printed" markdown="0"><code>Qwen3-VL-4B-Instruct, answers to 12 dots: [&#x27;14&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;13&#x27;, &#x27;10&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;10&#x27;]
+Qwen3-VL-2B-Instruct, answers to 12 dots: [&#x27;10&#x27;, &#x27;9&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;9&#x27;, &#x27;9&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;9&#x27;]
+Qwen3-VL-8B-Instruct, answers to 12 dots: [&#x27;13&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;11&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;]
+Qwen3.5-2B, answers to 12 dots: [&#x27;13&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;10&#x27;, &#x27;10&#x27;]
+Qwen3.5-4B, answers to 12 dots: [&#x27;12&#x27;, &#x27;12&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;11&#x27;]
+Qwen3.5-9B, answers to 12 dots: [&#x27;12&#x27;, &#x27;13&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;]</code></pre>
+
+<img class="tfs-output" src="/assets/posts/cog/05/output-20.png" alt="Output of the code above" loading="lazy">
+
+All six models find the red bar among green ones perfectly at 48 items, and all six lose the conjunction as the display fills.
+
+Size helps at the start: with three items the Qwen3-VL-8B and the two larger Qwen3.5 models are at the cap of the measure, the Qwen3-VL-4B reaches 2.1 and the 2B models about 1.
+
+At 48 items the Qwen3-VL family is close to chance whatever its size, d′ from 0.10 to 0.68, the 8B included. The two larger Qwen3.5 models hold up better, 1.63 for the 4B and 1.93 for the 9B, while their 2B is at chance; they remain far below people with time to look.
+
+Whether the difference comes from the linear-attention layers, from learning images and text together from the start, or from more and different data, this experiment can't tell.
+
+The 2 among 5s splits the family another way. People find it the hardest of the three searches. The Qwen3-VL-8B finds it among 48 items almost perfectly, d′ 3.30, while every other model is at or near chance.
+
+One guess is that the 8B has learnt the 2 as a single feature from text inside images; why the others, trained on such text too, haven't, this experiment can't say.
+
+Counting improves with size in Qwen3-VL, from 45% exact to 79%, and doesn't in Qwen3.5, where the 9B is the worst of the six at 41%.
+
+## What this lesson adds to the map of the mind
+
+The claim under test: vision language models fail at binding the way people do when there is no time to attend to
+objects one by one<sup class="cite">[<a href="#ref-1" id="cite-22" data-ref="1" aria-label="Reference 1: Campbell, D., Rane, S., Giallanza, T., De Sabbata, C. N., Ghods, K., Joshi, A., Ku, A., Frankland, S. M., Griffiths, T. L., Cohen, J. D., &amp; Webb, T. W. (2024). Understanding the limits of vision language models through the lens of the binding problem. Advances in Neural Information Processing Systems, 37, 113436–113460.">1</a>]</sup>,
+because binding the features of an object takes attention visiting it ([Treisman & Gelade,
+1980](https://doi.org/10.1016/0010-0285(80)90005-5)).
+
+The evidence for it is strong.
+
+Qwen3-VL-4B finds a target that differs by one feature among 48 items without a mistake, and its search for a conjunction falls apart with the number of items along the curve that people's search follows when it is cut off at 575 ms. When letters crowd into its image tokens, it gives a letter the colour of another letter far more often than a colour that isn't there, the illusory conjunctions Treisman found; the token plays the part of the coarse location that Cohen and Ivry found for letters outside attention.
+
+Inside the model, attention behaves like the parallel half of Guided Search: it favours a target that one feature defines 44 times over a distractor and one that two features define only 2.5 times.
+
+And when a serial stage is added from outside, one item per look, conjunction search becomes as good as the measure allows, at the cost of a forward pass per item.
+
+The evidence against it marks the limits of the analogy. The model has capacity to spare when objects stand apart: asked the colour of a named shape among six, it is right 92% of the time or more, with at most 7% swaps, while people's 27% swaps come from a memory the model never needs.
+
+It counts exactly up to six dots, better than people at any exposure, and then estimates with favourite numbers of its own. What it can't do in one pass is find an object by a combination of features, or take apart two objects that share a token.
+
+Some abilities in the family have no human counterpart: the Qwen3-VL-8B finds a 2 among 48 5s at a glance, a search that costs people 43 to 95 ms per item.
+
+The two larger Qwen3.5 models push the collapse to larger displays, the 9B reaching d′ 1.93 at 48 items, while the Qwen3-VL-8B is as close to chance there as the 2B, and none searches like a person with time to look.
+
+For today's AI the status is *in part*. The six Qwen models tested here have the parallel half of attention and
+bind the features of an object that has a token to itself; they lack the serial half, a spotlight that visits
+objects one at a time, unless an engineer builds it in: crops and zooms, lines to scan along, or slots that each
+hold one object<sup class="cite">[<a href="#ref-21" id="cite-23" data-ref="21" aria-label="Reference 21: Locatello, F., Weissenborn, D., Unterthiner, T., Mahendran, A., Heigold, G., Uszkoreit, J., Dosovitskiy, A., &amp; Kipf, T. (2020). Object-centric learning with slot attention. Advances in Neural Information Processing Systems, 33, 11525–11538.">21</a>]</sup>.
+
+<div class="callout" markdown="1">
+<p class="callout-label">For philosophers</p>
+
+Treisman and Schmidt asked their subjects to report only what they were fairly sure of,
+and the illusory conjunctions came with as much confidence as the correct reports; *"at least some conjunction
+errors are consciously and confidently experienced as perceived physical objects"*. A purple X that was never on
+the screen was, for a moment, seen.
+
+The binding problem is also an old question about experience: why a scene arrives as red squares and green
+circles, and never as redness and squareness side by side. In people, features that attention hasn't reached can
+be joined wrongly and still be experienced as an object. The model joins them wrongly too, when two letters share
+a token, and reports the result in the same plain words a correct answer would get. Whether anything is
+experienced by the model is a question for lesson 20. What the comparison already shows is that a fluent report
+of an object is no evidence that its features were bound correctly, in either system.
+</div>
+
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/05/mind-map-light.png" width="760" alt="The course&#x27;s map of the mind after lesson 5. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Five are coloured so far: language in the cortex, in part; neurons and learning, lacking; perception as inference, in part; the ventral stream, in part; attention and binding, in part" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/mind-map-dark.png" width="760" alt="The course&#x27;s map of the mind after lesson 5. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Five are coloured so far: language in the cortex, in part; neurons and learning, lacking; perception as inference, in part; the ventral stream, in part; attention and binding, in part" loading="lazy">
+
+The next lesson stays with seeing, and asks what infants and video models expect objects to do: intuitive physics
+and core knowledge, in people and in V-JEPA.
+
+## References
+
+1. {:#ref-1} Campbell, D., Rane, S., Giallanza, T., De Sabbata, C. N., Ghods, K., Joshi, A., Ku, A., Frankland, S. M., Griffiths, T. L., Cohen, J. D., & Webb, T. W. (2024). [Understanding the limits of vision language models through the lens of the binding problem](https://proceedings.neurips.cc/paper_files/paper/2024/hash/cdcc6d47c1627350014a3076112ab824-Abstract-Conference.html). *Advances in Neural Information Processing Systems*, 37, 113436–113460. <a class="ref-back" href="#cite-1" aria-label="Back to the text">&#8617;</a>
+2. {:#ref-2} James, W. (1890). [The Principles of Psychology](https://psychclassics.yorku.ca/James/Principles/prin11.htm), Vol. 1, Chapter XI, Attention. Henry Holt. <a class="ref-back" href="#cite-2" aria-label="Back to the text">&#8617;</a>
+3. {:#ref-3} Bahdanau, D., Cho, K., & Bengio, Y. (2015). [Neural machine translation by jointly learning to align and translate](https://arxiv.org/abs/1409.0473). *ICLR 2015*. <a class="ref-back" href="#cite-3" aria-label="Back to the text">&#8617;</a>
+4. {:#ref-4} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). [Attention is all you need](https://arxiv.org/abs/1706.03762). *Advances in Neural Information Processing Systems*, 30. <a class="ref-back" href="#cite-4" aria-label="Back to the text">&#8617;</a>
+5. {:#ref-5} Wolfe, J. M., Palmer, E. M., & Horowitz, T. S. (2010). [Reaction time distributions constrain models of visual search](https://doi.org/10.1016/j.visres.2009.11.002). *Vision Research*, 50(14), 1304–1311. Data: [Wolfe lab data sets](https://search.bwh.harvard.edu/new/data_set_files.html). <a class="ref-back" href="#cite-5" aria-label="Back to the text">&#8617;</a>
+6. {:#ref-6} Wolfe, J. M. (1998). [What can 1 million trials tell us about visual search?](https://doi.org/10.1111/1467-9280.00006) *Psychological Science*, 9(1), 33–39. <a class="ref-back" href="#cite-6" aria-label="Back to the text">&#8617;</a>
+7. {:#ref-7} Wolfe, J. M., Cave, K. R., & Franzel, S. L. (1989). [Guided search: an alternative to the feature integration model for visual search](https://doi.org/10.1037/0096-1523.15.3.419). *Journal of Experimental Psychology: Human Perception and Performance*, 15(3), 419–433. <a class="ref-back" href="#cite-7" aria-label="Back to the text">&#8617;</a>
+8. {:#ref-8} Wolfe, J. M. (2021). [Guided Search 6.0: an updated model of visual search](https://doi.org/10.3758/s13423-020-01859-9). *Psychonomic Bulletin & Review*, 28(4), 1060–1092. <a class="ref-back" href="#cite-8" aria-label="Back to the text">&#8617;</a>
+9. {:#ref-9} Bai, S., Cai, Y., Chen, R., et al. (2025). [Qwen3-VL technical report](https://arxiv.org/abs/2511.21631). arXiv:2511.21631. <a class="ref-back" href="#cite-10" aria-label="Back to the text">&#8617;</a>
+10. {:#ref-10} Darcet, T., Oquab, M., Mairal, J., & Bojanowski, P. (2024). [Vision transformers need registers](https://arxiv.org/abs/2309.16588). *ICLR 2024*. <a class="ref-back" href="#cite-11" aria-label="Back to the text">&#8617;</a>
+11. {:#ref-11} Jevons, W. S. (1871). [The power of numerical discrimination](https://doi.org/10.1038/003281a0). *Nature*, 3(67), 281–282. <a class="ref-back" href="#cite-12" aria-label="Back to the text">&#8617;</a>
+12. {:#ref-12} Kaufman, E. L., Lord, M. W., Reese, T. W., & Volkmann, J. (1949). [The discrimination of visual number](https://doi.org/10.2307/1418556). *American Journal of Psychology*, 62(4), 498–525. <a class="ref-back" href="#cite-13" aria-label="Back to the text">&#8617;</a>
+13. {:#ref-13} Cheyette, S. J., & Piantadosi, S. T. (2020). [A unified account of numerosity perception](https://doi.org/10.1038/s41562-020-00946-0). *Nature Human Behaviour*, 4(12), 1265–1272. Data: [OSF](https://osf.io/svcy5/). <a class="ref-back" href="#cite-14" aria-label="Back to the text">&#8617;</a>
+14. {:#ref-14} Gunschera, L. J., Verschuere, B., Murphy, R. A., Temple-McCune, A., Dutton, K., & Fox, E. (2023). [No impaired integration in psychopathy: evidence from an illusory conjunction paradigm](https://doi.org/10.1037/per0000619). *Personality Disorders: Theory, Research, and Treatment*, 14(5), 479–489. Data: [OSF](https://osf.io/fydg3/), CC BY 4.0. <a class="ref-back" href="#cite-15" aria-label="Back to the text">&#8617;</a>
+15. {:#ref-15} Cohen, A., & Ivry, R. (1989). [Illusory conjunctions inside and outside the focus of attention](https://doi.org/10.1037/0096-1523.15.4.650). *Journal of Experimental Psychology: Human Perception and Performance*, 15(4), 650–663. <a class="ref-back" href="#cite-16" aria-label="Back to the text">&#8617;</a>
+16. {:#ref-16} Luck, S. J., & Vogel, E. K. (1997). [The capacity of visual working memory for features and conjunctions](https://doi.org/10.1038/36846). *Nature*, 390(6657), 279–281. <a class="ref-back" href="#cite-17" aria-label="Back to the text">&#8617;</a>
+17. {:#ref-17} Bays, P. M., Catalao, R. F. G., & Husain, M. (2009). [The precision of visual working memory is set by allocation of a shared resource](https://doi.org/10.1167/9.10.7). *Journal of Vision*, 9(10):7, 1–11. Data: [OSF](https://osf.io/c2yx5/). <a class="ref-back" href="#cite-18" aria-label="Back to the text">&#8617;</a>
+18. {:#ref-18} Izadi, A., Banayeeanzade, M. A., Askari, F., Rahimiakbar, A., Vahedi, M. M., Hasani, H., & Soleymani Baghshah, M. (2025). [Visual structures helps visual reasoning: addressing the binding problem in VLMs](https://arxiv.org/abs/2506.22146). *Advances in Neural Information Processing Systems*, 38. <a class="ref-back" href="#cite-19" aria-label="Back to the text">&#8617;</a>
+19. {:#ref-19} OpenAI (2025). [Thinking with images](https://openai.com/index/thinking-with-images/). Blog post, 16 April 2025. <a class="ref-back" href="#cite-20" aria-label="Back to the text">&#8617;</a>
+20. {:#ref-20} Qwen Team (2026). [Qwen3.5: towards native multimodal agents](https://qwen.ai/blog?id=qwen3.5). Blog post, February 2026. <a class="ref-back" href="#cite-21" aria-label="Back to the text">&#8617;</a>
+21. {:#ref-21} Locatello, F., Weissenborn, D., Unterthiner, T., Mahendran, A., Heigold, G., Uszkoreit, J., Dosovitskiy, A., & Kipf, T. (2020). [Object-centric learning with slot attention](https://arxiv.org/abs/2006.15055). *Advances in Neural Information Processing Systems*, 33, 11525–11538. <a class="ref-back" href="#cite-23" aria-label="Back to the text">&#8617;</a>
+22. {:#ref-22} Treisman, A., & Schmidt, H. (1982). [Illusory conjunctions in the perception of objects](https://doi.org/10.1016/0010-0285(82)90006-8). *Cognitive Psychology*, 14(1), 107–141.
+23. {:#ref-23} Treisman, A. (1996). [The binding problem](https://doi.org/10.1016/S0959-4388(96)80070-5). *Current Opinion in Neurobiology*, 6(2), 171–178.
+24. {:#ref-24} von der Malsburg, C. (1999). [The what and why of binding: the modeler's perspective](https://doi.org/10.1016/S0896-6273(00)80825-9). *Neuron*, 24(1), 95–104.
+25. {:#ref-25} Treisman, A. M., & Gelade, G. (1980). [A feature-integration theory of attention](https://doi.org/10.1016/0010-0285(80)90005-5). *Cognitive Psychology*, 12(1), 97–136.
+26. {:#ref-26} Fisher, N. I. (1993). [Statistical Analysis of Circular Data](https://doi.org/10.1017/CBO9780511564345). Cambridge University Press.
+{: .tfs-refs}
+
+
+
+
+
+{% endraw %}
