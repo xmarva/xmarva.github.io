@@ -215,7 +215,7 @@ layout: default
       {% if page.social %}<div class="contact-icons">{% include social.liquid %}</div>{% endif %}
     </aside>
     <h1 class="ab-name">
-      {% if site.title == 'blank' %}<b>{{ site.first_name }}</b> {{ site.middle_name }} {{ site.last_name }}{% else %}{{ site.title }}{% endif %}
+      <b>{{ site.first_name }}</b> {{ site.middle_name }} {{ site.last_name }}
     </h1>
     <div class="ab-bio">{{ content }}</div>
   </section>

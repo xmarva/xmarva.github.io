@@ -2,15 +2,15 @@
 layout: page
 permalink: /teaching/
 title: teaching
-description: Courses on Transformers, in the order to take them, as notebooks on a free GPU and posts to read here
+description: Free courses on AI and the mind in the order to take them, from a Transformer in PyTorch to computational cognitive science, as notebooks on a free GPU
 seo_title: Free courses on Transformers in PyTorch
 seo_description: "Two free courses by Eva Koroleva. A Transformer translator from scratch to production, then the architectures from BERT to diffusion, in PyTorch."
 nav: true
 nav_order: 6
 hide_header: true
 own_heading: true
-og_image: https://blog.korolevalab.com/assets/img/teaching/card-teaching.png
-og_image_alt: Courses on Transformers by Eva Koroleva
+og_image: https://modelsofmind.com/assets/img/teaching/card-teaching.png
+og_image_alt: Courses on AI and the mind by Eva Koroleva
 ---
 
 {% comment %}
@@ -23,7 +23,7 @@ og_image_alt: Courses on Transformers by Eva Koroleva
 {% assign now = site.time | date: '%s' | plus: 0 %}
 
 <div class="teaching">
-  <h1 class="sr-only">Courses on Transformers</h1>
+  <h1 class="sr-only">Courses on AI and the mind</h1>
 
   <ol class="route">
     {% for course in routed %}

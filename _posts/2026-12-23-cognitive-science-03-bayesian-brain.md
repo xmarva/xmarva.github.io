@@ -6,7 +6,7 @@ description: "The Bayesian brain in Python: why optical illusions work, what the
 tags: [cognitive-science, bayesian-brain, perception, optical-illusions, predictive-coding, hallucinations, psychophysics, vision-language-models]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/03/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/cog/03/cover.png
+og_image: https://modelsofmind.com/assets/posts/cog/03/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

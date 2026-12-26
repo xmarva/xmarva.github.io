@@ -93,7 +93,7 @@ def card(folder, tab, title, line, covers, out):
         draw.text((x0, y), row, font=sans, fill=MUTED)
         y += 62
     draw.rectangle((x0, H - 150, x0 + 56, H - 144), fill=RED)
-    draw.text((x0, H - 116), "blog.korolevalab.com/teaching", font=font(folder, "Mono-Regular", 32), fill=FAINT)
+    draw.text((x0, H - 116), "modelsofmind.com/teaching", font=font(folder, "Mono-Regular", 32), fill=FAINT)
     canvas.convert("RGB").save(out, optimize=True)
     print(out.relative_to(ROOT), f"{out.stat().st_size / 1e6:.2f} MB")
 

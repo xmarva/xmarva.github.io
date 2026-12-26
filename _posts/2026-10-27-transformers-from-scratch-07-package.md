@@ -8,7 +8,7 @@ description: "Turn a model from a notebook into a Python package anyone can inst
 tags: [transformers-from-scratch, python-packaging, pytest, github-actions, mlops]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/07/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/tfs/07/cover.png
+og_image: https://modelsofmind.com/assets/posts/tfs/07/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

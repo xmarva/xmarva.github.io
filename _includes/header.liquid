@@ -17,7 +17,9 @@
             {{- site.last_name -}}
           {% endif %}
         {% else %}
-          {{- site.title -}}
+          {% assign title_words = site.title | split: ' ' %}
+          <span class="font-weight-bold">{{- title_words.first -}}</span>
+          {{ title_words | slice: 1, title_words.size | join: ' ' }}
         {% endif %}
       </a>
       <!-- Navbar Toggle -->

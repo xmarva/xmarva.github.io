@@ -2,7 +2,7 @@
 layout: default
 permalink: /
 title: blog
-seo_description: "Eva Koroleva, ML engineer and researcher: long reads on LLMs, Transformers, AI security and cognitive science, with experiments, code and two free courses."
+seo_description: "Models of Mind is Eva Koroleva's blog on LLMs, Transformers, AI security and cognitive science, with experiments, code and three free courses."
 ---
 
 {% comment %}
