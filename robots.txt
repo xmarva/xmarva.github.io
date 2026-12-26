@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://blog.korolevalab.com/sitemap.xml
+Sitemap: https://modelsofmind.com/sitemap.xml
