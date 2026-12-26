@@ -7,7 +7,7 @@ description: "How CLIP and SigLIP put photos and sentences into one space: both 
 tags: [transformer-architectures, clip, siglip, contrastive-learning, zero-shot, image-search, multimodal, computer-vision]
 categories: machine-learning
 thumbnail: /assets/posts/arch/12/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/arch/12/cover.png
+og_image: https://modelsofmind.com/assets/posts/arch/12/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

@@ -266,7 +266,7 @@
 </style>
 
 <div class="bh">
-  {% unless include.mode == 'category' %}<h1 class="sr-only">Eva Koroleva's blog</h1>{% endunless %}
+  {% unless include.mode == 'category' %}<h1 class="sr-only">{{ site.title }}, Eva Koroleva's blog</h1>{% endunless %}
 
   {% if include.pinned and pins.size > 0 %}
     <section class="bh-pins" aria-roledescription="carousel" aria-label="Pinned posts">

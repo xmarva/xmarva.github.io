@@ -6,7 +6,7 @@ description: "The binding problem in people and vision language models, with vis
 tags: [cognitive-science, attention, visual-search, binding-problem, working-memory, vision-language-models, illusory-conjunctions, guided-search]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/05/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/cog/05/cover.png
+og_image: https://modelsofmind.com/assets/posts/cog/05/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

@@ -8,7 +8,7 @@ description: "Put a Transformer behind an HTTP API and measure it the way users 
 tags: [transformers-from-scratch, fastapi, inference, load-testing, queueing-theory]
 categories: [machine-learning, system-design]
 thumbnail: /assets/posts/tfs/08/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/tfs/08/cover.png
+og_image: https://modelsofmind.com/assets/posts/tfs/08/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

@@ -8,7 +8,7 @@ description: "Ship a model so that it runs the same next year: a lock file with 
 tags: [transformers-from-scratch, docker, reproducibility, onnx, mlops]
 categories: [machine-learning, system-design]
 thumbnail: /assets/posts/tfs/09/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/tfs/09/cover.png
+og_image: https://modelsofmind.com/assets/posts/tfs/09/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

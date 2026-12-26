@@ -6,7 +6,7 @@ description: "How vision-language models read images: LLaVA's tiles, projector a
 tags: [transformer-architectures, vision-language-models, llava, qwen2-vl, multimodal, ocr, document-ai, computer-vision]
 categories: machine-learning
 thumbnail: /assets/posts/arch/13/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/arch/13/cover.png
+og_image: https://modelsofmind.com/assets/posts/arch/13/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

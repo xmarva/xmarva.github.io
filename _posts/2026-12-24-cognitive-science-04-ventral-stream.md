@@ -6,7 +6,7 @@ description: "Vision models vs the ventral stream in Python: tuning curves, face
 tags: [cognitive-science, ventral-stream, inferior-temporal-cortex, vision-models, brain-score, representational-similarity-analysis, shape-bias, convolutional-networks, vision-transformers]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/04/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/cog/04/cover.png
+og_image: https://modelsofmind.com/assets/posts/cog/04/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

@@ -6,7 +6,7 @@ description: "How Whisper turns speech into text: the log-mel front end and the 
 tags: [transformer-architectures, whisper, speech-recognition, asr, audio, spectrogram, encoder-decoder, openai]
 categories: machine-learning
 thumbnail: /assets/posts/arch/14/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/arch/14/cover.png
+og_image: https://modelsofmind.com/assets/posts/arch/14/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

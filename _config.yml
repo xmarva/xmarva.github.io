@@ -2,19 +2,19 @@
 # Site settings
 # -----------------------------------------------------------------------------
 
-title: blank # the website title (if blank, full name will be used instead)
+title: Models of Mind # the blog's name: the header, page titles, the feed and the WebSite in structured data
 first_name: Eva
 middle_name:
 last_name: Koroleva
 email: eva.v.koroleva@gmail.com
 description: >- # ">-" folds the lines below into one and drops the trailing newline (which broke the Schema.org JSON)
-  Eva Koroleva, ML engineer and researcher in NLP, computer vision and generative models: projects, a Transformers course, and posts on ML and cognitive science.
-home_title: Machine learning, LLMs and cognitive science # shown after the name in the home page's title
+  Eva Koroleva's blog on machine learning and the mind: long reads with code and real data, and open courses on Transformers and cognitive science.
+home_title: Eva Koroleva on machine learning, LLMs and the mind # shown after the blog's name in the home page's title
 # who the site is about, for search engines: the Person in the structured data of every page (_includes/metadata.liquid)
 job_title: Researcher, engineer and investor
 person_description: >-
   Researcher, engineer and investor working across machine learning, cognitive science and markets. She leads
-  Koroleva Lab, edits ML Samurai and teaches two open courses on Transformers.
+  Koroleva Lab, edits ML Samurai and teaches three open courses on Transformers and cognitive science.
 knows_about: [Machine learning, Large language models, Transformers, Natural language processing, Computer vision, Generative models, Cognitive science, Philosophy of mind, Forecasting, Prediction markets]
 # the Person's structured data (_includes/metadata.liquid): other forms of the name, education, organisations
 alternate_names: [Elizaveta Koroleva, E. V. Koroleva]
@@ -32,7 +32,7 @@ keywords: machine-learning, deep-learning, python, neural-networks, cognitive-sc
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: favicon.svg # the ML Samurai mark, in /assets/img/ (an emoji of up to 4 characters also works)
 
-url: https://blog.korolevalab.com # the base hostname & protocol for your site
+url: https://modelsofmind.com # the base hostname & protocol for your site
 baseurl: # the subpath of your site, e.g. /blog/. Leave blank for root
 last_updated: true # set to true if you want to display last updated in the footer
 impressum_path: # set to path to include impressum link in the footer, use the same path as permalink in a page, helps to conform with EU GDPR
@@ -80,7 +80,7 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
 serve_schema_org: true # Include Schema.org in the HTML head
-og_image: https://blog.korolevalab.com/assets/img/eva_koroleva.jpg # The site-wide (default for all links) Open Graph preview image (absolute URL)
+og_image: https://modelsofmind.com/assets/img/eva_koroleva.jpg # The site-wide (default for all links) Open Graph preview image (absolute URL)
 og_image_size: 640 # the photo is square, this many pixels a side
 og_image_alt: Eva Koroleva
 

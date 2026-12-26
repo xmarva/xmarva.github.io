@@ -6,7 +6,7 @@ description: "Biological neuron vs artificial neuron in Python: fit a human cell
 tags: [cognitive-science, neuroscience, neurons, dendrites, nmda, integrate-and-fire, temporal-convolutional-network, backpropagation, feedback-alignment, hebbian-learning, sparse-coding]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/02/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/cog/02/cover.png
+og_image: https://modelsofmind.com/assets/posts/cog/02/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true

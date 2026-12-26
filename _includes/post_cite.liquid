@@ -12,7 +12,7 @@
 {% assign cite_year = cite_date | date: '%Y' %}
 {% capture cite_key %}{{ site.last_name | downcase }}{{ cite_year }}{{ cite_slug | remove: '-' }}{% endcapture %}
 {% assign cite_title = page.title | replace: '\', '\textbackslash{}' | replace: '&', '\&' | replace: '%', '\%' | replace: '_', '\_' | replace: '#', '\#' | replace: '$', '\$' %}
-{% capture cite_where %}{% if include.lesson_course %}Lesson {{ include.lesson_number }} of the course ``{{ include.lesson_course.title }}''{% else %}{{ site.first_name }} {{ site.last_name }}'s blog{% endif %}{% endcapture %}
+{% capture cite_where %}{% if include.lesson_course %}Lesson {{ include.lesson_number }} of the course ``{{ include.lesson_course.title }}''{% else %}{{ site.title }}{% endif %}{% endcapture %}
 <details class="method cite">
   <summary>Reference and BibTeX</summary>
   <p class="cite-ref">
@@ -21,7 +21,7 @@
       <a href="https://doi.org/{{ page.doi }}">https://doi.org/{{ page.doi }}</a>
     {% else %}
       {{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ page.date | date: '%Y, %B %-d' }}). {{ page.title | escape }}.
-      {% if include.lesson_course %}In <em>{{ include.lesson_course.title | escape }}</em> (Lesson {{ include.lesson_number }}).{% else %}<em>{{ site.first_name }} {{ site.last_name }}'s blog</em>.{% endif %}
+      {% if include.lesson_course %}In <em>{{ include.lesson_course.title | escape }}</em> (Lesson {{ include.lesson_number }}).{% else %}<em>{{ site.title }}</em>.{% endif %}
       <a href="{{ cite_url }}">{{ cite_url }}</a>
     {% endif %}
   </p>

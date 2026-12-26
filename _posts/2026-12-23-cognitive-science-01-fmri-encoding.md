@@ -6,7 +6,7 @@ description: "Build a voxelwise fMRI encoding model in Python: GPT-2 features, r
 tags: [cognitive-science, fmri, encoding-models, neuroscience, gpt-2, language, ridge-regression, brain-decoding]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/01/cover.png
-og_image: https://blog.korolevalab.com/assets/posts/cog/01/cover.png
+og_image: https://modelsofmind.com/assets/posts/cog/01/cover.png
 stylesheets: [/assets/css/tfs-course.css]
 toc:
   beginning: true
