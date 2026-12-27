@@ -10,17 +10,21 @@ email: eva.v.koroleva@gmail.com
 description: >- # ">-" folds the lines below into one and drops the trailing newline (which broke the Schema.org JSON)
   Eva Koroleva's blog on machine learning and the mind: long reads with code and real data, and open courses on Transformers and cognitive science.
 home_title: Eva Koroleva on machine learning, LLMs and the mind # shown after the blog's name in the home page's title
-# who the site is about, for search engines: the Person in the structured data of every page (_includes/metadata.liquid)
-job_title: Researcher, engineer and investor
+# who writes the site, for search engines: the Person in the structured data of every page (_includes/metadata.liquid).
+# The author's own site holds the full record of the person; its address with "#person" is the @id on evakoroleva.com,
+# korolevalab.com and here. The job title and the description are the same words on all three.
+person_url: https://evakoroleva.com/
+person_image: https://evakoroleva.com/eva-koroleva.jpg # square, og_image_size pixels a side
+job_title: Machine learning engineer and cognitive scientist
 person_description: >-
-  Researcher, engineer and investor working across machine learning, cognitive science and markets. She leads
-  Koroleva Lab, edits ML Samurai and teaches three open courses on Transformers and cognitive science.
+  Eva Koroleva is a machine learning engineer and cognitive scientist. She founded Koroleva Lab and writes Models of
+  Mind, a blog on machine learning and the mind with three free courses.
 knows_about: [Machine learning, Large language models, Transformers, Natural language processing, Computer vision, Generative models, Cognitive science, Philosophy of mind, Forecasting, Prediction markets]
 # the Person's structured data (_includes/metadata.liquid): other forms of the name, education, organisations
 alternate_names: [Elizaveta Koroleva, E. V. Koroleva]
 alumni_of: { name: Kazan Federal University, url: "https://kpfu.ru/", same_as: "https://www.wikidata.org/wiki/Q113788" }
 works_for:
-  - { name: Koroleva Lab, url: "https://korolevalab.com/", same_as: "https://www.crunchbase.com/organization/koroleva-research" }
+  - { name: Koroleva Lab, id: "https://korolevalab.com/#organization", url: "https://korolevalab.com/", same_as: "https://www.crunchbase.com/organization/koroleva-research" }
   - { name: ML Samurai, url: "https://mlsamurai.substack.com/", same_as: "https://www.crunchbase.com/organization/ml-samurai" }
   - { name: Root of Trust Holdings, same_as: "https://www.crunchbase.com/organization/root-of-trust" }
 wikidata_item: Q142104051 # the Wikidata item of the author: structured data only, wikidata_id below would also draw an icon

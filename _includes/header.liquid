@@ -81,7 +81,8 @@
               {% elsif p.submenu %}
                 {% comment %}
                   A link that also opens a menu on hover (about → about me, portfolio): clicking the item opens its own
-                  page; on phones the sub-items are listed instead.
+                  page; on phones the sub-items are listed instead. `link` in the page's front matter sends the item to another
+                  address, as for the pages that moved to evakoroleva.com.
                 {% endcomment %}
                 {% assign current = false %}
                 {% for item in p.submenu %}
@@ -89,12 +90,12 @@
                 {% endfor %}
                 {% if page.collection == 'projects' %}{% assign current = true %}{% endif %}
                 <li class="nav-item dropdown nav-hover {% if current %}active{% endif %}">
-                  <a class="nav-link" href="{{ p.url | relative_url }}" aria-haspopup="true">
+                  <a class="nav-link" href="{{ p.link | default: p.url | relative_url }}" aria-haspopup="true">
                     {{- p.title -}}<i class="fa-solid fa-chevron-down nav-caret" aria-hidden="true"></i>
                   </a>
                   <div class="dropdown-menu dropdown-menu-right">
                     {% for item in p.submenu %}
-                      {% if page.url contains item.url or item.url == '/portfolio/' and page.collection == 'projects' %}{% assign on = true %}{% else %}{% assign on = false %}{% endif %}
+                      {% if page.url contains item.url or item.title == 'portfolio' and page.collection == 'projects' %}{% assign on = true %}{% else %}{% assign on = false %}{% endif %}
                       <a class="dropdown-item {% if on %}active{% endif %}" href="{{ item.url | relative_url }}">{{ item.title }}</a>
                     {% endfor %}
                   </div>

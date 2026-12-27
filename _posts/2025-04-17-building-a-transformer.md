@@ -7,6 +7,7 @@ description: "Positional encoding, self-attention, multi-head attention and cros
 tags: [machine-learning, transformers, multihead-attention, positional-encoding, nlp]
 categories: machine-learning
 featured: false
+og_image: https://modelsofmind.com/assets/posts/tfs/02/cover.png
 ---
 
 [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=plastic&logo=kaggle&logoColor=white)](https://www.kaggle.com/code/qmarva/implementing-transformer-en) [![Colab](https://img.shields.io/badge/Colab-F9AB00?style=plastic&logo=google-colab&logoColor=white)](https://colab.research.google.com/drive/1m34XYFZZTt-jbHo2OXlUfxR33zvFbXJZ?usp=sharing)

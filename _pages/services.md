@@ -207,7 +207,7 @@ robots: noindex, follow
         <p class="sv-summary">I'm an ML engineer. I design and build models for finance, biomedicine and cybersecurity, and run them in production.</p>
         <div class="sv-actions">
           <a class="sv-primary" href="#contact">Write to me <span aria-hidden="true">→</span></a>
-          <a class="sv-quiet" href="{{ '/portfolio/' | relative_url }}"><i class="fas fa-briefcase" aria-hidden="true"></i>Portfolio</a>
+          <a class="sv-quiet" href="https://evakoroleva.com/work/"><i class="fas fa-briefcase" aria-hidden="true"></i>Portfolio</a>
         </div>
       </div>
     </div>

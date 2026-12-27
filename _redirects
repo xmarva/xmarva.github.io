@@ -1,6 +1,6 @@
 # Pages about the author live on evakoroleva.com. Read by Cloudflare; Jekyll copies this file to the site.
-/about/ https://evakoroleva.com/about/ 301
-/about https://evakoroleva.com/about/ 301
+/about/ https://evakoroleva.com/ 301
+/about https://evakoroleva.com/ 301
 /portfolio/ https://evakoroleva.com/work/ 301
 /portfolio https://evakoroleva.com/work/ 301
 /projects/ai-fashion-virtual-try-on-app/ https://evakoroleva.com/work/ai-fashion/ 301
@@ -11,3 +11,16 @@
 /projects/cashierless-store https://evakoroleva.com/work/cashierless-store/ 301
 /projects/medical-assistant/ https://evakoroleva.com/work/medical-assistant/ 301
 /projects/medical-assistant https://evakoroleva.com/work/medical-assistant/ 301
+# older addresses of the same pages; the stubs in _pages/moved-*.md stay for GitHub Pages
+/cv/ https://evakoroleva.com/ 301
+/cv https://evakoroleva.com/ 301
+/people/ https://evakoroleva.com/ 301
+/people https://evakoroleva.com/ 301
+/profiles/ https://evakoroleva.com/ 301
+/profiles https://evakoroleva.com/ 301
+/publications/ https://evakoroleva.com/ 301
+/publications https://evakoroleva.com/ 301
+/projects/ https://evakoroleva.com/work/ 301
+/projects https://evakoroleva.com/work/ 301
+/repositories/ https://evakoroleva.com/work/ 301
+/repositories https://evakoroleva.com/work/ 301
