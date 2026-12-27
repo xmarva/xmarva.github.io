@@ -97,7 +97,7 @@
         },
       {%- endfor -%}
       {%- for collection in site.collections -%}
-        {%- if collection.label != 'posts' -%}
+        {%- unless collection.label == 'posts' or collection.label == 'projects' or collection.label == 'news' -%}
           {%- for item in collection.docs -%}
             {
               {%- if item.inline -%}
@@ -116,7 +116,7 @@
               {%- endunless -%}
             },
           {%- endfor -%}
-        {%- endif -%}
+        {%- endunless -%}
       {%- endfor -%}
       {%- if site.socials_in_search -%}
         {%- if site.email -%}
