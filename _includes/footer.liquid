@@ -12,21 +12,64 @@
     </div>
   </footer>
 {% else %}
-  <footer class="sticky-bottom mt-5" role="contentinfo">
+  {% comment %}
+    The map of the site under every page: courses, topics and articles that readers and search engines should reach from
+    anywhere. The courses come from _data/courses.yml; topics are the slugs of categories; styles are in _sass/_footer.scss.
+  {% endcomment %}
+  {% assign footer_topics = 'machine-learning,cognitive-science,philosophy,system-design,cybersecurity,finance,crypto' | split: ',' %}
+  <footer class="sticky-bottom site-footer" role="contentinfo">
     {% if site.newsletter.enabled %}
       {% include scripts/newsletter.liquid %}
     {% endif %}
-
     <div class="container">
-      {% include social_icons.liquid %}
-      &copy; Copyright {{ site.time | date: '%Y' }}
-      <a href="{{ site.person_url }}">{{ site.first_name }} {{ site.last_name }}</a>. {{ site.footer_text }}
-      {% if site.impressum_path %}
-        <a href="{{ site.url }}{{ site.baseurl }}{{ site.impressum_path }}">Impressum</a>.
-      {% endif %}
-      {% if site.last_updated %}
-        Last updated: {{ 'now' | date: '%B %d, %Y' }}.
-      {% endif %}
+      <div class="site-footer-top">
+        <a class="site-footer-name" href="{{ '/' | relative_url }}">
+          <img src="{{ '/assets/img/' | append: site.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{{ site.title }}</a>
+        <p>
+          A blog on machine learning and the mind: long reads with code and real data, free AI courses. Written by
+          <a href="{{ site.person_url }}">{{ site.first_name }} {{ site.last_name }}</a>. AI tools for trading and security at
+          <a href="https://korolevalab.com/">Koroleva Lab</a>.
+        </p>
+      </div>
+      <nav class="site-footer-map" aria-label="Site map">
+        <div>
+          <p id="footer-courses">Free courses</p>
+          <ul aria-labelledby="footer-courses">
+            {% for course in site.data.courses %}
+              {% if course.show %}<li><a href="{{ course.slug | prepend: '/teaching/' | append: '/' | relative_url }}">{{ course.title }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <p id="footer-reads">Start reading</p>
+          <ul aria-labelledby="footer-reads">
+            <li><a href="{{ '/blog/2026/theories-of-consciousness/' | relative_url }}">Theories of consciousness</a></li>
+            <li><a href="{{ '/blog/2025/creative-ai/' | relative_url }}">Can AI be creative?</a></li>
+            <li><a href="{{ '/blog/2025/inference-optimization/' | relative_url }}">LLM inference optimization</a></li>
+            <li><a href="{{ '/blog/2026/polymarket-accuracy/' | relative_url }}">How accurate is Polymarket?</a></li>
+          </ul>
+        </div>
+        <div class="site-footer-topics">
+          <p id="footer-topics">Topics</p>
+          <ul aria-labelledby="footer-topics">
+            {% for topic in footer_topics %}
+              <li><a href="{{ topic | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ topic | replace: '-', ' ' | capitalize }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <p id="footer-blog">The blog</p>
+          <ul aria-labelledby="footer-blog">
+            <li><a href="{{ '/about/' | relative_url }}">About Models of Mind</a></li>
+            <li><a href="{{ '/contact/' | relative_url }}">Contact</a></li>
+            <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">KV cache calculator</a></li>
+          </ul>
+        </div>
+      </nav>
+      <div class="site-footer-end">
+        <span>&copy; {{ site.time | date: '%Y' }} {{ site.first_name }} {{ site.last_name }}{{ site.footer_text | strip | prepend: ' · ' }}</span>
+        {% include social_icons.liquid %}
+      </div>
     </div>
   </footer>
 {% endif %}
