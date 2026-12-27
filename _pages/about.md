@@ -47,6 +47,6 @@ Who in AI doesn't secretly hope to solve the problem of consciousness? I do too.
 
 To take it all in order, start with the [free courses](/teaching/): two on Transformers and one on cognitive science, every lesson a notebook you can run yourself.
 
-I'm [Eva Koroleva](https://evakoroleva.com/), a machine learning engineer and cognitive scientist, and my projects and papers have a site of their own. At [Koroleva Lab](https://korolevalab.com/), which I founded, my interest in how people decide turns into tools: Gotha finds out who stands behind a name, and Luft shows a trader how much of the market is noise.
+I'm [Eva Koroleva](https://evakoroleva.com/), a machine learning engineer and cognitive scientist. At [Koroleva Lab](https://korolevalab.com/) I work on practical AI tools for trading and cybersecurity.
 
 </div>
