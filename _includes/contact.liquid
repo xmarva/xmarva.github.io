@@ -1,0 +1,46 @@
+{% comment %} The form goes to worker/index.js, which sends a letter to Eva and answers with #sent or #failed. It works without the script too. Used by the page /contact/ of each language. {% endcomment %}
+{% include lang.liquid %}
+{% assign c = w.contact %}
+
+<div class="contact">
+  <h1>{{ c.title }}</h1>
+  <p class="contact-lead">{{ c.lead }}</p>
+  <div class="contact-sides">
+    <div>
+      <p id="sent" class="contact-note" role="status" tabindex="-1"><strong>{{ c.sent }}</strong><br>{{ c.answer }}</p>
+      <p id="failed" class="contact-note" role="alert" tabindex="-1">{{ c.failed }} <a href="mailto:{{ page.address }}">{{ page.address }}</a>.</p>
+      <form action="/api/contact" method="post">
+        {% if lang != site.lang %}<input type="hidden" name="lang" value="{{ lang }}">{% endif -%}
+        <label class="contact-trap" aria-hidden="true">{{ c.trap }}<input name="fold" tabindex="-1" autocomplete="off"></label>
+        <label>{{ c.name }}<input name="name" required maxlength="100" autocomplete="name"></label>
+        <label>{{ c.email }}<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+        <label class="contact-wide">{{ c.message }}<textarea name="message" required maxlength="5000" rows="7"></textarea></label>
+        <button class="course-button">{{ c.send }}</button>
+      </form>
+    </div>
+    <aside>
+      <h2>{{ c.directly }}</h2>
+      <a href="mailto:{{ page.address }}">{{ page.address }}</a>
+    </aside>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.querySelector('.contact form'), button = form.querySelector('button');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      button.disabled = true;
+      button.textContent = {{ c.sending | jsonify }};
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok; }, function () { return false; })
+        .then(function (ok) {
+          button.disabled = false;
+          button.textContent = {{ c.send | jsonify }};
+          if (ok) form.reset();
+          location.replace(ok ? '#sent' : '#failed');
+          document.getElementById(ok ? 'sent' : 'failed').focus({ preventScroll: true });
+        });
+    });
+  })();
+</script>

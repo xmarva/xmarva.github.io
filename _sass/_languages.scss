@@ -1,0 +1,101 @@
+// The switch of languages in the header (_includes/languages.liquid): round flags, the current one ringed with the
+// theme's red. On a phone it stands beside the menu button, so that it is seen without opening the menu.
+.langs {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 0 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+
+  a,
+  span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 34px;
+  }
+
+  svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--global-text-color) 12%, transparent);
+    filter: saturate(0.85);
+    transition: transform 0.2s ease;
+  }
+
+  a:hover svg {
+    transform: scale(1.12);
+  }
+
+  span svg {
+    box-shadow:
+      0 0 0 2px var(--global-bg-color),
+      0 0 0 3.2px var(--global-theme-color);
+  }
+}
+
+@media (max-width: 575px) {
+  .navbar .langs {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .navbar .navbar-toggler {
+    order: 2;
+    margin-left: 0.4rem !important;
+  }
+
+  .navbar .navbar-collapse {
+    order: 3;
+  }
+}
+
+// the words that the styles write themselves
+html[lang="ru"] #markdown-content details.method > summary::before {
+  content: "Способ";
+}
+
+html[lang="ru"] #markdown-content details.method.cite > summary::before {
+  content: "Ссылка";
+}
+
+// the keys under the search window: the component's own line is in English
+.search-keys {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--global-divider-color);
+  background: var(--global-bg-color);
+  font-size: 0.72rem;
+  color: var(--global-text-color-light);
+
+  kbd {
+    margin: 0 0.15rem 0 0.6rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--global-code-bg-color);
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  kbd:first-child {
+    margin-left: 0;
+  }
+
+  kbd + kbd {
+    margin-left: 0;
+  }
+}
+
+// Russian words are longer: on a phone a wide table scrolls inside its own box instead of widening the page
+@media (max-width: 575px) {
+  html[lang="ru"] #markdown-content > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 0.86rem;
+  }
+}

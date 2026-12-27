@@ -1,0 +1,226 @@
+# The words of the templates in each language (_includes/lang.liquid). Names of courses, lessons and topics in Russian
+# are in _data/ru.yml. Lists are the forms of a word after a number: [one, many], in Russian [one, few, many].
+en:
+  course: Course
+  lesson: lesson
+  lesson_title: Lesson
+  of: of
+  coming: coming
+  lessons: lessons
+  updated: updated
+  min_read: [min read, min read]
+  contents: Contents
+  read_next: Read next
+  cite: Reference and BibTeX
+  share: Share
+  share_post: Share this post
+  copy_link: Copy the link
+  share_on: Share on
+  toggle_navigation: Toggle navigation
+  change_theme: Change theme
+  search: Search
+  search_hint: Type to start searching
+  language: Language
+  current: current
+  all: All
+  filter: Filter posts by topic
+  more_posts: More posts
+  newer: Newer posts
+  older: Older posts
+  posts: [post, posts]
+  pinned: pinned
+  pins: { all: Pinned posts, one: Pinned post, carousel: carousel, slide: slide, of: of, stop: Stop the carousel, start: Start the carousel, prev: Previous pinned post, next: Next pinned post }
+  courses: Courses
+  site_map: Site map
+  free_courses: Free courses
+  start_reading: Start reading
+  topics: Topics
+  the_blog: The blog
+  locale: en
+  start_lesson: Start with lesson 1
+  newest_lesson: "Newest: lesson"
+  level: Level
+  lessons_title: Lessons
+  reading: Reading
+  about_hours: About
+  price: Price
+  free: Free
+  code: Code
+  planned: planned
+  before: Before you start
+  about_course: About the course
+  previous_course: Previous course
+  next_course: Next course
+  all_courses: All courses
+  breadcrumbs: Breadcrumbs
+  minutes: min
+  about: About
+  about_lesson: About lesson
+  run_lesson: Run lesson
+  on_kaggle: on Kaggle
+  open_lesson: Open lesson
+  in_colab: in Colab
+  online_course: Online course
+  courses_lead: Three free courses, in the order to take them. Every lesson is an article with a notebook you can run on Kaggle or Colab.
+  new: New
+  contact:
+    title: Contact
+    lead: Write to me if a lesson won’t run, if an article gets something wrong, or if there is a question about minds and machines you would like to read about here.
+    sent: Thank you, your letter is on its way.
+    answer: I will answer to the address you left.
+    failed: The letter did not go through. Please try again or write to
+    trap: Leave this field empty
+    name: Name
+    email: Email for the reply
+    message: Message
+    send: Send
+    sending: Sending…
+    directly: Or write directly
+  kvc: # the calculator, _includes/kv_calculator.liquid; N and W stand for numbers
+    model: Model id
+    context: Context, tokens
+    batch: Conversations at once
+    cache_numbers: Cache numbers
+    weights: Weights
+    bit16: 16-bit
+    bit8: 8-bit
+    bit4: 4-bit
+    count: Count
+    or: " or "
+    units: [KB, MB, GB, TB]
+    latent: latent attention
+    multi_query: multi-query
+    grouped: grouped-query, N key-value heads
+    multi_head: multi-head
+    layers: [layers, layers]
+    sliding: N of them slide over W tokens
+    recurrent: N recurrent layers with a fixed state, not counted
+    per_token: cache per token, all layers
+    per_conversation: cache, one conversation of
+    cache: cache
+    conversations: [conversation, conversations]
+    weights_short: weights
+    parameters: B parameters
+    unknown: unknown
+    both: weights and cache
+    fits: fits
+    gpus: GPUs
+    legend: 'Grey: weights; red: the cache. "Fits" leaves a tenth of the card for activations and the framework.'
+    example: A model id looks like
+    loading: Reading
+    gated: "This repository is gated: its config can't be read without signing in. Try a public copy, for example unsloth/Meta-Llama-3.1-8B."
+    missing: No config.json found for
+ru:
+  course: Курс
+  lesson: урок
+  lesson_title: Урок
+  of: из
+  coming: готовится
+  lessons: уроки
+  updated: обновлено
+  min_read: [минута чтения, минуты чтения, минут чтения]
+  contents: Содержание
+  read_next: Читать дальше
+  cite: Как сослаться и BibTeX
+  share: Поделиться
+  share_post: Поделиться статьёй
+  copy_link: Скопировать ссылку
+  share_on: Поделиться в
+  toggle_navigation: Открыть меню
+  change_theme: Сменить тему
+  search: Поиск
+  search_hint: Что найти?
+  language: Язык
+  current: вы здесь
+  all: Всё
+  filter: Статьи по темам
+  more_posts: Ещё статьи
+  newer: Новее
+  older: Раньше
+  posts: [статья, статьи, статей]
+  pinned: избранное
+  pins: { all: Избранные статьи, one: Избранная статья, carousel: карусель, slide: слайд, of: из, stop: Остановить карусель, start: Запустить карусель, prev: Предыдущая избранная статья, next: Следующая избранная статья }
+  courses: Курсы
+  site_map: Карта сайта
+  free_courses: Бесплатные курсы
+  start_reading: С чего начать
+  topics: Темы
+  the_blog: О блоге
+  locale: ru_RU
+  start_lesson: Начать с первого урока
+  newest_lesson: "Самый новый: урок"
+  level: Уровень
+  lessons_title: Уроки
+  reading: Чтение
+  about_hours: Около
+  hours_of: [часа, часов, часов]
+  price: Цена
+  free: Бесплатно
+  code: Код
+  out: Вышло
+  planned: задумано
+  before: Перед началом
+  about_course: О курсе
+  previous_course: Предыдущий курс
+  next_course: Следующий курс
+  all_courses: Все курсы
+  breadcrumbs: Путь к странице
+  minutes: мин
+  about: О чём
+  about_lesson: О чём урок
+  run_lesson: Запустить урок
+  on_kaggle: в Kaggle
+  open_lesson: Открыть урок
+  in_colab: в Colab
+  online_course: онлайн-курс
+  courses_lead: Три бесплатных курса в том порядке, в котором их стоит проходить. Каждый урок состоит из статьи и ноутбука, который запускается в Kaggle или Colab.
+  lessons_count: [урок, урока, уроков]
+  lessons_of: [урока, уроков, уроков]
+  new: Новый
+  contact:
+    title: Контакты
+    lead: Напишите мне, если урок не запускается, если в статье что-то неверно или если есть вопрос о разуме и машинах, про который хочется здесь прочитать.
+    sent: Спасибо, письмо уже в пути.
+    answer: Я отвечу на адрес, который вы оставили.
+    failed: Письмо не ушло. Попробуйте ещё раз или напишите на
+    trap: Оставьте это поле пустым
+    name: Имя
+    email: Почта для ответа
+    message: Сообщение
+    send: Отправить
+    sending: Отправляю…
+    directly: Или напишите напрямую
+  kvc:
+    model: Имя модели
+    context: Контекст, токенов
+    batch: Разговоров сразу
+    cache_numbers: Числа в кэше
+    weights: Веса
+    bit16: 16 бит
+    bit8: 8 бит
+    bit4: 4 бита
+    count: Посчитать
+    or: ", "
+    units: [КБ, МБ, ГБ, ТБ]
+    latent: латентное внимание
+    multi_query: одна голова ключей и значений на всех
+    grouped: "запросы сгруппированы, голов ключей и значений: N"
+    multi_head: обычное многоголовое внимание
+    layers: [слой, слоя, слоёв]
+    sliding: "из них со скользящим окном: N, размер окна в токенах: W"
+    recurrent: "из них рекуррентных с постоянным состоянием: N, они не учтены"
+    per_token: кэш на один токен, все слои
+    per_conversation: кэш одного разговора, токенов
+    cache: кэш
+    conversations: [разговор, разговора, разговоров]
+    weights_short: веса
+    parameters: " млрд параметров"
+    unknown: неизвестно
+    both: веса и кэш вместе
+    fits: хватит
+    gpus: GPU
+    legend: Серым показаны веса, красным кэш. «Хватит» значит, что десятая часть карты остаётся активациям и фреймворку.
+    example: "Имя модели пишется так:"
+    loading: Читаю
+    gated: Репозиторий закрыт, и без входа его конфигурацию не прочитать. Попробуйте открытую копию, например unsloth/Meta-Llama-3.1-8B.
+    missing: Не нашёлся config.json для

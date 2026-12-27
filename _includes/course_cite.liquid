@@ -3,10 +3,11 @@
   BibTeX entry. A course with a `doi` is cited as its Zenodo record, the others by the address of the course page.
   The year is the first lesson's. include.course: an entry of _data/courses.yml
 {% endcomment %}
+{% include lang.liquid %}
 {% assign cite_course = include.course %}
 {% assign cite_first = cite_course.lessons | where_exp: 'lesson', 'lesson.url' | first %}
 {% if cite_first %}
-  {% assign cite_post = site.posts | where: 'url', cite_first.url | first %}
+  {% assign cite_post = texts | where: 'url', cite_first.url | first %}
   {% assign cite_year = cite_post.date | date: '%Y' %}
 {% else %}
   {% assign cite_year = site.time | date: '%Y' %}
@@ -14,9 +15,9 @@
 {% assign cite_url = cite_course.url | absolute_url %}
 {% capture cite_key %}{{ site.last_name | downcase }}{{ cite_year }}{{ cite_course.slug | remove: '-' }}{% endcapture %}
 <details class="method cite">
-  <summary>Reference and BibTeX</summary>
+  <summary>{{ w.cite }}</summary>
   <p class="cite-ref">
-    {{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ cite_year }}). <em>{{ cite_course.title | escape }}</em> [Online course].
+    {% if lang == 'ru' %}{{ site.data.ru.author_short }} {{ cite_course.title | escape }}: {{ w.online_course }}. {{ cite_year }}.{% else %}{{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ cite_year }}). <em>{{ cite_course.title | escape }}</em> [Online course].{% endif %}
     {% if cite_course.doi %}
       Zenodo. <a href="https://doi.org/{{ cite_course.doi }}">https://doi.org/{{ cite_course.doi }}</a>
     {% else %}
@@ -24,10 +25,10 @@
     {% endif %}
   </p>
 <pre><code class="language-bibtex">@misc{ {{- cite_key }},
-  author       = {{ '{' }}{{ site.last_name }}, {{ site.first_name }}},
+  author       = {{ '{' }}{% if lang == 'ru' %}{{ site.data.ru.author_bibtex }}{% else %}{{ site.last_name }}, {{ site.first_name }}{% endif %}},
   title        = {{ '{{' }}{{ cite_course.title | escape }}}},
   year         = {{ '{' }}{{ cite_year }}},
-  howpublished = {Online course},{% if cite_course.doi %}
+  howpublished = {{ '{' }}{{ w.online_course }}},{% if cite_course.doi %}
   publisher    = {Zenodo},
   doi          = {{ '{' }}{{ cite_course.doi }}},
   url          = {https://doi.org/{{ cite_course.doi }}}{% else %}

@@ -13,55 +13,7 @@ og_image: https://modelsofmind.com/assets/img/teaching/card-teaching.png
 og_image_alt: Courses on AI and the mind by Eva Koroleva
 ---
 
-{% comment %}
-  The courses of _data/courses.yml with `show: true`, in the order to take them, each with a row of its first five
-  lessons' pictures; the course's own page is _layouts/course.liquid. Styles in _sass/_teaching.scss, markup for
-  search engines in _includes/metadata.liquid. A lesson counts as new for 45 days.
-{% endcomment %}
-{% assign routed = site.data.courses | where: 'show', true %}
-{% assign now = site.time | date: '%s' | plus: 0 %}
-
-<div class="courses">
-  <h1 class="course-title">Courses</h1>
-  <p class="course-lead">Three free courses, in the order to take them. Every lesson is an article with a notebook you can run on Kaggle or Colab.</p>
-
-  {% for course in routed %}
-    {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
-    {% assign total = course.lessons | size %}
-    {% assign done = published | size %}
-    {% assign latest = published | last %}
-    {% assign fresh = false %}
-    {% if latest %}
-      {% assign latest_post = site.posts | where: 'url', latest.url | first %}
-      {% assign age = latest_post.date | date: '%s' | plus: 0 %}
-      {% assign age = now | minus: age | divided_by: 86400 %}
-      {% if age < 45 %}{% assign fresh = true %}{% endif %}
-    {% endif %}
-    {% include course_reading.liquid course=course %}
-    <section class="courses-item" aria-labelledby="course-{{ course.id }}">
-      <span class="courses-num" aria-hidden="true">{{ course.number }}</span>
-      <div class="courses-body">
-        <div class="courses-head">
-          <h2 class="courses-title" id="course-{{ course.id }}"><a href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
-          <a class="courses-all" href="{{ course.url | relative_url }}" aria-label="All {{ total }} lessons of {{ course.title | escape }}">All {{ total }} lessons</a>
-        </div>
-        <p class="courses-summary">{{ course.summary | smartify }}</p>
-        <p class="courses-facts">{{ course.level }} · {% if done == total %}{{ total }} lessons{% elsif done > 0 %}{{ done }} of {{ total }} lessons out{% else %}{{ total }} lessons planned, the first one coming soon{% endif %}{% if reading_hours > 0 %} · about {{ reading_hours }} hours of reading{% endif %}{% if course.price %} · {{ course.price }} {{ course.currency }}{% endif %}</p>
-        {% if fresh %}
-          <p class="courses-new"><a href="{{ latest.url | relative_url }}"><span>New</span> Lesson {{ done }}, {{ latest.short | default: latest.title }}</a></p>
-        {% endif %}
-        {% if latest %}
-          <ul class="courses-pictures">
-            {% for lesson in published limit: 5 %}
-              {% assign post = site.posts | where: 'url', lesson.url | first %}
-              <li><a href="{{ lesson.url | relative_url }}"><span class="course-picture">{% include cover_img.liquid src=post.thumbnail plate=true lazy=true %}</span>{{ lesson.short | default: lesson.title }}</a></li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
-    </section>
-  {% endfor %}
-</div>
+{% include courses.liquid %}
 
 {% comment %}
 Archived course, hidden from the page. Its posts stay published in the blog; to show it again, remove this

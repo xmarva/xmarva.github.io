@@ -3,9 +3,11 @@
   sets reading_minutes and reading_hours (rounded). include.course: an entry of _data/courses.yml
 {% endcomment %}
 {% assign reading_minutes = 0 %}
+{% assign reading_texts = site.posts %}
+{% if page.lang == 'ru' %}{% assign reading_texts = site.ru | concat: site.posts %}{% endif %}
 {% for reading_lesson in include.course.lessons %}
   {% if reading_lesson.url %}
-    {% assign reading_post = site.posts | where: 'url', reading_lesson.url | first %}
+    {% assign reading_post = reading_texts | where: 'url', reading_lesson.url | first %}
     {% assign reading_one = reading_post.content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
     {% assign reading_minutes = reading_minutes | plus: reading_one %}
   {% endif %}

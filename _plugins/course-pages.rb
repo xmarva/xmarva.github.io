@@ -4,6 +4,8 @@
 # Each shown course also gets, for the templates:
 # - `url`, the address of its page, which the lessons, the blog's rows and the markup link to;
 # - `number`, its place on the route on /teaching/.
+# In Russian the same courses are `courses_ru` (texts from _data/ru.yml, addresses with /ru in front) and have the same
+# pages under /ru/teaching/.
 # The page takes its title and search snippet from the course, its picture for link previews from the course's card
 # (bin/course-card.py draws them), and the date of the newest lesson as its last change (for sitemap.xml); /teaching/
 # gets the date of the newest lesson of all.
@@ -44,9 +46,45 @@ module CoursePages
         page.data["last_modified_at"] = newest.data["last_updated"] || newest.date if newest
         site.pages << page
       end
+      russian(site, shown)
       dates = shown.flat_map { |course| course["lessons"] || [] }.filter_map { |lesson| posts[lesson["url"]]&.date }
       catalog = site.pages.find { |page| page.url == "/teaching/" }
       catalog.data["last_modified_at"] = dates.max if catalog && !dates.empty?
+    end
+
+    def russian(site, shown)
+      texts = (site.collections["ru"]&.docs || []).map(&:url)
+      site.data["courses_ru"] = shown.map do |course|
+        words = site.data["ru"]["courses"][course["id"]]
+        lessons = course["lessons"].each_with_index.map do |lesson, k|
+          url = lesson["url"]
+          url = "/ru#{url}" if url && texts.include?("/ru#{url}")
+          lesson.merge("title" => words["lessons"][k], "about" => words["notes"][k], "url" => url,
+                       "short" => words["short"][k].to_s.empty? ? nil : words["short"][k])
+        end
+        parts = (course["parts"] || []).each_with_index.map { |part, k| part.merge("title" => words["parts"][k]) }
+        texts_of = words.slice("title", "badge", "summary", "about", "before", "level", "seo_title", "seo_description")
+        course.merge(texts_of).merge("lessons" => lessons, "parts" => parts, "url" => "/ru#{course['url']}")
+      end
+      site.data["courses_ru"].each do |course|
+        english = site.pages.find { |page| page.url == course["url"].delete_prefix("/ru") }
+        page = Jekyll::PageWithoutAFile.new(site, site.source, "ru/teaching/#{course['slug']}", "index.html")
+        card = "assets/img/teaching/card-ru-#{course['slug']}.png"
+        card = File.exist?(File.join(site.source, card)) ? "#{site.config['url']}/#{card}" : english.data["og_image"]
+        page.data.merge!(
+          "layout" => "course",
+          "lang" => "ru",
+          "course_id" => course["id"],
+          "title" => course["title"],
+          "description" => course["summary"],
+          "seo_title" => course["seo_title"],
+          "seo_description" => course["seo_description"],
+          "og_image" => card,
+          "og_image_alt" => "Курс «#{course['title']}» Евы Королевой",
+          "last_modified_at" => english.data["last_modified_at"]
+        )
+        site.pages << page
+      end
     end
   end
 end

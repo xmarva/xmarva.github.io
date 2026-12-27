@@ -58,7 +58,7 @@
     const jump = document.createElement("a");
     jump.className = "cite-card-jump";
     jump.href = link.getAttribute("href");
-    jump.textContent = "In the references ↓";
+    jump.textContent = document.documentElement.lang === "ru" ? "К источнику ↓" : "In the references ↓";
     card.appendChild(jump);
     card.hidden = false;
     place(link);

@@ -3,22 +3,23 @@
   the lesson's description behind "About", and its picture. A lesson that isn't out yet takes one short line.
   include.course: an entry of _data/courses.yml; include.from, include.to: the numbers of the first and last lesson
 {% endcomment %}
+{% include lang.liquid %}
 {% assign rows_skip = include.from | minus: 1 %}
 {% assign rows_count = include.to | minus: rows_skip %}
 <ol class="course-list" start="{{ include.from }}">
   {% for lesson in include.course.lessons offset: rows_skip limit: rows_count %}
     {% assign number = forloop.index0 | plus: include.from %}
     {% if lesson.url %}
-      {% assign post = site.posts | where: 'url', lesson.url | first %}
+      {% assign post = texts | where: 'url', lesson.url | first %}
       <li class="course-lesson" id="lesson-{{ number }}">
         <div class="course-lesson-text">
           <span class="course-num" aria-hidden="true">{{ number }}</span>
           <h3 class="course-lesson-title"><a href="{{ lesson.url | relative_url }}">{{ lesson.title | smartify }}</a></h3>
           <p class="course-lesson-meta">
-            <span class="course-minutes">{{ post.content | strip_html | number_of_words | divided_by: 180 | plus: 1 }} min</span>
-            <a class="course-chip course-kaggle" href="{{ lesson.kaggle }}" target="_blank" rel="noopener noreferrer" aria-label="Run lesson {{ number }} on Kaggle"><svg aria-hidden="true"><use href="#icon-kaggle"></use></svg>Kaggle</a>
-            <a class="course-chip course-colab" href="{{ lesson.colab }}" target="_blank" rel="noopener noreferrer" aria-label="Open lesson {{ number }} in Colab"><svg aria-hidden="true"><use href="#icon-colab"></use></svg>Colab</a>
-            <button class="course-more" type="button" aria-expanded="false" aria-controls="about-lesson-{{ number }}" aria-label="About lesson {{ number }}">About</button>
+            <span class="course-minutes">{{ post.content | strip_html | number_of_words | divided_by: 180 | plus: 1 }} {{ w.minutes }}</span>
+            <a class="course-chip course-kaggle" href="{{ lesson.kaggle }}" target="_blank" rel="noopener noreferrer" aria-label="{{ w.run_lesson }} {{ number }} {{ w.on_kaggle }}"><svg aria-hidden="true"><use href="#icon-kaggle"></use></svg>Kaggle</a>
+            <a class="course-chip course-colab" href="{{ lesson.colab }}" target="_blank" rel="noopener noreferrer" aria-label="{{ w.open_lesson }} {{ number }} {{ w.in_colab }}"><svg aria-hidden="true"><use href="#icon-colab"></use></svg>Colab</a>
+            <button class="course-more" type="button" aria-expanded="false" aria-controls="about-lesson-{{ number }}" aria-label="{{ w.about_lesson }} {{ number }}">{{ w.about }}</button>
           </p>
           <p class="course-lesson-about" id="about-lesson-{{ number }}" hidden>{{ lesson.about | smartify | replace: '√d_k', '√d<sub>k</sub>' }}</p>
         </div>
@@ -30,7 +31,7 @@
           <span class="course-num" aria-hidden="true">{{ number }}</span>
           <h3 class="course-lesson-title">{{ lesson.title | smartify }}</h3>
         </div>
-        <span class="course-soon">coming</span>
+        <span class="course-soon">{{ w.coming }}</span>
       </li>
     {% endif %}
   {% endfor %}

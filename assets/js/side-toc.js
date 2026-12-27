@@ -7,10 +7,11 @@
   if (!source || !article) return;
   const aside = document.createElement("aside");
   aside.className = "side-toc";
-  aside.setAttribute("aria-label", "Contents");
+  const name = document.documentElement.lang === "ru" ? "Содержание" : "Contents";
+  aside.setAttribute("aria-label", name);
   const heading = document.createElement("span");
   heading.className = "side-toc-title";
-  heading.textContent = "Contents";
+  heading.textContent = name;
   aside.appendChild(heading);
   const list = source.cloneNode(true);
   list.removeAttribute("aria-label");

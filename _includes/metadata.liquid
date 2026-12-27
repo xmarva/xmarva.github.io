@@ -15,6 +15,8 @@
 {% endif %}
 
 {% capture author_name %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{% endcapture %}
+{% comment %} the author's name as it is written on the page; the markup keeps one name and one @id for all languages {% endcomment %}
+{% assign author_here = author_name %}{% if lang == 'ru' %}{% assign author_here = site.data.ru.author %}{% endif %}
 
 <!-- Standard metadata -->
 {% comment %} The search title: from _data/seo_titles.yml by URL, else the page's own seo_title. The visible
@@ -60,7 +62,7 @@
 {% endif %}
 {% assign meta_description = site.data.seo[page.url] | default: page.seo_description | default: page.description | default: archive_description | default: site.description | strip_html | strip_newlines | strip %}
 {% if page.url contains '/blog/page/' %}{% assign meta_description = meta_description | append: ' Page ' | append: paginator.page | append: '.' %}{% endif %}
-<meta name="author" content="{{ author_name }}">
+<meta name="author" content="{{ author_here }}">
 <meta name="description" content="{{ meta_description | escape }}">
 {% comment %}
   Tag and year archives and single news items are lists of links with no text of their own: search engines may follow
@@ -100,13 +102,13 @@
       <meta property="og:image:height" content="{{ site.og_image_size }}">
     {% endunless %}
   {% endif %}
-  <meta property="og:locale" content="{{ site.lang }}">
+  <meta property="og:locale" content="{{ w.locale }}">
   {% if is_blog_post %}
     <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
     {% if page.last_updated %}
       <meta property="article:modified_time" content="{{ page.last_updated | date_to_xmlschema }}">
     {% endif %}
-    <meta property="article:author" content="{{ author_name }}">
+    <meta property="article:author" content="{{ author_here }}">
     {% comment %} for reference managers (Zotero, Mendeley) and Google Scholar, as in _includes/post_cite.liquid {% endcomment %}
     <meta name="citation_title" content="{{ page.title | escape }}">
     <meta name="citation_author" content="{{ site.last_name }}, {{ site.first_name }}">
@@ -306,18 +308,18 @@
     {% if page.url == '/' %}
       {"@context": "https://schema.org", "@graph": [
         {{ person_json }},
-        {"@type": "WebSite", "@id": {{ website_id | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}, "description": {{ meta_description | jsonify }}, "inLanguage": {{ site.lang | jsonify }}, "author": {{ person_ref }}, "publisher": {{ person_ref }}},
-        {"@type": "Blog", "@id": {{ site.url | append: '/#blog' | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}, "description": {{ meta_description | jsonify }}, "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_ref }}, "publisher": {{ person_ref }}}
+        {"@type": "WebSite", "@id": {{ website_id | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}, "description": {{ meta_description | jsonify }}, "inLanguage": {{ lang | jsonify }}, "author": {{ person_ref }}, "publisher": {{ person_ref }}},
+        {"@type": "Blog", "@id": {{ site.url | append: '/#blog' | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}, "description": {{ meta_description | jsonify }}, "inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_ref }}, "publisher": {{ person_ref }}}
       ]}
-    {% elsif page.url == '/about/' %}
+    {% elsif en_url == '/about/' %}
       {"@context": "https://schema.org", "@type": "AboutPage", "url": {{ page_url | jsonify }},
        "name": {{ page.full_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
-       "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
+       "inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
        "mainEntity": {"@type": "Blog", "@id": {{ site.url | append: '/#blog' | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}}}
-    {% elsif page.url == '/contact/' %}
+    {% elsif en_url == '/contact/' %}
       {"@context": "https://schema.org", "@type": "ContactPage", "url": {{ page_url | jsonify }},
        "name": {{ page.full_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
-       "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "mainEntity": {{ person_json }}}
+       "inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "mainEntity": {{ person_json }}}
     {% elsif page.url == '/portfolio/' %}
       {% assign listed = site.projects | where_exp: 'project', 'project.sitemap != false' | sort: 'importance' %}
       {"@context": "https://schema.org", "@type": "CollectionPage", "url": {{ page_url | jsonify }},
@@ -328,11 +330,11 @@
          {"@type": "ListItem", "position": {{ forloop.index }}, "url": {{ project.url | absolute_url | jsonify }}, "name": {{ project.title | jsonify }}}{% unless forloop.last %}, {% endunless %}
        {%- endfor -%}
        ]}}
-    {% elsif page.url == '/teaching/' %}
-      {% assign routed = site.data.courses | where: 'show', true %}
+    {% elsif en_url == '/teaching/' %}
+      {% assign routed = catalogue | where: 'show', true %}
       {"@context": "https://schema.org", "@type": "CollectionPage", "url": {{ page_url | jsonify }},
        "name": {{ seo_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
-       "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
+       "inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
        "mainEntity": {"@type": "ItemList", "itemListOrder": "https://schema.org/ItemListOrderAscending",
         "numberOfItems": {{ routed.size }}, "itemListElement": [
        {%- for course in routed -%}
@@ -345,19 +347,19 @@
         offers, a course instance with its mode and workload) and the syllabus. The workload is the lessons' reading
         time, as each post counts it.
       {% endcomment %}
-      {% assign course = site.data.courses | where: 'id', page.course_id | first %}
+      {% assign course = catalogue | where: 'id', page.course_id | first %}
       {% assign course_url = course.url | absolute_url %}
       {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
       {% include course_reading.liquid course=course %}
       {% capture person_small %}{"@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | strip | jsonify }}, "url": {{ site.person_url | jsonify }}}{% endcapture %}
       {"@context": "https://schema.org", "@type": "Course", "@id": {{ course_url | append: '#course' | jsonify }},
        "name": {{ course.title | jsonify }}, "description": {{ course.summary | jsonify }}, "url": {{ course_url | jsonify }},
-       "inLanguage": {{ site.lang | jsonify }}, "educationalLevel": {{ course.level | jsonify }},
+       "inLanguage": {{ lang | jsonify }}, "educationalLevel": {{ course.level | jsonify }},
        "coursePrerequisites": {{ course.before | jsonify }},
        {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
        {% if published.size > 0 %}
-         {% assign first_post = site.posts | where: 'url', published.first.url | first %}
-         {% assign last_post = site.posts | where: 'url', published.last.url | first %}
+         {% assign first_post = texts | where: 'url', published.first.url | first %}
+         {% assign last_post = texts | where: 'url', published.last.url | first %}
          "datePublished": {{ first_post.date | date_to_xmlschema | jsonify }},
          "dateModified": {{ last_post.last_updated | default: last_post.date | date_to_xmlschema | jsonify }},
          "hasCourseInstance": [{"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT{{ reading_hours }}H", "instructor": [{{ person_small }}]}],
@@ -387,7 +389,7 @@
        "provider": {{ person_json }}}
     {% elsif is_blog_post %}
       {% assign lesson_course = nil %}
-      {% for course in site.data.courses %}
+      {% for course in catalogue %}
         {% for lesson in course.lessons %}
           {% if lesson.url == page.url %}
             {% assign lesson_course = course %}
@@ -400,7 +402,7 @@
        "description": {{ meta_description | jsonify }},
        "url": {{ page_url | jsonify }},
        "mainEntityOfPage": {{ page_url | jsonify }},
-       "inLanguage": {{ site.lang | jsonify }},
+       "inLanguage": {{ lang | jsonify }},
        "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
        "dateModified": {{ page.last_updated | default: page.date | date_to_xmlschema | jsonify }},
        {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
@@ -414,6 +416,7 @@
        "description": {{ meta_description | jsonify }},
        "url": {{ page_url | jsonify }},
        {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
+       {% if lang != site.lang %}"inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}},{% endif %}
        "author": {{ person_json }}}
     {% endif %}
   </script>
@@ -448,10 +451,21 @@
     {% assign crumb_name = 'Portfolio' %}
     {% assign crumb_url = '/portfolio/' | absolute_url %}
   {% endif %}
+  {% assign crumb_home = site.url | append: '/' %}
+  {% if lang == 'ru' and crumb_name %}
+    {% assign crumb_home = site.url | append: '/ru/' %}
+    {% if lesson_course or page.course_id %}
+      {% assign crumb_name = w.courses %}
+      {% assign crumb_url = crumb_home | append: 'teaching/' %}
+    {% else %}
+      {% assign crumb_name = site.data.ru.topics[crumb_category] | default: crumb_name %}
+      {% assign crumb_url = crumb_home | append: '#' | append: crumb_category %}
+    {% endif %}
+  {% endif %}
   {% if crumb_name %}
     <script type="application/ld+json">
       {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": {{ title | strip | jsonify }}, "item": {{ site.url | append: '/' | jsonify }}},
+        {"@type": "ListItem", "position": 1, "name": {{ title | strip | jsonify }}, "item": {{ crumb_home | jsonify }}},
         {"@type": "ListItem", "position": 2, "name": {{ crumb_name | jsonify }}, "item": {{ crumb_url | jsonify }}},
         {% if crumb2_name %}{"@type": "ListItem", "position": 3, "name": {{ crumb2_name | jsonify }}, "item": {{ crumb2_url | jsonify }}},{% endif %}
         {"@type": "ListItem", "position": {% if crumb2_name %}4{% else %}3{% endif %}, "name": {{ page.title | jsonify }}, "item": {{ page_url | jsonify }}}

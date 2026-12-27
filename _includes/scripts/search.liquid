@@ -1,6 +1,6 @@
 {% if site.search_enabled %}
   <script type="module" src="{{ '/assets/js/search/ninja-keys.min.js' | relative_url | bust_file_cache }}"></script>
-  <ninja-keys hideBreadcrumbs noAutoLoadMdIcons placeholder="Type to start searching"></ninja-keys>
+  <ninja-keys hideBreadcrumbs noAutoLoadMdIcons placeholder="{{ w.search_hint }}">{% if lang == 'ru' %}<p slot="footer" class="search-keys"><kbd>↵</kbd> открыть <kbd>↓</kbd> <kbd>↑</kbd> выбрать <kbd>esc</kbd> закрыть</p>{% endif %}</ninja-keys>
   <script>
     let searchTheme = determineComputedTheme();
     const ninjaKeys = document.querySelector('ninja-keys');
@@ -72,7 +72,9 @@
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
-      {%- for post in site.posts -%}
+      {%- if lang == 'ru' -%}{%- assign found = site.ru | concat: site.posts -%}{%- else -%}{%- assign found = site.posts -%}{%- endif -%}
+      {%- for post in found -%}
+        {%- if lang == 'ru' and post.lang != 'ru' and post.translations.ru -%}{%- continue -%}{%- endif -%}
         {
           {%- assign title = post.title | strip -%}
           id: "post-{{ title | slugify }}",
@@ -84,7 +86,7 @@
             title: {{ title | truncatewords: 13 | jsonify }},
           {% endif %}
           description: "{{ post.description | strip_html | strip_newlines | escape | strip }}",
-          section: "Posts",
+          section: "{% if lang != 'ru' %}Posts{% elsif post.lang == 'ru' %}Статьи{% else %}На английском{% endif %}",
           handler: () => {
             {% if post.redirect == blank %}
               window.location.href = "{{ post.url | relative_url }}";
@@ -97,7 +99,7 @@
         },
       {%- endfor -%}
       {%- for collection in site.collections -%}
-        {%- unless collection.label == 'posts' or collection.label == 'projects' or collection.label == 'news' -%}
+        {%- unless collection.label == 'posts' or collection.label == 'ru' or collection.label == 'projects' or collection.label == 'news' -%}
           {%- for item in collection.docs -%}
             {
               {%- if item.inline -%}
@@ -576,4 +578,30 @@
     ];
   </script>
   <script src="{{ '/assets/js/shortcut-key.js' | relative_url | bust_file_cache }}"></script>
+  {% if lang == 'ru' %}
+    <script>
+      // the window's own words in Russian; the names of the menu are those of the header (_data/ru.yml)
+      const russian = {
+        Navigation: "Разделы",
+        Socials: "Ссылки",
+        Theme: "Тема",
+        "Send email": "Написать письмо",
+        "RSS Feed": "RSS",
+        "Change theme to light": "Светлая тема",
+        "Change theme to dark": "Тёмная тема",
+        "Use system default theme": "Тема как в системе",
+      };
+      const menu = {{ site.data.ru.menu | jsonify }};
+      ninja.data = ninja.data.map((item) => {
+        const nav = item.section === "Navigation";
+        const own = nav || item.section === "Theme" || item.section === "Socials";
+        const changed = Object.assign({}, item, { section: russian[item.section] || item.section });
+        if (own) Object.assign(changed, { title: (nav && menu[item.title.toLowerCase()]) || russian[item.title] || item.title, description: "" });
+        if (item.id === "nav-{{ about_title | slugify }}") changed.handler = () => (window.location.href = "/ru/");
+        return changed;
+      });
+      // the menu names the blog, and so does the home page: one line is enough
+      ninja.data = ninja.data.filter((item, i, all) => all.findIndex((other) => other.section === item.section && other.title === item.title) === i);
+    </script>
+  {% endif %}
 {% endif %}
