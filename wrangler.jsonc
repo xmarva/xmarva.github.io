@@ -1,0 +1,6 @@
+// Cloudflare serves the built site from the gh-pages branch. Jekyll copies this file there.
+{
+  "name": "modelsofmind",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
+}
