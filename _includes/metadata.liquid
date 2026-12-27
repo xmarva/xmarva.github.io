@@ -310,9 +310,10 @@
         {"@type": "Blog", "@id": {{ site.url | append: '/#blog' | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}, "description": {{ meta_description | jsonify }}, "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_ref }}, "publisher": {{ person_ref }}}
       ]}
     {% elsif page.url == '/about/' %}
-      {"@context": "https://schema.org", "@type": "ProfilePage", "url": {{ page_url | jsonify }},
+      {"@context": "https://schema.org", "@type": "AboutPage", "url": {{ page_url | jsonify }},
        "name": {{ page.full_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
-       "isPartOf": {"@id": {{ website_id | jsonify }}}, "mainEntity": {{ person_json }}}
+       "inLanguage": {{ site.lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
+       "mainEntity": {"@type": "Blog", "@id": {{ site.url | append: '/#blog' | jsonify }}, "name": {{ title | strip | jsonify }}, "url": {{ site.url | append: '/' | jsonify }}}}
     {% elsif page.url == '/portfolio/' %}
       {% assign listed = site.projects | where_exp: 'project', 'project.sitemap != false' | sort: 'importance' %}
       {"@context": "https://schema.org", "@type": "CollectionPage", "url": {{ page_url | jsonify }},
