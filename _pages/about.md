@@ -2,6 +2,7 @@
 layout: about
 title: about
 permalink: /about/
+sitemap: false # redirects to evakoroleva.com, see _redirects
 seo_title: About
 full_title: About Eva Koroleva, ML engineer and researcher
 seo_description: "Eva Koroleva is an ML engineer and researcher in NLP, computer vision and generative models, drawn to cognitive science. Background, resume and portfolio."

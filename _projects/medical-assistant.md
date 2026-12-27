@@ -1,5 +1,6 @@
 ---
 layout: page
+sitemap: false # redirects to evakoroleva.com, see _redirects
 title: Medical Assistant
 description: "An assistant that reads the medical literature for a doctor: entities found in articles, mapped to medical vocabularies, stored as a graph and ranked by the strength of the evidence behind them"
 img: assets/img/projects/1_medical_assistant/figures/card.png

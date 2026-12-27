@@ -1,5 +1,6 @@
 ---
 layout: page
+sitemap: false # redirects to evakoroleva.com, see _redirects
 title: 3D Floorplan Reconstruction
 description: "Turning an architectural floor plan, scanned, photographed or exported, into a furnished 3D apartment you can walk through in a game engine or a VR headset"
 img: assets/img/projects/3-vr-floorplan-reconstruction/figures/card.png
