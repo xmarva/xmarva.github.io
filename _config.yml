@@ -413,7 +413,9 @@ external_links:
   enabled: true
   rel: external nofollow noopener
   target: _blank
-  exclude:
+  exclude: # whole addresses as regular expressions: the author's other sites are linked without nofollow
+    - 'https://evakoroleva\.com(/.*)?'
+    - 'https://korolevalab\.com(/.*)?'
 
 # -----------------------------------------------------------------------------
 # Responsive WebP Images
