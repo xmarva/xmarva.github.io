@@ -78,6 +78,11 @@
 {% else %}
   <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 {% endif %}
+{% if page.translations %}
+  <link rel="alternate" hreflang="en" href="{{ page.translations.en | absolute_url }}">
+  <link rel="alternate" hreflang="ru" href="{{ page.translations.ru | absolute_url }}">
+  <link rel="alternate" hreflang="x-default" href="{{ page.translations.en | absolute_url }}">
+{% endif %}
 
 <!-- Dark Mode -->
 <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>

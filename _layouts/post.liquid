@@ -1,6 +1,7 @@
 ---
 layout: default
 ---
+{% include lang.liquid %}
 {% assign year = page.date | date: '%Y' %}
 {% assign tags = page.tags | join: '' %}
 {% assign categories = page.categories | join: '' %}
@@ -12,19 +13,19 @@ layout: default
   </style>
 {% endif %}
 
-{% assign url_beginning = page.url | slice: 0, 6 %}
+{% assign url_beginning = en_url | slice: 0, 6 %}
 
 {% assign read_time = content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
 
 <div class="post post-page">
   <header class="post-header{% if page.thumbnail %} has-cover{% endif %}">
     {% assign lesson_number = nil %}{% assign lesson_course = nil %}
-    {% for c in site.data.courses %}{% for l in c.lessons %}{% if l.url == page.url %}{% assign lesson_number = forloop.index %}{% assign lesson_course = c %}{% endif %}{% endfor %}{% endfor %}
+    {% for c in catalogue %}{% for l in c.lessons %}{% if l.url == page.url %}{% assign lesson_number = forloop.index %}{% assign lesson_course = c %}{% endif %}{% endfor %}{% endfor %}
     {% assign main_category = page.categories | first %}
     {% if lesson_course %}
-      <p class="post-kicker"><a href="{{ lesson_course.url | default: '/teaching/' | relative_url }}">{{ lesson_course.badge | default: 'Course' | downcase }} · lesson {{ lesson_number }} of {{ lesson_course.lessons.size }}</a></p>
+      <p class="post-kicker"><a href="{{ lesson_course.url | default: '/teaching/' | relative_url }}">{% if lang == 'ru' %}{{ lesson_course.badge | default: w.course }}{% else %}{{ lesson_course.badge | default: w.course | downcase }}{% endif %} · {{ w.lesson }} {{ lesson_number }} {{ w.of }} {{ lesson_course.lessons.size }}</a></p>
     {% elsif main_category %}
-      <p class="post-kicker"><a href="{{ main_category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ main_category | replace: '-', ' ' }}</a></p>
+      <p class="post-kicker">{% if lang == 'ru' %}<a href="/ru/#{{ main_category | slugify }}">{{ site.data.ru.topics[main_category] }}</a>{% else %}<a href="{{ main_category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ main_category | replace: '-', ' ' }}</a>{% endif %}</p>
     {% endif %}
     <h1 class="post-title">{{ page.title }}</h1>
     {% assign dek = page.dek | default: page.description | split: '. ' | first | strip %}
@@ -33,14 +34,14 @@ layout: default
       <p class="post-dek">{{ dek }}{% unless dek_end == '.' or dek_end == '?' or dek_end == '!' %}.{% endunless %}</p>
     {% endif %}
     <p class="post-meta post-byline">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date_in: lang, '%B %-d, %Y' }}</time>
       {% comment %} an update on the day of publication says nothing new {% endcomment %}
       {% assign published_day = page.date | date: '%Y-%m-%d' %}
       {% assign updated_day = page.last_updated | date: '%Y-%m-%d' %}
       {% if page.last_updated and updated_day != published_day %}
-        <span aria-hidden="true">&middot;</span> updated {{ page.last_updated | date: '%B %-d, %Y' }}
+        <span aria-hidden="true">&middot;</span> {{ w.updated }} {{ page.last_updated | date_in: lang, '%B %-d, %Y' }}
       {% endif %}
-      <span aria-hidden="true">&middot;</span> {{ read_time }} min read
+      <span aria-hidden="true">&middot;</span> {{ read_time | count_in: w.min_read }}
       {% include post_share.liquid %}
     </p>
     {% if page.thumbnail %}
@@ -61,8 +62,8 @@ layout: default
   <article class="post-content">
     {% if page.toc and page.toc.beginning %}
       <details id="table-of-contents" class="post-toc">
-        <summary>Contents</summary>
-        <nav aria-label="Contents">
+        <summary>{{ w.contents }}</summary>
+        <nav aria-label="{{ w.contents }}">
           {% toc %}
         </nav>
       </details>
@@ -75,7 +76,8 @@ layout: default
     </div>
   </article>
 
-  {% if tags != '' and url_beginning == '/blog/' %}
+  {% comment %} the pages of tags are in English, so a Russian text has no tags at its end {% endcomment %}
+  {% if tags != '' and url_beginning == '/blog/' and lang != 'ru' %}
     <p class="post-tags-end">
       {% for tag in page.tags %}<a href="{{ tag | slugify | prepend: '/blog/tag/' | append: '/' | relative_url }}">#{{ tag }}</a>{% endfor %}
     </p>

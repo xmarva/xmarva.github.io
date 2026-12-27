@@ -25,49 +25,67 @@
       <div class="site-footer-top">
         <a class="site-footer-name" href="{{ '/' | relative_url }}">
           <img src="{{ '/assets/img/' | append: site.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{{ site.title }}</a>
+        {% if lang == 'ru' %}
+          <p>
+            Блог о машинном обучении и сознании. Длинные статьи с кодом и настоящими данными, бесплатные курсы по ИИ.
+            Пишет <a href="{{ site.person_url }}ru/">{{ site.data.ru.author }}</a>. Программы с ИИ для торговли и
+            безопасности делает <a href="https://korolevalab.com/">Koroleva Lab</a>.
+          </p>
+        {% else %}
         <p>
           A blog on machine learning and the mind: long reads with code and real data, free AI courses. Written by
           <a href="{{ site.person_url }}">{{ site.first_name }} {{ site.last_name }}</a>. AI tools for trading and security at
           <a href="https://korolevalab.com/">Koroleva Lab</a>.
         </p>
+        {% endif %}
       </div>
-      <nav class="site-footer-map" aria-label="Site map">
+      <nav class="site-footer-map" aria-label="{{ w.site_map }}">
         <div>
-          <p id="footer-courses">Free courses</p>
+          <p id="footer-courses">{{ w.free_courses }}</p>
           <ul aria-labelledby="footer-courses">
-            {% for course in site.data.courses %}
-              {% if course.show %}<li><a href="{{ course.slug | prepend: '/teaching/' | append: '/' | relative_url }}">{{ course.title }}</a></li>{% endif %}
+            {% for course in catalogue %}
+              {% if course.show %}<li><a href="{{ course.url | relative_url }}">{{ course.title }}</a></li>{% endif %}
             {% endfor %}
           </ul>
         </div>
         <div>
-          <p id="footer-reads">Start reading</p>
+          <p id="footer-reads">{{ w.start_reading }}</p>
           <ul aria-labelledby="footer-reads">
+            {% if lang == 'ru' %}
+              {% assign russian = site.ru | sort: 'date' | reverse %}
+              {% for text in russian limit: 4 %}<li><a href="{{ text.url | relative_url }}">{{ text.short_title | default: text.title }}</a></li>{% endfor %}
+            {% else %}
             <li><a href="{{ '/blog/2026/theories-of-consciousness/' | relative_url }}">Theories of consciousness</a></li>
             <li><a href="{{ '/blog/2025/creative-ai/' | relative_url }}">Can AI be creative?</a></li>
             <li><a href="{{ '/blog/2025/inference-optimization/' | relative_url }}">LLM inference optimization</a></li>
             <li><a href="{{ '/blog/2026/polymarket-accuracy/' | relative_url }}">How accurate is Polymarket?</a></li>
+            {% endif %}
           </ul>
         </div>
         <div class="site-footer-topics">
-          <p id="footer-topics">Topics</p>
+          <p id="footer-topics">{{ w.topics }}</p>
           <ul aria-labelledby="footer-topics">
             {% for topic in footer_topics %}
+              {% if lang == 'ru' %}
+                {% assign here = site.ru | where_exp: 'text', 'text.categories contains topic' %}
+                {% if here.size > 0 %}<li><a href="/ru/#{{ topic }}">{{ site.data.ru.topics[topic] }}</a></li>{% endif %}
+              {% else %}
               <li><a href="{{ topic | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ topic | replace: '-', ' ' | capitalize }}</a></li>
+              {% endif %}
             {% endfor %}
           </ul>
         </div>
         <div>
-          <p id="footer-blog">The blog</p>
+          <p id="footer-blog">{{ w.the_blog }}</p>
           <ul aria-labelledby="footer-blog">
-            <li><a href="{{ '/about/' | relative_url }}">About Models of Mind</a></li>
-            <li><a href="{{ '/contact/' | relative_url }}">Contact</a></li>
-            <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">KV cache calculator</a></li>
+            <li><a href="{{ '/about/' | relative_url }}">{% if lang == 'ru' %}Чему посвящён Models of Mind{% else %}About Models of Mind{% endif %}</a></li>
+            <li><a href="{{ '/contact/' | relative_url }}">{% if lang == 'ru' %}Написать автору{% else %}Contact{% endif %}</a></li>
+            <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">{% if lang == 'ru' %}Калькулятор KV-кэша{% else %}KV cache calculator{% endif %}</a></li>
           </ul>
         </div>
       </nav>
       <div class="site-footer-end">
-        <span>&copy; {{ site.time | date: '%Y' }} {{ site.first_name }} {{ site.last_name }}{{ site.footer_text | strip | prepend: ' · ' }}</span>
+        <span>&copy; {{ site.time | date: '%Y' }} {% if lang == 'ru' %}{{ site.data.ru.author }}{{ site.footer_text | strip | replace: 'Theme', 'Тема' | prepend: ' · ' }}{% else %}{{ site.first_name }} {{ site.last_name }}{{ site.footer_text | strip | prepend: ' · ' }}{% endif %}</span>
         {% include social_icons.liquid %}
       </div>
     </div>

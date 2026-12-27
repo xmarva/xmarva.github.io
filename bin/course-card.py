@@ -3,7 +3,9 @@ dot grid, the course's title on the left and its newest covers fanned out on the
 
 - assets/img/teaching/card-<slug>.png for each shown course of _data/courses.yml (the course page's og:image,
   picked up by _plugins/course-pages.rb);
-- assets/img/teaching/card-teaching.png for /teaching/, with the newest cover of each course.
+- assets/img/teaching/card-teaching.png for /teaching/, with the newest cover of each course;
+- the same pictures as card-ru-….png for the pages under /ru/, with the names from _data/ru.yml and the covers of the
+  Russian posts, for the courses whose newest lessons are translated.
 
     uv run --with pillow --with pyyaml python bin/course-card.py
 
@@ -12,6 +14,7 @@ again when a course gets a new lesson or a new title.
 """
 
 import argparse
+import re
 from pathlib import Path
 
 import yaml
@@ -29,7 +32,9 @@ def font(folder, name, size):
 
 def wrap(draw, text, face, width):
     lines, line = [], ""
-    for word in text.split():
+    # a short Russian word (с, и, до) goes to the next line together with the word after it
+    text = re.sub(r"(?<![\w-])([а-яё]{1,2}) ", "\\1\u00a0", text)
+    for word in text.split(" "):
         trial = f"{line} {word}".strip()
         if draw.textlength(trial, font=face) <= width or not line:
             line = trial
@@ -68,7 +73,7 @@ def fan(canvas, covers, right, centre_y, width):
         canvas.alpha_composite(turned, (x, y))
 
 
-def card(folder, tab, title, line, covers, out):
+def card(folder, tab, title, line, covers, out, address="modelsofmind.com/teaching"):
     canvas = Image.new("RGBA", (W, H), BG)
     draw = ImageDraw.Draw(canvas)
     for x in range(14, W, 28):
@@ -93,9 +98,52 @@ def card(folder, tab, title, line, covers, out):
         draw.text((x0, y), row, font=sans, fill=MUTED)
         y += 62
     draw.rectangle((x0, H - 150, x0 + 56, H - 144), fill=RED)
-    draw.text((x0, H - 116), "modelsofmind.com/teaching", font=font(folder, "Mono-Regular", 32), fill=FAINT)
+    draw.text((x0, H - 116), address, font=font(folder, "Mono-Regular", 32), fill=FAINT)
     canvas.convert("RGB").save(out, optimize=True)
     print(out.relative_to(ROOT), f"{out.stat().st_size / 1e6:.2f} MB")
+
+
+def russian(courses):
+    """The courses with their Russian titles and the covers of the Russian lessons, taken from the posts of _ru/"""
+    names = yaml.safe_load((ROOT / "_data" / "ru.yml").read_text())["courses"]
+    covers = {}
+    for post in (ROOT / "_ru").glob("*.md"):
+        head = yaml.safe_load(post.read_text().split("---\n")[1])
+        if head.get("thumbnail"):
+            covers[post.stem] = head["thumbnail"].lstrip("/")
+    out = []
+    for course in courses:
+        lessons = [{**lesson, "cover": covers.get(lesson["url"].strip("/").split("/")[-1])}
+                   for lesson in course["lessons"] if lesson.get("url")]
+        out.append({**course, "title": names[course["id"]]["title"], "lessons": lessons, "count": len(course["lessons"])})
+    return out
+
+
+def plural(n, one, few, many):
+    if 11 <= n % 100 <= 14:
+        return many
+    return one if n % 10 == 1 else few if 2 <= n % 10 <= 4 else many
+
+
+def main_russian(folder, courses):
+    out = ROOT / "assets" / "img" / "teaching"
+    newest = []
+    for number, course in enumerate(russian(courses), 1):
+        covers = [lesson["cover"] for lesson in reversed(course["lessons"])][:3]
+        if not all(covers):
+            print(f"{course['slug']}: its newest lessons have no Russian covers yet")
+            continue
+        newest.append(ROOT / covers[0])
+        n = course["count"]
+        line = f"{n} {plural(n, 'бесплатный урок', 'бесплатных урока', 'бесплатных уроков')} с ноутбуками в Kaggle и Colab"
+        if course["id"] == "cog":
+            line = "Там, где встречаются модели ИИ, мозг человека и психология"
+        tab = course.get("card_tab", f"курс {number} из {len(courses)}")
+        card(folder, tab, course["title"], line, [ROOT / cover for cover in covers], out / f"card-ru-{course['slug']}.png",
+             "modelsofmind.com/ru/teaching")
+    if newest:
+        card(folder, "курсы", "Курсы об ИИ и разуме", "Бесплатно, от трансформера на PyTorch до моделей мозга",
+             newest[::-1][:3], out / "card-ru-teaching.png", "modelsofmind.com/ru/teaching")
 
 
 def main():
@@ -105,6 +153,7 @@ def main():
     if not (args.fonts / "IBMPlexSans-SemiBold.ttf").exists():
         raise SystemExit(f"no IBM Plex in {args.fonts}: pass --fonts")
     courses = [c for c in yaml.safe_load((ROOT / "_data" / "courses.yml").read_text()) if c.get("show")]
+    main_russian(args.fonts, courses)
     newest = []
     for number, course in enumerate(courses, 1):
         published = [lesson for lesson in course["lessons"] if lesson.get("url")]

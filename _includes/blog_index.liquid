@@ -1,3 +1,4 @@
+{% include lang.liquid %}
 {% comment %}
   The blog's list, shared by the home page and /blog/ so that the two are the same page: the pinned posts (front
   matter `featured: true`, in the order of `pin_order`) large above the category chips, one at a time in a carousel
@@ -16,12 +17,13 @@
   to the neighbouring pages, if any), mode: "category" on a category's page (only the posts given, no chips, and no
   hidden heading, since the page has its own).
 {% endcomment %}
-{% assign pins = site.posts | where: 'featured', true | sort: 'pin_order' %}
+{% if lang == 'ru' %}{% assign texts = site.ru | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
+{% assign pins = texts | where: 'featured', true | sort: 'pin_order' %}
 {% capture pinned_urls %}|{% for pin in pins %}{{ pin.url }}|{% endfor %}{% endcapture %}
 {% if include.mode == 'category' %}
   {% assign rows = include.posts %}
 {% else %}
-  {% assign rows = site.posts %}
+  {% assign rows = texts %}
 {% endif %}
 {% capture on_page %}|{% for post in include.posts %}{{ post.url }}|{% endfor %}{% endcapture %}
 
@@ -266,15 +268,15 @@
 </style>
 
 <div class="bh">
-  {% unless include.mode == 'category' %}<h1 class="sr-only">{{ site.title }}, Eva Koroleva's blog</h1>{% endunless %}
+  {% unless include.mode == 'category' %}<h1 class="sr-only">{% if lang == 'ru' %}{{ site.title }}, блог Евы Королевой{% else %}{{ site.title }}, Eva Koroleva's blog{% endif %}</h1>{% endunless %}
 
   {% if include.pinned and pins.size > 0 %}
-    <section class="bh-pins" aria-roledescription="carousel" aria-label="Pinned posts">
+    <section class="bh-pins" aria-roledescription="{{ w.pins.carousel }}" aria-label="{{ w.pins.all }}">
       <div class="bh-slides">
         {% for pin in pins %}
           {% assign category = pin.categories | first %}
           {% assign read_time = pin.content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
-          <article class="bh-pin{% if forloop.first %} is-current{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ pins.size }}">
+          <article class="bh-pin{% if forloop.first %} is-current{% endif %}" role="group" aria-roledescription="{{ w.pins.slide }}" aria-label="{{ forloop.index }} {{ w.pins.of }} {{ pins.size }}">
             <a class="bh-cover" href="{{ pin.url | relative_url }}" tabindex="-1" aria-hidden="true">
               {% if pin.thumbnail %}
                 {% include cover_img.liquid src=pin.thumbnail plate=true priority=forloop.first %}
@@ -283,13 +285,13 @@
               {% endif %}
             </a>
             <div class="bh-text">
-              <p class="bh-kicker">pinned{% if category %} · <a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}</p>
+              <p class="bh-kicker">{{ w.pinned }}{% if category %} · {% if lang == 'ru' %}<a class="bh-cat" data-category="{{ category }}" href="/ru/#{{ category }}">{{ site.data.ru.topics[category] }}</a>{% else %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}{% endif %}</p>
               <h2 class="bh-title"><a class="stretched-link" href="{{ pin.url | relative_url }}">{{ pin.title }}</a></h2>
               {% if pin.description %}<p class="bh-desc">{{ pin.description }}</p>{% endif %}
               <p class="bh-meta">
-                <time datetime="{{ pin.date | date_to_xmlschema }}">{{ pin.date | date: '%b %-d, %Y' }}</time>
+                <time datetime="{{ pin.date | date_to_xmlschema }}">{{ pin.date | date_in: lang, '%b %-d, %Y' }}</time>
                 <span class="bh-dot" aria-hidden="true">·</span>
-                <span>{{ read_time }} min read</span>
+                <span>{{ read_time | count_in: w.min_read }}</span>
               </p>
             </div>
           </article>
@@ -299,17 +301,17 @@
         <div class="bh-pins-nav">
           <div class="bh-segs">
             {% for pin in pins %}
-              <button type="button" class="bh-seg" aria-label="Pinned post {{ forloop.index }}, {{ pin.title | escape }}"{% if forloop.first %} aria-current="true"{% endif %}><span></span></button>
+              <button type="button" class="bh-seg" aria-label="{{ w.pins.one }} {{ forloop.index }}, {{ pin.title | escape }}"{% if forloop.first %} aria-current="true"{% endif %}><span></span></button>
             {% endfor %}
           </div>
-          <button type="button" class="bh-arrow bh-play" aria-label="Stop the carousel">
+          <button type="button" class="bh-arrow bh-play" aria-label="{{ w.pins.stop }}">
             <svg class="bh-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>
             <svg class="bh-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.4 8z"/></svg>
           </button>
-          <button type="button" class="bh-arrow bh-prev" aria-label="Previous pinned post">
+          <button type="button" class="bh-arrow bh-prev" aria-label="{{ w.pins.prev }}">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
           </button>
-          <button type="button" class="bh-arrow bh-next" aria-label="Next pinned post">
+          <button type="button" class="bh-arrow bh-next" aria-label="{{ w.pins.next }}">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
           </button>
         </div>
@@ -318,12 +320,14 @@
   {% endif %}
 
   {% unless include.mode == 'category' %}
-    <ul class="bh-chips" aria-label="Filter posts by topic">
-      <li><button type="button" class="bh-chip" data-filter="all" aria-pressed="true">All</button></li>
+    <ul class="bh-chips" aria-label="{{ w.filter }}">
+      <li><button type="button" class="bh-chip" data-filter="all" aria-pressed="true">{{ w.all }}</button></li>
       {% for chip in site.data.blog.chips %}
         {% comment %} a category without posts gets no chip {% endcomment %}
-        {% if site.categories[chip.category].size > 0 %}
-          <li><button type="button" class="bh-chip" data-filter="{{ chip.category }}" aria-pressed="false">{{ chip.label }}</button></li>
+        {% assign topic = chip.category %}
+        {% if lang == 'ru' %}{% assign of_topic = texts | where_exp: 'text', 'text.categories contains topic' %}{% else %}{% assign of_topic = site.categories[topic] %}{% endif %}
+        {% if of_topic.size > 0 %}
+          <li><button type="button" class="bh-chip" data-filter="{{ chip.category }}" aria-pressed="false">{% if lang == 'ru' %}{{ site.data.ru.topics[topic] }}{% else %}{{ chip.label }}{% endif %}</button></li>
         {% endif %}
       {% endfor %}
     </ul>
@@ -334,12 +338,12 @@
     {% capture key %}|{{ post.url }}|{% endcapture %}
     {% assign month = post.date | date: "%Y-%m" %}
     {% if month != last_month %}
-      <div class="bh-issue" data-month="{{ month }}"><b>{{ post.date | date: "%B %Y" }}</b><span></span></div>
+      <div class="bh-issue" data-month="{{ month }}"><b>{{ post.date | date_in: lang, "%B %Y" }}</b><span></span></div>
       {% assign last_month = month %}
     {% endif %}
     {% assign category = post.categories | first %}
     {% assign read_time = post.content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
-    {% assign lesson = nil %}{% assign badge = nil %}{% assign lesson_home = nil %}{% for c in site.data.courses %}{% for l in c.lessons %}{% if l.url == post.url %}{% assign lesson = forloop.index %}{% assign badge = c.badge | default: "Course" %}{% assign lesson_home = c.url %}{% endif %}{% endfor %}{% endfor %}
+    {% assign lesson = nil %}{% assign badge = nil %}{% assign lesson_home = nil %}{% for c in catalogue %}{% for l in c.lessons %}{% if l.url == post.url %}{% assign lesson = forloop.index %}{% assign badge = c.badge | default: w.course %}{% assign lesson_home = c.url %}{% endif %}{% endfor %}{% endfor %}
     <article class="bh-row" data-categories="{{ post.categories | join: ' ' }}" data-month="{{ month }}"{% unless on_page contains key %} data-other-page hidden{% else %}{% if include.pinned and pinned_urls contains key %} data-pinned hidden{% endif %}{% endunless %}>
       <a class="bh-cover" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
         {% if post.thumbnail %}
@@ -349,22 +353,22 @@
         {% endif %}
       </a>
       <div class="bh-text">
-        <p class="bh-kicker">{% if lesson %}<a href="{{ lesson_home | default: '/teaching/' | relative_url }}">{{ badge }} · lesson {{ lesson }}</a>{% elsif category %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}</p>
+        <p class="bh-kicker">{% if lesson %}<a href="{{ lesson_home | default: '/teaching/' | relative_url }}">{{ badge }} · {{ w.lesson }} {{ lesson }}</a>{% elsif category and lang == 'ru' %}<a class="bh-cat" data-category="{{ category }}" href="/ru/#{{ category }}">{{ site.data.ru.topics[category] }}</a>{% elsif category %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}</p>
         <h2 class="bh-title"><a class="stretched-link" href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
         {% if post.description %}<p class="bh-desc">{{ post.description }}</p>{% endif %}
         <p class="bh-meta">
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date_in: lang, '%b %-d, %Y' }}</time>
           <span class="bh-dot" aria-hidden="true">·</span>
-          <span>{{ read_time }} min read</span>
+          <span>{{ read_time | count_in: w.min_read }}</span>
         </p>
       </div>
     </article>
   {% endfor %}
 
   {% if include.newer or include.older %}
-    <nav class="bh-pager" aria-label="More posts">
-      <span>{% if include.newer %}<a href="{{ include.newer | relative_url }}">←&nbsp;Newer posts</a>{% endif %}</span>
-      <span>{% if include.older %}<a href="{{ include.older | relative_url }}">Older posts&nbsp;→</a>{% endif %}</span>
+    <nav class="bh-pager" aria-label="{{ w.more_posts }}">
+      <span>{% if include.newer %}<a href="{{ include.newer | relative_url }}">←&nbsp;{{ w.newer }}</a>{% endif %}</span>
+      <span>{% if include.older %}<a href="{{ include.older | relative_url }}">{{ w.older }}&nbsp;→</a>{% endif %}</span>
     </nav>
   {% endif %}
 </div>
@@ -391,7 +395,7 @@
     }
     function play(on) {
       box.classList.toggle("is-playing", on);
-      toggle.setAttribute("aria-label", on ? "Stop the carousel" : "Start the carousel");
+      toggle.setAttribute("aria-label", on ? {{ w.pins.stop | jsonify }} : {{ w.pins.start | jsonify }});
       // a screen reader announces a new slide only when the reader turned to it
       stage.setAttribute("aria-live", on ? "off" : "polite");
     }
@@ -438,6 +442,14 @@
     var pager = document.querySelector(".bh-pager");
     var issues = document.querySelectorAll(".bh-issue");
     var pins = document.querySelector(".bh-pins");
+    // the word after a number: post, posts; in Russian статья, статьи, статей
+    var words = {{ w.posts | jsonify }};
+    function word(n) {
+      if (words.length === 2) return n === 1 ? words[0] : words[1];
+      var ten = n % 10, hundred = n % 100;
+      if (ten === 1 && hundred !== 11) return words[0];
+      return ten > 1 && ten < 5 && (hundred < 12 || hundred > 14) ? words[1] : words[2];
+    }
     // each month's heading counts the posts shown under it and hides when there are none
     function count() {
       for (var h = 0; h < issues.length; h++) {
@@ -449,7 +461,7 @@
           if (!items[j].hidden) n += 1;
         }
         issues[h].hidden = n === 0;
-        issues[h].querySelector("span").textContent = n + (n === 1 ? " post" : " posts");
+        issues[h].querySelector("span").textContent = n + " " + word(n);
       }
     }
     count();
@@ -494,10 +506,17 @@
         if (history.replaceState) history.replaceState(null, "", address);
       });
     }
-    var linked = decodeURIComponent(location.hash.slice(1));
-    if (linked && chip(linked)) {
+    function follow() {
+      var linked = decodeURIComponent(location.hash.slice(1));
+      if (!linked || !chip(linked)) return false;
       show(linked);
       centre(chip(linked));
+      return true;
     }
+    follow();
+    // a topic in the footer of the Russian version leads to this very page
+    window.addEventListener("hashchange", function () {
+      if (follow()) window.scrollTo(0, 0);
+    });
   })();
 </script>

@@ -4,6 +4,7 @@
 (function () {
   const content = document.querySelector(".post-page .post-content");
   if (!content) return;
+  const NUMBER = document.documentElement.lang === "ru" ? "Рис. " : "Fig. ";
   const numbers = {};
   let count = 0;
 
@@ -41,7 +42,7 @@
     const text = caption(img);
     const label = document.createElement("figcaption");
     const number = document.createElement("b");
-    number.textContent = "Fig. " + numbers[key];
+    number.textContent = NUMBER + numbers[key];
     label.appendChild(number);
     if (text) label.appendChild(document.createTextNode(text));
     figure.appendChild(label);

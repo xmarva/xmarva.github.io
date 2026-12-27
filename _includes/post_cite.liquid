@@ -10,13 +10,17 @@
 {% assign cite_date = page.date %}
 {% if page.doi %}{% assign cite_date = page.doi_date | default: page.date %}{% endif %}
 {% assign cite_year = cite_date | date: '%Y' %}
-{% capture cite_key %}{{ site.last_name | downcase }}{{ cite_year }}{{ cite_slug | remove: '-' }}{% endcapture %}
+{% capture cite_key %}{{ site.last_name | downcase }}{{ cite_year }}{{ cite_slug | remove: '-' }}{% if lang == 'ru' %}ru{% endif %}{% endcapture %}
 {% assign cite_title = page.title | replace: '\', '\textbackslash{}' | replace: '&', '\&' | replace: '%', '\%' | replace: '_', '\_' | replace: '#', '\#' | replace: '$', '\$' %}
-{% capture cite_where %}{% if include.lesson_course %}Lesson {{ include.lesson_number }} of the course ``{{ include.lesson_course.title }}''{% else %}{{ site.title }}{% endif %}{% endcapture %}
+{% assign cite_course = include.lesson_course.title %}
+{% capture cite_where %}{% if include.lesson_course and lang == 'ru' %}Урок {{ include.lesson_number }} курса «{{ cite_course }}»{% elsif include.lesson_course %}Lesson {{ include.lesson_number }} of the course ``{{ include.lesson_course.title }}''{% else %}{{ site.title }}{% endif %}{% endcapture %}
 <details class="method cite">
-  <summary>Reference and BibTeX</summary>
+  <summary>{{ w.cite }}</summary>
   <p class="cite-ref">
-    {% if page.doi %}
+    {% if lang == 'ru' %}
+      {{ site.data.ru.author_short }} {{ page.title | escape }} // {% if include.lesson_course %}{{ cite_course }}. Урок {{ include.lesson_number }}. {% endif %}{{ site.title }}. {{ cite_year }}.
+      <a href="{{ cite_url }}">{{ cite_url }}</a>
+    {% elsif page.doi %}
       {{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ cite_year }}). <em>{{ page.title | escape }}</em>. Zenodo.
       <a href="https://doi.org/{{ page.doi }}">https://doi.org/{{ page.doi }}</a>
     {% else %}
@@ -26,7 +30,7 @@
     {% endif %}
   </p>
 <pre><code class="language-bibtex">@misc{ {{- cite_key }},
-  author       = {{ '{' }}{{ site.last_name }}, {{ site.first_name }}},
+  author       = {{ '{' }}{% if lang == 'ru' %}{{ site.data.ru.author_bibtex }}{% else %}{{ site.last_name }}, {{ site.first_name }}{% endif %}},
   title        = {{ '{{' }}{{ cite_title | escape }}}},
   year         = {{ '{' }}{{ cite_year }}},
   month        = {{ cite_date | date: '%b' | downcase }},{% if page.doi %}

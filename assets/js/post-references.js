@@ -5,7 +5,8 @@
     const root = document.getElementById("markdown-content");
     if (!root) return;
     root.querySelectorAll("h2").forEach(function (heading) {
-      if (heading.textContent.trim().toLowerCase() !== "references") return;
+      const name = heading.textContent.trim().toLowerCase();
+      if (name !== "references" && name !== "источники") return;
 
       const details = document.createElement("details");
       details.className = "post-references";
@@ -28,7 +29,7 @@
       if (count > 0) {
         const note = document.createElement("span");
         note.className = "post-references-count";
-        note.textContent = count + (count === 1 ? " source" : " sources");
+        note.textContent = document.documentElement.lang === "ru" ? count : count + (count === 1 ? " source" : " sources");
         summary.appendChild(note);
       }
       details.appendChild(summary);

@@ -18,6 +18,12 @@ sitemap: false
       </url>
     {%- endunless -%}
   {%- endfor -%}
+  {%- for post in site.ru -%}
+      <url>
+        <loc>{{ post.url | absolute_url | xml_escape }}</loc>
+        <lastmod>{{ post.last_updated | default: post.date | date_to_xmlschema }}</lastmod>
+      </url>
+  {%- endfor -%}
   {%- for project in site.projects -%}
     {%- unless project.sitemap == false -%}
       <url>
@@ -27,7 +33,7 @@ sitemap: false
   {%- endfor -%}
   {%- for page in site.html_pages -%}
     {%- if page.sitemap == false or page.type == 'tag' or page.type == 'year' -%}{%- continue -%}{%- endif -%}
-    {%- if page.url contains '/page/' or page.url == '/404.html' or page.layout == 'redirect' -%}{%- continue -%}{%- endif -%}
+    {%- if page.url contains '/page/' or page.url contains '/404.html' or page.layout == 'redirect' -%}{%- continue -%}{%- endif -%}
     {%- if page.canonical_first_page and page.canonical_first_page != page.url -%}{%- continue -%}{%- endif -%}
     <url>
       <loc>{{ page.url | replace: '/index.html', '/' | absolute_url | xml_escape }}</loc>

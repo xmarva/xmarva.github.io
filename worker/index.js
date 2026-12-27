@@ -1,5 +1,5 @@
 /**
- * The only code that runs on the server: it takes the form of /contact/ and sends it to Eva as a letter. Nothing is stored.
+ * The only code that runs on the server: it takes the form of /contact/ and /ru/contact/ and sends it to Eva as a letter. Nothing is stored.
  * Every other address is a file of the site. The mailbox is the secret MAILBOX of the Worker and is not in this repository.
  */
 
@@ -37,6 +37,7 @@ export default {
     const form = await request.formData().catch(() => new FormData());
     const status = await letter(request, env, origin, form);
     if (request.headers.get('Accept') === 'application/json') return new Response(null, { status });
-    return Response.redirect(`${origin}/contact/#${status === 204 ? 'sent' : 'failed'}`, 303);
+    const page = form.get('lang') === 'ru' ? '/ru/contact/' : '/contact/';
+    return Response.redirect(`${origin}${page}#${status === 204 ? 'sent' : 'failed'}`, 303);
   },
 };

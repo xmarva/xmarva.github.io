@@ -36,7 +36,7 @@
     } catch (error) {
       return null;
     }
-    if (url.origin !== window.location.origin || !/^\/blog\/\d{4}\//.test(url.pathname)) return null;
+    if (url.origin !== window.location.origin || !/^(\/ru)?\/blog\/\d{4}\//.test(url.pathname)) return null;
     if (url.pathname === window.location.pathname) return null; // a jump within this page
     return url.pathname.replace(/\/?$/, "/");
   }
