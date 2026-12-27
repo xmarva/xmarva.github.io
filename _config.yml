@@ -240,7 +240,7 @@ kramdown:
 dropdown_menu: true
 
 # Includes & excludes
-include: ["_pages"]
+include: ["_pages", ".assetsignore", "_redirects"] # the last two are read by Cloudflare
 exclude:
   - bin/
   - CONTRIBUTING.md
