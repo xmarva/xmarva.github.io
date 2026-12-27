@@ -2,6 +2,7 @@
 layout: page
 title: portfolio
 permalink: /portfolio/
+sitemap: false # redirects to evakoroleva.com, see _redirects
 description: Computer vision and ML systems I have built, from the first prototype to production
 seo_title: "Portfolio: ML and computer vision projects"
 seo_description: "ML systems built by Eva Koroleva: virtual try-on with diffusion and 3D bodies, floor plans to 3D, multi-camera tracking, medical NLP and Kaggle work."
