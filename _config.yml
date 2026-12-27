@@ -21,7 +21,7 @@ person_description: >-
   Mind, a blog on machine learning and the mind with three free courses.
 knows_about: [Machine learning, Large language models, Transformers, Natural language processing, Computer vision, Generative models, Cognitive science, Philosophy of mind, Forecasting, Prediction markets]
 # the Person's structured data (_includes/metadata.liquid): other forms of the name, education, organisations
-alternate_names: [Elizaveta Koroleva, E. V. Koroleva]
+alternate_names: [Ева Королева, Elizaveta Koroleva, E. V. Koroleva]
 alumni_of: { name: Kazan Federal University, url: "https://kpfu.ru/", same_as: "https://www.wikidata.org/wiki/Q113788" }
 works_for:
   - { name: Koroleva Lab, id: "https://korolevalab.com/#organization", url: "https://korolevalab.com/", same_as: "https://www.crunchbase.com/organization/koroleva-research" }
