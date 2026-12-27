@@ -1,7 +1,7 @@
 ---
 layout: page
 permalink: /teaching/
-title: teaching
+title: courses
 description: Free courses on AI and the mind in the order to take them, from a Transformer in PyTorch to computational cognitive science, as notebooks on a free GPU
 seo_title: Free courses on Transformers in PyTorch
 seo_description: "Three free courses by Eva Koroleva: a Transformer from scratch to production, the architectures from BERT to diffusion, and cognitive science in Python."
@@ -14,60 +14,53 @@ og_image_alt: Courses on AI and the mind by Eva Koroleva
 ---
 
 {% comment %}
-  The route: every course of _data/courses.yml with `show: true`, in the order to take them, each a station with a
-  card that links to the course's own page (_layouts/course.liquid). As on the home page, the page's heading is only
-  for screen readers and search engines. Styles in _sass/_teaching.scss, markup for search engines in
-  _includes/metadata.liquid. A lesson counts as new for 45 days.
+  The courses of _data/courses.yml with `show: true`, in the order to take them, each with a row of its first five
+  lessons' pictures; the course's own page is _layouts/course.liquid. Styles in _sass/_teaching.scss, markup for
+  search engines in _includes/metadata.liquid. A lesson counts as new for 45 days.
 {% endcomment %}
 {% assign routed = site.data.courses | where: 'show', true %}
 {% assign now = site.time | date: '%s' | plus: 0 %}
 
-<div class="teaching">
-  <h1 class="sr-only">Courses on AI and the mind</h1>
+<div class="courses">
+  <h1 class="course-title">Courses</h1>
+  <p class="course-lead">Three free courses, in the order to take them. Every lesson is an article with a notebook you can run on Kaggle or Colab.</p>
 
-  <ol class="route">
-    {% for course in routed %}
-      {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
-      {% assign done = published | size %}
-      {% assign recent = published | reverse %}
-      {% assign latest = recent | first %}
-      {% assign fresh = false %}
-      {% if latest %}
-        {% assign latest_post = site.posts | where: 'url', latest.url | first %}
-        {% assign age = latest_post.date | date: '%s' | plus: 0 %}
-        {% assign age = now | minus: age | divided_by: 86400 %}
-        {% if age < 45 %}{% assign fresh = true %}{% endif %}
-      {% endif %}
-      {% include course_reading.liquid course=course %}
-      <li class="route-stop">
-        <span class="route-node" aria-hidden="true">{{ course.number }}</span>
-        <p class="route-label">Course {{ course.number }}{% if forloop.first %} · start here{% else %} · after course {{ course.number | minus: 1 }}{% endif %}</p>
-        <article class="route-card{% unless latest %} is-new{% endunless %}" aria-labelledby="course-{{ course.id }}">
-          <div class="route-text">
-            {% if fresh %}
-              <a class="course-new" href="{{ latest.url | relative_url }}"><span class="course-new-tag">New</span><span class="course-new-text">Lesson {{ done }} · {{ latest.short | default: latest.title }}</span><span aria-hidden="true">&rarr;</span></a>
-            {% endif %}
-            <h2 class="route-title" id="course-{{ course.id }}"><a href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
-            <p class="route-summary">{{ course.summary }}</p>
-            {% include course_progress.liquid course=course %}
-            <p class="route-facts">{{ course.level }}{% if reading_hours > 0 %} · about {{ reading_hours }} hours of reading{% endif %} · {% if course.price %}{{ course.price }} {{ course.currency }}{% else %}free{% endif %}</p>
-            <div class="course-actions">
-              <a class="course-button" href="{{ course.url | relative_url }}">Open the course <span aria-hidden="true">&rarr;</span></a>
-              {% assign first_lesson = published | first %}
-              {% if first_lesson %}<a class="course-quiet" href="{{ first_lesson.url | relative_url }}">Lesson 1</a>{% endif %}
-            </div>
-          </div>
-          {% if latest %}
-            <a class="course-fan route-fan" href="{{ course.url | relative_url }}" tabindex="-1" aria-hidden="true">
-              {% for lesson in recent limit: 3 %}
-                <span class="course-fan-card" style="--i: {{ forloop.index0 }}">{% include figure.liquid path=lesson.cover alt="" sizes="(min-width: 900px) 360px, 90vw" loading="lazy" %}</span>
-              {% endfor %}
-            </a>
-          {% endif %}
-        </article>
-      </li>
-    {% endfor %}
-  </ol>
+  {% for course in routed %}
+    {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
+    {% assign total = course.lessons | size %}
+    {% assign done = published | size %}
+    {% assign latest = published | last %}
+    {% assign fresh = false %}
+    {% if latest %}
+      {% assign latest_post = site.posts | where: 'url', latest.url | first %}
+      {% assign age = latest_post.date | date: '%s' | plus: 0 %}
+      {% assign age = now | minus: age | divided_by: 86400 %}
+      {% if age < 45 %}{% assign fresh = true %}{% endif %}
+    {% endif %}
+    {% include course_reading.liquid course=course %}
+    <section class="courses-item" aria-labelledby="course-{{ course.id }}">
+      <span class="courses-num" aria-hidden="true">{{ course.number }}</span>
+      <div class="courses-body">
+        <div class="courses-head">
+          <h2 class="courses-title" id="course-{{ course.id }}"><a href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
+          <a class="courses-all" href="{{ course.url | relative_url }}" aria-label="All {{ total }} lessons of {{ course.title | escape }}">All {{ total }} lessons</a>
+        </div>
+        <p class="courses-summary">{{ course.summary | smartify }}</p>
+        <p class="courses-facts">{{ course.level }} · {% if done == total %}{{ total }} lessons{% elsif done > 0 %}{{ done }} of {{ total }} lessons out{% else %}{{ total }} lessons planned, the first one coming soon{% endif %}{% if reading_hours > 0 %} · about {{ reading_hours }} hours of reading{% endif %}{% if course.price %} · {{ course.price }} {{ course.currency }}{% endif %}</p>
+        {% if fresh %}
+          <p class="courses-new"><a href="{{ latest.url | relative_url }}"><span>New</span> Lesson {{ done }}, {{ latest.short | default: latest.title }}</a></p>
+        {% endif %}
+        {% if latest %}
+          <ul class="courses-pictures">
+            {% for lesson in published limit: 5 %}
+              {% assign post = site.posts | where: 'url', lesson.url | first %}
+              <li><a href="{{ lesson.url | relative_url }}"><span class="course-picture">{% include cover_img.liquid src=post.thumbnail plate=true lazy=true %}</span>{{ lesson.short | default: lesson.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
 </div>
 
 {% comment %}
