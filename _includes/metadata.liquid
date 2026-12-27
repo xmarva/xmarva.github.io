@@ -414,14 +414,14 @@
     {% endif %}
   </script>
   {% comment %}
-    Breadcrumbs for search results: a lesson sits under its course under Teaching, a course page under Teaching, a
+    Breadcrumbs for search results: a lesson sits under its course under Courses, a course page under Courses, a
     post under its category, a case study under Portfolio.
   {% endcomment %}
   {% assign crumb_name = nil %}
   {% assign crumb2_name = nil %}
   {% if is_blog_post %}
     {% if lesson_course %}
-      {% assign crumb_name = 'Teaching' %}
+      {% assign crumb_name = 'Courses' %}
       {% assign crumb_url = '/teaching/' | absolute_url %}
       {% if lesson_course.url %}
         {% assign crumb2_name = lesson_course.title %}
@@ -438,7 +438,7 @@
       {% endif %}
     {% endif %}
   {% elsif page.course_id %}
-    {% assign crumb_name = 'Teaching' %}
+    {% assign crumb_name = 'Courses' %}
     {% assign crumb_url = '/teaching/' | absolute_url %}
   {% elsif page.collection == 'projects' %}
     {% assign crumb_name = 'Portfolio' %}

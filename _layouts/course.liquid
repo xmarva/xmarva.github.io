@@ -3,32 +3,26 @@ layout: default
 ---
 {% comment %}
   A course's own page, /teaching/<slug>/, made for each shown course in _data/courses.yml by
-  _plugins/course-pages.rb: the course with its newest covers fanned out, the facts, what it is and what to know
-  first, the lessons by part, how to cite it, and its neighbours on the route. The markup for search engines is in
-  _includes/metadata.liquid; the styles are in _sass/_teaching.scss.
+  _plugins/course-pages.rb: the title beside three of its lessons' pictures, the facts, the lessons by part, what to
+  know first, what the course is, how to cite it, and its neighbours in the order of the courses. The markup for
+  search engines is in _includes/metadata.liquid; the styles are in _sass/_teaching.scss.
 {% endcomment %}
 {% assign course = site.data.courses | where: 'id', page.course_id | first %}
 {% assign routed = site.data.courses | where: 'show', true %}
 {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
 {% assign total = course.lessons | size %}
 {% assign done = published | size %}
-{% assign recent = published | reverse %}
-{% assign latest = recent | first %}
+{% assign latest = published | last %}
 {% assign first_lesson = published | first %}
 {% include course_reading.liquid course=course %}
 
 <div class="post post-page course-page">
-  <header class="post-header course-hero{% unless latest %} is-new{% endunless %}">
+  <header class="course-hero{% unless latest %} is-new{% endunless %}">
     <div class="course-hero-text">
-      <nav class="post-kicker course-crumbs" aria-label="Breadcrumbs">
-        <a href="{{ '/teaching/' | relative_url }}">Teaching</a>
-        <span aria-hidden="true">/</span>
-        <span>{{ course.badge | default: course.title }}</span>
-      </nav>
-      <h1 class="post-title">{{ course.title }}</h1>
-      <p class="post-dek">{{ course.summary }}</p>
-      {% include course_progress.liquid course=course %}
-      <div class="course-actions">
+      <nav class="course-kicker" aria-label="Breadcrumbs"><a href="{{ '/teaching/' | relative_url }}">Courses</a> · {{ course.number }} of {{ routed.size }}</nav>
+      <h1 class="course-title">{{ course.title }}</h1>
+      <p class="course-lead">{{ course.summary | smartify }}</p>
+      <p class="course-actions">
         {% if course.price and course.checkout %}
           <a class="course-button" href="{{ course.checkout }}">Get the course · {{ course.price }} {{ course.currency }}</a>
         {% elsif first_lesson %}
@@ -37,18 +31,33 @@ layout: default
         {% if latest and done > 1 %}
           <a class="course-quiet" href="{{ latest.url | relative_url }}">Newest: lesson {{ done }}</a>
         {% endif %}
-      </div>
+      </p>
     </div>
     {% if latest %}
-      <a class="course-fan" href="{{ latest.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        {% for lesson in recent limit: 3 %}
-          <span class="course-fan-card" style="--i: {{ forloop.index0 }}">{% include figure.liquid path=lesson.cover alt="" sizes="(min-width: 900px) 420px, 90vw" loading="eager" %}</span>
+      {% assign newest_three = published | reverse %}
+      <div class="course-fan" aria-hidden="true">
+        {% for k in (0..2) %}
+          {% assign fan_number = course.fan[k] %}
+          {% if fan_number %}
+            {% assign fan_index = fan_number | minus: 1 %}
+            {% assign fan_lesson = course.lessons[fan_index] %}
+          {% else %}
+            {% assign fan_lesson = newest_three[k] %}
+          {% endif %}
+          {% if fan_lesson.url %}
+            {% assign fan_post = site.posts | where: 'url', fan_lesson.url | first %}
+            <span class="course-fan-card" style="--i: {{ k }}"><span class="course-picture">{% include cover_img.liquid src=fan_post.thumbnail plate=true lazy=true %}</span></span>
+          {% endif %}
         {% endfor %}
-      </a>
+      </div>
     {% endif %}
   </header>
 
   <dl class="course-facts">
+    <div>
+      <dt>Level</dt>
+      <dd>{{ course.level }}</dd>
+    </div>
     <div>
       <dt>Lessons</dt>
       <dd>{% if done == total %}{{ total }}{% elsif done > 0 %}{{ done }} of {{ total }} out{% else %}{{ total }} planned{% endif %}</dd>
@@ -60,14 +69,6 @@ layout: default
       </div>
     {% endif %}
     <div>
-      <dt>Notebooks</dt>
-      <dd>Kaggle or Colab</dd>
-    </div>
-    <div>
-      <dt>Level</dt>
-      <dd>{{ course.level }}</dd>
-    </div>
-    <div>
       <dt>Price</dt>
       <dd>{% if course.price %}{{ course.price }} {{ course.currency }}{% else %}Free{% endif %}</dd>
     </div>
@@ -77,57 +78,36 @@ layout: default
     </div>
   </dl>
 
-  <div id="markdown-content" class="course-text">
+  {% include course_icons.liquid %}
+  <div class="course-lessons" id="lessons">
+    {% if course.parts.size > 0 %}
+      {% for part in course.parts %}
+        {% assign next_part = course.parts[forloop.index] %}
+        {% if next_part %}{% assign part_end = next_part.from | minus: 1 %}{% else %}{% assign part_end = total %}{% endif %}
+        <section class="course-part" id="part-{{ forloop.index }}">
+          <h2 class="course-part-title">{{ part.title }}</h2>
+          {% include course_lessons.liquid course=course from=part.from to=part_end %}
+        </section>
+      {% endfor %}
+    {% else %}
+      <section class="course-part is-whole">
+        <h2 class="sr-only">Lessons</h2>
+        {% include course_lessons.liquid course=course from=1 to=total %}
+      </section>
+    {% endif %}
+  </div>
+
+  <div class="course-notes">
+    <h2 id="before-you-start">Before you start</h2>
+    <p>{{ course.before | smartify }}</p>
+
     <h2 id="about">About the course</h2>
     {% for paragraph in course.about %}
-      <p>{{ paragraph }}</p>
+      <p>{{ paragraph | smartify }}</p>
     {% endfor %}
+  </div>
 
-    <h2 id="before-you-start">Before you start</h2>
-    <p>{{ course.before }}</p>
-
-    <h2 id="lessons">Lessons</h2>
-    <div class="course-lessons">
-      {% assign has_parts = false %}
-      {% if course.parts.size > 0 %}{% assign has_parts = true %}{% endif %}
-      {% for lesson in course.lessons %}
-        {% assign number = forloop.index %}
-        {% if has_parts %}
-          {% for part in course.parts %}
-            {% if part.from == number %}
-              {% if number > 1 %}</ol>{% endif %}
-              {% assign next_part = course.parts[forloop.index] %}
-              {% if next_part %}{% assign part_end = next_part.from | minus: 1 %}{% else %}{% assign part_end = total %}{% endif %}
-              {% assign part_size = part_end | minus: number | plus: 1 %}
-              <p class="course-part" id="part-{{ forloop.index }}">Part {{ forloop.index }} · {{ part.title }} <span>· {{ part_size }} {% if part_size == 1 %}lesson{% else %}lessons{% endif %}</span></p>
-              <ol class="course-list" start="{{ number }}">
-            {% endif %}
-          {% endfor %}
-        {% elsif forloop.first %}
-          <ol class="course-list">
-        {% endif %}
-        <li class="course-lesson{% unless lesson.url %} is-soon{% endunless %}" id="lesson-{{ number }}">
-          <span class="course-num" aria-hidden="true">{{ number | prepend: '0' | slice: -2, 2 }}</span>
-          <div class="course-lesson-body">
-            <h3 class="course-lesson-title">{% if lesson.url %}<a href="{{ lesson.url | relative_url }}">{{ lesson.title }}</a>{% else %}{{ lesson.title }}{% endif %}</h3>
-            <p class="course-lesson-about">{{ lesson.about }}</p>
-            <p class="course-lesson-meta">
-              {% if lesson.url %}
-                {% assign post = site.posts | where: 'url', lesson.url | first %}
-                {% assign minutes = post.content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
-                <span class="course-minutes">{{ minutes }} min read</span>
-                <a class="course-chip course-kaggle" href="{{ lesson.kaggle }}" target="_blank" rel="noopener noreferrer" aria-label="Run lesson {{ number }} on Kaggle">Kaggle</a>
-                <a class="course-chip course-colab" href="{{ lesson.colab }}" target="_blank" rel="noopener noreferrer" aria-label="Open lesson {{ number }} in Colab">Colab</a>
-              {% else %}
-                <span class="course-soon">Coming</span>
-              {% endif %}
-            </p>
-          </div>
-        </li>
-        {% if forloop.last %}</ol>{% endif %}
-      {% endfor %}
-    </div>
-
+  <div id="markdown-content" class="course-text">
     {% include course_cite.liquid course=course %}
   </div>
 
@@ -143,7 +123,7 @@ layout: default
       {% endif %}
     </div>
     <a class="course-nav-all" href="{{ '/teaching/' | relative_url }}">
-      <span class="course-nav-label">Teaching</span>
+      <span class="course-nav-label">Courses</span>
       <span class="course-nav-title">All courses</span>
     </a>
     <div class="course-nav-side course-nav-side-next">
@@ -157,3 +137,5 @@ layout: default
     </div>
   </nav>
 </div>
+
+<script src="{{ '/assets/js/courses.js' | relative_url | bust_file_cache }}" defer></script>

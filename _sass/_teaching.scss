@@ -1,116 +1,232 @@
-// ---------------------------------------------------------------- teaching: the route and the course pages
-// /teaching/ (_pages/teaching.md) is a route: the courses in the order to take them, each a station on a thin line
-// with a card that holds its newest covers fanned out. Each course has its own page (_layouts/course.liquid): the
-// same fan beside the title, the facts, the lessons by part, the Cite block and the neighbours on the route.
-// Red is only for what moves you on: the button, the progress, the "New" tag, the first station.
+// ---------------------------------------------------------------- courses: /teaching/ and the course pages
+// /teaching/ (_pages/teaching.md) lists the courses in the order to take them, each with a row of its first lessons'
+// pictures. A course's page (_layouts/course.liquid) has three of those pictures fanned out beside the title, the
+// facts between two hairlines, and the lessons by part: the part's name on the left, the lessons in one column, their
+// pictures on the right edge. Red is for the numbers and for what moves you on.
 
-.teaching,
+.courses,
 .course-page {
   --t-line: var(--global-divider-color);
   --t-muted: var(--global-text-color-light);
   --t-ink: var(--global-text-color);
   --t-accent: var(--global-theme-color);
+  color: var(--t-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+
+  h1,
+  h2,
+  h3,
+  p,
+  ol,
+  ul,
+  dl,
+  dd {
+    margin: 0;
+    padding: 0;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
 }
 
-// ---- /teaching/ has no visible head, as the home page: the route starts where the blog's list does
-.teaching {
-  margin-top: 2.4rem;
+.courses {
+  margin: 2.7rem 0 1rem;
 }
 
-// ---- the newest covers, fanned out, the newest on top
-.course-fan {
+// ---- the title and the line under it, on both kinds of page
+.course-title {
+  font-family: var(--font-sans);
+  font-size: 2.3rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.courses .course-lead,
+.course-page .course-lead {
+  max-width: 680px;
+  margin-top: 0.85rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--t-muted);
+  text-wrap: pretty;
+}
+
+.course-page .course-lead {
+  margin-top: 0.9rem;
+  text-wrap: balance;
+}
+
+// ---- a lesson's picture on its dotted ground (_includes/cover_img.liquid)
+.course-picture {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
-}
-
-.course-fan-card {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 82%;
-  border-radius: 10px;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.15),
-    0 14px 32px rgba(0, 0, 0, 0.22);
-  transform: translate(calc(var(--i) * -10%), calc(-50% - var(--i) * 10%)) rotate(calc(var(--i) * -4deg));
-  z-index: calc(3 - var(--i));
-  filter: brightness(calc(1 - var(--i) * 0.12));
-  transition: transform 0.35s ease;
-
-  figure,
-  picture {
-    display: block;
-    margin: 0;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
+  transition: border-color 0.25s ease;
 }
 
-.course-fan:hover .course-fan-card {
-  transform: translate(calc(var(--i) * -13%), calc(-50% - var(--i) * 12%)) rotate(calc(var(--i) * -6deg));
+a:hover > .course-picture,
+a.course-picture:hover {
+  border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-line));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .course-fan-card {
-    transition: none;
-  }
+// ---------------------------------------------------------------- /teaching/
+
+.courses .course-lead {
+  margin-bottom: 2.2rem;
 }
 
-// ---- progress: a segment per lesson
-.course-progress {
+.courses-item {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  column-gap: 1.3rem;
+  padding: 1.8rem 0 2.1rem;
+  border-top: 1px solid var(--t-line);
+}
+
+.courses-num {
+  font-size: 1.4rem;
+  line-height: 1.35;
+  color: var(--t-accent);
+}
+
+.courses-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.85rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.course-bar {
-  display: flex;
-  gap: 4px;
-  width: 200px;
-
-  span {
-    flex: 1;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--t-line);
-  }
-
-  span.on {
-    background: var(--t-accent);
-  }
-}
-
-.course-progress-label {
+.courses-title {
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.courses-title a,
+.courses-new a,
+.courses-pictures a,
+.course-lesson-title a {
+  color: var(--t-ink);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--t-accent);
+  }
+}
+
+.courses-all {
+  flex: none;
+  font-size: 0.92rem;
+  color: var(--t-accent);
+  text-decoration: none;
+}
+
+.courses .courses-summary {
+  max-width: 640px;
+  margin-top: 0.4rem;
+  text-wrap: pretty;
+}
+
+.courses .courses-facts {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
   color: var(--t-muted);
 }
 
+.courses .courses-new {
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+
+  span {
+    margin-right: 0.3rem;
+    font-weight: 500;
+    color: var(--t-accent);
+  }
+}
+
+.courses .courses-pictures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-top: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+
+  .course-picture {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// ---------------------------------------------------------------- a course's page
+
+.course-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 2.4rem;
+  align-items: center;
+
+  &.is-new {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.course-kicker {
+  margin-bottom: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.55rem;
+    border-radius: 50%;
+    background: var(--t-accent);
+    vertical-align: 0.04em;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--t-accent);
+  }
+}
+
 // ---- actions: one red button, the rest quiet links
-.course-actions {
+.course-page .course-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.4rem;
-  font-family: var(--font-sans);
+  gap: 0.6rem 1.4rem;
+  margin-top: 1.4rem;
 }
 
 .course-button {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 1.15rem;
+  padding: 0.42rem 1.05rem;
   border-radius: 999px;
   background: var(--global-button-color);
   color: #fff !important;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
   text-decoration: none !important;
   transition: filter 0.2s ease;
@@ -125,300 +241,76 @@
 }
 
 .course-quiet {
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   color: var(--t-ink) !important;
   text-decoration: none !important;
 
   &:hover {
     color: var(--t-accent) !important;
   }
-
-  i {
-    margin-right: 0.2rem;
-  }
 }
 
-// ---- the "New" pill: the newest lesson, while it is new
-.course-new {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  max-width: 100%;
-  padding: 0.22rem 0.8rem 0.22rem 0.25rem;
-  border: 1px solid var(--t-line);
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  color: var(--t-ink) !important;
-  text-decoration: none !important;
-  transition: border-color 0.2s ease;
-
-  span {
-    color: inherit;
-  }
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-line));
-  }
-
-  .course-new-tag {
-    flex: none;
-    padding: 0.08rem 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--t-accent) 14%, transparent);
-    color: var(--t-accent);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .course-new-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-// ---------------------------------------------------------------- the route on /teaching/
-
-.route {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.route-stop {
+// ---- three lessons' pictures fanned out, the first of them on top
+.course-fan {
   position: relative;
+  height: 262px;
+}
+
+.course-fan-card {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  z-index: calc(3 - var(--i));
+  width: 262px;
+  transform: translate(calc(var(--i) * -42px), calc(-50% - var(--i) * 9px)) rotate(calc(var(--i) * -4deg));
+  transition: transform 0.35s ease;
+
+  .course-picture {
+    border-radius: 10px;
+    box-shadow:
+      0 1px 2px rgba(40, 30, 20, 0.05),
+      0 10px 26px rgba(40, 30, 20, 0.09);
+  }
+}
+
+html[data-theme="dark"] .course-fan-card .course-picture {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.course-fan:hover .course-fan-card {
+  transform: translate(calc(var(--i) * -50px), calc(-50% - var(--i) * 11px)) rotate(calc(var(--i) * -6deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-fan-card {
+    transition: none;
+  }
+}
+
+// ---- the facts: muted labels over plain values, between two hairlines
+.course-page .course-facts {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  column-gap: 1.1rem;
-  row-gap: 0.85rem;
-  padding-bottom: 2.75rem;
-
-  // the line from this station down to the next; after the last one it fades out
-  &::before {
-    content: "";
-    position: absolute;
-    left: calc(1.125rem - 0.5px);
-    top: 2.25rem;
-    bottom: 0;
-    width: 1px;
-    background: var(--t-line);
-  }
-
-  &:last-child {
-    padding-bottom: 3.5rem;
-
-    &::before {
-      background: linear-gradient(var(--t-line) 70%, transparent);
-    }
-  }
-}
-
-.route-node {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--t-line);
-  border-radius: 50%;
-  background: var(--global-bg-color);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--t-ink);
-}
-
-.route-stop:first-child .route-node {
-  border-color: var(--t-accent);
-  background: var(--t-accent);
-  color: #fff;
-}
-
-.route-label {
-  align-self: center;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--t-muted);
-}
-
-.route-card {
-  grid-column: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 2rem;
-  align-items: center;
-  padding: 2rem 2rem 2rem 2.25rem;
-  border: 1px solid var(--t-line);
-  border-radius: 14px;
-  background: var(--global-card-bg-color);
-  overflow: hidden;
-
-  &.is-new {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.route-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.95rem;
-  min-width: 0;
-}
-
-.route-title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
-
-  a {
-    color: var(--t-ink);
-    text-decoration: none;
-  }
-
-  a:hover {
-    color: var(--t-accent);
-  }
-}
-
-// the summary in the sans and the muted colour of a pinned post's description on the home page
-.route-summary {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--t-muted);
-}
-
-.route-facts {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  color: var(--t-muted);
-}
-
-// ---------------------------------------------------------------- a course's page
-
-.course-page .course-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 2.4rem;
-  align-items: center;
-  margin-bottom: 2.4rem;
-
-  &.is-new {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .post-dek {
-    margin-bottom: 1.4rem;
-  }
-
-  .course-progress {
-    margin-bottom: 1.5rem;
-  }
-}
-
-.course-page .course-crumbs {
-  span {
-    color: inherit;
-  }
-
-  a:hover {
-    color: var(--t-accent);
-  }
-}
-
-// the facts: muted labels over plain values, between two hairlines
-.course-facts {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1rem 1.5rem;
-  margin: 0 0 1rem;
-  padding: 1.1rem 0;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  margin-top: 2.3rem;
+  padding: 0.95rem 0;
   border-top: 1px solid var(--t-line);
-  border-bottom: 1px solid var(--t-line);
-  font-family: var(--font-sans);
 
   dt {
-    margin: 0 0 0.25rem;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--t-muted);
   }
 
   dd {
-    margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.4;
-    color: var(--t-ink);
+    font-size: 0.97rem;
   }
-}
-
-.course-page .course-text h2 {
-  margin-top: 2.6rem;
-}
-
-// the lessons, under muted part labels like the blog's months
-.course-part {
-  margin: 2rem 0 0;
-  padding-bottom: 0.6rem;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--t-muted);
-
-  span {
-    color: inherit;
-    font-weight: 500;
-  }
-}
-
-.course-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--t-line);
-}
-
-.course-lesson {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  column-gap: 0.9rem;
-  padding: 1.15rem 0.25rem 1.2rem;
-  border-bottom: 1px solid var(--t-line);
-}
-
-.course-num {
-  padding-top: 0.2rem;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: var(--t-accent);
-}
-
-.course-page #markdown-content h3.course-lesson-title {
-  margin: 0;
-  font-size: 1.12rem;
-  font-weight: 600;
-  line-height: 1.4;
 
   a {
-    color: var(--t-ink);
+    border-bottom: 1px solid var(--t-line);
+    color: inherit;
     text-decoration: none;
   }
 
@@ -427,73 +319,153 @@
   }
 }
 
-.course-lesson-about {
-  margin: 0.3rem 0 0;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: var(--post-ink);
+// ---- the lessons by part
+.course-icons {
+  position: absolute;
 }
 
-.course-lesson-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.6rem;
-  margin: 0.65rem 0 0;
+.course-part {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 1.6rem;
+  padding: 1.35rem 0;
+  border-top: 1px solid var(--t-line);
+
+  &:last-child {
+    border-bottom: 1px solid var(--t-line);
+  }
+
+  &.is-whole {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.course-part-title {
   font-family: var(--font-sans);
-  font-size: 0.82rem;
-  color: var(--t-muted);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-// the reading time takes the same width in every row, so that the notebooks' links stand in one column
-.course-minutes {
-  min-width: 5.6rem;
+.course-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 122px;
+  column-gap: 0.8rem;
+  align-items: start;
+
+  & + & {
+    margin-top: 1rem;
+  }
+
+  &.is-soon {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.24rem 0;
+    color: var(--t-muted);
+  }
+
+  &.is-soon + &.is-soon {
+    margin-top: 0;
+  }
+}
+
+.course-lesson-text {
+  position: relative;
+  padding-left: 2.5rem;
+}
+
+.course-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  color: var(--t-accent);
+
+  .is-soon & {
+    color: var(--t-muted);
+  }
+}
+
+.course-lesson-title {
+  font-family: var(--font-sans);
+  font-size: 1.03rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  .is-soon & {
+    color: var(--t-muted);
+  }
+}
+
+.course-soon {
+  font-size: 0.86rem;
   color: var(--t-muted);
 }
 
-// the notebooks: pills in soft tints of Kaggle's blue and Colab's amber, the text a deeper shade of the same hue
+.course-page .course-lesson-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--t-muted);
+}
+
+// the reading time takes the same width in every row, so that the notebooks' buttons stand in one column
+.course-minutes {
+  min-width: 3.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-ink);
+}
+
+// the notebooks: each service's logo on a soft tint of its colour, the word a deeper shade of the same hue
 // (at least 4.7:1 on the tint in both themes)
 .course-chip {
   --chip-hue: var(--t-line);
   --chip-ink: var(--t-ink);
-  --chip-fill: 10%;
-  --chip-fill-hover: 17%;
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--chip-hue) 40%, transparent);
+  gap: 0.4rem;
+  padding: 0.2rem 0.72rem 0.2rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--chip-hue) 38%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--chip-hue) var(--chip-fill), transparent);
-  font-size: 0.8rem;
-  line-height: 1.4;
+  background: color-mix(in srgb, var(--chip-hue) 11%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--chip-ink) !important;
   text-decoration: none !important;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 
   &:hover {
-    border-color: color-mix(in srgb, var(--chip-hue) 65%, transparent);
-    background: color-mix(in srgb, var(--chip-hue) var(--chip-fill-hover), transparent);
+    border-color: var(--chip-hue);
+    background: color-mix(in srgb, var(--chip-hue) 24%, transparent);
   }
 }
 
 .course-kaggle {
   --chip-hue: #20beff;
   --chip-ink: #0b6e99;
+
+  svg {
+    width: 0.6rem;
+    height: 0.95rem;
+  }
 }
 
 .course-colab {
   --chip-hue: #f9ab00;
   --chip-ink: #94590a;
+
+  svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
 }
 
 html[data-theme="dark"] {
-  .course-chip {
-    --chip-fill: 14%;
-    --chip-fill-hover: 21%;
-  }
-
   .course-kaggle {
     --chip-ink: #7fd4ff;
   }
@@ -503,19 +475,54 @@ html[data-theme="dark"] {
   }
 }
 
-.course-lesson.is-soon {
-  .course-num,
-  .course-lesson-title,
-  .course-lesson-about {
-    color: var(--t-muted);
+// the lesson's description, opened by "About" (assets/js/courses.js)
+.course-more {
+  margin: 0 0 0 0.3rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--t-muted);
+  cursor: pointer;
+
+  &::after {
+    content: "+";
+    display: inline-block;
+    width: 1em;
+    margin-left: 0.2rem;
+    text-align: center;
+  }
+
+  &[aria-expanded="true"]::after {
+    content: "\2212";
+  }
+
+  &:hover {
+    color: var(--t-accent);
   }
 }
 
-.course-soon {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.course-page .course-lesson-about {
+  margin: 0.6rem 0 0.5rem;
+  font-size: 0.95rem;
   color: var(--t-muted);
+  text-wrap: pretty;
+}
+
+// ---- what to know first and what the course is, under the lessons
+.course-notes {
+  h2 {
+    margin-top: 2.6rem;
+    font-family: var(--font-sans);
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  p {
+    max-width: 760px;
+    margin-top: 0.7rem;
+    text-wrap: pretty;
+  }
 }
 
 .course-page #markdown-content details.method.cite {
@@ -524,78 +531,110 @@ html[data-theme="dark"] {
 
 // ---------------------------------------------------------------- narrow screens
 
-@media (max-width: 899.98px) {
-  .course-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (max-width: 767.98px) {
+  .courses {
+    margin-top: 1.7rem;
   }
 
-  .course-page .course-hero,
-  .route-card {
+  .course-title {
+    font-size: 1.95rem;
+  }
+
+  .courses .course-lead,
+  .course-page .course-lead {
+    font-size: 1.03rem;
+  }
+
+  .courses-item {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    padding: 1.5rem 0 1.7rem;
   }
 
-  // one cover instead of the fan
-  .course-fan {
-    aspect-ratio: auto;
-    max-width: 34rem;
-  }
-
-  .course-fan-card {
-    position: relative;
-    top: auto;
-    width: 100%;
-    transform: none;
-    filter: none;
-  }
-
-  .course-fan-card:not(:first-child) {
+  .courses-num,
+  .courses-all {
     display: none;
   }
 
-  .course-fan:hover .course-fan-card {
-    transform: none;
+  .courses-title {
+    font-size: 1.2rem;
   }
 
-  .route-fan {
-    order: -1;
-  }
-}
+  .courses .courses-pictures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    font-size: 0.85rem;
 
-@media (max-width: 600px) {
-  .course-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .route-stop {
-    grid-template-columns: 1.9rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-
-    &::before {
-      left: calc(0.95rem - 0.5px);
-      top: 1.9rem;
+    li:nth-child(n + 4) {
+      display: none;
     }
   }
 
-  .route-node {
-    width: 1.9rem;
-    height: 1.9rem;
-    font-size: 0.85rem;
+  // the fan goes above the title
+  .course-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
   }
 
-  // on a phone the card takes the whole width under the station's label
-  .route-card {
-    grid-column: 1 / -1;
-    position: relative;
-    padding: 1.3rem;
+  .course-fan {
+    order: -1;
+    height: 178px;
+    max-width: 290px;
   }
 
-  .route-title {
-    font-size: 1.35rem;
+  .course-fan-card {
+    left: 78px;
+    right: auto;
+    width: 186px;
+    transform: translate(calc(var(--i) * -34px), calc(-50% - var(--i) * 6px)) rotate(calc(var(--i) * -4deg));
+  }
+
+  .course-page .course-facts {
+    grid-template-columns: repeat(3, auto);
+    gap: 0.8rem 1rem;
+  }
+
+  .course-part {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.7rem;
+  }
+
+  .course-part-title {
+    font-size: 0.95rem;
+    color: var(--t-muted);
   }
 
   .course-lesson {
-    grid-template-columns: 2.1rem minmax(0, 1fr);
-    column-gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    column-gap: 0.55rem;
+
+    & + & {
+      margin-top: 1.3rem;
+    }
+  }
+
+  .course-lesson-text {
+    padding-left: 1.95rem;
+  }
+
+  // the time and "About" on one line, the notebooks on the next
+  .course-page .course-lesson-meta {
+    flex-wrap: wrap;
+    gap: 0.45rem 0.5rem;
+    margin-top: 0.35rem;
+  }
+
+  .course-minutes {
+    min-width: 0;
+  }
+
+  .course-more {
+    order: 1;
+    flex: 1 0 50%;
+    margin: 0;
+    text-align: left;
+  }
+
+  .course-chip {
+    order: 2;
   }
 }

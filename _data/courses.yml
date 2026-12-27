@@ -1,4 +1,4 @@
-# The courses, in the order of the route on /teaching/. Every course with `show: true` gets its own page at
+# The courses, in the order of /teaching/. Every course with `show: true` gets its own page at
 # /teaching/<slug>/ (_plugins/course-pages.rb lays it out with _layouts/course.liquid); `show: false` keeps a course
 # off the site while its lessons stay ordinary posts. The markup for search engines is in _includes/metadata.liquid.
 #
@@ -8,7 +8,7 @@
 #   card_tab, card_line   optional: the tab and the line under the title on the course's preview card
 #                     (bin/course-card.py), instead of "course N of M" and the count of lessons
 #   badge             names the course in a lesson's kicker and on the blog's rows (default "Course")
-#   summary           a sentence or two for the route on /teaching/ and the top of the course page
+#   summary           a sentence or two for /teaching/ and the top of the course page
 #   about             the course page's opening paragraphs, one item per paragraph
 #   before            what to know first, and where the notebooks run
 #   level             Beginner, Intermediate or Advanced
@@ -18,12 +18,14 @@
 #   doi               optional: the course's Zenodo DOI (10.5281/zenodo.N), for the citation and the markup
 #   price, currency   optional: a paid course (price in the currency's units); without a price the course is free
 #   checkout          optional: where a paid course is bought, the course page's main button
+#   fan               optional: three lessons whose pictures stand beside the title on the course page, the front one
+#                     first (without it, the three newest)
 #   parts             optional: the course's parts, each a title and the number of the lesson it starts with
 #   lessons           in order
 # A lesson:
 #   title             as on the course page and in the navigation between lessons
-#   short             the lesson in the "New" pill, when it is the newest one
-#   about             a sentence or two on the course page
+#   short             the lesson in a few words, under its picture on /teaching/ and in the "New" line
+#   about             a sentence or two, behind "About" on the course page
 #   url               set once the lesson is published; a lesson without one is listed as coming
 #   kaggle, colab     the notebook
 #   cover             a copy of the post's cover in assets/img/teaching/, where the build makes WebP versions
@@ -43,6 +45,7 @@
   seo_description: "A free course in ten lessons. Write an English–Russian Transformer translator in PyTorch, train it on a free GPU, evaluate it and ship it with Docker."
   github: https://github.com/mlsamurai/transformers-from-scratch
   license: MIT
+  fan: [2, 3, 1]
   parts:
     - title: "Build the model"
       from: 1
@@ -135,6 +138,7 @@
   seo_description: "A free course in fifteen lessons on the models built from the Transformer, from BERT, GPT and T5 to Mamba, CLIP, Whisper and DiT, each written in PyTorch."
   github: https://github.com/mlsamurai/transformer-architectures
   license: MIT
+  fan: [10, 9, 12]
   parts:
     - title: "Encoders that understand text"
       from: 1
@@ -264,6 +268,7 @@
   seo_description: "A free course in 21 lessons: cognitive science tested in code on real brain and behaviour data, from fMRI encoding models to memory and consciousness."
   github: https://github.com/mlsamurai/computational-cognitive-science
   license: MIT
+  fan: [1, 3, 5]
   parts:
     - title: "Brain and model"
       from: 1

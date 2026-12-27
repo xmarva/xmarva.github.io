@@ -1,4 +1,4 @@
-"""Draw the link-preview pictures of the teaching pages, in the style of the lesson covers: the dark ground with its
+"""Draw the link-preview pictures of the course pages, in the style of the lesson covers: the dark ground with its
 dot grid, the course's title on the left and its newest covers fanned out on the right, as on the page itself.
 
 - assets/img/teaching/card-<slug>.png for each shown course of _data/courses.yml (the course page's og:image,
@@ -119,7 +119,7 @@ def main():
         tab = course.get("card_tab", f"course {number} of {len(courses)}")
         card(args.fonts, tab, course["title"], course.get("card_line", line), covers,
              ROOT / "assets" / "img" / "teaching" / f"card-{course['slug']}.png")
-    card(args.fonts, "teaching", "Courses on AI and the mind",
+    card(args.fonts, "courses", "Courses on AI and the mind",
          "Free courses, from a Transformer in PyTorch to models of the brain",
          newest[::-1][:3], ROOT / "assets" / "img" / "teaching" / "card-teaching.png")
 
