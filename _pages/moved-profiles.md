@@ -1,6 +1,6 @@
 ---
 layout: redirect
 permalink: /profiles/
-redirect_to: /about/
+redirect_to: https://evakoroleva.com/
 sitemap: false
 ---

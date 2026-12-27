@@ -59,6 +59,7 @@
   {% capture archive_description %}Posts by {{ author_name | strip }} from {{ page.date | date: '%Y' }}.{% endcapture %}
 {% endif %}
 {% assign meta_description = site.data.seo[page.url] | default: page.seo_description | default: page.description | default: archive_description | default: site.description | strip_html | strip_newlines | strip %}
+{% if page.url contains '/blog/page/' %}{% assign meta_description = meta_description | append: ' Page ' | append: paginator.page | append: '.' %}{% endif %}
 <meta name="author" content="{{ author_name }}">
 <meta name="description" content="{{ meta_description | escape }}">
 {% comment %}
@@ -79,7 +80,7 @@
 
 {% assign is_blog_post = false %}
 {% if page.url != '/blog/index.html' and page.url contains '/blog/' %}
-  {% unless page.url contains '/tag/' or page.url contains '/category/' %}
+  {% unless page.url contains '/tag/' or page.url contains '/category/' or page.url contains '/blog/page/' %}
     {% assign is_blog_post = true %}
   {% endunless %}
 {% endif %}
@@ -285,20 +286,21 @@
 
   {% capture page_url %}{{ page.url | prepend: site.baseurl | prepend: site.url | remove_first: 'index.html' }}{% endcapture %}
   {% comment %}
-    The author is one Person with one @id on every page, so that search engines join the pages, the photo and the
-    profiles in sameAs into a single entity. Its full description sits on every page; references use the @id.
+    The author is one Person with one @id on every page and on the author's other sites (person_url in _config.yml), so
+    that search engines join the sites, the photo and the profiles in sameAs into a single entity. Its full description
+    sits on every page; references use the @id.
   {% endcomment %}
-  {% capture person_id %}{{ site.url }}/#person{% endcapture %}
+  {% capture person_id %}{{ site.person_url }}#person{% endcapture %}
   {% capture website_id %}{{ site.url }}/#website{% endcapture %}
   {% capture person_ref %}{"@id": {{ person_id | jsonify }}}{% endcapture %}
-  {% capture person_json %}{"@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | strip | jsonify }}, "url": {{ site.url | append: '/about/' | jsonify }}
-    {%- if site.og_image %}, "image": {"@type": "ImageObject", "url": {{ site.og_image | jsonify }}, "contentUrl": {{ site.og_image | jsonify }}, "width": {{ site.og_image_size }}, "height": {{ site.og_image_size }}, "caption": {{ site.og_image_alt | jsonify }}}{% endif %}
+  {% capture person_json %}{"@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | strip | jsonify }}, "url": {{ site.person_url | jsonify }}
+    {%- if site.person_image %}, "image": {"@type": "ImageObject", "url": {{ site.person_image | jsonify }}, "contentUrl": {{ site.person_image | jsonify }}, "width": {{ site.og_image_size }}, "height": {{ site.og_image_size }}, "caption": {{ site.og_image_alt | jsonify }}}{% endif %}
     {%- if site.job_title %}, "jobTitle": {{ site.job_title | jsonify }}{% endif %}
     {%- if site.person_description %}, "description": {{ site.person_description | strip | jsonify }}{% endif %}
     {%- if site.knows_about %}, "knowsAbout": {{ site.knows_about | jsonify }}{% endif %}
     {%- if site.alternate_names %}, "alternateName": {{ site.alternate_names | jsonify }}{% endif %}
     {%- if site.alumni_of %}, "alumniOf": {"@type": "CollegeOrUniversity", "name": {{ site.alumni_of.name | jsonify }}, "url": {{ site.alumni_of.url | jsonify }}, "sameAs": {{ site.alumni_of.same_as | jsonify }}}{% endif %}
-    {%- if site.works_for %}, "worksFor": [{% for org in site.works_for %}{"@type": "Organization", "name": {{ org.name | jsonify }}{% if org.url %}, "url": {{ org.url | jsonify }}{% endif %}{% if org.same_as %}, "sameAs": {{ org.same_as | jsonify }}{% endif %}}{% unless forloop.last %}, {% endunless %}{% endfor %}]{% endif %}
+    {%- if site.works_for %}, "worksFor": [{% for org in site.works_for %}{"@type": "Organization", {% if org.id %}"@id": {{ org.id | jsonify }}, {% endif %}"name": {{ org.name | jsonify }}{% if org.url %}, "url": {{ org.url | jsonify }}{% endif %}{% if org.same_as %}, "sameAs": {{ org.same_as | jsonify }}{% endif %}}{% unless forloop.last %}, {% endunless %}{% endfor %}]{% endif %}
     {%- if sameaslinks != blank %}, "sameAs": {{ sameaslinks | join: '' }}{% endif %}}{% endcapture %}
   <script type="application/ld+json">
     {% if page.url == '/' %}
@@ -342,7 +344,7 @@
       {% assign course_url = course.url | absolute_url %}
       {% assign published = course.lessons | where_exp: 'lesson', 'lesson.url' %}
       {% include course_reading.liquid course=course %}
-      {% capture person_small %}{"@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | strip | jsonify }}, "url": {{ site.url | append: '/about/' | jsonify }}}{% endcapture %}
+      {% capture person_small %}{"@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | strip | jsonify }}, "url": {{ site.person_url | jsonify }}}{% endcapture %}
       {"@context": "https://schema.org", "@type": "Course", "@id": {{ course_url | append: '#course' | jsonify }},
        "name": {{ course.title | jsonify }}, "description": {{ course.summary | jsonify }}, "url": {{ course_url | jsonify }},
        "inLanguage": {{ site.lang | jsonify }}, "educationalLevel": {{ course.level | jsonify }},
@@ -456,6 +458,7 @@
 {% if site.serve_schema_org and sameaslinks != blank %}
   {% capture same_json %}{{ sameaslinks | join: '' }}{% endcapture %}
   {% assign me_links = same_json | remove: '[' | remove: ']' | remove: '"' | split: ',' %}
+  <link rel="me" href="{{ site.person_url }}">
   {% for href in me_links %}
     <link rel="me" href="{{ href | strip }}">
   {% endfor %}

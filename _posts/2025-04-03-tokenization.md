@@ -7,6 +7,7 @@ description: "Byte-pair encoding written in Python step by step, trained on Engl
 tags: [tokenization, bpe, algorithms, nlp]
 categories: machine-learning
 featured: false
+og_image: https://modelsofmind.com/assets/posts/tfs/01/cover.png
 ---
 
 *This post is from the first version of my Transformer course. The current course covers the same ground from scratch, with every number checked and the tokenizers of GPT-4o and Llama 3 taken apart: [Tokenization and BPE from scratch](/blog/2026/transformers-from-scratch-01-tokenization/).*

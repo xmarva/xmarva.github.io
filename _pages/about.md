@@ -8,10 +8,11 @@ full_title: About Eva Koroleva, ML engineer and researcher
 seo_description: "Eva Koroleva is an ML engineer and researcher in NLP, computer vision and generative models, drawn to cognitive science. Background, resume and portfolio."
 nav: true
 nav_order: 10
-# in the menu "about" opens this page and shows these on hover
+link: https://evakoroleva.com/ # where "about" leads in the menu, past the redirect
+# in the menu "about" shows these on hover
 submenu:
-  - { title: about me, url: /about/ }
-  - { title: portfolio, url: /portfolio/ }
+  - { title: about me, url: "https://evakoroleva.com/" }
+  - { title: portfolio, url: "https://evakoroleva.com/work/" }
 subtitle:
 
 profile:

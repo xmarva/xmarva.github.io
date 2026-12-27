@@ -1,6 +1,6 @@
 ---
 layout: redirect
 permalink: /repositories/
-redirect_to: /portfolio/
+redirect_to: https://evakoroleva.com/work/
 sitemap: false
 ---
