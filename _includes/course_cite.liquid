@@ -17,7 +17,7 @@
 <details class="method cite">
   <summary>{{ w.cite }}</summary>
   <p class="cite-ref">
-    {% if lang == 'ru' %}{{ site.data.ru.author_short }} {{ cite_course.title | escape }}: {{ w.online_course }}. {{ cite_year }}.{% else %}{{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ cite_year }}). <em>{{ cite_course.title | escape }}</em> [Online course].{% endif %}
+    {% if lang == 'ru' %}{{ names.author_short }} {{ cite_course.title | escape }}: {{ w.online_course }}. {{ cite_year }}.{% elsif lang == 'es' %}{{ names.author_short }} ({{ cite_year }}). <em>{{ cite_course.title | escape }}</em> [Curso en línea].{% else %}{{ site.last_name }}, {{ site.first_name | slice: 0 }}. ({{ cite_year }}). <em>{{ cite_course.title | escape }}</em> [Online course].{% endif %}
     {% if cite_course.doi %}
       Zenodo. <a href="https://doi.org/{{ cite_course.doi }}">https://doi.org/{{ cite_course.doi }}</a>
     {% else %}
@@ -25,7 +25,7 @@
     {% endif %}
   </p>
 <pre><code class="language-bibtex">@misc{ {{- cite_key }},
-  author       = {{ '{' }}{% if lang == 'ru' %}{{ site.data.ru.author_bibtex }}{% else %}{{ site.last_name }}, {{ site.first_name }}{% endif %}},
+  author       = {{ '{' }}{% if names %}{{ names.author_bibtex }}{% else %}{{ site.last_name }}, {{ site.first_name }}{% endif %}},
   title        = {{ '{{' }}{{ cite_course.title | escape }}}},
   year         = {{ '{' }}{{ cite_year }}},
   howpublished = {{ '{' }}{{ w.online_course }}},{% if cite_course.doi %}

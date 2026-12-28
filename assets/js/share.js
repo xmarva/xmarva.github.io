@@ -22,7 +22,7 @@
 
   function done(ok) {
     copy.classList.toggle("is-done", ok);
-    status.textContent = ok ? (document.documentElement.lang === "ru" ? "Ссылка скопирована" : "Link copied") : "";
+    status.textContent = ok ? { ru: "Ссылка скопирована", es: "Enlace copiado" }[document.documentElement.lang] || "Link copied" : "";
     clearTimeout(timer);
     timer = setTimeout(function () {
       copy.classList.remove("is-done");

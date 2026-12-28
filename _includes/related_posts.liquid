@@ -3,7 +3,7 @@
   those that share a tag with this one, those in the same category, then the newest. Each is a card with its cover.
   A page listed by hand (a tool, say) is shown too, with its card_label in place of the date and category.
 {% endcomment %}
-{% if lang == 'ru' %}{% assign texts = site.ru | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
+{% if names %}{% assign texts = own_texts | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
 {% assign limit = site.related_blog_posts.max_related | default: 3 %}
 {% if limit > 3 %}{% assign limit = 3 %}{% endif %}
 {% assign picked = '' | split: '' %}
@@ -13,7 +13,7 @@
 {% assign chosen = site.data.related[en_url] %}
 {% for url in chosen %}
   {% if picked.size >= limit %}{% break %}{% endif %}
-  {% if lang == 'ru' %}{% assign url = url | prepend: '/ru' %}{% endif %}
+  {% if names %}{% assign url = url | prepend: lang | prepend: '/' %}{% endif %}
   {% assign candidate = texts | where: 'url', url | first %}
   {% unless candidate %}{% assign candidate = site.pages | where: 'url', url | first %}{% endunless %}
   {% if candidate %}
@@ -40,7 +40,7 @@
 {% endfor %}
 
 {% assign category = page.categories | first %}
-{% if category and lang != 'ru' %}
+{% if category and lang == 'en' %}
   {% for candidate in site.categories[category] %}
     {% if picked.size >= limit %}{% break %}{% endif %}
     {% assign key = candidate.url | append: '|' %}
@@ -59,14 +59,14 @@
 {% endfor %}
 
 {% comment %} while few texts are translated, a single card would only look lonely {% endcomment %}
-{% assign fewest = 1 %}{% if lang == 'ru' %}{% assign fewest = 2 %}{% endif %}
+{% assign fewest = 1 %}{% if names %}{% assign fewest = 2 %}{% endif %}
 {% if picked.size >= fewest %}
   <section class="read-next" aria-labelledby="read-next-title">
     <p class="read-next-title" id="read-next-title">{{ w.read_next }}</p>
     <div class="read-next-grid">
       {% for post in picked %}
         {% assign post_category = post.categories | first | default: post.card_label %}
-        {% if lang == 'ru' %}{% assign post_category = site.data.ru.topics[post_category] | default: post_category %}{% endif %}
+        {% if names %}{% assign post_category = names.topics[post_category] | default: post_category %}{% endif %}
         <a class="read-next-card" href="{{ post.url | relative_url }}">
           <span class="read-next-thumb{% unless post.thumbnail %} post-row-thumb-empty{% endunless %}">
             {% if post.thumbnail %}

@@ -1,10 +1,13 @@
 {%- comment -%}
   The language of the page, for the templates (_plugins/languages.rb): lang, its words in w (_data/words.yml), and
   en_url, the address of the English version, by which the data files (courses, related posts) know a text;
-  catalogue, the courses in this language (_plugins/course-pages.rb makes the Russian ones), and texts, the posts to look
-  a lesson up in (in Russian also the English ones, for the lessons that are not translated).
+  names, the names of topics, the menu and the author in this language (_data/ru.yml, _data/es.yml; none in English);
+  home, the address of the home page; own_texts, the posts in this language; catalogue, the courses in it
+  (_plugins/course-pages.rb makes the translated ones), and texts, the posts to look a lesson up in (in a translation
+  also the English ones, for the lessons that are not translated).
 {%- endcomment -%}
 {%- assign lang = page.lang | default: site.lang -%}
 {%- assign w = site.data.words[lang] -%}
 {%- assign en_url = page.translations.en | default: page.url -%}
-{%- if lang == 'ru' -%}{%- assign catalogue = site.data.courses_ru -%}{%- assign texts = site.ru | concat: site.posts -%}{%- else -%}{%- assign catalogue = site.data.courses -%}{%- assign texts = site.posts -%}{%- endif -%}
+{%- assign names = site.data[lang] -%}
+{%- if lang == 'en' -%}{%- assign home = '/' -%}{%- assign catalogue = site.data.courses -%}{%- assign own_texts = site.posts -%}{%- assign texts = site.posts -%}{%- else -%}{%- assign home = lang | prepend: '/' | append: '/' -%}{%- assign catalogue = site.data.courses_in[lang] -%}{%- assign own_texts = site[lang] -%}{%- assign texts = site[lang] | concat: site.posts -%}{%- endif -%}

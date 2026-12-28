@@ -5,7 +5,6 @@
 {% for item in questions %}<details><summary>{{ item.q }}</summary>{{ item.a | markdownify }}</details>
 {% endfor %}</div>
 {% assign page_url = page.url | absolute_url %}
-{% capture home %}{% if lang == 'ru' %}/ru/{% else %}/{% endif %}{% endcapture %}
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
   {"@type": "WebApplication", "@id": {{ page_url | append: '#calculator' | jsonify }}, "name": {{ page.title | jsonify }}, "url": {{ page_url | jsonify }},

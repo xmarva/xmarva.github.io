@@ -80,7 +80,8 @@
 {% endif %}
 {% if page.translations %}
   <link rel="alternate" hreflang="en" href="{{ page.translations.en | absolute_url }}">
-  <link rel="alternate" hreflang="ru" href="{{ page.translations.ru | absolute_url }}">
+  {% for code in site.languages %}{% if code != 'en' and page.translations[code] %}<link rel="alternate" hreflang="{{ code }}" href="{{ page.translations[code] | absolute_url }}">
+  {% endif %}{% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ page.translations.en | absolute_url }}">
 {% endif %}
 

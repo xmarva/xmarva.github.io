@@ -18,7 +18,8 @@ sitemap: false
       </url>
     {%- endunless -%}
   {%- endfor -%}
-  {%- for post in site.ru -%}
+  {%- assign translated = site.ru | concat: site.es -%}
+  {%- for post in translated -%}
       <url>
         <loc>{{ post.url | absolute_url | xml_escape }}</loc>
         <lastmod>{{ post.last_updated | default: post.date | date_to_xmlschema }}</lastmod>

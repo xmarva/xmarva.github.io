@@ -62,6 +62,14 @@ html[lang="ru"] #markdown-content details.method.cite > summary::before {
   content: "Ссылка";
 }
 
+html[lang="es"] #markdown-content details.method > summary::before {
+  content: "Método";
+}
+
+html[lang="es"] #markdown-content details.method.cite > summary::before {
+  content: "Cita";
+}
+
 // the keys under the search window: the component's own line is in English
 .search-keys {
   margin: 0;
@@ -90,9 +98,9 @@ html[lang="ru"] #markdown-content details.method.cite > summary::before {
   }
 }
 
-// Russian words are longer: on a phone a wide table scrolls inside its own box instead of widening the page
+// Russian and Spanish words are longer: on a phone a wide table scrolls inside its own box instead of widening the page
 @media (max-width: 575px) {
-  html[lang="ru"] #markdown-content > table {
+  html:is([lang="ru"], [lang="es"]) #markdown-content > table {
     display: block;
     max-width: 100%;
     overflow-x: auto;

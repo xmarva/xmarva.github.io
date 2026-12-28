@@ -42,6 +42,15 @@
     "size": "12 ГБ",
     "token": "115 КБ"
    },
+   "es": {
+    "params": "3,2",
+    "file": "6,4 GB",
+    "q4": "2,0 GB",
+    "cache": "3,8 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "115 KB"
+   },
    "share": 35
   },
   {
@@ -86,6 +95,16 @@
     "size": "12 ГБ",
     "token": "131 КБ",
     "why": "запросы сгруппированы, 32 слоя"
+   },
+   "es": {
+    "params": "8,0",
+    "file": "16,1 GB",
+    "q4": "4,9 GB",
+    "cache": "4,3 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "131 KB",
+    "why": "consultas agrupadas, 32 capas"
    },
    "share": 40
   },
@@ -132,6 +151,16 @@
     "token": "147 КБ",
     "why": "запросы сгруппированы, 36 слоёв"
    },
+   "es": {
+    "params": "8,2",
+    "file": "16,4 GB",
+    "q4": "5,0 GB",
+    "cache": "4,8 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "147 KB",
+    "why": "consultas agrupadas, 36 capas"
+   },
    "share": 45
   },
   {
@@ -174,6 +203,15 @@
     "card": "T4",
     "size": "16 ГБ",
     "token": "164 КБ"
+   },
+   "es": {
+    "params": "14,8",
+    "file": "29,5 GB",
+    "q4": "9,0 GB",
+    "cache": "5,4 GB",
+    "card": "T4",
+    "size": "16 GB",
+    "token": "164 KB"
    },
    "share": 50
   },
@@ -223,6 +261,15 @@
     "size": "16 ГБ",
     "token": "24,6 КБ"
    },
+   "es": {
+    "params": "20,9",
+    "file": "13,8 GB",
+    "q4": "",
+    "cache": "0,8 GB",
+    "card": "RTX 5080",
+    "size": "16 GB",
+    "token": "24,6 KB"
+   },
    "share": 7.5
   },
   {
@@ -265,6 +312,15 @@
     "card": "RTX 4090",
     "size": "24 ГБ",
     "token": "164 КБ"
+   },
+   "es": {
+    "params": "24,0",
+    "file": "48,0 GB",
+    "q4": "14,7 GB",
+    "cache": "5,4 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "164 KB"
    },
    "share": 50
   },
@@ -315,6 +371,16 @@
     "token": "65,5 КБ",
     "why": "линейное внимание, полное в каждом четвёртом слое"
    },
+   "es": {
+    "params": "27,8",
+    "file": "55,6 GB",
+    "q4": "17,0 GB",
+    "cache": "2,3 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "65,5 KB",
+    "why": "atención lineal, completa en una de cada cuatro capas"
+   },
    "share": 20
   },
   {
@@ -364,6 +430,16 @@
     "size": "24 ГБ",
     "token": "13,3 КБ",
     "why": "окна по 2 048 токенов и всего две головы ключей"
+   },
+   "es": {
+    "params": "29,8",
+    "file": "59,6 GB",
+    "q4": "18,2 GB",
+    "cache": "0,5 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "13,3 KB",
+    "why": "ventanas de 2048 tokens y solo dos cabezas de clave y valor"
    },
    "share": 4.06
   },
@@ -417,6 +493,16 @@
     "token": "6,1 КБ",
     "why": "Mamba, полное внимание в 6 слоях из 52"
    },
+   "es": {
+    "params": "31,6",
+    "file": "63,2 GB",
+    "q4": "19,3 GB",
+    "cache": "0,3 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "6,1 KB",
+    "why": "Mamba, atención completa en 6 de 52 capas"
+   },
    "share": 1.88
   },
   {
@@ -467,6 +553,16 @@
     "token": "81,9 КБ",
     "why": "окна по 1 024 токена, полных слоёв 10 из 60"
    },
+   "es": {
+    "params": "31,3",
+    "file": "62,5 GB",
+    "q4": "19,2 GB",
+    "cache": "3,5 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "81,9 KB",
+    "why": "ventanas de 1024 tokens, memoria completa en 10 de 60 capas"
+   },
    "share": 25
   },
   {
@@ -509,6 +605,15 @@
     "card": "RTX 5090",
     "size": "32 ГБ",
     "token": "262 КБ"
+   },
+   "es": {
+    "params": "32,8",
+    "file": "65,5 GB",
+    "q4": "20,1 GB",
+    "cache": "8,6 GB",
+    "card": "RTX 5090",
+    "size": "32 GB",
+    "token": "262 KB"
    },
    "share": 80
   },
@@ -559,6 +664,16 @@
     "token": "21,1 КБ",
     "why": "линейное внимание, две головы ключей"
    },
+   "es": {
+    "params": "56,8",
+    "file": "114 GB",
+    "q4": "34,8 GB",
+    "cache": "0,8 GB",
+    "card": "A100",
+    "size": "40 GB",
+    "token": "21,1 KB",
+    "why": "atención lineal, dos cabezas de clave y valor"
+   },
    "share": 6.45
   },
   {
@@ -604,6 +719,16 @@
     "token": "328 КБ",
     "why": "запросы сгруппированы, 80 слоёв"
    },
+   "es": {
+    "params": "70,6",
+    "file": "141 GB",
+    "q4": "43,2 GB",
+    "cache": "10,7 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "328 KB",
+    "why": "consultas agrupadas, 80 capas"
+   },
    "share": 100
   },
   {
@@ -646,6 +771,15 @@
     "card": "H100",
     "size": "80 ГБ",
     "token": "188 КБ"
+   },
+   "es": {
+    "params": "110",
+    "file": "221 GB",
+    "q4": "67,7 GB",
+    "cache": "6,2 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "188 KB"
    },
    "share": 57.5
   },
@@ -697,6 +831,16 @@
     "token": "36,9 КБ",
     "why": "через слой окно в 128 токенов"
    },
+   "es": {
+    "params": "117",
+    "file": "65,2 GB",
+    "q4": "",
+    "cache": "1,2 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "36,9 KB",
+    "why": "una capa sí y otra no con ventana de 128 tokens"
+   },
    "share": 11.25
   },
   {
@@ -741,6 +885,16 @@
     "size": "",
     "token": "85,9 КБ",
     "why": "латентное внимание и поисковый индекс"
+   },
+   "es": {
+    "params": "685",
+    "file": "689 GB",
+    "q4": "420 GB",
+    "cache": "2,8 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "85,9 KB",
+    "why": "atención latente y un índice de búsqueda"
    },
    "share": 26.21
   },
@@ -802,6 +956,16 @@
     "token": "3,2 КБ",
     "why": "сжатая запись, четыре слоя ведут её за все сорок"
    },
+   "es": {
+    "params": "763",
+    "file": "510 GB",
+    "q4": "",
+    "cache": "0,1 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "3,2 KB",
+    "why": "cuatro capas toman apuntes comprimidos para las cuarenta"
+   },
    "share": 0.98
   },
   {
@@ -849,6 +1013,15 @@
     "size": "",
     "token": "95,2 КБ"
    },
+   "es": {
+    "params": "753",
+    "file": "756 GB",
+    "q4": "461 GB",
+    "cache": "3,1 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "95,2 KB"
+   },
    "share": 29.06
   },
   {
@@ -895,6 +1068,15 @@
     "card": "12 × H200",
     "size": "",
     "token": "27,6 КБ"
+   },
+   "es": {
+    "params": "2780",
+    "file": "1,56 TB",
+    "q4": "",
+    "cache": "1,4 GB",
+    "card": "12 × H200",
+    "size": "",
+    "token": "27,6 KB"
    },
    "share": 8.44
   }
