@@ -1299,7 +1299,7 @@ La memoria de la atención corriente crece con el cuadrado de la longitud y se a
 Para entrenar hace falta además la pasada hacia atrás, que necesita las probabilidades de la atención. FlashAttention no las guarda. Conserva $$m$$ y $$\ell$$ de cada fila, dos números en lugar de $$n$$, y vuelve a calcular cada tesela de probabilidades cuando el gradiente la pide, porque hacer las cuentas dos veces sale más barato que traer la matriz de la memoria.
 
 ## 8. Una aguja en un libro
-{: id="8-a-needle-in-a-novel"}
+{: id="8-a-needle-in-a-book"}
 
 Le toca a Qwen3-4B, la arquitectura de la lección 6 con cuatro mil millones de parámetros. Se preentrenó con una ventana de 32 mil tokens y una base de un millón, y su ficha documenta YaRN con factor 4 para llegar hasta 131 072.
 

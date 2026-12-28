@@ -999,7 +999,7 @@ information than the hidden state itself. The model caches twice what it needs.
 
 Below that the two methods part. The weight SVD falls apart quickly, the activation PCA degrades gently, which is why TransMLA works with the keys and values the model actually produces. But even the PCA loses noticeably at a quarter of the original cache, and the loss grows from there.
 
-A model can be converted, but not for free: the published conversions all fine-tune afterwards, MHA2MLA on a fraction of a percent of the pre-training data, and the rotary positions have to be split out first, which our experiment didn't attempt.
+A model can be converted, but not for free: MHA2MLA fine-tunes afterwards, on up to one percent of the pre-training data, TransMLA skips that and gives up a little performance, and the rotary positions have to be split out first, which our experiment didn't attempt.
 
 ## 7. Fewer bits per number
 
@@ -1062,7 +1062,7 @@ Every lever in this lesson trades something, and they combine.
 
 Grouped queries, from lesson 6, are now the default: they cost a little quality and nothing else, and nearly every new model has them. Local layers, also lesson 6, cut the cache of most layers to a window and need the model to be trained that way.
 
-Latent attention cuts deepest, to about a quarter of what grouped queries with eight groups would keep at the same size, at the price of more arithmetic per generated token, and it too has to be trained in, or converted and fine-tuned.
+Latent attention cuts much deeper, to about a quarter of what grouped queries with eight groups would keep at the same size, at the price of more arithmetic per generated token, and it too has to be trained in, or converted and fine-tuned.
 
 The levers that need no retraining are the number format and the memory manager. An 8-bit cache halves the memory for free, as we saw, and lower formats need care.
 

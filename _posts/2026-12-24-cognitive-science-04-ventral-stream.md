@@ -258,7 +258,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-01.png" alt="The 64 filters ResNet-50&#x27;s first layer learned. Four rows of sixteen squares of 7 × 7 pixels; most are light and dark stripes in various orientations, and the rest are blobs of colour" loading="lazy">
 
 Most of them are stripes at one orientation, light next to dark, some at a fine scale and some coarse; the rest are blobs of colour.
 
@@ -302,7 +302,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>gratings: (480, 3, 224, 224)</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-02.png" alt="Five of the gratings the network will see. Black and white stripes at 0°, 45° and 90° with 8 cycles per image, at 90° with 32 and at 135° with 64, so fine that they almost melt into grey" loading="lazy">
 
 The network expects its input standardised by ImageNet's mean and spread of each colour, and it computes faster in batches.
 
@@ -402,7 +402,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-03.png" alt="Tuning curves of six units of layer1. The response against the orientation of the grating, from 0° to 180°; almost all have a single peak and fall to zero far from it, and unit 211 has two peaks" loading="lazy">
 
 Most have one peak and fall to nothing at the orthogonal orientation, as in Hubel and Wiesel's recordings; a few, like unit 211, answer to two. Now the whole population.
 
@@ -468,7 +468,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-04.png" alt="The trained network prefers horizontal and vertical. The preferred orientation of layer3&#x27;s units. In the trained network, left, one tall peak is at 0° and another at 90°; the untrained one has far fewer selective units, and they don&#x27;t gather at those two orientations" loading="lazy">
 
 Training tilted the network towards horizontal and vertical. In every layer the trained ResNet has more of its orientation-selective units near the cardinals than the same architecture with random weights, and in layer3 the tilt is strong: 48.8% of its selective units sit within 11.25° of horizontal or vertical, where an even spread would put 25%, and only 13.4% near a diagonal.
 
@@ -478,7 +478,7 @@ Cells in V1 sit in the same range. The average macaque V1 cell has a circular va
 
 The cortex has the same lean. Russell De Valois and colleagues found more cells preferring horizontal and vertical than oblique orientations among V1 cells of the macaque's fovea and among those tuned to fine detail ([De Valois et al., 1982](https://doi.org/10.1016/0042-6989(82)90112-2)), and people see horizontal and vertical lines more sharply than diagonal ones, the *oblique effect*<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Reference 18: Appelle, S. (1972). Perception and discrimination as a function of stimulus orientation: the &quot;oblique effect&quot; in man and animals. Psychological Bulletin, 78(4), 266–278.">18</a>]</sup>.
 
-In the previous lesson the photographs themselves held more horizontal and vertical edges than diagonal ones. A network that learns from photographs inherits their statistics: Michael Henderson and John Serences trained VGG-16 on ImageNet rotated by 22.5° and 45°, and its preferred orientations rotated by the same amount<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Reference 19: Henderson, M., &amp; Serences, J. T. (2021). Biased orientation representations can be explained by experience with nonuniform training set statistics. Journal of Vision, 21(8), 10.">19</a>]</sup>.
+In the previous lesson the photographs themselves held more horizontal and vertical edges than diagonal ones. A network that learns from photographs inherits their statistics: Margaret Henderson and John Serences trained VGG-16 on ImageNet rotated by 22.5° and 45°, and its preferred orientations rotated by the same amount<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Reference 19: Henderson, M., &amp; Serences, J. T. (2021). Biased orientation representations can be explained by experience with nonuniform training set statistics. Journal of Vision, 21(8), 10.">19</a>]</sup>.
 
 <div class="callout" markdown="1">
 <p class="callout-label">For neuroscientists</p>
@@ -498,7 +498,7 @@ Najib Majaj, Ha Hong and colleagues recorded from two macaques with arrays of el
 
 Each electrode records a *site*, the summed spikes of the few neurons near its tip, counted from 70 to 170 ms after the image appeared, and normalised by the site's spread.
 
-The images are renderings of 64 objects in 8 categories, pasted at random positions, sizes and poses onto unrelated natural backgrounds, so that nothing but the object itself tells the category.
+The images are renderings of 64 objects in 8 categories, pasted onto unrelated natural backgrounds, most of them at random positions, sizes and poses, so that nothing but the object itself tells the category.
 
 Brain-Score made about half of the images public, with the responses of all 168 IT sites and 88 of the 128 V4 sites, and that half is what we download.
 
@@ -549,7 +549,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-05.png" alt="Thirty-two of the images the monkeys saw. Eight columns, one per category: animals, boats, cars, chairs, faces, fruits, planes and tables. In the two upper rows the object is in its normal pose; in the two lower ones it is rotated, shifted or of another size. All are black and white, on landscapes that have nothing to do with the object" loading="lazy">
 
 Each image was shown 28 to 51 times. We average the repetitions of each image into one response per site, and split them in two, even and odd repetitions, to measure how reliable a site is: if the two halves agree, the site's response to an image is signal; if they don't, it's noise.
 
@@ -607,7 +607,7 @@ The sites are reliable: after the Spearman–Brown correction the two halves of 
 in V4 and 0.82 in IT. We keep the 80 V4 sites and 148 IT sites above 0.5, and hold out a fifth of every object's
 images for testing.
 
-What do IT sites care about? Averaging each site's responses over the 40 to 50 images of each object and sorting the
+What do IT sites care about? Averaging each site's responses over the 50 images of each object and sorting the
 sites by the category they like best gives a picture of IT in one matrix.
 
 ```python
@@ -878,7 +878,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-07.png" alt="features" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-07.png" alt="Which layer of ResNet-50 predicts which area. The explainable variance predicted from each layer, V4 on the left and IT on the right. With features on a 7 × 7 grid (solid green) V4 peaks at layer2 and IT at the end of layer3. With one number per channel (1 × 1, dashed) the prediction is worse, most of all in V4. The untrained network (grey) predicts V4 fairly well from its first layers and IT much worse" loading="lazy">
 
 Four things stand out. The hierarchy is there: V4 is predicted best by a block in layer2 and IT by the last block of layer3, as Yamins found with his own network, where V4 peaked at the third of four layers and IT at the top.
 
@@ -913,7 +913,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-08.png" alt="One IT site predicted image by image. Horizontally, ResNet-50&#x27;s prediction for site 10 on each test image; vertically, what was recorded, with a colour per category and r = 0.85. The dots stretch along the diagonal, and the upper right corner holds mostly faces and fruits" loading="lazy">
 
 This site likes faces and fruits best, and the regression, fitted on other images, ranks the held-out faces and
 fruits highest too. Across the 640 test images its predictions follow the recording with a correlation of 0.85.
@@ -933,7 +933,7 @@ optimistic one.
 
 ImageNet's thousand classes include grooms, scuba divers and ballplayers, and no class for faces. Yet faces appear in many of its photographs, and the network may have learned something about them anyway.
 
-A neuroscientist looking for face cells uses a *localiser*: show faces and other things, and keep the cells that answer more to faces. We do the same with the training images of the monkey data, which include eight 3D faces among the other seven categories.
+A neuroscientist looking for face cells uses a *localiser*: show faces and other things, and keep the cells that answer more to faces. We do the same with the images the monkeys saw, which include eight 3D faces among the other seven categories.
 
 For each channel of the first block of the last stage, averaged over its 7 × 7 map, we compute $$d'$$, the difference between its mean response to one category and to all the rest, in units of their pooled spread. The localiser knows only categories, so it can use all 3,200 images.
 
@@ -978,7 +978,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-09.png" alt="A face channel in a network nobody taught faces. Above, the eight favourite images of channel 1848, the most selective for faces, and all eight are faces; below, those of channel 670, the most selective for cars, and all eight are cars" loading="lazy">
 
 Faces get the most selective channels of any category: 72 channels with $$d'$$ above 1 and the highest $$d'$$ of all, 2.86. The favourite images of the top face channel are faces, rotated, shrunk and pasted onto hills and rooms, and the car channel's favourites are cars in every pose.
 
@@ -1112,7 +1112,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>{&#x27;natural inanimate&#x27;: 23, &#x27;artificial inanimate&#x27;: 21, &#x27;human face&#x27;: 12, &#x27;human bodypart&#x27;: 12, &#x27;nonhuman face&#x27;: 12, &#x27;nonhuman bodypart&#x27;: 12}</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-11.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-11.png" alt="Kriegeskorte&#x27;s 92 images. Four rows of small photos on grey, with hands, ears and other body parts, human faces, animals, fruits and vegetables, buildings, landscapes and man-made objects" loading="lazy">
 
 We compare matrices with Kendall's $$\tau_A$$, the share of pairs of pairs that two matrices put in the same order minus the share they put in opposite order. Hamed Nili and colleagues recommend it over Spearman's correlation because it doesn't flatter simple categorical models, which predict many ties<sup class="cite">[<a href="#ref-29" id="cite-30" data-ref="29" aria-label="Reference 29: Nili, H., Wingfield, C., Walther, A., Su, L., Marslen-Wilson, W., &amp; Kriegeskorte, N. (2014). A toolbox for representational similarity analysis. PLoS Computational Biology, 10(4), e1003553.">29</a>]</sup>.
 
@@ -1253,7 +1253,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-13.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-13.png" alt="How different 92 images are to people, to monkeys and to a network. Four matrices: human IT, monkey IT, ResNet-50&#x27;s layer4.2 and a model that only tells the living from the lifeless. The more intense the cell, the more alike the two images" loading="lazy">
 
 ResNet-50 stays below the band at every depth and rises only at the end of layer4, where it reaches 0.198 against human IT and 0.217 against monkey IT, less than the model that knows only what's alive. The matrices show why.
 
@@ -1382,7 +1382,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-14.png" alt="Six images in which people saw the shape and ResNet-50 the texture. In order, what people said and what the network said: bird and bottle; bird and bicycle; bicycle and truck; knife and bird; boat and clock; chair and bottle" loading="lazy">
 
 Ten people chose the shape 95.8% of the time, from 91.9% to 98.7%, close to the 95.9% of the paper. ResNet-50 chose it 21.5% of the time, in line with the 22.1% Geirhos and colleagues reported.
 
@@ -1529,7 +1529,7 @@ def evaluate(model):
     }
 ```
 
-Each network takes between ten seconds and a few minutes on a T4, most of it spent passing the 3,200 images through
+Each network takes between some ten seconds and a few minutes on a T4, most of it spent passing the 3,200 images through
 it.
 
 ```python
@@ -1628,7 +1628,7 @@ for column in ["IT", "V4", "human IT, τA", "monkey IT, τA", "shape bias"]:
     )
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-15.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-15.png" alt="More accuracy on ImageNet brings no more likeness to the brain. Three plots with top-1 accuracy horizontally and, vertically, the explainable variance predicted in IT, in V4, and the τA with human IT. Spearman&#x27;s correlations are +0.27, −0.29 and −0.16. Green circles are convolutional networks, violet squares Transformers, diamonds ResNet-50 on another diet, and the dashed line the untrained network" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>accuracy against IT: ρ = +0.27, p = 0.305, 16 networks
 accuracy against V4: ρ = -0.29, p = 0.284, 16 networks
@@ -1682,7 +1682,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/04/output-16.png" alt="Shape bias of networks and people" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/04/output-16.png" alt="The shape bias of networks and people. Left, against top-1 accuracy on ImageNet: the line of people is almost at the top, convolutional networks stay under 0.4, Transformers reach 0.6 and the ResNet-50 trained on Stylized-ImageNet 0.8. Right, the explainable variance predicted in IT against the shape bias, with ρ = −0.14 and no clear trend" loading="lazy">
 
 Accuracy does buy shape bias, ρ = +0.58 (p = 0.019), mostly through the transformers, which reach 0.38 to 0.61, while the convolutional networks stay between 0.08 and 0.39.
 
@@ -1701,7 +1701,7 @@ The evidence for it is broad. A network trained only to name photographs grows t
 
 Training lifts the IT score from 0.33 to 0.57, and models like these are good enough to steer real neurons: Pouya Bashivan, Kohitij Kar and DiCarlo synthesised images with one that drove 68% of the V4 sites they tested beyond their natural maximum<sup class="cite">[<a href="#ref-37" id="cite-41" data-ref="37" aria-label="Reference 37: Bashivan, P., Kar, K., &amp; DiCarlo, J. J. (2019). Neural population control via deep image synthesis. Science, 364(6439), eaav9436.">37</a>]</sup>.
 
-The evidence against is just as clear. Past AlexNet, better recognition stopped buying a better model: twenty networks spanning 29 points of ImageNet accuracy, two architectures, Instagram-scale pretraining and three diets land within six points of each other on IT, and none arranges objects the way human IT does as well as a model that knows only what's alive.
+The evidence against is just as clear. Past AlexNet, better recognition stopped buying a better model: nineteen trained networks spanning 29 points of ImageNet accuracy, two architectures, Instagram-scale pretraining and three diets land within six points of each other on IT, and none arranges objects the way human IT does as well as a model that knows only what's alive.
 
 The network sees faces and can barely tell them apart. People decide by shape and networks by texture, and fixing the behaviour leaves the fit to neurons where it was.
 
@@ -1716,11 +1716,10 @@ Jean-Rémi King's group, testing self-supervised DINOv3 models against human fMR
 <div class="callout" markdown="1">
 <p class="callout-label">For philosophers</p>
 
-A network nobody designed predicts more of IT than any model built by hand, and nobody can
+A network whose features nobody designed predicts more of IT than any model built by hand, and nobody can
 say in words what the 2,048 features of its last stage stand for. If a model predicts the neurons and is as opaque
 as they are, what has it explained? Yamins and DiCarlo's answer moves the explanation up a level, to the goal, the
-architecture and the learning rule that produced the features<sup class="cite">[<a href="#ref-36" id="cite-44" data-ref="36" aria-label="Reference 36: Yamins, D. L. K., &amp; DiCarlo, J. J. (2016). Using goal-driven deep learning models to understand sensory cortex. Nature Neuroscience, 19(3), 356–365.">36</a>]</sup>. This lesson puts pressure on that answer: twenty different goals,
-architectures and diets gave nearly the same fit, so the fit alone can't tell us which of them the brain uses.
+architecture and the learning rule that produced the features<sup class="cite">[<a href="#ref-36" id="cite-44" data-ref="36" aria-label="Reference 36: Yamins, D. L. K., &amp; DiCarlo, J. J. (2016). Using goal-driven deep learning models to understand sensory cortex. Nature Neuroscience, 19(3), 356–365.">36</a>]</sup>. This lesson puts pressure on that answer: nineteen networks with different goals, architectures and diets gave nearly the same fit, so the fit alone can't tell us which of them the brain uses.
 </div>
 
 The next lesson moves from recognising one object to looking at many: attention, working memory and the binding

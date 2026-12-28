@@ -3,7 +3,7 @@ layout: post
 title: "Mixture-of-experts LLMs from scratch with OLMoE"
 date: 2026-08-24 16:00:00
 last_updated: 2026-11-08
-description: "How a dozen production mixtures of experts are built, from Mixtral to gpt-oss. The router written four ways, OLMoE in PyTorch with its official weights, the experts that English, Python, maths and Russian use, a model pruned for one kind of text, and an expert cache measured on real routing."
+description: "How nine production mixtures of experts are built, from Mixtral to gpt-oss. The router written four ways, OLMoE in PyTorch with its official weights, the experts that English, Python, maths and Russian use, a model pruned for one kind of text, and an expert cache measured on real routing."
 tags: [transformer-architectures, mixture-of-experts, moe, olmoe, routing, llm, pruning]
 categories: machine-learning
 thumbnail: /assets/posts/arch/07/cover.png
@@ -43,8 +43,7 @@ PyTorch, load the official weights and look inside.
 6. Measure how often a token needs the same experts as the token before it, which decides whether a mixture can
    live partly outside GPU memory.
 
-**What you need**: two GPUs. On Kaggle, *Settings → Accelerator → GPU T4 x2*; OLMoE's weights take 13 GB in 16-bit
-floats, more than one T4 has to spare. The notebook downloads OLMoE (14 GB), a slice of Russian Wikipedia (250 MB)
+**What you need**: two GPUs. On Kaggle, *Settings → Accelerator → GPU T4 x2*; OLMoE's weights take 14 GB in 16-bit floats, more than one T4 has to spare. The notebook downloads OLMoE (14 GB), a slice of Russian Wikipedia (250 MB)
 and two small datasets; on two T4s it runs in about five minutes.
 
 ## Setup
@@ -195,8 +194,7 @@ probabilities; some keep the top $$k$$ scores and take a softmax over those; Dee
 sigmoid and adds a bias that only affects which experts are chosen. Section 2 shows which of these differences
 matter.
 
-Under the routing, every model here is the decoder of lesson 6 with its feed-forward network replaced. Attention,
-norms and positions don't change, which is why the table has no column for them.
+Under the routing, every model here is the decoder of lesson 6 with its feed-forward network replaced. The mixture leaves attention, norms and positions alone, which is why the table has no column for them; the attention of the two DeepSeek models is their own, but that is lesson 8's story.
 
 ## 2. The router and the experts
 
@@ -259,7 +257,7 @@ All four routers choose the same experts here, and that is no accident: a softma
 
 Two of them are in fact one function: a softmax over all experts followed by renormalising the top $$k$$ gives exactly what a softmax over the top $$k$$ scores gives, because the experts left out cancel between numerator and denominator.
 
-Mixtral and Qwen3 on one side, Granite and gpt-oss on the other, write the same router in two orders. OLMoE's is the odd one out: its eight weights add up to less than one, by however much probability the router gave to the experts it didn't choose.
+Mixtral and Qwen3 on one side, Granite and gpt-oss on the other, write the same router in two orders. OLMoE's is different, as are those of Qwen1.5-MoE and DeepSeek-V2-Lite, which do the same: its eight weights add up to less than one, by however much probability the router gave to the experts it didn't choose.
 
 DeepSeek-V3's sigmoid gives yet other weights, and its bias, which is zero here, is what lets it steer the choice without touching them.
 
@@ -516,7 +514,7 @@ class OLMoE(nn.Module):
 
 The checkpoint stores each expert's three matrices separately, 3,072 tensors in all; we stack them into the two tensors per layer that `Experts` keeps.
 
-The weights go straight from each file to the GPU that will use them, so the 13 GB never sit in the machine's memory at once: the first half of the layers lives on the first T4, the second half and the output layer on the second.
+The weights go straight from each file to the GPU that will use them, so the 14 GB never sit in the machine's memory at once: the first half of the layers lives on the first T4, the second half and the output layer on the second.
 
 ```python
 def placement(c, gpus):
@@ -690,7 +688,7 @@ print(f"used for one token: {active:,} of {total:,} ({active / total:.0%})")
 
 <pre class="tfs-printed" markdown="0"><code>used for one token: 1,282,017,280 of 6,919,161,856 (19%)</code></pre>
 
-Nearly all of OLMoE is experts. A token runs through all the attention, the embeddings and one eighth of the
+Nearly all of OLMoE is experts, 93% of its parameters; attention takes 4%, the embeddings and the output layer 3%. A token runs through all the attention, the embeddings and one eighth of the
 experts, a fifth of the model in all, which is where the 1B in its name comes from. The routers that decide all of
 this are a rounding error: one matrix of 64 rows per layer.
 
@@ -871,11 +869,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/07/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/07/output-01.png" alt="Every kind of text has experts of its own. Three heat maps, for layers 0, 8 and 15, with a column for each of the 64 experts and a row for each kind of text, English, Python, maths and Russian. The more intense the cell, the larger the share of its work the expert gets from that text; each map has four blocks, one per row, sharpest in layer 15" loading="lazy">
 
 The experts have divided the work, and they did it in every layer. In each panel a block of experts belongs to each kind of text, dark in one row and pale in the others.
 
-The blocks sharpen with depth: in the first layer many experts are still shared, while in the last most of them serve one kind of text and ignore the rest.
+The blocks sharpen with depth: in the first layer many experts are still shared, while in the last more than half do most of their work for one kind of text.
 
 Russian has its own experts from the very first layer, which makes sense for a language whose tokens look nothing like the others: Cyrillic letters and fragments of words that English text never produces.
 
@@ -910,7 +908,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/07/output-02.png" alt="Experts that get more than half of their use from one kind of text" loading="lazy">
 
-The count grows towards the last layers, where more than half of the experts take most of their work from a single kind of text.
+The count grows towards the end, and in the last layer more than half of the experts take most of their work from a single kind of text.
 
 This is what OLMoE's authors found on their own data, "experts exhibit domain and vocabulary specialization", and it is the opposite of what Mistral found in Mixtral, where "the selection of experts appears to be more aligned with the syntax rather than the domain".
 
@@ -995,7 +993,7 @@ display(HTML("".join(lines)))
 
 The colours tell the same story token by token. The Russian sentence goes to experts that prefer Russian almost everywhere, already in the first layer, where a token is still mostly what it looks like.
 
-The Python line starts out mixed, many of its words sent to experts that prefer English, and ends almost entirely with Python's experts, except its line breaks and indentation, which go, oddly, to experts that prefer Russian.
+The Python line starts out mixed, many of its words sent to experts that prefer English, and ends mostly with Python's experts, thirteen tokens of twenty, except its line breaks and indentation, which go, oddly, to experts that prefer Russian.
 
 The maths problem ends with its own experts, except for the arithmetic, `-`, `7` and `=`, which goes to the experts that prefer code.
 
@@ -1110,9 +1108,9 @@ axes[0].legend(frameon=False, fontsize=8.5)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/07/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/07/output-03.png" alt="Pruned for Python to 48 experts per layer, the model loses almost nothing on Python. Two plots, for the model pruned for Python and for the one pruned for Russian, with the loss on held-out text at 16, 32, 48 and 64 experts per layer, models of 4.2, 7.4, 10.6 and 13.8 GB. The loss that grows least is always that of the text the model was pruned for, and at 16 experts all four shoot up" loading="lazy">
 
-Pruning works in one direction only. Keep three quarters of the experts that Python uses, and Python barely notices, while every other kind of text gets visibly worse; the same holds for Russian.
+Pruning works in one direction only. Keep three quarters of the experts, those that Python uses most, and Python barely notices, while every other kind of text gets visibly worse; the same holds for Russian.
 
 At half the experts even the target domain pays a real price, and at a quarter the model falls apart for everything. So a mixture can be trimmed for a narrow job by a quarter without any training, which saves a quarter of the experts' memory; cutting deeper would need fine-tuning to recover what is lost.
 
@@ -1186,7 +1184,7 @@ ax.legend(frameon=False, fontsize=8.5)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/07/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/07/output-04.png" alt="A batch of 32 mixed tokens already needs almost all the experts. Experts a batch touches per layer, out of 64, for batches of 1 to 128 tokens. The formula for uniform routing gives the highest curve; OLMoE on tokens of the four kinds runs a little lower and reaches about 60 at 32 tokens; OLMoE on Python alone is the lowest and ends near 59 at 128" loading="lazy">
 
 A batch of real tokens touches fewer experts than the formula predicts, because tokens of a kind prefer the same experts; a batch of Python alone touches fewer still.
 
@@ -1252,7 +1250,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/07/output-05.png" alt="A least-recently-used cache of experts, one token at a time" loading="lazy">
 
-For a single user the picture is much better. Consecutive tokens of one text keep asking for the same experts, so a cache that holds a quarter of each layer's experts already finds half to two thirds of what the next token needs, several times as often as random routing would; Russian and Python, with their small footprints, cache best.
+For a single user the picture is much better. Consecutive tokens of one text keep asking for the same experts, so a cache that holds a quarter of each layer's experts already finds half to two thirds of what the next token needs, two to three times as often as random routing would; Russian and Python, with their small footprints, cache best.
 
 This is what offloading schemes for running large mixtures on small GPUs rely on: the experts in use stay on the GPU, the rest wait in the CPU's memory, and a miss costs one transfer of an expert's weights.
 

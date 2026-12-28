@@ -355,7 +355,7 @@ slopes = slopes.pivot(index="task", columns="target", values="ms per item")
 table(slopes.loc[TASKS].reset_index())
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-01.png" alt="How long the three searches take people. Mean time of the correct answers with 3, 6, 12 and 18 items on the display, with a target (solid) and without one (dashed). For the red bar among green ones the lines are flat, under half a second; in the conjunction search they climb by 9 and 26 ms per item; in the search for a 2 among 5s by 43 and 95 ms, and without a target they pass two seconds" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">task</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">absent</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">present</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.20</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">43.10</td></tr></tbody></table></div>
 
@@ -399,7 +399,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-02.png" alt="Misses (solid) and false alarms (dashed)" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-02.png" alt="With more items people miss more targets and take longer to find them. Left, misses (solid) and false alarms (dashed) with 3, 6, 12 and 18 items: misses rise to 9% in the search for the 2 and to 5% in the conjunction, and false alarms stay within 2%. Right, reaction times in the conjunction search with a target, whose right tail grows with the number of items" loading="lazy">
 
 Errors tell the same story from the other side. Misses grow with the number of items in the hard searches, from 2% to 5% for the conjunction and from 2% to 9% for the digits, while false alarms stay low: when people fail, they fail to find the target, and rarely see one that isn't there.
 
@@ -486,7 +486,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-03.png" alt="One display of each search, with 18 items. Left, a red bar among vertical green ones; centre, a red vertical bar among red horizontal and green vertical ones; right, a 2 among 5s, drawn with the straight strokes of a digital clock" loading="lazy">
 
 The parallel stage splits the picture into feature maps, as in Treisman's diagrams: a map of red, a map of green, a map of vertical, a map of horizontal. Colour is a threshold on the pixel values.
 
@@ -624,7 +624,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-04.png" alt="the display" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-04.png" alt="The feature maps of a display and its priority map. From left to right, the display; the maps of red, green, vertical and horizontal, each with the bars that have the feature; and the priority map, the sum of red and vertical, where the red vertical bar stands out from all the others" loading="lazy">
 
 Each map, taken alone, is useless for this search: the red map lights up the target and every red horizontal bar, the vertical map the target and every green vertical bar.
 
@@ -773,7 +773,7 @@ comparison = comparison.pivot(
 table(comparison.loc[TASKS].reset_index())
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-05.png" alt="Guided search fitted to people&#x27;s times. Circles are people&#x27;s answers with a target, squares those without one, and lines the model. In all three searches the lines run through the data or very close to it, flat for the red bar among green ones, slightly tilted for the conjunction and steep for the 2 among 5s" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">(&#x27;task&#x27;, &#x27;&#x27;)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 18)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 18)</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td></tr></tbody></table></div>
 
@@ -815,7 +815,7 @@ ax.set_yticks([])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-06.png" alt="Attention reaches the target on its sixth visit. A line joins the bars in the order of priority, numbered 1 to 6: first five distractors, some green vertical and some red horizontal, and at the end the red vertical bar" loading="lazy">
 
 ## 4. Search against the clock
 
@@ -872,11 +872,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-07.png" alt="answer by" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-07.png" alt="In a hurry people keep the feature search and lose the other two. Sensitivity d′ at five deadlines, from 400 to 1,500 ms, a more intense line for a longer one. In the feature search the lines are flat at every deadline; in the conjunction they fall as items are added, at 700 ms from 3.0 to 1.4; with the 2 among 5s they sink, and at the two shortest deadlines they stay at zero" loading="lazy">
 
 Under a deadline the cost of search moves from time into errors. Feature search keeps its flat line at every deadline: at 500 ms people are as good with eighteen items as with three.
 
-Conjunction search loses accuracy with every added item, and the earlier the deadline, the steeper the fall: at 700 ms, d′ drops from 3.0 with three items to 1.4 with eighteen.
+Conjunction search loses accuracy with every added item, and the steepest fall comes at the 700 ms deadline, where d′ drops from 3.0 with three items to 1.4 with eighteen. At shorter deadlines sensitivity is low from the start and has little left to lose.
 
 Spatial configuration search falls apart. A visual system with no time for serial attention keeps feature search and loses search for conjunctions as the display fills up.
 
@@ -1126,7 +1126,7 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-08.png" alt="The model loses the conjunction as people in a hurry do. Sensitivity d′ of Qwen3-VL-4B-Instruct with 3 to 48 items and of people with 3 to 18. In the feature search the model stays on a flat line. In the conjunction it sinks by twelve items and runs close to people with a 575 ms deadline; with the 2 among 5s, close to those with 1,150 ms. Without a deadline people stay far above" loading="lazy">
 
 The model finds the red bar among green ones without a single mistake at every set size, from 3 items to 48: an AUC of 1.00, the probability that a display with the target gets a stronger yes than a display without it.
 
@@ -1286,11 +1286,11 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-10.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-10.png" alt="The model&#x27;s attention over the display and around the target. Left, a typical display of the feature search and one of the conjunction search, with the target in a circle; the tokens with the most attention, in violet, fall on the empty background. Right, the attention of the tokens around the target, in multiples of the average: for the feature there is a bright centre; for the conjunction the centre is weak, and two single tokens far from it stand out" loading="lazy">
 
 In the first layers the answer barely tells the target from the distractors in either search. In feature search the preference builds from about layer 16 and peaks at layer 24 of 36, where the red bar gets 44 times the attention of an average green one.
 
-In conjunction search the target gets 2.5 times the attention of an average distractor at the same layer, and less elsewhere. Averaged over all 30 displays, the tokens around the target show it plainly, a bright centre for the feature target and nothing in particular for the conjunction target.
+In conjunction search the target gets 2.5 times the attention of an average distractor at the same layer, as much at the next one and less everywhere else. Averaged over all 30 displays, the tokens around the target show it plainly, a bright centre for the feature target and nothing in particular for the conjunction target.
 
 One display at a time looks messier. Much of the answer's attention goes to a few tokens of empty background, which
 Transformers use as scratch space; in vision transformers such tokens were described by Timothée Darcet and
@@ -1473,7 +1473,7 @@ if device == "cuda":
         print(f"{n} dark dots, the model's most common answers: {common}")
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-12.png" alt="dark dots" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-12.png" alt="Up to six dots the model counts almost without error, and then it gets some numbers and misses others. Left, dark dots; right, dots of eight colours. The line of Qwen3-VL-4B-Instruct is almost always above people&#x27;s, falls to zero at 11 dots and has peaks at 10 and 15; people&#x27;s lines fall little by little" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>1 to 6 dark dots: 99% exact
 7 to 15 dark dots: 44% exact
@@ -1627,7 +1627,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-13.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-13.png" alt="Three of the rows of letters the model sees. With three letters 48 pixels apart the X is blue; with five at 24 pixels the N is purple; with seven at 16 pixels the N is cyan. Every row sits between two black digits, and the closer the letters, the smaller they are" loading="lazy">
 
 ```python
 NAMES = list(PALETTE)
@@ -1724,7 +1724,7 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-14.png" alt="The closer the letters, the more often the model answers with the colour of another one. At 12 pixels between neighbours, 38% with three letters, 59% with five and 71% with seven; at 32 pixels, the width of an image token, 10% or less, and at 48 almost none. The red dashed line is people&#x27;s 26%, who saw three letters for 150 ms" loading="lazy">
 
 With the letters 48 pixels apart, one to a token, the model names the target's colour 99% of the time or better, whatever the number of letters. Bring them closer and it starts doing what Treisman's subjects did.
 
@@ -1825,7 +1825,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-15.png" alt="large, on a 4 x 4 grid" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-15.png" alt="The coloured shapes, large and small. Left, on a 4 × 4 grid, a pink hexagon, a red heart, a blue triangle, a green cross, a cyan star and a purple diamond; right, smaller, on an 8 × 8 one, an orange hexagon, a pink circle, a red star, a brown heart, a cyan cross and a green square" loading="lazy">
 
 First the free report: scenes of 4, 6 and 8 large shapes, spread over the picture, with colours and shapes drawn at random so that several objects often share a colour or a shape, the condition in which Campbell's models made most of their mistakes.
 
@@ -1913,7 +1913,7 @@ what was there:   blue square; brown hexagon; red circle; red cross; orange cros
 
 In free report the model is good with large shapes: 93% of the items it lists are right with four shapes and 86% with eight. Its errors change as the scene fills.
 
-With four or six shapes they are mostly feature errors, a triangle where there was a hexagon or a diamond, and illusory conjunctions stay near what random mistakes would give, 14% of the errors against 8% by chance with four shapes, out of few errors, and 24% against 28% with six. With eight shapes, 54% of the errors are illusory conjunctions, against 39% by chance.
+With four or six shapes they are mostly feature errors, and illusory conjunctions stay near what random mistakes would give, 14% of the errors against 8% by chance with four shapes, out of few errors, and 24% against 28% with six. With eight shapes, 54% of the errors are illusory conjunctions, against 39% by chance. The code prints the answer for one of those scenes of eight, and it holds a feature error, a brown triangle where there were a brown hexagon and a brown diamond.
 
 Treisman and Schmidt's subjects did worse. In their fourth experiment, four coloured shapes between two digits, flashed for about 200 ms, 18% of reports were illusory conjunctions and 6% had a feature that wasn't on the screen.
 
@@ -2076,7 +2076,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-16.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-16.png" alt="With more squares people remember fewer colours and swap them more. Left, the answers with 1, 2, 4 and 6 squares, split into the remembered colour, the colour of another square and chance: the remembered part falls from almost all to a little over half, and the colours of other squares grow to more than a quarter. Right, the distance in radians between the colour given and the true one, with a peak at zero that gets lower with more squares" loading="lazy">
 
 With one square people remember its colour almost perfectly, $$\kappa$$ about 19, and, with no other square to take a colour from, can't swap. Each added square makes the memory less precise and the swaps more frequent: 3% of answers with two squares, 10% with four, 27% with six.
 
@@ -2168,7 +2168,7 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-17.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-17.png" alt="People, who answer from memory, swap colours much more than the model. Swap errors with 1, 2, 4 and 6 items. People&#x27;s rise from zero to over 25%; Qwen3-VL-4B-Instruct&#x27;s stay under 10% with large shapes and, with six small ones, come back to almost zero" loading="lazy">
 
 The model answers 92% to 100% of these questions right in every layout, and its share of swaps never passes 7%, against people's 27% for six remembered colours.
 
@@ -2233,7 +2233,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-18.png" alt="the whole display" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-18.png" alt="The whole display, by windows and item by item. From left to right, the whole display, windows 2 and 1 of four, windows 7 and 12 of sixteen, and a single item on a 256-pixel image. Every window keeps its place, and the red vertical bar is in window 2 of four, in window 7 of sixteen and in the last image" loading="lazy">
 
 ```python
 def scan(displays, how):
@@ -2299,11 +2299,11 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-19.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-19.png" alt="With one look per item the model comes close to people. Sensitivity d′ in the conjunction search with 24 and 48 items, by the number of looks per display. With one and with four it stays under 1; with sixteen it rises to 2.5 and 1.7, and with one per item it passes 3.5. The red dotted line is people with 18 items and no deadline" loading="lazy">
 
-Four windows do nothing. With 6 to 12 items in each, every window is a conjunction search of its own, and the most convincing yes among them is as unreliable as the yes for the whole display.
+Four windows do nothing. With 6 or 12 items in each on average, every window is a conjunction search of its own, and the most convincing yes among them is as unreliable as the yes for the whole display.
 
-Sixteen windows, one to four items in each, lift d′ from 0.83 to 2.51 with 24 items and from 0.79 to 1.69 with 48. One item per look makes the search as good as the measure allows, an AUC of 1.00 at both sizes.
+Sixteen windows, four items at most in each, lift d′ from 0.83 to 2.51 with 24 items and from 0.79 to 1.69 with 48. One item per look makes the search as good as the measure allows, an AUC of 1.00 at both sizes.
 
 A look per item means 24 or 48 forward passes per display where one used to do, for displays with and without the target alike, since every look is taken before the answer.
 
@@ -2444,7 +2444,7 @@ Qwen3.5-2B, answers to 12 dots: [&#x27;13&#x27;, &#x27;10&#x27;, &#x27;10&#x27;,
 Qwen3.5-4B, answers to 12 dots: [&#x27;12&#x27;, &#x27;12&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;11&#x27;]
 Qwen3.5-9B, answers to 12 dots: [&#x27;12&#x27;, &#x27;13&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/05/output-20.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/output-20.png" alt="All six models lose the conjunction as the display fills up. Sensitivity d′ with 3, 12, 24 and 48 items. With 48 the three Qwen3-VL and Qwen3.5-2B are under 1, while Qwen3.5-4B and Qwen3.5-9B stay between 1.5 and 2. The black dotted line, far above, is people without a deadline, up to 18 items" loading="lazy">
 
 All six models find the red bar among green ones perfectly at 48 items, and all six lose the conjunction as the display fills.
 
@@ -2454,7 +2454,7 @@ At 48 items the Qwen3-VL family is close to chance whatever its size, d′ from 
 
 Whether the difference comes from the linear-attention layers, from learning images and text together from the start, or from more and different data, this experiment can't tell.
 
-The 2 among 5s splits the family another way. People find it the hardest of the three searches. The Qwen3-VL-8B finds it among 48 items almost perfectly, d′ 3.30, while every other model is at or near chance.
+The 2 among 5s splits the family another way. People find it the hardest of the three searches. The Qwen3-VL-8B finds it among 48 items almost perfectly, d′ 3.30; Qwen3.5-9B reaches 1.04, and the others are at or near chance.
 
 One guess is that the 8B has learnt the 2 as a single feature from text inside images; why the others, trained on such text too, haven't, this experiment can't say.
 
@@ -2477,9 +2477,9 @@ And when a serial stage is added from outside, one item per look, conjunction se
 
 The evidence against it marks the limits of the analogy. The model has capacity to spare when objects stand apart: asked the colour of a named shape among six, it is right 92% of the time or more, with at most 7% swaps, while people's 27% swaps come from a memory the model never needs.
 
-It counts exactly up to six dots, better than people at any exposure, and then estimates with favourite numbers of its own. What it can't do in one pass is find an object by a combination of features, or take apart two objects that share a token.
+It counts almost without error up to six dots, better than people at any exposure, and then estimates with favourite numbers of its own. What it can't do in one pass is find an object by a combination of features, or take apart two objects that share a token.
 
-Some abilities in the family have no human counterpart: the Qwen3-VL-8B finds a 2 among 48 5s at a glance, a search that costs people 43 to 95 ms per item.
+Some abilities in the family have no human counterpart: the Qwen3-VL-8B finds the only 2 among 48 digits at a glance, a search that costs people 43 to 95 ms per item.
 
 The two larger Qwen3.5 models push the collapse to larger displays, the 9B reaching d′ 1.93 at 48 items, while the Qwen3-VL-8B is as close to chance there as the 2B, and none searches like a person with time to look.
 

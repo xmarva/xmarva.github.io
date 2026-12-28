@@ -17,9 +17,9 @@ toc:
 
 <p class="tfs-links"><strong>Transformers: from scratch to production</strong> · lesson 4 of 10 · <a href="/teaching/">all lessons</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-04-bleu-chrf-comet">run on Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/04_evaluation.ipynb">open in Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">code on GitHub</a></p>
 
-At WMT24, the main machine translation competition, Claude 3.5 Sonnet won 9 of the 11 language pairs. The verdict came from people who read the translations.
+At WMT24, the main machine translation competition, Claude 3.5 Sonnet was among the winners in 9 of the 11 language pairs. The verdict came from people who read the translations.
 
-The automatic ranking had put a different system first in every pair, Unbabel's Tower 70B, and the organizers explained why: Tower chose among its candidate translations with COMET, the same metric the ranking used. A system had learned to please the judge.
+The automatic ranking had put a different system first in every pair, Unbabel's Tower 70B, and the organizers named the likely reason: Tower chose among its candidate translations with COMET, and half of the ranking came from a metric of the same family. A system had learned to please the judge.
 
 For most of its history machine translation was judged by a much cruder metric. Of 769 MT papers published from 2010 to 2020, 98.8% reported BLEU and 74.3% reported nothing else <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Marie, B., Fujita, A., Rubino, R. (2021). Scientific Credibility of Machine Translation Research: A Meta-Evaluation of 769 Papers. ACL.">1</a>]</sup>.
 
@@ -28,7 +28,7 @@ In 2022 the organizers of WMT's metrics task titled their report *Stop Using BLE
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/hero-light.png" width="760" alt="opus-mt-en-ru translates &#x27;Are you coming alone?&#x27; as Ты идёшь одна? The test set has 15 Russian translations of the sentence, each a test pair of its own. Scored against each of them, the same correct translation gets sentence BLEU between 16 and 35" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/hero-dark.png" width="760" alt="opus-mt-en-ru translates &#x27;Are you coming alone?&#x27; as Ты идёшь одна? The test set has 15 Russian translations of the sentence, each a test pair of its own. Scored against each of them, the same correct translation gets sentence BLEU between 16 and 35" loading="lazy">
 
-The translation is correct. So are all fifteen references: Russian has to decide what English leaves open (ты or вы, a man or a woman, on foot or by car), and Tatoeba's volunteers wrote down every combination.
+The translation is correct. So are all fifteen references: Russian has to decide what English leaves open (ты or вы, a man or a woman, on foot or by car), and Tatoeba's volunteers wrote down nearly every combination.
 
 Our test set keeps each one as a separate pair. So this one translation is graded fifteen times, and BLEU calls it mediocre fifteen times over.
 
@@ -557,7 +557,7 @@ plt.show()
 
 Greedy decoding writes a hair more words than the references and pays nothing. Beam search is the one that
 comes out short and pays: lesson 3 warned that beam search prefers short translations, and its length penalty
-makes up for that only partly. Part of beam search's gain in precision goes back in the brevity penalty.
+makes up for that only partly. Part of beam search's gain in precision goes back in the brevity penalty. opus-mt-en-ru searches with a beam too and pays too, though less.
 
 ### Tokenization, and why a BLEU score needs a signature
 
@@ -580,7 +580,7 @@ token_chips(rows, labels=["13a", "intl"], mark_spaces=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/output-02.png" alt="The same sentence in two tokenizers. With 13a the angle quotes stay attached to Я and тебя; with intl each of them is a token of its own" loading="lazy">
 
 Different words, different n-grams, different BLEU. Here is BLEU of the same three systems, same translations,
 same references, under the tokenizers sacreBLEU offers and with or without lowercasing:
@@ -621,8 +621,7 @@ print(metric.get_signature())
 `tok:13a`: the tokenizer. `smooth:exp`: what to do with a zero count. `version`: the package version, because implementations change too.
 
 Even with the signature, the comparison breaks if the texts differ. Our references were normalized in lesson 1,
-so we normalized opus-mt-en-ru's output too. Without it, its score drops for nothing but the shape of its quote
-marks:
+so we normalized opus-mt-en-ru's output too. Without it, its score drops for nothing but the shape of its quote marks and dashes:
 
 ```python
 raw_by_pair = test.en.map(dict(zip(sentences, opus_raw)))
@@ -841,7 +840,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>Are you coming alone?</code></pre>
 
-<img class="tfs-output" src="/assets/posts/tfs/04/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/output-04.png" alt="Fifteen ways to ask &quot;Are you coming alone?&quot; in Russian. They differ in the form of address (ты or вы), the gender (один or одна), the verb (придёшь or приедешь) and the order of the words" loading="lazy">
 
 Scoring each pair separately, as the test set comes, a system is graded against one reference per pair, and an
 English sentence with fifteen references is translated once but graded fifteen times. The Tatoeba Challenge
@@ -897,8 +896,8 @@ BLEU and chrF compare strings. Neither knows that «возможно» and «м�
 
 We use `Unbabel/wmt22-comet-da`, the reference-based COMET model Unbabel released in 2022. Here is all of it:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/comet-light.png" width="760" alt="COMET: the source sentence, the translation and the reference are each read by the same XLM-R large encoder; a weighted mix of its 25 layers is averaged over the tokens into one vector of 1024 numbers per sentence, s, h and r; six combinations of them, h, r, the products h times r and h times s and the distances between them, make 6144 features, and a small feed-forward network turns them into one score. It was trained to predict human scores of translations" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/comet-dark.png" width="760" alt="COMET: the source sentence, the translation and the reference are each read by the same XLM-R large encoder; a weighted mix of its 25 layers is averaged over the tokens into one vector of 1024 numbers per sentence, s, h and r; six combinations of them, h, r, the products h times r and h times s and the distances between them, make 6144 features, and a small feed-forward network turns them into one score. It was trained to predict human scores of translations" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/comet-light.png" width="760" alt="COMET: the source sentence, the translation and the reference are each read by the same XLM-R large encoder; a weighted mix of its 25 outputs, the embeddings and 24 layers, is averaged over the tokens into one vector of 1024 numbers per sentence, s, h and r; six combinations of them, h, r, the products h times r and h times s and the distances between them, make 6144 features, and a small feed-forward network turns them into one score. It was trained to predict human scores of translations" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/comet-dark.png" width="760" alt="COMET: the source sentence, the translation and the reference are each read by the same XLM-R large encoder; a weighted mix of its 25 outputs, the embeddings and 24 layers, is averaged over the tokens into one vector of 1024 numbers per sentence, s, h and r; six combinations of them, h, r, the products h times r and h times s and the distances between them, make 6144 features, and a small feed-forward network turns them into one score. It was trained to predict human scores of translations" loading="lazy">
 
 The encoder is **XLM-R large**<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Conneau, A. et al. (2020). Unsupervised Cross-lingual Representation Learning at Scale. ACL. XLM-R.">7</a>]</sup>, a Transformer encoder like the one in lesson 2, 24 layers deep, pretrained on text in a hundred languages. It reads each of the three sentences separately and turns each into a vector.
 
@@ -1059,7 +1058,7 @@ for z in [torch.tensor([2.0, 1.0, -1.0]), torch.tensor([0.5, 0.3, 0.1])]:
 [0.5, 0.3, 0.1] → sparsemax [0.533, 0.333, 0.133]  softmax [0.402, 0.329, 0.269]</code></pre>
 
 The first example gives all the weight to the largest score: the others are too far behind. The second keeps all
-three. Now COMET's 25 layers:
+three. Now COMET's 25 outputs, the embeddings and the 24 layers:
 
 ```python
 layer_scores = torch.cat(layer_scores)
@@ -1085,8 +1084,7 @@ print("the mix is multiplied by gamma =", round(gamma.item(), 3))
 <pre class="tfs-printed" markdown="0"><code>layers with weight exactly 0: [8, 9]
 the mix is multiplied by gamma = 0.836</code></pre>
 
-COMET listens most to the embeddings and the lowest layers, ignores a few in the middle completely, and spreads
-the rest over the upper half. The lowest layers carry the words themselves, the upper ones their meaning in
+COMET listens most to the embeddings and the lowest layers, ignores two in the middle completely, and spreads most of the rest over the upper half. The lowest layers carry the words themselves, the upper ones their meaning in
 context; a translation metric needs both.
 
 ### From sentences to a score
@@ -1318,7 +1316,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/output-06.png" alt="The three metrics against the translators&#x27; judgment. Every dot is a system; the further right, the better by MQM, and the higher, the better by BLEU, chrF or COMET. Four are named: Online-W, the translators&#x27; favourite; bleu_bestmbr, first by BLEU and chrF; comet_bestmbr, first by COMET; and M2M100_1.2B-B4, last for the translators" loading="lazy">
 
 One number summarizes the picture: **pairwise accuracy**<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Reference 11: Kocmi, T. et al. (2021). To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation. WMT. Pairwise accuracy.">11</a>]</sup>. Take every pair of systems and ask whether the metric orders
 them the way the translators did. With 15 systems there are 105 pairs.
@@ -1549,7 +1547,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/output-08.png" alt="A thousand differences between beam search and greedy decoding. Three histograms, one per metric, with zero as a red line: the differences gather around 1.2 in BLEU, 0.85 in chrF and 0.014 in COMET, and none of them reaches zero" loading="lazy">
 
 None of the thousand differences crosses zero. That's a luxury: test sets in papers are often a thousand or
 two sentences. Draw smaller test sets from ours and ask the bootstrap again, how often beam search wins:
@@ -1666,7 +1664,7 @@ profile = pd.DataFrame({
 table(profile.groupby("seen by opus-mt").mean().reset_index(), digits=3)
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/output-09.png" alt="On the pairs opus-mt may have seen, everyone scores higher. Left BLEU, right COMET; red for the pairs in opus-mt&#x27;s training data, grey for the rest. Our model with beam search has a BLEU of 48.8 on the seen pairs and 38.3 on the others, opus-mt-en-ru 49.2 and 44.2" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">seen by opus-mt</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">English words</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share with Tom</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">False</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.991</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.168</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.166</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.228</td></tr></tbody></table></div>
 
@@ -1782,7 +1780,7 @@ table(pd.DataFrame(rows), digits=3)
 <p class="takeaway" markdown="1">With every word familiar, our model is nearly as good as opus-mt-en-ru, 0.943 against 0.950; with a word it has
 never seen, its COMET falls to 0.569 against 0.852.</p>
 
-With a word seen once or never, our model guesses, and opus-mt-en-ru was trained on thousands of times more text.
+With a word seen once or never, our model guesses, and opus-mt-en-ru was trained on far more text.
 
 And the other way round: sentences where our model beats opus-mt-en-ru by the widest margin.
 

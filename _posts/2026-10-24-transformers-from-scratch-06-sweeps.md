@@ -117,7 +117,7 @@ W&amp;B: online</code></pre>
 ## 1. What we tune, and what we can spend
 
 Five knobs: the peak learning rate and the warm-up of the schedule, dropout, label smoothing, and the size of a
-batch in tokens. Lesson 3 took all five from the 2017 paper.
+batch in tokens. Lesson 3 took the first four from the 2017 paper and made the batches much smaller.
 
 The budget: Kaggle gives a free account about 30 hours of GPU a week, and Colab promises nothing at all. An epoch
 of our model takes about a minute on a T4 (lesson 5), so an hour buys some sixty epochs, three trainings of the
@@ -374,8 +374,8 @@ Eighteen configurations trained to the end would be eighteen trainings. But most
 
 **Successive halving** <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Reference 5: Jamieson, K., Talwalkar, A. (2016). Non-stochastic Best Arm Identification and Hyperparameter Optimization. AISTATS. Successive halving.">5</a>]</sup> uses that: train every configuration a little, keep the best third, train those three times longer, keep the best third again. **Hyperband**<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Reference 6: Li, L. et al. (2018). Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization. JMLR.">6</a>]</sup> runs several such brackets, from many short trials to a few long ones, because nobody knows in advance how early the good ones show; we run one.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/06/halving-light.png" width="760" alt="Successive halving with 18 configurations: all train for half an epoch, the best third continues to 1.5 epochs, the best third of those to 4.5, and the winner to 20. The search costs 36 epochs instead of 360 for training every configuration to the end" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/06/halving-dark.png" width="760" alt="Successive halving with 18 configurations: all train for half an epoch, the best third continues to 1.5 epochs, the best third of those to 4.5, and the winner to 20. The search costs 36 epochs instead of 360 for training every configuration to the end" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/06/halving-light.png" width="760" alt="Successive halving with 18 configurations: all train for half an epoch, the best third continues to 1.5 epochs, the best third of those to 4.5, and the winner to 20. The search costs 36.5 epochs instead of 360 for training every configuration to the end" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/06/halving-dark.png" width="760" alt="Successive halving with 18 configurations: all train for half an epoch, the best third continues to 1.5 epochs, the best third of those to 4.5, and the winner to 20. The search costs 36.5 epochs instead of 360 for training every configuration to the end" loading="lazy">
 
 A trial is one configuration with its own model, optimizer and W&B run, able to train for a given number of
 half-epochs and to pick up where it stopped:
@@ -508,7 +508,7 @@ table(pd.DataFrame({"hyperparameter": names,
                    "rank correlation with the loss": correlations.values}), digits=2)
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/06/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/06/output-03.png" alt="After half an epoch the loss depends mostly on the learning rate and the warm-up. Five plots of the validation loss against peak_lr, warmup, dropout, label_smoothing and batch_tokens, one dot per configuration. The loss falls as peak_lr grows and rises with warmup" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">hyperparameter</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">rank correlation with the loss</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">peak_lr</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">warmup</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">dropout</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">label_smoothing</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">batch_tokens</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.38</td></tr></tbody></table></div>
 
@@ -519,7 +519,7 @@ Dropout barely matters yet. It fights overfitting, and half an epoch in there is
 ## 7. The winner, trained to the end
 
 The winner of section 5 has trained for four and a half epochs. Successive halving's last step is to let the
-survivor finish: one epoch at a time, to the twenty epochs of lessons 3 and 5, keeping the best weights.
+survivor finish: one epoch at a time, to the twenty epochs of lessons 3 and 5 (twenty and a half, since it starts from four and a half), keeping the best weights.
 
 ```python
 FINAL_EPOCHS = 20 if not SMOKE else 1

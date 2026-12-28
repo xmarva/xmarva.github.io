@@ -26,7 +26,7 @@ The update full fine-tuning makes is not low-rank; the change a task needs is of
 
 <div class="stats">
 <div class="stat"><span class="stat-value">6,144×</span><span class="stat-label">fewer numbers in a rank-1 update of a GPT-3 query matrix than in a full one</span></div>
-<div class="stat"><span class="stat-value">15×</span><span class="stat-label">smaller update at rank 256 than at rank 1 after ten steps under α/r</span></div>
+<div class="stat"><span class="stat-value">14×</span><span class="stat-label">smaller update at rank 256 than at rank 1 after ten steps under α/r</span></div>
 <div class="stat"><span class="stat-value">193</span><span class="stat-label">directions that hold 90% of the energy of BERT's full fine-tuning update</span></div>
 </div>
 </aside>
@@ -170,8 +170,8 @@ $$
 h = W_0 x + \gamma \, B (A x) .
 $$
 
-<img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/lora-graph-light.png" width="760" alt="One LoRA layer. The input x goes through the frozen matrix W0 and, in parallel, through A, which squeezes it to r numbers z = A x, then through B and the scale alpha over r; the two outputs are added into y. Going back, the gradient g with respect to y gives B the gradient (alpha/r) g z-transposed and A the gradient (alpha/r) (B-transposed g) x-transposed" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/lora-graph-dark.png" width="760" alt="One LoRA layer. The input x goes through the frozen matrix W0 and, in parallel, through A, which squeezes it to r numbers z = A x, then through B and the scale alpha over r; the two outputs are added into y. Going back, the gradient g with respect to y gives B the gradient (alpha/r) g z-transposed and A the gradient (alpha/r) (B-transposed g) x-transposed" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/lora-graph-light.png" width="760" alt="One LoRA layer. The input x goes through the frozen matrix W0 and, in parallel, through A, which squeezes it to r numbers z = A x, then through B and the scale alpha over r; the two outputs are added into h. Going back, the gradient g with respect to h gives B the gradient (alpha/r) g z-transposed and A the gradient (alpha/r) (B-transposed g) x-transposed" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/lora-graph-dark.png" width="760" alt="One LoRA layer. The input x goes through the frozen matrix W0 and, in parallel, through A, which squeezes it to r numbers z = A x, then through B and the scale alpha over r; the two outputs are added into h. Going back, the gradient g with respect to h gives B the gradient (alpha/r) g z-transposed and A the gradient (alpha/r) (B-transposed g) x-transposed" loading="lazy">
 
 Training needs the gradients of the loss $$L$$ with respect to $$B$$ and $$A$$. Write $$g = \partial L / \partial h$$ for the gradient that arrives at the layer's output, and $$z = Ax$$ for the $$r$$ numbers in the middle. Then $$h$$ depends on $$B$$ through $$\gamma B z$$, and on $$A$$ through $$z$$, and the chain rule gives
 
@@ -304,18 +304,18 @@ First, the size of the update, $$\lVert \Delta W \rVert_F$$ averaged over the 24
 <img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/scale-light.png" width="760" alt="Two panels of the size of the LoRA update during training, for ranks 1 to 256. Under the scale alpha over r the curves start far apart, from 0.045 at rank 1 down to 0.003 at rank 256, and the low ranks stay ahead. Under alpha over square root of r all ranks start together, between 0.016 and 0.018, and the high ranks end ahead" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/scale-dark.png" width="760" alt="Two panels of the size of the LoRA update during training, for ranks 1 to 256. Under the scale alpha over r the curves start far apart, from 0.045 at rank 1 down to 0.003 at rank 256, and the low ranks stay ahead. Under alpha over square root of r all ranks start together, between 0.016 and 0.018, and the high ranks end ahead" loading="lazy">
 
-At step 10 the prediction holds almost to the digit. Under $$\alpha / r$$ the update of rank 1 has size 0.045 and that of rank 256 has 0.003, fifteen times smaller; the $$\gamma \sqrt{r}$$ rule predicts $$\sqrt{256} = 16$$. Under $$\alpha' / \sqrt{r}$$ all six ranks start between 0.016 and 0.018.
+At step 10 the prediction holds almost to the digit. Under $$\alpha / r$$ the update of rank 1 has size 0.045 and that of rank 256 has 0.0032, fourteen times smaller; the $$\gamma \sqrt{r}$$ rule predicts $$\sqrt{256} = 16$$. Under $$\alpha' / \sqrt{r}$$ all six ranks start between 0.016 and 0.018.
 
 Later the two pictures turn upside down. Under $$\alpha / r$$ the lowest rank stays ahead all the way; under $$\alpha' / \sqrt{r}$$ the highest ranks pull ahead, because they have more directions to grow in. What does that do to learning?
 
 <img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/ranks-light.png" width="760" alt="Training loss and validation accuracy against rank under the two scales. Under alpha over r the final training loss is flat, about 0.19, and accuracy stays between 90.3% and 90.9%. Under alpha over square root of r the loss falls from 0.23 to 0.12 and accuracy rises to 91.4%, level with full fine-tuning at 91.4%" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/ranks-dark.png" width="760" alt="Training loss and validation accuracy against rank under the two scales. Under alpha over r the final training loss is flat, about 0.19, and accuracy stays between 90.3% and 90.9%. Under alpha over square root of r the loss falls from 0.23 to 0.12 and accuracy rises to 91.4%, level with full fine-tuning at 91.4%" loading="lazy">
 
-On the training set the two rules tell opposite stories. Under $$\alpha / r$$ the loss at the end is the same for every rank from 4 to 256, 0.19: more rank buys nothing, the flat shape of Hu et al.'s table.
+On the training set the two rules tell opposite stories. Under $$\alpha / r$$ the loss at the end is almost the same for every rank from 4 to 256, about 0.19: more rank buys nothing, the flat shape of Hu et al.'s table.
 
 Under $$\alpha' / \sqrt{r}$$ the loss keeps falling with rank, from 0.23 at $$r = 1$$ to 0.12 at $$r = 256$$: the extra directions are used.
 
-On held-out sentences the effect is smaller, because SST-2 is easy for BERT and a few directions are enough to tell praise from complaint. Under $$\alpha / r$$ accuracy stays between 90.3% and 90.9% at every rank, about half a point under full fine-tuning. Under $$\alpha' / \sqrt{r}$$ it climbs to 91.4% at ranks 64 and 256, level with full fine-tuning.
+On held-out sentences the effect is smaller, because SST-2 is easy for BERT and a few directions are enough to tell praise from complaint. Under $$\alpha / r$$ accuracy stays between 90.3% and 90.9% at every rank, half a point to just over one point under full fine-tuning. Under $$\alpha' / \sqrt{r}$$ it climbs to 91.4% at ranks 64 and 256, level with full fine-tuning.
 
 The gap is small: three seeds per point, and a single validation sentence is worth 0.11%. But compared seed by seed at ranks 64 and 256, the rank-stabilized run is ahead five times out of six, and the sixth is a tie.
 
@@ -374,20 +374,20 @@ where $$U_i$$ holds the top $$i$$ right singular vectors of one $$A$$ and $$U_j'
 
 The result repeats theirs. The single strongest direction of the rank-8 run lies largely inside the rank-64 run: the median $$\varphi(1, 1)$$ over the 24 matrices is 0.54, where Hu et al. report "> 0.5" for GPT-3.
 
-The agreement fades quickly after it. By $$i = 8$$ it is 0.13, more than ten times the 0.01 that random directions would give but far from 1. Two rank-64 runs with different seeds share less, 0.33 for the top direction.
+The agreement fades quickly after it. By $$i = 8$$ it is 0.125, more than ten times the 0.01 that random directions would give but far from 1. Two rank-64 runs with different seeds share less, 0.33 for the top direction.
 
 Hu et al. read the pattern as a sign that the top directions carry the adaptation, while the others "potentially contain mostly random noises accumulated during training".
 
 For the second question, project $$W$$ onto the update's top $$r$$ directions, $$\lVert U^\top W V \rVert_F$$ with $$U, V$$ the update's singular vectors, and compare it with $$\lVert \Delta W \rVert_F$$. Hu et al. call the ratio the amplification factor: a large one means the update makes a big change in directions where $$W$$ itself is weak.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/amplification-light.png" width="760" alt="Two dot plots over the 24 adapted matrices. Left: how strongly W acts in the update&#x27;s top directions compared with random directions: about 1.2 times for LoRA, 2.3 times for full fine-tuning, while W&#x27;s own top directions carry about 28 times more. Right: the amplification factor, the size of the update over the size of W in its directions: median 4.9 for LoRA rank 8, 0.5 for rank 64, 0.3 for full fine-tuning" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/amplification-dark.png" width="760" alt="Two dot plots over the 24 adapted matrices. Left: how strongly W acts in the update&#x27;s top directions compared with random directions: about 1.2 times for LoRA, 2.3 times for full fine-tuning, while W&#x27;s own top directions carry about 28 times more. Right: the amplification factor, the size of the update over the size of W in its directions: median 4.9 for LoRA rank 8, 0.5 for rank 64, 0.3 for full fine-tuning" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/amplification-light.png" width="760" alt="Two dot plots over the 24 adapted matrices. Left: how strongly W acts in the update&#x27;s top directions compared with random directions: about 1.2 times for LoRA, 2.3 times for full fine-tuning, while W&#x27;s own top directions carry about 30 times more. Right: the amplification factor, the size of the update over the size of W in its directions: median 4.9 for LoRA rank 8, 0.5 for rank 64, 0.3 for full fine-tuning" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/amplification-dark.png" width="760" alt="Two dot plots over the 24 adapted matrices. Left: how strongly W acts in the update&#x27;s top directions compared with random directions: about 1.2 times for LoRA, 2.3 times for full fine-tuning, while W&#x27;s own top directions carry about 30 times more. Right: the amplification factor, the size of the update over the size of W in its directions: median 4.9 for LoRA rank 8, 0.5 for rank 64, 0.3 for full fine-tuning" loading="lazy">
 
-The shape again matches theirs, at a smaller scale. The rank-8 update's directions are barely more aligned with $$W$$ than random ones (1.2 times, while $$W$$'s own top 8 directions carry 28 times more), so the update does not reinforce what $$W$$ already does strongly.
+The shape again matches theirs, at a smaller scale. The rank-8 update's directions are barely more aligned with $$W$$ than random ones (1.2 times, while $$W$$'s own top 8 directions carry 30 times more), so the update does not reinforce what $$W$$ already does strongly.
 
 In those directions it is about five times larger than $$W$$: the median factor is 4.9, where Hu et al. measured 21.5 for rank 4 on GPT-3.
 
-At rank 64 the factor drops below 1, as in their paper it dropped to about 2. Full fine-tuning behaves differently: its top 8 directions are more aligned with $$W$$ (2.3 times random), and the update in them is small, a third of $$W$$ there.
+At rank 64 the factor drops below 1, as in their paper it dropped to about 2. Full fine-tuning behaves differently: its top 8 directions are more aligned with $$W$$ (2.3 times random), and the update in them is small, 0.29 of $$W$$ there.
 
 Finally, the singular values, where the rank inequality from the beginning becomes visible:
 
@@ -439,25 +439,25 @@ Most of LoRA's many descendants change one piece of the algebra above. A short m
 |---|---|---|
 | rsLoRA<sup class="cite">[<a href="#ref-2" id="cite-18" data-ref="2" aria-label="Reference 2: Kalajdzievski, 2023. arxiv.org.">2</a>]</sup> | the scale | $$\frac{\alpha}{\sqrt{r}} BA$$ |
 | LoRA+<sup class="cite">[<a href="#ref-11" id="cite-19" data-ref="11" aria-label="Reference 11: Hayou et al., 2024. arxiv.org.">11</a>]</sup> | the learning rates | $$B$$ learns $$\lambda$$ times faster than $$A$$ |
-| AdaLoRA<sup class="cite">[<a href="#ref-16" id="cite-20" data-ref="16" aria-label="Reference 16: 2023. arxiv.org.">16</a>]</sup> | the rank, per matrix, during training | $$P \Lambda Q$$, entries of $$\Lambda$$ pruned by importance |
-| DoRA<sup class="cite">[<a href="#ref-17" id="cite-21" data-ref="17" aria-label="Reference 17: 2024. arxiv.org.">17</a>]</sup> | length and direction, separately | $$m \, \frac{W_0 + BA}{\lVert W_0 + BA \rVert_c}$$ |
-| VeRA<sup class="cite">[<a href="#ref-18" id="cite-22" data-ref="18" aria-label="Reference 18: 2024. arxiv.org.">18</a>]</sup> | which factors are trained | $$\Lambda_b B \Lambda_d A$$, with $$B, A$$ random, frozen and shared |
-| PiSSA<sup class="cite">[<a href="#ref-19" id="cite-23" data-ref="19" aria-label="Reference 19: 2024. arxiv.org.">19</a>]</sup> | the initialization | $$BA$$ starts as the top-$$r$$ SVD of $$W_0$$ |
-| QLoRA<sup class="cite">[<a href="#ref-20" id="cite-24" data-ref="20" aria-label="Reference 20: 2023. arxiv.org.">20</a>]</sup> | the frozen part | $$W_0$$ stored in 4 bits |
+| AdaLoRA<sup class="cite">[<a href="#ref-16" id="cite-20" data-ref="16" aria-label="Reference 16: Zhang et al., 2023. arxiv.org.">16</a>]</sup> | the rank, per matrix, during training | $$P \Lambda Q$$, entries of $$\Lambda$$ pruned by importance |
+| DoRA<sup class="cite">[<a href="#ref-17" id="cite-21" data-ref="17" aria-label="Reference 17: Liu et al., 2024. arxiv.org.">17</a>]</sup> | length and direction, separately | $$m \, \frac{W_0 + BA}{\lVert W_0 + BA \rVert_c}$$ |
+| VeRA<sup class="cite">[<a href="#ref-18" id="cite-22" data-ref="18" aria-label="Reference 18: Kopiczko et al., 2024. arxiv.org.">18</a>]</sup> | which factors are trained | $$\Lambda_b B \Lambda_d A$$, with $$B, A$$ random, frozen and shared |
+| PiSSA<sup class="cite">[<a href="#ref-19" id="cite-23" data-ref="19" aria-label="Reference 19: Meng et al., 2024. arxiv.org.">19</a>]</sup> | the initialization | $$BA$$ starts as the top-$$r$$ SVD of $$W_0$$ |
+| QLoRA<sup class="cite">[<a href="#ref-20" id="cite-24" data-ref="20" aria-label="Reference 20: Dettmers et al., 2023. arxiv.org.">20</a>]</sup> | the frozen part | $$W_0$$ stored in 4 bits |
 
 The first two were measured above. The others, in a few words each.
 
-*AdaLoRA* writes the update in the shape of an SVD, $$P \Lambda Q$$, with a penalty that keeps $$P$$ and $$Q$$ close to orthogonal. During training it zeroes the "singular values" in $$\Lambda$$ whose removal would hurt the loss least, so that important matrices end up with a higher rank<sup class="cite">[<a href="#ref-16" id="cite-25" data-ref="16" aria-label="Reference 16: 2023. arxiv.org.">16</a>]</sup>.
+*AdaLoRA* writes the update in the shape of an SVD, $$P \Lambda Q$$, with a penalty that keeps $$P$$ and $$Q$$ close to orthogonal. During training it zeroes the "singular values" in $$\Lambda$$ whose removal would hurt the loss least, so that important matrices end up with a higher rank<sup class="cite">[<a href="#ref-16" id="cite-25" data-ref="16" aria-label="Reference 16: Zhang et al., 2023. arxiv.org.">16</a>]</sup>.
 
-*DoRA* splits each column of the weight matrix into a length $$m$$ and a direction ($$\lVert \cdot \rVert_c$$ is the length of each column). It trains the lengths directly and the directions with LoRA<sup class="cite">[<a href="#ref-17" id="cite-26" data-ref="17" aria-label="Reference 17: 2024. arxiv.org.">17</a>]</sup>.
+*DoRA* splits each column of the weight matrix into a length $$m$$ and a direction ($$\lVert \cdot \rVert_c$$ is the length of each column). It trains the lengths directly and the directions with LoRA<sup class="cite">[<a href="#ref-17" id="cite-26" data-ref="17" aria-label="Reference 17: Liu et al., 2024. arxiv.org.">17</a>]</sup>.
 
-*VeRA* goes further than "only B": both factors are random, frozen and shared by all layers, and each layer trains two vectors that scale their rows and columns. A layer then costs $$d + r$$ numbers instead of $$2dr$$<sup class="cite">[<a href="#ref-18" id="cite-27" data-ref="18" aria-label="Reference 18: 2024. arxiv.org.">18</a>]</sup>.
+*VeRA* goes further than "only B": both factors are random, frozen and shared by all layers, and each layer trains two vectors that scale their rows and columns. A layer then costs $$d + r$$ numbers instead of $$2dr$$<sup class="cite">[<a href="#ref-18" id="cite-27" data-ref="18" aria-label="Reference 18: Kopiczko et al., 2024. arxiv.org.">18</a>]</sup>.
 
-*PiSSA* is Eckart–Young put to work. It starts $$B$$ and $$A$$ from the top $$r$$ singular directions of $$W_0$$ itself and freezes the remainder, the error matrix of the best rank-$$r$$ approximation, so that training starts on the directions in which $$W_0$$ is largest<sup class="cite">[<a href="#ref-19" id="cite-28" data-ref="19" aria-label="Reference 19: 2024. arxiv.org.">19</a>]</sup>.
+*PiSSA* is Eckart–Young put to work. It starts $$B$$ and $$A$$ from the top $$r$$ singular directions of $$W_0$$ itself and freezes the remainder, the error matrix of the best rank-$$r$$ approximation, so that training starts on the directions in which $$W_0$$ is largest<sup class="cite">[<a href="#ref-19" id="cite-28" data-ref="19" aria-label="Reference 19: Meng et al., 2024. arxiv.org.">19</a>]</sup>.
 
 LoftQ uses the same theorem to choose $$B$$ and $$A$$ so that they compensate for the error of quantizing $$W_0$$<sup class="cite">[<a href="#ref-21" id="cite-29" data-ref="21" aria-label="Reference 21: Li et al., 2024. arxiv.org.">21</a>]</sup>.
 
-*QLoRA* leaves the algebra alone and changes the storage: the frozen $$W_0$$ is kept in 4 bits, the factors in 16, so a 65-billion-parameter model can be fine-tuned on one 48 GB GPU<sup class="cite">[<a href="#ref-20" id="cite-30" data-ref="20" aria-label="Reference 20: 2023. arxiv.org.">20</a>]</sup>.
+*QLoRA* leaves the algebra alone and changes the storage: the frozen $$W_0$$ is kept in 4 bits, the factors in 16, so a 65-billion-parameter model can be fine-tuned on one 48 GB GPU<sup class="cite">[<a href="#ref-20" id="cite-30" data-ref="20" aria-label="Reference 20: Dettmers et al., 2023. arxiv.org.">20</a>]</sup>.
 
 ## Summing up
 
@@ -465,7 +465,7 @@ LoRA rests on one inequality, $$\operatorname{rank}(BA) \le r$$, and one theorem
 
 The rest follows from writing the update as a product: gradients that see the full gradient through two narrow windows, a start that must set one factor to zero and not both, and a scale that quietly decides how fast each rank learns.
 
-On BERT and SST-2 the measurements side with both camps. A rank between 1 and 8 gets within a point of full fine-tuning, as Hu et al. found on GPT-3. And the original $$\alpha / r$$ makes higher ranks look useless when, scaled by $$\alpha / \sqrt{r}$$, they keep improving.
+On BERT and SST-2 the measurements side with both camps. A rank between 1 and 8 gets within little more than a point of full fine-tuning, as Hu et al. found on GPT-3. And the original $$\alpha / r$$ makes higher ranks look useless when, scaled by $$\alpha / \sqrt{r}$$, they keep improving.
 
 The change full fine-tuning makes is not low-rank. The change a task needs is often close to it, and how close depends on the task: Hu et al. themselves warn that "we do not expect a small r to work for every task or dataset".
 
@@ -486,11 +486,11 @@ The change full fine-tuning makes is not low-rank. The change a task needs is of
 13. {:#ref-13} Ilharco et al., 2023. [arxiv.org](https://arxiv.org/abs/2212.04089). <a class="ref-back" href="#cite-15" aria-label="Back to the text">&#8617;</a>
 14. {:#ref-14} Yadav et al., 2023. [arxiv.org](https://arxiv.org/abs/2306.01708). <a class="ref-back" href="#cite-16" aria-label="Back to the text">&#8617;</a>
 15. {:#ref-15} Huang et al., 2023. [arxiv.org](https://arxiv.org/abs/2307.13269). <a class="ref-back" href="#cite-17" aria-label="Back to the text">&#8617;</a>
-16. {:#ref-16} 2023. [arxiv.org](https://arxiv.org/abs/2303.10512). <a class="ref-back" href="#cite-20" aria-label="Back to the text">&#8617;</a>
-17. {:#ref-17} 2024. [arxiv.org](https://arxiv.org/abs/2402.09353). <a class="ref-back" href="#cite-21" aria-label="Back to the text">&#8617;</a>
-18. {:#ref-18} 2024. [arxiv.org](https://arxiv.org/abs/2310.11454). <a class="ref-back" href="#cite-22" aria-label="Back to the text">&#8617;</a>
-19. {:#ref-19} 2024. [arxiv.org](https://arxiv.org/abs/2404.02948). <a class="ref-back" href="#cite-23" aria-label="Back to the text">&#8617;</a>
-20. {:#ref-20} 2023. [arxiv.org](https://arxiv.org/abs/2305.14314). <a class="ref-back" href="#cite-24" aria-label="Back to the text">&#8617;</a>
+16. {:#ref-16} Zhang et al., 2023. [arxiv.org](https://arxiv.org/abs/2303.10512). <a class="ref-back" href="#cite-20" aria-label="Back to the text">&#8617;</a>
+17. {:#ref-17} Liu et al., 2024. [arxiv.org](https://arxiv.org/abs/2402.09353). <a class="ref-back" href="#cite-21" aria-label="Back to the text">&#8617;</a>
+18. {:#ref-18} Kopiczko et al., 2024. [arxiv.org](https://arxiv.org/abs/2310.11454). <a class="ref-back" href="#cite-22" aria-label="Back to the text">&#8617;</a>
+19. {:#ref-19} Meng et al., 2024. [arxiv.org](https://arxiv.org/abs/2404.02948). <a class="ref-back" href="#cite-23" aria-label="Back to the text">&#8617;</a>
+20. {:#ref-20} Dettmers et al., 2023. [arxiv.org](https://arxiv.org/abs/2305.14314). <a class="ref-back" href="#cite-24" aria-label="Back to the text">&#8617;</a>
 21. {:#ref-21} Li et al., 2024. [arxiv.org](https://arxiv.org/abs/2310.08659). <a class="ref-back" href="#cite-29" aria-label="Back to the text">&#8617;</a>
 {: .tfs-refs}
 

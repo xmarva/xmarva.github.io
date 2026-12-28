@@ -212,7 +212,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>206 tensors, 110,106,428 parameters</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-01.png" alt="Where BERT-base" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-01.png" alt="Where BERT-base&#x27;s parameters live" loading="lazy">
 
 One matrix stands out. The word embeddings, one 768-number row for each of the 30,522 entries of the vocabulary,
 take a fifth of the model, as much as three of its twelve layers. That is why the multilingual BERT, which needs
@@ -240,7 +240,7 @@ print("segments:", pair["token_type_ids"])
 
 <pre class="tfs-printed" markdown="0"><code>segments: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-02.png" alt="Two sentences enter BERT as a single row of tokens. Under each is its number in the vocabulary; [CLS] and the two [SEP] are filled, and unbothered is cut into un, ##bot and ##hered" loading="lazy">
 
 `[CLS]` opens every input; its final hidden state is meant to summarise the whole input for classification. `[SEP]` closes each sentence.
 
@@ -258,9 +258,7 @@ token_chips([tokenizer.tokenize(name), cased_tokenizer.tokenize(name)],
             labels=["uncased", "cased"], max_width=620)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-03.png" alt="Output of the code above" loading="lazy">
-
-<img class="tfs-output" src="/assets/posts/arch/01/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-03.png" alt="One name in two tokenizers. The uncased one, above, takes the capitals and the accent off Eufemia Gordillo-Pagès and ends with the token pages; the cased one, below, keeps them and ends with Pa, ##g and ##ès" loading="lazy">
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trap</p>
@@ -455,7 +453,7 @@ print(f"loaded {sum(p.numel() for p in mlm.parameters()):,} parameters into our 
 
 <pre class="tfs-printed" markdown="0"><code>loaded 109,514,298 parameters into our model</code></pre>
 
-Two of Google's tensors were not used: the pooler and the next-sentence head, which only the abandoned second game needs. Does our model compute what Google's does?
+Four of Google's tensors were not used: the weights and biases of the pooler and of the next-sentence head, which only the abandoned second game needs. Does our model compute what Google's does?
 
 Hugging Face's `BertForMaskedLM` is the reference implementation. Both models get the same two sentences; we compare the hidden states of the last layer and the scores of every word of the vocabulary at every position:
 
@@ -524,9 +522,7 @@ token_chips([before, after], labels=["original", "input"], max_width=640,
             strong=lambda row, col, token: bool(labels[0, col] != -100))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-05.png" alt="Output of the code above" loading="lazy">
-
-<img class="tfs-output" src="/assets/posts/arch/01/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-05.png" alt="The six tokens the model will have to guess are filled. Above is the original text and below what the model gets: the, american, goes, from and united have become [MASK], and system was picked but left as it was" loading="lazy">
 
 The highlighted positions are the ones the loss looks at: some became `[MASK]`, and with this many tokens you may
 also see a word replaced by a random one, or a picked word left alone. Over many sequences the shares settle at
@@ -555,8 +551,7 @@ is what most libraries do today, and it makes no difference that anyone has meas
 
 The share picked is a little under 15% because `[CLS]` and `[SEP]` are never picked.
 
-The loss is cross-entropy over the vocabulary at the picked positions. On a text BERT has never seen, the first
-paragraph of this lesson, here is what four days of pre-training bought, against the same network as it was before
+The loss is cross-entropy over the vocabulary at the picked positions. On a text BERT has never seen, the first two paragraphs of this lesson retold, here is what four days of pre-training bought, against the same network as it was before
 training: weights drawn at random with a standard deviation of 0.02, the way BERT's were initialised.
 
 ```python
@@ -693,7 +688,7 @@ BERT-base has 144 attention heads, 12 in each of 12 layers, and nobody told any 
 
 Clark and colleagues looked at all of them and found heads attending "to delimiter tokens, specific positional offsets, or broadly attending over the whole sentence", and some that "correspond well to linguistic notions of syntax and coreference"<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Clark, K., Khandelwal, U., Levy, O., &amp; Manning, C. D. (2019). What does BERT look at? An analysis of BERT&#x27;s attention. BlackboxNLP 2019.">9</a>]</sup>.
 
-Our model hands back its attention weights, so we can measure the same thing on a few hundred sentences of Wikipedia: for every head, how much of its attention goes to `[CLS]`, to `[SEP]`, to the previous token and to the next one, averaged over all real tokens.
+Our model hands back its attention weights, so we can measure the same thing on a few hundred paragraphs of Wikipedia: for every head, how much of its attention goes to `[CLS]`, to `[SEP]`, to the previous token and to the next one, averaged over all real tokens.
 
 ```python
 wiki = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
@@ -734,7 +729,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-08.png" alt="The heads of each layer have habits. Four maps show how much of its attention each head gives to [CLS], to [SEP], to the previous token and to the next one. Rows are layers and columns heads; the more intense the cell, the more attention" loading="lazy">
 
 The layers divide the work. In layers 2 to 4 attention gathers on `[CLS]`; in layers 5 to 10 almost every head sends much of it to `[SEP]`, a token that carries no information about any particular word; the last two layers spread out again.
 
@@ -758,7 +753,7 @@ print(f"on average this head puts {shares_by_head['previous'][layer, head]:.0%} 
       "of its attention on the previous token")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-09.png" alt="Head 6 of layer 4 looks back. Each row shows what a token attends to. Most of the strongest cells sit one step left of the diagonal, and another part of the attention goes to [CLS]" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>on average this head puts 71% of its attention on the previous token</code></pre>
 
@@ -842,8 +837,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/01/output-10.png" alt="Annotated spans in the training documents, by group" loading="lazy">
 
-Dates, people and companies are everywhere; GPS coordinates and card numbers are rare. A model will learn the
-common groups easily and the rare ones from a few hundred examples each. Here is one document with its annotation:
+Dates, people and companies are everywhere; GPS coordinates and card numbers are rare. A model will learn the common groups easily and the rare ones from a few hundred to fifteen hundred examples each. Here is one document with its annotation:
 
 ```python
 SHADES = {"PERSON": "#D23F57", "COMPANY": "#6A55D8", "ADDRESS": "#0F8C7E",
@@ -921,7 +915,7 @@ plt.show()
 print(f"{longer:.0%} of the documents don't fit in one input")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-11.png" alt="Length of the test documents in BERT" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-11.png" alt="Length of the test documents in BERT&#x27;s tokens" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>14% of the documents don&#x27;t fit in one input</code></pre>
 
@@ -985,7 +979,7 @@ print(" ".join(tag for _, tag in shown))
 
 <pre class="tfs-printed" markdown="0"><code>O O O O O O O B-PERSON I-PERSON I-PERSON I-PERSON I-PERSON I-PERSON I-PERSON I-PERSON I-PERSON I-PERSON O O O O O O O O O O O O O O O O O O B-ADDRESS I-ADDRESS I-ADDRESS I-ADDRESS O</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-12.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-12.png" alt="The tokens that are personal data are filled. The name Eufemia Gordillo-Pagès takes ten and the address, 8055 Tanya Estates, four" loading="lazy">
 
 Each window becomes a training example: `[CLS]`, the window's tokens, `[SEP]`, and labels of $$-100$$ on the two
 special tokens so that the loss ignores them.
@@ -1455,7 +1449,7 @@ BERT reads the whole input at once instead of producing text token by token, its
 
 Where it is the wrong tool: anything that needs generation, anything longer than 512 tokens that can't be cut into windows, and languages it didn't see in pre-training (multilingual BERT covers 104 languages, worse than the English one covers English).
 
-Its 2018 training recipe has also aged; the next lesson takes it apart and shows what seven years of improvements did to it, from RoBERTa to ModernBERT.
+Its 2018 training recipe has also aged; the next lesson takes it apart and shows what six years of improvements did to it, from RoBERTa to ModernBERT.
 
 Every lesson of this course ends with the same card, the architecture's passport, so that the models can be
 compared side by side:

@@ -122,7 +122,7 @@ spellings = ["strawberry", " strawberry", " Strawberry", " STRAWBERRY", " strawb
 show_tokens(gpt4o, spellings)
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-01.png" alt="Five ways to write the same word. Without a space before it strawberry is three tokens, st, raw and berry; with the space it is one, 101830; capitalised it is another, 138322; in capitals it takes four; the plural is one more token of its own, 106502" loading="lazy">
 
 Five spellings of one word, five unrelated sequences of numbers (`␣` marks a space inside a token). In the middle of a sentence the word comes with a space in front of it and is a single token.
 
@@ -213,7 +213,7 @@ def plot_token_counts(counts, title):
 plot_token_counts(example_counts, "One sentence, two languages, five tokenizers")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-02.png" alt="One sentence, two languages and five tokenizers. The English sentence takes 7 tokens in all of them; the Russian one takes 46 in GPT-2, 19 in GPT-4, 14 in Llama 3 and DeepSeek-V3 and 11 in GPT-4o" loading="lazy">
 
 <p class="takeaway" markdown="1">Every tokenizer spends 7 tokens on the English sentence; the Russian one costs 46 in GPT-2 and 11 in GPT-4o.</p>
 
@@ -227,7 +227,7 @@ Where does GPT-2's bill come from? Look at the pieces it cuts the first Russian 
 show_tokens(llm_tokenizers["GPT-2 (2019)"], ["Исследовательница"])
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-03.png" alt="The word Исследовательница in GPT-2&#x27;s pieces. Nineteen tokens, almost all of a single letter; six show the sign �, which stands for a letter cut in half" loading="lazy">
 
 Most letters are tokens of their own, and some, like the first one, are cut in half: each `�` is a fragment of a letter that is not valid text on its own. That is not a display bug.
 
@@ -242,14 +242,13 @@ words. Here is a word from the Russian sentence and one more:
 show_tokens(gpt4o, [" вымоталась", " недопонимание"])
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-04.png" alt="Two Russian words in GPT-4o&#x27;s tokens. вымоталась splits into ␣вы, мот and алась, and недопонимание into ␣нед, оп, они, м and ание" loading="lazy">
 
 Fewer tokens, but look at where the cuts fall in the second word, *недопонимание*, "misunderstanding". It is built as `недо` (under-) + `понима` (the stem of *понимать*, to understand) + `ние` (which turns a verb into a noun), and GPT-4o's pieces cut across all three.
 
 That isn't a mistake: a tokenizer learns statistics, not grammar, and it learns the statistics of the text it was built from.
 
-By the end of this lesson you will have a tokenizer of your own, trained in a couple of minutes on
-English–Russian sentences, with sixteen thousand pieces instead of two hundred thousand. On the Russian sentences
+By the end of this lesson you will have a tokenizer of your own, trained in under a minute on English–Russian sentences, with sixteen thousand pieces instead of two hundred thousand. On the Russian sentences
 of our data it will need fewer tokens than GPT-4o.
 
 Every tokenizer you've seen so far, and ours too, turns text into numbers in the same four stages:
@@ -365,7 +364,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>&quot;He&#x27;s stupid.&quot; has 25 translations</code></pre>
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-05.png" alt="Twenty-five ways to say &quot;He&#x27;s stupid.&quot; in Russian. Among them are Он глупый, Он олень (he is a deer), Он баран (he is a ram) and Он тупой, как пробка (as dumb as a cork)" loading="lazy">
 
 Volunteers have been creative. None of these translations is wrong; they differ in register, imagery and
 rudeness. Keep this in mind for lesson 4: a metric that compares the model's output with a single reference
@@ -697,7 +696,7 @@ table(pd.DataFrame(rows))
 All eight pairs from the picture end up in one group, and the unrelated pair forms its own.
 
 With path compression alone, $$m$$ operations on $$n$$ sentences cost $$O(m \log n)$$ in the worst case. Also
-attaching the smaller group under the larger one (union by rank) gives the famous near-linear bound
+attaching the smaller group under the larger one (union by size) gives the famous near-linear bound
 $$O(m\,\alpha(n))$$, where $$\alpha$$ is the inverse Ackermann function, which stays below 5 for any $$n$$ that fits
 in our universe<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Tarjan, R. E. (1975). Efficiency of a good but not linear set union algorithm. Journal of the ACM, 22(2).">1</a>]</sup>. For our data compression alone is
 plenty. Now the real thing: every training pair, and a group label for each.
@@ -740,9 +739,9 @@ token_chips([some_russian], role="dec", mark_spaces=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-06.png" alt="Twelve English sentences of the largest group. Among them are Beat it., Buzz off., Cut it out!, Enough!, Get lost., Get out. and Go away!" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-07.png" alt="Twelve Russian sentences of the same group. Among them are Брось (drop it), Вон (out), Довольно (enough), Иди отсюда (go away) and Остановите это (stop this)" loading="lazy">
 
 Now compare the two ways of splitting. `leak_rate` measures the share of validation pairs whose English or
 Russian sentence also occurs somewhere in training:
@@ -1086,7 +1085,7 @@ token_chips([before, after], labels=["before", "after"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-09.png" alt="The word недопонимание before and after merging н + и. The pair occurs twice, so fourteen symbols become twelve" loading="lazy">
 
 ### The straightforward trainer
 
@@ -1162,7 +1161,7 @@ token_chips(
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-10.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-10.png" alt="The first thirty merges, ten to a row. There are beginnings of words, ▁t, ▁н and ▁п, pairs such as he, то and ou, and whole words, ▁to, ▁не, ▁you and ▁Том" loading="lazy">
 
 Word starts like `▁t`, `▁н`, `▁п` come first, then frequent syllables and whole short words. `▁T` seems to appear
 twice in the second row: one is the Latin `T`, the other the Cyrillic `Т` that starts `Том`. They look identical
@@ -1309,7 +1308,7 @@ token_chips(rows, strong=lambda row, col, _: col == steps[row][1], size=11)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-11.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-11.png" alt="The word недопонимание encoded merge by merge. In each of the ten rows the symbol just created is in a strong colour; the last row reads ▁недо, по, нима, ние" loading="lazy">
 
 Each row is one merge; the highlighted symbol is the one just created. Replaying merges by rank should reproduce
 exactly the segmentation that training arrived at. Rather than believe it, check it for every word in the
@@ -1370,7 +1369,7 @@ token_chips(segmented, labels=[word[1:] for word in words], size=11)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-12.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-12.png" alt="Six words cut by our BPE. misunderstanding becomes ▁mis, under, st, and, ing; недопонимание ▁недо, по, нима, ние; исследовательница ▁ис, следо, ва, тель, ница; вымоталась ▁вы, мо, т, алась; researcher ▁re, se, ar, c, her; untranslatable ▁unt, r, ans, l, at, able" loading="lazy">
 
 Some splits look like a linguist's: `недо`, or the feminine suffix `ница`, the piece that turns *исследователь*
 (a researcher) into a woman researcher. Others don't (`st` + `and`).
@@ -1504,7 +1503,7 @@ print(tokenizer.encode(RU_EXAMPLE).tokens)
 <pre class="tfs-printed" markdown="0"><code>vocabulary of 16000 trained in 19.3 s
 [&#x27;▁И&#x27;, &#x27;сс&#x27;, &#x27;ледо&#x27;, &#x27;ватель&#x27;, &#x27;ница&#x27;, &#x27;▁сказала&#x27;, &#x27;,&#x27;, &#x27;▁что&#x27;, &#x27;▁вы&#x27;, &#x27;мот&#x27;, &#x27;алась&#x27;, &#x27;.&#x27;]</code></pre>
 
-Compare the timings: the Rust trainer builds twice as many symbols in a fraction of the time our Python one needed for the same corpus.
+Compare the timings. The Rust trainer took 19.3 seconds to build twice as many symbols, and in that time it also normalized the texts, split them into words and counted the words. Our Python one took 15 on the 8,000 merges alone, with the words already counted.
 
 Both see exactly the same words, since we checked normalization and pre-tokenization, so their merges should agree except where the two implementations make different choices: Hugging Face breaks ties between equally frequent pairs differently, and skips pairs seen only once (`min_frequency=2`). The saved tokenizer lists its merges in order; compare the first thousand with ours:
 
@@ -1595,7 +1594,7 @@ In 2023, [Rumbelow and Watkins](https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLq
 show_tokens(llm_tokenizers["GPT-2 (2019)"], [" SolidGoldMagikarp"])
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-13.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-13.png" alt="SolidGoldMagikarp, with the space before it, is a single token of GPT-2. Its number is 43453" loading="lazy">
 
 So we measure both sides: the average number of tokens per validation sentence for several vocabulary sizes,
 and the size of the embedding table for the model of lesson 2, whose vectors have $$d_{\text{model}} = 256$$
@@ -1680,7 +1679,7 @@ validation_counts = pd.DataFrame(rows)
 plot_token_counts(validation_counts, "Average tokens per validation sentence")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-15.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-15.png" alt="Tokens per validation sentence, on average. In English all six tokenizers stay between 7.47 and 8.52; in Russian GPT-2 needs 34.5, GPT-4 15.7, DeepSeek-V3 11.3, Llama 3 10.9, GPT-4o 9.62 and ours 7.97" loading="lazy">
 
 <p class="takeaway" markdown="1">On Russian, our tokenizer needs fewer tokens than every model in the chart, 7.97 per sentence against GPT-4o's
 9.62, with a vocabulary a fraction of the size.</p>
@@ -1700,7 +1699,7 @@ token_chips([gpt4o_pieces, our_pieces], labels=["GPT-4o", "ours"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-16.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-16.png" alt="The word недопонимание cut by two tokenizers. GPT-4o makes ␣нед, оп, они, м, ание, and ours ▁недо, по, нима, ние" loading="lazy">
 
 ### Save and publish
 
@@ -1750,7 +1749,7 @@ Sentences from [Tatoeba](https://tatoeba.org), CC BY 2.0 FR.
 """
 ```
 
-And the tokenizer's, with the three lines it takes to use it:
+And the tokenizer's, with the four lines it takes to use it:
 
 ````python
 TOKENIZER_CARD = f"""---

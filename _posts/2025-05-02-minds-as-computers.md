@@ -182,10 +182,10 @@ The geometry is far from perfect, but it is there. Blues sit with blues, reds wi
 
 It is not an accident of one layer either:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/minds-as-computers/color-layers-light.png" width="760" alt="Spearman&#x27;s rho between the model&#x27;s distances and CIELAB distances, by layer: about 0.1 at the embedding, between 0.3 and 0.4 from layer 6 on, against 0.07 for shuffled words" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/minds-as-computers/color-layers-dark.png" width="760" alt="Spearman&#x27;s rho between the model&#x27;s distances and CIELAB distances, by layer: about 0.1 at the embedding, between 0.3 and 0.4 from layer 6 on, against 0.07 for shuffled words" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/minds-as-computers/color-layers-light.png" width="760" alt="Spearman&#x27;s rho between the model&#x27;s distances and CIELAB distances, by layer: about 0.1 at the embedding, between 0.3 and 0.4 from layer 6 on, falling to 0.18 at the last, against 0.07 for shuffled words" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/minds-as-computers/color-layers-dark.png" width="760" alt="Spearman&#x27;s rho between the model&#x27;s distances and CIELAB distances, by layer: about 0.1 at the embedding, between 0.3 and 0.4 from layer 6 on, falling to 0.18 at the last, against 0.07 for shuffled words" loading="lazy">
 
-The embedding layer knows little; from the sixth layer on, the model's states keep a stable fraction of the colour space.
+The embedding layer knows little; from the sixth layer on, the model's states keep a stable fraction of the colour space, and only the last layer loses half of it.
 
 [Abdou et al. (2021)](https://aclanthology.org/2021.conll-1.9/) found a modest but significant alignment of the same kind in several language models, and GPT-4's judgments of how similar two colours are, given only their names, agree with people's at r = 0.79<sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Reference 17: Marjieh, R., et al. (2024). Large language models predict human sensory judgments across six modalities. Scientific Reports, 14, 21445.">17</a>]</sup>.
 

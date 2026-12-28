@@ -173,7 +173,7 @@
     - title: "How BERT changed from RoBERTa to ModernBERT"
       spine: "RoBERTa to ModernBERT"
       short: "RoBERTa to ModernBERT"
-      about: "What seven years of research changed in BERT, from RoBERTa's training recipe to ModernBERT's block. Each model is checked against its real weights, and all four sort GitHub issues from projects they never saw."
+      about: "What six years of research changed in BERT, from RoBERTa's training recipe to ModernBERT's block. RoBERTa, DeBERTa and ModernBERT are checked against their real weights, and together with BERT they sort GitHub issues from projects they never saw."
       url: /blog/2026/transformer-architectures-02-modernbert/
       kaggle: https://www.kaggle.com/code/qmarva/transformer-architectures-02-roberta-modernbert
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a02_modernbert.ipynb
@@ -229,7 +229,7 @@
     - title: "Long context with RoPE scaling, YaRN and FlashAttention"
       spine: "Long context"
       short: "Long context"
-      about: "Why a language model breaks past the length it was trained on, and how RoPE scaling fixes it. YaRN and Llama 3.1's scaling compared on TinyLlama, FlashAttention built from the online softmax, and Qwen3 searching a novel for a needle."
+      about: "Why a language model breaks past the length it was trained on, and how RoPE scaling fixes it. YaRN and Llama 3.1's scaling compared on TinyLlama, FlashAttention built from the online softmax, and Qwen3 searching a book for a needle."
       url: /blog/2026/transformer-architectures-09-long/
       kaggle: https://www.kaggle.com/code/qmarva/transformer-architectures-09-long-context
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a09_long.ipynb

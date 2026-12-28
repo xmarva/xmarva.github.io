@@ -233,7 +233,7 @@ The authors are careful about what that shows: the principle "is sometimes consi
 
 The paper's title said the neurons "exhibit sentience", in the minimal sense of being "responsive to sensory impressions", and thirty neuroscientists wrote to the journal to object<sup class="cite">[<a href="#ref-23" id="cite-26" data-ref="23" aria-label="Reference 23: Balci et al., 2023. doi.org.">23</a>]</sup>.
 
-A detail matters more than the word: cultures that got no stimulation at all after a miss also learned, less well, which weakens the reading that unpredictability was what taught them.
+A detail matters more than the word. Rallies grew significantly longer only in the cultures that got the unpredictable stimulation, but those that got no stimulation at all after a miss also ended the session ahead of cultures that were told nothing about the game, by a smaller margin. That weakens the reading that unpredictability was what taught them.
 
 *Psychiatry.* The idea that some symptoms reflect aberrant precision, trusting the senses too little or too much relative to expectations, has been applied to psychosis<sup class="cite">[<a href="#ref-24" id="cite-27" data-ref="24" aria-label="Reference 24: Adams et al., 2013. doi.org.">24</a>]</sup> and autism<sup class="cite">[<a href="#ref-25" id="cite-28" data-ref="25" aria-label="Reference 25: Lawson et al., 2014. doi.org.">25</a>]</sup>.
 

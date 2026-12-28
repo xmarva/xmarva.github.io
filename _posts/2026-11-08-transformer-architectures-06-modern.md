@@ -3,7 +3,7 @@ layout: post
 title: "Modern LLM architecture and Qwen3 from scratch"
 date: 2026-08-06 15:00:00
 last_updated: 2026-11-08
-description: "What Mistral, Gemma and Qwen changed after Llama, read from a dozen configs. Grouped-query attention, sliding windows and attention sinks, QK-norm and soft-capping, Qwen3-0.6B written from scratch with its official weights, and LoRA that turns voice commands into JSON in English and Russian."
+description: "What Mistral, Gemma and Qwen changed after Llama, read from fourteen configs. Grouped-query attention, sliding windows and attention sinks, QK-norm and soft-capping, Qwen3-0.6B written from scratch with its official weights, and LoRA that turns voice commands into JSON in English and Russian."
 tags: [transformer-architectures, qwen3, gqa, sliding-window-attention, qk-norm, lora, llm, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/06/cover.png
@@ -33,7 +33,7 @@ The first gave us grouped-query attention, sliding windows and models that mix l
 
 **What you'll do**
 
-1. Read the configuration files of a dozen models from Mistral 7B to gpt-oss and find what changed.
+1. Read the configuration files of fourteen models from Mistral 7B to gpt-oss and find what changed.
 2. Write grouped-query attention, find out what happens when a trained GPT-2 is forced to share its keys and
    values, and count the KV cache of every model in the table.
 3. Make small Transformers diverge on purpose, then keep them alive with QK-norm and soft-capping.
@@ -103,7 +103,7 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-## 1. A dozen configs
+## 1. Fourteen configs
 
 Every model on Hugging Face comes with a `config.json`, a few dozen lines that say how wide the model is, how many layers and heads it has and which of the tricks of its year it uses.
 
@@ -148,7 +148,7 @@ print(len(configs), "configs")
 
 <pre class="tfs-printed" markdown="0"><code>14 configs</code></pre>
 
-Three settings need a word before the table. Some models give a layer either *global* attention, over everything before it, or *local* attention, over a window of the last few thousand tokens; section 7 is about why, and the config says it in one of three ways.
+Three settings need a word before the table. Some models give a layer either *global* attention, over everything before it, or *local* attention, over a window of the last tokens, from 128 to 4,096 of them in these models; section 7 is about why, and the config says it in one of three ways.
 
 Soft-capping, one of the subjects of section 4, has a setting of its own, `attn_logit_softcapping`. QK-norm, the other, doesn't appear in the config at all, because it is written into the model's code: we note the model types whose code has it.
 
@@ -220,7 +220,7 @@ way to a single key-value head for all four of its query heads. That is grouped-
 make the queries 2,048 wide in a model only 1,024 wide. The width of attention became a setting of its own,
 chosen for the attention kernels and the KV cache, not derived from the rest.
 
-*Attention* shows the second way to save memory, local layers. Mistral 7B made every layer local with a window of 4,096 tokens; its version 0.3 and Mistral Small went back to global attention everywhere, and Ministral 8B made three layers in four local again.
+*Attention* shows the second way to save memory, local layers. Mistral 7B made every layer local with a window of 4,096 tokens; from version 0.2 on it went back to global attention everywhere, as did Mistral Small, and Ministral 8B made three layers in four local again.
 
 Gemma 2 alternates, Gemma 3 keeps one global layer in six, gpt-oss alternates with a window of only 128.
 
@@ -421,9 +421,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/06/output-01.png" alt="What grouped queries and local layers save" loading="lazy">
 
-The grey bars are what these models would need with neither trick. Grouped queries alone cut the cache by the size of a group, two to eight times; local layers cut it further, and in Gemma 3 and gpt-oss the few global layers end up holding nearly all of it.
+The grey bars are what these models would need with neither trick. Grouped queries alone cut the cache by the size of a group, two to eight times; local layers cut it further, and in Gemma 3 and gpt-oss the global layers end up holding nearly all of it.
 
-OLMo 2, with a key-value head for every query head and no local layers, needs the largest cache in the table, although it is far from the largest model.
+OLMo 2, with a key-value head for every query head and no local layers, needs the largest cache in the chart, although it is far from the largest model.
 
 And the claim this lesson opened with, checked: Llama 3.1 8B's cache at its full context of 131,072 tokens against
 its weights, both in 16 bits.
@@ -453,8 +453,7 @@ The mechanism is easy to see in the formula. The score of query $$i$$ for key $$
 $$s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_h}}, \qquad q_i = W_Q x_i, \quad k_j = W_K x_j.$$
 
 Both $$q$$ and $$k$$ grow with their weight matrices, so if training scales both $$W_Q$$ and $$W_K$$ by a factor
-$$c$$, the scores grow by $$c^2$$. A softmax doesn't care about the scale of its inputs until it does: multiply
-scores of 1, 2 and 3 by 30 and almost all the weight lands on the largest. Past that point the gradient through
+$$c$$, the scores grow by $$c^2$$. A softmax is sensitive to the scale of its inputs: multiply scores of 1, 2 and 3 by 30 and almost all the weight lands on the largest. Past that point the gradient through
 the softmax vanishes for every other key, and a head that has collapsed onto one token has no way back.
 
 Two fixes are in the table of section 1. *QK-norm* normalises each query and each key before the dot product, the same RMSNorm as everywhere else, with its own learned scale $$g$$.
@@ -672,7 +671,7 @@ axes[0].legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/06/output-03.png" alt="Final loss against learning rate" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/06/output-03.png" alt="The loss of the model with QK-norm grows least as the learning rate rises. Left, the final validation loss at rates of 0.001, 0.01 and 0.1: plain attention goes from 1.43 to 2.69, soft-capping from 1.43 to 2.45, QK-norm from 1.38 to 1.62. Right, the largest attention score over 600 steps at a rate of 0.01: close to 10,000 with plain attention, over 1,000 with soft-capping and under 20 with QK-norm" loading="lazy">
 
 At the smallest learning rate the three models end close together. Raise it and they part: the plain model's loss
 climbs fastest, soft-capping holds it back at the middle rate but not at the highest, and the model with QK-norm
@@ -925,7 +924,7 @@ table(pd.DataFrame({"part": list(parts), "parameters": list(parts.values()),
 
 About a quarter of the model is the embedding table, 151,936 rows of 1,024 numbers, one row per token, used twice: at the input and, tied, at the output.
 
-Attention has a larger share than in older models because its heads are wider than the model itself. QK-norm adds a few thousand parameters, next to nothing for what section 4 showed it does.
+Attention has a larger share than in older models because its heads together are wider than the model itself, 2,048 numbers against 1,024. QK-norm adds a few thousand parameters, next to nothing for what section 4 showed it does.
 
 The check, as in every lesson: the same tokens through our model and through Hugging Face's, in 32-bit floats.
 
@@ -1138,8 +1137,8 @@ than $$W$$ tokens: a *rolling buffer* writes token $$i$$ into slot $$i \bmod W$$
 the window, and on a 32k-token sequence "this reduces the cache memory usage by 8x, without impacting the model
 quality".
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/window-light.png" width="760" alt="Sliding-window attention. Left: the causal mask of global attention, a full lower triangle, against the mask of a local layer with a window of four, a band along the diagonal. Middle: through one, two and three local layers, what a token can draw on spans four, then seven, then ten tokens, itself included, because each layer reads the previous layer&#x27;s summaries. Right: the rolling buffer, four slots, where token i is written into slot i mod 4 over the token that left the window" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/window-dark.png" width="760" alt="Sliding-window attention. Left: the causal mask of global attention, a full lower triangle, against the mask of a local layer with a window of four, a band along the diagonal. Middle: through one, two and three local layers, what a token can draw on spans four, then seven, then ten tokens, itself included, because each layer reads the previous layer&#x27;s summaries. Right: the rolling buffer, four slots, where token i is written into slot i mod 4 over the token that left the window" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/window-light.png" width="760" alt="Sliding-window attention. Left: the causal mask of global attention, a full lower triangle, against the mask of a local layer with a window of four, a band along the diagonal. Middle: through one, two and three local layers, what a token can draw on spans four, then seven, then ten tokens, itself included, because each layer reads the previous layer&#x27;s summaries. Below: the rolling buffer, four slots, where token i is written into slot i mod 4 over the token that left the window" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/window-dark.png" width="760" alt="Sliding-window attention. Left: the causal mask of global attention, a full lower triangle, against the mask of a local layer with a window of four, a band along the diagonal. Middle: through one, two and three local layers, what a token can draw on spans four, then seven, then ten tokens, itself included, because each layer reads the previous layer&#x27;s summaries. Below: the rolling buffer, four slots, where token i is written into slot i mod 4 over the token that left the window" loading="lazy">
 
 The rolling buffer is a few lines on top of our `Cache`. It keeps at most $$W$$ keys and values; it doesn't even
 need to keep them in order, because a token's position is already rotated into its key and attention doesn't care
@@ -1170,7 +1169,7 @@ class RollingCache:
 ```
 
 Two ways of computing the same thing must give the same answer: Qwen3 reading a text with a window of 16 in every
-layer, once with the full causal cache and a banded mask, once token by token with a rolling buffer of 16 slots
+layer, once in a single pass with a banded mask, once token by token with a rolling buffer of 16 slots
 and no mask at all. Qwen3 was not trained with a window, but the arithmetic doesn't know that.
 
 ```python
@@ -1408,7 +1407,7 @@ table(pd.DataFrame({"English": [row["utt"] for row in shown],
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Russian</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English JSON</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Russian JSON</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">convert current time from g. m. t. to e. s. t.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">конвертировть текущее время со среднего времени по гринвичу в североамериканское восточное время</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;datetime_convert&quot;, &quot;slots&quot;: [[&quot;time_zone&quot;, &quot;g. m. t.&quot;], [&quot;time_zone&quot;, &quot;e. s. t.&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;datetime_convert&quot;, &quot;slots&quot;: [[&quot;time_zone&quot;, &quot;среднего времени по гринвичу&quot;], [&quot;time_zone&quot;, &quot;североамериканское восточное время&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">play lady by kenny roger</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">включи покинула чат клавы коки</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;play_music&quot;, &quot;slots&quot;: [[&quot;song_name&quot;, &quot;lady&quot;], [&quot;artist_name&quot;, &quot;kenny roger&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;play_music&quot;, &quot;slots&quot;: [[&quot;song_name&quot;, &quot;покинула чат&quot;], [&quot;artist_name&quot;, &quot;клавы коки&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">add a lunch with mike</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">добавь обед с михаилом</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;meal_type&quot;, &quot;lunch&quot;], [&quot;person&quot;, &quot;mike&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;meal_type&quot;, &quot;обед&quot;], [&quot;person&quot;, &quot;михаилом&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">block one hour from ten tomorrow morning</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">выдели один час с десяти завтрашним утром</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;time&quot;, &quot;one hour&quot;], [&quot;time&quot;, &quot;ten&quot;], [&quot;date&quot;, &quot;tomorrow&quot;], [&quot;timeofday&quot;, &quot;morning&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;time&quot;, &quot;один час&quot;], [&quot;time&quot;, &quot;десяти&quot;], [&quot;date&quot;, &quot;завтрашним&quot;], [&quot;timeofday&quot;, &quot;утром&quot;]]}</td></tr></tbody></table></div>
 
-The localisation shows in every row. Kenny Rogers's song became one by the Russian singer Klava Koka, and the slot keeps her name in the genitive the sentence puts it in, *клавы коки*; Mike became Mikhail, in the instrumental case, *михаилом*.
+The localisation shows in the table. Kenny Rogers's song became one by the Russian singer Klava Koka, and the slot keeps her name in the genitive the sentence puts it in, *клавы коки*; Mike became Mikhail, in the instrumental case, *михаилом*.
 
 So a Russian slot value is not always in the form a dictionary gives, and a model has to copy it in the form it has in the command. The commands were written by people, typos included: *конвертировть* is missing a letter.
 
@@ -1525,7 +1524,7 @@ def run(model, rows, system=None, batch=64):
 ```
 
 The baselines run on a fixed sample of 500 test commands in each language, the same commands in English and in
-Russian. Qwen3-0.6B and Qwen3-4B, the latter in 16-bit floats so that it fits on a T4: our class loads it unchanged,
+Russian. Qwen3-0.6B and Qwen3-4B, both in 16-bit floats, without which the larger one wouldn't fit on a T4: our class loads it unchanged,
 since the dense models of the family share one architecture.
 
 ```python
@@ -1566,7 +1565,7 @@ table(pd.DataFrame(scores), digits=3)
 
 Instructions alone don't make either model a voice assistant. Both write valid JSON nearly every time, so the format is not the problem; the content is. The 0.6B model picks the right intent for fewer than half of the commands and gets few slots right.
 
-The 4B model does much better on intents, yet fewer than one command in five comes out exactly right, it takes several times as long, and both models do worse in Russian.
+The 4B model does much better on intents, yet fewer than one command in five comes out exactly right, it takes about two and a half times as long, and both models do worse in Russian.
 
 **LoRA.** Fine-tuning all 596 million parameters would work, but AdamW keeps two numbers per parameter on top of
 the parameter and its gradient, and a model per task is a lot of models. In 2021 a Microsoft team hypothesised that
@@ -1818,7 +1817,7 @@ axes[0].invert_yaxis()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/06/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/06/output-07.png" alt="With LoRA the small model solves many more commands than the large one with instructions. The share of the same 500 commands solved without a mistake, in English and in Russian: 0.6B with instructions, 5 and 1%; 4B with instructions, 18 and 13%; 0.6B with LoRA trained on English, 64 and 37%; with LoRA trained on both languages, 69 and 61%" loading="lazy">
 
 The Russian commands lift the Russian score most of the way to the English one, and English loses nothing; if
 anything it gains a little. That brings the 0.6B model close to the paper's models trained on all 51 languages,
@@ -1866,7 +1865,7 @@ thousands of them.
 
 The tricks themselves are now the default, and you will rarely choose them: nearly every new model shares its keys and values among query heads, by grouped queries or, in DeepSeek's models, by compressing them; QK-norm is common, and local layers are spreading.
 
-What this lesson left out is the next step in each direction. gpt-oss and the larger Qwen3 models are mixtures of experts, which spend only a fraction of their parameters on each token: lesson 7. Long context, and the RoPE bases of a hundred million in the table of section 1, are lesson 9.
+What this lesson left out is the next step in each direction. gpt-oss and two of the Qwen3 models, 30B-A3B and 235B-A22B, are mixtures of experts, which spend only a fraction of their parameters on each token: lesson 7. Long context, and the RoPE bases of a hundred million printed under the table of section 1, are lesson 9.
 
 Qwen3's passport:
 

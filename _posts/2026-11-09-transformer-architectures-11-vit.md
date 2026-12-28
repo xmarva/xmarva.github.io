@@ -25,7 +25,7 @@ In October 2020 a team at Google Brain dropped both. They took the Transformer e
 
 The paper's title was the whole idea: *An image is worth 16x16 words*. It worked, with a condition: the model needed to see far more images than a CNN, 303 million of them in Google's internal JFT-300M collection, before it caught up and then overtook.
 
-Today that same encoder, the *Vision Transformer* or ViT, is the eye of every model that reads images, from DINOv2 to the vision-language models of lesson 13.
+Today that same encoder, the *Vision Transformer* or ViT, is the eye of nearly every model that reads images, from DINOv2 to the vision-language models of lesson 13.
 
 One thing to settle before we start, because the phrase "images as words" invites it: the ViT doesn't turn an image into *text*. It turns an image into a *sequence of vectors*, the same kind of object an embedding layer makes from text, and the Transformer reads that sequence with exactly the machinery it uses for words.
 
@@ -44,7 +44,7 @@ A vision-language model (lesson 13) goes one step further and places these vecto
 4. Run it at a higher resolution by stretching its position embeddings, lesson 9's trick in two dimensions.
 5. Watch DINO, a ViT trained without a single label, find the objects in photos with its attention.
 6. On satellite images of Europe, race a pretrained ViT, a ViT and a CNN trained from scratch, and a probe on
-   DINOv2's features, from a hundred labelled images to sixteen thousand.
+   DINOv2's features, from a hundred labelled images to fifteen thousand.
 
 **What you need**: a GPU for the last section. On Kaggle, *Settings → Accelerator → GPU*; on Colab, *Runtime →
 Change runtime type → T4 GPU*. The notebook downloads ViT-B/16 (346 MB) twice, in two versions, two small
@@ -103,7 +103,7 @@ if device == "cuda":
 
 ## 1. Five photographs
 
-Five photographs from the collections of the US National Park Service, NASA, the US Geological Survey, NOAA and the US Fish and Wildlife Service: works of the US federal government, in the public domain.
+Five photographs from the collections of NASA, the US Geological Survey, NOAA and the US Fish and Wildlife Service: works of the US federal government, in the public domain.
 
 A brown bear catching a salmon at Brooks Falls in Alaska, the space shuttle Discovery lifting off, a fountain of lava on Kīlauea, an orca breaching off the coast of Washington, a rufous hummingbird in Wyoming.
 
@@ -134,12 +134,12 @@ for ax, (key, photo) in zip(axes, photos.items()):
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-01.png" alt="The five photos of the lesson. A brown bear with a salmon in its jaws, the space shuttle taking off, a fountain of red lava, an orca in the air and a hummingbird among pink flowers, each with its name and its size in pixels" loading="lazy">
 
 ## 2. From pixels to a sequence, step by step
 
 This is the section the rest of the lesson stands on. We take the bear and follow it to the exact tensor the
-encoder reads, printing the shape at every step. The numbers come from the model we load in section 3, Google's
+encoder reads, printing the shape at every step. The numbers come from the model we load on the way, Google's
 ViT-B/16: patches of 16 pixels, vectors of 768 numbers.
 
 **Step 1: a fixed size and a fixed scale.** The model was trained on 224×224 images, so every photo is resized to that, aspect ratio or not.
@@ -186,9 +186,9 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>one photo as a tensor: (3, 224, 224)
 values from -0.96 to 1.00</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-02.png" alt="resized to 224×224" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-02.png" alt="The original photo, the same one squashed to 224×224, and the numbers the model gets. The histogram of the three normalised channels runs from −1 to 1 and piles up on the right, at the light values" loading="lazy">
 
-The bear became a little wider, because the photo wasn't square; the model was trained on such squashed squares
+The bear became a little narrower, because the photo was wider than it was tall; the model was trained on such squashed squares
 and doesn't mind. The histogram shows what the model actually receives: 150,528 numbers, mostly in the bright end,
 because the photo is mostly white water.
 
@@ -246,7 +246,7 @@ fig.text(0.35, 0.05, caption, fontsize=10, color=COLORS["muted"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-03.png" alt="a 14 × 14 grid of 16-pixel squares; the first two rows in red" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-03.png" alt="The photo cut into patches, and the first 28 of the sequence. Left, the 14 × 14 grid of 16-pixel squares over the bear, with the first two rows in red; right, patches 0 to 27 in reading order" loading="lazy">
 
 PyTorch has the same cut built in as `unfold`, which slides a window over an image and stacks what it sees. With
 a stride equal to the window, the windows don't overlap and it returns our patches, in our order:
@@ -282,11 +282,11 @@ ax.set_title("the same patch as the 768-number vector the model reads", fontsize
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-04.png" alt="the same patch as the 768-number vector the model reads" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-04.png" alt="The patch with the bear&#x27;s eye and the vector the model sees in its place. Left, patch 50, row 3 and column 8, a square of 16×16 pixels; right, its 768 numbers as a strip of grey bars in three parts, 256 values of red, 256 of green and 256 of blue" loading="lazy">
 
 **Step 4: the patch embedding.** Text enters a Transformer through an embedding table: token number 1,723 picks row 1,723 of a matrix.
 
-A patch has no number; it *is* a vector of 768 pixels. So the ViT multiplies it by a learned matrix $$E$$ and adds a bias:
+A patch has no number; it *is* a vector already, of 768 numbers. So the ViT multiplies it by a learned matrix $$E$$ and adds a bias:
 
 $$z_i = E\,p_i + b, \qquad E \in \mathbb{R}^{D \times 768}.$$
 
@@ -294,8 +294,8 @@ The two are closer than they look. Looking up row $$t$$ of a table is multiplyin
 vector of zeros with a single 1 in place $$t$$; the ViT multiplies the same kind of matrix by a vector of pixels
 instead of a one-hot one.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/11/embedding-light.png" width="760" alt="How text and images become vectors, side by side. On the left, a token id picks one row of an embedding table, which is the same as multiplying the table by a one-hot vector. On the right, a patch of 16 by 16 pixels in three channels is flattened into 768 numbers and multiplied by a learned matrix, plus a bias, giving a vector of the same width as a word&#x27;s embedding. Both produce one vector per token; after that the Transformer can&#x27;t tell where the vectors came from" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/11/embedding-dark.png" width="760" alt="How text and images become vectors, side by side. On the left, a token id picks one row of an embedding table, which is the same as multiplying the table by a one-hot vector. On the right, a patch of 16 by 16 pixels in three channels is flattened into 768 numbers and multiplied by a learned matrix, plus a bias, giving a vector of the same width as a word&#x27;s embedding. Both produce one vector per token; after that the Transformer can&#x27;t tell where the vectors came from" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/11/embedding-light.png" width="760" alt="How text and images become vectors, side by side. At the top, a token id picks one row of an embedding table, which is the same as multiplying the table by a one-hot vector. At the bottom, a patch of 16 by 16 pixels in three channels is flattened into 768 numbers and multiplied by a learned matrix, plus a bias, giving a vector of the same width as a word&#x27;s embedding. Both produce one vector per token; after that the Transformer can&#x27;t tell where the vectors came from" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/11/embedding-dark.png" width="760" alt="How text and images become vectors, side by side. At the top, a token id picks one row of an embedding table, which is the same as multiplying the table by a one-hot vector. At the bottom, a patch of 16 by 16 pixels in three channels is flattened into 768 numbers and multiplied by a learned matrix, plus a bias, giving a vector of the same width as a word&#x27;s embedding. Both produce one vector per token; after that the Transformer can&#x27;t tell where the vectors came from" loading="lazy">
 
 In the released code the matrix is stored as a convolution with 768 filters of size 16×16 and a stride of 16:
 sliding a 16×16 filter in steps of 16 is the same as multiplying each patch by the filter, flattened. We check it
@@ -380,11 +380,11 @@ attention and an MLP, then a final layer norm, and a linear layer on the class t
 
 Are the positions really needed? Attention compares every vector with every other one and sums the results, so without positions the encoder can't tell a patch in the corner from the same patch in the centre.
 
-A test makes it concrete: shuffle the 196 patches, as if the photo were cut up and the pieces thrown in a bag. We do it twice, with the positions the model learned and with the positions removed. The `encode` function used here is the encoder of the next section.
+A test makes it concrete: shuffle the 196 patches, as if the photo were cut up and the pieces thrown in a bag. We do it twice, with the positions the model learned and with the positions removed. The test needs `encode`, the encoder itself, so it runs in the next section, once that is written.
 
 ## 3. The ViT in PyTorch
 
-The encoder block puts the layer norm *before* attention and before the MLP, as GPT-2 and every model since do, not
+The encoder block puts the layer norm *before* attention and before the MLP, as GPT-2 and nearly every model since do, not
 after them as BERT did; the MLP widens to 3,072 with a GELU, as in BERT. The attention keeps its weights on demand,
 for the pictures of section 4.
 
@@ -577,7 +577,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-06.png" alt="The model gets all five photos right and hardly doubts. Brown bear, space shuttle, volcano, orca and hummingbird get a probability close to one; the next four guesses, such as the black bear or the missile, stay near zero" loading="lazy">
 
 ## 4. What the model learned
 
@@ -602,15 +602,13 @@ fig.suptitle("The 28 main directions of ViT-B/16's patch filters", fontsize=11)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-07.png" alt="The 28 main directions of the patch filters of ViT-B/16. There are blobs of colour, pairs of opposite colours such as green and magenta or blue and orange, edges and dots in several orientations, and finer textures" loading="lazy">
 
-Blobs of colour, colour-opponent pairs, then edges and spots at every orientation, then finer and finer textures:
-much the same basis as the first layer of a CNN, which also learns edge and colour detectors. Nobody built them in;
+Blobs of colour, colour-opponent pairs, edges and spots at every orientation, fine textures: much the same basis as the first layer of a CNN, which also learns edge and colour detectors. Nobody built them in;
 they are what is useful for describing a 16×16 square of a natural image.
 
 **The positions.** Each of the 196 position embeddings is a vector of 768 numbers that the model learned with no
-hint that the patches form a grid. Compare each position with every other one by cosine similarity, and draw the
-result for each place in the grid as a small map:
+hint that the patches form a grid. Compare each position with every other one by cosine similarity, and draw the result as a small map for every other row and column of the grid:
 
 ```python
 pos = vit.pos[0, 1:].detach()
@@ -632,7 +630,7 @@ fig.suptitle(
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-08.png" alt="Each map compares one position of the grid with all 196. A 7 by 7 grid of small maps; in each the most intense pink is at that position, and a horizontal and a vertical band run out of it, its row and its column" loading="lazy">
 
 Every map is strongest exactly where its position is, with a halo around it and bands of rose along its own row and column.
 
@@ -710,9 +708,9 @@ for k, photo in enumerate(photos.values()):
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-10.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-10.png" alt="The model&#x27;s answer rests on the object of each photo. The five photos in grey with the rollout in violet; the strongest areas fall on the bear&#x27;s head and the salmon, on the shuttle, the orca&#x27;s body and the hummingbird, and in the photo of the volcano they are more spread out" loading="lazy">
 
-The violet regions are the bear's head and the fish, the shuttle's nose rather than its plume, the orca's body, the hummingbird. The model was never told where the objects are; its answer simply rests on them.
+The violet regions are the bear's head and the fish, the shuttle rather than its plume, the orca's body, the hummingbird. The model was never told where the objects are; its answer simply rests on them.
 
 Rollout is a rough tool, a product of averages that ignores the MLPs, but it is cheap and often right about where to look.
 
@@ -799,7 +797,7 @@ This is why the vision encoders of today's chat models cut images into tiles and
 
 ## 6. Attention that finds objects without labels
 
-Everything so far was learned from labels, a thousand ImageNet classes. In 2021 Mathilde Caron and colleagues at Facebook AI trained ViTs with *no* labels at all, by self-distillation: a student network learns to give the same output for a small crop of a photo that a slowly updated copy of itself, the teacher, gives for a large crop.
+Everything so far was learned from labels, the classes of ImageNet. In 2021 Mathilde Caron and colleagues at Facebook AI trained ViTs with *no* labels at all, by self-distillation: a student network learns to give the same output for a small crop of a photo that a slowly updated copy of itself, the teacher, gives for a large crop.
 
 They called the method DINO, and noticed something nobody had asked for: the attention of the class token in the last layer outlined the objects in a photo, a segmentation learned from no segmentation at all.
 
@@ -855,17 +853,17 @@ for r, name in enumerate(show):
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-11.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-11.png" alt="The six heads of DINO&#x27;s last layer, each with its attention map. In rows the bear, the shuttle, the orca and the hummingbird, in columns heads 0 to 5. Almost all of them follow the outline of the animal or the craft, and head 1 scatters over the background" loading="lazy">
 
 Most heads of the last layer have found an object and outlined it on a grid of 8-pixel cells: the orca's body and fins against the sea, the shuttle and the edge of its plume, the bear's head and the fish.
 
 Different heads take different parts, and one or two look at the background instead. The model was never shown a label, a box or a mask; separating a thing from its background turned out to be useful for matching crops of the same photo, and the attention learned to do it.
 
-DINOv2, which Meta trained on 142 million curated images in 2023, is the same idea at scale, and its features are what many vision systems now start from. The last section puts them to work.
+DINOv2, which Meta trained on 142 million curated images in 2023, is the same idea at scale, and its features are what many vision systems now start from. The next section puts them to work.
 
 ## 7. Land use from orbit, with few labels
 
-EuroSAT is 27,000 images from the Sentinel-2 satellites of the European Space Agency's Copernicus programme, 64×64 pixels, each 640 metres across, in ten classes of land use: crops, forest, pasture, highway, industry, housing, rivers, lakes and two more.
+EuroSAT is 27,000 images from the Sentinel-2 satellites, which the European Space Agency runs for the European Union's Copernicus programme, 64×64 pixels, each 640 metres across, in ten classes of land use: crops, forest, pasture, highway, industry, housing, rivers, lakes and two more.
 
 Helber and colleagues released it in 2019 under the MIT license. It is a good test of the ViT's weak spot: images that look nothing like ImageNet, and a budget of labels we can shrink at will.
 
@@ -907,9 +905,9 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>train: (16200, 3, 64, 64)  test: (5400, 3, 64, 64)
 classes: AnnualCrop, Forest, HerbaceousVegetation, Highway, Industrial, Pasture, PermanentCrop, Residential, River, SeaLake</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-12.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-12.png" alt="Two satellite images of each of EuroSAT&#x27;s ten classes. From left to right, annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, and sea or lake; several classes are green or bluish patches that look almost the same" loading="lazy">
 
-Four learners, each trained on 10, 100 and all 1,620 labelled images per class:
+Four learners, each trained on 10, 100 and 1,620 labelled images per class (half of the classes have fewer than that, and give all they have):
 
 1. **ViT-B/16 pretrained** on ImageNet-21k's 14 million images, the checkpoint *before* it learned ImageNet's 1,000
    classes, fine-tuned whole. The 64-pixel tiles are enlarged to 224.
@@ -919,8 +917,7 @@ Four learners, each trained on 10, 100 and all 1,620 labelled images per class:
 4. **A linear probe on DINOv2**: the small DINOv2, frozen, turns each tile into a vector, and only a linear
    classifier on top is trained. No pixel-level training at all.
 
-All four see the same augmentation: random flips and quarter turns, which change nothing about what a satellite
-tile shows.
+The first three see the same augmentation: random flips and quarter turns, which change nothing about what a satellite tile shows. DINOv2's features are computed once, from the tiles as they are.
 
 ```python
 def augment(images):
@@ -976,8 +973,7 @@ for name, net in [("small ViT", ViT(SMALL_VIT, 10)), ("small CNN", SmallCNN(10))
 <pre class="tfs-printed" markdown="0"><code>small ViT: 2.7M parameters
 small CNN: 2.3M parameters</code></pre>
 
-One training loop serves the first three learners. It counts steps rather than epochs, so that the smallest
-dataset is seen many times and the largest a few, and uses 16-bit floats with a loss scaler on the GPU.
+One training loop serves the first three learners. It counts steps rather than epochs, so that the smallest dataset is seen a great many times and the largest about thirty, and uses 16-bit floats with a loss scaler on the GPU.
 
 ```python
 def train(model, images, labels, size, mean, std, steps, lr, batch_size=64):
@@ -1021,7 +1017,7 @@ def subset(per_class):
 
 DINOv2 comes from the transformers library: it adds a few details to the ViT recipe, such as layer scale and
 14-pixel patches, and here it only serves as a frozen feature extractor. Its class token plus the average of its
-patch tokens is the image's vector, and a linear layer on top is trained with plain gradient descent.
+patch tokens is the image's vector, and a linear layer on top is trained with AdamW on all the examples at once.
 
 ```python
 from transformers import AutoModel, Dinov2Config, Dinov2Model
@@ -1169,7 +1165,7 @@ plt.show()
 
 The two from-scratch lines tell the story of 2020. With few labels the CNN is far ahead of the ViT of the same size: its built-in belief in local, repeated patterns is worth thousands of examples.
 
-As labels grow, the ViT closes much of the gap, but on 16 thousand tiles it doesn't pass the CNN; that took hundreds of millions of images.
+As labels grow, the ViT closes much of the gap, but even on 15 thousand tiles it doesn't pass the CNN; that took hundreds of millions of images.
 
 The two pretrained learners show the way out the field took: do the data-hungry learning once, on a huge collection, and reuse it. A ViT that has seen ImageNet-21k, or a frozen DINOv2 with only a linear layer trained on top, is good with ten labels per class.
 
@@ -1223,9 +1219,9 @@ for ax in axes.flat[len(wrong) :]:
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-14.png" alt="The fine-tuned ViT almost never confuses two classes. Rows are the true class, columns the model&#x27;s answer. The diagonal runs from 0.97 to 1.00, and only one cell outside it is above 0.01, permanent crops taken for herbaceous vegetation, 0.02" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/11/output-15.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/output-15.png" alt="Twelve test images the model got wrong. Above each is the true class and, after the arrow, the model&#x27;s answer; in six of the twelve the true class was herbaceous vegetation" loading="lazy">
 
 The mistakes are few, and many of them involve herbaceous vegetation, taken for pasture, for crops or for forest: scrub, meadow and young trees are the same green-brown texture at this scale.
 

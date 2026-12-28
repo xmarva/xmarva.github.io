@@ -220,7 +220,7 @@ are at different versions.</p>
 
 PyTorch moves by several releases, and each of them changes kernels, defaults and warnings. huggingface-hub, which downloads the model, jumps two major versions.
 
-And these are only the packages perevod names: behind them, nearly every package it pulls in changed version too, and some were replaced outright, an HTTP library by another. None of this is a bug. It's what a range asks for.
+And these are only the packages perevod names: behind them, most of the packages it pulls in changed version too, and some were replaced outright, an HTTP library by another. None of this is a bug. It's what a range asks for.
 
 For a library, that's the deal. For a service, it's a gamble: the server you test today and the one that
 restarts next month install different code. Donald Stufft, who maintained pip and PyPI for years, drew the line
@@ -292,7 +292,7 @@ so the lock takes the plain one there and the `+cpu` build everywhere else.
 
 The hashes are what make the lock more than a list of versions. A version is a name: whoever controls the index, a mirror, or a proxy between you and it, decides which bytes stand behind it.
 
-A hash is the bytes themselves. With a hash on every line, pip switches to hash-checking mode, in which "Hashes are required for *all* requirements" and every downloaded file must match one of them <sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Reference 4: pip: secure installs and hash-checking mode; uv: uv pip compile and using uv with PyTorch.">4</a>]</sup>.
+A hash is computed from the bytes themselves. With a hash on every line, pip switches to hash-checking mode, in which "Hashes are required for *all* requirements" and every downloaded file must match one of them <sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Reference 4: pip: secure installs and hash-checking mode; uv: uv pip compile and using uv with PyTorch.">4</a>]</sup>.
 
 Try it on one small package from the lock, h11, an HTTP/1.1 library the server uses. First as locked:
 
@@ -1271,7 +1271,7 @@ run a model this small: the visitor's own device.
 
 The obvious host for a free demo used to be a Hugging Face Space with Gradio on a free CPU. That changed in July 2026: now "Gradio and Docker Spaces run on compute and require a paid plan to create", while "Static Spaces are free for everyone"<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Reference 11: Hugging Face: Spaces overview and static Spaces.">11</a>]</sup>.
 
-A static Space serves files, HTML and JavaScript, and nothing stops one of those files from being a model. [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) runs ONNX models in the browser with WebAssembly, and perevod's weights take 38 MB. So the page downloads the model once, and every translation runs on the visitor's processor: no server, and nothing typed leaves the device.
+A static Space serves files, HTML and JavaScript, and nothing stops one of those files from being a model. [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) runs ONNX models in the browser with WebAssembly, and perevod's weights take 38 MB, which in two ONNX files become 56, for a reason we'll see shortly. So the page downloads the model once, and every translation runs on the visitor's processor: no server, and nothing typed leaves the device.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/09/browser-light.png" width="760" alt="The in-browser demo. A static Hugging Face Space serves the page, the tokenizer as JSON and two ONNX files: the encoder and one decoder step. In the visitor&#x27;s browser, a JavaScript tokenizer turns the text into ids, ONNX Runtime Web runs the encoder once and the decoder step once per beam search step, and the beam search in JavaScript picks the translation" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/09/browser-dark.png" width="760" alt="The in-browser demo. A static Hugging Face Space serves the page, the tokenizer as JSON and two ONNX files: the encoder and one decoder step. In the visitor&#x27;s browser, a JavaScript tokenizer turns the text into ids, ONNX Runtime Web runs the encoder once and the decoder step once per beam search step, and the beam search in JavaScript picks the translation" loading="lazy">

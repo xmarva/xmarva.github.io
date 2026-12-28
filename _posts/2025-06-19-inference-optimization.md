@@ -116,9 +116,9 @@ The first term is the time to read the data, the second the time to compute on i
 
 The dots are the T4, measured: every weight matrix of Qwen2.5-1.5B applied to a batch of 1 to 2,048 new tokens, recorded as a CUDA graph so that the timing holds GPU work only (more on that below).
 
-They climb the slope and bend where the roofline says they should, below it. Measured memory bandwidth peaked at 224 GB/s, 70% of the datasheet's 320, and the arithmetic at 22 TFLOP/s, a third of 65.
+They climb the slope and bend as the roofline says they should, but below it and earlier than the datasheet promises, near 100 FLOP per byte. Measured memory bandwidth peaked at 224 GB/s, 70% of the datasheet's 320, and the arithmetic at 22 TFLOP/s, a third of 65.
 
-During the run the T4 sat at its 70 W power limit, and `nvidia-smi` showed its clock at 600 to 800 MHz. Datasheet numbers are ceilings; plan with measured ones.
+During the run the T4 sat at its 70 W power limit, and `nvidia-smi` showed its clock at 600 to 850 MHz. Datasheet numbers are ceilings; plan with measured ones.
 
 In time per step the same measurement looks like this:
 

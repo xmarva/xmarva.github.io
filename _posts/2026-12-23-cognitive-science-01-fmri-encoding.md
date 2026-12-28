@@ -143,8 +143,7 @@ Kay and colleagues fitted encoding models of the visual cortex to 1,750 photogra
 For one of the two people they named the right photo for 92% of the images, where chance is 0.8%<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Reference 3: Kay, K. N., Naselaris, T., Prenger, R. J., &amp; Gallant, J. L. (2008). Identifying natural images from human brain activity. Nature, 452, 352–355.">3</a>]</sup>. The two people in the scanner were two of the paper's authors.
 
 Tang's decoder does the same for language, with one more piece: a language model proposes the candidate words, since
-nobody can list every possible sentence the way you can list 120 photos. Everything to the left of the search in
-this picture is what we build.
+nobody can list every possible sentence the way you can list 120 photos. The top row of this picture is what we build.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/01/encode-decode-light.png" width="760" alt="Encoding and decoding with the same model. Encoding goes from the stimulus to the brain: the words become features, and learned weights predict each voxel&#x27;s response. Decoding goes the other way. The semantic decoder of Tang and colleagues (2023) did it by running an encoding model inside a search: a language model proposes continuations of the text decoded so far, the encoding model predicts the brain response each continuation would cause, and the candidates whose prediction is closest to the measured response are kept" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/encode-decode-dark.png" width="760" alt="Encoding and decoding with the same model. Encoding goes from the stimulus to the brain: the words become features, and learned weights predict each voxel&#x27;s response. Decoding goes the other way. The semantic decoder of Tang and colleagues (2023) did it by running an encoding model inside a search: a language model proposes continuations of the text decoded so far, the encoding model predicts the brain response each continuation would cause, and the candidates whose prediction is closest to the measured response are kept" loading="lazy">
@@ -361,8 +360,8 @@ The shape of that answer is the **haemodynamic response
 function**. A story brings two or three words a second, so at any moment a voxel's signal is the sum of its answers to
 the last dozen or more of them.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/bold-light.png" width="760" alt="What fMRI measures. A brief burst of neural activity at time zero is followed, after a delay, by a rise in oxygenated blood in that place, the BOLD signal. The canonical haemodynamic response peaks about 5 seconds after the event and dips below baseline around 15 seconds before it returns. The scanner samples it once every 2 seconds. A sentence is many such events, and its response is their sum" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/bold-dark.png" width="760" alt="What fMRI measures. A brief burst of neural activity at time zero is followed, after a delay, by a rise in oxygenated blood in that place, the BOLD signal. The canonical haemodynamic response peaks about 5 seconds after the event and dips below baseline around 15 seconds before it returns. The scanner samples it once every 2 seconds. A sentence is many such events, and its response is their sum" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/bold-light.png" width="760" alt="What fMRI measures. A brief burst of neural activity at time zero is followed, after a delay, by a rise in oxygenated blood in that place, the BOLD signal. The canonical haemodynamic response peaks about 5 seconds after the event and dips below baseline around 16 seconds before it returns. The scanner samples it once every 2 seconds. Twelve seconds of a story are 31 such events, one per word, and the response is their sum" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/bold-dark.png" width="760" alt="What fMRI measures. A brief burst of neural activity at time zero is followed, after a delay, by a rise in oxygenated blood in that place, the BOLD signal. The canonical haemodynamic response peaks about 5 seconds after the event and dips below baseline around 16 seconds before it returns. The scanner samples it once every 2 seconds. Twelve seconds of a story are 31 such events, one per word, and the response is their sum" loading="lazy">
 
 The voxels are coarse too. Logothetis estimated that *"a typical unfiltered fMRI voxel of 55 μl in size thus contains 5.5 million neurons, 2.2–5.5 × 10^10 synapses, 22 km of dendrites and 220 km of axons"*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Reference 11: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">11</a>]</sup>.
 
@@ -474,8 +473,7 @@ voxels with a ceiling above 0.3: 58.5%
 voxels with a ceiling above 0.5: 17.7%
 voxels with a ceiling above 0.7: 3.0%</code></pre>
 
-The median voxel's ceiling is modest, and only a minority of voxels have a ceiling above 0.5. From here on those are
-the **reliable voxels**, and every summary below averages over them. The set is chosen from the ten listenings
+The median voxel's ceiling is modest, and only a minority of voxels have a ceiling above 0.5. From here on those are the **reliable voxels**, and the average over them is our main number. The set is chosen from the ten listenings
 alone, before any model exists, so no model can pick the voxels it happens to predict well.
 
 ### Putting voxels on a map of the cortex
@@ -736,7 +734,7 @@ cortex_map(ceiling, "How well a perfect model of the story could predict each vo
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-02.png" alt="How far a perfect model of the story could predict each voxel. On the flat maps of the left and right hemispheres, the redder the colour, the higher the noise ceiling. The auditory cortex (AC) is among the strongest, and the red patches spread far beyond it" loading="lazy">
 
 This is a map of how strongly a story drives the cortex, before any model. The auditory cortex is brightest, as it should be: it follows the sound itself.
 
@@ -792,8 +790,7 @@ print("weight of a word there: ", lanczos(offsets).round(3))
 <pre class="tfs-printed" markdown="0"><code>seconds from the volume: [0.  0.5 1.  2.  3.  4.  5.  6.  7. ]
 weight of a word there:  [ 1.     0.89   0.608  0.    -0.135 -0.     0.024  0.     0.   ]</code></pre>
 
-A word at the volume's centre counts fully, a word 2 or 4 seconds away counts nothing, words in between count a
-little, some of them negatively. Now one matrix per story: a row per volume, a column per word.
+A word at the volume's centre counts fully, a word 2 or 4 seconds away counts nothing. In between the weight falls off, and past 2 seconds it is small and sometimes negative. Now one matrix per story: a row per volume, a column per word.
 
 ```python
 def volume_times(story):  # the centre of every volume, in seconds from the story's start
@@ -1136,7 +1133,7 @@ print("tokens per word in the test story:", round(len(ids) / len(ends), 2))
 
 <pre class="tfs-printed" markdown="0"><code>tokens per word in the test story: 1.07</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-05.png" alt="The first sixteen tokens of the test story. Under each is the token&#x27;s number, and the last token of every word is filled: undid splits into und and id, and seatbelt into seat and belt" loading="lazy">
 
 Most words are a single token; a long or rare one splits into two. The word's vector is taken at its last token,
 the highlighted chip, the first point where the model has read the whole word.
@@ -1168,7 +1165,7 @@ print(windows(1200, 511, 256))
 
 A story is longer than GPT-2's window of 1,024 tokens, and a word near its end should still see what came before. So the story goes through in overlapping windows of 511 tokens plus GPT-2's start token, one every 256 tokens.
 
-Each window after the first keeps only its last 256 positions, so every word sees at least 255 tokens of the story before it, a couple of hundred words.
+Each window after the first keeps only its last 256 positions, so every word, except near the start of the story, sees at least 255 tokens before it, a couple of hundred words.
 
 ```python
 def story_states(model, tokenizer, story, layers, body=511, stride=256, batch=8, half=True):
@@ -1232,7 +1229,7 @@ GPT-2 layer 12: mean r 0.102, on reliable voxels 0.265, best 1% of voxels 0.562
 
 Every layer of GPT-2 beats the word rate by a wide margin. To see which layer does best, and against what, draw them all with two references. One is the same network with random weights, never trained on any text.
 
-The other is English1000, the word embedding of the Huth lab's 2016 semantic maps: each word described by how often it occurs near 985 common English words<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Reference 18: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">18</a>]</sup>.
+The other is English1000, the word embedding behind the semantic maps that Huth and colleagues drew in 2016: each word described by how often it occurs near 985 common English words<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Reference 18: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">18</a>]</sup>.
 
 ```python
 torch.manual_seed(SEED)
@@ -1315,7 +1312,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>GPT-2 layer 8: mean r 0.113, on reliable voxels 0.282, best 1% of voxels 0.587</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-07.png" alt="GPT-2&#x27;s layer 8 predicts a large part of the cortex that responds to the story. On the flat maps of the two hemispheres violet is the correlation on the test story: it surrounds the auditory cortex (AC) and spreads over the temporal, parietal and frontal lobes" loading="lazy">
 
 Where word rate lit up the auditory cortex alone, GPT-2 predicts a large part of the cortex the ceiling map showed
 responding to the story: around the auditory cortex, along the temporal lobe, into the parietal cortex and the
@@ -1341,9 +1338,9 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-08.png" alt="One voxel lives on the rhythm of speech and the other on the content of the story. Red is the response measured during the test story, green GPT-2&#x27;s prediction. Above, a voxel the word and phoneme rates predict well, with r = 0.71 and a ceiling of 0.94; below, one only GPT-2 predicts, with r = 0.54 and a ceiling of 0.73" loading="lazy">
 
-Two voxels from the map. The first is the reliable voxel word rate predicts best, and GPT-2 follows it closely: its job is the sound of the words.
+Two voxels from the map. The first is the reliable voxel that word and phoneme rates predict best, and GPT-2 follows it closely: its job is the sound of the words.
 
 The second is the voxel where GPT-2 gains the most over the rates, and its response follows the model's prediction where the rates had little to say. Something in what the story says drives it.
 
@@ -1366,8 +1363,7 @@ print(f"explainable variance of the reliable voxels that GPT-2 explains: {share:
 
 <pre class="tfs-printed" markdown="0"><code>explainable variance of the reliable voxels that GPT-2 explains: 27%</code></pre>
 
-Each hexagon counts voxels. Almost none rise above the diagonal, as none should, and in the best voxels the model
-gets close to it. The printed share sums over the reliable voxels: of the variance a perfect model of the story could
+Each hexagon counts voxels. Almost none of the reliable ones rise above the diagonal, as none should, and in the best voxels the model gets close to it. On the left, where the ceiling is low, quite a few do, because there both the ceiling and r are measured with a large error. The printed share sums over the reliable voxels: of the variance a perfect model of the story could
 explain there, this is how much one layer of the smallest GPT-2 explains.
 
 ## 8. How much of the score is the rate of words
@@ -1406,7 +1402,7 @@ plt.show()
 reliable voxels, variance explained only by GPT-2: 0.075
 reliable voxels, variance the rates and GPT-2 share: 0.027</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-10.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-10.png" alt="What GPT-2 explains beyond the rates of words and phonemes. On the flat maps of the two hemispheres violet is the variance only GPT-2 explains: it surrounds the auditory cortex (AC), almost empty inside, and appears again in the parietal cortex and in the frontal one, near Broca&#x27;s area" loading="lazy">
 
 The rates and GPT-2 share only a small part of the variance. Most of what GPT-2 explains on the reliable voxels, nearly three times the shared part, it explains alone.
 
@@ -1418,7 +1414,7 @@ On this dataset, then, the tempo of speech accounts for a small part of GPT-2's 
 
 GPT-2's vector for a word depends on the words before it. How many of them matter to the brain?
 
-Here every word gets exactly $$n$$ words of context, from 1 to 64, by running GPT-2 once per word, and the sliding window above stands for the longest context, a couple of hundred words. The layer is the best one from before.
+Here GPT-2 sees $$n$$ words, from 1 to 64, the word itself included, by running once per word, and the sliding window above stands for the longest context, a couple of hundred words. The layer is the best one from before.
 
 Context in the brain has a known geography. Lerner and colleagues played people a story scrambled at the level of words, sentences and paragraphs and found that *"in early auditory cortices (A1+), brain responses were driven mainly by the momentary incoming input"*, while parietal and frontal areas *"responded reliably only when intact paragraphs were heard in a meaningful sequence"*<sup class="cite">[<a href="#ref-21" id="cite-23" data-ref="21" aria-label="Reference 21: Lerner, Y., Honey, C. J., Silbert, L. J., &amp; Hasson, U. (2011). Topographic mapping of a hierarchy of temporal receptive windows using a narrated story. Journal of Neuroscience, 31(8), 2906–2915.">21</a>]</sup>.
 
@@ -1654,7 +1650,7 @@ ax.legend(loc="lower left", fontsize=8)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-14.png" alt="From a single listening the model recognises almost every 20-second fragment. Rows are the fragments the person heard, columns the predicted ones, and the red dot is the model&#x27;s choice. All dots but the one in the last row lie on the diagonal, 97% correct" loading="lazy">
 
 From one listening, GPT-2's predictions find the right twenty seconds out of 29 almost every time, and the right ten seconds out of 58 most of the time.
 

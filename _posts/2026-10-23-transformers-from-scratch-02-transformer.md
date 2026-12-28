@@ -18,7 +18,7 @@ toc:
 <p class="tfs-links"><strong>Transformers: from scratch to production</strong> · lesson 2 of 10 · <a href="/teaching/">all lessons</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-02-the-transformer">run on Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/02_transformer.ipynb">open in Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">code on GitHub</a></p>
 
 GPT-4o, Llama 3 and DeepSeek-V3 come from different companies, learned from different data and differ in size by
-orders of magnitude. Open any of them and you find the same thing: one block, stacked. Here are four real models
+orders of magnitude. The ones that can be opened are the same thing inside: one block, stacked. Here are four real models
 drawn to scale, next to the one you will build in this lesson:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/hero-light.png" width="760" alt="Five Transformers drawn to scale, width proportional to d_model and height to the number of layers: ours is tiny next to opus-mt-en-ru, GPT-2, Llama 3.1 8B and DeepSeek-V3" loading="lazy">
@@ -121,7 +121,7 @@ print("vocabulary:", VOCAB_SIZE, "validation pairs:", len(valid))
 
 ## 1. The blueprints of real models
 
-Every model on the Hub comes with a `config.json`: a few hundred bytes that describe its shape, so that a library
+Every model on the Hub comes with a `config.json`: about a kilobyte of text that describes its shape, so that a library
 can build the right network before loading the weights into it. Download four of them:
 
 ```python
@@ -264,7 +264,7 @@ token_chips([encoding.tokens], ids=[encoding.ids])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-01.png" alt="The sentence of the course, cut into nine tokens. Under each is its number: ▁The 385, ▁rese 9581, ar 310, cher 15272, ▁said 683, ▁she 713, ▁was 378, ▁exhausted 10890 and the full stop 17" loading="lazy">
 
 `nn.Embedding` stores $$E$$ and looks rows up. Looking up a row is the same as multiplying a one-hot vector (all
 zeros except a 1 at the token's id) by $$E$$, which is why an embedding can be trained like any other layer. Rather
@@ -317,7 +317,7 @@ print("std of the entries:", round(entries.std().item(), 3))
 print("after scaling:     ", round(scaled.std().item(), 3))
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-02.png" alt="Rows of E as initialized" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-02.png" alt="The embedding values before and after the multiplication. Above, the rows of E as initialized, packed around zero; below, multiplied by √d_model, they mostly spread between −3 and 3, and a violet band between −1 and 1 marks the size of the positional signals" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>std of the entries: 0.064
 after scaling:      1.024</code></pre>
@@ -492,7 +492,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-03.png" alt="Attention weights without the division and with it. Top, undivided: the largest weight is a little over 0.4 with d_k = 4, over 0.8 with 64, and takes almost everything with 1024. Bottom, divided by √d_k: the same gentle slope at all three widths" loading="lazy">
 
 Without the division (top row), the wider the head, the more the largest score takes everything, until attention
 turns into a hard choice. With it (bottom row), the weights keep the same shape at every width. In numbers:
@@ -601,7 +601,7 @@ token_chips(
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-04.png" alt="The padding mask of three sentences. Strong violet marks the tokens that may be looked at, light violet the padding: two tokens in the first sentence, six in the second and none in the third, the longest" loading="lazy">
 
 The causal mask of the Russian sentence, one row per query: row $$t$$ may look at the violet columns, the positions
 up to and including $$t$$.
@@ -773,8 +773,7 @@ print("same output as nn.MultiheadAttention;", n_params, "parameters = 4 × (d²
 
 ## 8. Word order
 
-Attention has a blind spot: it doesn't know where anything is. Each output is a weighted average over the other
-positions, and an average doesn't depend on the order of its terms. Shuffle the words of the sentence, and the
+Attention has a blind spot: it doesn't know where anything is. Each output is a weighted average over all the positions, and an average doesn't depend on the order of its terms. Shuffle the words of the sentence, and the
 outputs are shuffled the same way, with nothing else changed:
 
 ```python
@@ -790,7 +789,7 @@ token_chips([encoding.tokens, shuffled_tokens], labels=["sentence", "shuffled"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-06.png" alt="The sentence in its order and shuffled. The same nine tokens above and below, below in a random order that starts with ▁said and ends with ▁The" loading="lazy">
 
 To attention alone, these two rows are the same sentence. For a translator that's fatal: *she said the researcher
 was exhausted* and *the researcher said she was exhausted* are different sentences with different translations.
@@ -804,8 +803,7 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).$
 - Each pair of entries is a sine and a cosine of the same frequency $$\omega_i = 10000^{-2i/d_{\text{model}}}$$.
   The frequencies fall geometrically from 1 to $$1/10000$$: the first pairs turn quickly from one position to the
   next, like the second hand of a clock; the last ones barely move over a whole sentence, like the hour hand.
-  Together they give every position a distinct pattern, the way the hands of a clock tell every minute of a day
-  apart.
+  Together they give every position a distinct pattern, the way the hands of a clock tell apart every minute of its twelve hours.
 - The values lie between $$-1$$ and $$1$$, the size of the scaled embeddings they are added to (section 3).
 
 ```python
@@ -858,7 +856,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-07.png" alt="Positional encoding: fast hands at the top" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-07.png" alt="The positional encoding and how alike positions are. Left, a map of 64 positions by 256 components whose bands alternate quickly at the top and hardly change at the bottom. Right, the dot product of two positions by the distance between them: the three curves, measured from positions 0, 20 and 100, coincide and fall from almost 130 to a little over 60" loading="lazy">
 
 On the left, every column is one position's vector: the top rows alternate fast, the bottom rows hardly change. On the right, the three curves lie on top of each other, and the similarity falls as positions move apart.
 
@@ -905,7 +903,7 @@ attention:    263168 parameters</code></pre>
 **Residual connection.** Every sub-layer's output is *added* to its input,
 $$\mathbf{x} + \operatorname{Sublayer}(\mathbf{x})$$<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR.">2</a>]</sup>. A
 sub-layer then only has to learn a correction to what is already there, rather than rebuild the whole vector. And
-during training, the gradient flows back through the "+" undiminished, however many layers are stacked. One
+during training, the gradient crosses every "+" on the way back undiminished, however many layers are stacked. One
 useful way to picture the result is a **residual stream**
 <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Reference 3: Elhage, N. et al. (2021). A Mathematical Framework for Transformer Circuits. Where the &quot;residual stream&quot; comes from.">3</a>]</sup>: a vector per token that
 runs from the embedding to the output, with every sub-layer reading from it and adding its contribution back.
@@ -1225,7 +1223,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>top prediction = the token the decoder just read: 100.0% of positions</code></pre>
 
-<img class="tfs-output" src="/assets/posts/tfs/02/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/output-09.png" alt="The untrained model repeats what it reads. The two rows, what it reads and what it predicts, are identical: &lt;bos&gt;, ▁Ты, ▁недостаточно, ▁большая, the comma, ▁чтобы, ▁идти, ▁плавать, ▁одной and the full stop" loading="lazy">
 
 The untrained model is a parrot: at every position it predicts the token it has just read. That's not a bug, and
 the explanation joins two sections of this lesson. The residual stream carries the input embedding

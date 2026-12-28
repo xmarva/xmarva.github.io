@@ -60,11 +60,11 @@ def calc_quotient(a, b, c, d):
     return a / b / c / d
 def process_data(a, b, c, d):
     s = calc_sum(a, b, c, d)
-    d = calc_diff(a, b, c, d)
+    diff = calc_diff(a, b, c, d)
     p = calc_product(a, b, c, d)
     q = calc_quotient(a, b, c, d)
     print("Sum: ", s)
-    print("Difference: ", d)
+    print("Difference: ", diff)
     print("Product: ", p)
     print("Quotient: ", q)
 ```
@@ -86,13 +86,13 @@ def calc_quotient(a, b, c, d):
 
 def process_data(a, b, c, d):
     s = calc_sum(a, b, c, d)
-    d = calc_diff(a, b, c, d)
+    diff = calc_diff(a, b, c, d)
     p = calc_product(a, b, c, d)
     q = calc_quotient(a, b, c, d)
     
     results = {
         "Sum": s,
-        "Difference": d,
+        "Difference": diff,
         "Product": p,
         "Quotient": q
     }
@@ -121,24 +121,21 @@ def calc_difference(a, b):
 
 The comments are not very descriptive or helpful in understanding the purpose of the functions.
 
-The first comment is trivial and adds no additional information. The second comment repeats what the function name already tells us.
+The first comment is trivial and adds no additional information. The second one would at best repeat the function name, and it is wrong: it announces a sum where the code subtracts.
 
 ```python
 def calc_sum(a, b):
     """
     This function calculates the sum of two numbers `a` and `b`.
-    The function takes in two keyword arguments, `a` and `b`, and returns their sum.
+    The function takes in two arguments, `a` and `b`, and returns their sum.
     """
-    # calculate the sum of `a` and `b`
-    c = a + b
-    return c
+    return a + b
 
 def calc_difference(a, b):
     """
     This function calculates the difference between two numbers `a` and `b`.
-    The function takes in two keyword arguments, `a` and `b`, and returns the difference of `a` and `b`.
+    The function takes in two arguments, `a` and `b`, and returns the difference of `a` and `b`.
     """
-    # calculate the difference between `a` and `b`
     return a - b
 ```
 
@@ -166,7 +163,7 @@ weather_app/
         data_processing.py
 ```
 
-`weather.py` is the main module that the user interacts with, which provides a single function to get the current weather information.
+`weather.py` is the main module that the user interacts with, which provides a single function to get the current weather information (the lines that import `utils` are left out):
 
 ```python
 def get_current_weather(city: str) -> dict:
@@ -255,7 +252,7 @@ Each test case tests a single operation in the calculator module and uses the `a
 
 If any test fails, an error will be raised, and the test result will be reported as failed.
 
-For debugging we can use the `print` statement to print the intermediate results or the values of variables in the code, or use a debugger such as `pdb` to step through the code and inspect the values of variables.
+For debugging we can use the `print` function to print the intermediate results or the values of variables in the code, or use a debugger such as `pdb` to step through the code and inspect the values of variables.
 
 ```python
 import calculator
@@ -333,7 +330,7 @@ except ZeroDivisionError as error:
     print("Please provide a non-zero value for division")
 ```
 
-The code inside the `try` block may raise a `ZeroDivisionError` exception. 
+The code inside the `try` block divides by zero, and Python raises a `ZeroDivisionError` exception. 
 
 The `except` block handles the exception and prints a helpful error message to the user. 
 
@@ -363,7 +360,7 @@ This way the program can continue running even when unexpected errors occur and 
 
 ## 🔑 Use Keyword Arguments
 
-Keyword arguments are a powerful feature of Python that allows you to specify default values for function arguments and make your code more readable and flexible.
+In Python an argument can have a default value, and the caller can pass it by name, as a keyword argument. Both make your code more readable and flexible.
 
 Using keyword arguments can also help you reduce the number of lines of code in your programs and make them easier to understand.
 
@@ -421,7 +418,7 @@ We follow the Zen of Python by:
 
 - Writing straightforward code (e.g. the `sort_data` function)
 - Choosing meaningful names for variables and functions (e.g. `calculate_average_score`)
-- Keeping the code flat and avoiding nested structures where possible (e.g. the flatten function)
+- Keeping data and code flat where possible (e.g. the `flatten` function, which turns a list of lists into one list)
 - Being explicit and transparent in our code (e.g. using return statements)
 
 ## 🛠 Refactor Your Code Regularly

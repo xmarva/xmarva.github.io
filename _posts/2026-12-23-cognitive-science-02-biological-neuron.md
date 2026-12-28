@@ -386,11 +386,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-02.png" alt="The same cell at three steps of current. At 50 pA the voltage rises and stays up without a single spike. At 110 pA there are 11 spikes in a second, further and further apart. At 210 pA there are 24, crowded at first and more spread out later" loading="lazy">
 
 Below 60 pA the cell only charges up and holds. At 110 pA it fires, and the gaps between its spikes grow as the second goes on.
 
-At 210 pA the first two spikes come 12 ms apart and the last ones about 45 ms apart. The cell slows itself down. Neurophysiologists call it **spike-frequency adaptation**, and it is the first thing the textbook model will get wrong.
+At 210 pA the first two spikes come 12 ms apart and the last ones about 50 ms apart. The cell slows itself down. Neurophysiologists call it **spike-frequency adaptation**, and it is the first thing the textbook model will get wrong.
 
 ```python
 spike = [s for s in steps if s["pA"] == 110][0]
@@ -536,7 +536,7 @@ table(
 
 The plain model fires far too often at every current: 31 spikes against the cell's 2 at 70 pA, 177 against 24 at 210 pA. Its rhythm never changes either.
 
-At 210 pA it fires about every 6 ms from the first spike to the last, while the cell's intervals stretch from 12 ms to about 45. The parameters explain it.
+At 210 pA it fires about every 6 ms from the first spike to the last, while the cell's intervals stretch from 12 ms to about 50. The parameters explain it.
 
 After a spike the model resets to −52 mV, a few millivolts under its threshold of −45 mV, and nothing in it remembers that it has just fired, so it climbs back at once.
 
@@ -643,7 +643,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-03.png" alt="How fast each fires" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-03.png" alt="The simple model fires without a brake, and the model with adaptation follows the cell. Left, the spikes per second each current produces, on a log scale. Right, the time from one spike to the next at 210 pA, from the first interval to the last. Red is the cell, dashed grey the simple model and green the model with adaptation" loading="lazy">
 
 ```python
 step = [s for s in firing if s["pA"] == 130][0]
@@ -672,7 +672,7 @@ plt.show()
 
 With 36 pA added per spike and a decay time of 200 ms, the model fires within two spikes of the cell at every current from 70 to 210 pA, and its rhythm slows the way the cell's does. It slows a little late.
 
-At 210 pA its first intervals are 7, 8 and 12 ms where the cell's are 12, 30 and 37, and then both settle in the forties. On the voltage trace the two drift apart by a few milliseconds per spike and keep roughly the same pace.
+At 210 pA its first intervals are 7, 8 and 12 ms where the cell's are 12, 30 and 37, and then both settle in the forties. On the voltage trace, at 130 pA, the two drift apart by some twenty milliseconds per spike and keep roughly the same pace.
 
 <div class="callout" markdown="1">
 <p class="callout-label">For engineers</p>
@@ -843,7 +843,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-05.png" alt="Two seconds of input to 1,278 synapses, and the cell" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-05.png" alt="Two seconds of input to 1,278 synapses, and the cell&#x27;s answer" loading="lazy">
 
 Every dot is one presynaptic spike. Amber dots excite their segment, violet ones inhibit it; within each band the basal segments come first, sorted by distance from the soma, then the apical ones.
 
@@ -927,11 +927,11 @@ fig.suptitle(f"The cell around its spike at {peak} ms, coloured by voltage", y=0
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-07.png" alt="The cell around one spike, coloured by voltage. Seven frames, from 40 milliseconds before the spike to 30 after it. First several branches of the tuft light up, at the top; at the spike the area of the soma glows; ten milliseconds later the whole apical trunk is lit, and by thirty the tree has gone almost completely dark" loading="lazy">
 
 Forty milliseconds before the spike the tree is calm. Twenty milliseconds before, several branches of the tuft at the top are already near −20 mV: their synapses have ignited NMDA spikes, a millimetre away from the soma, and the soma doesn't feel them yet.
 
-At the spike the voltage peaks around the soma and the action potential floods back into the basal dendrites. Ten milliseconds later the long apical trunk is still depolarised, and thirty milliseconds after, the whole tree is calm again.
+At the spike the voltage peaks around the soma and the action potential floods back into the basal dendrites. Ten milliseconds later it is the long apical trunk's turn, and thirty milliseconds after the spike the whole tree is calm again.
 
 Hay's model was built to reproduce this kind of conversation between the two ends of the cell.
 
@@ -1216,7 +1216,7 @@ plt.show()
 
 The transplant works. On our 256 test simulations the PyTorch copy of the authors' network scores an AUC of 0.9917 and explains 94.4% of the voltage, where the paper's preprint reports 0.9911 and 94.6%. It catches 18% of the spikes at 0.1% false alarms, four times as many as the linear model.
 
-On the trace it rides the peaks the linear model flattens, and its spike probability jumps at the real spikes. It is fast too: 1,536 seconds of the cell's life take 12 seconds on a T4.
+On the trace it rides the peaks the linear model flattens, and its spike probability jumps at the real spikes, and once more near the end, where there is none. It is fast too: 1,536 seconds of the cell's life take 12 seconds on a T4.
 
 ## 7. Where the depth comes from
 
@@ -1426,7 +1426,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>the eight strongest filters: [  8 114  85  66   6   4  89 116]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-11.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-11.png" alt="Three spatiotemporal templates of the first layer. In columns, filters 89, 4 and 66; above, the excitatory synapses, below, the inhibitory ones. From left to right run the milliseconds into the past, from top to bottom the dendritic segments, basal above the black line and apical below it. Amber is a positive weight and violet a negative one" loading="lazy">
 
 Each template is a pattern across the whole tree. Filter 89 weighs recent excitation up and recent inhibition down, and how far back it looks depends on where the synapse sits.
 
@@ -1596,13 +1596,13 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-12.png" alt="Four learning rules on Fashion-MNIST" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-12.png" alt="Four learning rules on Fashion-MNIST. Left, the test accuracy epoch by epoch: green for backpropagation, violet for feedback alignment, amber for the direct version and grey for the control, which trains only the output layer. Right, in degrees, the angle between the forward weights and the feedback matrix (solid) and the angle between the teaching signal and the one backpropagation would have sent (dashed). All four angles close over time" loading="lazy">
 
 The three rules that train the hidden layers end close together after 20 epochs: backprop at 86.6%, feedback
 alignment at 85.7%, direct feedback alignment at 87.7%. Training only the output layer on top of random
 hidden layers stops at 81.2%, so the hidden layers do learn something from random feedback.
 
-The angles show how. Two random matrices of this size start at about 90° to each other. After one epoch the output layer's forward weights are at about 70° to the feedback matrix, and after twenty at 56° for feedback alignment and 48° for the direct version.
+The angles show how. Two random matrices of this size start at about 90° to each other. After one epoch the output layer's forward weights are at 71° to the feedback matrix for feedback alignment and 63° for the direct version, and after twenty at 56° and 48°.
 
 The teaching signal that reaches the last hidden layer turns with them: it ends at 52° and 47° to the signal backprop would have sent, well inside the 90° that learning needs. The network bends its own forward weights until the fixed random feedback becomes a usable approximation of the gradient.
 
@@ -1716,7 +1716,7 @@ plt.show()
 after 120,000 patches the weights have length 1.003
 cosine with the first component 0.99, with the plane of the first two 1.00</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-13.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-13.png" alt="A single Hebbian neuron finds the first principal component. Left, as thousands of patches go by, the weights approach the plane of components 1 and 2 (green, the cosine with that plane) and the first component alone (grey). Right, the weights of Oja&#x27;s neuron and the first two components drawn as images; the neuron looks like a negative of component 1" loading="lazy">
 
 Within a thousand or two patches the neuron's weights fall into the plane of the first two components, and by about ten thousand they point along the first one, with a few wobbles on the way.
 
@@ -1769,9 +1769,9 @@ tiles(
 variance share of each component, %: [17.7 15.7  6.4  5.7  4.2  3.3  3.1  2.3  2.2  2.1  2.   1.5  1.5  1.4
   1.3  1.3]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-14.png" alt="Sixteen Hebbian neurons above and the principal components below. Almost all pairs agree, some with the sign flipped; only the fourteenth and the fifteenth differ" loading="lazy">
 
-Sixteen neurons with sixteen local rules reproduce the first sixteen principal components, fourteen of them with a cosine of 0.97 or more. The fourteenth and fifteenth components carry the same 1.3% of the variance each, and their two neurons share the pair between them, at 0.69 and 0.68.
+Sixteen neurons with sixteen local rules reproduce the first sixteen principal components, fourteen of them with a cosine of 0.97 or more. The fourteenth and fifteenth components carry nearly the same share of the variance, 1.4% and 1.3%, and their two neurons share the pair between them, at 0.69 and 0.68.
 
 The components are the familiar ones of natural images: gradients first, then stripes of rising frequency, each spread over the whole patch. Sanger's network compresses its input as well as any linear code can, in the least-squares sense, which is the "optimal" in his title.
 
@@ -1829,7 +1829,7 @@ tiles(
 
 <pre class="tfs-printed" markdown="0"><code>17% of the 144 coefficients active per patch, 7.8% of the patch left unexplained</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/output-15.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/output-15.png" alt="A sparse code for photographs, with 144 learned elements. Almost every cell holds a short edge or a bar, each with its own place and tilt, and a few hold only a soft blob" loading="lazy">
 
 With λ = 0.5, about 17% of the 144 coefficients are active for a typical patch, and the reconstruction leaves 8% of the patch unexplained. The dictionary is the result.
 
@@ -1884,7 +1884,7 @@ neurons and of how the brain learns.
 
 The evidence against the claim fills most of this lesson. The point neuron has no dendrites, and the dendrites are where a cortical cell does much of its computing: NMDA spikes in single branches, the tuft and the soma detecting that their inputs coincided, an adaptation current that gives the cell a memory of its last few hundred milliseconds.
 
-Copying one simulated cell took a network of seven layers, and the NMDA receptors are what the depth is for. Backpropagation, the rule that trained every deep network in this lesson, needs a mirrored backward pathway the cortex doesn't have.
+Copying one simulated cell took a network of seven layers, and the NMDA receptors are what the depth is for. Backpropagation, the rule that trained every network that imitates the cell, needs a mirrored backward pathway the cortex doesn't have.
 
 The evidence for the claim is real and narrower. A deep enough artificial network is an excellent model of a neuron, which is why the transplant works.
 
@@ -1943,13 +1943,7 @@ senses report with what it already expects, and visual illusions show the expect
 33. {:#ref-33} Azevedo, F. A. C., Carvalho, L. R. B., Grinberg, L. T., et al. (2009). [Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain](https://doi.org/10.1002/cne.21974). *Journal of Comparative Neurology*, 513(5), 532–541.
 {: .tfs-refs}
 
-The figures and plots built from the simulations of Beniaguev et al. (the hero figure, the cell in section 1, the
-
-cover and the outputs of sections 4 to 8) are adapted from their CC BY-SA 4.0 data and shared under
-
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The plots of sections 2 and 3 show data of the
-
-Allen Cell Types Database; image credit, Allen Institute.
+The figures and plots built from the simulations of Beniaguev et al. (the hero figure, the cell in section 1, the cover and the outputs of sections 4 to 8) are adapted from their CC BY-SA 4.0 data and shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The plots of sections 2 and 3 show data of the Allen Cell Types Database; image credit, Allen Institute.
 
 
 

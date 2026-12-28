@@ -124,8 +124,8 @@ with $$k_t$$ of unit length and $$\beta_t \in (0, 1)$$, a writing strength the l
 
 With $$\beta_t = 1$$, the old value under $$k_t$$ is erased and the new one is stored exactly. A layer that writes this way is called *DeltaNet*. In the space of values, one write looks like this:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/hybrid-attention/delta-step-light.png" width="760" alt="One write of the delta rule, drawn in the space of values. The memory returns an old value for the key; the new value is elsewhere; the error is the arrow between them. A write of strength 0.5 moves the memory&#x27;s answer halfway along the error, a write of strength 1 lands on the new value exactly. Plain addition would instead add the new value to the old one" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/hybrid-attention/delta-step-dark.png" width="760" alt="One write of the delta rule, drawn in the space of values. The memory returns an old value for the key; the new value is elsewhere; the error is the arrow between them. A write of strength 0.5 moves the memory&#x27;s answer halfway along the error, a write of strength 1 lands on the new value exactly. Plain addition would instead add the new value to the old one" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/hybrid-attention/delta-step-light.png" width="760" alt="One write of the delta rule, drawn in the space of values. The memory returns an old value for the key; the new value is elsewhere; the error is the dashed line between them. A write of strength 0.5 moves the memory&#x27;s answer halfway along the error, a write of strength 1 lands on the new value exactly. Plain addition would instead add the new value to the old one" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/hybrid-attention/delta-step-dark.png" width="760" alt="One write of the delta rule, drawn in the space of values. The memory returns an old value for the key; the new value is elsewhere; the error is the dashed line between them. A write of strength 0.5 moves the memory&#x27;s answer halfway along the error, a write of strength 1 lands on the new value exactly. Plain addition would instead add the new value to the old one" loading="lazy">
 
 Side by side, the three memories differ in what they keep and in how a new pair changes it:
 
@@ -274,7 +274,7 @@ Kimi Linear's released model has 27 layers, so its 3:1 turns into 20 recurrent l
 
 Kimi K3, 93 layers deep, adds an extra attention layer at the top, "ensuring that the final layer always performs global attention"<sup class="cite">[<a href="#ref-18" id="cite-22" data-ref="18" aria-label="Reference 18: Kimi Team (2026). Kimi K3: open frontier intelligence. arXiv.">18</a>]</sup>. All of them spread the attention layers evenly through the depth.
 
-The second group shrinks the cache in another way. gpt-oss and Gemma use softmax attention in every layer, but most of their layers see only a sliding window of recent tokens: 128 in gpt-oss, where windowed and full layers alternate<sup class="cite">[<a href="#ref-19" id="cite-23" data-ref="19" aria-label="Reference 19: OpenAI (2025). gpt-oss-120b &amp; gpt-oss-20b model card. arXiv.">19</a>]</sup>, and 1,024 in Gemma 3, with five windowed layers for every full one<sup class="cite">[<a href="#ref-20" id="cite-24" data-ref="20" aria-label="Reference 20: Gemma Team (2025). Gemma 3 technical report. arXiv.">20</a>]</sup>.
+The second group shrinks the cache in another way. gpt-oss and Gemma use softmax attention in every layer, but many of their layers see only a sliding window of recent tokens: 128 in gpt-oss, where windowed and full layers alternate<sup class="cite">[<a href="#ref-19" id="cite-23" data-ref="19" aria-label="Reference 19: OpenAI (2025). gpt-oss-120b &amp; gpt-oss-20b model card. arXiv.">19</a>]</sup>, and 1,024 in Gemma 3, with five windowed layers for every full one<sup class="cite">[<a href="#ref-20" id="cite-24" data-ref="20" aria-label="Reference 20: Gemma Team (2025). Gemma 3 technical report. arXiv.">20</a>]</sup>.
 
 Gemma 4 kept the ratio. A window is the opposite trade to a recurrent state: it keeps recent tokens exactly and forgets older ones completely, while a state keeps a blurred summary of everything.
 
@@ -307,7 +307,7 @@ The Kimi Linear authors measured decoding with a million tokens of context and p
 
 The recurrent layer pays off only where the cache grows large, and a single layer on one GPU shows where that starts.
 
-I timed one layer with 16 heads of 128 dimensions, about the size of a Gated DeltaNet layer in Qwen3-Next, in two situations: reading a prompt of $$n$$ tokens at once, and writing one new token after $$n$$ tokens.
+I timed one layer with 16 heads of 128 dimensions, with about half the state of a Gated DeltaNet layer in Qwen3-Next, in two situations: reading a prompt of $$n$$ tokens at once, and writing one new token after $$n$$ tokens.
 
 Softmax attention runs through PyTorch's fused attention kernel in half precision. Gated DeltaNet runs my plain-PyTorch chunked version in single precision, a Python loop over chunks of 64. The comparison is tilted against the recurrent layer on purpose: if it wins anyway, it wins on arithmetic, not on engineering.
 
@@ -321,7 +321,7 @@ Reading a prompt, softmax attention is faster up to 8K tokens, which is no surpr
 
 From 512 to 65,536 tokens, a sequence 128 times longer, the attention layer gets 8,600 times slower and the recurrent one 124 times slower. The curves cross between 8K and 16K tokens, and at 65K the recurrent layer is 4.2 times faster.
 
-Writing a token is where the cache costs most. Attention reads the keys and values of every earlier token, 512 MiB at 65K tokens in this one layer, and its time grows in proportion, from 0.08 ms to 3.7 ms. The recurrent layer updates a state of 1 MiB and takes 0.2 ms at any length; at that size the time is mostly the overhead of launching a few small GPU kernels.
+Writing a token is where the cache costs most. Attention reads the keys and values of every earlier token, 512 MiB at 65K tokens in this one layer, and its time grows with them, from 0.08 ms to 3.7 ms. The recurrent layer updates a state of 1 MiB and takes 0.2 ms at any length; at that size the time is mostly the overhead of launching a few small GPU kernels.
 
 From about 2K tokens on, the recurrent step is faster, and at 65K it is 16 times faster.
 
