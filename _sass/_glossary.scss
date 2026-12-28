@@ -353,8 +353,13 @@ html[data-theme="dark"] {
     margin-top: 0.7rem;
   }
 
+  > table + div.highlighter-rouge,
+  > .bootstrap-table + div.highlighter-rouge {
+    margin-top: 1.4rem;
+  }
+
   .gl-out {
-    margin: 0.7rem 0 0;
+    margin: 0.7rem 0 1.1rem;
     padding: 0 0 0 1rem;
     border: 0;
     border-left: 2px solid var(--g-line);
@@ -733,6 +738,636 @@ html[data-theme="dark"] {
   font-size: 0.95rem;
 }
 
+// ---- shared by the pictures below: a row of choices, a slider, a few numbers
+.gl .gl-choose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+
+  button {
+    padding: 0.26rem 0.7rem;
+    border: 1px solid var(--g-line);
+    border-radius: 7px;
+    background: none;
+    color: var(--g-muted);
+    font: inherit;
+    font-size: 0.86rem;
+
+    &:hover {
+      border-color: var(--gl-chosen);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--gl-chosen) 13%, transparent);
+      color: var(--gl-chosen);
+      font-weight: 500;
+    }
+  }
+}
+
+.gl .gl-slide {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+
+  span {
+    flex: none;
+    min-width: 6.4rem;
+  }
+
+  b {
+    color: var(--gl-chosen);
+    font-weight: 500;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--gl-chosen);
+  }
+}
+
+.gl .gl-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1.15rem 0 0;
+
+  dt {
+    color: var(--g-muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---- the causal mask
+.gl-mask {
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    background: none;
+    color: inherit;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: 0.42rem 0.2rem;
+    border: 0;
+    font-size: 0.86rem;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  th {
+    color: var(--g-muted);
+  }
+
+  th button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: right;
+    padding-right: 0.6rem;
+  }
+
+  td:not(:first-child) {
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--g-ink) 9%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  td.is-hidden:not(:first-child) {
+    background: color-mix(in srgb, var(--g-ink) 2.5%, transparent);
+    color: var(--g-muted);
+  }
+
+  tr.is-on {
+    th {
+      color: var(--g-ink);
+      font-weight: 500;
+    }
+
+    td:not(.is-hidden, :first-child) {
+      background: var(--gl-chosen);
+      color: var(--global-bg-color);
+    }
+  }
+}
+
+// ---- multi-head attention
+.gl-sides {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2rem 2.2rem;
+}
+
+.gl .gl-maps {
+  display: grid;
+  grid-template-columns: repeat(4, 50px);
+  gap: 7px;
+  margin-top: 0.6rem;
+
+  button {
+    padding: 3px;
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+    background: none;
+
+    &:hover {
+      border-color: var(--gl-chosen);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--gl-chosen);
+      box-shadow: 0 0 0 1px var(--gl-chosen);
+    }
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    fill: var(--g-ink);
+  }
+}
+
+.gl-pairs {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+
+  > div {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 3px;
+  }
+
+  button,
+  i {
+    padding: 0.05rem 0.5rem;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--g-ink);
+    font: inherit;
+    line-height: 1.5;
+    text-align: right;
+  }
+
+  i {
+    text-align: left;
+  }
+
+  .is-on {
+    background: var(--gl-chosen);
+    color: var(--global-bg-color);
+  }
+
+  .is-near {
+    background: color-mix(in srgb, var(--gl-chosen) 16%, transparent);
+  }
+
+  .gl-lines {
+    height: 100%;
+    min-height: 0;
+
+    path {
+      stroke: color-mix(in srgb, var(--g-ink) 15%, transparent);
+    }
+
+    .is-on {
+      stroke: var(--gl-chosen);
+    }
+  }
+}
+
+.gl-heads .gl-says {
+  min-height: 3.2rem;
+
+  b {
+    font-weight: 500;
+  }
+}
+
+// ---- LoRA: 768 numbers are var(--s) wide, B stands to the left of the correction and A lies on top of it
+.gl .gl-scale {
+  --s: 176px;
+  --thin: max(1.5px, calc(var(--s) * var(--r) / 768));
+  display: flex;
+  align-items: flex-end;
+  gap: 1.3rem;
+  margin-top: 1.3rem;
+
+  > b {
+    height: calc(var(--s) + 1.9rem);
+    color: var(--g-muted);
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: var(--s);
+  }
+
+  small {
+    display: block;
+    height: 1.9rem;
+    padding-top: 0.45rem;
+    color: var(--g-muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+
+    span {
+      color: inherit;
+    }
+  }
+
+  i {
+    display: block;
+    border-radius: 2px;
+    background: var(--gl-chosen);
+    transition:
+      width 0.2s,
+      height 0.2s;
+  }
+
+  .gl-w,
+  .gl-ba {
+    width: var(--s);
+    height: var(--s);
+    background: color-mix(in srgb, var(--g-ink) 13%, transparent);
+  }
+
+  .gl-ba {
+    background: color-mix(in srgb, var(--gl-chosen) 12%, transparent);
+  }
+
+  .gl-product {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px;
+  }
+
+  .gl-a {
+    grid-column: 2;
+    width: var(--s);
+    height: var(--thin);
+  }
+
+  .gl-b {
+    width: var(--thin);
+    height: var(--s);
+  }
+
+  .gl-product small {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    margin-top: -4px;
+  }
+}
+
+.gl-lora .gl-slide {
+  margin: 0;
+}
+
+// ---- adapters: one layer of BERT
+.gl-bert {
+  position: relative;
+  width: 290px;
+  font-size: 0.84rem;
+  text-align: center;
+
+  p {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  span {
+    position: relative;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--g-ink) 7%, transparent);
+  }
+
+  .is-on {
+    background: var(--gl-chosen);
+    color: var(--global-bg-color);
+  }
+
+  // what a method adds is there only while the method is chosen
+  i,
+  .gl-bow {
+    visibility: hidden;
+
+    &.is-on {
+      visibility: visible;
+    }
+  }
+
+  .gl-new {
+    width: 12px;
+    height: 1.7rem;
+    border-radius: 3px;
+  }
+}
+
+.gl-input {
+  margin-bottom: 1rem !important;
+  padding-right: 48px !important;
+}
+
+.gl-output {
+  margin-top: 1rem !important;
+}
+
+.gl-layer {
+  position: relative;
+  padding: 0.9rem 0.9rem 0.2rem;
+  border: 1px solid var(--g-line);
+  border-radius: 9px;
+
+  em {
+    position: absolute;
+    right: 0.7rem;
+    bottom: 0.25rem;
+    color: var(--g-muted);
+    font-size: 0.8rem;
+    font-style: normal;
+  }
+}
+
+.gl-block {
+  padding: 0.35rem 0.6rem 0.95rem;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--g-ink) 3.5%, transparent);
+
+  small {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--g-muted);
+    font-size: 0.8rem;
+  }
+
+  p {
+    gap: 1.05rem;
+  }
+
+  span {
+    min-width: 2.6rem;
+    font-family: var(--font-mono);
+  }
+
+  i {
+    position: absolute;
+  }
+
+  .gl-strip {
+    top: 0;
+    right: -6px;
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .gl-front {
+    top: 0;
+    left: -6px;
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .gl-bias {
+    bottom: -9px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  .gl-times {
+    bottom: -9px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 16px;
+  }
+}
+
+.gl-bow {
+  display: block;
+  width: 58px;
+  height: 20px;
+  margin: 0.35rem auto;
+
+  &.is-on {
+    background: none !important;
+  }
+
+  path {
+    fill: var(--gl-chosen);
+  }
+}
+
+.gl-peft {
+  .gl-says {
+    min-height: 7.9rem;
+    margin-top: 0.2rem;
+  }
+
+  .gl-facts {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+}
+
+// ---- positional encoding
+.gl-table {
+  position: relative;
+  margin: 0.4rem 0 1.1rem;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 170px;
+    border-radius: 5px;
+    image-rendering: pixelated;
+  }
+}
+
+html[data-theme="dark"] .gl-table canvas {
+  filter: invert(1);
+}
+
+.gl-here {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: calc(100% / 64);
+  min-width: 5px;
+  border: 1.5px solid var(--gl-chosen);
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+
+.gl-curve {
+  display: block;
+  width: 100%;
+  height: 104px;
+  margin-top: 0.4rem;
+  overflow: visible;
+
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .gl-axis {
+    stroke: var(--g-line);
+  }
+
+  .gl-shape {
+    stroke: var(--gl-chosen);
+    stroke-width: 2;
+  }
+}
+
+.gl-position .gl-slide input {
+  margin: 0;
+}
+
+.gl-position .gl-says {
+  min-height: 3.2rem;
+}
+
+// ---- RLHF
+.gl .gl-asked {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  b {
+    font-weight: 500;
+  }
+
+  small {
+    flex: none;
+    color: var(--g-muted);
+    font-size: 0.86rem;
+  }
+}
+
+.gl-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+
+  button {
+    min-height: 9.6rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--g-line);
+    border-radius: 9px;
+    background: none;
+    color: var(--g-ink);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: top;
+
+    &:hover:not(:disabled) {
+      border-color: var(--gl-chosen);
+    }
+  }
+
+  span,
+  small {
+    display: block;
+  }
+
+  small {
+    margin-bottom: 0.3rem;
+    color: var(--g-muted);
+    font-size: 0.82rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+
+.is-done .gl-answers button {
+  opacity: 1;
+
+  &:first-child {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--gl-chosen) 11%, transparent);
+  }
+
+  &:last-child span {
+    color: var(--g-muted);
+  }
+}
+
+.gl-taste {
+  margin-top: 1rem;
+
+  p:not(.gl-side) {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  i {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(color-mix(in srgb, var(--g-ink) 32%, transparent) 0 0) center / 1px 100% no-repeat color-mix(in srgb, var(--g-ink) 6%, transparent);
+  }
+
+  b {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--gl-chosen);
+    transition:
+      width 0.25s,
+      left 0.25s;
+  }
+}
+
 // ---------------------------------------------------------------- a term in a lesson and its card
 #markdown-content a.gl-word {
   color: inherit;
@@ -861,5 +1496,95 @@ html[data-theme="dark"] {
     button {
       padding: 0.4rem 0.5rem;
     }
+  }
+
+  .gl-mask {
+    table {
+      border-spacing: 2px;
+    }
+
+    th,
+    td {
+      padding: 0.42rem 0;
+      font-size: 0.74rem;
+    }
+
+    th button {
+      padding-right: 0.3rem;
+    }
+
+    td:not(:first-child) {
+      font-size: 0.68rem;
+    }
+  }
+
+  .gl-sides {
+    grid-template-columns: 1fr;
+  }
+
+  .gl .gl-maps {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  .gl .gl-scale {
+    --s: 112px;
+    gap: 0.6rem;
+
+    > b {
+      height: calc(var(--s) + 2.7rem);
+    }
+
+    small {
+      height: 2.7rem;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+
+    .gl-product small {
+      display: block;
+    }
+
+    .gl-product small > span {
+      display: block;
+    }
+  }
+
+  .gl .gl-facts {
+    gap: 0.7rem;
+
+    dd {
+      font-size: 1.1rem;
+    }
+  }
+
+  .gl-bert {
+    margin: 0 auto;
+  }
+
+  .gl-peft {
+    .gl-says {
+      min-height: 6.3rem;
+    }
+
+    .gl-facts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .gl-table canvas {
+    height: 130px;
+  }
+
+  .gl-answers {
+    grid-template-columns: 1fr;
+
+    button {
+      min-height: 0;
+    }
+  }
+
+  .gl-taste p:not(.gl-side) {
+    grid-template-columns: 7.6rem 1fr;
   }
 }

@@ -1,0 +1,14 @@
+{%- comment -%}
+  The table of sines and cosines for d = 256 and the first 64 positions (the faster 64 of the 128 pairs are drawn, sines above, cosines below), and
+  under it the dot products of the chosen position with all of them. Both are computed by assets/js/glossary.js.
+{%- endcomment -%}
+<figure class="gl-play gl-position" data-place="{{ page.play.place }}">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="both" aria-pressed="true">{{ page.play.both }}</button><button type="button" data-kind="sine" aria-pressed="false">{{ page.play.sine }}</button></div>
+  <p class="gl-side">{{ page.play.table }}</p>
+  <div class="gl-table"><canvas width="64" height="128" aria-hidden="true"></canvas><i class="gl-here"></i></div>
+  <p class="gl-side">{{ page.play.alike }}</p>
+  <svg class="gl-curve" viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true"><path class="gl-axis" d="M0 119.5H640"/><path class="gl-shape" d=""/></svg>
+  <label class="gl-slide" hidden><span>{{ page.play.position }} <b data-is="place">20</b></span><input type="range" min="0" max="63" step="1" value="20"></label>
+  <p class="gl-says" aria-live="polite" data-both="{{ page.play.says_both }}" data-sine="{{ page.play.says_sine }}" data-zero="{{ page.play.says_zero }}"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -35,23 +35,47 @@
         en: Several attentions side by side, each looking for something of its own.
         ru: Несколько вниманий сразу, и каждое высматривает что-то своё.
         es: Varias atenciones a la vez, cada una en busca de lo suyo.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#7-several-heads
+      match: { en: "multi-head(?:ed)? attention", ru: "многоголов\\p{L}+ (?:само)?внимани\\p{L}+", es: "atención multicabeza|atención con varias cabezas" }
     - id: causal-mask
       name: { en: Causal mask, ru: Каузальная маска, es: Máscara causal }
-      also: look-ahead mask, tgt_mask
+      also: tgt_mask, look-ahead mask, subsequent mask
       line:
         en: Hides the tokens that come later while a model learns to write.
         ru: Прячет от модели следующие слова, пока та учится писать.
         es: Oculta los tokens que vienen después mientras el modelo aprende a escribir.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#6-masks
-    - id: kv-cache
-      name: { en: KV cache, ru: KV-кэш, es: Caché KV }
-      also: key–value cache
+      match: { en: "causal masks?", ru: "каузальн\\p{L}+ маск\\p{L}+", es: "máscaras? causal(?:es)?" }
+    - id: grouped-query-attention
+      name: { en: Grouped-query attention, ru: Внимание с группами запросов, es: Atención de consultas agrupadas }
+      also: GQA, MQA
       line:
-        en: Keys and values kept while a model writes, so nothing is computed twice.
-        ru: Ключи и значения, которые модель бережёт, чтобы не считать их заново.
-        es: Claves y valores que el modelo guarda para no calcularlos dos veces.
-      lesson: /blog/2025/inference-optimization/#the-kv-cache-what-the-model-has-to-remember
+        en: Several heads share one set of keys and values, and the cache shrinks.
+        ru: Несколько голов делят одни ключи и значения, и кэш становится меньше.
+        es: Varias cabezas comparten claves y valores, y la caché ocupa menos.
+      lesson: /blog/2026/transformer-architectures-06-modern/#3-grouped-query-attention
+    - id: sliding-window-attention
+      name: { en: Sliding-window attention, ru: Скользящее окно, es: Ventana deslizante }
+      also: sliding window attention, local attention
+      line:
+        en: Every token looks back at the last few thousand tokens and no further.
+        ru: Каждый токен оглядывается лишь на несколько тысяч последних.
+        es: Cada token mira solo a los últimos miles de tokens.
+      lesson: /blog/2026/transformer-architectures-06-modern/#7-sliding-window-attention-and-local-layers
+    - id: flash-attention
+      name: { en: FlashAttention, ru: FlashAttention, es: FlashAttention }
+      also: flash attention
+      line:
+        en: Computes the same attention block by block and never stores the whole matrix.
+        ru: Считает то же внимание по кусочкам и не хранит всю матрицу в памяти.
+        es: Calcula la misma atención por bloques y nunca guarda la matriz entera.
+      lesson: /blog/2026/transformer-architectures-09-long/#7-attention-that-doesnt-fit
+    - id: hybrid-attention
+      name: { en: Hybrid attention, ru: Гибридное внимание, es: Atención híbrida }
+      also: linear attention, delta rule
+      line:
+        en: Full attention in a few layers, a cheap linear memory in the rest.
+        ru: Полное внимание в нескольких слоях, дешёвая линейная память в остальных.
+        es: Atención completa en unas capas y una memoria lineal, barata, en las demás.
+      lesson: /blog/2026/hybrid-attention/
 - id: tokens
   name: { en: Tokens and positions, ru: Токены и позиции, es: Tokens y posiciones }
   terms:
@@ -63,6 +87,22 @@
         ru: Собирает словарь, раз за разом сливая самую частую пару кусочков.
         es: Forma un vocabulario fusionando una y otra vez el par más frecuente.
       match: { en: "byte-pair encoding|BPE", ru: "BPE", es: "codificación por pares de bytes|BPE" }
+    - id: embedding
+      name: { en: Embedding, ru: Эмбеддинг, es: Embedding }
+      also: word embedding, token embedding
+      line:
+        en: The row of learned numbers that stands for a token inside a model.
+        ru: Строка выученных чисел, которой модель заменяет токен.
+        es: La fila de números aprendidos con que un modelo representa un token.
+      lesson: /blog/2026/transformers-from-scratch-02-transformer/#3-from-tokens-to-vectors
+    - id: positional-encoding
+      name: { en: Positional encoding, ru: Позиционное кодирование, es: Codificación posicional }
+      also: sinusoidal positional encoding
+      line:
+        en: Sines and cosines that tell attention where each word stands.
+        ru: Синусы и косинусы, по которым внимание узнаёт место каждого слова.
+        es: Senos y cosenos que le dicen a la atención dónde está cada palabra.
+      match: { en: "positional encodings?", ru: "позиционн\\p{L}+ кодировани\\p{L}+", es: "codificaci(?:ón|ones) posicional(?:es)?" }
     - id: rope
       name: { en: RoPE, ru: RoPE, es: RoPE }
       also: rotary position embedding
@@ -71,6 +111,49 @@
         ru: Поворачивает запросы и ключи на угол, который растёт с номером токена.
         es: Gira consultas y claves un ángulo que crece con la posición.
       lesson: /blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings
+    - id: context-window
+      name: { en: Context window, ru: Контекстное окно, es: Ventana de contexto }
+      also: context length
+      line:
+        en: How much text a model can have before its eyes at once.
+        ru: Сколько текста модель удерживает перед глазами за один раз.
+        es: Cuánto texto puede tener un modelo a la vista de una sola vez.
+      lesson: /blog/2026/transformer-architectures-09-long/#1-how-far-models-read
+- id: model
+  name: { en: Inside a model, ru: Устройство модели, es: Por dentro del modelo }
+  terms:
+    - id: feed-forward
+      name: { en: Feed-forward network, ru: Полносвязная сеть, es: Red feed-forward }
+      also: FFN, MLP, feed-forward
+      line:
+        en: Two matrices that work on each token by itself after attention.
+        ru: Две матрицы, которые после внимания обрабатывают каждый токен отдельно.
+        es: Dos matrices que, tras la atención, trabajan cada token por separado.
+      lesson: /blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer
+    - id: rmsnorm
+      name: { en: RMSNorm, ru: RMSNorm, es: RMSNorm }
+      also: layer normalization, LayerNorm
+      line:
+        en: Brings every vector to a standard size, a lighter LayerNorm.
+        ru: Приводит каждый вектор к обычному размеру, LayerNorm налегке.
+        es: Lleva cada vector a un tamaño normal, una LayerNorm más ligera.
+      lesson: /blog/2026/transformers-from-scratch-05-llama/#6-rmsnorm
+    - id: mixture-of-experts
+      name: { en: Mixture of experts, ru: Смесь экспертов, es: Mezcla de expertos }
+      also: MoE
+      line:
+        en: Many small networks in one layer, and a router that wakes a few per token.
+        ru: В слое много сетей, и на каждый токен маршрутизатор будит лишь несколько.
+        es: Muchas redes en una capa y un enrutador que despierta unas pocas por token.
+      lesson: /blog/2026/mixture-of-experts/
+    - id: mamba
+      name: { en: Mamba, ru: Mamba, es: Mamba }
+      also: state space model, SSM
+      line:
+        en: Reads text with a memory of fixed size in place of attention.
+        ru: Читает текст без внимания, с памятью постоянного размера.
+        es: Lee el texto sin atención, con una memoria de tamaño fijo.
+      lesson: /blog/2026/transformer-architectures-10-mamba/#3-selectivity
 - id: training
   name: { en: Training and fine-tuning, ru: Обучение и дообучение, es: Entrenamiento y ajuste }
   terms:
@@ -81,6 +164,14 @@
         ru: Отучает модель от стопроцентной уверенности.
         es: Le pide al modelo un poco menos que una certeza total.
       lesson: /blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed
+    - id: masked-language-modelling
+      name: { en: Masked language modelling, ru: Маскированное языковое моделирование, es: Modelado de lenguaje enmascarado }
+      also: MLM, masked language modeling
+      line:
+        en: Some words are hidden and the model learns to fill them in, as BERT did.
+        ru: Часть слов прячут, и модель учится их угадывать. Так учили BERT.
+        es: Se ocultan palabras y el modelo aprende a adivinarlas, como BERT.
+      lesson: /blog/2026/transformer-architectures-01-bert/#5-filling-in-the-blanks
     - id: lora
       name: { en: LoRA, ru: LoRA, es: LoRA }
       also: low-rank adaptation, PEFT
@@ -88,15 +179,23 @@
         en: Adapts a frozen matrix by adding the product of two thin ones.
         ru: Дообучает модель, прибавляя к большой матрице произведение двух тонких.
         es: Ajusta un modelo sumando a una matriz grande el producto de dos estrechas.
-      lesson: /blog/2025/adapters/#lora
+      match: { en: "LoRA", ru: "LoRA", es: "LoRA" }
+    - id: qlora
+      name: { en: QLoRA, ru: QLoRA, es: QLoRA }
+      also: PEFT
+      line:
+        en: LoRA on top of a model squeezed to 4 bits per weight.
+        ru: LoRA поверх модели, ужатой до 4 бит на вес.
+        es: LoRA sobre un modelo reducido a 4 bits por peso.
+      lesson: /blog/2025/adapters/#qlora
     - id: adapter
       name: { en: Adapter, ru: Адаптер, es: Adaptador }
-      also: PEFT
+      also: PEFT, adapter modules, bottleneck adapter
       line:
         en: A small bottleneck layer trained inside a frozen model.
         ru: Маленький слой с узким горлышком внутри замороженной модели.
         es: Una capa pequeña, estrecha en el centro, dentro de un modelo congelado.
-      lesson: /blog/2025/adapters/#adapters
+      match: { en: "adapters?", ru: "адаптер\\p{L}*", es: "adaptador(?:es)?" }
     - id: ia3
       name: { en: IA³, ru: IA³, es: IA³ }
       also: IA3, PEFT
@@ -105,6 +204,97 @@
         ru: Умножает ключи, значения и активации на несколько выученных векторов.
         es: Multiplica claves, valores y activaciones por unos pocos vectores aprendidos.
       lesson: /blog/2025/adapters/#ia-rescaling-instead-of-adding
+    - id: prompt-tuning
+      name: { en: Prompt tuning, ru: Настройка промпта, es: Ajuste del prompt }
+      also: soft prompt, prefix tuning, PEFT
+      line:
+        en: Learns a few vectors placed before the text and leaves the model alone.
+        ru: Учит несколько векторов перед текстом, а саму модель не трогает.
+        es: Aprende unos vectores que van delante del texto y no toca el modelo.
+      lesson: /blog/2025/adapters/#prompt-tuning-and-prefix-tuning
+    - id: rlhf
+      name: { en: RLHF, ru: RLHF, es: RLHF }
+      also: reinforcement learning from human feedback, DPO, reward model
+      line:
+        en: People pick the better of two answers, and the model learns their taste.
+        ru: Люди выбирают лучший из двух ответов, и модель перенимает их вкус.
+        es: La gente elige la mejor de dos respuestas y el modelo aprende su gusto.
+      match: { en: "RLHF", ru: "RLHF", es: "RLHF" }
+- id: generation
+  name: { en: Generation and speed, ru: Генерация и скорость, es: Generación y velocidad }
+  terms:
+    - id: kv-cache
+      name: { en: KV cache, ru: KV-кэш, es: Caché KV }
+      also: key–value cache
+      line:
+        en: Keys and values kept while a model writes, so nothing is computed twice.
+        ru: Ключи и значения, которые модель бережёт, чтобы не считать их заново.
+        es: Claves y valores que el modelo guarda para no calcularlos dos veces.
+      lesson: /blog/2025/inference-optimization/#the-kv-cache-what-the-model-has-to-remember
+    - id: beam-search
+      name: { en: Beam search, ru: Лучевой поиск, es: Búsqueda en haz }
+      line:
+        en: Carries several unfinished translations forward and picks the likeliest.
+        ru: Ведёт сразу несколько начатых переводов и выбирает самый вероятный.
+        es: Avanza con varias traducciones a medias y se queda con la más probable.
+      lesson: /blog/2026/transformers-from-scratch-03-training/#8-decoding-by-search
+    - id: speculative-decoding
+      name: { en: Speculative decoding, ru: Спекулятивное декодирование, es: Decodificación especulativa }
+      line:
+        en: A small model guesses a few tokens ahead, a large one checks them at once.
+        ru: Маленькая модель забегает на несколько токенов вперёд, большая проверяет.
+        es: Un modelo pequeño adelanta varios tokens y el grande los comprueba de una vez.
+      lesson: /blog/2025/inference-optimization/#guessing-ahead-speculative-decoding
+    - id: quantization
+      name: { en: Quantization, ru: Квантование, es: Cuantización }
+      also: int8, 4-bit
+      line:
+        en: Writes the weights in fewer bits, so a model gets smaller and faster.
+        ru: Записывает веса меньшим числом битов, и модель становится легче и быстрее.
+        es: Escribe los pesos con menos bits, y el modelo ocupa menos y va más rápido.
+      lesson: /blog/2025/inference-optimization/#fewer-bytes-per-weight-quantization
+- id: search
+  name: { en: Search and images, ru: Поиск и картинки, es: Búsqueda e imágenes }
+  terms:
+    - id: cosine-similarity
+      name: { en: Cosine similarity, ru: Косинусное сходство, es: Similitud del coseno }
+      line:
+        en: Compares two texts by the angle between their vectors.
+        ru: Сравнивает два текста по углу между их векторами.
+        es: Compara dos textos por el ángulo entre sus vectores.
+      lesson: /blog/2026/transformer-architectures-03-search/#3-an-encoders-own-vectors-a-crowd-in-a-narrow-cone
+    - id: cross-encoder
+      name: { en: Cross-encoder, ru: Кросс-энкодер, es: Codificador cruzado }
+      also: reranker
+      line:
+        en: Reads the question and the document together and scores the pair.
+        ru: Читает вопрос и документ вместе и ставит паре оценку.
+        es: Lee la pregunta y el documento juntos y puntúa el par.
+      lesson: /blog/2026/transformer-architectures-03-search/#6-the-cross-encoder-reading-the-question-and-the-paper-together
+    - id: colbert
+      name: { en: ColBERT, ru: ColBERT, es: ColBERT }
+      also: late interaction
+      line:
+        en: Keeps a vector for every token, so each word of a question finds its match.
+        ru: Хранит вектор каждого токена, и всякое слово вопроса ищет себе пару.
+        es: Guarda un vector por token, y cada palabra de la pregunta busca su pareja.
+      lesson: /blog/2026/transformer-architectures-03-search/#7-colbert-a-vector-for-every-token
+    - id: vision-transformer
+      name: { en: Vision Transformer, ru: Vision Transformer, es: Vision Transformer }
+      also: ViT
+      line:
+        en: Cuts an image into patches and reads them like words.
+        ru: Режет картинку на квадратики и читает их, как слова.
+        es: Corta una imagen en cuadrados y los lee como palabras.
+      lesson: /blog/2026/transformer-architectures-11-vit/#2-from-pixels-to-a-sequence-step-by-step
+    - id: clip
+      name: { en: CLIP, ru: CLIP, es: CLIP }
+      also: SigLIP, contrastive learning
+      line:
+        en: Puts images and captions in one space, each picture close to its own caption.
+        ru: Размещает картинки и подписи в одном пространстве, каждую рядом со своей.
+        es: Pone imágenes y leyendas en un mismo espacio, cada una cerca de la suya.
+      lesson: /blog/2026/transformer-architectures-12-clip/#2-a-photo-and-a-caption-step-by-step
 - id: measuring
   name: { en: Measuring, ru: Измерения, es: Mediciones }
   terms:
@@ -131,7 +321,7 @@
         es: Mide cuántas letras seguidas comparte una traducción con la de referencia.
       lesson: /blog/2026/transformers-from-scratch-04-evaluation/#5-chrf
 - id: mind
-  name: { en: Mind, ru: Разум, es: Mente }
+  name: { en: Mind and brain, ru: Разум и мозг, es: Mente y cerebro }
   terms:
     - id: physical-symbol-system
       name: { en: Physical symbol system, ru: Физическая символьная система, es: Sistema físico de símbolos }
@@ -141,13 +331,21 @@
         ru: Гипотеза Ньюэлла и Саймона, по которой разум — это работа с символами.
         es: La tesis de Newell y Simon de que la inteligencia es manejo de símbolos.
       match: { en: "physical symbol systems?", ru: "физическ\\p{L}+ символьн\\p{L}+ систем\\p{L}+", es: "sistemas? físicos? de símbolos" }
-    - id: somatic-marker
-      name: { en: Somatic marker, ru: Соматический маркер, es: Marcador somático }
+    - id: bayesian-brain
+      name: { en: Bayesian brain, ru: Байесовский мозг, es: Cerebro bayesiano }
       line:
-        en: Damasio’s bodily signal that marks an option as good or bad.
-        ru: Телесный сигнал, который, по Дамасио, метит выбор как удачный или дурной.
-        es: La señal del cuerpo que, según Damasio, marca una opción como buena o mala.
-      lesson: /blog/2025/antonio-damasio/#the-hypothesis
+        en: Perception as a guess that weighs the senses against what is usual.
+        ru: Восприятие как догадка, в которой чувства спорят с привычным.
+        es: La percepción como una conjetura entre lo que se siente y lo habitual.
+      lesson: /blog/2026/cognitive-science-03-bayesian-brain/#1-seeing-is-inference
+    - id: predictive-coding
+      name: { en: Predictive coding, ru: Предиктивное кодирование, es: Codificación predictiva }
+      also: predictive processing
+      line:
+        en: The brain predicts what comes in and passes on only the surprises.
+        ru: Мозг предсказывает, что ему покажут, и передаёт дальше одни неожиданности.
+        es: El cerebro predice lo que va a llegar y transmite solo las sorpresas.
+      lesson: /blog/2026/free-energy-principle/#predictive-coding-and-precision
     - id: free-energy-principle
       name: { en: Free energy principle, ru: Принцип свободной энергии, es: Principio de energía libre }
       also: active inference
@@ -156,6 +354,46 @@
         ru: Живое, по Фристону, действует и воспринимает так, чтобы реже удивляться.
         es: Según Friston, lo vivo actúa y percibe para sorprenderse menos.
       lesson: /blog/2026/free-energy-principle/
+    - id: markov-blanket
+      name: { en: Markov blanket, ru: Марковское одеяло, es: Manta de Markov }
+      line:
+        en: The boundary through which a thing and its surroundings affect each other.
+        ru: Граница, через которую нечто и мир вокруг влияют друг на друга.
+        es: La frontera por la que una cosa y su entorno se influyen.
+      lesson: /blog/2026/free-energy-principle/#markov-blankets
+    - id: binding-problem
+      name: { en: Binding problem, ru: Проблема связывания, es: Problema de la integración }
+      also: illusory conjunctions
+      line:
+        en: How the brain knows which colour belongs to which shape.
+        ru: Откуда мозг знает, какой цвет к какой форме относится.
+        es: Cómo sabe el cerebro qué color va con qué forma.
+      lesson: /blog/2026/cognitive-science-05-attention-binding/#8-illusory-conjunctions
+    - id: hebbian-learning
+      name: { en: Hebb’s rule, ru: Правило Хебба, es: Regla de Hebb }
+      also: Hebbian learning
+      line:
+        en: Neurons that are active together connect more strongly.
+        ru: Нейроны, которые срабатывают вместе, связываются крепче.
+        es: Las neuronas que se activan juntas refuerzan su conexión.
+      lesson: /blog/2026/cognitive-science-02-biological-neuron/#10-hebbs-rule-finds-the-structure-of-the-input
+    - id: somatic-marker
+      name: { en: Somatic marker, ru: Соматический маркер, es: Marcador somático }
+      line:
+        en: Damasio’s bodily signal that marks an option as good or bad.
+        ru: Телесный сигнал, который, по Дамасио, метит выбор как удачный или дурной.
+        es: La señal del cuerpo que, según Damasio, marca una opción como buena o mala.
+      lesson: /blog/2025/antonio-damasio/#the-hypothesis
+    - id: moravecs-paradox
+      name: { en: Moravec’s paradox, ru: Парадокс Моравека, es: Paradoja de Moravec }
+      line:
+        en: Chess comes easier to a machine than what a one-year-old does.
+        ru: Машине шахматы даются легче, чем умения годовалого ребёнка.
+        es: A una máquina le cuesta menos el ajedrez que lo que hace un niño de un año.
+      lesson: /blog/2026/brain-and-ai-models/#intuitive-physics-robots-and-moravecs-paradox
+- id: consciousness
+  name: { en: Consciousness, ru: Сознание, es: Conciencia }
+  terms:
     - id: global-workspace
       name: { en: Global workspace, ru: Глобальное рабочее пространство, es: Espacio de trabajo global }
       also: GNW
@@ -164,3 +402,59 @@
         ru: Теория, по которой мысль осознана, если её услышал весь мозг.
         es: La teoría de que un pensamiento es consciente cuando llega a todo el cerebro.
       lesson: /blog/2026/theories-of-consciousness/#scientific-theories-of-consciousness
+    - id: integrated-information
+      name: { en: Integrated information theory, ru: Теория интегрированной информации, es: Teoría de la información integrada }
+      also: IIT
+      line:
+        en: The theory that measures consciousness by how far a system is one whole.
+        ru: Теория, которая мерит сознание тем, насколько система составляет одно целое.
+        es: La teoría que mide la conciencia por lo unido que está un sistema.
+      lesson: /blog/2026/theories-of-consciousness/#testing-global-workspace-theory-against-integrated-information-theory
+    - id: qualia
+      name: { en: Qualia, ru: Квалиа, es: Qualia }
+      line:
+        en: What an experience is like from the inside, such as the redness of red.
+        ru: Каково переживание изнутри, например краснота красного.
+        es: Cómo se vive algo por dentro, por ejemplo lo rojo del rojo.
+      lesson: /blog/2026/theories-of-consciousness/#fading-and-dancing-qualia
+    - id: philosophical-zombie
+      name: { en: Philosophical zombie, ru: Философский зомби, es: Zombi filosófico }
+      also: p-zombie
+      line:
+        en: A copy of you, atom for atom, that feels nothing.
+        ru: Ваша копия, атом в атом, которая ничего не чувствует.
+        es: Una copia de usted, átomo por átomo, que no siente nada.
+      lesson: /blog/2026/theories-of-consciousness/#philosophical-zombies
+    - id: marys-room
+      name: { en: Mary’s room, ru: Комната Мэри, es: La habitación de Mary }
+      also: knowledge argument
+      line:
+        en: A scientist knows everything about colour and has never seen any.
+        ru: Учёная знает о цвете всё и ни разу его не видела.
+        es: Una científica lo sabe todo del color y nunca lo ha visto.
+      lesson: /blog/2026/theories-of-consciousness/#marys-room
+- id: games
+  name: { en: Games and forecasts, ru: Игры и прогнозы, es: Juegos y pronósticos }
+  terms:
+    - id: stag-hunt
+      name: { en: Stag hunt, ru: Охота на оленя, es: Caza del ciervo }
+      line:
+        en: A game in which trust pays more and caution is safer.
+        ru: Игра, в которой доверие выгоднее, а осторожность надёжнее.
+        es: Un juego en el que confiar rinde más y desconfiar es más seguro.
+      lesson: /blog/2026/game-theory-ethics/#7-the-stag-hunt-and-the-social-contract
+    - id: calibration
+      name: { en: Calibration, ru: Калибровка, es: Calibración }
+      line:
+        en: Of the things a forecaster calls 70% likely, about 70% happen.
+        ru: Из событий, которым прогнозист дал 70 %, сбывается примерно 70 %.
+        es: De lo que alguien anuncia con un 70%, se cumple más o menos el 70%.
+      lesson: /blog/2026/polymarket-accuracy/#calibration
+    - id: longshot-bias
+      name: { en: Favorite–longshot bias, ru: Переоценка аутсайдеров, es: Sesgo favorito-longshot }
+      also: favorite-longshot bias
+      line:
+        en: Bettors pay too much for the outsider and too little for the favorite.
+        ru: За аутсайдера игроки платят слишком много, за фаворита слишком мало.
+        es: Se paga de más por lo improbable y de menos por el favorito.
+      lesson: /blog/2026/polymarket-accuracy/#longshots-lose-favourites-earn-a-little

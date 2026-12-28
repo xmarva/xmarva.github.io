@@ -1,0 +1,13 @@
+{%- comment -%}
+  A reward model in miniature. An answer is made of four pieces (play.pieces): a kind opening, the fact, a comparison
+  and a number, the fact always there. assets/js/glossary.js shows six pairs, fits three weights to the choices with the
+  loss of the page (Bradley and Terry) and says how likely it held each choice before it was made.
+{%- endcomment -%}
+<figure class="gl-play gl-rlhf" data-pieces="{{ page.play.pieces | join: '|' | escape }}" data-first="{{ page.play.first }}" data-even="{{ page.play.even }}" data-right="{{ page.play.right }}" data-wrong="{{ page.play.wrong }}" data-done="{{ page.play.done }}" data-best="{{ page.play.best }}" data-worst="{{ page.play.worst }}" data-round="{{ page.play.round }}">
+  <p class="gl-asked"><b>{{ page.play.question }}</b><small></small></p>
+  <div class="gl-answers"><button type="button"><small></small><span>{{ page.play.pieces[0] }} {{ page.play.pieces[1] }}</span></button><button type="button"><small></small><span>{{ page.play.pieces[1] }} {{ page.play.pieces[3] }}</span></button></div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <div class="gl-taste" hidden><p class="gl-side">{{ page.play.taste }}</p>{% for one in page.play.features %}<p><span>{{ one }}</span><i><b></b></i></p>{% endfor %}</div>
+  <div class="gl-buttons" hidden><button type="button" data-do="restart">{{ page.play.restart }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

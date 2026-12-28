@@ -1,0 +1,30 @@
+{%- comment -%}
+  One layer of bert-base and the places where each method of parameter-efficient fine-tuning puts its weights. data-in lists the
+  methods a part belongs to. The numbers are those of the article on adapters ("The same task, ten ways"): SST-2,
+  10,000 sentences, three seeds; the trained weights do not count the classification head, which every method trains.
+{%- endcomment -%}
+<figure class="gl-play gl-peft">
+  <div class="gl-choose" role="group" hidden>{% for one in page.play.methods %}<button type="button" data-method="{{ one.id }}" data-trained="{{ one.trained }}" data-share="{{ one.share }}" data-score="{{ one.score }}" data-what="{{ one.what }}" aria-pressed="{% if one.id == 'adapters' %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <div class="gl-sides">
+    <div class="gl-bert">
+      <p class="gl-input"><i data-in="prompt" class="gl-new"></i><i data-in="prompt" class="gl-new"></i><i data-in="prompt" class="gl-new"></i><span data-in="full">{{ page.play.text }}</span></p>
+      <div class="gl-layer">
+        <div class="gl-block"><small>{{ page.play.attention }}</small><p><span data-in="full">Q<i class="gl-strip" data-in="lora"></i><i class="gl-bias" data-in="bitfit"></i></span><span data-in="full">K<i class="gl-front" data-in="prefix"></i><i class="gl-times" data-in="ia3">×</i><i class="gl-bias" data-in="bitfit"></i></span><span data-in="full">V<i class="gl-strip" data-in="lora"></i><i class="gl-front" data-in="prefix"></i><i class="gl-times" data-in="ia3">×</i><i class="gl-bias" data-in="bitfit"></i></span><span data-in="full">O<i class="gl-bias" data-in="bitfit"></i></span></p></div>
+        <svg class="gl-bow" data-in="adapters" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 1H62L42 11L62 21H2L22 11Z"/></svg>
+        <div class="gl-block"><small>{{ page.play.feedforward }}</small><p><span data-in="full">W₁<i class="gl-times" data-in="ia3">×</i><i class="gl-bias" data-in="bitfit"></i></span><span data-in="full">W₂<i class="gl-bias" data-in="bitfit"></i></span></p></div>
+        <svg class="gl-bow" data-in="adapters" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 1H62L42 11L62 21H2L22 11Z"/></svg>
+        <em>× 12</em>
+      </div>
+      <p class="gl-output"><span data-in="full lora adapters bitfit ia3 prefix prompt head">{{ page.play.head }}</span></p>
+    </div>
+    <div>
+      <p class="gl-says" aria-live="polite"></p>
+      <dl class="gl-facts">
+        <div><dt>{{ page.play.trained }}</dt><dd data-is="trained"></dd></div>
+        <div><dt>{{ page.play.share }}</dt><dd data-is="share"></dd></div>
+        <div><dt>{{ page.play.accuracy }}</dt><dd data-is="score"></dd></div>
+      </dl>
+    </div>
+  </div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

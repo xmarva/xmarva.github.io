@@ -1,0 +1,16 @@
+{%- comment -%}
+  The causal mask as a table: row k is the word in place k, a column is a word it might look at. assets/js/glossary.js
+  writes the same table in the three notations of PyTorch (0 and −∞, True hides, True shows) and marks the chosen row.
+  play.words holds one word more than the table, the last thing to guess.
+{%- endcomment -%}
+{%- assign last = page.play.words.size | minus: 2 -%}
+<figure class="gl-play gl-mask" data-says="{{ page.play.says }}" data-words="{{ page.play.words | join: '|' }}">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="inf" aria-pressed="true">0, −∞</button><button type="button" data-kind="hides" aria-pressed="false">{{ page.play.hides }}</button><button type="button" data-kind="shows" aria-pressed="false">{{ page.play.shows }}</button></div>
+  <table>
+    <tr><td></td>{% for word in page.play.words limit: 5 %}<th scope="col">{{ word }}</th>{% endfor %}</tr>
+    {% for r in (0..last) %}<tr{% if r == 2 %} class="is-on"{% endif %}><th scope="row"><button type="button">{{ page.play.words[r] }}</button></th>{% for c in (0..last) %}<td{% if c > r %} class="is-hidden"{% endif %}>{% if c > r %}−∞{% else %}0{% endif %}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
