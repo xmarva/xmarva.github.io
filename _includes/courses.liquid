@@ -1,6 +1,6 @@
 {% comment %}
-  The courses of _data/courses.yml with `show: true`, in the order to take them, each with a row of its first five
-  lessons' pictures; the course's own page is _layouts/course.liquid. Styles in _sass/_teaching.scss, markup for
+  The courses of _data/courses.yml with `show: true`, in the order to take them, without numbers and all on the left
+  edge, each with a row of its first five lessons' pictures; the course's own page is _layouts/course.liquid. Styles in _sass/_teaching.scss, markup for
   search engines in _includes/metadata.liquid. A lesson counts as new for 45 days. Used by the page /teaching/ of
   each language.
 {% endcomment %}
@@ -26,26 +26,23 @@
     {% endif %}
     {% include course_reading.liquid course=course %}
     <section class="courses-item" aria-labelledby="course-{{ course.id }}">
-      <span class="courses-num" aria-hidden="true">{{ course.number }}</span>
-      <div class="courses-body">
-        <div class="courses-head">
-          <h2 class="courses-title" id="course-{{ course.id }}"><a href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
-          <a class="courses-all" href="{{ course.url | relative_url }}"{% if lang == 'ru' %} aria-label="Все уроки курса «{{ course.title | escape }}»">Все уроки{% else %} aria-label="All {{ total }} lessons of {{ course.title | escape }}">All {{ total }} lessons{% endif %}</a>
-        </div>
-        <p class="courses-summary">{{ course.summary | smartify }}</p>
-        <p class="courses-facts">{{ course.level }} · {% if lang == 'ru' %}{% if done == total %}{{ total | count_in: w.lessons_count }}{% elsif done > 0 %}вышло {{ done }} из {{ total | count_in: w.lessons_of }}{% else %}{{ total | count_in: w.lessons_count }}, первый скоро выйдет{% endif %}{% if reading_hours > 0 %} · около {{ reading_hours | count_in: w.hours_of }} чтения{% endif %}{% else %}{% if done == total %}{{ total }} lessons{% elsif done > 0 %}{{ done }} of {{ total }} lessons out{% else %}{{ total }} lessons planned, the first one coming soon{% endif %}{% if reading_hours > 0 %} · about {{ reading_hours }} hours of reading{% endif %}{% endif %}{% if course.price %} · {{ course.price }} {{ course.currency }}{% endif %}</p>
+      <h2 class="courses-title" id="course-{{ course.id }}"><a href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
+      <p class="courses-summary">{{ course.summary | smartify }}</p>
+      <p class="courses-facts">{{ course.level }} · {% if lang == 'ru' %}{% if done == total %}{{ total | count_in: w.lessons_count }}{% elsif done > 0 %}вышло {{ done }} из {{ total | count_in: w.lessons_of }}{% else %}{{ total | count_in: w.lessons_count }}, первый скоро выйдет{% endif %}{% if reading_hours > 0 %} · около {{ reading_hours | count_in: w.hours_of }} чтения{% endif %}{% else %}{% if done == total %}{{ total }} lessons{% elsif done > 0 %}{{ done }} of {{ total }} lessons out{% else %}{{ total }} lessons planned, the first one coming soon{% endif %}{% if reading_hours > 0 %} · about {{ reading_hours }} hours of reading{% endif %}{% endif %}{% if course.price %} · {{ course.price }} {{ course.currency }}{% endif %}</p>
+      <p class="courses-links">
+        <a class="courses-all" href="{{ course.url | relative_url }}"{% if lang == 'ru' %} aria-label="Все уроки курса «{{ course.title | escape }}»">Все уроки{% else %} aria-label="All {{ total }} lessons of {{ course.title | escape }}">All {{ total }} lessons{% endif %}</a>
         {% if fresh %}
-          <p class="courses-new"><a href="{{ latest.url | relative_url }}"><span>{{ w.new }}</span> {{ w.lesson_title }} {{ done }}, {{ latest.short | default: latest.title }}</a></p>
+          <a class="courses-new" href="{{ latest.url | relative_url }}"><span>{{ w.new }}</span> {{ w.lesson_title }} {{ done }}, {{ latest.short | default: latest.title }}</a>
         {% endif %}
-        {% if latest %}
-          <ul class="courses-pictures">
-            {% for lesson in published limit: 5 %}
-              {% assign post = texts | where: 'url', lesson.url | first %}
-              <li><a href="{{ lesson.url | relative_url }}"><span class="course-picture">{% include cover_img.liquid src=post.thumbnail plate=true lazy=true %}</span>{{ lesson.short | default: lesson.title }}</a></li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
+      </p>
+      {% if latest %}
+        <ul class="courses-pictures">
+          {% for lesson in published limit: 5 %}
+            {% assign post = texts | where: 'url', lesson.url | first %}
+            <li><a href="{{ lesson.url | relative_url }}"><span class="course-picture">{% include cover_img.liquid src=post.thumbnail plate=true lazy=true %}</span>{{ lesson.short | default: lesson.title }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     </section>
   {% endfor %}
 </div>
