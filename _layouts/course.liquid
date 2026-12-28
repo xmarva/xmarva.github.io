@@ -61,12 +61,12 @@ layout: default
     </div>
     <div>
       <dt>{{ w.lessons_title }}</dt>
-      <dd>{% if done == total %}{{ total }}{% elsif done > 0 %}{% if lang == 'ru' %}{{ w.out }} {{ done }} {{ w.of }} {{ total }}{% else %}{{ done }} of {{ total }} out{% endif %}{% else %}{{ total }} {{ w.planned }}{% endif %}</dd>
+      <dd>{% if done == total %}{{ total }}{% elsif done > 0 %}{% if lang == 'ru' %}{{ w.out }} {{ done }} {{ w.of }} {{ total }}{% elsif lang == 'es' %}{{ done }} de {{ total }} publicadas{% else %}{{ done }} of {{ total }} out{% endif %}{% else %}{{ total }} {{ w.planned }}{% endif %}</dd>
     </div>
     {% if reading_hours > 0 %}
       <div>
         <dt>{{ w.reading }}</dt>
-        <dd>{{ w.about_hours }} {% if lang == 'ru' %}{{ reading_hours | count_in: w.hours_of }}{% else %}{{ reading_hours }} hours{% endif %}</dd>
+        <dd>{{ w.about_hours }} {% if names %}{{ reading_hours | count_in: w.hours_of }}{% else %}{{ reading_hours }} hours{% endif %}</dd>
       </div>
     {% endif %}
     <div>

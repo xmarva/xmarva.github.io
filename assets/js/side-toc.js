@@ -7,7 +7,7 @@
   if (!source || !article) return;
   const aside = document.createElement("aside");
   aside.className = "side-toc";
-  const name = document.documentElement.lang === "ru" ? "Содержание" : "Contents";
+  const name = { ru: "Содержание", es: "Índice" }[document.documentElement.lang] || "Contents";
   aside.setAttribute("aria-label", name);
   const heading = document.createElement("span");
   heading.className = "side-toc-title";

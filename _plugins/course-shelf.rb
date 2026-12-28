@@ -17,7 +17,7 @@ module CourseShelf
 end
 
 Jekyll::Hooks.register :site, :post_render do |site|
-  texts = site.posts.docs + (site.collections["ru"]&.docs || [])
+  texts = site.posts.docs + Languages::OTHER.flat_map { |lang| site.collections[lang]&.docs || [] }
   by_url = texts.to_h { |text| [text.url, text] }
   counter = CourseShelf::Counter.new
   minutes = Hash.new { |known, url| known[url] = counter.minutes(by_url.fetch(url).content) }

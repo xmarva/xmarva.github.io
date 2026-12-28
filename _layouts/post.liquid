@@ -23,9 +23,9 @@ layout: default
     {% for c in catalogue %}{% for l in c.lessons %}{% if l.url == page.url %}{% assign lesson_number = forloop.index %}{% assign lesson_course = c %}{% endif %}{% endfor %}{% endfor %}
     {% assign main_category = page.categories | first %}
     {% if lesson_course %}
-      <p class="post-kicker"><a href="{{ lesson_course.url | default: '/teaching/' | relative_url }}">{% if lang == 'ru' %}{{ lesson_course.badge | default: w.course }}{% else %}{{ lesson_course.badge | default: w.course | downcase }}{% endif %} · {{ w.lesson }} {{ lesson_number }} {{ w.of }} {{ lesson_course.lessons.size }}</a></p>
+      <p class="post-kicker"><a href="{{ lesson_course.url | default: '/teaching/' | relative_url }}">{% if names %}{{ lesson_course.badge | default: w.course }}{% else %}{{ lesson_course.badge | default: w.course | downcase }}{% endif %} · {{ w.lesson }} {{ lesson_number }} {{ w.of }} {{ lesson_course.lessons.size }}</a></p>
     {% elsif main_category %}
-      <p class="post-kicker">{% if lang == 'ru' %}<a href="/ru/#{{ main_category | slugify }}">{{ site.data.ru.topics[main_category] }}</a>{% else %}<a href="{{ main_category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ main_category | replace: '-', ' ' }}</a>{% endif %}</p>
+      <p class="post-kicker">{% if names %}<a href="{{ home }}#{{ main_category | slugify }}">{{ names.topics[main_category] }}</a>{% else %}<a href="{{ main_category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ main_category | replace: '-', ' ' }}</a>{% endif %}</p>
     {% endif %}
     <h1 class="post-title">{{ page.title }}</h1>
     {% assign dek = page.dek | default: page.description | split: '. ' | first | strip %}
@@ -84,8 +84,8 @@ layout: default
     </div>
   </article>
 
-  {% comment %} the pages of tags are in English, so a Russian text has no tags at its end {% endcomment %}
-  {% if tags != '' and url_beginning == '/blog/' and lang != 'ru' %}
+  {% comment %} the pages of tags are in English, so a translated text has no tags at its end {% endcomment %}
+  {% if tags != '' and url_beginning == '/blog/' and lang == 'en' %}
     <p class="post-tags-end">
       {% for tag in page.tags %}<a href="{{ tag | slugify | prepend: '/blog/tag/' | append: '/' | relative_url }}">#{{ tag }}</a>{% endfor %}
     </p>

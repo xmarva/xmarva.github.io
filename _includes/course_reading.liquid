@@ -4,7 +4,7 @@
 {% endcomment %}
 {% assign reading_minutes = 0 %}
 {% assign reading_texts = site.posts %}
-{% if page.lang == 'ru' %}{% assign reading_texts = site.ru | concat: site.posts %}{% endif %}
+{% if page.lang and page.lang != 'en' %}{% assign reading_texts = site[page.lang] | concat: site.posts %}{% endif %}
 {% for reading_lesson in include.course.lessons %}
   {% if reading_lesson.url %}
     {% assign reading_post = reading_texts | where: 'url', reading_lesson.url | first %}

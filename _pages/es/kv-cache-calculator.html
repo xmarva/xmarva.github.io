@@ -1,0 +1,55 @@
+---
+layout: page
+title: Calculadora de caché KV y memoria de GPU
+permalink: /es/tools/kv-cache-calculator/
+description: "Cuánta memoria de GPU ocupa un modelo de lenguaje junto con su caché KV, cuántas conversaciones aguanta y qué tarjeta le basta. Sirve para cualquier modelo de Hugging Face."
+seo_title: "Calculadora de VRAM para LLM, con pesos y caché KV"
+seo_description: "Cuánta VRAM necesita un LLM. Pesos y caché KV de cualquier modelo de Hugging Face, conversaciones y contexto en su GPU, y una tabla de modelos conocidos."
+og_image: https://modelsofmind.com/assets/img/tools/kv-cache-calculator-es.png
+og_image_alt: Calculadora de caché KV y memoria de GPU
+card_label: herramienta
+features:
+  - Memoria para los pesos y la caché KV de cualquier modelo de Hugging Face
+  - Conversaciones simultáneas y contexto más largo en cada tarjeta gráfica
+  - Ventanas deslizantes, atención latente y lineal, Mamba
+  - Cuantización de los pesos y de la caché
+---
+
+{% include kv_calculator.liquid %}
+
+<h2 id="models">Cuánta VRAM piden los modelos más conocidos</h2>
+
+<p>La caché se calcula aquí para una sola conversación de 32 768 tokens, con números de 16 bits. Los pesos comprimidos van en Q4_K_M, salvo los de modelos como gpt-oss o Kimi, que sus autores ya publicaron comprimidos y aquí aparecen tal cual. En la última columna está la tarjeta más modesta en la que caben esos pesos junto con la caché. Haga clic en un nombre y el modelo se abrirá en la calculadora.</p>
+
+{% include kv_table.liquid %}
+
+<p>
+  Qwen4 35B-A3B pesa más de lo que dice su nombre. A los treinta y cinco mil millones de parámetros sus autores les sumaron otros veinte mil millones para una
+  tabla de n-gramas y dos mil millones para predecir varios tokens de una vez.
+</p>
+
+<h2 id="token">Por qué un token pesa cien veces más en un modelo que en otro</h2>
+
+<p>Un token son unas pocas letras, un puñado de bytes de texto. Llama 3.3 70B toma 328 kilobytes de apuntes sobre cada uno y los guarda hasta que acaba la conversación. A DeepSeek V4.1 Flash, un modelo diez veces mayor, le bastan tres.</p>
+
+{% include kv_tokens.liquid %}
+
+<p>Hay varias maneras de ahorrar. Primero las cabezas de consulta empezaron a compartir claves y valores, como en <a href="/blog/2026/transformer-architectures-06-modern/">Qwen3 y otros modelos modernos</a>. DeepSeek ideó la <a href="/blog/2026/transformer-architectures-08-kv/">atención latente</a>, que en lugar de claves y valores guarda un solo vector comprimido. Gemma y gpt-oss dejaron la memoria completa a unas pocas capas y a las demás les dieron una ventana de mil tokens o menos. Qwen, Nemotron y Granite fueron todavía más lejos, y la mayoría de sus capas funcionan con <a href="/blog/2026/hybrid-attention/">atención lineal</a> o con <a href="/blog/2026/transformer-architectures-10-mamba/">Mamba</a>, cuyo estado no crece ni aunque se le lea una novela entera.</p>
+
+<h2 id="formula">Cómo calcular la caché KV a mano</h2>
+
+<p>Cada capa que mira el texto completo guarda una clave y un valor por cada token que ha leído, y de ahí sale la fórmula.</p>
+
+<p class="kv-formula">2 × capas × cabezas de clave y valor × tamaño de la cabeza × tokens × bytes por número</p>
+
+<p>Todos los factores menos los dos últimos están en el archivo <code>config.json</code> del modelo. Llama 3.1 8B tiene 32 capas y 8 cabezas de clave y valor de 128 números, así que con 16 bits cada token cuesta 2 × 32 × 8 × 128 × 2 = 131 072 bytes. Una conversación de 8192 tokens ocupa 1,1 GB, y el contexto completo, de 131 072, ocupa 17,2 GB, más que el propio modelo.</p>
+
+<p>En los modelos con atención latente, el lugar de <code>2 × cabezas × tamaño</code> lo ocupa <code>kv_lora_rank + qk_rope_head_dim</code>. En DeepSeek V3 eso da 512 + 64 = 576 números por capa. En una capa con ventana deslizante se cuenta la longitud de la ventana en cuanto el texto la supera. El estado de Mamba y de la atención lineal no depende en absoluto de la longitud del texto y suele ocupar unos dos megabytes por capa.</p>
+
+<p>La calculadora hace eso mismo, capa por capa. Sus cifras se cotejaron con la caché real de 92 modelos en la biblioteca transformers, con textos de tres mil y de nueve mil tokens, y la diferencia nunca pasó del dos por ciento. Quedan fuera los cálculos intermedios, lo que gasta el propio framework y los huecos entre bloques de memoria, y para todo eso se reserva la décima parte de la tarjeta.</p>
+
+<h2 id="questions">Preguntas frecuentes</h2>
+
+{% include kv_questions.liquid %}
+
+<p>El código que hay detrás de todo esto está en <a href="/blog/2026/transformer-architectures-08-kv/">la lección sobre la caché KV</a>, y el artículo <a href="/blog/2025/inference-optimization/">sobre la inferencia de los LLM</a> cuenta en qué se van el resto de la memoria y el tiempo.</p>

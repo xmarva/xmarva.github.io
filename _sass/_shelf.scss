@@ -177,8 +177,8 @@ html[data-theme="dark"] .course-shelf {
   }
 }
 
-// a Russian spine is read from the bottom up, an English one from the top down, as books are printed there
-html[lang="ru"] .course-shelf .shelf-spine > span {
+// a Russian or Spanish spine is read from the bottom up, an English one from the top down, as books are printed there
+html:is([lang="ru"], [lang="es"]) .course-shelf .shelf-spine > span {
   transform: rotate(180deg);
 }
 

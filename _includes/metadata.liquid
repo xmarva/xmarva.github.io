@@ -16,7 +16,7 @@
 
 {% capture author_name %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{% endcapture %}
 {% comment %} the author's name as it is written on the page; the markup keeps one name and one @id for all languages {% endcomment %}
-{% assign author_here = author_name %}{% if lang == 'ru' %}{% assign author_here = site.data.ru.author %}{% endif %}
+{% assign author_here = author_name %}{% if names %}{% assign author_here = names.author %}{% endif %}
 
 <!-- Standard metadata -->
 {% comment %} The search title: from _data/seo_titles.yml by URL, else the page's own seo_title. The visible
@@ -452,13 +452,13 @@
     {% assign crumb_url = '/portfolio/' | absolute_url %}
   {% endif %}
   {% assign crumb_home = site.url | append: '/' %}
-  {% if lang == 'ru' and crumb_name %}
-    {% assign crumb_home = site.url | append: '/ru/' %}
+  {% if names and crumb_name %}
+    {% assign crumb_home = site.url | append: home %}
     {% if lesson_course or page.course_id %}
       {% assign crumb_name = w.courses %}
       {% assign crumb_url = crumb_home | append: 'teaching/' %}
     {% else %}
-      {% assign crumb_name = site.data.ru.topics[crumb_category] | default: crumb_name %}
+      {% assign crumb_name = names.topics[crumb_category] | default: crumb_name %}
       {% assign crumb_url = crumb_home | append: '#' | append: crumb_category %}
     {% endif %}
   {% endif %}

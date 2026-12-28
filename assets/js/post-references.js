@@ -29,7 +29,7 @@
       if (count > 0) {
         const note = document.createElement("span");
         note.className = "post-references-count";
-        note.textContent = document.documentElement.lang === "ru" ? count : count + (count === 1 ? " source" : " sources");
+        note.textContent = document.documentElement.lang === "en" ? count + (count === 1 ? " source" : " sources") : count;
         summary.appendChild(note);
       }
       details.appendChild(summary);

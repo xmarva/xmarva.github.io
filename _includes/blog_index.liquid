@@ -17,7 +17,7 @@
   to the neighbouring pages, if any), mode: "category" on a category's page (only the posts given, no chips, and no
   hidden heading, since the page has its own).
 {% endcomment %}
-{% if lang == 'ru' %}{% assign texts = site.ru | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
+{% if names %}{% assign texts = own_texts | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
 {% assign pins = texts | where: 'featured', true | sort: 'pin_order' %}
 {% capture pinned_urls %}|{% for pin in pins %}{{ pin.url }}|{% endfor %}{% endcapture %}
 {% if include.mode == 'category' %}
@@ -266,7 +266,7 @@
 </style>
 
 <div class="bh">
-  {% unless include.mode == 'category' %}<h1 class="sr-only">{% if lang == 'ru' %}{{ site.title }}, блог Евы Королевой{% else %}{{ site.title }}, Eva Koroleva's blog{% endif %}</h1>{% endunless %}
+  {% unless include.mode == 'category' %}<h1 class="sr-only">{% if lang == 'ru' %}{{ site.title }}, блог Евы Королевой{% elsif lang == 'es' %}{{ site.title }}, el blog de Eva Koroleva{% else %}{{ site.title }}, Eva Koroleva's blog{% endif %}</h1>{% endunless %}
 
   {% if include.pinned and pins.size > 0 %}
     <section class="bh-pins" aria-roledescription="{{ w.pins.carousel }}" aria-label="{{ w.pins.all }}">
@@ -283,7 +283,7 @@
               {% endif %}
             </a>
             <div class="bh-text">
-              <p class="bh-kicker">{{ w.pinned }}{% if category %} · {% if lang == 'ru' %}<a class="bh-cat" data-category="{{ category }}" href="/ru/#{{ category }}">{{ site.data.ru.topics[category] }}</a>{% else %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}{% endif %}</p>
+              <p class="bh-kicker">{{ w.pinned }}{% if category %} · {% if names %}<a class="bh-cat" data-category="{{ category }}" href="{{ home }}#{{ category }}">{{ names.topics[category] }}</a>{% else %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}{% endif %}</p>
               <h2 class="bh-title"><a class="stretched-link" href="{{ pin.url | relative_url }}">{{ pin.title }}</a></h2>
               {% if pin.description %}<p class="bh-desc">{{ pin.description }}</p>{% endif %}
               <p class="bh-meta">
@@ -323,9 +323,9 @@
       {% for chip in site.data.blog.chips %}
         {% comment %} a category without posts gets no chip {% endcomment %}
         {% assign topic = chip.category %}
-        {% if lang == 'ru' %}{% assign of_topic = texts | where_exp: 'text', 'text.categories contains topic' %}{% else %}{% assign of_topic = site.categories[topic] %}{% endif %}
+        {% if names %}{% assign of_topic = texts | where_exp: 'text', 'text.categories contains topic' %}{% else %}{% assign of_topic = site.categories[topic] %}{% endif %}
         {% if of_topic.size > 0 %}
-          <li><button type="button" class="bh-chip" data-filter="{{ chip.category }}" aria-pressed="false">{% if lang == 'ru' %}{{ site.data.ru.topics[topic] }}{% else %}{{ chip.label }}{% endif %}</button></li>
+          <li><button type="button" class="bh-chip" data-filter="{{ chip.category }}" aria-pressed="false">{% if names %}{{ names.topics[topic] }}{% else %}{{ chip.label }}{% endif %}</button></li>
         {% endif %}
       {% endfor %}
     </ul>
@@ -351,7 +351,7 @@
         {% endif %}
       </a>
       <div class="bh-text">
-        <p class="bh-kicker">{% if lesson %}<a href="{{ lesson_home | default: '/teaching/' | relative_url }}">{{ badge }} · {{ w.lesson }} {{ lesson }}</a>{% elsif category and lang == 'ru' %}<a class="bh-cat" data-category="{{ category }}" href="/ru/#{{ category }}">{{ site.data.ru.topics[category] }}</a>{% elsif category %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}</p>
+        <p class="bh-kicker">{% if lesson %}<a href="{{ lesson_home | default: '/teaching/' | relative_url }}">{{ badge }} · {{ w.lesson }} {{ lesson }}</a>{% elsif category and names %}<a class="bh-cat" data-category="{{ category }}" href="{{ home }}#{{ category }}">{{ names.topics[category] }}</a>{% elsif category %}<a class="bh-cat" data-category="{{ category }}" href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category | replace: '-', ' ' }}</a>{% endif %}</p>
         <h2 class="bh-title"><a class="stretched-link" href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
         {% if post.description %}<p class="bh-desc">{{ post.description }}</p>{% endif %}
         <p class="bh-meta">

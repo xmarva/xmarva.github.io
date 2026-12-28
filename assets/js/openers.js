@@ -11,7 +11,7 @@
     fold = document.createElement("details");
     fold.className = "tldr-fold";
     const summary = document.createElement("summary");
-    summary.textContent = document.documentElement.lang === "ru" ? "Коротко" : "tl;dr";
+    summary.textContent = { ru: "Коротко", es: "En pocas palabras" }[document.documentElement.lang] || "tl;dr";
     fold.appendChild(summary);
     const label = aside.querySelector(".tldr-label");
     if (label) label.remove();

@@ -52,3 +52,13 @@
 /blog/2026/cognitive-science-03-bayesian-brain/: "The Bayesian brain in Python, why optical illusions work"
 /blog/2026/cognitive-science-04-ventral-stream/: "CNNs vs the visual cortex in Python, why accuracy stopped helping"
 /blog/2026/cognitive-science-05-attention-binding/: "Why VLMs can't find a red vertical bar, the binding problem in Python"
+
+# Spanish titles too long for a line of search results
+/es/blog/2024/llms-for-those-who-missed-out/: "Cómo funcionan los grandes modelos de lenguaje (LLM)"
+/es/blog/2025/adapters/: "Adaptadores, LoRA y prefix tuning en PyTorch"
+/es/blog/2026/hybrid-attention/: "Atención híbrida y atención lineal en los nuevos LLM"
+/es/blog/2026/mixture-of-experts/: "Cómo funciona una mezcla de expertos en un LLM"
+/es/blog/2026/transformer-architectures-09-long/: "Contexto largo en los LLM, de RoPE a YaRN"
+/es/blog/2026/transformer-architectures-13-vlm/: "Cómo ven los modelos de lenguaje, de LLaVA a Qwen2-VL"
+/es/blog/2026/transformer-architectures-14-whisper/: "Whisper desde cero en PyTorch y sus alucinaciones"
+/es/blog/2026/cognitive-science-05-attention-binding/: "Búsqueda visual y atención en personas y modelos de IA"

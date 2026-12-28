@@ -91,3 +91,5 @@ if __name__ == "__main__":
                       "address": "modelsofmind.com/tools/kv-cache-calculator"}, folder / "kv-cache-calculator.png")
     draw_card(fonts, {"tab": "калькулятор", "title": "Войдёт ли модель в вашу видеокарту?", "line": "Память под веса и KV-кэш любой модели с Hugging Face",
                       "address": "modelsofmind.com/ru/tools/kv-cache-calculator"}, folder / "kv-cache-calculator-ru.png")
+    draw_card(fonts, {"tab": "calculadora", "title": "¿Cabe el modelo en su GPU?", "line": "Memoria para los pesos y la caché KV de cualquier modelo de Hugging Face",
+                      "address": "modelsofmind.com/es/tools/kv-cache-calculator"}, folder / "kv-cache-calculator-es.png")

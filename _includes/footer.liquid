@@ -31,6 +31,12 @@
             Пишет <a href="{{ site.person_url }}ru/">{{ site.data.ru.author }}</a>. Программы с ИИ для торговли и
             безопасности делает <a href="https://korolevalab.com/">Koroleva Lab</a>.
           </p>
+        {% elsif lang == 'es' %}
+          <p>
+            Un blog sobre machine learning y la mente. Artículos largos con código y datos reales, y cursos gratuitos de IA.
+            Lo escribe <a href="{{ site.person_url }}es/">{{ names.author }}</a>. En <a href="https://korolevalab.com/es/">Koroleva Lab</a>
+            hace herramientas con IA para el trading y la seguridad.
+          </p>
         {% else %}
         <p>
           A blog on machine learning and the mind: long reads with code and real data, free AI courses. Written by
@@ -51,9 +57,9 @@
         <div>
           <p id="footer-reads">{{ w.start_reading }}</p>
           <ul aria-labelledby="footer-reads">
-            {% if lang == 'ru' %}
-              {% assign russian = site.ru | sort: 'date' | reverse %}
-              {% for text in russian limit: 4 %}<li><a href="{{ text.url | relative_url }}">{{ text.short_title | default: text.title }}</a></li>{% endfor %}
+            {% if names %}
+              {% assign newest = own_texts | sort: 'date' | reverse %}
+              {% for text in newest limit: 4 %}<li><a href="{{ text.url | relative_url }}">{{ text.short_title | default: text.title }}</a></li>{% endfor %}
             {% else %}
             <li><a href="{{ '/blog/2026/theories-of-consciousness/' | relative_url }}">Theories of consciousness</a></li>
             <li><a href="{{ '/blog/2025/creative-ai/' | relative_url }}">Can AI be creative?</a></li>
@@ -66,9 +72,9 @@
           <p id="footer-topics">{{ w.topics }}</p>
           <ul aria-labelledby="footer-topics">
             {% for topic in footer_topics %}
-              {% if lang == 'ru' %}
-                {% assign here = site.ru | where_exp: 'text', 'text.categories contains topic' %}
-                {% if here.size > 0 %}<li><a href="/ru/#{{ topic }}">{{ site.data.ru.topics[topic] }}</a></li>{% endif %}
+              {% if names %}
+                {% assign here = own_texts | where_exp: 'text', 'text.categories contains topic' %}
+                {% if here.size > 0 %}<li><a href="{{ home }}#{{ topic }}">{{ names.topics[topic] }}</a></li>{% endif %}
               {% else %}
               <li><a href="{{ topic | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ topic | replace: '-', ' ' | capitalize }}</a></li>
               {% endif %}
@@ -78,14 +84,14 @@
         <div>
           <p id="footer-blog">{{ w.the_blog }}</p>
           <ul aria-labelledby="footer-blog">
-            <li><a href="{{ '/about/' | relative_url }}">{% if lang == 'ru' %}О чём Models of Mind{% else %}About Models of Mind{% endif %}</a></li>
-            <li><a href="{{ '/contact/' | relative_url }}">{% if lang == 'ru' %}Написать автору{% else %}Contact{% endif %}</a></li>
-            <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">{% if lang == 'ru' %}Калькулятор KV-кэша{% else %}KV cache calculator{% endif %}</a></li>
+            <li><a href="{{ '/about/' | relative_url }}">{% if lang == 'ru' %}О чём Models of Mind{% elsif lang == 'es' %}Sobre Models of Mind{% else %}About Models of Mind{% endif %}</a></li>
+            <li><a href="{{ '/contact/' | relative_url }}">{% if lang == 'ru' %}Написать автору{% elsif lang == 'es' %}Escribir a la autora{% else %}Contact{% endif %}</a></li>
+            <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">{% if lang == 'ru' %}Калькулятор KV-кэша{% elsif lang == 'es' %}Calculadora de caché KV{% else %}KV cache calculator{% endif %}</a></li>
           </ul>
         </div>
       </nav>
       <div class="site-footer-end">
-        <span>&copy; {{ site.time | date: '%Y' }} {% if lang == 'ru' %}{{ site.data.ru.author }}{{ site.footer_text | strip | replace: 'Theme', 'Тема' | prepend: ' · ' }}{% else %}{{ site.first_name }} {{ site.last_name }}{{ site.footer_text | strip | prepend: ' · ' }}{% endif %}</span>
+        <span>&copy; {{ site.time | date: '%Y' }} {% if lang == 'ru' %}{{ names.author }}{{ site.footer_text | strip | replace: 'Theme', 'Тема' | prepend: ' · ' }}{% elsif lang == 'es' %}{{ names.author }}{{ site.footer_text | strip | replace: 'Theme', 'Tema' | prepend: ' · ' }}{% else %}{{ site.first_name }} {{ site.last_name }}{{ site.footer_text | strip | prepend: ' · ' }}{% endif %}</span>
         {% include social_icons.liquid %}
       </div>
     </div>

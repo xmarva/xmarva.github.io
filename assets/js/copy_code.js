@@ -14,7 +14,7 @@ codeBlocks.forEach(function (codeBlock) {
     var copyButton = document.createElement("button");
     copyButton.className = "copy";
     copyButton.type = "button";
-    copyButton.ariaLabel = document.documentElement.lang === "ru" ? "Скопировать код" : "Copy code to clipboard";
+    copyButton.ariaLabel = { ru: "Скопировать код", es: "Copiar el código" }[document.documentElement.lang] || "Copy code to clipboard";
     copyButton.innerText = "Copy";
     copyButton.innerHTML = '<i class="fa-solid fa-clipboard"></i>';
 

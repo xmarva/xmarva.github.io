@@ -4,7 +4,7 @@
 (function () {
   const FOLD_AFTER = 18; // a block longer than this many lines is folded...
   const SHOW = 10; // ...to this many
-  const RU = document.documentElement.lang === "ru";
+  const LANG = document.documentElement.lang;
 
   function lines(pre) {
     return pre.innerText.replace(/\n$/, "").split("\n").length;
@@ -34,13 +34,13 @@
     button.className = "code-fold-toggle";
     button.setAttribute("aria-controls", id);
     button.setAttribute("aria-expanded", "false");
-    const closedLabel = RU ? "Показать весь код, строк " + count : "Show all " + count + " lines" + (lang ? " of " + lang : "");
+    const closedLabel = { ru: "Показать весь код, строк " + count, es: "Mostrar las " + count + " líneas" }[LANG] || "Show all " + count + " lines" + (lang ? " of " + lang : "");
     button.textContent = closedLabel;
     button.addEventListener("click", function () {
       const opening = box.classList.contains("is-folded");
       box.classList.toggle("is-folded", !opening);
       button.setAttribute("aria-expanded", String(opening));
-      button.textContent = opening ? (RU ? "Свернуть" : "Show less") : closedLabel;
+      button.textContent = opening ? { ru: "Свернуть", es: "Mostrar menos" }[LANG] || "Show less" : closedLabel;
       if (!opening && box.getBoundingClientRect().top < 0) {
         box.scrollIntoView({ block: "start" });
       }

@@ -68,3 +68,39 @@ ru:
     a: >-
       Посчитает. Для закрытого репозитория он найдёт открытую копию от Unsloth с той же конфигурацией, а для GGUF и других сжатых копий
       прочтёт конфигурацию исходной модели. Чью именно он взял, всегда написано под таблицей карт.
+es:
+  - q: ¿Cuánta VRAM necesita un modelo de 7 u 8 mil millones de parámetros?
+    a: >-
+      Con 16 bits, los pesos de un modelo así ocupan unos 16 GB, y en Q4_K_M, unos cinco. Qwen3 8B en Q4_K_M con una conversación de
+      32 mil tokens pide 9,8 GB, así que le basta una tarjeta de 12 GB. La misma conversación con pesos de 16 bits ocupa 21,2 GB
+      y cabe en una RTX 4090.
+  - q: ¿Y uno de 70 mil millones?
+    a: >-
+      Llama 3.3 70B pesa 141 GB tal como se publicó y unos 43 GB en Q4_K_M. En dos RTX 4090 cabe, pero lo que sobra solo da para una
+      conversación de nueve mil quinientos tokens, o de diecinueve mil si la caché se guarda en 8 bits. En una H100 está mucho más a sus anchas.
+  - q: Si se cuantizan los pesos, ¿encoge también la caché KV?
+    a: >-
+      No. La caché vive aparte de los pesos y tiene su propia precisión, 16 bits mientras no se le diga otra cosa. En llama.cpp se fija con
+      `--cache-type-k` y `--cache-type-v`. Con 8 bits la caché se queda en la mitad, y la calculadora enseña qué se gana con eso.
+  - q: Una mezcla de expertos solo usa a la vez una parte de sus pesos. ¿Necesita menos memoria?
+    a: >-
+      Por desgracia, no. Nadie sabe de antemano a qué expertos llamará el siguiente token, así que todos esperan en la memoria. Lo que se abarata
+      es el cálculo, y [el artículo sobre la mezcla de expertos](/blog/2026/mixture-of-experts/) dice cuánto.
+  - q: ¿Por qué en una tarjeta de 24 GB caben aquí 25,8 GB?
+    a: >-
+      Los fabricantes de tarjetas gráficas llaman gigabyte a 1024³ bytes, y Hugging Face y esta página, a mil millones justos.
+      Una RTX 4090 tiene 24 564 MiB, que son 25,8 mil millones de bytes. El modelo es el mismo; cambia la regla con que se mide.
+  - q: ¿Qué hago si el modelo no cabe?
+    a: >-
+      Empiece por los pesos, porque Q4_K_M los deja en menos de un tercio y en la calidad se nota poco. Después pase la caché a 8 bits. Si aún no cabe, pregúntese
+      si de verdad necesita un contexto de cien mil tokens. El último recurso es dejar algunas capas en la memoria RAM corriente, y entonces el modelo funciona,
+      pero a paso de paseo.
+  - q: ¿Por qué vLLM ocupa casi toda la tarjeta con un modelo pequeño?
+    a: >-
+      Porque reserva por adelantado la memoria de la caché, que junto con los pesos suma unas nueve décimas partes de la tarjeta, y luego la va repartiendo entre las
+      conversaciones. La proporción se fija con `--gpu-memory-utilization`. La calculadora dice cuánto necesita el modelo; vLLM ocupa todo lo que le
+      hayan permitido.
+  - q: ¿Se puede calcular un modelo de acceso restringido, como Llama de Meta, o un archivo GGUF?
+    a: >-
+      Sí. Si el repositorio es de acceso restringido, la calculadora busca una copia abierta de Unsloth, que tiene la misma configuración, y para un GGUF u otra copia
+      cuantizada lee la del modelo original. En todos los casos dice de dónde la sacó.

@@ -11,7 +11,7 @@
   const KV = window.KV;
   const data = JSON.parse(document.getElementById("kv-data").textContent);
   const words = data.words;
-  const locale = data.lang === "ru" ? "ru" : "en";
+  const locale = data.lang;
   const $ = (selector) => root.querySelector(selector);
   const HUB = "https://huggingface.co/";
   const GB = 1e9;
@@ -33,7 +33,8 @@
   // Words and numbers
 
   function number(n, digits) {
-    return n.toLocaleString(locale, { minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0 });
+    const text = n.toLocaleString(locale, { minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0 });
+    return locale === "es" ? text.replace(/\./g, "\u00a0") : text; // 32 768, as in the text of the page
   }
 
   function bytes(n) {
@@ -43,7 +44,7 @@
     return number(n / 1e3, n >= 99.95e3 ? 0 : 1) + "\u00a0" + words.units[0];
   }
 
-  // The form of a word after a number: [one, many] in English, [one, few, many] in Russian
+  // The form of a word after a number: [one, many] in English and Spanish, [one, few, many] in Russian
   function plural(n, forms) {
     if (forms.length === 2) return forms[n === 1 ? 0 : 1];
     const tens = n % 100;
@@ -440,7 +441,7 @@
     cache.style.width = Math.min(100 - w, (100 * sum.cache) / size) + "%";
     bar.append(weights, cache);
     cells[0].append(bar);
-    cells[1].textContent = fits ? number((100 * sum.total) / size) + "\u00a0%" : fill(words.cards_needed, { n: on.needed });
+    cells[1].textContent = fits ? number((100 * sum.total) / size) + (locale === "es" ? "%" : "\u00a0%") : fill(words.cards_needed, { n: on.needed });
     // a phone has no room for the column of percents, and there the number of cards stands here
     if (fits) cells[2].textContent = number(on.chats);
     else cells[2].append(element("span", "kv-on-phone", cells[1].textContent));

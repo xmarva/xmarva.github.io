@@ -1,5 +1,5 @@
 # The words of the templates in each language (_includes/lang.liquid). Names of courses, lessons and topics in Russian
-# are in _data/ru.yml. Lists are the forms of a word after a number: [one, many], in Russian [one, few, many].
+# are in _data/ru.yml, in Spanish in _data/es.yml. Lists are the forms of a word after a number: [one, many], in Russian [one, few, many].
 en:
   course: Course
   lesson: lesson
@@ -299,3 +299,150 @@ ru:
     strange: Конфигурация {id} не похожа на языковую модель.
     noscript: Калькулятор считает прямо в браузере, и ему нужен JavaScript. Готовые числа для популярных моделей стоят в таблице ниже.
     table: { model: Модель, params: "Параметров, млрд", file: Веса как у авторов, q4: Сжатые веса, cache: Кэш на 32 тысячи токенов, card: Какой карты хватит }
+es:
+  course: Curso
+  lesson: lección
+  lesson_title: Lección
+  of: de
+  coming: próximamente
+  here: usted está aquí
+  verdicts: { has: La IA de hoy ya lo tiene, part: La IA de hoy lo tiene a medias, lacks: A la IA de hoy le falta }
+  lessons: lecciones
+  updated: actualizado el
+  min_read: [minuto de lectura, minutos de lectura]
+  contents: Índice
+  read_next: Siga leyendo
+  cite: Referencia y BibTeX
+  share: Compartir
+  share_post: Compartir el artículo
+  copy_link: Copiar el enlace
+  share_on: Compartir en
+  toggle_navigation: Abrir el menú
+  change_theme: Cambiar el tema
+  search: Buscar
+  search_hint: ¿Qué busca?
+  language: Idioma
+  current: página actual
+  all: Todo
+  filter: Artículos por tema
+  more_posts: Más artículos
+  newer: Más recientes
+  older: Anteriores
+  posts: [artículo, artículos]
+  pinned: destacado
+  pins: { all: Artículos destacados, one: Artículo destacado, carousel: carrusel, slide: diapositiva, of: de, stop: Detener el carrusel, start: Iniciar el carrusel, prev: Artículo destacado anterior, next: Artículo destacado siguiente }
+  courses: Cursos
+  site_map: Mapa del sitio
+  free_courses: Cursos gratuitos
+  start_reading: Para empezar
+  topics: Temas
+  the_blog: El blog
+  locale: es_ES
+  start_lesson: Empezar por la lección 1
+  newest_lesson: "La más reciente, la lección"
+  level: Nivel
+  lessons_title: Lecciones
+  reading: Lectura
+  about_hours: Unas
+  hours_of: [hora, horas]
+  price: Precio
+  free: Gratis
+  code: Código
+  planned: previstas
+  before: Antes de empezar
+  about_course: Sobre el curso
+  previous_course: Curso anterior
+  next_course: Curso siguiente
+  all_courses: Todos los cursos
+  breadcrumbs: Ruta de navegación
+  minutes: min
+  run_lesson: Ejecutar la lección
+  on_kaggle: en Kaggle
+  open_lesson: Abrir la lección
+  in_colab: en Colab
+  online_course: curso en línea
+  courses_lead: Aquí los artículos del blog se leen en orden, repartidos en tres cursos, de modo que cada uno prepara el terreno para el siguiente. Los cursos son para quien lee Python y quiere saber qué pasa dentro de un modelo de lenguaje. Le servirán a un estudiante, a un ingeniero acostumbrado a las bibliotecas ya hechas y a cualquiera que se pregunte cuánto tiene en común la mente de una máquina con la nuestra.
+  lessons_count: [lección, lecciones]
+  new: Nueva
+  contact:
+    title: Contacto
+    lead: Escríbame si una lección no funciona, si me equivoqué en algún artículo o si tiene una pregunta sobre mentes y máquinas que le gustaría ver tratada en el blog.
+    sent: Gracias, su mensaje va en camino.
+    answer: Le contestaré a la dirección que dejó.
+    failed: No se pudo enviar el mensaje. Inténtelo de nuevo o escriba a
+    trap: Deje este campo vacío
+    name: Nombre
+    email: Correo para responderle
+    message: Mensaje
+    send: Enviar
+    sending: Enviando…
+    directly: O escriba a esta dirección
+  kvc:
+    model: Modelo
+    placeholder: Qwen/Qwen3-8B o un enlace a Hugging Face
+    try: Por ejemplo
+    context: Contexto
+    tokens: tokens
+    chats: Conversaciones
+    weights: Pesos
+    cache: Precisión (caché)
+    bits: { b16: 16 bits, q8: "8 bits, FP8 o Q8_0", q6: Q6_K, q5: Q5_K_M, q4: Q4_K_M }
+    published: originales
+    kv16: 16 bits
+    kv8: 8 bits
+    kv4: 4 bits
+    units: [KB, MB, GB, TB]
+    forms: { tokens: [token, tokens], chats: [conversación, conversaciones], cards: [tarjeta, tarjetas] }
+    fits: "{total} en total, y con una {card} basta"
+    lacks: "{total} en total, y eso ya son {n} × {card}"
+    only_cache: "La caché sola ya ocupa {cache}"
+    parts: Los pesos ocupan {weights} y la caché, {cache}.
+    room: "En la tarjeta caben {n chats} de esta longitud, o una sola de {long tokens}."
+    room_one: Otra conversación igual ya no cabe, pero esta puede crecer hasta los {long tokens}.
+    room_full: Es el texto más largo que admite el modelo, y en la tarjeta caben {n chats} así.
+    room_only: Es el texto más largo que admite el modelo, y en la tarjeta cabe una sola conversación así.
+    help: Le bastará una tarjeta si
+    or: " o "
+    help_weights: usa los pesos en {q}
+    help_cache: guarda la caché en {b} bits
+    help_both: usa los pesos en Q4_K_M y guarda la caché en 8 bits
+    help_context: acorta el contexto a {n tokens}
+    help_chats: deja las conversaciones en {n}
+    fewer: "En una sola tarjeta este modelo no cabe de ninguna manera, pero "
+    help_fewer: con los pesos en Q4_K_M bastan {n cards}
+    hopeless: Por mucho que se comprima, este modelo no cabe en una tarjeta así.
+    strip: { weights: pesos, cache: caché, spare: reserva para el framework, free: libre }
+    strip_hint: Haga clic en la parte libre de la tarjeta para añadir conversaciones.
+    layers: "Tiene {n} capas: "
+    layers_all: "Tiene {n} capas, y todas recuerdan el texto entero."
+    kinds:
+      full: "{n} con memoria de todo el texto"
+      window: "{n} con memoria de los últimos {w tokens}"
+      packed: "{n} con apuntes comprimidos"
+      state: "{n} con un estado de tamaño fijo"
+      none: "{n} sin caché propia"
+    per_token: El próximo token sumará {b} a la caché.
+    overtakes: Al llegar a {n tokens}, la caché pesa ya tanto como el modelo.
+    layers_label: Qué guarda cada capa de una conversación
+    card: Tarjeta
+    own: Su tarjeta
+    own_one: "tarjeta de {n} GB"
+    gb: GB
+    used: Ocupado
+    cards_needed: "pide {n}"
+    fit_chats: Conversaciones de esta longitud
+    fit_long: Contexto máximo
+    copy: Copiar el enlace a este cálculo
+    copied: Enlace copiado
+    loading: Leyendo {id}
+    from_copy: El repositorio es de acceso restringido, así que la configuración sale de su copia abierta, {id}.
+    from_parent: El repositorio es de acceso restringido, así que la configuración sale del modelo de partida, {id}.
+    from_base: Es una copia cuantizada, así que la configuración sale del original, {id}.
+    unchecked: La caché de {type} todavía no se ha cotejado con el modelo mismo, así que tome la cifra como una estimación.
+    no_weights: El repositorio no dice cuánto ocupan los pesos, así que aquí solo se cuenta la caché.
+    gated: El repositorio es de acceso restringido y no tiene copia abierta. Sin iniciar sesión, su configuración no se puede leer.
+    missing: No hay en Hugging Face ningún modelo abierto {id} con su config.json. Revise el nombre o elija un modelo de la lista.
+    offline: Hugging Face no responde. Los modelos de la tabla de abajo se pueden calcular sin él.
+    strange: La configuración de {id} no parece la de un modelo de lenguaje.
+    noscript: La calculadora hace las cuentas en su navegador y necesita JavaScript. En la tabla de abajo están las cifras de los modelos más conocidos.
+    table: { model: Modelo, params: "Parámetros, miles de millones", file: Pesos publicados, q4: Pesos comprimidos, cache: Caché para 32 mil tokens, card: Tarjeta suficiente }

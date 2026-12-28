@@ -86,9 +86,9 @@
                 {% if en_url == '/' and p.permalink contains '/blog/' %}{% assign current = true %}{% endif %}
                 <li class="nav-item {% if current %}active{% endif %}">
                   {% if p.permalink contains '/blog/' %}{% assign url = '/blog/' %} {% else %}{% assign url = p.url %}{% endif %}
-                  {% if lang == 'ru' and url == '/blog/' %}{% assign url = '/ru/' %}{% endif %}
+                  {% if names and url == '/blog/' %}{% assign url = home %}{% endif %}
                   <a class="nav-link" href="{{ url | relative_url }}">
-                    {%- if lang == 'ru' %}{{ site.data.ru.menu[p.title] | default: p.title }}{% else %}{{ p.title }}{% endif %}
+                    {%- if names %}{{ names.menu[p.title] | default: p.title }}{% else %}{{ p.title }}{% endif %}
                     {% if en_url contains p.url %}
                       <span class="sr-only">({{ w.current }})</span>
                     {% endif %}
