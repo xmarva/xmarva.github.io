@@ -1,7 +1,9 @@
 /**
- * The only code that runs on the server: it takes the form of /contact/ and /ru/contact/ and sends it to Eva as a letter. Nothing is stored.
- * Every other address is a file of the site. The mailbox is the secret MAILBOX of the Worker and is not in this repository.
+ * The only code that runs on the server. It takes the form of /contact/ and /ru/contact/ and sends it to Eva as a letter,
+ * and leads a visitor to the language of their country (language.js). Nothing is stored. Every other address is a file of
+ * the site. The mailbox is the secret MAILBOX of the Worker and is not in this repository.
  */
+import { byCountry } from './language.js';
 
 /** The status of the answer: 204 when the letter has gone */
 async function letter(request, env, site, form) {
@@ -31,7 +33,7 @@ async function letter(request, env, site, form) {
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url);
-    if (pathname !== '/api/contact') return env.ASSETS.fetch(request);
+    if (pathname !== '/api/contact') return (await byCountry(request, env.ASSETS)) ?? env.ASSETS.fetch(request);
     if (request.method !== 'POST') return Response.redirect(`${origin}/contact/`, 303);
     if (!(Number(request.headers.get('Content-Length')) <= 64000)) return new Response(null, { status: 413 });
     const form = await request.formData().catch(() => new FormData());

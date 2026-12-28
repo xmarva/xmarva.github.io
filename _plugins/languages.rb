@@ -9,6 +9,7 @@
 #   switch in the header and by hreflang in the head;
 # - in a Russian text, leads links to the site's own pages to their Russian version where there is one, and marks those
 #   that lead to an English page with hreflang="en";
+# - does the same for links to the author's two other sites (AUTHOR_SITES);
 # - sets the Russian text with non-breaking spaces after short words;
 # - gives the templates two filters, date_in and count_in.
 module Languages
@@ -16,6 +17,11 @@ module Languages
   SHARED = %w[_styles hide_header own_heading address og_image].freeze # a Russian page takes these from the English one
   MONTHS = %w[январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь].freeze
   MONTHS_OF = %w[января февраля марта апреля мая июня июля августа сентября октября ноября декабря].freeze
+
+  # The author's other sites. evakoroleva.com has every page in Russian. korolevalab.com has no Russian: a link to it goes
+  # without a referrer, so that the site takes the reader for a new visitor and chooses the language by the country
+  # (worker/language.js).
+  AUTHOR_SITES = %r{<a\b[^>]*?\shref="https://(evakoroleva|korolevalab)\.com(/[^"]*)"}
 
   def self.clean(url)
     url.sub(%r{index\.html\z}, "")
@@ -62,6 +68,11 @@ module Languages
       else
         tag.sub(%(href="#{path}#{anchor}"), %(href="#{path}#{anchor}" hreflang="en"))
       end
+    end
+    doc.output = doc.output.gsub(AUTHOR_SITES) do |tag|
+      site, path = Regexp.last_match(1), Regexp.last_match(2)
+      next %(#{tag} referrerpolicy="no-referrer") if site == "korolevalab"
+      path.start_with?("#{PREFIX}/") ? tag : tag.sub(%(#{site}.com/), %(#{site}.com#{PREFIX}/))
     end
   end
 
