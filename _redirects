@@ -21,6 +21,11 @@
 /projects/pandemic-vision https://evakoroleva.com/work/ 301
 /projects/protein-structure-classification/ https://evakoroleva.com/work/ 301
 /projects/protein-structure-classification https://evakoroleva.com/work/ 301
+# two categories were closed in December 2026, their articles moved to these
+/blog/category/crypto/ /blog/category/finance/ 301
+/blog/category/crypto /blog/category/finance/ 301
+/blog/category/cybersecurity/ /blog/category/machine-learning/ 301
+/blog/category/cybersecurity /blog/category/machine-learning/ 301
 # older addresses of the same pages; the stubs in _pages/moved-*.md stay for GitHub Pages
 /cv/ https://evakoroleva.com/ 301
 /cv https://evakoroleva.com/ 301
