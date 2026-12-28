@@ -69,7 +69,15 @@ layout: default
       </details>
     {% endif %}
     <div id="markdown-content">
-      {{ content }}
+      {% if lesson_course %}
+        {% comment %} the course's shelf closes the text, before the references {% endcomment %}
+        {% assign before_references = content | split: '<h2 id="references"' | first %}
+        {{ before_references }}
+        {% include course_shelf.liquid course=lesson_course number=lesson_number %}
+        {{ content | remove_first: before_references }}
+      {% else %}
+        {{ content }}
+      {% endif %}
       {% if url_beginning == '/blog/' %}
         {% include post_cite.liquid lesson_number=lesson_number lesson_course=lesson_course %}
       {% endif %}
@@ -115,3 +123,6 @@ layout: default
 <script defer src="{{ '/assets/js/figures.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/openers.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/share.js' | relative_url | bust_file_cache }}"></script>
+{% if lesson_course %}
+  <script defer src="{{ '/assets/js/course-shelf.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}

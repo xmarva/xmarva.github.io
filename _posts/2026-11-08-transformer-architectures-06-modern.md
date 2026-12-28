@@ -1868,13 +1868,10 @@ The tricks themselves are now the default, and you will rarely choose them: near
 
 What this lesson left out is the next step in each direction. gpt-oss and the larger Qwen3 models are mixtures of experts, which spend only a fraction of their parameters on each token: lesson 7. Long context, and the RoPE bases of a hundred million in the table of section 1, are lesson 9.
 
-Qwen3's passport, and the family tree with this lesson's branch:
+Qwen3's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/06/passport-light.png" width="760" alt="Qwen3&#x27;s passport. Published April 2025 by Alibaba&#x27;s Qwen team, eight models under Apache 2.0. Type: decoder-only, six dense models and two mixtures of experts. Training: 36 trillion tokens in 119 languages, thinking and non-thinking modes in one model. Attention: grouped queries, 16 query heads and 8 key-value heads of 128 in the 0.6B model, with QK-norm. Positions: rotary with a base of one million, no sliding window. Normalisation: pre-norm RMSNorm, and RMSNorm on every query and key head. Activation: SwiGLU, 3,072 wide in the 0.6B model, no biases. Vocabulary: byte-level BPE with 151,936 rows; small models tie input and output embeddings. Sizes: 0.6B, 1.7B, 4B, 8B, 14B and 32B dense, 30B-A3B and 235B-A22B mixtures of experts. Good at: running locally, narrow jobs after LoRA, reasoning in thinking mode. Not for: facts it can&#x27;t look up" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/passport-dark.png" width="760" alt="Qwen3&#x27;s passport. Published April 2025 by Alibaba&#x27;s Qwen team, eight models under Apache 2.0. Type: decoder-only, six dense models and two mixtures of experts. Training: 36 trillion tokens in 119 languages, thinking and non-thinking modes in one model. Attention: grouped queries, 16 query heads and 8 key-value heads of 128 in the 0.6B model, with QK-norm. Positions: rotary with a base of one million, no sliding window. Normalisation: pre-norm RMSNorm, and RMSNorm on every query and key head. Activation: SwiGLU, 3,072 wide in the 0.6B model, no biases. Vocabulary: byte-level BPE with 151,936 rows; small models tie input and output embeddings. Sizes: 0.6B, 1.7B, 4B, 8B, 14B and 32B dense, 30B-A3B and 235B-A22B mixtures of experts. Good at: running locally, narrow jobs after LoRA, reasoning in thinking mode. Not for: facts it can&#x27;t look up" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 6, modern LLMs, highlighted and lessons 1 to 5 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 6, modern LLMs, highlighted and lessons 1 to 5 done" loading="lazy">
 
 ## References
 

@@ -1,6 +1,7 @@
 // Links in a post to other posts of the site show a small card with the post's cover, title and description when
 // hovered or focused, so a reader can decide without leaving the page. Only on devices with a pointer that can hover;
-// on touch screens a link stays a link. The cards come from /assets/json/previews.json, fetched on the first hover.
+// on touch screens a link stays a link. The shelf at the end of a lesson shows the picture and the title itself, so its
+// links have no card. The cards come from /assets/json/previews.json, fetched on the first hover.
 (function () {
   if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const content = document.querySelector(".post-content");
@@ -107,7 +108,7 @@
     hideTimer = setTimeout(hide, 180);
   }
 
-  content.querySelectorAll("a[href]").forEach(function (link) {
+  content.querySelectorAll("a[href]:not(.course-shelf a)").forEach(function (link) {
     const path = target(link);
     if (!path) return;
     function start() {

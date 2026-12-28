@@ -1638,13 +1638,10 @@ FlashAttention-3 was written for Hopper. On a T4 the memory-efficient kernel pla
 **The cache is still the bill.** Reading 64k tokens is now possible; keeping them is lesson 8's problem, and the next
 lesson replaces the growing cache with a state of fixed size.
 
-Llama 3.1's passport, the model that made 128k the default for open models, and the family tree:
+Llama 3.1's passport, the model that made 128k the default for open models:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/09/passport-light.png" width="760" alt="Llama 3.1 8B&#x27;s passport. Published July 2024 by Meta under the Llama 3.1 Community License. Type: decoder-only, 8 billion parameters. Attention: 32 query heads sharing 8 key-value heads. Positions: rotary with base 500,000, stretched 8 times from the 8,192 tokens of pretraining by Meta&#x27;s own frequency-dependent scaling. Context: 131,072 tokens. Vocabulary: 128,256 tokens. Good at: long documents at a size one GPU can serve. Not for: tasks that need the whole window to be read reliably" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/passport-dark.png" width="760" alt="Llama 3.1 8B&#x27;s passport. Published July 2024 by Meta under the Llama 3.1 Community License. Type: decoder-only, 8 billion parameters. Attention: 32 query heads sharing 8 key-value heads. Positions: rotary with base 500,000, stretched 8 times from the 8,192 tokens of pretraining by Meta&#x27;s own frequency-dependent scaling. Context: 131,072 tokens. Vocabulary: 128,256 tokens. Good at: long documents at a size one GPU can serve. Not for: tasks that need the whole window to be read reliably" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/09/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 9, long context, highlighted and lessons 1 to 8 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 9, long context, highlighted and lessons 1 to 8 done" loading="lazy">
 
 ## References
 

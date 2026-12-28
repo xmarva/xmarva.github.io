@@ -1719,13 +1719,10 @@ OpenAI itself announced in August 2026 that the `whisper-1` model of its API wil
 
 LibriSpeech and FLEURS are CC BY 4.0. Common Voice, the largest crowd-sourced multilingual set, left Hugging Face in October 2025 and is distributed only through the Mozilla Data Collective, so that speakers who withdraw consent can be removed. Russian sets need care: Golos from SberDevices has its own licence, and Open STT is non-commercial.
 
-Whisper-tiny's passport, and the family tree with this lesson's branch:
+Whisper-tiny's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/14/passport-light.png" width="760" alt="whisper-tiny&#x27;s passport. Published September 2022 by OpenAI under the MIT licence. An encoder–decoder Transformer with 4 encoder and 4 decoder blocks of width 384. Audio in: an 80-band log-mel spectrogram of 30 seconds, 1,500 encoder positions. Text out: byte-level BPE with 51,865 tokens. Tasks: transcription, translation into English, language identification, timestamps. Trained on 680,000 hours of weakly supervised web audio. Good at clean speech in many languages; not for streaming, silence without a voice detector, or exact verbatim records" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/passport-dark.png" width="760" alt="whisper-tiny&#x27;s passport. Published September 2022 by OpenAI under the MIT licence. An encoder–decoder Transformer with 4 encoder and 4 decoder blocks of width 384. Audio in: an 80-band log-mel spectrogram of 30 seconds, 1,500 encoder positions. Text out: byte-level BPE with 51,865 tokens. Tasks: transcription, translation into English, language identification, timestamps. Trained on 680,000 hours of weakly supervised web audio. Good at clean speech in many languages; not for streaming, silence without a voice detector, or exact verbatim records" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/14/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 14, Whisper, highlighted and lessons 1 to 13 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 14, Whisper, highlighted and lessons 1 to 13 done" loading="lazy">
 
 ## References
 

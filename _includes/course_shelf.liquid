@@ -1,0 +1,58 @@
+{% comment %}
+  The course as a shelf of books, at the end of a lesson's text, before its references (_layouts/post.liquid). Every
+  lesson is a spine with its name; the open book shows the lesson's picture, and under the shelf stand its title and what
+  it is about. The next lesson is open at first, or the previous one while the next isn't out. The mouse, the arrow keys
+  and a swipe open the others (assets/js/course-shelf.js); without the script every book is still a link.
+  From _data/courses.yml: `spine`, the name on the spine, and `verdict` (has, part or lacks), the colour under the book.
+  The reading times come from _plugins/course-shelf.rb.
+  include.course: the course in the page's language; include.number: the lesson's number in it
+{% endcomment %}
+{% assign shelf_lessons = include.course.lessons %}
+{% assign shelf_open = include.number | plus: 1 %}
+{% assign shelf_next = shelf_lessons[include.number] %}
+{% unless shelf_next.url %}
+  {% assign shelf_open = include.number | minus: 1 | at_least: 1 %}
+{% endunless %}
+<nav class="course-shelf" aria-label="{{ include.course.title }}">
+  <p class="shelf-head">
+    <a href="{{ include.course.url | relative_url }}">{{ include.course.title }}</a>
+    <span>{{ w.lesson }} {{ include.number }} {{ w.of }} {{ shelf_lessons.size }}</span>
+  </p>
+  <ol class="shelf-row">
+    {% for lesson in shelf_lessons %}
+      {% assign number = forloop.index %}
+      {% assign part_start = include.course.parts | where: 'from', number | first %}
+      <li class="shelf-book{% if number == include.number %} is-here{% endif %}{% if number == shelf_open %} is-open{% endif %}{% unless lesson.url %} is-soon{% endunless %}{% if part_start and number > 1 %} is-first{% endif %}{% if lesson.verdict %} is-{{ lesson.verdict }}{% endif %}">
+        {% capture spine %}<span class="shelf-spine" aria-hidden="true"><b>{{ number }}</b><span>{{ lesson.spine | default: lesson.short }}</span></span>{% endcapture %}
+        {% if lesson.url %}
+          {% assign post = texts | where: 'url', lesson.url | first %}
+          {% assign art = post.thumbnail | replace: 'cover.png', 'cover-art.png' %}
+          <a href="{{ lesson.url | relative_url }}" aria-label="{{ w.lesson_title }} {{ number }}. {{ lesson.title | smartify | escape }}">
+            <span class="cover-plate">
+              <img class="theme-light-only" src="{{ art | replace: '.png', '-light.png' | relative_url }}" alt="" width="1200" height="960" loading="lazy" decoding="async">
+              <img class="theme-dark-only" src="{{ art | relative_url }}" alt="" width="1200" height="960" loading="lazy" decoding="async">
+            </span>
+            {{ spine }}
+          </a>
+        {% else %}
+          <button type="button" aria-label="{{ w.lesson_title }} {{ number }}. {{ lesson.title | smartify | escape }}, {{ w.coming }}">{{ spine }}</button>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="shelf-notes">
+    {% for lesson in shelf_lessons %}
+      {% assign number = forloop.index %}
+      {% for part in include.course.parts %}{% if part.from <= number %}{% assign part_title = part.title %}{% endif %}{% endfor %}
+      <div class="shelf-note{% if number == shelf_open %} is-open{% endif %}">
+        <p class="shelf-meta">
+          {{ w.lesson_title }} {{ number }} &middot; {{ part_title | smartify }} &middot;
+          {% if number == include.number %}{{ w.here }}{% elsif lesson.url %}<data value="{{ lesson.url }}"></data> {{ w.minutes }}{% else %}{{ w.coming }}{% endif %}
+          {% if lesson.verdict %}<span class="shelf-verdict is-{{ lesson.verdict }}">{{ w.verdicts[lesson.verdict] }}</span>{% endif %}
+        </p>
+        <p class="shelf-title">{% if lesson.url and number != include.number %}<a href="{{ lesson.url | relative_url }}">{{ lesson.title | smartify }}</a>{% else %}{{ lesson.title | smartify }}{% endif %}</p>
+        <p class="shelf-about">{{ lesson.about | smartify | replace: '√d_k', '√d<sub>k</sub>' }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</nav>

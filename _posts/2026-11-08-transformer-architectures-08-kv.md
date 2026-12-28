@@ -1078,13 +1078,10 @@ For a T4 the practical answer is the table of section 1 with the weights subtrac
 leaves room for a handful of long conversations with a grouped-query cache, several times more with a latent one,
 and twice as many again with an 8-bit cache.
 
-DeepSeek-V2's passport, the model that introduced latent attention, and the family tree with this lesson's branch:
+DeepSeek-V2's passport, the model that introduced latent attention:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/08/passport-light.png" width="760" alt="DeepSeek-V2&#x27;s passport. Published May 2024 by DeepSeek-AI with open weights. Type: decoder-only mixture of experts, 236 billion parameters, 21 billion per token, 160 routed and 2 shared experts, 6 routed per token. Training: 8.1 trillion tokens. Attention: multi-head latent attention, 128 heads, a latent of 512 numbers and a rotary key of 64 per token and layer; queries compressed to 1,536. Positions: decoupled rotary dimensions, 64 per head. Cache: 576 numbers per token per layer, as much as grouped-query attention with 2.25 groups. Vocabulary: 102,400 tokens. Good at: long conversations served to many users at once. Not for: a single GPU" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/08/passport-dark.png" width="760" alt="DeepSeek-V2&#x27;s passport. Published May 2024 by DeepSeek-AI with open weights. Type: decoder-only mixture of experts, 236 billion parameters, 21 billion per token, 160 routed and 2 shared experts, 6 routed per token. Training: 8.1 trillion tokens. Attention: multi-head latent attention, 128 heads, a latent of 512 numbers and a rotary key of 64 per token and layer; queries compressed to 1,536. Positions: decoupled rotary dimensions, 64 per head. Cache: 576 numbers per token per layer, as much as grouped-query attention with 2.25 groups. Vocabulary: 102,400 tokens. Good at: long conversations served to many users at once. Not for: a single GPU" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/08/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 8, the KV cache and latent attention, highlighted and lessons 1 to 7 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/08/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 8, the KV cache and latent attention, highlighted and lessons 1 to 7 done" loading="lazy">
 
 ## References
 

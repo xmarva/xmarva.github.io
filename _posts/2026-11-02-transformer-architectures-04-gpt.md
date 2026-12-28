@@ -1448,13 +1448,10 @@ DeepMind trained a 270-million-parameter Transformer on Stockfish's evaluations 
 
 When Kaggle and Google DeepMind ran a chess tournament for frontier language models in August 2025, o3 beat Grok 4 4–0 in the final, and the organisers wrote that engines like Stockfish "would beat every frontier model without a doubt" <sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Reference 18: Google, 2025. blog.google.">18</a>]</sup>. A language model plays the game its data plays.
 
-GPT-2's passport, and the family tree with this lesson's branch:
+GPT-2's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/04/passport-light.png" width="760" alt="GPT-2&#x27;s passport. Published February 2019 by OpenAI, the full model released in November 2019. Type: decoder only. Pre-training: next-token prediction on WebText, 40 GB of web pages. Attention: causal, 12 heads per layer in the smallest model. Positions: learned, up to 1,024 tokens. Normalisation: pre-norm LayerNorm and a final one. Activation: GELU, tanh approximation. Vocabulary: byte-level BPE, 50,257 tokens, output tied to the input embeddings. Sizes: 124 million, 355 million, 774 million and 1.5 billion parameters. Good at: interpretability research, teaching, small baselines. Not for: facts, instructions, long inputs" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/passport-dark.png" width="760" alt="GPT-2&#x27;s passport. Published February 2019 by OpenAI, the full model released in November 2019. Type: decoder only. Pre-training: next-token prediction on WebText, 40 GB of web pages. Attention: causal, 12 heads per layer in the smallest model. Positions: learned, up to 1,024 tokens. Normalisation: pre-norm LayerNorm and a final one. Activation: GELU, tanh approximation. Vocabulary: byte-level BPE, 50,257 tokens, output tied to the input embeddings. Sizes: 124 million, 355 million, 774 million and 1.5 billion parameters. Good at: interpretability research, teaching, small baselines. Not for: facts, instructions, long inputs" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 4, GPT, highlighted and lessons 1 to 3 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 4, GPT, highlighted and lessons 1 to 3 done" loading="lazy">
 
 ## References
 

@@ -1903,9 +1903,6 @@ this story came from a comparison. The authors removed one part of the cell, the
 required depth collapse.
 </div>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/02/mind-map-light.png" width="760" alt="The course&#x27;s map of the mind after lesson 2. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Two are coloured so far: language in the cortex, in part, and neurons and learning, lacking: the point neuron and backpropagation miss what a cortical cell computes and how the brain could learn" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/mind-map-dark.png" width="760" alt="The course&#x27;s map of the mind after lesson 2. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Two are coloured so far: language in the cortex, in part, and neurons and learning, lacking: the point neuron and backpropagation miss what a cortical cell computes and how the brain could learn" loading="lazy">
-
 The next lesson moves from one cell to what the cortex makes of its input. To perceive, the brain combines what the
 senses report with what it already expects, and visual illusions show the expectations at work.
 

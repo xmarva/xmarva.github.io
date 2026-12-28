@@ -25,6 +25,9 @@
 # A lesson:
 #   title             as on the course page and in the navigation between lessons
 #   short             the lesson in a few words, under its picture on /teaching/ and in the "New" line
+#   spine             the lesson's name on its spine, on the shelf at the end of every lesson (Russian in _data/ru.yml)
+#   verdict           optional: how much of the lesson's ability today's AI has (has, part or lacks), the colour
+#                     under its spine; the words are in _data/words.yml
 #   about             a sentence or two, behind "About" on the course page
 #   url               set once the lesson is published; a lesson without one is listed as coming
 #   kaggle, colab     the notebook
@@ -57,6 +60,7 @@
       from: 10
   lessons:
     - title: "Tokenization and BPE from scratch"
+      spine: "Tokenization"
       short: "Tokenization"
       about: "What GPT-4o and Llama 3 receive when you type, and why Russian costs more tokens than English. We clean the parallel data, split it without leaks and write byte-pair encoding by hand."
       url: /blog/2026/transformers-from-scratch-01-tokenization/
@@ -64,6 +68,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/01_tokenization.ipynb
       cover: assets/img/teaching/tfs-01.png
     - title: "A Transformer from scratch in PyTorch"
+      spine: "The Transformer"
       short: "The Transformer"
       about: "The encoder–decoder of the 2017 paper, from attention and masks to positions, with every part checked against real models. Along the way you'll see why attention divides by √d_k."
       url: /blog/2026/transformers-from-scratch-02-transformer/
@@ -71,6 +76,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/02_transformer.ipynb
       cover: assets/img/teaching/tfs-02.png
     - title: "Training a Transformer and decoding with beam search"
+      spine: "Training and decoding"
       short: "Training & decoding"
       about: "The translator learns from half a million sentence pairs on a free GPU. We look at what warm-up and label smoothing do, then compare greedy search, beam search and sampling on its output."
       url: /blog/2026/transformers-from-scratch-03-training/
@@ -78,6 +84,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/03_training.ipynb
       cover: assets/img/teaching/tfs-03.png
     - title: "Evaluating machine translation with chrF and COMET"
+      spine: "BLEU, chrF, COMET"
       short: "BLEU, chrF, COMET"
       about: "BLEU and chrF written from scratch and COMET run by hand, then compared with the judgments of professional translators. The paired bootstrap tells a real gain from noise, and a test set seen in training shows what leakage does to the scores."
       url: /blog/2026/transformers-from-scratch-04-evaluation/
@@ -85,6 +92,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/04_evaluation.ipynb
       cover: assets/img/teaching/tfs-04.png
     - title: "What Llama changed in the Transformer with RoPE, RMSNorm and SwiGLU"
+      spine: "What Llama changed"
       short: "What Llama changed"
       about: "Pre-norm, RMSNorm, SwiGLU and RoPE go into the translator one at a time. Each change is measured against what a new random seed does on its own, and fused attention and a KV cache come last."
       url: /blog/2026/transformers-from-scratch-05-llama/
@@ -92,6 +100,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/05_llama.ipynb
       cover: assets/img/teaching/tfs-05.png
     - title: "Hyperparameter tuning on a free GPU with W&B Sweeps"
+      spine: "Hyperparameters"
       short: "W&B Sweeps tuning"
       about: "One hour of a free GPU spent on hyperparameters. We write a learning-rate range test, random search and successive halving, then hand the search to W&B Sweeps and check the gain against seeds."
       url: /blog/2026/transformers-from-scratch-06-sweeps/
@@ -99,6 +108,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/06_sweeps.ipynb
       cover: assets/img/teaching/tfs-06.png
     - title: "Turning a notebook into a Python package with tests and CI"
+      spine: "Package, tests, CI"
       short: "Package, tests, CI"
       about: "The model leaves the notebook and becomes a package anyone can install, with a command line, tests checked by mutation testing and CI on GitHub Actions. Its model card lists what it can't do."
       url: /blog/2026/transformers-from-scratch-07-package/
@@ -106,6 +116,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/07_package.ipynb
       cover: assets/img/teaching/tfs-07.png
     - title: "Serving a Transformer with FastAPI and measuring it under load"
+      spine: "Serving under load"
       short: "Serving under load"
       about: "The translator goes behind an HTTP API and is measured the way its users meet it. Open-loop load tests, queueing theory checked against the numbers, dynamic batching, and int8 quantization that doesn't pay off."
       url: /blog/2026/transformers-from-scratch-08-serving/
@@ -113,6 +124,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/08_serving.ipynb
       cover: assets/img/teaching/tfs-08.png
     - title: "A reproducible Docker image for a machine learning model"
+      spine: "Reproducible Docker"
       short: "Reproducible Docker"
       about: "An image that builds to the same bytes twice and runs the same next year. Lock files with hashes, digests, CI that rebuilds and compares, and an ONNX export for a demo in the browser."
       url: /blog/2026/transformers-from-scratch-09-docker/
@@ -120,6 +132,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/09_docker.ipynb
       cover: assets/img/teaching/tfs-09.png
     - title: "Making the translator better with distillation and more data"
+      spine: "Distillation and data"
       about: "Which helps a small translator most, distillation from a bigger model, synthetic data from its domain, a bigger student or an ensemble. NLLB and LLMs serve as reference points."
 
 - id: arch
@@ -150,6 +163,7 @@
       from: 11
   lessons:
     - title: "BERT from scratch with masked language modelling and fine-tuning"
+      spine: "BERT"
       short: "BERT"
       about: "BERT written in PyTorch and loaded with Google's weights. Why reading in both directions needed a mask, what BERT knows, and a detector of personal data in long financial documents, set against regular expressions."
       url: /blog/2026/transformer-architectures-01-bert/
@@ -157,6 +171,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a01_bert.ipynb
       cover: assets/img/teaching/arch-01.png
     - title: "How BERT changed from RoBERTa to ModernBERT"
+      spine: "RoBERTa to ModernBERT"
       short: "RoBERTa to ModernBERT"
       about: "What seven years of research changed in BERT, from RoBERTa's training recipe to ModernBERT's block. Each model is checked against its real weights, and all four sort GitHub issues from projects they never saw."
       url: /blog/2026/transformer-architectures-02-modernbert/
@@ -164,6 +179,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a02_modernbert.ipynb
       cover: assets/img/teaching/arch-02.png
     - title: "Semantic search with Sentence-BERT, cross-encoders and ColBERT"
+      spine: "Embeddings and search"
       short: "Embeddings and search"
       about: "BM25 from scratch, a Sentence-BERT bi-encoder trained on in-batch negatives, a cross-encoder reranker and ColBERT. Together they become a search engine over 58,000 machine-learning papers."
       url: /blog/2026/transformer-architectures-03-search/
@@ -171,6 +187,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a03_search.ipynb
       cover: assets/img/teaching/arch-03.png
     - title: "GPT-2 from scratch and a small GPT that learns chess"
+      spine: "GPT"
       short: "GPT and chess"
       about: "GPT-2 written from scratch with OpenAI's weights, the KV cache and the logit lens. Then a small GPT trained on Lichess games learns legal chess, and a linear probe finds the board inside it."
       url: /blog/2026/transformer-architectures-04-gpt/
@@ -178,6 +195,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a04_gpt.ipynb
       cover: assets/img/teaching/arch-04.png
     - title: "T5 and BART from scratch and a T5 that writes SQL"
+      spine: "T5 and BART"
       short: "T5 and BART"
       about: "T5 written from scratch with Google's weights, with its relative positions, cross-attention and span corruption, next to BART's text infilling. A T5 fine-tuned on Spider writes SQL, and every query is run on SQLite to check it."
       url: /blog/2026/transformer-architectures-05-t5/
@@ -185,6 +203,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a05_t5.ipynb
       cover: assets/img/teaching/arch-05.png
     - title: "Modern LLM architecture and Qwen3 from scratch"
+      spine: "Modern LLMs"
       short: "Modern LLMs"
       about: "What Mistral, Gemma and Qwen changed after Llama, read from their configs. Qwen3-0.6B written from scratch with its official weights, and LoRA that turns voice commands into JSON in English and Russian."
       url: /blog/2026/transformer-architectures-06-modern/
@@ -192,6 +211,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a06_modern.ipynb
       cover: assets/img/teaching/arch-06.png
     - title: "Mixture-of-experts LLMs from scratch with OLMoE"
+      spine: "Mixture of experts"
       short: "Mixture of experts"
       about: "How mixtures of experts from Mixtral to gpt-oss are built. OLMoE with its official weights shows which experts English, Python, maths and Russian use, and then gets pruned for one kind of text."
       url: /blog/2026/transformer-architectures-07-moe/
@@ -199,6 +219,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a07_moe.ipynb
       cover: assets/img/teaching/arch-07.png
     - title: "The KV cache budget and DeepSeek's latent attention"
+      spine: "KV cache and MLA"
       short: "KV cache and MLA"
       about: "What one token costs in the KV cache of ten models, and how DeepSeek's latent attention cuts it. MLA in both of its forms, MiniCPM3-4B with its official weights, and Qwen3 compressed without training."
       url: /blog/2026/transformer-architectures-08-kv/
@@ -206,6 +227,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a08_kv.ipynb
       cover: assets/img/teaching/arch-08.png
     - title: "Long context with RoPE scaling, YaRN and FlashAttention"
+      spine: "Long context"
       short: "Long context"
       about: "Why a language model breaks past the length it was trained on, and how RoPE scaling fixes it. YaRN and Llama 3.1's scaling compared on TinyLlama, FlashAttention built from the online softmax, and Qwen3 searching a novel for a needle."
       url: /blog/2026/transformer-architectures-09-long/
@@ -213,6 +235,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a09_long.ipynb
       cover: assets/img/teaching/arch-09.png
     - title: "Mamba and state space models instead of attention"
+      spine: "Mamba and hybrids"
       short: "Mamba and hybrids"
       about: "State space models from the continuous equation to Mamba's selective scan, checked against mamba-130m. Mamba against Pythia on the same data, Mamba-2 as masked attention, and the layouts of hybrid models."
       url: /blog/2026/transformer-architectures-10-mamba/
@@ -220,6 +243,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a10_mamba.ipynb
       cover: assets/img/teaching/arch-10.png
     - title: "The Vision Transformer reads images as sequences of patches"
+      spine: "ViT"
       short: "Vision Transformer"
       about: "Every step from a photo to the 197 vectors the encoder reads, checked against Google's ViT-B/16. Where its heads look, how DINO finds objects without labels, and ViT against a CNN on satellite images with few labels."
       url: /blog/2026/transformer-architectures-11-vit/
@@ -227,6 +251,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a11_vit.ipynb
       cover: assets/img/teaching/arch-11.png
     - title: "CLIP and SigLIP put images and text in one space"
+      spine: "CLIP and SigLIP"
       short: "CLIP and SigLIP"
       about: "Both towers of CLIP written from scratch with OpenAI's weights, and SigLIP's sigmoid loss next to the contrastive one. Zero-shot geolocation over 211 countries, the modality gap, and a word on a photo that changes the answer."
       url: /blog/2026/transformer-architectures-12-clip/
@@ -234,6 +259,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a12_clip.ipynb
       cover: assets/img/teaching/arch-12.png
     - title: "How vision-language models read images, from LLaVA to Qwen2-VL"
+      spine: "Vision and language"
       short: "Vision-language models"
       about: "LLaVA's tiles, projector and splice written from scratch and matched to LLaVA-OneVision. What an image costs in tokens, Qwen2-VL's dynamic resolution, and receipts and charts read under shrinking token budgets."
       url: /blog/2026/transformer-architectures-13-vlm/
@@ -241,6 +267,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a13_vlm.ipynb
       cover: assets/img/teaching/arch-13.png
     - title: "Whisper turns speech into text with an encoder–decoder Transformer"
+      spine: "Whisper"
       short: "Whisper"
       about: "Whisper's log-mel front end, encoder and decoder written from scratch and checked against whisper-tiny. Word error rates in English and Russian, subtitle credits written over silence, and word timings from cross-attention."
       url: /blog/2026/transformer-architectures-14-whisper/
@@ -248,6 +275,7 @@
       colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a14_whisper.ipynb
       cover: assets/img/teaching/arch-14.png
     - title: "Diffusion Transformers from DiT to Stable Diffusion 3"
+      spine: "Diffusion"
       about: "Denoising diffusion and flow matching, the adaLN-Zero block, a small DiT trained on butterflies, and the MM-DiT of Stable Diffusion 3."
 
 - id: cog
@@ -284,6 +312,8 @@
       from: 18
   lessons:
     - title: "fMRI encoding models predict brain activity from GPT-2"
+      spine: "Language in the cortex"
+      verdict: part
       short: "fMRI encoding"
       about: "Sixteen hours of one person's fMRI while listening to stories, and GPT-2's activations for every word they heard. Ridge regression from scratch for 81,126 voxels, a noise ceiling from ten listenings, layers, model sizes and hours of data, and which twenty seconds of a story someone heard, read from their brain."
       url: /blog/2026/cognitive-science-01-fmri-encoding/
@@ -291,6 +321,8 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c01_fmri_encoding.ipynb
       cover: assets/img/teaching/cog-01.png
     - title: "A single biological neuron computes like a deep neural network"
+      spine: "Neurons and learning"
+      verdict: lacks
       short: "A neuron as a deep network"
       about: "A human neuron from the Allen Cell Types Database and a leaky integrate-and-fire model fitted to its spikes. A simulated cortical cell that takes a seven-layer network to copy, NMDA spikes in its dendrites, and learning without backpropagation, from random feedback to Hebb's rule and a sparse code for photographs."
       url: /blog/2026/cognitive-science-02-biological-neuron/
@@ -298,6 +330,8 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c02_biological_neuron.ipynb
       cover: assets/img/teaching/cog-02.png
     - title: "Perception as Bayesian inference, from optical illusions to hallucinations"
+      spine: "Perception as inference"
+      verdict: part
       short: "The Bayesian brain"
       about: "The dress survey, dot estimates with a known prior and a prior for slow motion read out of speed judgments. An orientation prior from photographs that only works with efficient coding, the same optical illusions for people and a vision language model, 447 people who heard tones that were never played, and a predictive coding network that sees digits in noise."
       url: /blog/2026/cognitive-science-03-bayesian-brain/
@@ -305,6 +339,8 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c03_bayesian_brain.ipynb
       cover: assets/img/teaching/cog-03.png
     - title: "Vision models and the ventral stream, from tuning curves to shape bias"
+      spine: "The ventral stream"
+      verdict: part
       short: "The ventral stream"
       about: "Hubel and Wiesel's gratings on a ResNet, category channels and what their lesions cost, 168 IT sites of two monkeys predicted by ridge regression, human and monkey IT on 92 images, cats with elephant skin for people and networks, and twenty models from AlexNet to ViT-H, where better ImageNet accuracy stopped meaning a better model of IT."
       url: /blog/2026/cognitive-science-04-ventral-stream/
@@ -312,6 +348,8 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c04_ventral_stream.ipynb
       cover: assets/img/teaching/cog-04.png
     - title: "Attention, working memory and the binding problem in people and VLMs"
+      spine: "Attention and binding"
+      verdict: part
       short: "Attention and binding"
       about: "Visual search in 29 people and Guided Search fitted from scratch, the same displays for a vision language model and its attention maps, dots counted after flashes of 40 to 640 ms, Treisman's illusory conjunctions in people and in the model, swap errors in working memory, and a spotlight that lets the model search like a person with time to look."
       url: /blog/2026/cognitive-science-05-attention-binding/
@@ -319,34 +357,50 @@
       colab: https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c05_attention_binding.ipynb
       cover: assets/img/teaching/cog-05.png
     - title: "Intuitive physics and core knowledge in infants and V-JEPA"
+      spine: "Intuitive physics"
       about: "Infants are surprised by objects that pass through walls. A video model that predicts in feature space is surprised by them too, and models that predict pixels much less."
     - title: "False memories, replay and memory as reconstruction"
+      spine: "Memory as reconstruction"
       about: "Memory rebuilds the past every time it is recalled. False memories in people and in language models, catastrophic forgetting, and replay as the way two memory systems share the work."
     - title: "Place cells, grid cells and cognitive maps of abstract spaces"
+      spine: "Cognitive maps"
       about: "A recurrent network that keeps track of where it is grows grid-like units, under some settings and not others. How the hippocampus maps concepts as well as places, and why a Transformer resembles a model of it."
     - title: "How people organize concepts, from millions of odd-one-out choices"
+      spine: "Concepts"
       about: "Millions of human judgments of which object is the odd one out fit a few dozen dimensions a person can name. The same space learned from scratch, set against CLIP and language models."
     - title: "Compositional generalization, from Fodor and Pylyshyn to meta-learning"
+      spine: "Compositionality"
       about: "The 1988 argument that neural networks can't be systematic, the tasks that seemed to prove it, and the meta-learning network that generalizes the way people do, mistakes included."
     - title: "Dopamine, TD learning, habits and plans"
+      spine: "Reward and planning"
       about: "Temporal-difference learning from scratch and the dopamine neurons that signal its error, each tuned to its own part of a distribution. Habits and plans compete in the two-step task, for agents and for language models."
     - title: "Prospect theory, cognitive biases and resource-rational decisions"
+      spine: "Decisions and biases"
       about: "Thirteen thousand gambles chosen by people, fitted by prospect theory, by a neural network and by language models, and the case that many biases are good decisions under limited time and attention."
     - title: "Causal learning in children and AI agents with the blicket detector"
+      spine: "Causal learning"
       about: "Children explore the way scientists do and pay for knowledge with lost rewards. A Bayesian learner and a language-model agent face the task developmental psychologists give to four-year-olds."
     - title: "Motor control, forward models and why you cannot tickle yourself"
+      spine: "Motor control"
       about: "The brain predicts the feel of its own movements and subtracts it. A forward model of a simulated arm, and why what a toddler does easily is the hardest part for robots."
     - title: "Language and thought, from reading times to Russian blues"
+      spine: "Language and thought"
       about: "The brain's language network stays quiet during maths and logic. Surprisal of language models of many sizes against human reading times, and the effect of colour words on colour perception."
     - title: "Learning language from a child's data with BabyLM"
+      spine: "Learning from little data"
       about: "Language models read thousands of times more words than a child hears. A model trained on ten million words, its grammar tested on BLiMP, and the old argument about the poverty of the stimulus."
     - title: "Fluid intelligence, analogy and the ARC benchmark"
+      spine: "Abstraction"
       about: "Intelligence measured as the speed of learning new skills. ARC puzzles for a program search and for language models, and analogies that break when the alphabet is shuffled."
     - title: "Theory of mind, false-belief tests and cultural learning in LLMs"
+      spine: "Theory of mind"
       about: "Language models pass false-belief tests and fail small changes to them. Probes for what a model represents about another mind, and what children learn from others that models don't."
     - title: "Emotions, interoception and homeostatic reinforcement learning"
+      spine: "Emotion"
       about: "Emotions as the brain's predictions about the state of the body. An agent that keeps its own variables in range and gets its motivation from that."
     - title: "Consciousness, metacognition and global workspace ignition"
+      spine: "Consciousness"
       about: "Theories of consciousness turned into claims a model can be tested on, the largest adversarial test of two of them, and how well language models know what they know."
     - title: "Cognitive architectures for AI agents, from ACT-R to CoALA"
+      spine: "Cognitive architecture"
       about: "An agent assembled from the modules of the course, from memory to planning to monitoring itself, and ablations that show what each module buys. The last entry of the map of the mind."

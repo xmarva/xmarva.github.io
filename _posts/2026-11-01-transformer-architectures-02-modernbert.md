@@ -1077,13 +1077,10 @@ The lesson's other result is about method rather than models. RoBERTa won withou
 ELECTRA without touching it either, and our tiny race showed that the training task alone moves the result. When a
 paper reports a new architecture beating an old one, the first question is whether the old one was trained as well.
 
-ModernBERT's passport, and the family tree with this lesson's branch:
+ModernBERT's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/02/passport-light.png" width="760" alt="ModernBERT&#x27;s passport: published December 2024 by Answer.AI and LightOn; encoder; masked language model with 30% of tokens masked, on 2 trillion tokens of text and code; attention alternating global and local windows of 128 tokens; rotary positions, 8,192 tokens; pre-norm LayerNorm, no biases except the vocabulary decoder; GeGLU; base 149 million parameters and 22 layers, large 395 million and 28 layers" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/passport-dark.png" width="760" alt="ModernBERT&#x27;s passport: published December 2024 by Answer.AI and LightOn; encoder; masked language model with 30% of tokens masked, on 2 trillion tokens of text and code; attention alternating global and local windows of 128 tokens; rotary positions, 8,192 tokens; pre-norm LayerNorm, no biases except the vocabulary decoder; GeGLU; base 149 million parameters and 22 layers, large 395 million and 28 layers" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 2, RoBERTa to ModernBERT, highlighted and lesson 1, BERT, done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 2, RoBERTa to ModernBERT, highlighted and lesson 1, BERT, done" loading="lazy">
 
 ## References
 

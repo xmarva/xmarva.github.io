@@ -1469,13 +1469,10 @@ And structured jobs like ours: a question to SQL, a document to fields, a ticket
 What it is not for is open conversation and learning from examples in the prompt. The models people chat with are
 decoders, and lesson 6 is about what changed inside them since GPT-2.
 
-T5's passport, and the family tree with this lesson's branch:
+T5's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/passport-light.png" width="760" alt="T5&#x27;s passport. Published October 2019 by Google. Type: encoder–decoder. Pre-training: span corruption on C4, and in version 1.0 a mixture of supervised tasks. Attention: bidirectional in the encoder, causal self-attention and cross-attention in the decoder. Positions: no position embeddings, a learned bias per head over 32 log-spaced buckets of distance. Normalisation: pre-norm with scale only, no mean and no bias. Activation: ReLU in version 1.0, gated GELU from version 1.1. Vocabulary: SentencePiece, 32,128 rows, without the characters less-than and curly braces. Sizes: 60 million, 220 million, 770 million, 3 and 11 billion parameters. Good at: input-to-output tasks such as translation, extraction, SQL, and as a text encoder. Not for: open-ended chat, long free generation, in-context learning" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/passport-dark.png" width="760" alt="T5&#x27;s passport. Published October 2019 by Google. Type: encoder–decoder. Pre-training: span corruption on C4, and in version 1.0 a mixture of supervised tasks. Attention: bidirectional in the encoder, causal self-attention and cross-attention in the decoder. Positions: no position embeddings, a learned bias per head over 32 log-spaced buckets of distance. Normalisation: pre-norm with scale only, no mean and no bias. Activation: ReLU in version 1.0, gated GELU from version 1.1. Vocabulary: SentencePiece, 32,128 rows, without the characters less-than and curly braces. Sizes: 60 million, 220 million, 770 million, 3 and 11 billion parameters. Good at: input-to-output tasks such as translation, extraction, SQL, and as a text encoder. Not for: open-ended chat, long free generation, in-context learning" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 5, T5 and BART, highlighted and lessons 1 to 4 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 5, T5 and BART, highlighted and lessons 1 to 4 done" loading="lazy">
 
 ## References
 
