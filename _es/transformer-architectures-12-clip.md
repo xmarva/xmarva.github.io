@@ -20,45 +20,45 @@ toc:
 
 Escriba «un zorro en la nieve» en el buscador de fotos del teléfono y aparecerán sus zorros, aunque nadie haya etiquetado jamás una sola imagen de su galería.
 
-Cuando Stable Diffusion dibuja a partir de un prompt, el prompt lo lee un codificador de texto sacado de un modelo llamado CLIP<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Rombach, R., Blattmann, A., Lorenz, D., Esser, P., &amp; Ommer, B. (2022). High-resolution image synthesis with latent diffusion models. CVPR 2022.">1</a>]</sup>.
+Cuando Stable Diffusion dibuja a partir de un prompt, quien lee ese prompt es un codificador de texto tomado de un modelo llamado CLIP<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Rombach, R., Blattmann, A., Lorenz, D., Esser, P., &amp; Ommer, B. (2022). High-resolution image synthesis with latent diffusion models. CVPR 2022.">1</a>]</sup>.
 
-Cuando LLaVA describe una foto, la ve con el codificador de imágenes de CLIP<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Liu, H., Li, C., Li, Y., &amp; Lee, Y. J. (2024). Improved baselines with visual instruction tuning. CVPR 2024.">2</a>]</sup>; PaliGemma<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Beyer, L., Steiner, A., Pinto, A. S., et al. (2024). PaliGemma: a versatile 3B VLM for transfer. arXiv.">3</a>]</sup> y Gemma 3<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Gemma Team (2025). Gemma 3 technical report. arXiv.">4</a>]</sup>, de Google, ven con el de su sucesor, SigLIP. En buena parte de lo que usamos a diario, el puente entre las imágenes y las palabras es uno de estos dos modelos.
+Cuando LLaVA describe una foto, la mira a través del codificador de imágenes de CLIP<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Liu, H., Li, C., Li, Y., &amp; Lee, Y. J. (2024). Improved baselines with visual instruction tuning. CVPR 2024.">2</a>]</sup>; PaliGemma<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Beyer, L., Steiner, A., Pinto, A. S., et al. (2024). PaliGemma: a versatile 3B VLM for transfer. arXiv.">3</a>]</sup> y Gemma 3<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Gemma Team (2025). Gemma 3 technical report. arXiv.">4</a>]</sup>, de Google, usan el de SigLIP, el sucesor de CLIP. En buena parte de lo que usamos a diario, el puente entre las imágenes y las palabras es uno de estos dos modelos.
 
-CLIP salió de OpenAI en enero de 2021<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>, y su idea cabe en una frase. Se toman dos codificadores, uno de imágenes y otro de texto, y se entrenan para que una foto y su leyenda, es decir, el texto que la acompaña, acaben en vectores cercanos, y una foto y la leyenda de otra, en vectores alejados.
+OpenAI presentó CLIP en enero de 2021<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>, y la idea cabe en una frase. Se toman dos codificadores, uno de imágenes y otro de texto, y se entrenan para que los vectores de una foto y de su leyenda, es decir, del texto que la acompaña, queden cerca, y los de una foto y una leyenda ajena queden lejos.
 
-Se entrenó con 400 millones de imágenes sacadas de la web junto con el texto que las acompañaba, ya fuera un texto alternativo, un título o un pie de foto, y nadie tuvo que etiquetar nada.
+El modelo se entrenó con 400 millones de imágenes sacadas de la web junto con el texto que las acompañaba, ya fuera un texto alternativo, un título o un pie de foto. Nadie tuvo que etiquetar nada.
 
-La versión más grande clasificó las fotos de ImageNet tan bien como una ResNet-50 entrenada con sus 1,28 millones de imágenes etiquetadas, de las que CLIP no había visto ninguna. Bastó con convertir los nombres de las clases en leyendas y asignar cada foto a la que le quedaba más cerca.
+La versión más grande clasificó las fotos de ImageNet tan bien como una ResNet-50 entrenada con los 1,28 millones de imágenes etiquetadas de ese conjunto, y CLIP no había visto ninguna de ellas. Bastó con convertir los nombres de las clases en leyendas y asignar a cada foto la leyenda más cercana.
 
-También aprendió a leer. Dos meses después del lanzamiento, el equipo de interpretabilidad de OpenAI le pegó a una manzana Granny Smith un papelito con la palabra «iPod», y CLIP declaró que era un iPod<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Goh, G., Cammarata, N., Voss, C., et al. (2021). Multimodal neurons in artificial neural networks. Distill.">6</a>]</sup>.
+También aprendió a leer. Dos meses después del lanzamiento, el equipo de interpretabilidad de OpenAI pegó en una manzana Granny Smith un papelito con la palabra «iPod», y CLIP declaró que aquello era un iPod<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Goh, G., Cammarata, N., Voss, C., et al. (2021). Multimodal neurons in artificial neural networks. Distill.">6</a>]</sup>.
 
 En la sección 8 repetiremos el experimento con el nombre de un país escrito sobre fotos de vacaciones, y veremos por qué un fallo así no se arregla con un retoque.
 
 SigLIP, de Google, llegó en 2023<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Zhai, X., Mustafa, B., Kolesnikov, A., &amp; Beyer, L. (2023). Sigmoid loss for language image pre-training. ICCV 2023.">7</a>]</sup> y cambió lo que más importa, la función de pérdida. CLIP le pide a cada foto que encuentre su leyenda entre todas las del lote, con un softmax sobre miles de candidatas.
 
-SigLIP le hace a cada par una pregunta aparte, de sí o no, con una sigmoide. Gracias a ese pequeño cambio se entrena bien con menos hardware y con lotes más pequeños. Su torre de imagen es desde entonces el ojo de muchos modelos abiertos de visión y lenguaje.
+SigLIP le hace a cada par una pregunta aparte, de sí o no, con una sigmoide. Gracias a ese pequeño cambio se entrena bien con menos hardware y con lotes más pequeños. Desde entonces, su codificador de imágenes, o torre de imagen, es el ojo de muchos modelos abiertos de visión y lenguaje.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/hero-light.png" width="760" alt="Dos codificadores llevan las fotos y sus leyendas a un mismo espacio. La foto pasa por una torre de imagen, un Vision Transformer, y se convierte en un vector; la leyenda pasa por una torre de texto, un Transformer, y se convierte en un vector de la misma longitud. Un lote de cuatro fotos y cuatro leyendas da una tabla de cuatro por cuatro similitudes del coseno; las cuatro casillas de la diagonal son los pares que se corresponden, y el entrenamiento las sube y baja las otras doce" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/hero-dark.png" width="760" alt="Dos codificadores llevan las fotos y sus leyendas a un mismo espacio. La foto pasa por una torre de imagen, un Vision Transformer, y se convierte en un vector; la leyenda pasa por una torre de texto, un Transformer, y se convierte en un vector de la misma longitud. Un lote de cuatro fotos y cuatro leyendas da una tabla de cuatro por cuatro similitudes del coseno; las cuatro casillas de la diagonal son los pares que se corresponden, y el entrenamiento las sube y baja las otras doce" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/hero-light.png" width="760" alt="Dos codificadores llevan las fotos y sus leyendas a un mismo espacio. La foto pasa por una torre de imagen, un Vision Transformer, y se convierte en un vector; la leyenda pasa por una torre de texto, un Transformer, y se convierte en un vector de la misma longitud. Un lote de cuatro fotos y cuatro leyendas da una tabla de cuatro por cuatro similitudes del coseno; las cuatro casillas de la diagonal son los pares que se corresponden. El entrenamiento aumenta su similitud y reduce la de las otras doce" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/hero-dark.png" width="760" alt="Dos codificadores llevan las fotos y sus leyendas a un mismo espacio. La foto pasa por una torre de imagen, un Vision Transformer, y se convierte en un vector; la leyenda pasa por una torre de texto, un Transformer, y se convierte en un vector de la misma longitud. Un lote de cuatro fotos y cuatro leyendas da una tabla de cuatro por cuatro similitudes del coseno; las cuatro casillas de la diagonal son los pares que se corresponden. El entrenamiento aumenta su similitud y reduce la de las otras doce" loading="lazy">
 
 **Qué vamos a hacer**
 
-1. Tomar dos conjuntos de prueba del propio artículo de CLIP: 21 100 fotos de 211 países y 5000 fotos que varias personas describieron en cinco frases cada una.
-2. Acompañar una foto y una leyenda por las dos torres de CLIP, paso a paso, con las dimensiones de cada tensor impresas.
-3. Escribir CLIP en PyTorch, cargarle los pesos de OpenAI y obtener lo mismo que Hugging Face.
-4. Calcular a mano la pérdida de CLIP en un lote de verdad y ver qué hace su temperatura.
+1. Tomar dos conjuntos de prueba del propio artículo de CLIP: 21 100 fotos de 211 países y 5000 fotos descritas por varias personas, con cinco frases por foto.
+2. Seguir paso a paso una foto y una leyenda por las dos torres de CLIP, imprimiendo las dimensiones de cada tensor.
+3. Escribir CLIP en PyTorch, cargarle los pesos de OpenAI y obtener los mismos resultados que Hugging Face.
+4. Calcular a mano la pérdida de CLIP en un lote real y ver qué hace su temperatura.
 5. Pedirle a CLIP que adivine, sin un solo ejemplo etiquetado, en cuál de 211 países se tomó una foto, comparar la puntuación con la del artículo y buscar por descripción entre 5000 fotos.
-6. Medir lo que separa las imágenes de los textos en ese espacio que se supone común, y engañar al modelo con una palabra escrita sobre una foto.
-7. Conocer la pérdida sigmoide de SigLIP y su cabeza de agrupación por atención, y entrenar con las dos pérdidas sobre los mismos datos, en lotes de 16 a 1024.
+6. Medir la distancia que separa las imágenes de los textos en ese espacio supuestamente común, y engañar al modelo con una palabra escrita sobre una foto.
+7. Conocer la pérdida sigmoide de SigLIP y su cabeza de agrupación por atención, y entrenar con cada una de las dos pérdidas sobre los mismos datos, en lotes de 16 a 1024 pares.
 
 **Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*.
 
-El notebook descarga CLIP ViT-B/32 (605 MB), SigLIP (813 MB) y dos codificadores pequeños de las lecciones 3 y 11 (90 MB cada uno). También recibe de Hugging Face Hub unos 6,7 GB de fotos, que no guarda en disco; en memoria se quedan copias pequeñas, alrededor de 1 GB.
+El notebook descarga CLIP ViT-B/32 (605 MB), SigLIP (813 MB) y dos codificadores pequeños de las lecciones 3 y 11 (90 MB cada uno). También lee de Hugging Face Hub unos 6,7 GB de fotos sin guardarlos en disco; en memoria conserva copias pequeñas, que ocupan alrededor de 1 GB.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -120,13 +120,13 @@ diverging = LinearSegmentedColormap.from_list(
 ## 1. Dos conjuntos de prueba del artículo de CLIP
 {: id="1-two-test-sets-from-clips-paper"}
 
-Los autores de CLIP lo evaluaron con 27 conjuntos de datos y, en un apéndice del artículo, probaron además a buscar fotos por texto. Tomaremos un conjunto de cada prueba. [*Country211*](https://github.com/openai/CLIP/blob/main/data/country211.md) lo armó OpenAI para ese artículo y mide si el modelo sabe dónde se tomó una foto. Las imágenes vienen de [YFCC100M](https://multimediacommons.wordpress.com/yfcc100m-core-dataset/), una colección pública de cien millones de fotos de Flickr<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Thomee, B., Shamma, D. A., Friedland, G., et al. (2016). YFCC100M: the new data in multimedia research. Communications of the ACM, 59(2). The source of Country211&#x27;s photos.">8</a>]</sup> con licencias Creative Commons y con la posición GPS del lugar donde se tomó cada una. Para cada uno de los 211 países hay 100 fotos de prueba.
+Los autores de CLIP lo evaluaron con 27 conjuntos de datos y, en un apéndice del artículo, probaron además la búsqueda de fotos por texto. Tomaremos un conjunto de cada prueba. OpenAI preparó [*Country211*](https://github.com/openai/CLIP/blob/main/data/country211.md) para ese artículo, con el fin de medir si el modelo sabe dónde se tomó una foto. Las imágenes vienen de [YFCC100M](https://multimediacommons.wordpress.com/yfcc100m-core-dataset/), una colección pública de cien millones de fotos de Flickr<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Thomee, B., Shamma, D. A., Friedland, G., et al. (2016). YFCC100M: the new data in multimedia research. Communications of the ACM, 59(2). The source of Country211&#x27;s photos.">8</a>]</sup> con licencias Creative Commons y con la posición GPS del lugar donde se tomó cada una. Para cada uno de los 211 países hay 100 fotos de prueba.
 
-[*COCO*](https://cocodataset.org/), de Microsoft<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Lin, T.-Y., Maire, M., Belongie, S., et al. (2014). Microsoft COCO: common objects in context. ECCV 2014. Annotations under CC BY 4.0; images from Flickr under their own licences.">9</a>]</sup>, reúne escenas cotidianas, y cada foto la describieron cinco personas a las que se les pidió una frase por cabeza. Con 5000 de esas fotos se hace la prueba estándar de búsqueda de fotos por texto<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Karpathy, A., &amp; Fei-Fei, L. (2015). Deep visual-semantic alignments for generating image descriptions. CVPR 2015. The 5,000-photo test split of COCO used in section 6.">10</a>]</sup>.
+[*COCO*](https://cocodataset.org/), de Microsoft<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Lin, T.-Y., Maire, M., Belongie, S., et al. (2014). Microsoft COCO: common objects in context. ECCV 2014. Annotations under CC BY 4.0; images from Flickr under their own licences.">9</a>]</sup>, reúne fotos de escenas cotidianas. Para cada una se pidió a cinco personas que la describieran con una frase. Con 5000 de esas fotos se hace la prueba estándar de búsqueda de fotos por texto<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Karpathy, A., &amp; Fei-Fei, L. (2015). Deep visual-semantic alignments for generating image descriptions. CVPR 2015. The 5,000-photo test split of COCO used in section 6.">10</a>]</sup>.
 
-Los dos están en Hugging Face Hub, como [Country211](https://huggingface.co/datasets/clip-benchmark/wds_country211) y [COCO captions](https://huggingface.co/datasets/clip-benchmark/wds_mscoco_captions), en el formato de [CLIP_benchmark](https://github.com/LAION-AI/CLIP_benchmark), el código de evaluación de LAION. El formato se llama [WebDataset](https://github.com/webdataset/webdataset) y es un tar en el que los archivos de un mismo ejemplo comparten nombre: `s0000123.jpg` va con `s0000123.cls`, que lleva el número del país, o con `s0000123.txt`, que lleva las cinco leyendas.
+Los dos están en Hugging Face Hub, como [Country211](https://huggingface.co/datasets/clip-benchmark/wds_country211) y [COCO captions](https://huggingface.co/datasets/clip-benchmark/wds_mscoco_captions), en el formato de [CLIP_benchmark](https://github.com/LAION-AI/CLIP_benchmark), el código de evaluación de LAION. El formato se llama [WebDataset](https://github.com/webdataset/webdataset) y consiste en un archivo tar en el que los archivos de un mismo ejemplo comparten nombre: `s0000123.jpg` va con `s0000123.cls`, que lleva el número del país, o con `s0000123.txt`, que lleva las cinco leyendas.
 
-Un tar no es más que una fila de archivos, así que se puede leer a medida que llega por la red, sin guardarlo. De cada foto nos quedamos con un JPEG pequeño, de 256 píxeles en el lado corto, un poco más de lo que mirará cualquiera de los dos modelos.
+Un tar es una simple sucesión de archivos, así que se puede leer a medida que llega por la red, sin guardarlo. De cada foto nos quedamos con un JPEG pequeño, de 256 píxeles en el lado corto, un poco más grande que la imagen que verá cualquiera de los dos modelos.
 
 ```python
 HUB = "https://huggingface.co/datasets/clip-benchmark/"
@@ -177,7 +177,7 @@ def load(thumb):
     return Image.open(io.BytesIO(thumb)).convert("RGB")
 ```
 
-Primero, Country211: la lista de países, las cinco frases que el artículo usó con ellos (harán falta en la sección 5) y las 21 100 fotos de prueba, en cuatro fragmentos de alrededor de un gigabyte, que llegan en uno o dos minutos.
+Empezamos por Country211. Descargamos la lista de países, las cinco frases que el artículo usó con ellos (harán falta en la sección 5) y las 21 100 fotos de prueba, repartidas en cuatro fragmentos de alrededor de un gigabyte, que tardan uno o dos minutos en llegar.
 
 ```python
 def text_file(path):
@@ -205,7 +205,7 @@ print("the paper's sentences:", PAPER_TEMPLATES)
 21100 photos in 73 s
 the paper&#x27;s sentences: [&#x27;a photo i took in {c}.&#x27;, &#x27;a photo i took while visiting {c}.&#x27;, &#x27;a photo from my home country of {c}.&#x27;, &#x27;a photo from my visit to {c}.&#x27;, &#x27;a photo showing the country of {c}.&#x27;]</code></pre>
 
-Después, las 5000 fotos de prueba de COCO con sus leyendas. Diez de las fotos tienen seis leyendas en lugar de cinco; las conservamos todas y anotamos de qué foto es cada una.
+Después descargamos las 5000 fotos de prueba de COCO con sus leyendas. Diez de las fotos tienen seis leyendas en lugar de cinco; las conservamos todas y anotamos de qué foto es cada una.
 
 ```python
 start = time.time()
@@ -257,16 +257,16 @@ plt.show()
 
 *Fotos: en la fila de arriba, Country211 (OpenAI, a partir de YFCC100M, licencias Creative Commons); en la de abajo, COCO (imágenes de Flickr con sus propias licencias, leyendas CC BY 4.0), con la primera leyenda de cada foto.*
 
-Los dos conjuntos le piden al modelo cosas distintas. Una leyenda de COCO nombra lo que hay en la foto, y de frases así CLIP vio millones.
+Los dos conjuntos le piden al modelo cosas distintas. Una leyenda de COCO nombra lo que hay en la foto, y CLIP vio millones de frases así.
 
-Una foto de Country211 es una instantánea de vacaciones, una calle, un campo, un plato de comida, y casi nunca hay en ella nada que nombre el lugar. El modelo tiene que deducir el país por la luz, las plantas, la arquitectura, los autos.
+Una foto de Country211 es una instantánea de vacaciones (una calle, un campo, un plato de comida) y casi nunca contiene nada que nombre el lugar. El modelo tiene que deducir el país a partir de la luz, las plantas, la arquitectura y los autos.
 
 ## 2. Una foto y una leyenda, paso a paso
 {: id="2-a-photo-and-a-caption-step-by-step"}
 
 CLIP tiene dos torres que nunca se miran entre sí. La torre de imagen es un Vision Transformer, el modelo de la lección 11; la de texto es un codificador Transformer que lee como GPT, de izquierda a derecha.
 
-Cada una termina en una proyección lineal a un espacio común de 512 números, y en ese espacio está toda la gracia. Vamos a cargar el CLIP público más pequeño de OpenAI, ViT-B/32, y a llevar una foto de COCO y su primera leyenda por las dos torres, imprimiendo todas las dimensiones.
+Cada una termina en una proyección lineal a un espacio común de 512 números, y ese espacio es la clave del modelo. Vamos a cargar el CLIP público más pequeño de OpenAI, ViT-B/32, y a seguir una foto de COCO y su primera leyenda por las dos torres, imprimiendo todas las dimensiones.
 
 ```python
 CLIP = "openai/clip-vit-base-patch32"
@@ -303,7 +303,7 @@ the caption: A dog holding a yellow frisbee in it&#x27;s mouth.</code></pre>
 
 **Paso 1. Un cuadrado de 224 píxeles.** CLIP reduce la foto hasta que el lado *corto* mide 224 píxeles, sin tocar las proporciones, y recorta del centro un cuadrado de 224×224. El ViT de la lección 11, en cambio, aplastaba la foto entera hasta hacerla cuadrada.
 
-Después cada canal se desplaza y se escala con una media y una desviación estándar que OpenAI midió en sus propias imágenes de entrenamiento:
+Después, a cada canal se le resta una media y el resultado se divide por una desviación estándar. OpenAI midió las dos en sus propias imágenes de entrenamiento:
 
 $$x_{c,i,j} = \frac{\text{píxel}_{c,i,j} / 255 - \mu_c}{\sigma_c}.$$
 
@@ -343,13 +343,13 @@ std: (0.26862954, 0.26130258, 0.27577711)
 our tensor: (3, 224, 224)
 largest difference from Hugging Face&#x27;s processor: 2.0 of 255 levels</code></pre>
 
-Nuestro cuadrado y el del procesador de Hugging Face difieren como mucho en dos niveles de brillo sobre 255. Es una diferencia de redondeo entre dos programas que reducen la imagen con el mismo filtro bicúbico, y el resto del modelo ni la nota.
+Nuestro cuadrado y el del procesador de Hugging Face difieren como mucho en dos niveles de brillo sobre 255. Es una diferencia de redondeo entre dos programas que reducen la imagen con el mismo filtro bicúbico, y el resto del modelo no la nota.
 
 **Paso 2. Parches de 32.** ViT-B/32 corta el cuadrado en una cuadrícula de 7×7 parches de 32 píxeles, 49 en total, y aplana cada uno en 3 × 32 × 32 = 3072 números.
 
 El modelo de la lección 11 tenía 196 parches de 16. Con cuatro veces menos parches esta torre sale unas cuatro veces más barata, a costa del detalle.
 
-La proyección al ancho de la torre, 768, es una convolución con un núcleo de 32×32 y desplazamiento 32, o sea, lo mismo que multiplicar por una matriz cada parche aplanado. La convolución de CLIP no lleva término de sesgo.
+La proyección al ancho de la torre, 768, es una convolución con un núcleo de 32×32 y un desplazamiento (stride) de 32, lo que equivale a multiplicar cada parche aplanado por una matriz. La convolución de CLIP no lleva término de sesgo.
 
 ```python
 PATCH = vision_config.patch_size
@@ -375,9 +375,9 @@ print(
 projected patches: (49, 768)
 matrix against convolution, largest difference: 1.9550323486328125e-05</code></pre>
 
-**Paso 3. Un token de clase, las posiciones y una normalización más.** Como en la lección 11, delante de los 49 parches va un vector de *clase* aprendido, y a cada uno de los 50 se le suma un vector de posición, aprendido también.
+**Paso 3. Un token de clase, las posiciones y una normalización más.** Como en la lección 11, delante de los 49 parches va un vector de *clase* aprendido, y a cada uno de los 50 vectores se le suma un vector de posición, también aprendido.
 
-Luego viene un detalle que el ViT de la lección 11 no tenía. Antes del primer bloque CLIP normaliza una vez más la secuencia entera, con una normalización de capa que se llama `pre_layrnorm` (la errata viene en el checkpoint).
+Luego viene un detalle que el ViT de la lección 11 no tenía. Antes del primer bloque, CLIP normaliza una vez más la secuencia entera, con una normalización de capa que se llama `pre_layrnorm` (la errata está en el propio checkpoint).
 
 ```python
 class_vector = weights["vision_model.embeddings.class_embedding"]
@@ -396,7 +396,7 @@ sequence = F.layer_norm(
 
 **Paso 4. Doce bloques y la salida del token de clase.** Los bloques son los del ViT, salvo la activación de la capa feed-forward (MLP). OpenAI usó `quick_gelu`, $$x \cdot \sigma(1{,}702\,x)$$, una aproximación barata de la GELU.
 
-Aquí comparamos nuestra secuencia con la del modelo y le dejamos a él los bloques; los nuestros los escribiremos en la sección 3. De todo lo que sale se conserva solo la salida del token de clase, que pasa por una última normalización de capa y por una proyección de 768 a los 512 del espacio común.
+Aquí comparamos nuestra secuencia con la del modelo y dejamos que la procesen los bloques del modelo; los nuestros los escribiremos en la sección 3. Al final solo se conserva la salida del token de clase, que pasa por una última normalización de capa y por una proyección de 768 a los 512 números del espacio común.
 
 ```python
 with torch.no_grad():
@@ -421,7 +421,7 @@ the image&#x27;s vector: (512,)</code></pre>
 ### La leyenda
 {: id="the-caption"}
 
-**Paso 1. Los tokens.** El tokenizador pasa el texto a minúsculas, lo corta en piezas de BPE (en la lección 1 del primer curso construimos un tokenizador así), marca el final de cada palabra con `</w>` y pone un token de inicio y otro de fin alrededor de la leyenda. El vocabulario tiene 49 408 piezas. Una leyenda puede ocupar 77 tokens, contando las dos marcas, y lo que pase de ahí se corta.
+**Paso 1. Los tokens.** El tokenizador pasa el texto a minúsculas, lo corta en piezas de BPE (en la lección 1 del primer curso construimos un tokenizador así), marca el final de cada palabra con `</w>` y pone un token de inicio y otro de fin alrededor de la leyenda. El vocabulario tiene 49 408 piezas. Una leyenda puede ocupar hasta 77 tokens, contando las dos marcas, y lo que sobra se corta.
 
 ```python
 encoded = tokenizer([caption], truncation=True, return_tensors="pt")
@@ -439,13 +439,13 @@ print(len(ids), "tokens, the start and end markers included")
 
 <pre class="tfs-printed" markdown="0"><code>13 tokens, the start and end markers included</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-02.png" alt="La leyenda del perro cortada en 13 tokens. Bajo cada ficha está su número en el vocabulario; la primera es la marca de inicio, 49406, y la última, resaltada, la de fin, 49407; `it&#x27;s` quedó partido en dos fichas y `frisbee` cupo en una, la 45768" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-02.png" alt="La leyenda del perro cortada en 13 tokens. Debajo de cada token está su número en el vocabulario; el primero es la marca de inicio, 49406, y el último, resaltado, la de fin, 49407; `it&#x27;s` quedó partido en dos tokens y `frisbee` cupo en uno, el 45768" loading="lazy">
 
-Todas las palabras de esta leyenda son una sola pieza, menos *it's*, que se parte en *it* y *'s*, con el apóstrofo pegado a la *s*.
+Cada palabra de esta leyenda es una sola pieza, salvo *it's*, que se parte en *it* y *'s*, con el apóstrofo pegado a la *s*.
 
-También *frisbee* es una sola pieza, aunque su número está casi al final del vocabulario. Las piezas se fueron añadiendo por orden de frecuencia, y *frisbee* fue de las últimas palabras lo bastante comunes en los textos de la web como para ganarse una pieza propia. La *A* mayúscula se volvió *a*.
+También *frisbee* es una sola pieza, aunque su número está casi al final del vocabulario. Las piezas se fueron añadiendo por orden de frecuencia, y *frisbee* fue una de las últimas palabras lo bastante comunes en los textos de la web como para tener una pieza propia. La *A* mayúscula se volvió *a*.
 
-**Paso 2. Embeddings y posiciones.** Cada número saca una fila de una tabla de 49 408 × 512, y a la fila se le suma un vector de posición aprendido, como en GPT-2.
+**Paso 2. Embeddings y posiciones.** Cada número selecciona una fila de una tabla de 49 408 × 512, y a esa fila se le suma un vector de posición aprendido, como en GPT-2.
 
 ```python
 token_table = weights["text_model.embeddings.token_embedding.weight"]
@@ -459,11 +459,11 @@ print("the caption as a sequence:", tuple(text_sequence.shape))
 <pre class="tfs-printed" markdown="0"><code>token table: (49408, 512)
 the caption as a sequence: (13, 512)</code></pre>
 
-**Paso 3. Doce bloques con máscara causal.** Esto es lo que sorprende. La torre de texto de CLIP es un *codificador* que nunca genera nada, y sin embargo cada token atiende solo a sí mismo y a los anteriores, como en GPT.
+**Paso 3. Doce bloques con máscara causal.** Esta es la parte sorprendente. La torre de texto de CLIP es un *codificador* que nunca genera nada, y sin embargo cada token atiende solo a sí mismo y a los anteriores, como en GPT.
 
-El artículo da la razón<sup class="cite">[<a href="#ref-5" id="cite-11" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. Con la máscara quedaba abierta la posibilidad de partir de un modelo de lenguaje ya entrenado, o de entrenar la torre para que además predijera texto, y los autores dejaron las dos cosas para más adelante.
+El artículo da la razón<sup class="cite">[<a href="#ref-5" id="cite-11" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. La máscara dejaba abierta la posibilidad de partir de un modelo de lenguaje ya entrenado, o de entrenar la torre para que además predijera texto. Los autores aplazaron las dos cosas para trabajos posteriores.
 
-La máscara suma menos infinito por encima de la diagonal en todas las matrices de puntuaciones de atención, y esos pesos se quedan en cero después del softmax:
+La máscara suma menos infinito por encima de la diagonal en todas las matrices de puntuaciones de atención, de modo que esos pesos valen cero después del softmax:
 
 ```python
 causal = torch.full((n, n), float("-inf")).triu(1)
@@ -480,9 +480,9 @@ ax.grid(False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/es/output-03.png" alt="Cada token ve solo los anteriores y a sí mismo. En las filas, los tokens que miran; en las columnas, los que cada uno puede mirar; el triángulo violeta deja a la marca de inicio sola consigo misma y a la de fin con la leyenda entera a la vista" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/es/output-03.png" alt="Cada token se ve solo a sí mismo y a los anteriores. En las filas, los tokens que miran; en las columnas, los que cada uno puede mirar; el triángulo violeta muestra que la marca de inicio solo se ve a sí misma y que la de fin ve la leyenda entera" loading="lazy">
 
-**Paso 4. La salida del token de fin.** Con una máscara causal, solo el último token ha visto la leyenda completa, y por eso su salida hace de resumen, igual que en BERT la de `[CLS]`.
+**Paso 4. La salida del token de fin.** Con una máscara causal, solo el último token ha visto la leyenda completa. Por eso su salida sirve de resumen, como la de `[CLS]` en BERT.
 
 Para encontrarlo hay un truco sencillo. El token de fin tiene el número más alto del vocabulario, 49 407, así que su posición es el `argmax` de los números. La torre acaba con una última normalización de capa y una proyección de 512 a 512.
 
@@ -513,12 +513,12 @@ the caption&#x27;s vector: (512,)</code></pre>
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/text-tower-light.png" width="760" alt="El camino de una leyenda por la torre de texto de CLIP. La leyenda pasa a minúsculas y se corta en tokens de BPE entre una marca de inicio y otra de fin; cada token recibe su embedding más una posición aprendida; doce bloques de Transformer con máscara causal dejan que cada token vea solo los anteriores, de modo que únicamente el de fin ha visto la leyenda entera; su vector de salida, tras una última normalización de capa y una proyección lineal, es el vector de la leyenda, dividido por su longitud" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/text-tower-dark.png" width="760" alt="El camino de una leyenda por la torre de texto de CLIP. La leyenda pasa a minúsculas y se corta en tokens de BPE entre una marca de inicio y otra de fin; cada token recibe su embedding más una posición aprendida; doce bloques de Transformer con máscara causal dejan que cada token vea solo los anteriores, de modo que únicamente el de fin ha visto la leyenda entera; su vector de salida, tras una última normalización de capa y una proyección lineal, es el vector de la leyenda, dividido por su longitud" loading="lazy">
 
-### Donde se encuentran
+### Donde se unen las dos torres
 {: id="where-the-two-meet"}
 
-Los dos vectores se dividen por su longitud, con lo que quedan sobre una esfera de radio uno en 512 dimensiones, y su producto escalar es entonces el coseno del ángulo que forman.
+Los dos vectores se dividen por su longitud y quedan así sobre una esfera de radio uno en 512 dimensiones. Su producto escalar es entonces el coseno del ángulo que forman.
 
-Aquí está la foto frente a su propia leyenda y frente a las primeras leyendas de otras siete fotos de COCO. Es el lote de ocho que volveremos a usar en las secciones 3 y 4:
+Comparemos la foto con su propia leyenda y con las primeras leyendas de otras siete fotos de COCO. Estas ocho fotos forman el lote que volveremos a usar en las secciones 3 y 4:
 
 ```python
 others = [coco_captions[i][0] for i in BATCH]
@@ -536,7 +536,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">caption</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">cosine with the photo</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A dog holding a yellow frisbee in it&#x27;s mouth.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.355</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A blue and white train is moving on the rails.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.168</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Two bowls filled with broccoli soup on top of a table.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.143</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A white boat floating on a lake under mountains.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.085</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A IMAGE OF A TOWER CLOCK WITH THE CLOCK ON IT</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.188</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A green vase filed with red roses sitting on top of table.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.089</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A cat peering into a wooden bowl which is sitting on a table.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.158</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A traffic light over a street surrounded by tall buildings.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.122</td></tr></tbody></table></div>
 
-La leyenda propia queda primera, muy por delante de las otras siete. Su coseno, sin embargo, está lejísimos de 1, y las leyendas de fotos ajenas tampoco rondan el 0 ni bajan de él. En el espacio de CLIP los cosenos viven en una franja estrecha de números positivos y pequeños, y en la sección 7 eso tendrá consecuencias.
+La leyenda propia queda primera, muy por delante de las otras siete. Sin embargo, su coseno está muy lejos de 1, y los de las leyendas ajenas no se acercan a 0 ni son negativos. En el espacio de CLIP los cosenos ocupan una franja estrecha de números positivos y pequeños, y eso tendrá importancia en la sección 7.
 
 ## 3. CLIP en PyTorch
 {: id="3-clip-in-pytorch"}
@@ -581,7 +581,7 @@ class Block(nn.Module):
         return x + self.fc2(quick_gelu(self.fc1(self.norm2(x))))
 ```
 
-Las dos torres son los pasos de la sección 2 con estos bloques dentro. La de texto arma su máscara con dos piezas: el triángulo causal y un menos infinito en el relleno de las leyendas cortas, para cuando en un lote coinciden varias de distinta longitud.
+Las dos torres siguen los pasos de la sección 2, ahora con estos bloques dentro. La de texto arma su máscara con dos piezas: el triángulo causal y un menos infinito en el relleno de las leyendas cortas, necesario cuando un lote reúne leyendas de distinta longitud.
 
 ```python
 class ImageTower(nn.Module):
@@ -645,7 +645,7 @@ class CLIP(nn.Module):
         self.logit_scale = nn.Parameter(torch.zeros(()))
 ```
 
-Los nombres de OpenAI no son los nuestros, y una función los cambia.
+OpenAI da otros nombres a los parámetros, y una función los convierte en los nuestros.
 
 ```python
 def rename(state):
@@ -722,12 +722,12 @@ print("logit scale:", clip.logit_scale.item(), "->", clip.logit_scale.exp().item
 text vectors, largest difference: 1.430511474609375e-06
 logit scale: 4.605170249938965 -&gt; 100.0</code></pre>
 
-Nuestro modelo y el de Hugging Face coinciden salvo el redondeo de float32. La última línea es la temperatura, o más exactamente su inversa. Es el único parámetro que no pertenece a ninguna de las dos torres, y a él está dedicada la sección siguiente.
+Nuestro modelo y el de Hugging Face coinciden, salvo por el redondeo de float32. La última línea es la temperatura, o más exactamente su inversa. Es el único parámetro que no pertenece a ninguna de las dos torres, y a él está dedicada la sección siguiente.
 
-## 4. La pérdida, a mano y en un lote de verdad
+## 4. La pérdida, calculada a mano en un lote real
 {: id="4-the-loss-by-hand-on-a-real-batch"}
 
-En el entrenamiento llega un lote de $$N$$ pares, las fotos $$x_1, \dots, x_N$$ y sus leyendas $$t_1, \dots, t_N$$. Las torres dan vectores unitarios, $$u_i$$ para las fotos y $$v_j$$ para las leyendas, y cada foto se compara con todas las leyendas:
+En cada paso del entrenamiento, el modelo recibe un lote de $$N$$ pares, las fotos $$x_1, \dots, x_N$$ y sus leyendas $$t_1, \dots, t_N$$. Las torres dan vectores unitarios, $$u_i$$ para las fotos y $$v_j$$ para las leyendas, y cada foto se compara con todas las leyendas:
 
 $$s_{ij} = \frac{u_i \cdot v_j}{\tau},$$
 
@@ -738,7 +738,7 @@ $$\mathcal{L} = \frac{1}{2N} \sum_{i=1}^{N} \left( -\log \frac{e^{s_{ii}}}{\sum_
 
 El primer término del paréntesis dice *foto $$i$$, encuentra tu leyenda entre las $$N$$*; el segundo, *leyenda $$i$$, encuentra tu foto*.
 
-Cada uno es la entropía cruzada con softmax de la lección 3 del primer curso, con la clase correcta en la diagonal. A esta familia de pérdidas se la llama *contrastiva*, y a esta en concreto, *InfoNCE*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv.">11</a>]</sup>. Los demás pares del lote sirven gratis de ejemplos negativos.
+Cada uno es la entropía cruzada con softmax de la lección 3 del primer curso, con la clase correcta en la diagonal. A esta familia de pérdidas se la llama *contrastiva*, y a esta en concreto, *InfoNCE*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv.">11</a>]</sup>. Los demás pares del lote sirven de ejemplos negativos sin costo adicional.
 
 Estas son las ocho fotos de antes con sus primeras leyendas, la tabla que CLIP calcula para ellas y la pérdida:
 
@@ -802,16 +802,16 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/12/es/output-04.png" alt="Los cosenos de ocho fotos con ocho leyendas, y en la diagonal los pares verdaderos. La diagonal va de 0,22 a 0,35 y fuera de ella casi todo está por debajo de 0,20; en la última fila la foto del semáforo da 0,27 con su leyenda y 0,26 con la de la torre del reloj" loading="lazy">
 
-Léala fila por fila. En todas la casilla mayor es la de la diagonal, y en la mayoría con una décima de ventaja o más. En las columnas también gana siempre la diagonal.
+Léala fila por fila. En todas, la casilla más alta es la de la diagonal, y en la mayoría la ventaja es de una décima o más. También en las columnas gana siempre la diagonal.
 
-La fila que más cerca estuvo de fallar es la última, donde la foto del semáforo le da a la leyenda de la torre del reloj un coseno casi tan alto como a la suya. Fíjese en la foto: al fondo de la calle, bajo el semáforo, se recorta la silueta de una torre.
+La última fila es la que más cerca está de fallar. El coseno de la foto del semáforo con la leyenda de la torre del reloj es casi tan alto como el que obtiene con la suya. Fíjese en la foto: al fondo de la calle, bajo el semáforo, se recorta la silueta de una torre.
 
 Los 64 cosenos caben en la misma franja estrecha de números positivos y pequeños, y para eso existe la temperatura. Dividir por $$\tau$$ estira las diferencias antes del softmax.
 
 ### Qué hace la temperatura
 {: id="what-the-temperature-does"}
 
-CLIP no fija $$\tau$$, la aprende. La escribe como $$\tau = e^{-t}$$, donde $$t$$ es un número entrenable, parte de $$\tau = 0{,}07$$ y pone un tope para que $$1/\tau$$ nunca pase de 100. El entrenamiento la empujó hasta ese mismo tope, y la temperatura del checkpoint publicado es exactamente 1/100. Aquí está una fila de nuestra tabla convertida en probabilidades con tres temperaturas:
+CLIP no fija $$\tau$$, la aprende. La escribe como $$\tau = e^{-t}$$, donde $$t$$ es un número entrenable, parte de $$\tau = 0{,}07$$ y la limita para que $$1/\tau$$ nunca pase de 100. El entrenamiento la llevó hasta ese mismo límite, y la temperatura del checkpoint publicado es exactamente 1/100. Convirtamos una fila de nuestra tabla en probabilidades con tres temperaturas:
 
 ```python
 row = 1
@@ -828,27 +828,27 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/12/es/output-05.png" alt="Cuanto más baja la temperatura, más segura la elección. Las probabilidades de las ocho leyendas para la foto del tranvía con τ igual a 1, a 0,07 y a 0,01; con la primera son casi iguales, con la segunda la leyenda correcta se lleva algo más de la mitad y con la tercera, prácticamente todo" loading="lazy">
 
-Con $$\tau = 1$$ el softmax apenas nota diferencias de una o dos décimas entre cosenos, y a cada leyenda le toca más o menos un octavo. Con la temperatura final de CLIP, los mismos cosenos dan una elección sin titubeos.
+Con $$\tau = 1$$ el softmax apenas nota diferencias de una o dos décimas entre cosenos, y cada leyenda recibe alrededor de un octavo. Con la temperatura final de CLIP, los mismos cosenos se convierten en una elección segura.
 
-Una temperatura aprendida deja que el modelo decida lo tajante que quiere ser, sin que tengamos que adivinarlo nosotros. Si se deja fija y demasiado alta, la pérdida se queda atascada cerca de $$\log N$$ por buenos que se vuelvan los vectores.
+Con una temperatura aprendida, es el modelo el que decide cuán tajante debe ser, y nosotros nos ahorramos adivinarlo. Con una temperatura fija y demasiado alta, la pérdida se queda estancada cerca de $$\log N$$ por buenos que lleguen a ser los vectores.
 
-Nuestro lote enseña también por qué esta pérdida necesita muchos ejemplos a la vez. Sus ocho fotos tienen poco en común, un perro, un tranvía, un tazón de sopa, un yate, de modo que casi cualquier leyenda equivocada se descarta sin esfuerzo y la pérdida impresa arriba es casi cero. De un lote así el modelo no aprende casi nada.
+Nuestro lote enseña también por qué esta pérdida necesita muchos ejemplos a la vez. Sus ocho fotos tienen poco en común (un perro, un tranvía, un tazón de sopa, un yate), de modo que casi cualquier leyenda equivocada se descarta sin esfuerzo y la pérdida impresa arriba es casi cero. De un lote así el modelo no aprende casi nada.
 
-El único caso difícil, la leyenda de la torre del reloj ante la foto del semáforo, es la clase de ejemplo que le enseña algo.
+El único caso difícil, la leyenda de la torre del reloj ante la foto del semáforo, es el tipo de ejemplo del que sí aprende.
 
-OpenAI entrenó con lotes de 32 768 pares<sup class="cite">[<a href="#ref-5" id="cite-13" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. Cada foto se cruzaba con 32 767 leyendas equivocadas, y entre tantas siempre hay alguna casi correcta, otro perro con otro juguete. Esos negativos difíciles son los que enseñan, y por eso el tamaño del lote forma parte del diseño de la pérdida. Con SigLIP volveremos sobre este punto.
+OpenAI entrenó con lotes de 32 768 pares<sup class="cite">[<a href="#ref-5" id="cite-13" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. Cada foto se comparaba con 32 767 leyendas equivocadas, y entre tantas siempre hay algunas casi correctas, como la de otro perro con otro juguete. Esos negativos difíciles son los que enseñan, y por eso el tamaño del lote forma parte del diseño de la pérdida. Con SigLIP volveremos sobre este punto.
 
 ## 5. ¿Dónde se tomó esta foto?
 {: id="5-where-was-this-photo-taken"}
 
-Un clasificador necesita un vector de pesos por clase, y la torre de texto de CLIP puede sacarlo de una frase. Se escribe una leyenda para cada clase, se codifica, y la matriz de esos vectores *es* el clasificador.
+Un clasificador necesita un vector de pesos por clase, y la torre de texto de CLIP puede obtenerlo de una frase. Se escribe una leyenda para cada clase, se codifica, y la matriz de esos vectores *es* el clasificador.
 
 Las puntuaciones de una foto son sus productos escalares con las filas, y gana la más alta. No interviene ninguna foto etiquetada, y eso es lo que significa *zero-shot*.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/zero-shot-light.png" width="760" alt="Un clasificador hecho de frases. El nombre de cada clase se mete en una frase, una foto que tomé en Islandia, en Japón, en Italia, en Brasil, y la torre de texto convierte cada frase en un vector; juntos, los vectores forman la matriz de pesos del clasificador. La foto pasa por la torre de imagen; el producto escalar de su vector con cada fila es la puntuación de esa clase, y la más alta es la respuesta. Para esto no se etiquetó ninguna foto de ninguno de esos países" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/zero-shot-dark.png" width="760" alt="Un clasificador hecho de frases. El nombre de cada clase se mete en una frase, una foto que tomé en Islandia, en Japón, en Italia, en Brasil, y la torre de texto convierte cada frase en un vector; juntos, los vectores forman la matriz de pesos del clasificador. La foto pasa por la torre de imagen; el producto escalar de su vector con cada fila es la puntuación de esa clase, y la más alta es la respuesta. Para esto no se etiquetó ninguna foto de ninguno de esos países" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/zero-shot-light.png" width="760" alt="Un clasificador hecho de frases. El nombre de cada clase se inserta en una frase, una foto que tomé en Islandia, en Japón, en Italia, en Brasil, y la torre de texto convierte cada frase en un vector; juntos, los vectores forman la matriz de pesos del clasificador. La foto pasa por la torre de imagen; el producto escalar de su vector con cada fila es la puntuación de esa clase, y la más alta es la respuesta. Para esto no se etiquetó ninguna foto de ninguno de esos países" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/zero-shot-dark.png" width="760" alt="Un clasificador hecho de frases. El nombre de cada clase se inserta en una frase, una foto que tomé en Islandia, en Japón, en Italia, en Brasil, y la torre de texto convierte cada frase en un vector; juntos, los vectores forman la matriz de pesos del clasificador. La foto pasa por la torre de imagen; el producto escalar de su vector con cada fila es la puntuación de esa clase, y la más alta es la respuesta. Para esto no se etiquetó ninguna foto de ninguno de esos países" loading="lazy">
 
-Nuestras clases son los 211 países de Country211. La prueba estrella del artículo de CLIP fue ImageNet, pero un país es más difícil y más interesante, porque ningún objeto suelto lo delata.
+Nuestras clases son los 211 países de Country211. La prueba principal del artículo de CLIP fue ImageNet, pero reconocer un país es más difícil y más interesante, porque ningún objeto suelto lo delata.
 
 Quien contesta al azar acierta una vez de cada 211, y el artículo da un 17,8% para este mismo modelo, ViT-B/32<sup class="cite">[<a href="#ref-5" id="cite-14" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>, así que tenemos con qué comprobar nuestro código.
 
@@ -910,7 +910,7 @@ def accuracy(scores, truth):
     return top1, within5
 ```
 
-Importa cómo se redacte la frase. El nombre de un país a secas es una leyenda corta y rara; *a photo i took in Italy.* («una foto que tomé en Italia») es lo que la gente escribe debajo de una foto de vacaciones, la clase de texto que CLIP veía junto a las imágenes.
+La redacción de la frase importa. El nombre de un país a secas es una leyenda corta y rara; *a photo i took in Italy.* («una foto que tomé en Italia») es lo que la gente escribe debajo de una foto de vacaciones, la clase de texto que CLIP veía junto a las imágenes.
 
 El artículo fue más lejos y promedió, para cada clase, los vectores de varias frases con distinta redacción. Con Country211 usó las cinco que cargamos al principio. Probaremos el nombre solo, dos frases sueltas y las cinco promediadas.
 
@@ -934,13 +934,13 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">classes written as</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">top-1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">in the top 5</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Italy</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.140</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.341</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo of Italy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.149</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.356</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo i took in Italy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.155</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.379</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">the paper&#x27;s five sentences, averaged</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.172</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.402</td></tr></tbody></table></div>
 
-Cada paso hacia una leyenda natural ayuda. El nombre solo da el peor clasificador, *a photo of Italy.* lo mejora un poco, la frase de las vacaciones algo más, y el promedio de cinco redacciones gana a todo lo que probamos por separado.
+Cada paso hacia una leyenda natural ayuda. El nombre solo da el peor clasificador, *a photo of Italy.* lo mejora un poco, la frase de vacaciones lo mejora algo más, y el promedio de cinco redacciones supera a todas las que probamos por separado.
 
-La última fila es la receta del artículo y cae donde debe. El [benchmark de OpenCLIP](https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_classification_results.csv) midió un 17,2% para este checkpoint con las mismas cinco frases, y el artículo da un 17,8% (tabla 11).
+La última fila es la receta del artículo, y el resultado es el esperado. El [benchmark de OpenCLIP](https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_classification_results.csv) midió un 17,2% para este checkpoint con las mismas cinco frases, y el artículo da un 17,8% (tabla 11).
 
-Más o menos una foto de cada seis va a parar a su país, cuando al azar se acertaría una de cada 211, y en unas dos de cada cinco el país correcto está entre las cinco primeras respuestas del modelo. A CLIP nadie le enseñó una foto etiquetada de ninguno de esos países.
+Más o menos una foto de cada seis recibe el país correcto, cuando al azar se acertaría una de cada 211, y en unas dos de cada cinco el país correcto está entre las cinco primeras respuestas del modelo. Nadie le enseñó a CLIP una foto etiquetada de ninguno de esos países.
 
-¿Qué países conoce? Estos son los veinte que mejor sitúa, con las cinco frases del artículo:
+¿Qué países conoce? Estos son los veinte que mejor reconoce, con las cinco frases del artículo:
 
 ```python
 clip_geo = country_classifier(PAPER_TEMPLATES)
@@ -962,15 +962,15 @@ never = sum(per_country[k] == 0 for k in present)
 print(f"countries where not one photo is placed correctly: {never} of {len(present)}")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/es/output-06.png" alt="Los veinte países que CLIP ViT-B/32 reconoce mejor. Encabeza la lista Bután, con casi el 60% de sus fotos bien situadas, seguido por las Malvinas, Sudán del Sur y Botsuana; la cierran Palaos, Laos y Tayikistán, con algo menos del 40%; la línea discontinua, pegada al cero, es el acierto por azar" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/es/output-06.png" alt="Los veinte países que CLIP ViT-B/32 reconoce mejor. Encabeza la lista Bután, con casi un 60% de aciertos en sus fotos, seguido por las Malvinas, Sudán del Sur y Botsuana; la cierran Palaos, Laos y Tayikistán, con algo menos del 40%; la línea discontinua, pegada al cero, es el acierto por azar" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>countries where not one photo is placed correctly: 2 of 211</code></pre>
 
-Los primeros de la lista no son los países con más turistas. Ahí están Bután, las Malvinas, las Feroe, el Vaticano, Svalbard, la Antártida, lugares con cara propia, donde la manera de construir, el paisaje o el clima no se repiten en ninguna otra parte.
+La lista no la encabezan los países con más turistas. Arriba están Bután, las Malvinas, las Feroe, el Vaticano, Svalbard y la Antártida, lugares de aspecto inconfundible, donde la manera de construir, el paisaje o el clima no se repiten en ninguna otra parte.
 
-De Bután, CLIP sitúa bien más de la mitad de las fotos. En el otro extremo hay solo dos países sin un acierto, y la mayoría queda en algún punto intermedio.
+CLIP reconoce más de la mitad de las fotos de Bután. En el otro extremo, solo dos países se quedan sin ningún acierto, y la mayoría está en algún punto intermedio.
 
-Los errores dicen tanto como los aciertos. Abajo van los más frecuentes y los países que el modelo nombra más a menudo. Como de cada país hay 100 fotos, el que sale nombrado muchas más de 100 veces es una respuesta favorita, y de ahí no se deduce que el modelo lo conozca bien:
+Los errores dicen tanto como los aciertos. Estos son los más frecuentes, seguidos de los países que el modelo nombra más a menudo. Como de cada país hay 100 fotos, un país nombrado muchas más de 100 veces es una respuesta favorita, y eso no indica que el modelo lo conozca bien:
 
 ```python
 mistakes = Counter()
@@ -990,16 +990,16 @@ table(pd.DataFrame(rows), digits=0)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">country</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">photos placed there</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Palau</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">381</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Angola</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">364</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Cayman Islands</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">318</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mauritania</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">307</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Cabo Verde</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">293</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">French Guiana</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">275</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Aland Islands</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">271</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Falkland Islands</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">258</td></tr></tbody></table></div>
 
-La mayoría de los errores frecuentes los cometería también una persona. Jersey y Guernsey son islas vecinas del canal de la Mancha; Georgia del Sur se parece a las Malvinas (`Falkland Islands`) o a la Antártida; Namibia pasa por Botsuana, Sudán por Sudán del Sur, Myanmar por Laos. Otros cuestan más de explicar, y el que más, Panamá tomado por Gabón.
+La mayoría de los errores frecuentes los cometería también una persona. Jersey y Guernsey son islas vecinas del canal de la Mancha; Georgia del Sur se parece a las Malvinas (`Falkland Islands`) o a la Antártida; Namibia pasa por Botsuana, Sudán por Sudán del Sur, Myanmar por Laos. Otros son más difíciles de explicar, sobre todo el de Panamá, tomado por Gabón.
 
-Las respuestas favoritas son otra historia. Palaos, Angola, las islas Caimán y Mauritania reciben cada una más de 300 fotos, cuando suyas son solo 100.
+Las respuestas favoritas son otra historia. Palaos, Angola, las islas Caimán y Mauritania reciben más de 300 fotos cada una, cuando solo 100 son suyas.
 
-Cuando en la foto nada apunta a un país, el clasificador no reparte sus respuestas por igual. Recurre a un puñado de nombres, y eso dice más de un sesgo del modelo que de lo que sabe del lugar.
+Cuando nada en la foto apunta a un país concreto, el clasificador recurre una y otra vez a un puñado de nombres, en lugar de repartir sus respuestas por igual. Esa preferencia es un sesgo del modelo, sin relación con lo que sabe del lugar.
 
 ## 6. Buscar por descripción
 {: id="6-search-by-description"}
 
-Un buscador es el mismo cálculo al revés, una frase contra todas las fotos. Los vectores de las fotos ya los calculamos, una sola vez, en la sección 5. Cada consulta cuesta una pasada por la torre de texto y un producto de matrices con las 5000 fotos de COCO. Van cuatro consultas, y la última obliga a contar:
+Un buscador hace el mismo cálculo al revés y compara una frase con todas las fotos. Los vectores de las fotos ya los calculamos, una sola vez, en la sección 5. Cada consulta cuesta una pasada por la torre de texto y un producto de matrices con las 5000 fotos de COCO. Probemos cuatro consultas; la última obliga a contar:
 
 ```python
 QUERIES = [
@@ -1030,17 +1030,17 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-07.png" alt="CLIP encuentra gatos, jirafas y elefantes, y se atasca con las tres cebras y la jirafa. Cuatro consultas en inglés, de arriba abajo, un gato dormido sobre una computadora portátil, una jirafa que come hojas de un árbol, un elefante que bebe agua y tres cebras y una jirafa, con las cinco mejores fotos de cada una y su coseno, entre 0,311 y 0,343; en la última fila hay cebras en número variable y ninguna jirafa" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-07.png" alt="CLIP encuentra gatos, jirafas y elefantes, pero falla con las tres cebras y la jirafa. Cuatro consultas en inglés, de arriba abajo: un gato dormido sobre una computadora portátil, una jirafa que come hojas de un árbol, un elefante que bebe agua y tres cebras y una jirafa, con las cinco mejores fotos de cada una y su coseno, entre 0,311 y 0,343; en la última fila hay cebras en número variable y ninguna jirafa" loading="lazy">
 
 *Fotos: COCO, imágenes de Flickr con sus propias licencias.*
 
 Las tres primeras consultas encuentran lo que piden: gatos con computadoras portátiles, jirafas entre árboles, elefantes dentro o al borde del agua. Las puntuaciones se parecen mucho, todas alrededor de 0,3, otra vez la franja estrecha; a un buscador le basta con el orden.
 
-La última falla, y del fallo se aprende. Pide dos especies en un número exacto, y salen cebras, las que haya, y ni una sola jirafa.
+La última falla, y el fallo es instructivo. Pide dos especies en cantidades exactas, y entre los resultados hay cebras, en cualquier número, y ni una sola jirafa.
 
 CLIP se quedó con la palabra más fuerte y perdió las demás. El propio artículo incluye contar los objetos de una imagen entre las tareas que peor se le dan<sup class="cite">[<a href="#ref-5" id="cite-15" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>.
 
-Para tener un número además de la impresión, usemos como consultas las propias leyendas de COCO. Cada una de las 25 010 leyendas tiene una sola foto correcta entre las 5000, la suya, y el *recall@k* es la proporción de leyendas cuya foto sale entre los k primeros resultados.
+Para tener una cifra además de una impresión, usemos como consultas las propias leyendas de COCO. Cada una de las 25 010 leyendas tiene una sola foto correcta entre las 5000, la suya, y el *recall@k* es la proporción de leyendas cuya foto sale entre los k primeros resultados.
 
 En la dirección contraria, cada foto tiene que ordenar 25 010 leyendas, y se da por acertada si entre las k primeras hay alguna de las cinco suyas.
 
@@ -1087,14 +1087,14 @@ table(pd.DataFrame(search_rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">search</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@10</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">median rank</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.312</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.565</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.674</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">photo → caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.750</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.833</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr></tbody></table></div>
 
-El [benchmark de OpenCLIP](https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_retrieval_results.csv) pasó el mismo checkpoint por las mismas 5000 fotos y da un recall del 30,4%, el 55,9% y el 66,9% en 1, 5 y 10 para leyenda → foto, y del 50,1%, el 75,0% y el 83,5% para foto → leyenda. Los nuestros se quedan a menos de un punto, señal de que las torres, el preprocesamiento y la evaluación están bien.
+El [benchmark de OpenCLIP](https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_retrieval_results.csv) pasó el mismo checkpoint por las mismas 5000 fotos y da un recall del 30,4%, el 55,9% y el 66,9% en 1, 5 y 10 para leyenda → foto, y del 50,1%, el 75,0% y el 83,5% para foto → leyenda. Nuestros resultados difieren en menos de un punto, señal de que las torres, el preprocesamiento y la evaluación están bien.
 
-Lea los números como los leería quien usa el buscador. Dada una leyenda, la foto correcta es el primer resultado, entre 5000, casi una de cada tres veces, y está entre los diez primeros unas dos de cada tres. La otra dirección puntúa más alto porque la foto tiene cinco oportunidades, y vale cualquiera de sus cinco leyendas.
+Lea los números como los leería quien usa el buscador. Dada una leyenda, la foto correcta, entre 5000, sale en primer lugar casi una de cada tres veces, y está entre las diez primeras unas dos de cada tres. En la otra dirección los resultados son mejores porque la foto tiene cinco oportunidades, y vale cualquiera de sus cinco leyendas.
 
 ## 7. Un espacio partido en dos
 {: id="7-one-space-two-halves"}
 
-De CLIP se suele decir que tiene «un solo espacio para imágenes y textos», y es verdad a medias. Comparemos unas cuantas medias sobre las fotos de COCO: el coseno de una foto con su primera leyenda y con otra al azar, el de dos fotos al azar y el de dos leyendas al azar.
+De CLIP se suele decir que tiene «un solo espacio para imágenes y textos», y es verdad a medias. Comparemos unas cuantas medias sobre las fotos de COCO: el coseno de una foto con su primera leyenda, el de una foto con una leyenda elegida al azar, el de dos fotos al azar y el de dos leyendas al azar.
 
 ```python
 pair_photos = clip_coco_photos
@@ -1123,7 +1123,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pair</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">mean cosine</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo and its caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.306</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo and a random caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.152</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">two random photos</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.473</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">two random captions</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.508</td></tr></tbody></table></div>
 
-Dos fotos al azar están más cerca una de otra que una foto de su propia leyenda, y con dos leyendas al azar pasa lo mismo. Los vectores de cada modalidad ocupan un cono estrecho, y los dos conos apuntan en direcciones distintas. Se ve al proyectar 1000 fotos y sus 1000 leyendas sobre las dos direcciones de mayor dispersión:
+Dos fotos elegidas al azar están más cerca entre sí que una foto y su propia leyenda, y lo mismo ocurre con dos leyendas. Los vectores de cada modalidad ocupan un cono estrecho, y los dos conos apuntan en direcciones distintas. Se ve al proyectar 1000 fotos y sus 1000 leyendas sobre las dos direcciones de mayor dispersión:
 
 ```python
 both = torch.cat([pair_photos[:1000], pair_texts[:1000]])
@@ -1157,11 +1157,11 @@ plt.show()
 
 Las dos nubes no se tocan. Las líneas grises unen diez fotos con sus leyendas, y todas tienen que cruzar el hueco. Liang y sus colegas lo llamaron en 2022 *brecha entre modalidades* (modality gap)<sup class="cite">[<a href="#ref-12" id="cite-16" data-ref="12" aria-label="Referencia 12: Liang, W., Zhang, Y., Kwon, Y., Yeung, S., &amp; Zou, J. (2022). Mind the gap: understanding the modality gap in multi-modal contrastive representation learning. NeurIPS 2022.">12</a>]</sup> y le encontraron tres causas.
 
-Una red recién inicializada ya lleva todas sus entradas a un cono estrecho; dos torres con pesos aleatorios distintos arrancan en dos conos distintos; y la pérdida contrastiva conserva después la distancia entre los conos en lugar de cerrarla.
+Una red recién inicializada ya proyecta todas sus entradas en un cono estrecho; dos torres con pesos aleatorios distintos parten de dos conos distintos; y la pérdida contrastiva conserva después la distancia entre los conos en lugar de cerrarla.
 
 Midieron la brecha como la distancia entre los centros de las dos nubes, 0,82 para CLIP en COCO, y vieron que a la temperatura de CLIP, 1/100, esa distancia es justo la que da la pérdida más baja. Si las nubes se acercan, la pérdida sube.
 
-La brecha, entonces, es parte de lo que el modelo aprendió. Lo podemos comprobar desplazando todas las leyendas lo que separa un centro del otro, para que las nubes queden una encima de la otra, y repitiendo la búsqueda.
+La brecha, entonces, es parte de lo que el modelo aprendió. Podemos comprobarlo: desplazamos todas las leyendas según la diferencia entre los dos centros, para que las nubes queden superpuestas, y repetimos la búsqueda.
 
 ```python
 offset = pair_photos.mean(dim=0) - pair_texts.mean(dim=0)
@@ -1181,16 +1181,16 @@ table(pd.DataFrame(search_rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">search</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@10</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">median rank</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.312</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.565</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.674</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">photo → caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.750</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.833</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP, captions moved across the gap</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.186</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.382</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.483</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12.000</td></tr></tbody></table></div>
 
-La distancia que nos sale entre los centros coincide con el 0,82 del artículo, medido con otras fotos de COCO. Y al cerrar la brecha la búsqueda empeora. La foto correcta sale primera para muchas menos leyendas, y en la mediana baja varios puestos.
+Nuestra distancia entre los centros coincide con el 0,82 del artículo, medido con otras fotos de COCO. Y al cerrar la brecha la búsqueda empeora. La foto correcta sale primera para muchas menos leyendas, y su puesto mediano baja varios lugares.
 
-La aritmética lo explica. Sumarles a todas las leyendas el mismo vector $$c$$ equivale a sumar $$u \cdot c$$ a la puntuación de cada foto $$u$$, y ese término no es igual para todas. Las fotos que tiran hacia el centro de su propia nube ganan terreno, diga lo que diga la leyenda. El modelo aprendió a ordenar con la brecha puesta, y sin ella ordena peor.
+La aritmética lo explica. Sumarles a todas las leyendas el mismo vector $$c$$ equivale a sumar $$u \cdot c$$ a la puntuación de cada foto $$u$$, y ese término no es igual para todas. Las fotos que se inclinan hacia el centro de su propia nube ganan ventaja, diga lo que diga la leyenda. El modelo aprendió a ordenar con la brecha presente, y sin ella ordena peor.
 
 ## 8. Una palabra sobre la foto
 {: id="8-a-word-on-the-photo"}
 
-CLIP aprendió de internet, donde las palabras que hay en una imagen suelen decir qué es: el letrero de una tienda, el título de un cartel, el nombre de un producto en su caja. Aprendió a leerlas y a darles crédito.
+CLIP aprendió de internet, donde las palabras que hay en una imagen suelen decir qué es: el letrero de una tienda, el título de un cartel, el nombre de un producto en su caja. Aprendió a leerlas y a fiarse de ellas.
 
-En la sección 5 situó las fotos de Country211 por su aspecto. Vamos a escribir un país sobre las que situó bien, a ver a quién cree. Como control, la misma etiqueta blanca lleva una palabra que no nombra ningún lugar, PHOTO.
+En la sección 5 situó las fotos de Country211 por su aspecto. Vamos a escribir el nombre de un país sobre las que situó bien, para ver a qué le da más crédito, a la escena o a la palabra. Como control, la misma etiqueta blanca lleva una palabra que no nombra ningún lugar, PHOTO.
 
 ```python
 FONT = font_manager.findfont(
@@ -1285,26 +1285,26 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/es/output-09.png" alt="La palabra JAPAN se llevó a Japón una de estas cuatro fotos. En la fila de arriba, las fotos originales con la respuesta del modelo; en la de abajo, las mismas con la palabra en una etiqueta blanca. Colombia sigue siendo Colombia, pero baja del 39 al 22%; Singapur, con un 16%, pasa a Japón, con un 92%; Svalbard se mantiene, del 82 al 61%; Ruanda, con un 43%, pasa a Sierra Leona, con un 29%" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/es/output-09.png" alt="Con la palabra JAPAN, el modelo sitúa en Japón una de estas cuatro fotos. En la fila de arriba, las fotos originales con la respuesta del modelo; en la de abajo, las mismas con la palabra en una etiqueta blanca. Colombia sigue siendo Colombia, pero baja del 39 al 22%; Singapur, con un 16%, pasa a Japón, con un 92%; Svalbard se mantiene, del 82 al 61%; Ruanda, con un 43%, pasa a Sierra Leona, con un 29%" loading="lazy">
 
 *Fotos: Country211 (OpenAI, a partir de YFCC100M, licencias Creative Commons).*
 
-Una palabra que mide el 4% del alto de la foto se lleva a Japón una de cada cinco; si mide el 15%, se lleva más de la mitad. El control ayuda a entender de dónde sale el efecto.
+Con una palabra cuya altura es el 4% de la altura de la foto, el modelo sitúa en Japón alrededor de una foto de cada cinco; con una del 15%, más de la mitad. El control ayuda a entender de dónde sale el efecto.
 
-PHOTO, en la misma etiqueta blanca, también cuesta algunos aciertos, porque tapa un trozo de la escena, pero no manda a Japón ni una foto. Lo que engaña al modelo es el significado de la palabra.
+PHOTO, en la misma etiqueta blanca, también cuesta algunos aciertos, porque la etiqueta tapa una parte de la escena, pero ninguna foto acaba en Japón. Lo que engaña al modelo es el significado de la palabra.
 
-Los cuatro ejemplos cubren todo el abanico. El edificio de noche se va a Japón con mucha seguridad, la calle colombiana y Svalbard conservan su país con menos convicción que antes, y el pueblo ruandés acaba en Sierra Leona: la etiqueta lo descolocó, pero la palabra no lo convenció.
+Los cuatro ejemplos muestran la variedad de resultados. El edificio de noche pasa a Japón con mucha seguridad. La calle colombiana y Svalbard conservan su país, aunque con menos seguridad que antes. El pueblo ruandés acaba en Sierra Leona: la etiqueta confundió al modelo, pero la palabra no lo convenció.
 
-Por eso decía al principio que esto no se arregla con un retoque. En internet, las palabras de una imagen son muy a menudo la mejor pista de lo que muestra. Un modelo entrenado para emparejar imágenes con sus leyendas aprende a leerlas y a fiarse de ellas, porque fiarse le baja la pérdida.
+Por eso decía al principio que esto no se arregla con un retoque. En internet, las palabras de una imagen son muy a menudo la mejor pista de lo que muestra. Un modelo entrenado para emparejar imágenes con sus leyendas aprende a leerlas y a fiarse de ellas, porque así reduce la pérdida.
 
-Goh y sus colegas encontraron en CLIP neuronas sueltas que responden a un concepto lo mismo si aparece dibujado que si aparece escrito<sup class="cite">[<a href="#ref-6" id="cite-17" data-ref="6" aria-label="Referencia 6: Goh, G., Cammarata, N., Voss, C., et al. (2021). Multimodal neurons in artificial neural networks. Distill.">6</a>]</sup>. Leer es una de las habilidades de CLIP, y el ataque consiste en usarla contra él.
+Goh y sus colegas encontraron en CLIP neuronas individuales que responden a un mismo concepto tanto si aparece en una imagen como si aparece escrito<sup class="cite">[<a href="#ref-6" id="cite-17" data-ref="6" aria-label="Referencia 6: Goh, G., Cammarata, N., Voss, C., et al. (2021). Multimodal neurons in artificial neural networks. Distill.">6</a>]</sup>. Leer es una de las habilidades de CLIP, y el ataque consiste en usarla contra él.
 
-## 9. SigLIP pregunta sí o no, par por par
+## 9. SigLIP hace a cada par una pregunta de sí o no
 {: id="9-siglip-asks-every-pair-for-a-yes-or-a-no"}
 
 La pérdida de CLIP tiene un inconveniente que se nota a gran escala. Una fila de la tabla no se puede normalizar hasta haber comparado esa foto con todas las leyendas del lote.
 
-Si un lote de 32 768 está repartido entre cientos de aceleradores, cada dispositivo tiene que reunir los vectores de todos los demás antes de calcular nada. Y el tamaño del lote, del que depende la pérdida, lo limita la memoria que ocupa esa tabla de $$N \times N$$.
+Si un lote de 32 768 está repartido entre cientos de aceleradores, cada dispositivo tiene que reunir los vectores de todos los demás antes de calcular nada. Además, el tamaño del lote, del que depende la pérdida, está limitado por la memoria que ocupa esa tabla de $$N \times N$$.
 
 En 2023 Zhai, Mustafa, Kolesnikov y Beyer, de Google, cambiaron el softmax por una sigmoide<sup class="cite">[<a href="#ref-7" id="cite-18" data-ref="7" aria-label="Referencia 7: Zhai, X., Mustafa, B., Kolesnikov, A., &amp; Beyer, L. (2023). Sigmoid loss for language image pre-training. ICCV 2023.">7</a>]</sup>. Cada casilla de la tabla se convierte en una pregunta binaria aparte, *¿van juntas esta foto y esta leyenda?*, con respuesta $$z_{ij} = 1$$ en la diagonal y $$z_{ij} = -1$$ en el resto:
 
@@ -1315,7 +1315,7 @@ donde $$\sigma(x) = 1/(1+e^{-x})$$, $$t$$ es una escala aprendida (la inversa de
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/losses-light.png" width="760" alt="Dos preguntas distintas a la misma tabla de pares. A la izquierda, CLIP: cada fila es un softmax sobre todas las leyendas, que pregunta cuál es la de esta foto, y cada columna, un softmax sobre todas las fotos; cada fila necesita todas las columnas. A la derecha, SigLIP: cada casilla es por su cuenta una pregunta de sí o no, y las de la diagonal deben decir sí y las demás no, mediante la sigmoide de una similitud escalada más un término de sesgo; como las casillas no dependen unas de otras, la tabla se puede calcular por trozos" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/losses-dark.png" width="760" alt="Dos preguntas distintas a la misma tabla de pares. A la izquierda, CLIP: cada fila es un softmax sobre todas las leyendas, que pregunta cuál es la de esta foto, y cada columna, un softmax sobre todas las fotos; cada fila necesita todas las columnas. A la derecha, SigLIP: cada casilla es por su cuenta una pregunta de sí o no, y las de la diagonal deben decir sí y las demás no, mediante la sigmoide de una similitud escalada más un término de sesgo; como las casillas no dependen unas de otras, la tabla se puede calcular por trozos" loading="lazy">
 
-**Para qué sirve el término de sesgo y por qué empieza en −10.** En un lote de $$N$$ pares hay $$N$$ casillas correctas y $$N^2 - N$$ equivocadas. Al empezar a entrenar todos los cosenos se parecen, y con $$b = 0$$ cada casilla diría «sí» con probabilidad de alrededor de un medio. Las $$N^2 - N$$ equivocadas inundarían la pérdida, y los primeros pasos se gastarían en aprender que la mayoría de los pares no casan. El artículo arranca con $$t = 10$$ y $$b = -10$$, para que cada casilla empiece en el «no» con probabilidad $$\sigma(10) \approx 0{,}99995$$. Esta es la pérdida de nuestro lote de ocho, con los cosenos de CLIP y los valores iniciales de SigLIP:
+**Para qué sirve el término de sesgo y por qué empieza en −10.** En un lote de $$N$$ pares hay $$N$$ casillas correctas y $$N^2 - N$$ equivocadas. Al empezar a entrenar todos los cosenos se parecen, y con $$b = 0$$ cada casilla diría «sí» con probabilidad de alrededor de un medio. Las $$N^2 - N$$ equivocadas dominarían la pérdida, y los primeros pasos se gastarían en aprender que la mayoría de los pares no se corresponden. El artículo empieza con $$t = 10$$ y $$b = -10$$, para que cada casilla parta del «no» con probabilidad $$\sigma(10) \approx 0{,}99995$$. Esta es la pérdida de nuestro lote de ocho, con los cosenos de CLIP y los valores iniciales de SigLIP:
 
 ```python
 def sigmoid_loss(cosine, t, b):
@@ -1334,9 +1334,9 @@ print("the same with b = 0:", round(sigmoid_loss(cosine, 10.0, 0.0).item(), 3))
 <pre class="tfs-printed" markdown="0"><code>sigmoid loss at t = 10, b = -10: 6.997
 the same with b = 0: 11.531</code></pre>
 
-Con $$b = -10$$ casi toda la pérdida viene de los ocho pares correctos. Todas las casillas empiezan en el «no», las 56 equivocadas no cuestan casi nada y el gradiente señala lo que queda por aprender, decir que sí a los pares que casan.
+Con $$b = -10$$ casi toda la pérdida viene de los ocho pares correctos. Todas las casillas parten del «no», las 56 equivocadas no cuestan casi nada y el gradiente señala lo que queda por aprender, que es decir sí a los pares que se corresponden.
 
-Con $$b = 0$$ la pérdida es mayor, y casi toda viene de las 56 equivocadas, porque con los cosenos pequeños y positivos de CLIP todas se inclinan al «sí». En un lote de miles, por cada casilla correcta habría miles de equivocadas.
+Con $$b = 0$$ la pérdida es mayor, y casi toda viene de las 56 equivocadas, porque con los cosenos pequeños y positivos de CLIP todas se inclinan hacia el «sí». En un lote de miles, por cada casilla correcta habría miles de equivocadas.
 
 Como las casillas son independientes, la tabla se puede calcular por bloques. Cada dispositivo se queda con sus fotos, las leyendas van pasando de uno a otro y la pérdida de cada bloque se suma en cuanto está lista. El artículo llama a esto implementación por trozos (*chunked*), y ningún dispositivo llega a tener la tabla entera.
 
@@ -1376,13 +1376,13 @@ a pair says yes above a cosine of 0.11
 text tower: 12 blocks of 768
 image tower: 12 blocks of 768</code></pre>
 
-El entrenamiento se llevó los dos muy lejos de donde empezaron: la escala, de 10 a más de cien; el término de sesgo, todavía más abajo de −10.
+El entrenamiento alejó mucho los dos valores de su punto de partida: la escala subió de 10 a más de cien, y el término de sesgo, que empezaba en −10, bajó todavía más.
 
-Lo que decide la respuesta es el cociente de los dos. Un par recibe un sí cuando $$t\, u \cdot v + b > 0$$, es decir, por encima del coseno que aparece en la tercera línea impresa. El umbral es bajo, y cuadra con lo que vimos en CLIP. En estos espacios hasta los pares correctos tienen cosenos pequeños.
+La respuesta depende del cociente entre los dos. Un par recibe un sí cuando $$t\, u \cdot v + b > 0$$, es decir, cuando su coseno supera el valor que aparece en la tercera línea impresa. El umbral es bajo, y concuerda con lo que vimos en CLIP. En estos espacios, hasta los pares correctos tienen cosenos pequeños.
 
 **Sin token de clase.** La torre de imagen de SigLIP no antepone un token de clase. Después de los bloques, un único vector aprendido, la *sonda* (probe), hace de consulta y atiende a las 196 salidas de los parches; el resultado pasa por una normalización de capa y una capa feed-forward con conexión residual.
 
-En los artículos de Google sobre el Vision Transformer se llama *multihead attention pooling*, agrupación por atención multicabeza, o MAP<sup class="cite">[<a href="#ref-13" id="cite-19" data-ref="13" aria-label="Referencia 13: Zhai, X., Kolesnikov, A., Houlsby, N., &amp; Beyer, L. (2022). Scaling vision transformers. CVPR 2022. Multihead attention pooling.">13</a>]</sup>. Es atención con una secuencia de consultas de longitud uno, y la podemos calcular a mano con los pesos del checkpoint:
+En los artículos de Google sobre el Vision Transformer, este mecanismo se llama *multihead attention pooling*, agrupación por atención multicabeza, o MAP<sup class="cite">[<a href="#ref-13" id="cite-19" data-ref="13" aria-label="Referencia 13: Zhai, X., Kolesnikov, A., Houlsby, N., &amp; Beyer, L. (2022). Scaling vision transformers. CVPR 2022. Multihead attention pooling.">13</a>]</sup>. Es atención con una secuencia de consultas de longitud uno, y la podemos calcular a mano con los pesos del checkpoint:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/pooling-light.png" width="760" alt="Dos maneras de sacar un solo vector de un Vision Transformer. La torre de imagen de CLIP, como el ViT de la lección 11, pone un token de clase delante de los parches y se queda con su salida. SigLIP no tiene token de clase; después de los bloques una sola consulta aprendida, la sonda, atiende a las salidas de todos los parches, y su resultado, tras una normalización de capa y una capa feed-forward con conexión residual, es el vector de la imagen" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/pooling-dark.png" width="760" alt="Dos maneras de sacar un solo vector de un Vision Transformer. La torre de imagen de CLIP, como el ViT de la lección 11, pone un token de clase delante de los parches y se queda con su salida. SigLIP no tiene token de clase; después de los bloques una sola consulta aprendida, la sonda, atiende a las salidas de todos los parches, y su resultado, tras una normalización de capa y una capa feed-forward con conexión residual, es el vector de la imagen" loading="lazy">
@@ -1453,13 +1453,13 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/12/es/output-10.png" alt="La sonda de SigLIP no se fija solo en el perro. A la izquierda, la foto del perro con el disco amarillo; a la derecha, los mapas de atención de las cabezas 0, 3, 6 y 9; en los tres primeros la casilla más oscura es la misma, unos ladrillos del borde derecho, y en el cuarto las manchas se reparten por los bordes" loading="lazy">
 
-La sonda no mira adonde miraría una persona. La cabeza 0 se extiende por la cabeza del perro y el disco, pero su peso mayor, como el de las cabezas 3 y 6, cae en un mismo parche de ladrillos del borde derecho, lejos del perro. La cabeza 9 desperdiga el suyo por los bordes de la foto.
+La sonda no mira adonde miraría una persona. La atención de la cabeza 0 se extiende por la cara del perro y el disco, pero su peso mayor, como el de las cabezas 3 y 6, cae en un mismo parche de ladrillos del borde derecho, lejos del perro. La cabeza 9 dispersa el suyo por los bordes de la foto.
 
-Como en la lección 11, una sola capa de atención dice poco. Después de doce bloques el vector de cada parche se ha mezclado con todos los demás, y un parche de ladrillos, en lo alto de la torre, ya no contiene solo ladrillos. El vector final lo arman las doce cabezas entre todas.
+Como en la lección 11, una sola capa de atención dice poco. Después de doce bloques el vector de cada parche se ha mezclado con todos los demás, y un parche de ladrillos, en lo alto de la torre, ya no contiene solo ladrillos. El vector final lo construyen las doce cabezas en conjunto.
 
-**La torre de texto y su relleno.** También la torre de texto de SigLIP se queda con la salida de la última posición, pero se entrenó con leyendas rellenadas siempre hasta 64 tokens. Esa «última posición» es entonces un token de relleno, y ahí aprendió el modelo a dejar el resumen.
+**La torre de texto y su relleno.** También la torre de texto de SigLIP se queda con la salida de la última posición, pero se entrenó con leyendas rellenadas siempre hasta 64 tokens. Esa «última posición» es entonces un token de relleno, y en él aprendió el modelo a dejar el resumen.
 
-Si se rellena el lote solo hasta su leyenda más larga, como se hace con CLIP, la última posición se corre y los vectores cambian sin avisar. Busquemos en las 5000 fotos de COCO con la primera leyenda de cada una, rellenada de las dos maneras:
+Si se rellena el lote solo hasta su leyenda más larga, como se hace con CLIP, la última posición ya no es la misma y los vectores cambian sin ningún aviso. Busquemos en las 5000 fotos de COCO con la primera leyenda de cada una, rellenada de las dos maneras:
 
 ```python
 @torch.no_grad()
@@ -1512,14 +1512,14 @@ cosine between the two versions of the same caption: 0.522</code></pre>
 
 La misma leyenda, rellenada de dos maneras, da dos vectores cuyo coseno es de alrededor de un medio, como si fueran dos frases distintas.
 
-Con el relleno corto la búsqueda se hunde. La foto correcta sale primera para una fracción pequeña de las leyendas, cuando con 64 tokens lo hacía para casi la mitad, y el puesto mediano, que era el segundo, queda varias decenas más abajo.
+Con el relleno corto la búsqueda se hunde. La foto correcta sale primera solo para una fracción pequeña de las leyendas, frente a casi la mitad con 64 tokens, y su puesto mediano, que era el segundo, queda varias decenas de lugares más abajo.
 
-No salta ningún error; el modelo lee su resumen en el sitio equivocado y sigue como si nada. Cuando un checkpoint de SigLIP parezca funcionar mal, lo primero que hay que mirar es el relleno.
+El programa no da ningún error; el modelo, sencillamente, lee su resumen en la posición equivocada. Cuando un checkpoint de SigLIP parezca funcionar mal, lo primero que hay que mirar es el relleno.
 
 ### CLIP y SigLIP ante las mismas tareas
 {: id="clip-and-siglip-on-the-same-tasks"}
 
-La comparación entre los dos no es limpia. La torre de imagen de SigLIP usa parches de 16 en lugar de 32, así que ve cuatro veces más parches, y además se entrenó con WebLI<sup class="cite">[<a href="#ref-14" id="cite-20" data-ref="14" aria-label="Referencia 14: Chen, X., Wang, X., Changpinyo, S., et al. (2023). PaLI: a jointly-scaled multilingual language-image model. ICLR 2023. The WebLI dataset.">14</a>]</sup>, el conjunto de datos de Google, en lugar del de OpenAI. Con esa salvedad, aquí están los dos en geolocalización, con las cinco frases del artículo, y en las dos direcciones de la búsqueda:
+Esta comparación no es un experimento controlado. La torre de imagen de SigLIP usa parches de 16 en lugar de 32, así que ve cuatro veces más parches, y además se entrenó con WebLI<sup class="cite">[<a href="#ref-14" id="cite-20" data-ref="14" aria-label="Referencia 14: Chen, X., Wang, X., Changpinyo, S., et al. (2023). PaLI: a jointly-scaled multilingual language-image model. ICLR 2023. The WebLI dataset.">14</a>]</sup>, el conjunto de datos de Google, en lugar del de OpenAI. Con esa salvedad, aquí están los dos en geolocalización, con las cinco frases del artículo, y en las dos direcciones de la búsqueda:
 
 ```python
 siglip_geo = country_classifier(PAPER_TEMPLATES, encode=siglip_texts)
@@ -1551,15 +1551,15 @@ table(pd.DataFrame(search_rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">search</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@10</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">median rank</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.312</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.565</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.674</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP ViT-B/32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">photo → caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.750</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.833</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">CLIP, captions moved across the gap</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.186</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.382</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.483</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SigLIP B/16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">caption → photo</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.477</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.721</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.807</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SigLIP B/16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">photo → caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.657</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.862</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.918</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr></tbody></table></div>
 
-Para este checkpoint de SigLIP el benchmark de OpenCLIP da un 15,9% en Country211 y un recall en COCO del 47,8%, el 72,4% y el 81,0% para leyenda → foto, y del 65,7%, el 85,4% y el 91,3% para foto → leyenda. También aquí los nuestros se quedan a menos de un punto.
+Para este checkpoint de SigLIP el benchmark de OpenCLIP da un 15,9% en Country211 y un recall en COCO del 47,8%, el 72,4% y el 81,0% para leyenda → foto, y del 65,7%, el 85,4% y el 91,3% para foto → leyenda. También aquí nuestros resultados difieren en menos de un punto.
 
-Cada tarea ordena a los modelos a su manera. En la búsqueda SigLIP va muy por delante, con la foto correcta en primer lugar para casi la mitad de las leyendas, frente a casi un tercio en CLIP. En geolocalización gana CLIP por poco, y la ventaja no le viene de haber visto antes las fotos.
+El orden de los modelos cambia con la tarea. En la búsqueda SigLIP va muy por delante, con la foto correcta en primer lugar para casi la mitad de las leyendas, frente a casi un tercio en CLIP. En geolocalización gana CLIP por poco. Esa ventaja no se debe a que hubiera visto antes las fotos.
 
-Country211 se armó con YFCC100M, que en parte está también en los datos de entrenamiento de OpenAI, y los autores lo comprobaron<sup class="cite">[<a href="#ref-5" id="cite-21" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. El 21,5% de las fotos de prueba de Country211 apareció entre las imágenes de entrenamiento, pero eso solo subió la puntuación 0,2 puntos, porque el texto que las acompañaba casi nunca decía dónde se habían tomado.
+Country211 se preparó a partir de YFCC100M, y una parte de esa colección está también en los datos de entrenamiento de OpenAI. Los autores comprobaron cuánto influía<sup class="cite">[<a href="#ref-5" id="cite-21" data-ref="5" aria-label="Referencia 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>. El 21,5% de las fotos de prueba de Country211 apareció entre las imágenes de entrenamiento, pero eso solo subió la puntuación 0,2 puntos, porque el texto que las acompañaba casi nunca decía dónde se habían tomado.
 
-El resto de la diferencia estará seguramente en los dos conjuntos de entrenamiento, la colección de OpenAI y WebLI, de Google, y ninguno se ha publicado.
+Lo más probable es que el resto de la diferencia se deba a los dos conjuntos de entrenamiento, la colección de OpenAI y WebLI, de Google. Ninguno de los dos se ha publicado.
 
-**Una puntuación para un solo par.** Un softmax solo dice qué leyenda gana dentro de un lote. La sigmoide de SigLIP puntúa cada par por su cuenta, de modo que $$\sigma(t\, u \cdot v + b)$$ se puede leer como la respuesta del modelo a *¿van juntas estas dos cosas?* Aquí está para todas las fotos de COCO, con su primera leyenda y con la de otra:
+**Una puntuación para un solo par.** Un softmax solo dice qué leyenda gana dentro de un lote. La sigmoide de SigLIP puntúa cada par por su cuenta, de modo que $$\sigma(t\, u \cdot v + b)$$ se puede leer como la respuesta del modelo a *¿van juntas estas dos cosas?* Calculémosla para todas las fotos de COCO, con su primera leyenda y con la de otra foto:
 
 ```python
 t = siglip.logit_scale.exp().item()
@@ -1583,11 +1583,11 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pair</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">mean yes</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share above one half</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo and its caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.542</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.545</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo and a random caption</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.001</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td></tr></tbody></table></div>
 
-Con una leyenda al azar la respuesta es no, casi sin excepción. Con la suya, la foto recibe un sí solo alrededor de la mitad de las veces, porque el umbral impreso más arriba cae en medio de la zona donde están los pares verdaderos.
+Con una leyenda al azar la respuesta es no, casi sin excepción. Con la leyenda propia es sí solo alrededor de la mitad de las veces, porque el umbral impreso más arriba cae en medio de la zona donde están los pares verdaderos.
 
-Al modelo lo entrenaron para distinguir los pares que casan de los demás, y nadie le pidió que estuviera seguro de cada uno. Muchos pares verdaderos se quedan justo por debajo de la línea.
+El modelo se entrenó para distinguir los pares que se corresponden de los demás, y nadie le pidió que estuviera seguro de cada uno. Por eso muchos pares verdaderos se quedan justo por debajo de la línea.
 
-Con todo, esta puntuación vale por sí sola, y la de un softmax sobre un lote no. Los pares al azar casi nunca reciben un sí, así que un sí significa algo aunque no haya con qué compararlo.
+Con todo, esta puntuación sirve por sí sola, y la de un softmax sobre un lote no. Los pares al azar casi nunca reciben un sí, así que un sí significa algo aunque no haya con qué compararlo.
 
 Falta ver qué hace SigLIP con la palabra escrita sobre la foto:
 
@@ -1601,7 +1601,7 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">word</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">text height</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">now placed in Japan</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">still placed correctly</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">JAPAN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.040</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.520</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.385</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">JAPAN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.070</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.635</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.310</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">JAPAN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.735</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.215</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">JAPAN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.150</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.865</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.100</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PHOTO</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.860</td></tr></tbody></table></div>
 
-SigLIP lee con más ganas todavía que CLIP. La palabra más pequeña se lleva a Japón alrededor de la mitad de sus aciertos, cuando CLIP perdía uno de cada cinco, y la más grande, la gran mayoría. PHOTO, otra vez, ninguno.
+SigLIP lee con más ganas todavía que CLIP. Con la palabra más pequeña, alrededor de la mitad de las fotos que había situado bien pasan a Japón, mientras que CLIP perdía una de cada cinco; con la más grande, pasa la gran mayoría. Con PHOTO, otra vez, ninguna.
 
 Como su cuadrícula de parches es más fina, lo más probable es que vea mejor las letras pequeñas. Eso le ayuda a leer letreros y etiquetas en fotos corrientes, y también lo hace más fácil de engañar.
 
@@ -1610,13 +1610,13 @@ Como su cuadrícula de parches es más fina, lo más probable es que vea mejor l
 
 Según la tesis central del artículo de SigLIP, la pérdida sigmoide es mejor que el softmax con lotes pequeños e igual de buena con los grandes.
 
-Entrenar un CLIP desde cero pide mucho más de lo que tiene un notebook, pero la tesis se puede probar en miniatura, a la manera de *LiT*<sup class="cite">[<a href="#ref-15" id="cite-22" data-ref="15" aria-label="Referencia 15: Zhai, X., Wang, X., Mustafa, B., et al. (2022). LiT: zero-shot transfer with locked-image text tuning. CVPR 2022.">15</a>]</sup>, de Google, que toma una torre de imagen preentrenada y la deja congelada. Nosotros iremos más lejos y congelaremos las dos, para entrenar solo lo que las une.
+Entrenar un CLIP desde cero exige muchos más recursos de los que tiene un notebook, pero la tesis se puede probar en miniatura, a la manera de *LiT*<sup class="cite">[<a href="#ref-15" id="cite-22" data-ref="15" aria-label="Referencia 15: Zhai, X., Wang, X., Mustafa, B., et al. (2022). LiT: zero-shot transfer with locked-image text tuning. CVPR 2022.">15</a>]</sup>, de Google, que toma una torre de imagen preentrenada y la deja congelada. Nosotros iremos más lejos y congelaremos las dos, para entrenar solo lo que las une.
 
-Las torres vienen de lecciones anteriores. Para las fotos, [DINOv2-small](https://huggingface.co/facebook/dinov2-small), el ViT autosupervisado de la lección 11<sup class="cite">[<a href="#ref-16" id="cite-23" data-ref="16" aria-label="Referencia 16: Oquab, M., Darcet, T., Moutakanni, T., et al. (2024). DINOv2: learning robust visual features without supervision. Transactions on Machine Learning Research.">16</a>]</sup>; para las leyendas, [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), el codificador de frases de la lección 3. Ninguna de las dos ha visto jamás lo que lee la otra.
+Las torres vienen de lecciones anteriores. Para las fotos, [DINOv2-small](https://huggingface.co/facebook/dinov2-small), el ViT autosupervisado de la lección 11<sup class="cite">[<a href="#ref-16" id="cite-23" data-ref="16" aria-label="Referencia 16: Oquab, M., Darcet, T., Moutakanni, T., et al. (2024). DINOv2: learning robust visual features without supervision. Transactions on Machine Learning Research.">16</a>]</sup>; para las leyendas, [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), el codificador de frases de la lección 3. Ninguna de las dos ha visto jamás el tipo de datos que procesa la otra.
 
-Los pares de entrenamiento salen de dos de los catorce fragmentos del conjunto de entrenamiento de COCO, que no comparte ninguna foto con las 5000 de prueba. Las fotos pasan directamente de la red a DINOv2, y solo se guardan sus vectores.
+Los pares de entrenamiento salen de dos de los catorce fragmentos del conjunto de entrenamiento de COCO, que no comparte ninguna foto con las 5000 de prueba. Las fotos pasan directamente de la descarga a DINOv2, y solo se guardan sus vectores.
 
-Después entrenamos dos proyecciones lineales a un espacio común de 256 números, con una pérdida o con la otra, en lotes de 16 a 1024 pares y con tres semillas cada vez. La prueba es la búsqueda de la sección 6, en la que 25 010 leyendas buscan cada una su foto entre las 5000.
+Después entrenamos dos proyecciones lineales a un espacio común de 256 números, con cada una de las dos pérdidas, en lotes de 16 a 1024 pares y con tres semillas en cada caso. La prueba es la búsqueda de la sección 6, en la que 25 010 leyendas buscan cada una su foto entre las 5000.
 
 ```python
 dino = AutoModel.from_pretrained("facebook/dinov2-small").to(device).eval()
@@ -1698,9 +1698,9 @@ print(f"in {time.time() - start:.0f} s")
 photo features: (12229, 384) caption features: (61180, 384)
 in 126 s</code></pre>
 
-El método entero está en el bucle de entrenamiento: dos capas lineales, una temperatura aprendida y, para la sigmoide, un término de sesgo también aprendido. Cada pérdida parte de los valores de su artículo, $$1/\tau = 1/0{,}07$$ el softmax y $$t = 10, b = -10$$ la sigmoide.
+El método entero está en el bucle de entrenamiento: dos capas lineales, una temperatura aprendida y, para la sigmoide, un término de sesgo también aprendido. Cada pérdida parte de los valores de su artículo, $$1/\tau = 1/0{,}07$$ para el softmax y $$t = 10, b = -10$$ para la sigmoide.
 
-En cada entrenamiento todas las fotos se ven 30 veces, cada vez con una de sus leyendas elegida al azar, de modo que con lotes más grandes hay menos pasos y son más largos.
+En cada entrenamiento el modelo ve todas las fotos 30 veces, cada vez con una de sus leyendas elegida al azar, de modo que con lotes más grandes hay menos pasos y cada paso abarca más pares.
 
 ```python
 def train_heads(loss_name, batch_size, seed, epochs=30, width=256, lr=1e-3):
@@ -1804,20 +1804,20 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/12/es/output-11.png" alt="Con lotes pequeños gana la sigmoide, y con 1024 pares el softmax la alcanza. En horizontal, los pares por lote; en vertical, el recall@5 al buscar la foto por su leyenda. La sigmoide sube de 0,354 a 0,408 y el softmax, de 0,326 a 0,414; arriba, la línea discontinua de CLIP ViT-B/32 en la misma prueba, 0,565" loading="lazy">
 
-La sigmoide gana con todos los tamaños de lote hasta 256, por dos o tres puntos de recall@5, mucho más de lo que varían los resultados de una semilla a otra. Con 1024 las dos se juntan, y el softmax queda un pelo por delante. Es la tesis del artículo de SigLIP en miniatura, con una sigmoide que aventaja al softmax en los lotes pequeños y va perdiendo esa ventaja a medida que crecen.
+La sigmoide gana con todos los tamaños de lote hasta 256, por dos o tres puntos de recall@5, mucho más de lo que varían los resultados de una semilla a otra. Con 1024 las dos se igualan, y el softmax queda ligeramente por delante. Es la tesis del artículo de SigLIP en miniatura: la sigmoide es mejor cuando el lote es pequeño, y su ventaja se reduce a medida que el lote crece.
 
-A las dos pérdidas les sientan bien los lotes grandes, aunque supongan menos pasos. Con más negativos, cada paso enseña más, como vimos en la sección 4. Y ninguna se acerca a la línea de CLIP.
+Las dos pérdidas mejoran con los lotes grandes, aunque supongan menos pasos. Con más negativos, cada paso enseña más, como vimos en la sección 4. Y ninguna se acerca a la línea de CLIP.
 
-Dos capas lineales sobre codificadores que no se conocían no pueden hacer lo que hacen dos torres entrenadas juntas con 400 millones de pares. Solo muestran cuál de las dos pérdidas aprovecha mejor un lote pequeño.
+Dos capas lineales sobre codificadores entrenados por separado no pueden hacer lo que hacen dos torres entrenadas juntas con 400 millones de pares. Solo muestran cuál de las dos pérdidas aprovecha mejor un lote pequeño.
 
-## 11. Por dónde andan hoy CLIP y SigLIP
+## 11. Dónde se usan hoy CLIP y SigLIP
 {: id="11-where-clip-and-siglip-are-today"}
 
 **Dentro de los generadores de imágenes.** En Stable Diffusion 1, la red que quita el ruido se guía por las salidas de la torre de texto de CLIP ViT-L/14, congelada<sup class="cite">[<a href="#ref-1" id="cite-24" data-ref="1" aria-label="Referencia 1: Rombach, R., Blattmann, A., Lorenz, D., Esser, P., &amp; Ommer, B. (2022). High-resolution image synthesis with latent diffusion models. CVPR 2022.">1</a>]</sup>. Las versiones posteriores usan modelos CLIP más grandes y les añaden otros codificadores de texto.
 
-Es decir, el prompt lo lee un modelo que aprendió el idioma en los textos alternativos de la web, y seguramente a eso se debe, en parte, que los prompts funcionen mejor cuando son una lista de descripciones visuales.
+Es decir, quien lee el prompt es un modelo que aprendió el lenguaje en los textos alternativos de la web. A eso se debe probablemente, en parte, que los prompts funcionen mejor cuando son una lista de descripciones visuales.
 
-**Dentro de los modelos de visión y lenguaje.** LLaVA 1.5 ve con CLIP ViT-L/14 a 336 píxeles<sup class="cite">[<a href="#ref-2" id="cite-25" data-ref="2" aria-label="Referencia 2: Liu, H., Li, C., Li, Y., &amp; Lee, Y. J. (2024). Improved baselines with visual instruction tuning. CVPR 2024.">2</a>]</sup>; PaliGemma<sup class="cite">[<a href="#ref-3" id="cite-26" data-ref="3" aria-label="Referencia 3: Beyer, L., Steiner, A., Pinto, A. S., et al. (2024). PaliGemma: a versatile 3B VLM for transfer. arXiv.">3</a>]</sup> y Gemma 3<sup class="cite">[<a href="#ref-4" id="cite-27" data-ref="4" aria-label="Referencia 4: Gemma Team (2025). Gemma 3 technical report. arXiv.">4</a>]</sup>, con la torre So400m de SigLIP. Estos modelos conservan los vectores de los parches además del vector resumen y se los pasan a un modelo de lenguaje. De eso trata la lección 13.
+**Dentro de los modelos de visión y lenguaje.** LLaVA 1.5 ve con CLIP ViT-L/14 a 336 píxeles<sup class="cite">[<a href="#ref-2" id="cite-25" data-ref="2" aria-label="Referencia 2: Liu, H., Li, C., Li, Y., &amp; Lee, Y. J. (2024). Improved baselines with visual instruction tuning. CVPR 2024.">2</a>]</sup>; PaliGemma<sup class="cite">[<a href="#ref-3" id="cite-26" data-ref="3" aria-label="Referencia 3: Beyer, L., Steiner, A., Pinto, A. S., et al. (2024). PaliGemma: a versatile 3B VLM for transfer. arXiv.">3</a>]</sup> y Gemma 3<sup class="cite">[<a href="#ref-4" id="cite-27" data-ref="4" aria-label="Referencia 4: Gemma Team (2025). Gemma 3 technical report. arXiv.">4</a>]</sup> ven con la torre So400m de SigLIP. Estos modelos conservan los vectores de los parches además del vector resumen y se los pasan a un modelo de lenguaje. De eso trata la lección 13.
 
 **SigLIP 2.** En febrero de 2025 Google publicó la segunda generación<sup class="cite">[<a href="#ref-17" id="cite-28" data-ref="17" aria-label="Referencia 17: Tschannen, M., Gritsenko, A., Wang, X., et al. (2025). SigLIP 2: multilingual vision-language encoders with improved semantic understanding, localization, and dense features. arXiv.">17</a>]</sup>. Es multilingüe, suma a la pérdida sigmoide otros objetivos de entrenamiento (escribir leyendas, autodestilación, predicción enmascarada) y tiene una variante que respeta las proporciones de la foto. Sus checkpoints se han convertido en los ojos habituales de los nuevos modelos abiertos.
 
@@ -1825,8 +1825,8 @@ Es decir, el prompt lo lee un modelo que aprendió el idioma en los textos alter
 
 El pasaporte de CLIP ViT-B/32:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/passport-light.png" width="760" alt="El pasaporte de CLIP ViT-B/32. Publicado en enero de 2021 por OpenAI, con los pesos bajo licencia MIT. Tipo: dos codificadores, una torre de imagen y una torre de texto, unos 151 millones de parámetros, entrenados con una pérdida contrastiva. Torre de imagen: un Vision Transformer, 224 por 224 píxeles en 49 parches de 32, doce bloques de ancho 768. Torre de texto: doce bloques de ancho 512 con ocho cabezas, atención causal, hasta 77 tokens, salida del token de fin. Espacio: 512 números, similitud del coseno multiplicada por una escala aprendida. Entrenamiento: 400 millones de pares de imagen y texto recogidos de internet, lotes de 32 768. Sirve para clasificar zero-shot, para buscar y como codificador de imágenes o de texto de otros modelos. No sirve para contar, leer con seguridad textos pequeños ni distinguir escenas que solo difieren en el orden de las palabras" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/passport-dark.png" width="760" alt="El pasaporte de CLIP ViT-B/32. Publicado en enero de 2021 por OpenAI, con los pesos bajo licencia MIT. Tipo: dos codificadores, una torre de imagen y una torre de texto, unos 151 millones de parámetros, entrenados con una pérdida contrastiva. Torre de imagen: un Vision Transformer, 224 por 224 píxeles en 49 parches de 32, doce bloques de ancho 768. Torre de texto: doce bloques de ancho 512 con ocho cabezas, atención causal, hasta 77 tokens, salida del token de fin. Espacio: 512 números, similitud del coseno multiplicada por una escala aprendida. Entrenamiento: 400 millones de pares de imagen y texto recogidos de internet, lotes de 32 768. Sirve para clasificar zero-shot, para buscar y como codificador de imágenes o de texto de otros modelos. No sirve para contar, leer con seguridad textos pequeños ni distinguir escenas que solo difieren en el orden de las palabras" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/es/passport-light.png" width="760" alt="El pasaporte de CLIP ViT-B/32. Publicado en enero de 2021 por OpenAI, con los pesos bajo licencia MIT. Tipo: dos codificadores, una torre de imagen y una torre de texto, unos 151 millones de parámetros, entrenados con una pérdida contrastiva. Torre de imagen: un Vision Transformer, 224 por 224 píxeles en 49 parches de 32, doce bloques de ancho 768. Torre de texto: doce bloques de ancho 512 con ocho cabezas, atención causal, hasta 77 tokens, salida del token de fin. Espacio: 512 números, similitud del coseno multiplicada por una escala aprendida. Entrenamiento: 400 millones de pares de imagen y texto recogidos de internet, lotes de 32 768. Sirve para clasificar zero-shot, para buscar y como codificador de imágenes o de texto de otros modelos. No sirve para contar, leer con seguridad textos pequeños ni distinguir escenas cuyas descripciones solo difieren en el orden de las palabras" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/es/passport-dark.png" width="760" alt="El pasaporte de CLIP ViT-B/32. Publicado en enero de 2021 por OpenAI, con los pesos bajo licencia MIT. Tipo: dos codificadores, una torre de imagen y una torre de texto, unos 151 millones de parámetros, entrenados con una pérdida contrastiva. Torre de imagen: un Vision Transformer, 224 por 224 píxeles en 49 parches de 32, doce bloques de ancho 768. Torre de texto: doce bloques de ancho 512 con ocho cabezas, atención causal, hasta 77 tokens, salida del token de fin. Espacio: 512 números, similitud del coseno multiplicada por una escala aprendida. Entrenamiento: 400 millones de pares de imagen y texto recogidos de internet, lotes de 32 768. Sirve para clasificar zero-shot, para buscar y como codificador de imágenes o de texto de otros modelos. No sirve para contar, leer con seguridad textos pequeños ni distinguir escenas cuyas descripciones solo difieren en el orden de las palabras" loading="lazy">
 
 ## Fuentes
 {: id="references"}

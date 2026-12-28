@@ -5,7 +5,7 @@ permalink: /es/blog/2026/transformers-from-scratch-04-evaluation/
 title: "Cómo medir la calidad de una traducción automática"
 date: 2025-08-11 13:00:00
 last_updated: 2026-11-02
-description: "Escribimos BLEU, chrF y COMET desde cero, las enfrentamos al juicio de traductores profesionales y averiguamos si el rival había visto el examen."
+description: "Escribimos BLEU, chrF y COMET desde cero, las comparamos con el juicio de traductores profesionales y vemos si el rival ya conocía las frases de prueba."
 tags: [transformers-from-scratch, machine-translation, evaluation, bleu, comet]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/04/es/cover.png
@@ -20,29 +20,29 @@ toc:
 
 En WMT24, la principal competencia de traducción automática, Claude 3.5 Sonnet quedó entre los ganadores en 9 de los 11 pares de idiomas. El veredicto lo dieron personas que leyeron las traducciones.
 
-Las métricas automáticas habían dado otro ganador, el mismo en todos los pares: Tower 70B, de Unbabel. Según los organizadores, lo más probable es que se debiera a que Tower elegía entre sus propias traducciones candidatas con COMET, y la mitad de la clasificación automática salía de una métrica de la misma familia. El sistema había aprendido a complacer al juez.
+Las métricas automáticas habían señalado a otro ganador, el mismo en todos los pares: Tower 70B, de Unbabel. Según los organizadores, la causa más probable es que Tower elegía entre sus propias traducciones candidatas con COMET, y la mitad de la clasificación automática salía de una métrica de la misma familia. El sistema había aprendido a complacer al juez.
 
-Durante casi toda su historia la traducción automática se midió con una vara mucho más tosca. De 769 artículos publicados entre 2010 y 2020, el 98,8% daba la puntuación BLEU y el 74,3% no daba ninguna otra <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Marie, B., Fujita, A., Rubino, R. (2021). Scientific Credibility of Machine Translation Research: A Meta-Evaluation of 769 Papers. ACL.">1</a>]</sup>.
+Durante casi toda su historia, la traducción automática se evaluó con una métrica mucho más tosca. De 769 artículos publicados entre 2010 y 2020, el 98,8% daba la puntuación BLEU y el 74,3% no daba ninguna otra <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Marie, B., Fujita, A., Rubino, R. (2021). Scientific Credibility of Machine Translation Research: A Meta-Evaluation of 769 Papers. ACL.">1</a>]</sup>.
 
-En 2022 los organizadores de la competencia de métricas de WMT titularon su informe *Stop Using BLEU*, «dejen de usar BLEU». El porqué se ve en una sola frase de nuestro propio conjunto de prueba:
+En 2022 los organizadores de la competencia de métricas de WMT titularon su informe *Stop Using BLEU*, «dejen de usar BLEU». El motivo se ve en una sola frase de nuestro propio conjunto de prueba:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/es/hero-light.png" width="760" alt="Una traducción correcta frente a quince referencias correctas. opus-mt-en-ru traduce «Are you coming alone?» como «Ты идёшь одна?», y en el conjunto de prueba esa frase tiene 15 traducciones rusas, cada una en un par aparte. Comparada con ellas una por una, la misma traducción correcta obtiene un BLEU de entre 16 y 35" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/es/hero-dark.png" width="760" alt="Una traducción correcta frente a quince referencias correctas. opus-mt-en-ru traduce «Are you coming alone?» como «Ты идёшь одна?», y en el conjunto de prueba esa frase tiene 15 traducciones rusas, cada una en un par aparte. Comparada con ellas una por una, la misma traducción correcta obtiene un BLEU de entre 16 y 35" loading="lazy">
 
-La traducción es correcta. También lo son las quince referencias, es decir, las traducciones humanas con las que se la compara. El ruso obliga a decidir lo que el inglés deja abierto: si se trata al otro de ты («tú») o de вы («usted»), si es hombre o mujer, si viene a pie o sobre ruedas. (En español también habría que elegir, por ejemplo entre «¿vienes sola?» y «¿viene usted solo?».) Los voluntarios de Tatoeba anotaron casi todas las combinaciones.
+La traducción es correcta. También lo son las quince referencias, es decir, las traducciones humanas con las que se la compara. El ruso obliga a decidir lo que el inglés deja abierto: si se trata al otro de ты («tú») o de вы («usted»), si es hombre o mujer, si viene a pie o en vehículo. (En español también habría que elegir, por ejemplo, entre «¿vienes sola?» y «¿viene usted solo?».) Los voluntarios de Tatoeba anotaron casi todas las combinaciones.
 
-En nuestro conjunto de prueba cada referencia forma un par aparte, así que esta única traducción se examina quince veces, y las quince sale con un BLEU mediocre.
+En nuestro conjunto de prueba cada referencia forma un par aparte, así que esta misma traducción se puntúa quince veces, y las quince recibe un BLEU mediocre.
 
-En esta lección escribiremos BLEU, chrF y COMET desde cero, compararemos cada una con su implementación de referencia y después examinaremos las propias métricas. Con ellas contestaremos lo que la lección 3 dejó pendiente: si la búsqueda en haz traduce mejor que la decodificación voraz y a qué distancia de opus-mt-en-ru queda nuestro modelo, entrenado en veinte minutos.
+En esta lección escribiremos BLEU, chrF y COMET desde cero, compararemos cada una con su implementación de referencia y después pondremos a prueba las propias métricas. Con ellas responderemos a lo que la lección 3 dejó pendiente: si la búsqueda en haz traduce mejor que la decodificación voraz y a qué distancia de opus-mt-en-ru queda nuestro modelo, entrenado en veinte minutos.
 
-Por el camino descubriremos que el rival ya había visto una cuarta parte del examen, y averiguaremos si le sirvió de algo.
+Por el camino descubriremos que el rival, opus-mt-en-ru, ya había visto una cuarta parte del examen, y comprobaremos si eso le ayudó.
 
 **Qué vamos a hacer**
 
 1. Reproducir una puntuación publicada de opus-mt-en-ru y ver por qué tantas cifras de los artículos no se pueden comparar entre sí.
-2. Escribir BLEU y chrF, y ver cuánto las mueven la tokenización, la letra ё y el número de referencias.
-3. Desmontar COMET: escribir su paso hacia adelante a partir del checkpoint y cotejarlo con el paquete oficial.
-4. Poner a prueba las métricas con el juicio de traductores profesionales y con traducciones estropeadas adrede.
+2. Escribir BLEU y chrF, y ver cuánto cambian sus resultados con la tokenización, la letra ё y el número de referencias.
+3. Desmontar COMET: escribir su pasada hacia adelante a partir del checkpoint y cotejarla con el paquete oficial.
+4. Comparar las métricas con el juicio de traductores profesionales y ponerlas a prueba con traducciones estropeadas adrede.
 5. Comparar nuestro modelo con opus-mt-en-ru, con intervalos de confianza, buscar los pares de prueba que opus-mt vio en su entrenamiento
    y mirar dónde falla cada modelo.
 
@@ -53,7 +53,7 @@ El notebook descarga los datos y el tokenizador de la lección 1, el modelo de l
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -131,7 +131,7 @@ print("test pairs:", len(test), "distinct English sentences:", test.en.nunique()
 ## 1. Una puntuación sacada de la ficha del modelo
 {: id="1-a-score-from-a-model-card"}
 
-opus-mt-en-ru, el traductor que la lección 3 puso al lado del nuestro, cierra su ficha en el Hub con una tabla de puntuaciones. La leemos directamente de allí:
+opus-mt-en-ru, el traductor con el que comparamos el nuestro en la lección 3, cierra su ficha en el Hub con una tabla de puntuaciones. La leemos directamente de allí:
 
 ```python
 card = hf_hub_download("Helsinki-NLP/opus-mt-en-ru", "README.md")
@@ -149,9 +149,9 @@ table(pd.DataFrame(rows), digits=3)
 
 Dos métricas y ocho conjuntos de prueba. La última fila es la que más se acerca a nuestros datos, pero ese conjunto no es el nuestro.
 
-La ficha es de febrero de 2020, de antes de que el Tatoeba Translation Challenge <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Tiedemann, J. (2020). The Tatoeba Translation Challenge – Realistic Data Sets for Low Resource and Multilingual MT. WMT.">2</a>]</sup> publicara el conjunto de prueba que usamos. Lo que allí se llama *Tatoeba* es una muestra de 5000 pares que la receta de entrenamiento del modelo apartó del corpus Tatoeba.
+La ficha se escribió en febrero de 2020, antes de que el Tatoeba Translation Challenge <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Tiedemann, J. (2020). The Tatoeba Translation Challenge – Realistic Data Sets for Low Resource and Multilingual MT. WMT.">2</a>]</sup> publicara el conjunto de prueba que usamos. Lo que en ella se llama *Tatoeba* es una muestra de 5000 pares que la receta de entrenamiento del modelo apartó del corpus Tatoeba.
 
-El equipo de OPUS-MT mantiene una tabla de clasificación en la que vuelve a puntuar los modelos viejos con conjuntos de prueba nuevos. Aquí está el mismo modelo en tres versiones del conjunto inglés-ruso del Tatoeba Challenge:
+El equipo de OPUS-MT mantiene una tabla de clasificación en la que vuelve a evaluar los modelos antiguos con conjuntos de prueba nuevos. Estos son los resultados del mismo modelo en tres versiones del conjunto inglés-ruso del Tatoeba Challenge:
 
 ```python
 LEADERBOARD = (
@@ -171,7 +171,7 @@ table(published, digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">test set</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">sentences</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BLEU</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2020-07-28</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48.800</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.671</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2021-03-30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15,118</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">47.600</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.667</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2021-08-07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19,425</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46.800</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.661</td></tr></tbody></table></div>
 
-El mismo modelo, los mismos pesos y tres cifras, todas con el nombre de Tatoeba. El conjunto fue creciendo de versión en versión, y la nuestra, v2023-09-26, es la más reciente. Contiene entera la v2021-08-07. Para comprobarlo descargamos aquella versión, la normalizamos como la lección 1 normalizó la nuestra y buscamos cada par en nuestro conjunto de prueba.
+El mismo modelo, los mismos pesos y tres cifras, todas con el nombre de Tatoeba. El conjunto creció con cada versión. La nuestra, v2023-09-26, es la más reciente y contiene entera la v2021-08-07. Para comprobarlo, descargamos esa versión, la normalizamos como hicimos con la nuestra en la lección 1 y buscamos cada uno de sus pares en nuestro conjunto de prueba.
 
 La normalización es la de la lección 1, sin cambios: Unicode NFKC, sin marcas de acento, comillas rectas, un solo tipo de raya y un espacio entre palabras.
 
@@ -209,9 +209,9 @@ print("v2021-08-07 pairs:", len(v2021), "of them in our test set:", found)
 
 <pre class="tfs-printed" markdown="0"><code>v2021-08-07 pairs: 19425 of them in our test set: 19425</code></pre>
 
-Están todos, así que podemos reproducir nosotros mismos la cifra de la tabla, que es lo primero que conviene hacer con cualquier métrica antes de fiarse de ella. Traducimos esas frases con opus-mt-en-ru tal como está publicado en el Hub y las puntuamos con sacreBLEU, la implementación estándar de BLEU y chrF.
+Están todos, así que podemos reproducir por nuestra cuenta la cifra de la tabla, que es lo primero que conviene hacer con cualquier métrica antes de fiarse de ella. Traducimos esas frases con opus-mt-en-ru tal como está publicado en el Hub y las puntuamos con sacreBLEU, la implementación estándar de BLEU y chrF.
 
-Dejamos la decodificación que opus-mt-en-ru trae configurada, el haz de cuatro que vimos en la lección 3. Ordenamos las frases por longitud, para que en cada lote caigan las de tamaño parecido y haya poco relleno, y guardamos las traducciones en una caché, porque la misma frase inglesa aparece en varios pares y no hace falta traducirla dos veces.
+Mantenemos la decodificación que opus-mt-en-ru trae configurada, la búsqueda con un haz de cuatro que vimos en la lección 3. Ordenamos las frases por longitud, para que en cada lote queden juntas las de tamaño parecido y haga falta poco relleno. Además, guardamos las traducciones en una caché, porque la misma frase inglesa aparece en varios pares y no hay que traducirla dos veces.
 
 ```python
 opus_tokenizer = AutoTokenizer.from_pretrained("Helsinki-NLP/opus-mt-en-ru")
@@ -256,7 +256,7 @@ leaderboard:  BLEU 46.8  chrF 0.66066
 we measure:   BLEU 46.8  chrF 0.6608
 signature:    nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0</code></pre>
 
-BLEU coincide con la tabla hasta el decimal, y chrF se queda a un pelo. El conjunto de prueba, los pesos y la métrica son los mismos, y también la configuración, que es lo que deja anotado la última línea, la firma. Por eso salen los mismos números.
+BLEU coincide con la tabla hasta el decimal, y chrF difiere en una cantidad mínima. El conjunto de prueba, los pesos y la métrica son los mismos, y también la configuración, que está anotada en la última línea, la firma. Por eso salen los mismos números.
 
 Basta con cambiar una de esas cuatro cosas para que dejen de coincidir. El 48,4 de la ficha y los números de la tabla describen los mismos pesos en conjuntos de prueba distintos, y nada en la ficha avisa de que ese Tatoeba no es el que usan los demás.
 
@@ -269,12 +269,12 @@ Una puntuación solo se puede comparar con otras del mismo conjunto de prueba, c
 ## 2. El plan
 {: id="2-the-plan"}
 
-Ahora, a lo que veníamos: nuestro modelo contra opus-mt-en-ru en todo nuestro conjunto de prueba.
+Ahora, lo principal: comparar nuestro modelo con opus-mt-en-ru en todo nuestro conjunto de prueba.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/es/plan-light.png" width="760" alt="El plan de la lección. Los 36 385 pares de prueba los traducen tres sistemas: nuestro modelo con decodificación voraz, nuestro modelo con búsqueda en haz y opus-mt-en-ru. BLEU, chrF y COMET puntúan las traducciones frente a las referencias; después se examinan las propias métricas, con el juicio de traductores profesionales y con traducciones estropeadas adrede, y el bootstrap pone intervalos de confianza a las diferencias entre los sistemas" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/es/plan-dark.png" width="760" alt="El plan de la lección. Los 36 385 pares de prueba los traducen tres sistemas: nuestro modelo con decodificación voraz, nuestro modelo con búsqueda en haz y opus-mt-en-ru. BLEU, chrF y COMET puntúan las traducciones frente a las referencias; después se examinan las propias métricas, con el juicio de traductores profesionales y con traducciones estropeadas adrede, y el bootstrap pone intervalos de confianza a las diferencias entre los sistemas" loading="lazy">
 
-Tres traductores y tres métricas. BLEU cuenta las palabras que la traducción comparte con la referencia, chrF cuenta los caracteres, y COMET es una red neuronal entrenada para adivinar qué nota pondría una persona. En la segunda mitad de la lección se examinan las propias métricas.
+Hay tres traductores y tres métricas. BLEU cuenta las palabras que la traducción comparte con la referencia, chrF cuenta los caracteres, y COMET es una red neuronal entrenada para predecir la nota que pondría una persona. En la segunda mitad de la lección se examinan las propias métricas.
 
 ## 3. Traducimos el conjunto de prueba
 {: id="3-translating-the-test-set"}
@@ -295,9 +295,9 @@ print(sum(p.numel() for p in model.parameters()), "parameters")
 
 <pre class="tfs-printed" markdown="0"><code>9625600 parameters</code></pre>
 
-La búsqueda en haz de la lección 3 traducía las frases de una en una, y con el conjunto entero se le iría buena parte de una hora.
+La búsqueda en haz de la lección 3 traducía las frases de una en una, y con el conjunto entero tardaría buena parte de una hora.
 
-En el módulo `tfs.decoding` del curso están los mismos procedimientos, el voraz y la búsqueda en haz, iguales paso por paso salvo en una cosa: los haces de muchas frases avanzan juntos por el decodificador. Agrupar las frases no debe alterar ni una sola traducción. Lo comprobamos con las de la lección 3, traducidas primero una a una y luego todas a la vez:
+El módulo `tfs.decoding` del curso contiene los mismos dos procedimientos, la decodificación voraz y la búsqueda en haz, iguales paso por paso salvo en una cosa: los haces de muchas frases pasan juntos por el decodificador. Agrupar las frases no debe alterar ni una sola traducción. Lo comprobamos con las frases de la lección 3, traducidas primero una a una y luego todas a la vez:
 
 ```python
 PROBES = [
@@ -318,7 +318,7 @@ table(pd.DataFrame({"English": PROBES, "ours, beam of 4": together}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam of 4</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The researcher said she was exhausted.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она измотанная.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The teacher said she was tired.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Учитель сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">My neighbour said he was busy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой сосед сказал, что занят.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom forgot to lock the door.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I can&#x27;t believe you did that.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Поверить не могу, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are you coming alone?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты придёшь один?</td></tr></tbody></table></div>
 
-Ahora traducimos todas las frases inglesas distintas del conjunto de prueba, una vez con cada traductor, tengan las referencias que tengan.
+Ahora traducimos todas las frases inglesas distintas del conjunto de prueba. Cada traductor ve cada frase una sola vez, por muchas referencias que tenga.
 
 ```python
 sentences = list(dict.fromkeys(test.en))
@@ -342,9 +342,9 @@ ours, beam of 4: 72 s
 opus-mt-en-ru: 120 s
 29243 sentences each</code></pre>
 
-Falta un paso antes de puntuar. En la lección 1 normalizamos nuestras referencias, que quedaron con un solo tipo de raya y con comillas rectas en lugar de las angulares, esas que los rusos llaman «ёлочки», «abetitos».
+Falta un paso antes de puntuar. En la lección 1 normalizamos nuestras referencias, que quedaron con un solo tipo de raya y con comillas rectas en lugar de las angulares, que los rusos llaman «ёлочки», «abetitos».
 
-Nuestro modelo aprendió de textos normalizados y escribe igual. opus-mt-en-ru aprendió de textos en bruto y pone comillas angulares, que una métrica tomaría por caracteres equivocados al cotejarlas con nuestras referencias. Para que la comparación sea justa, todas las traducciones pasan por la misma normalización que las referencias:
+Nuestro modelo aprendió de textos normalizados y escribe igual. opus-mt-en-ru aprendió de textos en bruto y pone comillas angulares, que una métrica contaría como caracteres equivocados al compararlas con nuestras referencias. Para que la comparación sea justa, todas las traducciones pasan por la misma normalización que las referencias:
 
 ```python
 opus_normalized = [normalize(text) for text in opus_raw]
@@ -377,14 +377,14 @@ table(test.sample(6, random_state=SEED)[["en", "ru", *SYSTEMS]])
 ## 4. BLEU
 {: id="4-bleu"}
 
-**BLEU**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Papineni, K., Roukos, S., Ward, T., Zhu, W.-J. (2002). BLEU: a Method for Automatic Evaluation of Machine Translation. ACL.">3</a>]</sup> pregunta sin rodeos cuántas de las secuencias de palabras de la traducción están también en la referencia. Cuenta **n-gramas**, grupos de n palabras seguidas, con n de 1 a 4. Con las palabras sueltas premia el vocabulario acertado; con los grupos de cuatro, además, el orden.
+**BLEU**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Papineni, K., Roukos, S., Ward, T., Zhu, W.-J. (2002). BLEU: a Method for Automatic Evaluation of Machine Translation. ACL.">3</a>]</sup> hace una pregunta muy simple: ¿cuántas de las secuencias de palabras de la traducción están también en la referencia? Cuenta **n-gramas**, grupos de n palabras seguidas, con n de 1 a 4. Las palabras sueltas que coinciden premian el vocabulario acertado; los grupos de cuatro premian también el orden.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/es/bleu-ngrams-light.png" width="760" alt="Un sinónimo rompe n-gramas de todas las longitudes. Nuestro modelo traduce «Tell Tom that I may be late.» como «Скажи Тому, что я, возможно, опоздаю.», y la referencia dice «может быть» en lugar de «возможно». Coinciden 9 de las 10 palabras sueltas, pero solo 3 de los 7 grupos de cuatro, y con la penalización por brevedad una traducción correcta se queda en un BLEU de 60" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/es/bleu-ngrams-dark.png" width="760" alt="Un sinónimo rompe n-gramas de todas las longitudes. Nuestro modelo traduce «Tell Tom that I may be late.» como «Скажи Тому, что я, возможно, опоздаю.», y la referencia dice «может быть» en lugar de «возможно». Coinciden 9 de las 10 palabras sueltas, pero solo 3 de los 7 grupos de cuatro, y con la penalización por brevedad una traducción correcta se queda en un BLEU de 60" loading="lazy">
 
-Dos detalles impiden hacer trampa. El primero es el **recorte** (clipping). Una palabra que la traducción repite cuenta, como mucho, tantas veces como aparece en la referencia, y por eso no sirve de nada escribir «Том» diez veces.
+Dos detalles impiden hacer trampa. El primero es el **recorte** (clipping): una palabra repetida en la traducción cuenta, como mucho, tantas veces como aparece en la referencia. Por eso no sirve de nada escribir «Том» diez veces.
 
-El segundo hace falta porque la precisión, por sí sola, premia al que no dice más que aquello de lo que está seguro: si alguien escribe «Том.» y se calla, todas sus palabras están en la referencia. De ahí la **penalización por brevedad**, un factor que baja la puntuación cuando las traducciones son más cortas que las referencias.
+El segundo hace falta porque la precisión, por sí sola, premiaría una traducción que se limitara a lo seguro: de «Том.», por ejemplo, todas las palabras están en la referencia. De ahí la **penalización por brevedad**, un factor que baja la puntuación cuando las traducciones son más cortas que las referencias.
 
 $$p_n = \frac{\sum_{s} \sum_{g \in G_n(h_s)} \min\big(c_{h_s}(g),\, c_{r_s}(g)\big)}{\sum_{s} \sum_{g \in
 G_n(h_s)} c_{h_s}(g)}, \qquad \mathrm{BP} = \begin{cases} 1 & c > r \\ e^{\,1 - r/c} & c \le r \end{cases},
@@ -394,9 +394,9 @@ $$G_n(h_s)$$ es el conjunto de n-gramas distintos de la traducción $$h_s$$ de l
 
 $$c$$ y $$r$$ son las longitudes totales, en palabras, de todas las traducciones y de todas las referencias. Las cuatro precisiones se combinan con una media geométrica, que no perdona: un cero en cualquier $$n$$ deja en cero la puntuación entera. El BLEU que se publica es este número multiplicado por 100.
 
-Fíjese en que la puntuación de BLEU es la de un conjunto de prueba entero. Papineni y sus colegas escriben que «solo tiene que coincidir con el juicio humano en el promedio de un corpus de prueba; en frases sueltas, la puntuación se apartará a menudo de lo que diría una persona». La imagen de arriba, con una sola frase, sirve para entender el cálculo; para juzgar un sistema, no.
+Fíjese en que BLEU es una propiedad de un conjunto de prueba entero. Papineni y sus colegas escriben que «solo tiene que coincidir con el juicio humano en el promedio de un corpus de prueba; en frases sueltas, la puntuación se apartará a menudo de lo que diría una persona». La imagen de arriba, con una sola frase, sirve para entender el cálculo, pero no para juzgar un sistema.
 
-Empecemos por separar las palabras. En «забыл,» ¿dónde acaba el verbo y dónde empieza la coma? El tokenizador que sacreBLEU trae por defecto, llamado **13a**, separa de las palabras los signos de puntuación. Se lo pedimos prestado, para que nuestro BLEU y el de sacreBLEU vean las mismas palabras y se puedan comparar con exactitud:
+Empecemos por separar las palabras. En «забыл,» ¿dónde acaba el verbo y dónde empieza la coma? El tokenizador que sacreBLEU trae por defecto, llamado **13a**, separa de las palabras los signos de puntuación. Usamos el mismo, para que nuestro BLEU y el de sacreBLEU vean las mismas palabras y se puedan comparar con exactitud:
 
 ```python
 from sacrebleu.tokenizers.tokenizer_13a import Tokenizer13a
@@ -407,7 +407,7 @@ print(tokenize_13a("Том забыл, чтобы я забыл дверь.").sp
 
 <pre class="tfs-printed" markdown="0"><code>[&#x27;Том&#x27;, &#x27;забыл&#x27;, &#x27;,&#x27;, &#x27;чтобы&#x27;, &#x27;я&#x27;, &#x27;забыл&#x27;, &#x27;дверь&#x27;, &#x27;.&#x27;]</code></pre>
 
-Después viene la cuenta. `bleu_stats` devuelve todo lo que BLEU necesita de una frase: cuántos n-gramas coinciden y cuántos hay para cada $$n$$, más las dos longitudes. Ya admite varias referencias, que harán falta en la sección 6. En ese caso cada n-grama cuenta, como mucho, tantas veces como aparece en la referencia que más lo repite, y se toma la longitud de la referencia más cercana a la de la traducción.
+Después viene el recuento. `bleu_stats` devuelve todo lo que BLEU necesita de una frase: cuántos n-gramas coinciden y cuántos hay para cada $$n$$, más las dos longitudes. Ya admite varias referencias, que harán falta en la sección 6. En ese caso cada n-grama cuenta, como mucho, tantas veces como aparece en la referencia que más lo repite, y como longitud de referencia se toma la más cercana a la de la traducción.
 
 ```python
 def ngram_counts(items, n):
@@ -480,9 +480,9 @@ print("BLEU of the three:", round(ours, 2), "= sacreBLEU's", round(theirs, 2))
 Скажи Тому, что я, возможно, опоздаю. | matched [9, 7, 5, 3] of [10, 9, 8, 7] | lengths [10, 11]
 BLEU of the three: 41.87 = sacreBLEU&#x27;s 41.87</code></pre>
 
-El «забыл» repetido cuenta una sola vez. A la segunda frase, la ё que falta le cuesta una palabra entera y todos los n-gramas que pasan por ella, y lo mismo le ocurre a la tercera con el sinónimo. Dos de las tres traducciones son correctas, y aun así el conjunto no pasa de la puntuación de arriba.
+El «забыл» repetido cuenta una sola vez. La ё que falta le cuesta a la segunda frase una palabra entera y todos los n-gramas que la contienen, y a la tercera le pasa lo mismo con el sinónimo. Dos de las tres traducciones son correctas, y aun así el conjunto no pasa de la puntuación de arriba.
 
-Ahora, el conjunto de prueba de verdad. Las estadísticas de cada frase se calculan una vez y se guardan, porque la sección 10 volverá a sortearlas mil veces.
+Ahora, el conjunto de prueba de verdad. Las estadísticas de cada frase se calculan una vez y se guardan, porque en la sección 10 las volveremos a muestrear mil veces.
 
 ```python
 bleu_rows = {}
@@ -505,9 +505,9 @@ Nuestras funciones y sacreBLEU coinciden hasta la última cifra en los tres sist
 
 <p class="takeaway" markdown="1">opus-mt-en-ru va en cabeza con un BLEU de 45,4; nuestro modelo, con búsqueda en haz, llega a 40,8, alrededor de un punto más que con la decodificación voraz, que se queda en 39,6.</p>
 
-Si un punto es mucho o poco, lo dirá la sección 10. Antes conviene ver de cuántas maneras se mueven estos números aunque las traducciones sean exactamente las mismas.
+Si un punto es mucho o poco, lo veremos en la sección 10. Antes conviene saber de cuántas maneras cambian estos números aunque las traducciones sean exactamente las mismas.
 
-¿Cuánto paga cada sistema por la brevedad? Colocamos su cociente $$c/r$$ de longitudes totales sobre la curva de la penalización:
+¿Cuánto pierde cada sistema por la brevedad? Situamos su cociente $$c/r$$ de longitudes totales sobre la curva de la penalización:
 
 ```python
 ratios = np.linspace(0.9, 1.06, 200)  # around 1, where the three systems are
@@ -527,16 +527,16 @@ ax.legend(fontsize=9)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/es/output-01.png" alt="La penalización por brevedad de los tres sistemas. La curva sube con c/r, la longitud total de las traducciones dividida por la de las referencias, hasta llegar a 1, y ahí se queda plana. Nuestro modelo con decodificación voraz (1,004) cae en la parte plana; opus-mt-en-ru (0,992) y nuestro modelo con búsqueda en haz (0,979), en la cuesta" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/es/output-01.png" alt="La penalización por brevedad de los tres sistemas. La curva sube con c/r, la longitud total de las traducciones dividida por la de las referencias, hasta llegar a 1, y ahí se queda plana. Nuestro modelo con decodificación voraz (1,004) cae en la parte plana; opus-mt-en-ru (0,992) y nuestro modelo con búsqueda en haz (0,979), en la pendiente" loading="lazy">
 
-La decodificación voraz escribe una pizca más que las referencias y no paga nada. La búsqueda en haz se queda corta y paga. Ya avisaba la lección 3 de que prefiere las traducciones breves, y su penalización por longitud lo corrige solo en parte, así que algo de lo que gana en precisión se le va en brevedad. opus-mt-en-ru también busca en haz y también paga, aunque menos.
+La decodificación voraz escribe algo más que las referencias y no recibe penalización. La búsqueda en haz se queda corta y sí la recibe. La lección 3 ya avisaba de que prefiere las traducciones breves, y su propia penalización por longitud lo corrige solo en parte, así que algo de lo que gana en precisión lo pierde en brevedad. opus-mt-en-ru también usa búsqueda en haz y también pierde algo, aunque menos.
 
 ### Por qué un BLEU necesita firma
 {: id="tokenization-and-why-a-bleu-score-needs-a-signature"}
 
 El tokenizador 13a desciende de `mteval-v13a.pl`, el script de Perl con el que WMT puntuó durante años. Sus reglas separan los signos de puntuación ASCII y nada más; un comentario en el código de sacreBLEU dice que se escribió «suponiendo lenguas occidentales».
 
-Las «ёлочки» rusas y los puntos suspensivos «…» se quedan pegados a la palabra, y a una pregunta en español le pasaría lo mismo con el «¿». El tokenizador `intl` separa todos los signos de puntuación de Unicode. Compárelos en una traducción de opus-mt-en-ru todavía en bruto:
+Las «ёлочки» rusas y los puntos suspensivos «…» se quedan pegados a la palabra, y a una pregunta en español le pasaría lo mismo con el «¿». El tokenizador `intl` separa todos los signos de puntuación de Unicode. Compárelos en una traducción de opus-mt-en-ru todavía sin normalizar:
 
 ```python
 glued = None
@@ -555,7 +555,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/output-02.png" alt="La misma frase en dos tokenizadores. Con 13a las comillas angulares siguen pegadas a «Я» y a «тебя»; con intl cada una es un token aparte" loading="lazy">
 
-Otras palabras, otros n-gramas, otro BLEU. Aquí está el de los mismos tres sistemas, con las mismas traducciones y las mismas referencias, según cuatro tokenizadores de sacreBLEU, primero con las mayúsculas y luego con todo en minúsculas:
+Si cambian las palabras, cambian los n-gramas y cambia el BLEU. Aquí está el de los mismos tres sistemas, con las mismas traducciones y las mismas referencias, según cuatro tokenizadores de sacreBLEU, con mayúsculas y con todo en minúsculas:
 
 ```python
 rows = []
@@ -573,7 +573,7 @@ table(pd.DataFrame(rows), digits=1)
 
 Sin tokenizar (`none`), «забыл,» y «забыл» son palabras distintas, y todas las puntuaciones bajan varios puntos. Si cada carácter cuenta como una palabra (`char`), se inflan en más de veinte.
 
-Pasarlo todo a minúsculas suma un poco. Cambiar `13a` por `intl` suma menos en nuestro texto normalizado, porque la lección 1 ya convirtió las «ёлочки» en comillas rectas, y esas 13a sí las separa. El orden de los tres sistemas no cambia nunca. Los números sí, y en más de lo que separa a la búsqueda en haz de la decodificación voraz.
+Pasarlo todo a minúsculas suma un poco. Cambiar `13a` por `intl` suma menos en nuestro texto normalizado, porque en la lección 1 ya convertimos las «ёлочки» en comillas rectas, que 13a sí separa. El orden de los tres sistemas no cambia nunca. Los números sí cambian, y más que la diferencia entre la búsqueda en haz y la decodificación voraz.
 
 Por eso [Post (2018)](https://aclanthology.org/W18-6319/) escribió sacreBLEU y pidió que toda puntuación se publicara con su **firma**. Entre configuraciones de uso corriente, y con las mismas traducciones, midió diferencias de hasta 1,8 puntos de BLEU, y de 1,3 en inglés-ruso. Una puntuación sin firma no se puede comparar con nada:
 
@@ -585,11 +585,11 @@ print(metric.get_signature())
 
 <pre class="tfs-printed" markdown="0"><code>nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0</code></pre>
 
-`nrefs:1`, una referencia por frase. `case:mixed`, las mayúsculas cuentan. `eff:no`, sin el truco del «orden efectivo» para las frases que no llegan a tener 4-gramas.
+`nrefs:1`, una referencia por frase. `case:mixed`, las mayúsculas cuentan. `eff:no`, sin el truco del «orden efectivo» para las frases demasiado cortas para tener 4-gramas.
 
 `tok:13a`, el tokenizador. `smooth:exp`, qué se hace cuando una cuenta da cero. `version`, la versión del paquete, porque las implementaciones también cambian.
 
-Pero ni la firma salva la comparación si los textos difieren. Nuestras referencias se normalizaron en la lección 1, y por eso normalizamos también lo que escribe opus-mt-en-ru. Sin ese paso su puntuación baja, y solo por la forma de las comillas y las rayas:
+Pero la comparación falla, incluso con firma, si los textos difieren. Nuestras referencias se normalizaron en la lección 1, y por eso normalizamos también lo que escribe opus-mt-en-ru. Sin ese paso su puntuación baja, y solo por la forma de las comillas y las rayas:
 
 ```python
 raw_by_pair = test.en.map(dict(zip(sentences, opus_raw)))
@@ -639,12 +639,12 @@ table(pd.DataFrame(rows), digits=3)
 
 Nuestro modelo aprendió de Tatoeba y escribe la ё más o menos con la misma frecuencia que las referencias. opus-mt-en-ru aprendió de todo OPUS y la mayoría de las veces prescinde de ella.
 
-Si se igualan ё y е, opus-mt-en-ru gana más de un punto de BLEU y nuestro modelo, casi nada. La tipografía jugaba a nuestro favor y tapaba la ventaja real de opus-mt-en-ru, que es mayor de lo que parecía. Escribe una letra como la escribe la imprenta rusa, y BLEU se lo apunta como error de traducción.
+Si se igualan ё y е, opus-mt-en-ru gana más de un punto de BLEU y nuestro modelo, casi nada. La tipografía jugaba a nuestro favor y ocultaba la ventaja real de opus-mt-en-ru, que es mayor de lo que parecía. Basta con escribir una letra como la escribe la imprenta rusa para que BLEU la cuente como error de traducción.
 
 ## 5. chrF
 {: id="5-chrf"}
 
-El ruso arma las palabras por piezas, con una raíz y detrás los sufijos y las terminaciones de caso, número y género. Lo que eso le hace a un vocabulario ya lo contamos en la lección 1.
+El ruso forma las palabras por partes: una raíz y, detrás, los sufijos y las terminaciones de caso, número y género. En la lección 1 medimos lo que eso supone para un vocabulario.
 
 Para BLEU, la palabra acertada en la forma equivocada vale lo mismo que una palabra ausente: «сказал» («dijo», si habla él) no es «сказала» («dijo», si habla ella), y «Тому» («a Tom») no es «Том». Una métrica para el ruso debería reconocer la parte acertada.
 
@@ -653,7 +653,7 @@ Para BLEU, la palabra acertada en la forma equivocada vale lo mismo que una pala
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/es/chrf-word-light.png" width="760" alt="chrF reconoce la parte acertada de una palabra. Se compara «сказал» con la referencia «сказала», con n de 1 a 6. Todos los n-gramas de la traducción están en la referencia, y la precisión es 1; la referencia tiene además, para cada n, un n-grama con su última letra, y por eso la exhaustividad baja a medida que n crece. Con una precisión media de 1,00 y una exhaustividad de 0,73, chrF es 78, mientras que una métrica de palabras solo ve una palabra equivocada" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/es/chrf-word-dark.png" width="760" alt="chrF reconoce la parte acertada de una palabra. Se compara «сказал» con la referencia «сказала», con n de 1 a 6. Todos los n-gramas de la traducción están en la referencia, y la precisión es 1; la referencia tiene además, para cada n, un n-grama con su última letra, y por eso la exhaustividad baja a medida que n crece. Con una precisión media de 1,00 y una exhaustividad de 0,73, chrF es 78, mientras que una métrica de palabras solo ve una palabra equivocada" loading="lazy">
 
-chrF mide además algo que BLEU no mide, la **exhaustividad** (recall), es decir, qué parte de los n-gramas de la referencia reproduce la traducción. Si la traducción se deja algo, la exhaustividad baja, y por eso chrF no necesita penalización por brevedad.
+chrF mide además algo que BLEU no mide, la **exhaustividad** (recall), es decir, qué parte de los n-gramas de la referencia reproduce la traducción. Si la traducción omite algo, la exhaustividad baja, y por eso chrF no necesita penalización por brevedad.
 
 $$\mathrm{chrP} = \frac{1}{N} \sum_{n=1}^{N} \frac{m_n}{h_n}, \qquad \mathrm{chrR} = \frac{1}{N} \sum_{n=1}^{N}
 \frac{m_n}{r_n}, \qquad \mathrm{chrF}_\beta = (1 + \beta^2)\, \frac{\mathrm{chrP} \cdot
@@ -728,11 +728,11 @@ for hypothesis, reference in pairs:
 <pre class="tfs-printed" markdown="0"><code>сказал | chrF 77.6, sentence BLEU 0.0
 Исследователь сказал, что она устала. | chrF 73.4, sentence BLEU 61.5</code></pre>
 
-A la palabra suelta chrF le reconoce casi todo el mérito, y BLEU, ninguno. En la frase de la investigadora, con el error que de verdad cometieron los modelos de la lección 3, las dos métricas son generosas, y chrF más, porque las dos palabras equivocadas solo se apartan de las correctas en la terminación.
+En la palabra suelta, chrF reconoce casi todo el mérito y BLEU, ninguno. En la frase de la investigadora, con el error que de verdad cometieron los modelos de la lección 3, las dos métricas son generosas, y chrF más, porque las dos palabras equivocadas solo se apartan de las correctas en la terminación.
 
-Ahí está la fuerza de chrF y también su flaqueza. De esas terminaciones depende que una mujer esté hablando de sí misma o que un hombre hable de otra persona.
+Esa es la fuerza de chrF y también su debilidad. De esas terminaciones depende que una mujer esté hablando de sí misma o que un hombre hable de otra persona.
 
-Toca el conjunto de prueba, cotejado otra vez con sacreBLEU:
+Ahora el conjunto de prueba, y de nuevo la comparación con sacreBLEU:
 
 ```python
 chrf_rows = {}
@@ -783,7 +783,7 @@ print("sentences with several references:", several, "of", len(references))
 
 <pre class="tfs-printed" markdown="0"><code>sentences with several references: 4934 of 29243</code></pre>
 
-La frase que tiene el récord ya la conocemos. Sus referencias difieren justo en lo que el inglés deja abierto:
+Una de las dos frases con más referencias ya la conocemos. Las quince difieren justo en lo que el inglés deja abierto:
 
 ```python
 most = references.apply(len).idxmax()  # the first sentence with the most references
@@ -801,7 +801,7 @@ plt.show()
 
 Si cada par se puntúa por separado, tal como viene el conjunto, una frase inglesa con quince referencias se traduce una vez y se califica quince. En el Tatoeba Challenge lo saben, y su README avisa de que los datos «crean implícitamente conjuntos de prueba con varias referencias, pero con la normalización equivocada».
 
-El remedio es puntuar cada frase inglesa distinta una sola vez, contra todas sus referencias. Las dos métricas ya lo admiten. BLEU acepta cada n-grama tantas veces como lo tenga la referencia que más lo repite, y toma la longitud de la referencia más cercana; chrF se queda con la referencia que mejor encaja.
+El remedio es puntuar cada frase inglesa distinta una sola vez, contra todas sus referencias. Las dos métricas ya lo admiten. BLEU acepta cada n-grama tantas veces como lo tenga la referencia que más lo repite, y toma la longitud de referencia más cercana a la de la traducción; chrF se queda con la referencia que mejor encaja.
 
 Nuestras funciones reciben una lista de referencias. sacreBLEU pide «flujos» (reference streams), y en el flujo k va la k-ésima referencia de cada frase, o `None` si la frase tiene menos.
 
@@ -838,9 +838,9 @@ table(pd.DataFrame(rows), digits=1)
 
 También con varias referencias coinciden nuestras funciones y sacreBLEU. Con todas a la vez, cada sistema gana unos puntos de BLEU y de chrF, porque ahora le basta con acertar una de las maneras de decirlo.
 
-El orden sigue igual y las distancias también, así que en este conjunto de prueba las referencias de más benefician a todos por igual. Esa es la buena noticia.
+El orden sigue igual y las distancias también, así que en este conjunto de prueba las referencias adicionales benefician a todos por igual. Esa es la buena noticia.
 
-La mala es la imagen del principio. Una frase suelta puntuada contra una sola referencia puede salir muy mal parada sin merecerlo, y si la puntuación del corpus conserva la cordura es porque promedia muchas frases.
+La mala es la imagen del principio. Una frase suelta, comparada con una sola referencia, puede recibir una puntuación muy injusta, y si la del corpus es razonable es porque promedia muchas frases.
 
 ## 7. COMET
 {: id="7-comet"}
@@ -858,11 +858,11 @@ El codificador es **XLM-R large**<sup class="cite">[<a href="#ref-7" id="cite-7"
 
 La pequeña red que va encima mira el vector $$h$$ de la traducción junto al $$r$$ de la referencia y al $$s$$ del original. Los productos y las distancias miden, dimensión por dimensión, cuánto se acerca el sentido de la traducción al de las otras dos frases.
 
-Se entrenó con las **evaluaciones directas** (direct assessment, DA) de WMT de 2017 a 2020, traducciones que los anotadores calificaron de 0 a 100. COMET aprendió a predecir esas notas, así que aprendió lo que aquellos anotadores valoraban, fuera lo que fuera. Hasta qué punto coincide con el juicio detenido de un profesional se lo preguntaremos en la sección 8.
+Se entrenó con las **evaluaciones directas** (direct assessment, DA) de WMT de 2017 a 2020, traducciones que los anotadores calificaron de 0 a 100. COMET aprendió a predecir esas notas, así que aprendió lo que aquellos anotadores valoraban, fuera lo que fuera. Hasta qué punto coincide COMET con el juicio detenido de un profesional lo veremos en la sección 8.
 
-El paquete oficial se llama `unbabel-comet`, y no lo vamos a instalar. Solo funciona con versiones anteriores a NumPy 2.0, y bajar a una de ellas rompería el entorno de este notebook. En un entorno limpio, creado nada más que para él, falló dos veces antes de puntuar una frase: la primera al importarlo, por un módulo que las versiones recientes de `setuptools` ya no traen; la segunda, en su cargador de datos, con el PyTorch actual.
+El paquete oficial se llama `unbabel-comet`, y no lo vamos a instalar. Solo funciona con versiones de NumPy anteriores a la 2.0, y bajar a una de ellas rompería el entorno de este notebook. En un entorno limpio, creado solo para él, falló dos veces antes de puntuar una frase: la primera al importarlo, por un módulo que las versiones recientes de `setuptools` ya no incluyen; la segunda, en su cargador de datos, con la versión actual de PyTorch.
 
-Escribir nosotros el paso hacia adelante de COMET es más corto que arreglar todo eso, y de camino se ve qué hay dentro de la métrica. Empezamos por su configuración, un archivo pequeño del Hub:
+Escribir la pasada hacia adelante de COMET lleva menos trabajo que arreglar todo eso, y de paso vemos qué hay dentro de la métrica. Empezamos por su configuración, un archivo pequeño del Hub:
 
 ```python
 COMET_REPO = "Unbabel/wmt22-comet-da"
@@ -898,7 +898,7 @@ validation_data:
 - data/wmt-enru-newstest2021.csv
 - data/wmt-zhen-newstest2021.csv</code></pre>
 
-Lea el archivo como una receta. `pretrained_model: xlm-roberta-large` es el codificador. `layer: mix` y `layer_transformation: sparsemax` dicen qué capas suyas lee COMET; `pool: avg`, cómo una frase acaba en un solo vector. `hidden_sizes` y `activations` describen la pequeña red que va encima, y `train_data` nombra las evaluaciones directas de WMT de 2017 a 2020.
+Lea el archivo como una receta. `pretrained_model: xlm-roberta-large` es el codificador. `layer: mix` y `layer_transformation: sparsemax` dicen qué capas de ese codificador lee COMET; `pool: avg`, cómo se convierte una frase en un solo vector. `hidden_sizes` y `activations` describen la pequeña red que va encima, y `train_data` nombra las evaluaciones directas de WMT de 2017 a 2020.
 
 El checkpoint es un archivo de 2,3 GB lleno de tensores. Con `weights_only=True`, `torch.load` rechaza todo lo que no sea un tensor o un valor simple, y así un checkpoint descargado no puede ejecutar código en su computadora. Esto es lo que hay en él aparte del codificador:
 
@@ -953,7 +953,7 @@ No falta nada. El único tensor inesperado, `position_ids`, es una tabla de posi
 ### Una mezcla de capas y sparsemax
 {: id="a-mix-of-layers-and-sparsemax"}
 
-`layer: mix` quiere decir que COMET no se conforma con la última capa de XLM-R. Toma las 25 salidas, la de los embeddings y la de cada una de las 24 capas, y las suma con pesos aprendidos. Las capas bajas saben más de palabras y las altas, de lo que significan en su contexto; cuánto tomar de cada una lo decidió el entrenamiento.
+`layer: mix` quiere decir que COMET no se conforma con la última capa de XLM-R. Toma las 25 salidas, la de los embeddings y la de cada una de las 24 capas, y las suma con pesos aprendidos. Las capas bajas saben más de las palabras; las altas, de su significado en contexto. El entrenamiento decidió cuánto tomar de cada una.
 
 Los 25 valores aprendidos se convierten en pesos con **sparsemax**<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Martins, A., Astudillo, R. (2016). From Softmax to Sparsemax. ICML.">8</a>]</sup> en lugar de softmax. Las dos transforman una lista cualquiera de valores en pesos no negativos que suman 1, pero sparsemax puede además dar un peso de cero exacto:
 
@@ -972,7 +972,7 @@ def sparsemax(z):
     return (z - tau).clamp(min=0)
 ```
 
-Que baste con ordenar no es evidente, así que lo contrastamos con la definición. Buscamos por bisección, un método sin el menor ingenio, el $$\tau$$ con el que los pesos suman 1, y comparamos.
+No es evidente que baste con ordenar, así que lo comprobamos con la propia definición: buscamos por bisección, un método de lo más elemental, el $$\tau$$ con el que los pesos suman 1, y comparamos.
 
 ```python
 def sparsemax_by_search(z, steps=100):
@@ -1023,7 +1023,7 @@ print("the mix is multiplied by gamma =", round(gamma.item(), 3))
 <pre class="tfs-printed" markdown="0"><code>layers with weight exactly 0: [8, 9]
 the mix is multiplied by gamma = 0.836</code></pre>
 
-COMET escucha sobre todo a los embeddings y a las primeras capas, no hace ningún caso a dos del medio y reparte casi todo lo demás por la mitad superior. Las capas bajas llevan las palabras mismas y las altas, su significado en contexto, y una métrica de traducción necesita las dos cosas.
+COMET se apoya sobre todo en los embeddings y en las primeras capas, ignora por completo dos del medio y reparte casi todo lo demás por la mitad superior. Las capas bajas llevan las palabras mismas; las altas, su significado en contexto. Una métrica de traducción necesita las dos cosas.
 
 ### De las frases a la puntuación
 {: id="from-sentences-to-a-score"}
@@ -1117,9 +1117,9 @@ for row, mine in zip(PACKAGE_SCORES, ours):
 0.3471 = 0.3471  &#x27;&#x27;
 0.6141 = 0.6141  &#x27;Tom forgot to lock the door.&#x27;</code></pre>
 
-Nuestro paso hacia adelante da las mismas puntuaciones que el paquete, y conviene leerlas con calma. La frase de la investigadora en masculino, como la traducían los modelos de la lección 3, queda a unas centésimas de una traducción correcta. El género equivocado de dos palabras apenas se nota.
+Nuestra pasada hacia adelante da las mismas puntuaciones que el paquete, y conviene leerlas con calma. La frase de la investigadora en masculino, como la traducían los modelos de la lección 3, queda a unas centésimas de una traducción correcta. El género equivocado de dos palabras apenas se nota.
 
-Y la frase inglesa, copiada sin traducir, le gana al ruso roto de la segunda época. Además, las puntuaciones de COMET no tienen una escala fija. Nada las obliga a quedarse en $$[0, 1]$$, y una traducción vacía se lleva, de todos modos, alrededor de un tercio de punto.
+Y la frase inglesa, copiada sin traducir, supera a la traducción disparatada que nuestro modelo escribía tras la segunda época. Además, las puntuaciones de COMET no tienen una escala fija. Nada las obliga a quedarse en $$[0, 1]$$, y una traducción vacía recibe, aun así, alrededor de un tercio de punto.
 
 Ahora, el conjunto de prueba. Cada texto distinto pasa una sola vez por el codificador, y por eso los tres sistemas cuestan poco más que uno:
 
@@ -1137,7 +1137,7 @@ table(pd.DataFrame(scores), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">system</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BLEU</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF++</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ours, greedy</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">39.648</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58.416</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">57.868</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.862</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ours, beam</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40.840</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59.267</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58.706</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.875</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">45.386</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">65.093</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64.150</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.932</td></tr></tbody></table></div>
 
-El orden es el de siempre: opus-mt-en-ru, la búsqueda en haz, la decodificación voraz. En la escala de COMET las distancias parecen pequeñas, pero sus puntuaciones se amontonan cerca del tope, y unas centésimas de promedio separan a un buen traductor de uno mediocre. Un número de COMET solo dice algo al lado de otro.
+El orden es el mismo de antes: opus-mt-en-ru, la búsqueda en haz, la decodificación voraz. En la escala de COMET las distancias parecen pequeñas, pero sus puntuaciones se concentran cerca del máximo, y unas centésimas de promedio separan a un buen traductor de uno mediocre. Un número de COMET solo dice algo al lado de otro.
 
 Queda la frase del principio de la lección. Esta es la traducción de opus-mt-en-ru frente a cada una de sus quince referencias, según las tres métricas:
 
@@ -1165,7 +1165,7 @@ table(pd.DataFrame(rows).sort_values("COMET", ascending=False), digits=2)
 
 <p class="takeaway" markdown="1">BLEU y chrF dan saltos según cómo esté redactada cada referencia, de 15,97 a 35,36 y de 9,35 a 70,55; COMET da por buena la traducción frente a las quince.</p>
 
-COMET también prefiere unas referencias a otras, las de redacción más parecida, pero todas caben en menos de una décima, mientras que chrF recorre más de media escala. Es la distancia que hay entre comparar cadenas y comparar significados.
+COMET también prefiere unas referencias a otras, las de redacción más parecida, pero sus puntuaciones varían menos de una décima, mientras que las de chrF recorren más de media escala. Es la distancia que hay entre comparar cadenas y comparar significados.
 
 ## 8. Las métricas frente a los traductores profesionales
 {: id="8-metrics-against-professional-translators"}
@@ -1245,7 +1245,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/es/output-06.png" alt="Las tres métricas frente al juicio de los traductores. Cada punto es un sistema; a la derecha, los mejores según MQM, y arriba, los mejores según BLEU, chrF o COMET. Llevan nombre Online-W, el favorito de los traductores; bleu_bestmbr, el primero en BLEU y chrF; comet_bestmbr, el primero en COMET, y M2M100_1.2B-B4, el último para los traductores" loading="lazy">
 
-Todo el gráfico se resume en un número, el **acierto por pares** (pairwise accuracy)<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Kocmi, T. et al. (2021). To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation. WMT. Pairwise accuracy.">11</a>]</sup>. Se toman los sistemas de dos en dos y se pregunta si la métrica los ordena igual que los traductores. Con 15 sistemas salen 105 pares.
+Todo el gráfico se resume en un número, la **exactitud por pares** (pairwise accuracy)<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Kocmi, T. et al. (2021). To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation. WMT. Pairwise accuracy.">11</a>]</sup>. Se toman los sistemas de dos en dos y se pregunta si la métrica los ordena igual que los traductores. Con 15 sistemas salen 105 pares.
 
 ```python
 rows = []
@@ -1265,7 +1265,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">metric</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pairs in the translators&#x27; order</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">accuracy</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BLEU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">82 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.781</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chrF</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">89 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.848</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COMET</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">93 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.886</td></tr></tbody></table></div>
 
-COMET es la que más pares ordena como los traductores, chrF acierta algo menos y BLEU, menos que ninguna. Es, en miniatura, el resultado de la competencia de métricas de WMT22, donde BLEU quedó última entre 13 métricas con referencia. Y es lo que vieron Kocmi y sus colegas, que examinaron 3344 pares de sistemas y concluyeron:
+COMET es la que más pares ordena igual que los traductores; chrF acierta algunos menos, y BLEU es la que menos acierta. Es, en miniatura, el resultado de la competencia de métricas de WMT22, donde BLEU quedó última entre 13 métricas con referencia. Y coincide con lo que encontraron Kocmi y sus colegas, que examinaron 3344 pares de sistemas y concluyeron:
 
 <blockquote class="pull" markdown="1">
 No usen BLEU: es inferior a otras métricas y se ha abusado de ella.
@@ -1273,16 +1273,16 @@ No usen BLEU: es inferior a otras métricas y se ha abusado de ella.
 <cite>Kocmi et al. (2021)</cite>
 </blockquote>
 
-Ni COMET ni ninguna otra acierta todos los pares.
+Ni COMET ni ninguna otra métrica acierta en todos los pares.
 
 ## 9. Traducciones estropeadas adrede
 {: id="9-translations-broken-on-purpose"}
 
 Con 15 sistemas se ve cómo ordena una métrica los sistemas enteros, pero no *en qué* se fija. Para saberlo hay que fabricar traducciones cuya calidad conozcamos.
 
-Las buenas las pone el conjunto de prueba. Cuando una frase tiene dos referencias distintas, la segunda es una traducción correcta a la que solo le tocó ir detrás, y la puntuamos contra la primera. Las malas las hacemos nosotros: a la primera referencia le causamos un daño pequeño y conocido, y puntuamos la copia rota contra la original.
+Las buenas salen del conjunto de prueba. Cuando una frase tiene dos referencias distintas, la segunda es una traducción tan correcta como la primera, y la puntuamos comparándola con ella. Las malas las hacemos nosotros: tomamos la primera referencia, le causamos un daño pequeño y conocido, y puntuamos la copia dañada contra la original.
 
-Una métrica que entienda de traducción debe preferir la otra traducción correcta a la copia rota, aunque la copia comparta con la referencia casi todas las palabras. Rompemos las frases de cinco maneras:
+Una métrica que entienda de traducción debe preferir la otra traducción correcta a la copia dañada, aunque la copia comparta con la referencia casi todas las palabras. Estropeamos las frases de cinco maneras:
 
 ```python
 def breakages(reference, english):
@@ -1390,7 +1390,7 @@ COMET apenas descuenta por la ё, y hace bien. Sus números caben en una franja 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-Toda métrica es ciega a algo. Antes de fiarse de una, averigüe a qué.
+Toda métrica tiene algún punto ciego. Antes de fiarse de una, averigüe cuál es el suyo.
 </div>
 
 ## 10. Qué diferencias son reales
@@ -1407,7 +1407,7 @@ El **bootstrap pareado** (paired bootstrap resampling)<sup class="cite">[<a href
 
 Mil muestras dan mil diferencias. En palabras de Koehn, «si un sistema supera al otro, pongamos, el 95% de las veces, concluimos que es mejor con un 95% de significación estadística».
 
-Sale barato, porque ya tenemos guardadas las estadísticas de cada frase. Una muestra es una lista de números de frase; BLEU y chrF salen de sumar las filas correspondientes, y COMET es la media de las puntuaciones de esas frases.
+Cuesta poco, porque ya tenemos guardadas las estadísticas de cada frase. Una muestra es una lista de números de frase; BLEU y chrF se calculan con las sumas de las filas correspondientes, y COMET es la media de las puntuaciones de esas frases.
 
 ```python
 def corpus_score(metric, system, rows):
@@ -1484,9 +1484,9 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">test sentences</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">BLEU: beam wins in</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">chrF: beam wins in</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">COMET: beam wins in</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">64%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">87%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">98%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">92%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">98%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">99%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">99%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr></tbody></table></div>
 
-Con cien frases COMET ya está casi segura de que la búsqueda en haz es mejor, mientras que BLEU, con esas mismas traducciones, no sabe mucho más que una moneda al aire. Le hacen falta unos cientos de frases más para alcanzarla.
+Con cien frases, COMET ya da casi por seguro que la búsqueda en haz es mejor, mientras que BLEU, con esas mismas traducciones, apenas decide mejor que una moneda al aire. Necesita unos cientos de frases más para alcanzar a COMET.
 
-De cada frase BLEU saca un puñado de n-gramas coincidentes, una señal llena de ruido, y para que el ruido se compense hacen falta más frases. Con un conjunto de prueba pequeño, lo que se alcanza a ver depende de la métrica.
+BLEU saca de cada frase un puñado de n-gramas coincidentes, una señal llena de ruido, y hacen falta más frases para que el ruido se compense. Con un conjunto de prueba pequeño, lo que se alcanza a ver depende de la métrica.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -1497,11 +1497,11 @@ Publique la diferencia con su intervalo de bootstrap o no la publique.
 ## 11. Lo que opus-mt-en-ru vio en el entrenamiento
 {: id="11-what-opus-mt-en-ru-saw-in-training"}
 
-En nuestra comparación queda por comprobar si el conjunto de prueba es de verdad una prueba para los dos sistemas. En la lección 1 quitamos de nuestros datos de entrenamiento todos los pares que compartían alguna frase con los de prueba.
+Falta comprobar una cosa más de nuestra comparación: si el conjunto de prueba es de verdad una prueba para los dos sistemas. En la lección 1 quitamos de nuestros datos de entrenamiento todos los pares que compartían alguna frase con los de prueba.
 
-Por opus-mt-en-ru nadie hizo lo mismo. El propio Tatoeba Challenge lo dice en sus reglas: «¡Los modelos actuales de OPUS-MT no se pueden usar, porque contienen datos de Tatoeba que pueden coincidir con los de prueba de esta versión!».
+Con opus-mt-en-ru nadie hizo lo mismo. El propio Tatoeba Challenge lo dice en sus reglas: «¡Los modelos actuales de OPUS-MT no se pueden usar, porque contienen datos de Tatoeba que pueden coincidir con los de prueba de esta versión!».
 
-La ficha del modelo dice que se entrenó con «opus», y la receta de entrenamiento de OPUS-MT de entonces tomaba todos los corpus que OPUS tenía para el par de idiomas. Apartaba 10 000 pares de Tatoeba para validación y prueba, y el resto lo añadía a los datos de entrenamiento.
+La ficha del modelo dice que se entrenó con «opus», y la receta de entrenamiento de OPUS-MT de entonces tomaba todos los corpus que OPUS tenía para el par de idiomas. Apartaba 10 000 pares de Tatoeba para validación y prueba, y añadía el resto a los datos de entrenamiento.
 
 La versión de Tatoeba que OPUS tenía entonces se había publicado en julio de 2019. La descargamos (son 15 MB) y buscamos en ella nuestros pares de prueba:
 
@@ -1525,9 +1525,9 @@ print(f"test pairs in it: {test['seen by opus-mt'].sum()} of {len(test)}")
 <pre class="tfs-printed" markdown="0"><code>pairs in OPUS Tatoeba v20190709: 487196
 test pairs in it: 9714 of 36385</code></pre>
 
-Alrededor de una cuarta parte de nuestro conjunto de prueba ya era pública, en pares listos para entrenar, medio año antes de que se entrenara opus-mt-en-ru. Y la receta de OPUS-MT los echaba todos al entrenamiento, salvo los diez mil que apartaba.
+Alrededor de una cuarta parte de nuestro conjunto de prueba ya era pública, en pares listos para entrenar, medio año antes de que se entrenara opus-mt-en-ru. Y la receta de OPUS-MT incorporaba al entrenamiento todos esos pares, salvo los diez mil que apartaba.
 
-¿Le sirvió? Puntuamos las dos partes por separado. Nuestro modelo hace de control, porque no vio ninguno de esos pares. Si a él también le resulta más fácil la parte «vista», la causa estará en la parte misma y no en la memoria.
+¿Le sirvió? Puntuamos las dos partes por separado. Nuestro modelo hace de control, porque no vio ninguno de esos pares. Si a él también le resulta más fácil la parte «vista», la causa estará en las propias frases y no en la memoria.
 
 ```python
 rows = []
@@ -1581,14 +1581,14 @@ table(profile.groupby("seen by opus-mt").mean().reset_index(), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">seen by opus-mt</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">English words</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share with Tom</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">False</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.991</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.168</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.166</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.228</td></tr></tbody></table></div>
 
-A los dos modelos les va mejor en la parte vista, y el nuestro mejora más que opus-mt-en-ru, aunque no había visto nada de ella. Esa parte es más fácil, sin más misterio: son los pares más antiguos de Tatoeba, con frases más cortas y más Tom.
+A los dos modelos les va mejor en la parte vista, y el nuestro mejora más que opus-mt-en-ru, aunque no había visto nada de ella. Esa parte es, sencillamente, más fácil: son los pares más antiguos de Tatoeba, con frases más cortas y más apariciones de Tom.
 
-Con esa vara, la memoria de opus-mt-en-ru no se nota. En los pares vistos repite la referencia palabra por palabra algo más a menudo que en los demás, pero no más que nuestro modelo, que no los había visto.
+Medida así, la memoria de opus-mt-en-ru no se nota. En los pares vistos repite la referencia palabra por palabra algo más a menudo que en los demás, pero no más que nuestro modelo, que no los había visto.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-El rival sí había visto una cuarta parte del examen, y no le sirvió. A veces el escándalo se queda en nada, y la única manera de saberlo es medir.
+El rival sí había visto una cuarta parte del examen, y eso no le ayudó. A veces el escándalo se queda en nada, y la única manera de saberlo es medir.
 </div>
 
 Una filtración, con todo, sigue siendo una filtración, y la comparación que cuenta es la de los pares que opus-mt no pudo haber visto, con el bootstrap de la sección 10:
@@ -1606,7 +1606,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">metric</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">opus-mt − ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">95% of draws from</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">to</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BLEU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.925</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.489</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.377</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chrF</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.053</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.705</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.414</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COMET</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.066</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.064</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.067</td></tr></tbody></table></div>
 
-En la parte limpia la ventaja de opus-mt-en-ru es mayor que en el conjunto entero, porque la parte fácil, la que había visto, es justo donde nuestro modelo se le acerca más.
+En la parte limpia la ventaja de opus-mt-en-ru es mayor que en el conjunto entero, porque la parte fácil, la que había visto, es justo donde más se le acerca nuestro modelo.
 
 ## 12. Dónde se equivoca cada modelo
 {: id="12-where-each-model-goes-wrong"}
@@ -1642,7 +1642,7 @@ print("pairs per length:", dict(zip(labels, counts.tolist())))
 
 <pre class="tfs-printed" markdown="0"><code>pairs per length: {&#x27;1–5&#x27;: 3520, &#x27;6–8&#x27;: 15656, &#x27;9–11&#x27;: 10614, &#x27;12–15&#x27;: 4383, &#x27;16–20&#x27;: 1196, &#x27;21–30&#x27;: 576, &#x27;over 30&#x27;: 440}</code></pre>
 
-opus-mt-en-ru empeora despacio a medida que crece la frase. Nuestro modelo le anda cerca en las cortas y se derrumba en las largas. Se entrenó con Tatoeba, donde las frases largas escasean (la lección 3 incluso descartó las más largas), y nunca ha tenido que sostener una de principio a fin.
+opus-mt-en-ru empeora despacio a medida que crece la frase. Nuestro modelo queda cerca de él en las cortas y se derrumba en las largas. Se entrenó con Tatoeba, donde las frases largas escasean (en la lección 3 incluso descartamos las más largas), y nunca ha tenido que sostener una de principio a fin.
 
 En el conjunto de prueba hay pocas frases largas, y en el promedio apenas se notan. Por eso mismo hay que desglosar los promedios.
 
@@ -1656,9 +1656,9 @@ table(worst[["en", "ours, beam", "COMET ours, beam"]])
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET ours, beam</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">AlphaZero is a chess player that developed its creative style solely by playing games against itself.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Дельльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльль</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">In the starting position of the game, White has the rooks in a1 and h1, the knights in b1 and g1, the bishops in c1 and f1, the queen in d1, and the king in e1. Its eight pawns occupy the second row of the board, from a2 to h2.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Начинаю ставить партию в паузу, у Уайру и в печь в столети и в столочке отры.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Avoid exposure to direct sunlight.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Извия экспортировку экспортивность.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A state that entrusts its protection to mercenaries will sooner or later perish, as did ancient Rome, whose inhabitants only wanted to eat and entertain themselves, and left the protection of their native land to the Germanic tribes. The latter betrayed their employers as soon as it became profitable. A real, strong enemy retreats only when all the inhabitants of the country are ready to stand up against it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Государство, которое доверие при пристуют ко власти, или времён при при при при при при при при при изучении своих обязательствах стабибибибибиле при при при при при при при при при при при при при при при при при при при</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Australia is now considering removing humpback whales from the endangered species list because of their growing numbers.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Австралия сейчас рассматривает колосс-похимирные шапки с корпуса из-за того, что у неё реализа того, чтобы выбрасывать чисровые чисровые чистые числы из-за того, чтобы вычивать чи</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">White: rook on a1, pawn on b6, king on c8. Black: pawns on a7 and b7, king on a8, bishop on b8. White puts the opponent in zugzwang by playing the rook to a6, after which Black has only two options: take the rook on a6 or move his bishop to any other square on the diagonal b8-h2. In the first case, White advances his pawn from b6 to b7 and checkmates. In the second situation, the white rook takes the black pawn on a7, with the same result.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Бесчастный поломанный паузу, находящийся из бровку, а не полому.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr></tbody></table></div>
 
-Posiciones de ajedrez, un párrafo sobre la antigua Roma, ballenas en la lista de especies amenazadas. Son frases largas o especializadas, que en nada se parecen a las cotidianas de Tatoeba. En algunas el decodificador se atasca y repite una sílaba o una palabra, y eso la búsqueda en haz no lo arregla, porque es el propio modelo el que da a la repetición una probabilidad alta.
+Posiciones de ajedrez, un párrafo sobre la antigua Roma, ballenas en la lista de especies amenazadas. Son frases largas o especializadas, muy distintas de las cotidianas de Tatoeba. En algunas el decodificador se atasca y repite una sílaba o una palabra, y eso la búsqueda en haz no lo arregla, porque es el propio modelo el que da a la repetición una probabilidad alta.
 
-Después, por rareza, porque hay palabras que nuestro modelo ha visto poco o nunca. En cada frase de prueba buscamos la palabra inglesa más rara y contamos cuántas veces aparece en nuestros datos de entrenamiento:
+Ahora ordenamos las frases por la rareza de sus palabras, porque nuestro modelo ha visto algunas muy poco o nunca. En cada frase de prueba buscamos la palabra inglesa más rara y contamos cuántas veces aparece en nuestros datos de entrenamiento:
 
 ```python
 path = hf_hub_download("xmarva/tfs-tatoeba-en-ru", "data/train.parquet",
@@ -1686,9 +1686,9 @@ table(pd.DataFrame(rows), digits=3)
 
 <p class="takeaway" markdown="1">Cuando todas las palabras le son familiares, nuestro modelo es casi tan bueno como opus-mt-en-ru, 0,943 frente a 0,950; con una palabra que no ha visto nunca, su COMET cae a 0,569, y el de opus-mt-en-ru, solo a 0,852.</p>
 
-Ante una palabra vista una vez o ninguna, nuestro modelo va a tientas; opus-mt-en-ru se entrenó con muchísimo más texto.
+Ante una palabra vista una vez o ninguna, nuestro modelo adivina; opus-mt-en-ru se entrenó con muchísimo más texto.
 
-Y al revés, las frases en que nuestro modelo le saca más ventaja a opus-mt-en-ru:
+Y ahora al revés, las frases en las que nuestro modelo supera a opus-mt-en-ru por mayor diferencia:
 
 ```python
 distinct = test.drop_duplicates("en").copy()
@@ -1702,14 +1702,14 @@ table(distinct.nlargest(6, "ours − opus-mt")[["en", "ours, beam", "opus-mt-en-
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">opus-mt-en-ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I shook my head no.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я покачал головой.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я ударился головой, нет.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">What&#x27;s your name and address?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как твоё имя и адрес?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как вас зовут и как вас зовут?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">How often should I get an oil change?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как часто мне следует поменять масло?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как часто я должен получать мелочь?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mary tried to compose herself.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мэри пыталась успокоиться.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мэри пыталась сочинить себя.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We&#x27;re up to our ears in debt.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы по уши в долгах.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы в долгу перед нашими ушами.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom and I are bosom buddies.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы с Томом приятели.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы с Томом дружим с грудями.</td></tr></tbody></table></div>
 
-Nuestro modelo gana en alrededor de una cuarta parte de las frases, y donde más se luce es en los modismos. opus-mt-en-ru los traduce palabra por palabra. Donde Tom y yo éramos amigos del alma (*bosom buddies*), pasamos a ser «amigos de los pechos»; donde estábamos endeudados hasta las cejas (*up to our ears*), quedamos «en deuda ante nuestras orejas»; y Mary, que intentaba serenarse (*compose herself*), intenta «componerse a sí misma», como quien compone una sonata.
+Nuestro modelo gana en alrededor de una cuarta parte de las frases, y donde más ventaja saca es en los modismos, que opus-mt-en-ru traduce palabra por palabra. Que Tom y yo somos amigos del alma (*bosom buddies*) se convierte en que «somos amigos de los pechos»; estar endeudados hasta las cejas (*up to our ears*), en «estar en deuda con nuestras orejas»; y Mary, que intentaba serenarse (*compose herself*), acaba intentando «componerse a sí misma», como quien compone una sonata.
 
-Nuestro modelo aprendió esos giros en Tatoeba, donde salen una y otra vez. Un modelo pequeño entrenado con los datos adecuados le gana, si juega en casa, a uno mayor entrenado con todo.
+Nuestro modelo aprendió esos giros en Tatoeba, donde aparecen una y otra vez. Un modelo pequeño entrenado con los datos adecuados gana, en el terreno de esos datos, a uno mayor entrenado con todo.
 
 ## 13. Guardar y publicar
 {: id="13-save-and-publish"}
 
-En la lección 5 cambiaremos el modelo, y hará falta un listón que superar. Serán estas traducciones con sus puntuaciones. Van al Hub como un pequeño conjunto de datos, con cada par de prueba, las tres traducciones, el COMET por frase de cada una y la marca de la sección 11, la que señala los pares que opus-mt pudo ver.
+En la lección 5 cambiaremos el modelo, y hará falta un punto de partida que superar. Serán estas traducciones con sus puntuaciones. Las subimos al Hub como un pequeño conjunto de datos, con cada par de prueba, las tres traducciones, el COMET por frase de cada una y la marca de la sección 11, la que señala los pares que opus-mt pudo ver.
 
 ```python
 COLUMNS = ["en", "ru", *SYSTEMS, *[f"COMET {s}" for s in SYSTEMS], "seen by opus-mt"]
@@ -1781,7 +1781,7 @@ xmarva/tfs-translations-en-ru</code></pre>
 8. {:#ref-8} Martins, A., Astudillo, R. (2016). [From Softmax to Sparsemax](https://arxiv.org/abs/1602.02068). ICML. <a class="ref-back" href="#cite-8" aria-label="Volver al texto">&#8617;</a>
 9. {:#ref-9} Freitag, M. et al. (2021). [Experts, Errors, and Context: A Large-Scale Study of Human Evaluation for Machine Translation](https://aclanthology.org/2021.tacl-1.87/). TACL. *MQM.* <a class="ref-back" href="#cite-9" aria-label="Volver al texto">&#8617;</a>
 10. {:#ref-10} Freitag, M. et al. (2022). [Results of WMT22 Metrics Shared Task: Stop Using BLEU – Neural Metrics Are Better and More Robust](https://aclanthology.org/2022.wmt-1.2/). WMT. <a class="ref-back" href="#cite-10" aria-label="Volver al texto">&#8617;</a>
-11. {:#ref-11} Kocmi, T. et al. (2021). [To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation](https://aclanthology.org/2021.wmt-1.57/). WMT. *Acierto por pares.* <a class="ref-back" href="#cite-11" aria-label="Volver al texto">&#8617;</a>
+11. {:#ref-11} Kocmi, T. et al. (2021). [To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation](https://aclanthology.org/2021.wmt-1.57/). WMT. *Exactitud por pares.* <a class="ref-back" href="#cite-11" aria-label="Volver al texto">&#8617;</a>
 12. {:#ref-12} Koehn, P. (2004). [Statistical Significance Tests for Machine Translation Evaluation](https://aclanthology.org/W04-3250/). EMNLP. *El bootstrap pareado.* <a class="ref-back" href="#cite-12" aria-label="Volver al texto">&#8617;</a>
 13. {:#ref-13} Post, M. (2018). [A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/). WMT. *sacreBLEU y sus firmas.*
 14. {:#ref-14} Popović, M. (2016). [chrF deconstructed: β parameters and n-gram weights](https://aclanthology.org/W16-2341/). WMT. *Por qué β = 2.*

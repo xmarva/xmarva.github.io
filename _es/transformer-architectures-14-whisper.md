@@ -17,30 +17,30 @@ toc:
 
 <p class="tfs-links"><strong>Arquitecturas Transformer, de BERT a la difusión</strong> · lección 14 de 15 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-14-whisper">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a14_whisper.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">código en GitHub</a></p>
 
-Dele a Whisper treinta segundos de silencio digital, dígale que hablan en ruso y pídale las marcas de tiempo. El más pequeño de sus modelos escribirá «Редактор субтитров А.Синецкая Корректор А.Сухиашвили», es decir, quién redactó los subtítulos y quién los corrigió, con inicial y todo.
+Dele a Whisper treinta segundos de silencio digital, dígale que el audio está en ruso y pídale las marcas de tiempo. El más pequeño de sus modelos escribirá «Редактор субтитров А.Синецкая Корректор А.Сухиашвили», es decir, quién redactó los subtítulos y quién los corrigió, con inicial y todo.
 
-Nadie ha abierto la boca. El mismo modelo transcribe un audiolibro casi sin errores, reconoce 99 idiomas, los traduce al inglés y sitúa cada palabra en el tiempo con una precisión de dos centésimas de segundo. Todo eso lo hace una sola red, a la que nadie le explicó nunca cómo funciona el habla.
+En ese audio no habla nadie. El mismo modelo transcribe un audiolibro casi sin errores, reconoce 99 idiomas, los traduce al inglés y sitúa cada palabra en el tiempo con una precisión de dos centésimas de segundo. Todo eso lo hace una sola red, a la que nadie le explicó nunca cómo funciona el habla.
 
-OpenAI publicó Whisper en septiembre de 2022, y fue una apuesta contra el ingenio. Los mejores reconocedores de voz de entonces aprendían cómo suena el habla con decenas de miles de horas de audio sin transcribir y después se ajustaban con las 960 horas de audiolibros transcritos de LibriSpeech<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Baevski, A., Zhou, H., Mohamed, A., &amp; Auli, M. (2020). wav2vec 2.0: a framework for self-supervised learning of speech representations. NeurIPS 2020.">1</a>]</sup>.
+OpenAI publicó Whisper en septiembre de 2022, y fue una apuesta contra la sofisticación. Los mejores reconocedores de voz de entonces aprendían cómo suena el habla con decenas de miles de horas de audio sin transcribir y después se ajustaban con las 960 horas de audiolibros transcritos de LibriSpeech<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Baevski, A., Zhou, H., Mohamed, A., &amp; Auli, M. (2020). wav2vec 2.0: a framework for self-supervised learning of speech representations. NeurIPS 2020.">1</a>]</sup>.
 
-Con los audiolibros sacaban unas notas magníficas; con una llamada telefónica o una conferencia, mucho peores. Los autores de Whisper tomaron casi sin cambios el Transformer de 2017, el de codificador y decodificador que vimos en la lección 5, y lo entrenaron con 680 000 horas de audio emparejado con transcripciones de internet, de calidad desigual y limpiadas por encima.
+Con los audiolibros obtenían unos resultados magníficos; con una llamada telefónica o una conferencia, mucho peores. Los autores de Whisper tomaron casi sin cambios el Transformer de 2017, el de codificador y decodificador que vimos en la lección 5, y lo entrenaron con 680 000 horas de audio emparejado con transcripciones de internet, de calidad desigual y con una limpieza somera.
 
-Su modelo más grande empató en LibriSpeech con un wav2vec 2.0 ajustado con esos mismos audiolibros, los dos con un 2,7% de palabras equivocadas. En el promedio de otros trece conjuntos de prueba cometió un 55% menos de errores<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., &amp; Sutskever, I. (2022). Robust speech recognition via large-scale weak supervision. ICML 2023. Code and weights: openai/whisper, MIT.">2</a>]</sup>.
+Su modelo más grande igualó en LibriSpeech a un wav2vec 2.0 ajustado con esos mismos audiolibros, los dos con un 2,7% de palabras equivocadas. En el promedio de otros trece conjuntos de prueba cometió un 55% menos de errores<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., &amp; Sutskever, I. (2022). Robust speech recognition via large-scale weak supervision. ICML 2023. Code and weights: openai/whisper, MIT.">2</a>]</sup>.
 
-Por eso Whisper es un buen sitio para ver qué hace un Transformer con el sonido. La parte central ya la conocemos, porque es el codificador y el decodificador de la lección 5.
+Por eso Whisper es un buen ejemplo para ver qué hace un Transformer con el sonido. La parte central ya la conocemos, porque es el codificador y el decodificador de la lección 5.
 
 Lo nuevo está en los dos extremos. A la entrada, una onda sonora tiene que convertirse en una secuencia de vectores; a la salida, a un decodificador que escribe texto hay que decirle qué trabajo se espera de él.
 
-El decodificador trae además las manías de un modelo de lenguaje, y el silencio del principio enseña en qué acaban cuando en el audio no habla nadie.
+El decodificador trae además las costumbres de un modelo de lenguaje, y el silencio del principio muestra a qué conducen cuando en el audio no habla nadie.
 
 <aside class="tldr" markdown="1">
 <p class="tldr-label">En pocas palabras</p>
 
-Whisper es un Transformer corriente, con codificador y decodificador. El codificador lee 30 segundos de sonido en forma de espectrograma log-mel; el decodificador escribe el texto, y unos pocos tokens especiales le indican el idioma, la tarea y si debe poner marcas de tiempo. De sus 680 000 horas de audio de internet, transcritas más o menos, le viene la soltura con grabaciones de toda clase, y también la costumbre de escribir texto donde nadie ha hablado.
+Whisper es un Transformer corriente, con codificador y decodificador. El codificador lee 30 segundos de sonido en forma de espectrograma log-mel; el decodificador escribe el texto, y unos pocos tokens especiales le indican el idioma, la tarea y si debe poner marcas de tiempo. Sus 680 000 horas de audio de internet, con transcripciones aproximadas, explican que funcione bien con grabaciones de toda clase, y también que escriba texto donde nadie ha hablado.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">680 000 h</span><span class="stat-label">de audio con transcripciones de internet en los datos de entrenamiento</span></div>
-<div class="stat"><span class="stat-value">1500</span><span class="stat-label">vectores saca el codificador de cada 30 segundos, uno por cada 20 ms</span></div>
+<div class="stat"><span class="stat-value">1500</span><span class="stat-label">vectores produce el codificador con cada 30 segundos, uno por cada 20 ms</span></div>
 <div class="stat"><span class="stat-value">53%</span><span class="stat-label">de los pesos de whisper-tiny son su tabla de vectores de tokens</span></div>
 </div>
 </aside>
@@ -72,7 +72,7 @@ test-clean de LibriSpeech (350 MB) y la parte de prueba rusa de FLEURS (565 MB).
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -129,9 +129,9 @@ Un micrófono mide la presión del aire, y el audio digital guarda esas medidas 
 
 Para el habla basta. Las vocales llevan casi toda su energía por debajo de 4 kHz, el siseo de la *s* y de la *sh* inglesa queda por encima, y una línea telefónica, que se corta cerca de los 3,4 kHz, se sigue entendiendo sin esfuerzo. Treinta segundos, la duración de la ventana de Whisper, son 480 000 números.
 
-Hay dos conjuntos de prueba que nos dan habla con su transcripción exacta. [LibriSpeech](https://www.openslr.org/12/) son unas mil horas de lecturas en inglés, tomadas de los audiolibros de dominio público del proyecto LibriVox<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Panayotov, V., Chen, G., Povey, D., &amp; Khudanpur, S. (2015). LibriSpeech: an ASR corpus based on public domain audio books. ICASSP 2015. Data: openslr/librispeechasr, CC BY 4.0.">3</a>]</sup>. Su parte *test-clean* tiene 2620 grabaciones de 40 lectores, cinco horas y media en total, y no hay artículo sobre reconocimiento del inglés que no dé su cifra en ella.
+Dos conjuntos de prueba nos dan habla con su transcripción exacta. [LibriSpeech](https://www.openslr.org/12/) son unas mil horas de lecturas en inglés, tomadas de los audiolibros de dominio público del proyecto LibriVox<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Panayotov, V., Chen, G., Povey, D., &amp; Khudanpur, S. (2015). LibriSpeech: an ASR corpus based on public domain audio books. ICASSP 2015. Data: openslr/librispeechasr, CC BY 4.0.">3</a>]</sup>. Su parte *test-clean* tiene 2620 grabaciones de 40 lectores, cinco horas y media en total, y todos los artículos sobre reconocimiento del inglés dan su cifra en ella.
 
-[FLEURS](https://huggingface.co/datasets/google/fleurs) son las mismas dos mil frases, más o menos, del benchmark de traducción FLoRes-101 leídas en voz alta en 102 idiomas, unas 12 horas por idioma<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Conneau, A., Ma, M., Khanuja, S., et al. (2022). FLEURS: few-shot learning evaluation of universal representations of speech. IEEE SLT 2022. Data: google/fleurs, CC BY 4.0.">4</a>]</sup>. La parte de prueba rusa tiene 775 grabaciones.
+[FLEURS](https://huggingface.co/datasets/google/fleurs) reúne unas dos mil frases del benchmark de traducción FLoRes-101, las mismas en 102 idiomas, leídas en voz alta, unas 12 horas por idioma<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Conneau, A., Ma, M., Khanuja, S., et al. (2022). FLEURS: few-shot learning evaluation of universal representations of speech. IEEE SLT 2022. Data: google/fleurs, CC BY 4.0.">4</a>]</sup>. La parte de prueba rusa tiene 775 grabaciones.
 
 Los dos se publican con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), y por eso podemos reproducirlos aquí. Tomamos 200 grabaciones de cada uno para las mediciones y reservamos una frase de LibriSpeech como ejemplo para toda la lección.
 
@@ -221,7 +221,7 @@ plt.show()
 
 La forma que se repite en el tercer panel es la voz. Cada repetición es una bocanada de aire que pasa entre las cuerdas vocales mientras vibran, y la autocorrelación cuenta unas 128 por segundo, un tono corriente en una voz de hombre.
 
-Lo que hay dentro de cada repetición, las ondulaciones menudas, depende de la forma que la lengua y los labios le dan a la boca, y por eso esta vocal es la que es. En los números en bruto no dice *he* ni *hoped* por ninguna parte; encontrarlo es trabajo del modelo.
+Lo que hay dentro de cada repetición, las ondulaciones más pequeñas, depende de la forma que la lengua y los labios le dan a la boca, y es lo que distingue esta vocal de las demás. Nada en los números en bruto dice *he* ni *hoped*; encontrarlo es trabajo del modelo.
 
 Las grabaciones rusas suenan así. Un hombre o una mujer lee una frase de tono enciclopédico:
 
@@ -239,14 +239,14 @@ print(russian[0]["text"])
 ## 2. Del sonido a una imagen
 {: id="2-from-sound-to-a-picture"}
 
-Un modelo podría leer directamente los 480 000 números, y los hay que lo hacen, pero la onda en bruto describe el habla con mucho derroche. Pronuncie dos veces la misma palabra y tendrá dos ondas distintas de punta a punta, porque se desplaza la fase de cada componente, cambia el tono y la habitación añade sus ecos.
+Un modelo podría leer directamente los 480 000 números, y algunos lo hacen, pero la onda en bruto es una descripción muy poco económica del habla. Pronuncie dos veces la misma palabra y tendrá dos ondas distintas de principio a fin, porque se desplaza la fase de cada componente, cambia el tono y la habitación añade sus ecos.
 
 Lo que se conserva es el reparto de la energía entre las frecuencias a lo largo de unas decenas de milisegundos, y la manera en que ese reparto va cambiando. El oído, además, trabaja con escalas logarítmicas, tanto para el tono como para el volumen.
 
 El reconocimiento de voz usa esa descripción desde hace décadas, y Whisper la conserva. En palabras del artículo, es un «espectrograma mel de 80 canales con la magnitud en logaritmos … calculado en ventanas de 25 milisegundos con un paso de 10 milisegundos».
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/14/es/frontend-light.png" width="760" alt="Cómo oye Whisper. La onda de 16 kHz se corta en ventanas solapadas de 400 muestras (25 ms), una cada 160 muestras (10 ms); la transformada de Fourier convierte cada ventana en 201 franjas de frecuencia; 80 filtros mel triangulares, estrechos en las frecuencias bajas y anchos en las altas, suman la energía en 80 bandas; al resultado se le toma el logaritmo, se le pone un suelo 8 órdenes de magnitud por debajo del máximo y se lo escala para que quede más o menos entre −1 y 1" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/es/frontend-dark.png" width="760" alt="Cómo oye Whisper. La onda de 16 kHz se corta en ventanas solapadas de 400 muestras (25 ms), una cada 160 muestras (10 ms); la transformada de Fourier convierte cada ventana en 201 franjas de frecuencia; 80 filtros mel triangulares, estrechos en las frecuencias bajas y anchos en las altas, suman la energía en 80 bandas; al resultado se le toma el logaritmo, se le pone un suelo 8 órdenes de magnitud por debajo del máximo y se lo escala para que quede más o menos entre −1 y 1" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/14/es/frontend-light.png" width="760" alt="Cómo oye Whisper. La onda de 16 kHz se corta en ventanas solapadas de 400 muestras (25 ms), una cada 160 muestras (10 ms); la transformada de Fourier convierte cada ventana en 201 franjas de frecuencia; 80 filtros mel triangulares, estrechos en las frecuencias bajas y anchos en las altas, suman la energía en 80 bandas; al resultado se le toma el logaritmo, se lo limita por abajo a 8 órdenes de magnitud por debajo del máximo y se lo escala para que quede más o menos entre −1 y 1" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/es/frontend-dark.png" width="760" alt="Cómo oye Whisper. La onda de 16 kHz se corta en ventanas solapadas de 400 muestras (25 ms), una cada 160 muestras (10 ms); la transformada de Fourier convierte cada ventana en 201 franjas de frecuencia; 80 filtros mel triangulares, estrechos en las frecuencias bajas y anchos en las altas, suman la energía en 80 bandas; al resultado se le toma el logaritmo, se lo limita por abajo a 8 órdenes de magnitud por debajo del máximo y se lo escala para que quede más o menos entre −1 y 1" loading="lazy">
 
 Son cuatro pasos. La señal se corta en ventanas de 400 muestras (25 ms), una cada 160 muestras (10 ms), y así 30 segundos dan 3000 cuadros. Los bordes de cada ventana se atenúan con una ventana de Hann, para que el corte no añada frecuencias falsas.
 
@@ -372,9 +372,9 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/14/es/output-04.png" alt="La escala logarítmica saca a la luz lo que la lineal deja a oscuras. Tres espectrogramas de la frase de ejemplo: arriba, la potencia en escala lineal, casi toda negra; en medio, la misma potencia en escala logarítmica, con las rayas de las vocales y las nubes de las consonantes; abajo, las 80 bandas mel que lee Whisper" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/14/es/output-04.png" alt="La escala logarítmica muestra lo que la lineal deja a oscuras. Tres espectrogramas de la frase de ejemplo: arriba, la potencia en escala lineal, casi toda negra; en medio, la misma potencia en escala logarítmica, con las rayas de las vocales y las nubes de las consonantes; abajo, las 80 bandas mel que lee Whisper" loading="lazy">
 
-En la escala lineal casi todo es negro, porque unas pocas vocales fuertes se llevan la mayor parte de la potencia, y las consonantes, que cargan con buena parte de la información, son mil veces más débiles. Con la logarítmica por fin se ven.
+En la escala lineal casi todo es negro, porque unas pocas vocales fuertes se llevan la mayor parte de la potencia, y las consonantes, que llevan buena parte de la información, son mil veces más débiles. En la logarítmica por fin se ven.
 
 Las vocales aparecen como pilas de rayas horizontales, los armónicos del tono de la voz, y las bandas oscuras entre unas y otras son lo que la boca no deja pasar; la *s* y la *sh* son nubes difusas en la parte de arriba. Las bandas mel dan después más filas a las frecuencias bajas, donde se distinguen las vocales, que a las altas.
 
@@ -423,8 +423,8 @@ its padded tail: -0.699 to -0.699
 30 s of silence: -1.500 to -1.500</code></pre>
 
 La frase de ejemplo ocupa 2 unidades justas, de −0,699 a 1,301. Los 20 segundos de relleno que la siguen no son
-silencio a ojos del modelo. Están en el suelo de esta grabación, en −0,699, y un modelo entrenado con ventanas
-rellenas ha aprendido a leer ahí *aquí no hay nada más*. No pierda de vista el −1,5, porque en la sección 8 se lo
+silencio para el modelo. Están en el suelo de esta grabación, en −0,699, y un modelo entrenado con ventanas
+rellenas ha aprendido a leer ahí *aquí no hay nada más*. Recuerde el −1,5, porque en la sección 8 se lo
 daremos al modelo.
 
 ## 3. Whisper en una sola imagen
@@ -438,15 +438,15 @@ La segunda avanza de dos en dos, así que los 3000 cuadros se quedan en 1500 vec
 
 **El codificador.** Se suman posiciones sinusoidales fijas, del mismo tipo que en el Transformer original, solo que con los senos en una mitad y los cosenos en la otra, sin intercalar.
 
-Pueden ser fijas porque la entrada nunca cambia de longitud. Son siempre 1500 posiciones, y el audio más corto se rellena. Después vienen bloques con la normalización por delante, como en GPT-2: LayerNorm, atención y conexión residual; LayerNorm, un MLP con GELU y otra conexión residual; y, cerrando la pila, una última LayerNorm.
+Pueden ser fijas porque la entrada nunca cambia de longitud. Son siempre 1500 posiciones, y el audio más corto se rellena. Después vienen bloques que normalizan antes de cada operación, como en GPT-2: LayerNorm, atención y conexión residual; LayerNorm, un MLP con GELU y otra conexión residual; y, al final de la pila, una última LayerNorm.
 
 **El decodificador.** Embeddings de tokens más 448 posiciones aprendidas, y luego bloques de tres partes: la autoatención causal sobre el texto ya escrito, la atención cruzada a los 1500 vectores del codificador y el MLP.
 
 La capa de salida es la propia matriz de embeddings, transpuesta, de modo que una sola tabla convierte los tokens en vectores y los vectores en puntuaciones de tokens. El codificador y el decodificador tienen el mismo ancho y el mismo número de bloques.
 
-Hay un detalle que delata lo mucho que se podó el código. Las proyecciones de las *claves* no llevan término de sesgo; lo llevan solo las de las consultas, los valores y las salidas.
+Un detalle muestra hasta qué punto se depuró el código. Las proyecciones de las *claves* no llevan término de sesgo; lo llevan solo las de las consultas, los valores y las salidas.
 
-Un sesgo $$b$$ en todas las claves suma $$q \cdot b$$ a las puntuaciones de una consulta, el mismo número para cada clave, y al softmax le da igual que todas sus entradas suban o bajen lo mismo. Ese sesgo ocuparía pesos y no cambiaría nada.
+Un sesgo $$b$$ en todas las claves suma $$q \cdot b$$ a las puntuaciones de una consulta, el mismo número para cada clave, y el softmax no cambia cuando todas sus entradas suben o bajan lo mismo. Ese sesgo añadiría parámetros y no cambiaría nada.
 
 ```python
 tiny = WhisperForConditionalGeneration.from_pretrained(TINY, dtype=torch.float32)
@@ -502,7 +502,7 @@ output layer shares the token embeddings: True</code></pre>
 
 Whisper-tiny tiene 37,8 millones de parámetros, algo menos que los 39 millones que da el artículo, y más de la mitad son la tabla con los vectores de sus 51 865 tokens.
 
-La parte que escucha, las convoluciones y los cuatro bloques del codificador, son 7,6 millones. Un modelo pequeño que escribe en 99 idiomas gasta la mayor parte de sus pesos en el abecedario.
+La parte que escucha, las convoluciones y los cuatro bloques del codificador, son 7,6 millones. Un modelo pequeño que escribe en 99 idiomas gasta la mayor parte de sus pesos en la tabla de tokens con la que los escribe.
 
 ## 4. El codificador y el decodificador desde cero
 {: id="4-the-encoder-and-the-decoder-from-scratch"}
@@ -634,31 +634,31 @@ En float32, las salidas del codificador difieren en menos de 0,001, con valores 
 
 Las dimensiones de los tensores dicen dónde está el trabajo. El codificador se ejecuta una vez por ventana de 30 segundos, sobre 1500 posiciones, de modo que cada una de sus capas de atención llena una tabla de 1500 × 1500 por cabeza. Y la llena igual cuando en la ventana hay treinta segundos de habla que cuando hay una palabra y silencio.
 
-El decodificador se ejecuta una vez por token, como mucho 224 veces por ventana, y cada pasada es pequeña. Una sola posición nueva atiende a los tokens anteriores y a los 1500 vectores del audio, cuyas claves y valores se calculan una vez por ventana y se guardan en la caché de la lección 8.
+El decodificador se ejecuta una vez por token, como mucho 224 veces por ventana, y cada pasada es pequeña. Una sola posición nueva atiende a los tokens anteriores y a los 1500 vectores del audio, cuyas claves y valores se calculan una vez por ventana y se guardan en una caché como la de la lección 8.
 
-Si se cuentan operaciones, pesa más la única pasada del codificador, sea cual sea el tamaño del modelo. Si se cuenta el tiempo, suele salir más caro el decodificador, porque sus pasadas van una detrás de otra y en cada una hay que leer de la memoria todos sus pesos para producir un solo token.
+En número de operaciones, la única pasada del codificador es el trabajo mayor, sea cual sea el tamaño del modelo. En tiempo, el decodificador suele costar más, porque sus pasadas van una detrás de otra y en cada una hay que leer de la memoria todos sus pesos para producir un solo token.
 
 Por eso *turbo*, el modelo rápido de OpenAI, conserva los 32 bloques de codificador del modelo grande y solo 4 de sus 32 bloques de decodificador. En la sección 6 cronometraremos las dos mitades.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-En esta arquitectura lo único propio del habla son la etapa de entrada y las convoluciones. El decodificador es un pequeño modelo de lenguaje que lee el audio por medio de la atención cruzada, y si Whisper es bueno se lo debe a los datos con los que se entrenó. Capas nuevas no trae ninguna.
+En esta arquitectura lo único propio del habla son la etapa de entrada y las convoluciones. El decodificador es un pequeño modelo de lenguaje que lee el audio por medio de la atención cruzada. Whisper no incorpora ningún tipo de capa nuevo, y su calidad se debe a los datos con los que se entrenó.
 </div>
 
-## 5. Un decodificador y varios oficios
+## 5. Un decodificador para varias tareas
 {: id="5-one-decoder-several-jobs"}
 
-Al decodificador de Whisper le dicen qué hacer los primeros tokens de su propia salida. Todos los ejemplos de entrenamiento empezaban con *comienzo de la transcripción*; luego venía un token con el idioma que se habla, después *transcribir* o *traducir* (al inglés) y, para terminar, *sin marcas de tiempo* o bien una marca de tiempo delante de cada trozo de texto.
+Los primeros tokens de su propia salida le dicen al decodificador de Whisper qué debe hacer. Todos los ejemplos de entrenamiento empezaban con *comienzo de la transcripción*; luego venía un token con el idioma que se habla, después *transcribir* o *traducir* (al inglés) y, para terminar, *sin marcas de tiempo* o bien una marca de tiempo delante de cada trozo de texto.
 
 Cada marca señala un momento de la ventana, de 0,00 a 30,00 segundos y de 0,02 en 0,02, y el texto que hay entre dos marcas se dijo entre esos dos momentos.
 
 El modelo aprendió a predecir también todos esos tokens, así que además de darle órdenes se le puede preguntar. Si recibe solo *comienzo de la transcripción*, el token siguiente es su respuesta a la pregunta de qué idioma oye.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/14/es/tokens-light.png" width="760" alt="La tarea de Whisper se elige con los primeros tokens. Toda salida empieza con el token de comienzo de la transcripción; siguen el del idioma, el de transcribir o traducir y, por último, el que renuncia a las marcas de tiempo o las propias marcas alrededor de cada segmento. Según cuáles sean, el mismo decodificador transcribe inglés, anota los tiempos o convierte el habla rusa en texto inglés. Si se le pide el token que sigue al comienzo, dice el idioma" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/es/tokens-dark.png" width="760" alt="La tarea de Whisper se elige con los primeros tokens. Toda salida empieza con el token de comienzo de la transcripción; siguen el del idioma, el de transcribir o traducir y, por último, el que renuncia a las marcas de tiempo o las propias marcas alrededor de cada segmento. Según cuáles sean, el mismo decodificador transcribe inglés, anota los tiempos o convierte el habla rusa en texto inglés. Si se le pide el token que sigue al comienzo, dice el idioma" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/14/es/tokens-light.png" width="760" alt="La tarea de Whisper se elige con los primeros tokens. Toda salida empieza con el token de comienzo de la transcripción; siguen el del idioma, el de transcribir o traducir y, por último, el que indica que no habrá marcas de tiempo o las propias marcas alrededor de cada segmento. Según cuáles sean, el mismo decodificador transcribe inglés, anota los tiempos o convierte el habla rusa en texto inglés. Si se le pide el token que sigue al comienzo, dice el idioma" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/es/tokens-dark.png" width="760" alt="La tarea de Whisper se elige con los primeros tokens. Toda salida empieza con el token de comienzo de la transcripción; siguen el del idioma, el de transcribir o traducir y, por último, el que indica que no habrá marcas de tiempo o las propias marcas alrededor de cada segmento. Según cuáles sean, el mismo decodificador transcribe inglés, anota los tiempos o convierte el habla rusa en texto inglés. Si se le pide el token que sigue al comienzo, dice el idioma" loading="lazy">
 
-Todos viven al final del vocabulario, detrás de los 50 257 tokens del BPE por bytes, que es el tokenizador de GPT-2
+Todos están al final del vocabulario, detrás de los 50 257 tokens del BPE por bytes, que es el tokenizador de GPT-2
 reajustado con texto en muchos idiomas:
 
 ```python
@@ -749,14 +749,14 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/14/es/output-07.png" alt="Whisper-tiny casi no duda del idioma. Los seis idiomas más probables para una grabación inglesa y para una rusa, en escala logarítmica. En la primera el inglés se lleva 0,998 y lo siguen de muy lejos el latín, el galés, el japonés, el noruego nynorsk y el chino; en la segunda el ruso se lleva 0,995 y detrás van el bielorruso, el inglés, el ucraniano, el nynorsk y el portugués" loading="lazy">
 
-Tiny acierta el idioma de las veinte grabaciones inglesas y el de diecinueve de las veinte rusas; la que se le escapa la toma por ucraniana. Y responde con aplomo. Al idioma correcto le da en promedio una probabilidad de 0,99 en inglés y de 0,94 en ruso.
+Tiny acierta el idioma de las veinte grabaciones inglesas y el de diecinueve de las veinte rusas; la única que falla la toma por ucraniana. Y cuando acierta, lo hace con seguridad. Al idioma correcto le da en promedio una probabilidad de 0,99 en inglés y de 0,94 en ruso.
 
 En la escala logarítmica se ve quién va detrás. En la grabación rusa los candidatos tienen sentido, porque son el bielorruso y, después del inglés, el ucraniano, los idiomas más cercanos al ruso. En la inglesa son el latín, el galés y el japonés, con unas pocas diezmilésimas, demasiado poco para que signifiquen algo.
 
 Ese mismo paso da otro número. Cuando en una ventana de entrenamiento no hablaba nadie, al modelo se le enseñaba a
 escribir `<|nocaptions|>` justo después de *comienzo de la transcripción*, en el lugar del idioma. La probabilidad de
-ese token en ese paso es la *probabilidad de que no haya voz*, y en la sección 8 veremos hasta qué punto conviene
-creérsela.
+ese token en ese paso es la *probabilidad de que no haya voz*, y en la sección 8 veremos hasta qué punto se puede
+confiar en ella.
 
 El token de la tarea cambia el trabajo. Aquí una misma grabación rusa se transcribe, se traduce al inglés y se
 transcribe con marcas de tiempo, primero con tiny y luego con small, un modelo seis veces mayor:
@@ -801,17 +801,17 @@ print("reference:", clip["text"])
 
 <pre class="tfs-printed" markdown="0"><code>reference: исследователи университета сообщили что эти два соединения вступают друг с другом в реакцию образуя кристаллы которые могут блокировать работу почек</code></pre>
 
-La transcripción de tiny tiene la forma de la frase y las letras equivocadas. *Исследователи*, los investigadores de la universidad, se le vuelven *И следователи*, «y los detectives», y en lugar de *соединения* («compuestos») pone *садения*, que no es ninguna palabra.
+La transcripción de tiny tiene la forma de la frase y las letras equivocadas. *Исследователи*, los investigadores de la universidad, se convierte en *И следователи*, «y los detectives», y en lugar de *соединения* («compuestos») pone *садения*, que no es ninguna palabra.
 
 Si se le piden marcas de tiempo, el mismo modelo empieza la misma grabación de otra manera, y peor, con *исследовать для университета* («investigar para la universidad»). Los tokens de la tarea forman parte del contexto, y un modelo débil cambia de conjetura en cuanto cambia el contexto. Cuando se le pide que traduzca, tiny escribe una frase inglesa muy fluida que no tiene nada que ver con la grabación.
 
 Small transcribe la frase sin un solo error y la traduce bien, salvo dos palabras rusas con dos sentidos cada una. *Соединения*, que aquí son compuestos químicos, se convirtió en *connections*, conexiones, y *почек*, «de los riñones», en *of the buds*, «de los brotes».
 
-El artículo le da a la traducción del ruso al inglés en FLEURS 3,1 puntos de BLEU con tiny y 19,7 con small. En las filas con marcas se ve el formato. Cada segmento se abre y se cierra con una marca de tiempo, y los dos modelos parten esta frase en dos, tiny en el segundo 6,94 y small en el 6,76.
+Según el artículo, la traducción del ruso al inglés en FLEURS obtiene 3,1 puntos de BLEU con tiny y 19,7 con small. En las filas con marcas se ve el formato. Cada segmento se abre y se cierra con una marca de tiempo, y los dos modelos parten esta frase en dos, tiny en el segundo 6,94 y small en el 6,76.
 
 Lo que hace el `generate` de la biblioteca con estos tokens es un bucle que podemos escribir nosotros. La decodificación voraz toma el token más probable, lo añade y vuelve a ejecutar el decodificador, hasta que sale *fin del texto*. Para que el resultado coincida exactamente con el de la biblioteca hacen falta dos detalles.
 
-Hay una lista de 88 tokens prohibidos siempre, casi todos símbolos, como los corchetes y las notas musicales, además de los propios tokens de control. Y el primer token no puede ser ni un espacio suelto ni *fin del texto*, para que el modelo no dé la callada por respuesta.
+Hay una lista de 88 tokens prohibidos siempre, casi todos símbolos, como los corchetes y las notas musicales, además de los propios tokens de control. Y el primer token no puede ser ni un espacio suelto ni *fin del texto*, para que el modelo no pueda dar una respuesta vacía.
 
 ```python
 SUPPRESS = torch.tensor(gen.suppress_tokens, device=device)
@@ -854,14 +854,14 @@ print(f"mean log-probability per token: {np.mean(logprobs):.3f}")
  He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered flour-fat and sauce.
 mean log-probability per token: -0.174</code></pre>
 
-Nuestro bucle escribe los mismos tokens que `generate()` en las veinte grabaciones. Por cada token nuevo vuelve a calcular el decodificador entero, cosa que a una lección se le perdona y en la práctica es un derroche; la biblioteca guarda las claves y los valores de los tokens anteriores y del audio, y calcula solo la posición nueva.
+Nuestro bucle escribe los mismos tokens que `generate()` en las veinte grabaciones. Por cada token nuevo vuelve a calcular el decodificador entero, algo aceptable en una lección y un derroche en la práctica; la biblioteca guarda las claves y los valores de los tokens anteriores y del audio, y calcula solo la posición nueva.
 
-La log-probabilidad media de los tokens elegidos, aquí −0,17, equivale a una probabilidad de 0,84 por token en media geométrica. Con ella el propio modelo dice lo seguro que estaba, y en la sección 7 veremos que Whisper la usa para decidir si se fía de una transcripción.
+La log-probabilidad media de los tokens elegidos, aquí −0,17, equivale a una probabilidad de 0,84 por token en media geométrica. Es la medida que el propio modelo da de su seguridad, y en la sección 7 veremos que Whisper la usa para decidir si una transcripción es de fiar.
 
-## 6. La cuenta de los errores
+## 6. Cómo se cuentan los errores
 {: id="6-counting-the-mistakes"}
 
-A un reconocedor de voz se lo juzga por su *tasa de error por palabra*, o WER, por sus siglas en inglés. Se alinea la
+Un reconocedor de voz se evalúa por su *tasa de error por palabra*, o WER, por sus siglas en inglés. Se alinea la
 transcripción con la de referencia de manera que haya que cambiar el menor número posible de palabras, se cuentan las
 sustituidas $$S$$, las omitidas $$D$$ y las añadidas $$I$$, y se divide por el número de palabras de la referencia,
 $$N$$:
@@ -869,7 +869,7 @@ $$N$$:
 $$\mathrm{WER} = \frac{S + D + I}{N}.$$
 
 La alineación es una distancia de edición entre palabras, la misma programación dinámica que compara dos cadenas letra
-por letra, y la tasa no tiene techo. Un modelo que escribe texto donde no hay habla puede acumular palabras añadidas sin
+por letra, y la tasa no tiene límite superior. Un modelo que escribe texto donde no hay habla puede acumular palabras añadidas sin
 fin.
 
 ```python
@@ -919,9 +919,9 @@ print(f"WER as written: {100 * wer([example['text']], [hyp]):.0f}%")
 whisper:    He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered flour-fat and sauce.
 WER as written: 100%</code></pre>
 
-Según esta cuenta, tiny no acertó ni una palabra, cuando las acertó casi todas. Las referencias de LibriSpeech están en mayúsculas y sin puntuación, y Whisper escribe texto normal, así que *He* frente a *HE* y *dinner,* frente a *DINNER* cuentan como errores.
+Según esta cuenta, tiny no acertó ni una palabra, cuando en realidad las acertó casi todas. Las referencias de LibriSpeech están en mayúsculas y sin puntuación, y Whisper escribe texto normal, así que *He* frente a *HE* y *dinner,* frente a *DINNER* cuentan como errores.
 
-Whisper aprendió de transcripciones escritas en todos los estilos que hay en la web, y no se le puede pedir que siga las convenciones de un conjunto de datos en particular. Por eso sus autores normalizan los dos lados antes de contar. Todo pasa a minúsculas y pierde la puntuación, *Mr.* se convierte en *mister* y *won't* en *will not*, la ortografía británica se vuelve estadounidense y los números se ponen en cifras.
+Whisper aprendió de transcripciones escritas en todos los estilos que hay en la web, y no se puede esperar que siga las convenciones de un conjunto de datos en particular. Por eso sus autores normalizan los dos lados antes de contar. Todo pasa a minúsculas y pierde la puntuación, *Mr.* se convierte en *mister* y *won't* en *will not*, la ortografía británica se vuelve estadounidense y los números se ponen en cifras.
 
 Las reglas vienen con el tokenizador. Para los demás idiomas hay una versión básica, que pone minúsculas y quita la puntuación y los símbolos. En ruso escribimos además *ё* como *е* en los dos lados, porque los textos usan las dos letras para el mismo sonido.
 
@@ -950,14 +950,14 @@ WER normalised: 7.1%
   I: — → fat
   S: fattened → and</code></pre>
 
-Quedan dos errores, y los dos son de verdad. Donde el lector dijo *flour fattened sauce*, «salsa espesada con harina»,
+Quedan dos errores, y los dos son reales. Donde el lector dijo *flour fattened sauce*, «salsa espesada con harina»,
 tiny oyó *flour fat and sauce*, «grasa de harina y salsa». Son una sustitución y una palabra añadida, 2 errores sobre
 28 palabras de referencia, un 7,1%.
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-Una tasa de error por palabra no significa nada sin su normalización. La misma transcripción saca un 100% o un 7,1% según cuenten o no las mayúsculas y las comas, y dos artículos que normalizan de distinta manera no se pueden comparar. Según el artículo de Whisper, en algunos conjuntos de datos bastaban detalles así para que la WER bajara hasta un 50%.
+Una tasa de error por palabra no significa nada sin su normalización. La misma transcripción obtiene un 100% o un 7,1% según cuenten o no las mayúsculas y las comas, y dos artículos que normalizan de distinta manera no se pueden comparar. Según el artículo de Whisper, en algunos conjuntos de datos bastaban detalles así para que la WER bajara hasta un 50%.
 </div>
 
 Ahora, cuatro tamaños de Whisper con nuestras 200 grabaciones inglesas y 200 rusas. Tiny, base y small son de la primera publicación, la de 2022; large-v3-turbo es de 2024, el modelo grande con el decodificador recortado de 32 bloques a 4.
@@ -1091,24 +1091,24 @@ plt.show()
 
 En inglés, los tres modelos originales quedan a un punto o menos de las cifras del artículo, que se midieron con las 2620 grabaciones de test-clean. Con solo doscientas, la tasa puede desviarse más o menos eso.
 
-El ruso les cuesta más a todos, y la distancia se acorta con el tamaño. Tiny se equivoca en más de un tercio de las palabras, cada escalón quita entre un tercio y dos tercios de los errores que quedaban, y turbo termina en un 3,8%.
+El ruso les cuesta más a todos, y la distancia se acorta con el tamaño. Tiny se equivoca en más de un tercio de las palabras, cada aumento de tamaño elimina entre un tercio y dos tercios de los errores que quedaban, y turbo termina en un 3,8%.
 
-El ruso de tiny nos sale cuatro puntos peor que en el artículo. Los autores no dicen cómo decodificaron para sus tablas multilingües, pero la columna del inglés de FLEURS coincide con la de su tabla de búsqueda en haz, y la búsqueda en haz ayuda sobre todo a los modelos débiles.
+En ruso, el resultado de tiny es cuatro puntos peor que el del artículo. Los autores no dicen cómo decodificaron para sus tablas multilingües, pero la columna del inglés de FLEURS coincide con la de su tabla de búsqueda en haz, y la búsqueda en haz ayuda sobre todo a los modelos débiles.
 
 En la tabla de tiempos se ve qué se ganó con turbo. Su codificador, de 32 bloques de ancho 1280, tarda 173 ms por ventana, nueve veces lo que el de small.
 
-A cambio, el paso del decodificador le lleva 6,7 ms, más o menos la mitad que a small y casi lo mismo que a tiny. Cuando los tokens van de uno en uno, a la GPU la retrasa sobre todo la cantidad de bloques puestos en fila, bastante más que su ancho, y turbo tiene cuatro.
+A cambio, cada paso del decodificador le lleva 6,7 ms, más o menos la mitad que a small y casi lo mismo que a tiny. Cuando los tokens van de uno en uno, el tiempo de la GPU depende más del número de bloques que se ejecutan uno tras otro que de su ancho, y turbo tiene cuatro.
 
 Una ventana de 30 segundos en inglés pide unos cien pasos del decodificador, así que turbo gasta unos 0,7 s en decodificarla después de 0,17 s de codificador. Con los 32 bloques de decodificador de large-v3, en cada uno de esos pasos se ejecutarían ocho veces más bloques.
 
-El codificador de tiny sale más lento que el de base solo porque aquí tiny va en float32, y los núcleos tensoriales de la T4 no aceleran esa precisión.
+El codificador de tiny es más lento que el de base solo porque aquí tiny va en float32, y los núcleos tensoriales de la T4 no aceleran esa precisión.
 
 La distancia entre los dos idiomas viene de los datos de entrenamiento. De las 680 000 horas de Whisper, 438 218 son
 de habla inglesa con transcripción en inglés y 9761, de habla rusa; descontado el inglés, el ruso es el cuarto idioma,
 detrás del chino, el alemán y el español. Los autores encontraron que, de un idioma a otro, la tasa de error se reduce
-a la mitad cada vez que los datos se multiplican por dieciséis. La escasez la notan sobre todo los modelos pequeños.
+a la mitad cada vez que los datos se multiplican por dieciséis. Los modelos pequeños son los que más notan la escasez.
 
-Los errores que le quedan al mejor modelo enseñan qué cuenta en realidad una tasa de error por palabra. Estas son las
+Los errores que le quedan al mejor modelo muestran qué cuenta en realidad una tasa de error por palabra. Estas son las
 grabaciones rusas en las que cometió más:
 
 ```python
@@ -1129,7 +1129,7 @@ display(table(pd.DataFrame(worst).sort_values("errors", ascending=False).head(6)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">errors</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">reference</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">large-v3-turbo</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">доктора малар баласубраманиан 29 лет нашли в блю эше штат огайо пригороде примерно в 15 милях к северу от цинциннати он лежал на земле рядом с дорогой в футболке и нижнем белье и по видимому в состоянии сильного наркотического опьянения</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> доктора малар баласу браманиан 29 лет нашли в блюэше штат огайо пригороде примерно в 15 милях к северу от сан ценнати он лежал на земле рядом с дорогой футболкой и нижним белье и по видимому в состоянии сильного наркотического объединения </td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">сундарбан это крупнейший пояс прибрежных мангровых зарослей простирающийся от берега на 80 км 50 миль вглубь континента в бангладеше и индии</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> сундарбан это крупнейший пояс прибрежных мангровых зарослей простирающийся от берега на 80 км вглубь континентов бангладеша и индии </td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">хотя никто не знает наверняка кто его написал известно что в начале своего существования этот большой пергаментный документ размером 293 4 на 241 2 дюйма был свернут для более удобного хранения</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> хотя никто не знает наверняка кто его написал известно что в начале своего существования этот большой пергаментный документ размером 29 75 на 24 1 дюйма был свернут для более удобного хранения </td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">вы можете по гома на бода бода мототакси обычная местная цена 500 конголезских франков за короткую поездку</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> вы можете по гомо на бодобода мототакси обычная местная цена 500 конголесских франков за короткую поездку </td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">чтобыу видеть самые живописные места гонконга следует покинуть остров и направиться на побережье полуострова цзюлун что находится напротив</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> чтобы увидеть самые живописные места гонконга следует покинуть остров и направиться на побережье полуострова тсю лун что находится напротив </td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">в 1990 году он был добавлен в список всемирного наследия находящегося под угрозой из за опасности со стороны песков пустыни</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> в 1990 году он был добавлен в список всемирного наследия находящегося под угрозой из за опасностей со стороны песка в пустыне </td></tr></tbody></table></div>
 
-La peor grabación de turbo tiene diez errores y es buena muestra de lo que queda a este nivel. El apellido *Баласубраманиан* sale partido en dos, *баласу браманиан*. *Цинциннати* (Cincinnati) se oyó como *сан ценнати*, y *Блю-Эш* (Blue Ash) está escrito en una sola palabra. También hay un disparate de verdad: *наркотического опьянения*, «intoxicación narcótica», acabó en *наркотического объединения*, «asociación narcótica».
+La peor grabación de turbo tiene diez errores y es buena muestra de lo que queda a este nivel. El apellido *Баласубраманиан* sale partido en dos, *баласу браманиан*. *Цинциннати* (Cincinnati) se oyó como *сан ценнати*, y *Блю-Эш* (Blue Ash) está escrito en una sola palabra. También hay un verdadero disparate: *наркотического опьянения*, «intoxicación narcótica», acabó en *наркотического объединения*, «asociación narcótica».
 
 Más abajo en la lista, los errores apenas lo son. La referencia conserva *50 миль* (50 millas), que en el texto original iban entre paréntesis y que turbo se saltó. El normalizador convirtió el *29¾ на 24½* de la referencia en *293 4 на 241 2*. La propia referencia trae una errata, *чтобыу*, y *Цзюлун* y *тсю лун* son dos transliteraciones de Kowloon.
 
@@ -1153,25 +1153,25 @@ for lang, items in SETS.items():
 <pre class="tfs-printed" markdown="0"><code>en: 3.3 tokens per second of speech, 1.24 per word
 ru: 4.1 tokens per second of speech, 2.41 per word</code></pre>
 
-El inglés cuesta 3,3 tokens por segundo de habla y 1,24 por palabra; el ruso, 4,1 por segundo y 2,41 por palabra. El vocabulario es del tamaño del de GPT-2 y tiene que dar para 99 idiomas, de modo que una palabra rusa sale partida más o menos en el doble de trozos que una inglesa.
+El inglés cuesta 3,3 tokens por segundo de habla y 1,24 por palabra; el ruso, 4,1 por segundo y 2,41 por palabra. El vocabulario es del tamaño del de GPT-2 y tiene que alcanzar para 99 idiomas, de modo que una palabra rusa sale partida más o menos en el doble de trozos que una inglesa.
 
 El decodificador, que se ejecuta una vez por token, trabaja una cuarta parte más por cada segundo de habla rusa y tiene que acertar más trozos en cada palabra.
 
 ## 7. Grabaciones de más de 30 segundos
 {: id="7-recordings-longer-than-30-seconds"}
 
-Whisper oye 30 segundos de una vez y una conferencia dura una hora, así que el audio largo hay que cortarlo. Lo más obvio es cortar cada 30 segundos y transcribir los trozos por separado.
+Whisper oye 30 segundos de una vez y una conferencia dura una hora, así que hay que cortar el audio largo. Lo más obvio es cortar cada 30 segundos y transcribir los trozos por separado.
 
-De vez en cuando el corte cae en mitad de una palabra. Cada mitad la oye entonces una ventana distinta, y ninguna sabe qué se dijo antes de ella.
+De vez en cuando el corte cae en mitad de una palabra. Cada mitad queda entonces en una ventana distinta, y ninguna ventana sabe qué se dijo antes.
 
 El `transcribe()` de Whisper recorre la grabación *en secuencia*. Decodifica una ventana con marcas de tiempo. Si al último trozo de texto le falta la marca de cierre, es que el habla seguía más allá del final; entonces la ventana siguiente empieza en la última marca, y las palabras a medias se vuelven a oír enteras.
 
-El texto de la ventana anterior entra en el prompt detrás de un token `<|startofprev|>`, hasta 223 tokens, para que los nombres y la ortografía pasen de una a otra. Además, cada ventana se revisa. Si su texto es demasiado repetitivo o demasiado improbable, se decodifica otra vez con una temperatura más alta.
+El texto de la ventana anterior entra en el prompt detrás de un token `<|startofprev|>`, hasta 223 tokens, para que los nombres y la ortografía se mantengan de una ventana a otra. Además, cada ventana se revisa. Si su texto es demasiado repetitivo o demasiado improbable, se decodifica otra vez con una temperatura más alta.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/14/es/longform-light.png" width="760" alt="Una grabación larga se lee de 30 en 30 segundos. Whisper decodifica una ventana, la adelanta hasta el final del último segmento completo y vuelve a decodificar, con el texto anterior como prompt. Cada ventana se decodifica primero con temperatura 0; si la salida se repite (se comprime más de 2,4 veces) o es improbable (log-probabilidad media por debajo de −1), se intenta de nuevo con una temperatura más alta, hasta llegar a 1. Cuando la probabilidad de que no haya voz pasa de 0,6 y el texto es improbable, la ventana se da por silencio" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/14/es/longform-dark.png" width="760" alt="Una grabación larga se lee de 30 en 30 segundos. Whisper decodifica una ventana, la adelanta hasta el final del último segmento completo y vuelve a decodificar, con el texto anterior como prompt. Cada ventana se decodifica primero con temperatura 0; si la salida se repite (se comprime más de 2,4 veces) o es improbable (log-probabilidad media por debajo de −1), se intenta de nuevo con una temperatura más alta, hasta llegar a 1. Cuando la probabilidad de que no haya voz pasa de 0,6 y el texto es improbable, la ventana se da por silencio" loading="lazy">
 
-*Demasiado repetitivo* se mide comprimiendo. Un decodificador atascado escribe la misma frase una y otra vez, y un texto así se comprime de maravilla. El código de OpenAI comprime el texto en UTF-8 con zlib y da la ventana por fallida si encoge más de 2,4 veces.
+*Demasiado repetitivo* se mide comprimiendo. Un decodificador atascado escribe la misma frase una y otra vez, y un texto así se comprime muy bien. El código de OpenAI comprime el texto en UTF-8 con zlib y da la ventana por fallida si encoge más de 2,4 veces.
 
 *Demasiado improbable* es una log-probabilidad media por token inferior a −1. Se prueban las temperaturas 0; 0,2; 0,4 y así hasta 1, y por encima de 0,5 el texto anterior ya no entra en el prompt.
 
@@ -1192,13 +1192,13 @@ print(f"a decoder stuck in a loop:  {compression_ratio(stuck):.2f}")
 <pre class="tfs-printed" markdown="0"><code>three ordinary transcripts: 1.58
 a decoder stuck in a loop:  8.00</code></pre>
 
-Tres transcripciones corrientes se comprimen 1,58 veces; un decodificador atascado, 8. La biblioteca sigue la misma
+El texto de tres transcripciones corrientes se comprime 1,58 veces; el de un decodificador atascado, 8. La biblioteca sigue la misma
 receta en su `generate`, con una diferencia que conviene conocer. En vez del texto comprime los identificadores de los
 tokens, a dos bytes por token, y por eso su umbral es 1,35 y no 2,4.
 
 Para probar la receta hacen falta grabaciones largas con una transcripción exacta. Las de LibriSpeech son trozos consecutivos de capítulos de audiolibros, así que basta con empalmar las primeras de un capítulo hasta reunir unos dos minutos para tener una grabación larga cuyo texto conocemos.
 
-Cada una la transcribimos de cuatro maneras. Dos cortan a ciegas cada 30 segundos, una sin marcas de tiempo y otra con ellas. Las otras dos van en secuencia, con ventanas que avanzan hasta la última marca, y la segunda añade el texto anterior en el prompt y los reintentos. Además de la tasa de error contamos las palabras perdidas y las añadidas.
+Transcribimos cada una de cuatro maneras. Dos cortan a ciegas cada 30 segundos, una sin marcas de tiempo y otra con ellas. Las otras dos van en secuencia, con ventanas que avanzan hasta la última marca, y la segunda añade el texto anterior en el prompt y los reintentos. Además de la tasa de error contamos las palabras perdidas y las añadidas.
 
 ```python
 libri["chapter"] = libri.id.str.rsplit("-", n=1).str[0]
@@ -1293,7 +1293,7 @@ La sorpresa está en la primera fila de cada modelo. Con cortes a ciegas y sin m
 
 Las palabras partidas en los bordes cuestan mucho menos. Cuando las ventanas avanzan hasta la última marca, small baja del 2,9% al 1,8% y tiny, del 6,8% al 5,8%. En audiolibros limpios el prompt y los reintentos aportan poco. Small pasa del 1,8% al 1,7% y tiny se queda igual.
 
-Estos son los pasajes más largos de la referencia que small se dejó al leer trozos de 30 segundos cortados a ciegas y
+Estos son los pasajes más largos de la referencia que small omitió al leer trozos de 30 segundos cortados a ciegas y
 sin marcas de tiempo:
 
 ```python
@@ -1327,7 +1327,7 @@ print(f"{len(runs)} stretches of six words or more in {len(recordings)} recordin
 62 words: well now ennis i declare you have a head and so has my stick on saturday mornings when the sodality met in the chapel to recite the little office his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses her eyes seemed to regard him with mild pity
 15 stretches of six words or more in 12 recordings</code></pre>
 
-Faltan frases enteras, hasta 84 palabras seguidas, y en la salida nada lo delata, porque la transcripción se reanuda tan tranquila más adelante. Sin marcas de tiempo el modelo escribe un solo bloque de texto para toda la ventana, y cuando la ventana está llena de habla, a veces cierra ese bloque antes de tiempo.
+Faltan frases enteras, hasta 84 palabras seguidas, y en la salida nada lo delata, porque la transcripción continúa sin aviso desde un punto posterior. Sin marcas de tiempo el modelo escribe un solo bloque de texto para toda la ventana, y cuando la ventana está llena de habla, a veces cierra ese bloque antes de tiempo.
 
 Con marcas escribe segmentos cortos, cada uno atado a su momento, y sigue hasta el final de la ventana. Por eso el `transcribe()` de OpenAI decodifica siempre con marcas de tiempo, y por eso la biblioteca rechaza el audio de más de 30 segundos si no se le pasa `return_timestamps=True`.
 
@@ -1336,9 +1336,9 @@ El método secuencial sale aquí de tres a cuatro veces más lento que el corte 
 ## 8. Cuando nadie habla
 {: id="8-when-nobody-speaks"}
 
-Vamos con el experimento del primer párrafo. Son cuatro grabaciones de 30 segundos sin ninguna voz. Una es silencio digital; otra, un siseo débil a −60 dB, como el de una habitación callada grabada con la ganancia subida; la tercera, un siseo fuerte a −20 dB; y la cuarta, unos acordes que se encienden y se apagan.
+Volvamos al experimento del primer párrafo. Son cuatro grabaciones de 30 segundos sin ninguna voz. Una es silencio digital; otra, un siseo débil a −60 dB, como el de una habitación silenciosa grabada con la ganancia subida; la tercera, un siseo fuerte a −20 dB; y la cuarta, unos acordes que se encienden y se apagan.
 
-Cada una pasa por tres modelos. Primero les decimos que hablan en inglés, luego que hablan en ruso, y al final dejamos que reconozcan ellos el idioma. Se decodifica como lo hace `transcribe()`, con marcas de tiempo.
+Cada una pasa por tres modelos. Primero les decimos que el audio está en inglés, luego que está en ruso, y al final dejamos que ellos mismos reconozcan el idioma. Se decodifica como lo hace `transcribe()`, con marcas de tiempo.
 
 ```python
 rng = np.random.default_rng(SEED)
@@ -1447,19 +1447,19 @@ display(table(pd.DataFrame(outputs_table)))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">recording</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">language</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">tiny</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">small</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">large-v3-turbo</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">digital silence</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">en</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">digital silence</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Редактор субтитров А.Синецкая Корректор А.Сухиашвили</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Редактор субтитров А.Семкин Корректор А.Егорова</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Продолжение следует...</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">digital silence</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">detected</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) [en] you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[en] you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[en] Thank you.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">faint hiss, −60 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">en</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) .</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">faint hiss, −60 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) Слышь, что я не знаю, что я не знаю. Я не знаю, что я не знаю. Я не знаю, что я не знаю. Я не знаю, что я не знаю. Я не знаю, что я не знаю.…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) Смешно.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Продолжение следует...</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">faint hiss, −60 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">detected</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[nn] I&#x27;m going to do a little bit of a little bit of a little bit of a little bit of a little bit of a little bit of a little bit of a little bit…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[cy] Yn ymwneud yw&#x27;r llwyddiad, yw&#x27;r llwyddiad yn ymwneud yw&#x27;r llwyddiad. Yn ymwneud yw&#x27;r llwyddiad, yw&#x27;r llwyddiad yn ymwneud yw&#x27;r llwyddiad. Yn…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[en] Thank you.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">loud hiss, −20 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">en</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) you</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) .</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">so</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">loud hiss, −20 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ДИНАМИЧНАЯ МУЗЫКА</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) Смешка.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Субтитры сделал DimaTorzok</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">loud hiss, −20 dB</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">detected</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) [nn] 1.5mm diapot</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[nn] වවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවව</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[en] so</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chords</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">en</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) .</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) I&#x27;m not sure what I&#x27;m doing here.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chords</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) ДИНАМИЧНАЯ МУЗЫКА</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Попадаем в панели. Попадаем в панели. Попадаем в панели. Попадаем в панели. Попадаем в панели. Попадаем в панели. Попадаем в панели. Попадае…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Продолжение следует...</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chords</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">detected</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(skipped) [en] .</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[jw] වවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවවව</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">[en] Thank you.</td></tr></tbody></table></div>
 
-En las 36 pruebas salió algo escrito, y en ninguna de las grabaciones se oye una sola voz. En inglés suelen ser cosas cortas y de aspecto inofensivo, como *you*, un punto, *Thank you.* o *so*.
+En las 36 pruebas los modelos escribieron algo, aunque en ninguna de las grabaciones se oye una sola voz. En inglés suelen ser salidas cortas y de aspecto inofensivo, como *you*, un punto, *Thank you.* o *so*.
 
-Cuando se les dice que hablan en ruso, tiny y small firman el silencio digital con los créditos de un redactor de subtítulos y un corrector, la misma plantilla con apellidos distintos. Turbo escribe *Продолжение следует…*, «continuará», y ante el siseo fuerte, *Субтитры сделал DimaTorzok*, «subtítulos hechos por DimaTorzok».
+Cuando se les dice que el audio está en ruso, tiny y small responden al silencio digital con los créditos de un redactor de subtítulos y un corrector, la misma plantilla con apellidos distintos. Turbo escribe *Продолжение следует…*, «continuará», y ante el siseo fuerte, *Субтитры сделал DimaTorzok*, «subtítulos hechos por DimaTorzok».
 
-Si el idioma lo eligen ellos, tiny y small oyen en el ruido noruego nynorsk, galés y javanés, y más de una vez llenan la ventana con un bucle. Turbo se decide por el inglés y casi siempre nos da las gracias.
+Si el idioma lo eligen ellos, tiny y small oyen nynorsk (una variante del noruego), galés y javanés en el ruido, y más de una vez llenan la ventana con un bucle. Turbo se decide por el inglés y casi siempre nos da las gracias.
 
-Las frases no salen del azar, y las dos de turbo son viejas conocidas. Quienes pasan por Whisper grabaciones largas
+Las frases no son aleatorias, y las dos de turbo son bien conocidas. Quienes transcriben con Whisper grabaciones largas
 llevan años coleccionándolas. Entre ellas están *Thank you for watching*; *Subtitles by the Amara.org community*, en una docena de
 idiomas (en español, «Subtítulos realizados por la comunidad de Amara.org»); *Untertitel im Auftrag des ZDF*,
 «subtítulos por encargo de la ZDF», en alemán; y en ruso, *Продолжение следует…*, *Субтитры сделал DimaTorzok* y
 *Редактор субтитров … Корректор …* con apellidos que van cambiando<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: OpenAI (2022–2024). Release notes of large-v2, large-v3 and large-v3-turbo: #661, #1762, #2363. Hallucination reports: #928, #1873, #2372.">6</a>]</sup>.
 
-Son los créditos y las despedidas de los subtítulos y los videos, el texto que acompaña el final callado de una película o de un clip.
+Son los créditos y las despedidas de los subtítulos y los videos, el texto que acompaña el final sin voces de una película o de un clip.
 
 OpenAI nunca ha contado de dónde sacó el audio, aparte de que era «audio emparejado con transcripciones en internet», así que la explicación es de la comunidad. Pero encaja. El modelo aprendió que a un tramo sin voz le suele corresponder justo ese texto.
 
@@ -1526,18 +1526,18 @@ Las notas de su publicación solo dicen que se ajustó con datos de transcripci�
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-La probabilidad de que no haya voz no sirve de detector de voz. `transcribe()` descarta una ventana solo cuando esa probabilidad es alta *y* el texto es improbable, de modo que una alucinación de la que el modelo esté seguro va derecha a la transcripción. Ponga un detector de voz delante de Whisper, o revise lo que escribió en los tramos donde nadie habla.
+La probabilidad de que no haya voz no sirve de detector de voz. `transcribe()` descarta una ventana solo cuando esa probabilidad es alta *y* el texto es improbable, de modo que una alucinación de la que el modelo esté seguro pasa directamente a la transcripción. Ponga un detector de voz delante de Whisper, o revise lo que escribió en los tramos donde nadie habla.
 </div>
 
-Otros han medido lo mismo a gran escala. Barański y sus colegas hicieron pasar por large-v3 un total de 301 317 grabaciones sin habla, sacadas de AudioSet, MUSAN, UrbanSound8K y FSD50K y completadas con ruido sintético, y en el 40,3% de los casos obtuvieron texto. La cuarta parte de esas salidas era *thank you*, y con un haz más ancho la cosa empeoraba<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Barański, M., Jasiński, J., Bartolewska, J., Kacprzak, S., Witkowski, M., &amp; Kowalczyk, K. (2025). Investigation of Whisper ASR hallucinations induced by non-speech audio. ICASSP 2025.">7</a>]</sup>.
+Otros han medido lo mismo a gran escala. Barański y sus colegas hicieron pasar por large-v3 un total de 301 317 grabaciones sin habla, sacadas de AudioSet, MUSAN, UrbanSound8K y FSD50K y completadas con ruido sintético, y en el 40,3% de los casos obtuvieron texto. La cuarta parte de esas salidas era *thank you*, y con un haz más ancho el resultado empeoraba<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Barański, M., Jasiński, J., Bartolewska, J., Kacprzak, S., Witkowski, M., &amp; Kowalczyk, K. (2025). Investigation of Whisper ASR hallucinations induced by non-speech audio. ICASSP 2025.">7</a>]</sup>.
 
-Wang y sus colegas se fijaron en los ruidos callejeros de UrbanSound8K, donde large-v3 escribió algo el 99,97% de las veces, y le achacan la mayor parte a tres de las veinte cabezas de autoatención del decodificador. Ajustaron solo esas tres con audio sin habla, y las alucinaciones bajaron más de un 80% mientras la tasa de error en LibriSpeech apenas se movía<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Wang, Y., Alhmoud, A., Alsahly, S., Alqurishi, M., &amp; Ravanelli, M. (2025). Calm-Whisper: reduce Whisper hallucination on non-speech by calming crazy heads down. Interspeech 2025.">8</a>]</sup>.
+Wang y sus colegas se fijaron en los ruidos callejeros de UrbanSound8K, donde large-v3 escribió algo el 99,97% de las veces, y atribuyen la mayor parte de esas alucinaciones a tres de las veinte cabezas de autoatención del decodificador. Ajustaron solo esas tres con audio sin habla, y las alucinaciones bajaron más de un 80% mientras la tasa de error en LibriSpeech apenas se movía<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Wang, Y., Alhmoud, A., Alsahly, S., Alqurishi, M., &amp; Ravanelli, M. (2025). Calm-Whisper: reduce Whisper hallucination on non-speech by calming crazy heads down. Interspeech 2025.">8</a>]</sup>.
 
-Donde más importa es en el habla real. En las transcripciones que hizo la API de OpenAI de grabaciones cortas de personas con afasia y sin ella, alrededor del 1,4% contenía frases inventadas, y el 38% de esas invenciones era dañino, con violencia de la que nadie había hablado, asociaciones falsas o una falsa voz de autoridad, como la de un agradecimiento o un enlace que nadie dijo<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Koenecke, A., Choi, A. S. G., Mei, K. X., Schellmann, H., &amp; Sloane, M. (2024). Careless Whisper: speech-to-text hallucination harms. FAccT 2024.">9</a>]</sup>.
+Donde más importa es en el habla real. En las transcripciones que hizo la API de OpenAI de grabaciones cortas de personas con afasia y sin ella, alrededor del 1,4% contenía frases inventadas, y el 38% de esas invenciones era dañino, con violencia de la que nadie había hablado, asociaciones falsas o una falsa voz de autoridad, como un agradecimiento o un enlace inventados<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Koenecke, A., Choi, A. S. G., Mei, K. X., Schellmann, H., &amp; Sloane, M. (2024). Careless Whisper: speech-to-text hallucination harms. FAccT 2024.">9</a>]</sup>.
 
 Los remedios prácticos están fuera del modelo. WhisperX corta el audio con un detector de voz y le da a Whisper solo
-las partes habladas<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Bain, M., Huh, J., Han, T., &amp; Zisserman, A. (2023). WhisperX: time-accurate speech transcription of long-form audio. Interspeech 2023.">10</a>]</sup>; faster-whisper lleva incorporado el detector Silero. El `transcribe()` de OpenAI ganó una
-opción, `hallucination_silence_threshold`, que se salta los tramos de silencio que rodean a las palabras con pinta de
+las partes habladas<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Bain, M., Huh, J., Han, T., &amp; Zisserman, A. (2023). WhisperX: time-accurate speech transcription of long-form audio. Interspeech 2023.">10</a>]</sup>; faster-whisper lleva incorporado el detector Silero. El `transcribe()` de OpenAI incorporó una
+opción, `hallucination_silence_threshold`, que se salta los tramos de silencio que rodean a las palabras que parecen una
 alucinación, aunque solo cuando están activadas las marcas de tiempo por palabra.
 
 ## 9. Cuándo se dijo cada palabra
@@ -1622,7 +1622,7 @@ Las seis cabezas enmarcadas dibujan una diagonal limpia. Cada token del texto at
 
 Algunas cabezas sin marco trazan diagonales igual de limpias, una de ellas ya en el primer bloque. Otras, como la 2 y la 5 del segundo bloque, atienden a los mismos pocos cuadros sea cual sea el token. La lista de OpenAI es una buena elección, pero también habrían servido otras.
 
-Para convertir la atención en tiempos, el código de OpenAI hace cuatro cosas, y las copiamos. Los pesos de cada cabeza se estandarizan a lo largo de los tokens, para que un cuadro cuente cuando destaca para un token y no para todos. Un filtro de mediana de siete cuadros de ancho quita los picos sueltos, y las seis cabezas se promedian.
+Para convertir la atención en tiempos, el código de OpenAI hace cuatro cosas, y las copiamos. Los pesos de cada cabeza se estandarizan a lo largo de los tokens, para que un cuadro cuente cuando destaca para un token y no para todos. Un filtro de mediana de siete cuadros de ancho quita los picos aislados, y las seis cabezas se promedian.
 
 Por último, el alineamiento temporal dinámico (DTW, por sus siglas en inglés) busca, de la esquina superior izquierda a la inferior derecha, el camino que reúne más atención. Solo puede moverse a la derecha, hacia abajo o en diagonal, es decir, las palabras van en orden y el tiempo nunca corre hacia atrás. Una palabra empieza donde el camino entra por primera vez en la fila de su primer token.
 
@@ -1710,24 +1710,24 @@ Turbo siguió los pasos de Distil-Whisper, que deja congelado el codificador gra
 
 La mayoría de los servicios ejecuta Whisper sin PyTorch. Para eso están faster-whisper, hecho sobre CTranslate2 y con pesos de 8 bits; whisper.cpp, en C++ puro, para computadoras portátiles y teléfonos; y WhisperX, que transcribe por lotes con detector de voz y alineamiento de palabras.
 
-**Quién lo relevó en la cima.** En el Open ASR Leaderboard de Hugging Face, que en noviembre de 2026 ordena 69 modelos
+**Quién ocupa ahora los primeros puestos.** En el Open ASR Leaderboard de Hugging Face, que en noviembre de 2026 ordena 69 modelos
 por su media en inglés sobre nueve conjuntos de prueba, dos de ellos privados, whisper-large-v3 ocupa el puesto 48,
 con una tasa de error media del 8,24% ([Open ASR Leaderboard](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard),
 v1.16.0).
 
-Los que van en cabeza son de tres clases. Unos llevan un codificador Conformer, con convolución y atención en cada bloque, y un decodificador ligero; así son Canary, de NVIDIA, y Transcribe, de Cohere ([Srivastav et al., 2025](https://arxiv.org/abs/2510.06961) encontraron que esta pareja da la mejor exactitud media).
+Los primeros de la lista son de tres clases. Unos llevan un codificador Conformer, con convolución y atención en cada bloque, y un decodificador ligero; así son Canary, de NVIDIA, y Transcribe, de Cohere ([Srivastav et al., 2025](https://arxiv.org/abs/2510.06961) encontraron que esta pareja da la mejor exactitud media).
 
 Otros prescinden del decodificador autorregresivo grande. Los modelos CTC no tienen ninguno, y a los transductores les queda una pequeña red de predicción. Entre ellos está Parakeet, de NVIDIA, que transcribe hasta 24 minutos de una pasada y en una GPU de centro de datos va miles de veces más rápido que el tiempo real.
 
-Y luego están los modelos de lenguaje con oído, que reciben la salida de un codificador de audio igual que los de la lección 13 recibían las imágenes. Voxtral, de Mistral, usa para eso el codificador de Whisper large-v3<sup class="cite">[<a href="#ref-12" id="cite-15" data-ref="12" aria-label="Referencia 12: Liu, A. H., Ehrenberg, A., Lo, A., et al. (2025). Voxtral. arXiv.">12</a>]</sup>, y del mismo modo están hechos Canary-Qwen, de NVIDIA, Granite Speech, de IBM, y Qwen3-ASR.
+Y luego están los modelos de lenguaje ampliados con audio, que reciben la salida de un codificador de audio igual que los de la lección 13 recibían las imágenes. Voxtral, de Mistral, usa para eso el codificador de Whisper large-v3<sup class="cite">[<a href="#ref-12" id="cite-15" data-ref="12" aria-label="Referencia 12: Liu, A. H., Ehrenberg, A., Lo, A., et al. (2025). Voxtral. arXiv.">12</a>]</sup>, y del mismo modo están hechos Canary-Qwen, de NVIDIA, Granite Speech, de IBM, y Qwen3-ASR.
 
 Cerca de un tercio de los modelos abiertos de la clasificación desciende todavía del codificador o de la arquitectura de Whisper.
 
-**En directo.** Whisper necesita la ventana entera de 30 segundos antes de empezar, cosa que va bien para archivos y mal para subtítulos en vivo. Moonshine cambió la ventana fija por posiciones rotatorias y prescindió del relleno, y su segunda versión atiende dentro de una ventana deslizante para poder trabajar sobre la marcha<sup class="cite">[<a href="#ref-13" id="cite-16" data-ref="13" aria-label="Referencia 13: Jeffries, N., King, E., Kudlur, M., Nicholson, G., Wang, J., &amp; Warden, P. (2024). Moonshine: speech recognition for live transcription and voice commands. arXiv.">13</a>, <a href="#ref-14" id="cite-17" data-ref="14" aria-label="Referencia 14: Kudlur, M., King, E., Wang, J., &amp; Warden, P. (2026). Moonshine v2: ergodic streaming encoder ASR for latency-critical speech applications. arXiv.">14</a>]</sup>.
+**En directo.** Whisper necesita la ventana entera de 30 segundos antes de empezar, algo que sirve para archivos, pero no para subtítulos en vivo. Moonshine cambió la ventana fija por posiciones rotatorias y prescindió del relleno, y su segunda versión atiende dentro de una ventana deslizante para poder transcribir en directo<sup class="cite">[<a href="#ref-13" id="cite-16" data-ref="13" aria-label="Referencia 13: Jeffries, N., King, E., Kudlur, M., Nicholson, G., Wang, J., &amp; Warden, P. (2024). Moonshine: speech recognition for live transcription and voice commands. arXiv.">13</a>, <a href="#ref-14" id="cite-17" data-ref="14" aria-label="Referencia 14: Kudlur, M., King, E., Wang, J., &amp; Warden, P. (2026). Moonshine v2: ergodic streaming encoder ASR for latency-critical speech applications. arXiv.">14</a>]</sup>.
 
 Los modelos de Kyutai y Voxtral Realtime tratan el reconocimiento como un flujo de texto que va detrás del audio con un retraso fijo<sup class="cite">[<a href="#ref-15" id="cite-18" data-ref="15" aria-label="Referencia 15: Zeghidour, N., Kharitonov, E., Orsini, M., et al. (2025). Streaming sequence-to-sequence learning with delayed streams modeling. arXiv.">15</a>]</sup>.
 
-La propia OpenAI anunció en agosto de 2026 que el modelo `whisper-1` de su API se apagará el 26 de febrero de 2027 y cederá el sitio a modelos de transcripción más nuevos, cuya arquitectura no ha publicado ([registro de cambios de OpenAI](https://developers.openai.com/api/docs/changelog)).
+La propia OpenAI anunció en agosto de 2026 que el modelo `whisper-1` de su API se apagará el 26 de febrero de 2027 y dará paso a modelos de transcripción más nuevos, cuya arquitectura no ha publicado ([registro de cambios de OpenAI](https://developers.openai.com/api/docs/changelog)).
 
 **Licencias y datos.** El código y los pesos de Whisper tienen licencia MIT en GitHub; las fichas de Hugging Face ponen Apache 2.0 en todos los modelos menos en turbo, donde ponen MIT. Las dos licencias admiten el uso comercial.
 
