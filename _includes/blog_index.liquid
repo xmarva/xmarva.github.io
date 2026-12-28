@@ -2,7 +2,7 @@
 {% comment %}
   The blog's list, shared by the home page and /blog/ so that the two are the same page: the pinned posts (front
   matter `featured: true`, in the order of `pin_order`) large above the category chips, one at a time in a carousel
-  that turns by itself, then the posts as rows, the cover's picture on the left
+  that turns by itself, under it the subscription to new articles, then the posts as rows, the cover's picture on the left
   (without the cover's title, which would repeat the post's) and the text on the right, its first line level with
   the picture's top edge and its date line with the bottom one. Lessons of a course get a small badge above the title. The chips' categories
   are in _data/blog.yml; a post can have several categories, and the first one is shown above its title. On the first
@@ -17,6 +17,10 @@
   to the neighbouring pages, if any), mode: "category" on a category's page (only the posts given, no chips, and no
   hidden heading, since the page has its own).
 {% endcomment %}
+{% if include.pinned %}
+  {% comment %} made before the lists below, since the form's own lang.liquid sets texts again {% endcomment %}
+  {% capture subscription %}{% include newsletter.liquid slim=true %}{% endcapture %}
+{% endif %}
 {% if names %}{% assign texts = own_texts | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
 {% assign pins = texts | where: 'featured', true | sort: 'pin_order' %}
 {% capture pinned_urls %}|{% for pin in pins %}{{ pin.url }}|{% endfor %}{% endcapture %}
@@ -316,6 +320,7 @@
       {% endif %}
     </section>
   {% endif %}
+  {{ subscription }}
 
   {% unless include.mode == 'category' %}
     <ul class="bh-chips" aria-label="{{ w.filter }}">
