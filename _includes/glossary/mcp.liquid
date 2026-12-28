@@ -1,0 +1,12 @@
+{%- comment -%}
+  One question that takes a tool, message by message, by the MCP specification of 2026-07-28. The messages between the
+  program and the server were recorded from the official Python SDK 2.4.1; _meta and a few service fields are left out.
+{%- endcomment -%}
+<figure class="gl-play gl-mcp" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-three" aria-hidden="true"><span>{{ page.play.model }}</span><span>{{ page.play.app }}</span><span>{{ page.play.server }}</span></div>
+  <ol class="gl-wires">{% for one in page.play.steps %}<li class="is-{{ one.way }}"><button type="button">{{ one.name }}</button></li>{% endfor %}</ol>
+  <p class="gl-says" aria-live="polite">{{ page.play.steps[0].says }}</p>
+  <pre class="gl-wire"><code>{{ page.play.steps[0].wire | escape }}</code></pre>
+  <div class="gl-buttons" hidden><button type="button" data-do="next">{{ page.play.next }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

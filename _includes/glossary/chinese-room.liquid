@@ -1,0 +1,15 @@
+{%- comment -%}
+  The reader sits in the room: a note comes in under the door, the rule book says which shapes to send back. After the
+  last note the page tells what the conversation was about.
+{%- endcomment -%}
+<figure class="gl-play gl-room" data-play="{{ page.play | jsonify | escape }}">
+  <p class="gl-asked"><b>{{ page.play.under }}</b><small></small></p>
+  <p class="gl-note" lang="zh-Hans">{{ page.play.talk[0].ask }}</p>
+  <div class="gl-book"><p class="gl-side">{{ page.play.book }}</p><table>{% for k in (0..3) %}{% case k %}{% when 0 %}{% assign n = 2 %}{% when 1 %}{% assign n = 0 %}{% when 2 %}{% assign n = 3 %}{% else %}{% assign n = 1 %}{% endcase %}<tr><td lang="zh-Hans">{{ page.play.talk[n].ask }}</td><td aria-hidden="true">→</td><td lang="zh-Hans">{{ page.play.talk[n].say }}</td></tr>{% endfor %}</table></div>
+  <p class="gl-side">{{ page.play.send }}</p>
+  <div class="gl-cards" lang="zh-Hans">{% for k in (0..3) %}{% case k %}{% when 0 %}{% assign n = 1 %}{% when 1 %}{% assign n = 3 %}{% when 2 %}{% assign n = 0 %}{% else %}{% assign n = 2 %}{% endcase %}<button type="button" data-n="{{ n }}">{{ page.play.talk[n].say }}</button>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <div class="gl-talk" hidden>{% for one in page.play.talk %}<p><span><b lang="zh-Hans">{{ one.ask }}</b><small>{{ one.ask_means }}</small></span><span><b lang="zh-Hans">{{ one.say }}</b><small>{{ one.say_means }}</small></span></p>{% endfor %}</div>
+  <div class="gl-buttons" hidden><button type="button" data-do="again">{{ page.play.again }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

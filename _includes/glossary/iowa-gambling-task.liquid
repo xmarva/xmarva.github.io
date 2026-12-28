@@ -1,0 +1,16 @@
+{%- comment -%}
+  The four decks of Bechara and colleagues (1994). The first ten cards of a deck come in the order of the experiment, the
+  later tens with the same penalties in another order. The game stops after a hundred cards, as it did there.
+{%- endcomment -%}
+<figure class="gl-play gl-decks" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-table4">{% assign names = "A,B,C,D" | split: "," %}{% for name in names %}<div><button type="button" data-deck="{{ forloop.index0 }}">{{ name }}</button><small></small><em hidden></em></div>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <svg class="gl-curve" viewBox="0 0 600 104" preserveAspectRatio="none" aria-hidden="true"><path class="gl-axis" d="M0 52H600"/><path class="gl-shape" d="M0 52H1"/></svg>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.money }}</dt><dd data-is="money">{{ page.play.loan }}</dd></div>
+    <div><dt>{{ page.play.cards }}</dt><dd data-is="cards">0</dd></div>
+    <div><dt>{{ page.play.good }}</dt><dd data-is="good">–</dd></div>
+  </dl>
+  <div class="gl-buttons" hidden><button type="button" data-do="show">{{ page.play.show }}</button><button type="button" data-do="again">{{ page.play.again }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

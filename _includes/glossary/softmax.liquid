@@ -1,0 +1,15 @@
+{%- comment -%}
+  The next token of GPT-2 (124M) after one phrase at nineteen temperatures, 0.2 to 2.0: the seven likeliest words, the
+  rest of the vocabulary together, 24 words drawn at each and how many tokens hold 90% of the chances. The numbers are
+  in _data/glossary_play/softmax.json; assets/js/glossary.js follows the slider.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.softmax -%}
+<figure class="gl-play gl-soft" data-table="{{ data | jsonify | escape }}">
+  <p class="gl-asked"><b lang="en">Every morning I drink a cup of…</b><small>GPT-2</small></p>
+  <div class="gl-bars">{% for word in data.words %}<p><span lang="en">{{ word }}</span><i><b></b></i><small></small></p>{% endfor %}<p class="is-rest"><span>{{ page.play.other }}</span><i><b></b></i><small></small></p></div>
+  <label class="gl-slide" hidden><span>{{ page.play.temperature }} <b data-is="temperature"></b></span><input type="range" min="0" max="18" step="1" value="8"></label>
+  <p class="gl-side">{{ page.play.drawn }}</p>
+  <p class="gl-drawn" lang="en" aria-live="polite"></p>
+  <div class="gl-foot"><div class="gl-buttons" hidden><button type="button" data-do="again">{{ page.play.again }}</button></div><p class="gl-side">{{ page.play.half }} <b data-is="half"></b></p></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

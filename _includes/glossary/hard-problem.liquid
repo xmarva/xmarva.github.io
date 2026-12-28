@@ -1,0 +1,10 @@
+{%- comment -%}
+  Five answers to the hard problem in the first person. A press names the position and shows how many of the philosophers
+  asked in 2020 accept it or lean towards it (Bourget & Chalmers, 2023).
+{%- endcomment -%}
+<figure class="gl-play gl-hard">
+  <p class="gl-asked"><b>{{ page.play.ask }}</b></p>
+  <div class="gl-votes">{% for one in page.play.answers %}<button type="button" data-says="{{ one.says }}" data-share="{{ one.share }}"><span>{{ one.text }}</span><small><b>{{ one.name }}</b><i><em></em></i><u></u></small></button>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

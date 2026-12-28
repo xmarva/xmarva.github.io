@@ -1,0 +1,13 @@
+{%- comment -%}
+  32 of the 768 singular values of one gradient of GPT-2 (layer 6, the output of attention) after 0 to 8 steps of the
+  Newton–Schulz iteration of Muon. The numbers are in _data/glossary_play/muon.json.
+{%- endcomment -%}
+<figure class="gl-play gl-muon" data-table="{{ site.data.glossary_play.muon | jsonify | escape }}">
+  <div class="gl-columns" aria-hidden="true">{% for k in (1..32) %}<i></i>{% endfor %}</div>
+  <p class="gl-ends"><span>{{ page.play.loud }}</span><span>{{ page.play.quiet }}</span></p>
+  <label class="gl-slide" hidden><span>{{ page.play.steps }} <b data-is="steps"></b></span><input type="range" min="0" max="8" step="1" value="0"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.share }}</dt><dd data-is="share"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

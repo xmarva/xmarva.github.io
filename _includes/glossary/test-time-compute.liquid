@@ -1,0 +1,16 @@
+{%- comment -%}
+  n attempts at one problem, each right with the chance p. The vote is right when more than half of the attempts are,
+  the check when at least one is; both chances are exact, the attempts themselves are drawn at random.
+{%- endcomment -%}
+<figure class="gl-play gl-tries" data-play="{{ page.play | jsonify | escape }}">
+  <label class="gl-slide" hidden><span>{{ page.play.chance }} <b data-is="chance"></b></span><input type="range" min="5" max="95" step="5" value="60" data-for="chance"></label>
+  <label class="gl-slide" hidden><span>{{ page.play.tries }} <b data-is="tries"></b></span><input type="range" min="0" max="24" step="1" value="3" data-for="tries"></label>
+  <div class="gl-attempts" aria-hidden="true"></div>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.vote }}</dt><dd data-is="vote"></dd></div>
+    <div><dt>{{ page.play.check }}</dt><dd data-is="check"></dd></div>
+  </dl>
+  <p class="gl-says" aria-live="polite"></p>
+  <div class="gl-buttons" hidden><button type="button" data-do="again">{{ page.play.again }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -1,0 +1,13 @@
+{%- comment -%}
+  The next word of GPT-2 (124M) after three phrases, alone and with a passage put before them. The numbers are in
+  _data/glossary_play/rag.json.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.rag -%}
+<figure class="gl-play gl-rag" data-table="{{ data | jsonify | escape }}">
+  <div class="gl-choose" role="group" data-for="ask" hidden>{% for one in page.play.asks %}<button type="button" data-kind="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one }}</button>{% endfor %}</div>
+  <p class="gl-passage" lang="en"></p>
+  <p class="gl-asked"><b lang="en">{{ data[0].ask }}…</b><small>GPT-2</small></p>
+  <div class="gl-bars">{% for one in data[0].alone %}<p><span lang="en">{{ one[0] }}</span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <div class="gl-choose" role="group" data-for="kind" hidden><button type="button" data-kind="alone" aria-pressed="true">{{ page.play.alone }}</button><button type="button" data-kind="found" aria-pressed="false">{{ page.play.found }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

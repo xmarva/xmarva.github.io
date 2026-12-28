@@ -1,0 +1,16 @@
+{%- comment -%}
+  A number in five formats, bit by bit. The formats and the rounding are computed in assets/js/glossary.js; a click flips
+  a bit. FP8 is E4M3, FP4 is E2M1, the element of NVFP4.
+{%- endcomment -%}
+<figure class="gl-play gl-bits" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" role="group" data-for="value" hidden>{% for one in page.play.values %}<button type="button" data-kind="{{ one.value }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <div class="gl-choose" role="group" data-for="format" hidden>{% assign formats = "FP32 BF16 FP16 FP8 FP4" | split: " " %}{% for one in formats %}<button type="button" data-kind="{{ one }}" aria-pressed="{% if one == 'BF16' %}true{% else %}false{% endif %}">{{ one }}</button>{% endfor %}</div>
+  <div class="gl-switches"></div>
+  <p class="gl-key"><span class="is-sign">{{ page.play.sign }}</span><span class="is-exponent">{{ page.play.exponent }}</span><span class="is-mantissa">{{ page.play.mantissa }}</span></p>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.kept }}</dt><dd data-is="kept"></dd></div>
+    <div><dt>{{ page.play.error }}</dt><dd data-is="off"></dd></div>
+    <div><dt>{{ page.play.most }}</dt><dd data-is="most"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

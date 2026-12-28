@@ -57,7 +57,7 @@ $$P(a \text{ gana a } b) = \sigma\big(r(a) - r(b)\big) \qquad L = -\log \sigma\b
 
 Aquí $$r$$ es la nota de una respuesta y $$\sigma$$, la sigmoide. Solo importa la diferencia, y cuanto mayor es, más segura es la predicción. Ralph Bradley y Milton Terry lo idearon en 1952, mucho antes de que las computadoras opinaran.
 
-## En qué se distingue DPO
+## En qué se distingue DPO {#rlhf-vs-dpo}
 
 | | RLHF | DPO |
 |---|---|---|

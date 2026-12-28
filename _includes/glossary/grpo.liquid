@@ -1,0 +1,10 @@
+{%- comment -%}
+  Eight attempts at 17 × 24. A click changes the grade of one; the bar beside it is its advantage, the grade minus the
+  mean of the group over the standard deviation, as in the DeepSeekMath paper.
+{%- endcomment -%}
+<figure class="gl-play gl-grpo" data-play="{{ page.play | jsonify | escape }}">
+  <p class="gl-asked"><b>17 × 24 = ?</b></p>
+  <div class="gl-group8">{% assign right = "1 0 0 1 0 0 0 0" | split: " " %}{% assign answers = "408 398 418 408 428 368 308 400" | split: " " %}{% for one in answers %}<button type="button" aria-pressed="{% if right[forloop.index0] == '1' %}true{% else %}false{% endif %}"><span>{{ one }}</span><i><b></b></i><small></small></button>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

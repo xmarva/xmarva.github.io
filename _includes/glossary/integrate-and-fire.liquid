@@ -1,0 +1,15 @@
+{%- comment -%}
+  The leaky integrate-and-fire neuron with the numbers of the human cell of the lesson on neurons (section 3): R 250 MΩ,
+  τ 24 ms, rest −60.4 mV, threshold where the cell starts to fire. "Tired" adds 36 pA of adaptation per spike that fades in
+  200 ms. data-cell holds the spikes of the living cell in one second at each current.
+{%- endcomment -%}
+<figure class="gl-play gl-lif" data-pa="10 50 70 90 110 130 150 170 190 210" data-cell="0 0 2 7 11 14 16 20 22 24">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="plain" aria-pressed="true">{{ page.play.plain }}</button><button type="button" data-kind="tired" aria-pressed="false">{{ page.play.tired }}</button></div>
+  <div class="gl-scope"><svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"><path class="gl-axis" d="M0 62H600"/><path class="gl-shape" d="M0 122H600"/></svg><small>{{ page.play.threshold }}</small></div>
+  <label class="gl-slide" hidden><span>{{ page.play.current }} <b data-is="current"></b></span><input type="range" min="0" max="9" step="1" value="3"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.model }}</dt><dd data-is="model">61</dd></div>
+    <div><dt>{{ page.play.cell }}</dt><dd data-is="cell">7</dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

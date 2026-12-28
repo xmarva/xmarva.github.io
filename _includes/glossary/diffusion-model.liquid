@@ -1,0 +1,12 @@
+{%- comment -%}
+  220 points on their way from noise to a drawing of a brain, 21 frames, by two small networks trained for this page: a
+  diffusion model (DDIM, 40 steps) and flow matching (40 Euler steps) from the same noise. The frames are in
+  _data/glossary_play/diffusion.json, a byte for each coordinate.
+{%- endcomment -%}
+<figure class="gl-play gl-noise" data-diffusion="{{ site.data.glossary_play.diffusion.diffusion }}" data-flow="{{ site.data.glossary_play.diffusion.flow }}">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="diffusion" aria-pressed="true">{{ page.play.diffusion }}</button><button type="button" data-kind="flow" aria-pressed="false">Flow matching</button></div>
+  <svg viewBox="0 0 600 400" role="img" aria-label="{{ page.play.picture }}"></svg>
+  <label class="gl-slide" hidden><span>{{ page.play.noise }} <b data-is="noise"></b></span><input type="range" min="0" max="20" step="1" value="0"></label>
+  <div class="gl-buttons" hidden><button type="button" data-do="play">{{ page.play.go }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -1,0 +1,12 @@
+{%- comment -%}
+  Three sentences token by token with the chance GPT-2 (124M) gave to each token and the one it held likeliest, in
+  _data/glossary_play/perplexity.json. The darker a token, the more bits of surprise it cost.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.perplexity -%}
+<figure class="gl-play gl-ppl" data-table="{{ data | jsonify | escape }}" data-says="{{ page.play.says }}" data-same="{{ page.play.same }}">
+  <div class="gl-choose" role="group" hidden>{% for one in page.play.kinds %}<button type="button" data-kind="{{ one.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <p class="gl-text" lang="en">{% for one in data.famous.t %}<span>{{ one[0] }}</span> {% endfor %}</p>
+  <p class="gl-says" aria-live="polite"></p>
+  <dl class="gl-facts"><div><dt>{{ page.play.value }}</dt><dd data-is="value">{{ data.famous.ppl }}</dd></div><div class="is-wide"><dt>{{ page.play.read }}</dt><dd data-is="read"></dd></div></dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -1,0 +1,12 @@
+{%- comment -%}
+  How many of a hundred runs get to the end when every step succeeds with the chance p: p to the power of the number of
+  steps, and 1 − (1 − p)² instead of p when a failed step is noticed and tried once more.
+{%- endcomment -%}
+<figure class="gl-play gl-agent" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="blind" aria-pressed="true">{{ page.play.blind }}</button><button type="button" data-kind="checked" aria-pressed="false">{{ page.play.checked }}</button></div>
+  <label class="gl-slide" hidden><span>{{ page.play.steps }} <b data-is="steps"></b></span><input type="range" min="1" max="60" step="1" value="20" data-for="steps"></label>
+  <label class="gl-slide" hidden><span>{{ page.play.chance }} <b data-is="chance"></b></span><input type="range" min="80" max="100" step="0.5" value="95" data-for="chance"></label>
+  <div class="gl-hundred" aria-hidden="true">{% for k in (1..100) %}<i></i>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

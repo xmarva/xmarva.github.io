@@ -58,6 +58,25 @@
   }
 }
 
+// five names stand in one line on a tablet too: the search keeps its glass and drops the keys
+@media (min-width: 768px) and (max-width: 899px) {
+  .navbar .navbar-nav .nav-link {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .navbar #search-toggle .nav-link {
+    font-size: 0;
+    line-height: 1.5rem;
+
+    .ti {
+      font-size: 1rem;
+      vertical-align: middle;
+    }
+  }
+}
+
 // the words that the styles write themselves
 html[lang="ru"] #markdown-content details.method > summary::before {
   content: "Способ";

@@ -1,0 +1,15 @@
+{%- comment -%}
+  The size of a Llama 3.1 file at eight levels of compression: parameters × bits per weight. The bits are measured by the
+  authors of llama.cpp on the 8B model (tools/quantize/README.md).
+{%- endcomment -%}
+<figure class="gl-play gl-gguf" data-play="{{ page.play | jsonify | escape }}" data-levels="Q2_K 3.1593|Q3_K_M 3.9960|Q4_K_S 4.6672|Q4_K_M 4.8944|Q5_K_M 5.7036|Q6_K 6.5633|Q8_0 8.5008|F16 16.0005">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="8.03" aria-pressed="true">Llama 3.1 8B</button><button type="button" data-kind="70.55" aria-pressed="false">70B</button><button type="button" data-kind="405.85" aria-pressed="false">405B</button></div>
+  <label class="gl-slide" hidden><span>{{ page.play.level }} <b data-is="level"></b></span><input type="range" min="0" max="7" step="1" value="3"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.file }}</dt><dd data-is="file"></dd></div>
+    <div><dt>{{ page.play.bits }}</dt><dd data-is="bits"></dd></div>
+    <div><dt>{{ page.play.less }}</dt><dd data-is="less"></dd></div>
+  </dl>
+  <div class="gl-memory">{% for one in page.play.machines %}<p data-memory="{{ one.memory }}"><span>{{ one.name }}</span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

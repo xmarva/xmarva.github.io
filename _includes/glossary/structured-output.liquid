@@ -1,0 +1,13 @@
+{%- comment -%}
+  GPT-2 (124M) writes JSON token by token while the grammar allows three answers only. At each step: its five likeliest
+  tokens, which of them the grammar allows, and the one it takes. The numbers are in _data/glossary_play/structured.json.
+{%- endcomment -%}
+<figure class="gl-play gl-json" data-table="{{ site.data.glossary_play.structured | jsonify | escape }}" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="without" aria-pressed="true">{{ page.play.without }}</button><button type="button" data-kind="with" aria-pressed="false">{{ page.play.with }}</button></div>
+  <p class="gl-asked" lang="en"><b>Review: The soup was cold and the waiter was rude.<br>Sentiment as JSON:</b></p>
+  <p class="gl-typed" lang="en" aria-live="polite"></p>
+  <label class="gl-slide" hidden><span>{{ page.play.token }} <b data-is="step"></b></span><input type="range" min="1" max="14" step="1" value="1"></label>
+  <div class="gl-bars">{% for k in (1..5) %}<p><span lang="en"></span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <p class="gl-says"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
