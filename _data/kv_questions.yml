@@ -1,0 +1,70 @@
+# The questions at the end of /tools/kv-cache-calculator/ in each language; the numbers come from the calculator itself
+en:
+  - q: How much VRAM does a model of 7 or 8 billion parameters need?
+    a: >-
+      In 16 bits the weights of such a model take about 16 GB, in Q4_K_M about five. Qwen3 8B in Q4_K_M with a conversation of
+      32 thousand tokens asks for 9.8 GB, so a card with 12 GB is enough. The same conversation with 16-bit weights takes 21.2 GB
+      and fits on an RTX 4090.
+  - q: And a model of 70 billion?
+    a: >-
+      Llama 3.3 70B weighs 141 GB as published and about 43 GB in Q4_K_M. Two RTX 4090s will hold it, but what is left over is enough for
+      only nine and a half thousand tokens of conversation, or for nineteen if the cache is kept in 8 bits. On one H100 it is far more at ease.
+  - q: Does quantizing the weights make the KV cache smaller?
+    a: >-
+      It doesn't. The cache lives apart from the weights and has a precision of its own, 16 bits unless you say otherwise.
+      In llama.cpp it is set by `--cache-type-k` and `--cache-type-v`. Eight bits halve the cache, and in the calculator you can see
+      what that buys.
+  - q: A mixture of experts uses a fraction of its weights at a time. Does it need less memory?
+    a: >-
+      Sadly, no. Nobody knows in advance which experts the next token will call, so all of them wait in memory. What gets cheaper is the
+      computation, and [the article on mixtures of experts](/blog/2026/mixture-of-experts/) shows by how much.
+  - q: Why does a 24 GB card hold 25.8 GB here?
+    a: >-
+      Makers of graphics cards count a gigabyte as 1024³ bytes, while Hugging Face and this page count it as a round billion.
+      An RTX 4090 has 24,564 MiB, which is 25.8 billion bytes. The model is the same, the ruler is different.
+  - q: What can I do if the model doesn't fit?
+    a: >-
+      Start with the weights, since Q4_K_M cuts them to less than a third and costs little in quality. Then move the cache to 8 bits. Then ask yourself
+      whether you really need a context of a hundred thousand tokens. The last resort is to leave some layers in ordinary memory, where the model
+      will run, though at a walking pace.
+  - q: Why does vLLM take almost the whole card for a small model?
+    a: >-
+      It reserves the memory for the cache in advance, about nine tenths of the card together with the weights, and hands it out to conversations as they come.
+      The share is set by `--gpu-memory-utilization`. The calculator shows how much the model needs, and vLLM how much it was allowed to take.
+  - q: Can I count a gated model, such as Meta's Llama, or a GGUF file?
+    a: >-
+      Yes. For a gated repository the calculator looks for an open copy by Unsloth, which has the same config, and for a GGUF or another quantized copy
+      it reads the config of the original model. It always says whose config it used.
+ru:
+  - q: Сколько видеопамяти нужно модели на 7–8 миллиардов параметров?
+    a: >-
+      В 16 битах веса такой модели занимают около 16 ГБ, в Q4_K_M примерно пять. Qwen3 8B в Q4_K_M с разговором на 32 тысячи токенов
+      просит 9,8 ГБ, и карты на 12 ГБ ей довольно. Тот же разговор при 16-битных весах займёт 21,2 ГБ и поместится на RTX 4090.
+  - q: А модели на 70 миллиардов?
+    a: >-
+      Llama 3.3 70B у авторов весит 141 ГБ, а в Q4_K_M около 43. Две RTX 4090 её вместят, но на разговор останется места
+      всего на девять с половиной тысяч токенов или на девятнадцать, если держать кэш в 8 битах. На одной H100 ей куда просторнее.
+  - q: Станет ли KV-кэш меньше, если сжать веса?
+    a: >-
+      Нет, кэш живёт отдельно от весов, и точность у него своя: 16 бит, пока вы не попросите иначе. В llama.cpp её задают ключи
+      `--cache-type-k` и `--cache-type-v`. Восемь бит уменьшают кэш вдвое, и в калькуляторе сразу видно, что это даёт.
+  - q: В смеси экспертов на каждый токен работает лишь малая часть весов. Памяти тоже нужно меньше?
+    a: >-
+      Увы, нет. Каких экспертов позовёт следующий токен, заранее никто не знает, и потому в памяти сидят все. Дешевеют только вычисления,
+      а насколько, разобрано в [статье о смеси экспертов](/blog/2026/mixture-of-experts/).
+  - q: Почему на карту в 24 ГБ здесь помещается 25,8 ГБ?
+    a: >-
+      Производители видеокарт считают гигабайтом 1024³ байт, а Hugging Face и эта страница ровно миллиард. У RTX 4090 24 564 МиБ,
+      или 25,8 миллиарда байт. Модель та же, линейка другая.
+  - q: Что делать, если модель не помещается?
+    a: >-
+      Начните с весов: Q4_K_M сокращает их больше чем втрое и на качестве сказывается мало. Затем переведите кэш в 8 бит. Затем спросите себя,
+      так ли нужен контекст в сто тысяч токенов. Последнее средство — оставить часть слоёв в обычной памяти: модель заработает, хотя и пешком.
+  - q: Почему vLLM занимает почти всю карту, даже если модель маленькая?
+    a: >-
+      Память под кэш он забирает заранее, вместе с весами выходит около девяти десятых карты, а потом раздаёт её разговорам по мере надобности.
+      Долю задаёт параметр `--gpu-memory-utilization`. Калькулятор показывает, сколько модели нужно, а vLLM занимает столько, сколько ему позволили.
+  - q: Посчитает ли калькулятор закрытую модель, например Llama от Meta, или файл GGUF?
+    a: >-
+      Посчитает. Для закрытого репозитория он найдёт открытую копию от Unsloth с той же конфигурацией, а для GGUF и других сжатых копий
+      прочтёт конфигурацию исходной модели. Чью именно он взял, всегда написано под таблицей карт.

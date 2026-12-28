@@ -2,20 +2,54 @@
 layout: page
 title: KV cache and GPU memory calculator
 permalink: /tools/kv-cache-calculator/
-description: "How much GPU memory a language model needs for its weights and its KV cache, for any Hugging Face model id: grouped-query attention, DeepSeek's latent attention, sliding windows and hybrid models, counted from the model's own config."
-seo_title: "KV cache and GPU memory calculator for Hugging Face LLMs"
+description: "How much GPU memory a language model takes together with its KV cache, how many conversations it can hold and which card is enough. Counts any model from Hugging Face."
+seo_title: "LLM VRAM calculator for model weights and KV cache"
+og_image: https://modelsofmind.com/assets/img/tools/kv-cache-calculator.png
+og_image_alt: KV cache and GPU memory calculator
 nav: false
 card_label: tool
+features:
+  - Memory for the weights and the KV cache of any model from Hugging Face
+  - The number of conversations at once and the longest context for every graphics card
+  - Sliding windows, latent and linear attention, Mamba
+  - Quantized weights and quantized cache
 ---
-
-<p class="kvc-lead">Type a model's id from the Hugging Face hub. The page reads the model's <code>config.json</code> in your browser and counts what one token costs in its cache, layer by layer, and how much memory the weights and the cache need together at the context length and number of conversations you choose. The arithmetic is the one written out in <a href="/blog/2026/transformer-architectures-08-kv/">lesson 8 of the architectures course</a>.</p>
 
 {% include kv_calculator.liquid %}
 
-<h2>How it is counted</h2>
+<h2 id="models">How much VRAM popular models need</h2>
 
-<p>A Transformer keeps a key and a value for every token in every layer that attends over the whole text. Per token and per such layer that is <code>2 × key-value heads × head size</code> numbers; models with grouped-query attention share each key-value head among several query heads, which is why their count of key-value heads, not of query heads, is what matters. DeepSeek's multi-head latent attention keeps one compressed vector and one rotary key per token instead, <code>kv_lora_rank + qk_rope_head_dim</code> numbers per layer, from which every head's key and value are rebuilt.</p>
+<p>The cache is counted here for one conversation of 32,768 tokens with 16-bit numbers. Packed weights are given in Q4_K_M, or as published where the authors have packed the model themselves, like gpt-oss or Kimi. The last column names the most modest card that holds such weights together with the cache. Click on a name, and the model opens in the calculator.</p>
 
-<p>Layers with a sliding window keep only the last window of tokens, so their cost stops growing at the window's length; the page reads which layers slide from <code>layer_types</code> or from the window pattern in the config. Hybrid models such as Granite 4.0 H, Nemotron-H, Jamba and Qwen3-Next have recurrent layers, Mamba or linear attention, whose state has a fixed size whatever the length: they add a few megabytes per conversation and are not counted here. The weights are the number of parameters the hub reports for the checkpoint, times the bytes per number you choose.</p>
+{% include kv_table.liquid %}
 
-<p>Not counted: activations during a forward pass, the framework's own memory, and the fragmentation that paged caches reduce. Leave a margin of ten to twenty percent. Gated repositories, such as Meta's own Llama, can't be read without signing in; their public copies by Unsloth carry the same config.</p>
+<p>
+  Qwen4 35B-A3B is heavier than its name. On top of the thirty-five billion parameters its authors added twenty billion for a table of n-grams and two
+  for predicting several tokens at once.
+</p>
+
+<h2 id="token">Why a token of one model weighs a hundred times more than another's</h2>
+
+<p>A token is a few letters, a handful of bytes of text. Llama 3.3 70B writes 328 kilobytes of notes on each of them and keeps the notes until the conversation ends. DeepSeek V4.1 Flash, a model ten times its size, makes do with three.</p>
+
+{% include kv_tokens.liquid %}
+
+<p>There are several ways to save. First the query heads began to share keys and values, as they do in <a href="/blog/2026/transformer-architectures-06-modern/">Qwen3 and other modern models</a>. DeepSeek came up with <a href="/blog/2026/transformer-architectures-08-kv/">latent attention</a>, which stores one compressed vector in place of the keys and values. Gemma and gpt-oss left full memory to a few layers and gave the others a window of a thousand tokens or fewer. Qwen, Nemotron and Granite went further still: most of their layers run <a href="/blog/2026/hybrid-attention/">linear attention</a> or <a href="/blog/2026/transformer-architectures-10-mamba/">Mamba</a>, whose state doesn't grow at all, even if you read them a novel.</p>
+
+<h2 id="formula">How to calculate the KV cache by hand</h2>
+
+<p>Every layer that looks at the whole text keeps a key and a value for each token it has read. That gives the formula.</p>
+
+<p class="kv-formula">2 × layers × key-value heads × head size × tokens × bytes per number</p>
+
+<p>Everything except the last two is written in the model's <code>config.json</code>. Llama 3.1 8B has 32 layers and 8 key-value heads of 128 numbers, so in 16 bits every token costs 2 × 32 × 8 × 128 × 2 = 131,072 bytes. A conversation of 8,192 tokens takes 1.1 GB, and the full context of 131,072 tokens takes 17.2 GB, more than the model itself.</p>
+
+<p>For models with latent attention, <code>kv_lora_rank + qk_rope_head_dim</code> replaces <code>2 × heads × size</code>; in DeepSeek V3 that is 512 + 64 = 576 numbers per layer. A layer with a sliding window is counted by the length of the window once the text has outgrown it. The state of Mamba and of linear attention doesn't depend on the length at all and usually takes about two megabytes per layer.</p>
+
+<p>The calculator does the same, layer by layer. Its numbers were compared with the real caches of 92 models in the transformers library, and on texts of three and of nine thousand tokens the difference never exceeded two percent. It leaves out intermediate results, the framework's own needs and the gaps between blocks of memory, and sets a tenth of the card aside for them.</p>
+
+<h2 id="questions">Common questions</h2>
+
+{% include kv_questions.liquid %}
+
+<p>The code behind all this is in <a href="/blog/2026/transformer-architectures-08-kv/">the lesson on the KV cache</a>, and the article <a href="/blog/2025/inference-optimization/">on LLM inference</a> shows where the rest of the memory and time go.</p>
