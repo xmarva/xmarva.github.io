@@ -1,0 +1,13 @@
+{%- comment -%}
+  A prompt of five parts. A changed part is computed anew together with everything after it; the parts before it are read
+  from the cache. The price of a request: 0.1 for a token from the cache, 1.25 for a token written to it, 1 for the question.
+{%- endcomment -%}
+<figure class="gl-play gl-prompt" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-parts">{% for one in page.play.parts %}<button type="button" data-tokens="{{ one.tokens }}" aria-pressed="false"><b>{{ one.name }}</b><span>{{ one.about }}</span><small></small></button>{% endfor %}</div>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.read }}</dt><dd data-is="read"></dd></div>
+    <div><dt>{{ page.play.anew }}</dt><dd data-is="anew"></dd></div>
+    <div><dt>{{ page.play.price }}</dt><dd data-is="price"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

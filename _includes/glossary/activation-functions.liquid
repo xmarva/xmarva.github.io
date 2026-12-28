@@ -1,0 +1,13 @@
+{%- comment -%}
+  Four activation functions: the value and the slope at the point of the slider. Computed in assets/js/glossary.js.
+{%- endcomment -%}
+<figure class="gl-play gl-act">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="relu" aria-pressed="true">ReLU</button><button type="button" data-kind="gelu" aria-pressed="false">GELU</button><button type="button" data-kind="silu" aria-pressed="false">SiLU</button><button type="button" data-kind="sigmoid" aria-pressed="false">{{ page.play.sigmoid }}</button></div>
+  <svg viewBox="0 0 600 260" aria-hidden="true"><path class="gl-axis" d="M0 200H600M300 0V260"/><path class="gl-shape" d=""/><path class="gl-tangent" d=""/><circle r="6"/></svg>
+  <label class="gl-slide" hidden><span>x <b data-is="x"></b></span><input type="range" min="-40" max="40" step="1" value="10"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.value }}</dt><dd data-is="value"></dd></div>
+    <div><dt>{{ page.play.slope }}</dt><dd data-is="slope"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

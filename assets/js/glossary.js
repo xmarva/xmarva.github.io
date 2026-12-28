@@ -1131,4 +1131,569 @@
       restart();
     });
   });
+
+  // ---- shared by the pictures of the fourth batch
+  const load = (figure) => JSON.parse(figure.dataset.table);
+  const on = (figure, part) => figure.querySelector(part);
+  const all = (figure, part) => Array.from(figure.querySelectorAll(part));
+  const chosenIn = (figure, act) => all(figure, ".gl-choose").forEach((row) => choice(figure, (one) => act(row.dataset.for, one.kind), row));
+  const bars = (rows, items) =>
+    rows.forEach(function (row, k) {
+      const [name, share, className] = items[k];
+      row.className = className || "";
+      row.querySelector("span").textContent = name;
+      row.querySelector("b").style.width = share + "%";
+      row.querySelector("small").textContent = percent(share, share < 9.5 && share >= 0.05 ? 1 : 0);
+    });
+  // the same numbers in the same order at every visit
+  const sameChance = function (seed) {
+    return function () {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  // ---- RAG: the next word of GPT-2 without a passage and with one
+  document.querySelectorAll(".gl-rag").forEach(function (figure) {
+    const data = load(figure);
+    const rows = all(figure, ".gl-bars p");
+    const passage = on(figure, ".gl-passage");
+    const chosen = { ask: 0, kind: "alone" };
+
+    chosenIn(figure, function (what, kind) {
+      chosen[what] = kind;
+      const one = data[chosen.ask];
+      passage.textContent = one.passage;
+      passage.classList.toggle("is-away", chosen.kind === "alone");
+      on(figure, ".gl-asked b").textContent = one.ask + "…";
+      bars(rows, one[chosen.kind]);
+    });
+  });
+
+  // ---- HNSW: a small index over 220 points and a walk through it
+  document.querySelectorAll(".gl-hnsw").forEach(function (figure) {
+    const words = play(figure);
+    const picture = on(figure, "svg");
+    const slider = on(figure, "input");
+    const next = sameChance(7);
+    const far = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+    const points = [];
+    while (points.length < 220) {
+      const point = { x: 14 + 572 * next(), y: 14 + 312 * next() };
+      if (points.every((other) => far(point, other) > 300)) points.push(point);
+    }
+    points.forEach((point, k) => (point.level = k < 8 ? 2 : k < 48 ? 1 : 0));
+    // the neighbours of a point on a level: the near ones, each closer to the point than to a neighbour already taken
+    const near = [0, 1, 2].map(function (level) {
+      const here = points.filter((point) => point.level >= level);
+      const links = new Map(here.map((point) => [point, new Set()]));
+      here.forEach(function (point) {
+        const taken = [];
+        here
+          .filter((other) => other !== point)
+          .sort((a, b) => far(a, point) - far(b, point))
+          .forEach((other) => taken.length < 5 && taken.every((one) => far(one, other) > far(point, other)) && taken.push(other));
+        taken.forEach((other) => links.get(point).add(other) && links.get(other).add(point));
+      });
+      return links;
+    });
+    // a place where the quickest search stops one step short of the nearest point, and a wider one doesn't
+    let asked = { x: 299, y: 281 };
+
+    const edges = svg("path", { class: "gl-edges", d: Array.from(near[0], ([a, links]) => Array.from(links, (b) => `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`).join("")).join("") });
+    const walk = svg("g", {});
+    const dots = points.map((point) => svg("circle", { cx: point.x.toFixed(1), cy: point.y.toFixed(1), r: [2.6, 4, 6][point.level] }));
+    const target = svg("path", { class: "gl-target", d: "M-9 0H9M0 -9V9" });
+    picture.append(edges, walk, ...dots, target);
+
+    const search = function (ef) {
+      const seen = new Map();
+      const look = (point) => seen.get(point) || seen.set(point, far(point, asked)).get(point);
+      let here = points[0];
+      const steps = [];
+      look(here);
+      for (let level = 2; level > 0; level--) {
+        for (let moved = true; moved; ) {
+          moved = false;
+          near[level].get(here).forEach((other) => look(other));
+          const best = Array.from(near[level].get(here)).reduce((a, b) => (look(b) < look(a) ? b : a), here);
+          if (best !== here) {
+            steps.push([here, best, level]);
+            here = best;
+            moved = true;
+          }
+        }
+      }
+      // the lowest level keeps ef best points and stops when none of them has a closer neighbour
+      const from = new Map([[here, null]]);
+      let queue = [here];
+      let best = [here];
+      while (queue.length) {
+        queue.sort((a, b) => look(a) - look(b));
+        const point = queue.shift();
+        if (best.length >= ef && look(point) > look(best[best.length - 1])) break;
+        near[0].get(point).forEach(function (other) {
+          if (from.has(other)) return;
+          from.set(other, point);
+          if (best.length < ef || look(other) < look(best[best.length - 1])) {
+            queue.push(other);
+            best = best.concat(other).sort((a, b) => look(a) - look(b)).slice(0, ef);
+          }
+        });
+      }
+      for (let point = best[0]; from.get(point); point = from.get(point)) steps.push([from.get(point), point, 0]);
+      return { found: best[0], seen, steps };
+    };
+
+    const update = function () {
+      const ef = 2 ** Number(slider.value);
+      const { found, seen, steps } = search(ef);
+      const nearest = points.reduce((a, b) => (far(b, asked) < far(a, asked) ? b : a));
+      walk.replaceChildren(...steps.map(([a, b, level]) => svg("path", { class: "is-" + level, d: `M${a.x} ${a.y}L${b.x} ${b.y}` })));
+      dots.forEach((dot, k) => dot.setAttribute("class", points[k] === found ? "is-found" : points[k] === nearest ? "is-missed" : seen.has(points[k]) ? "is-seen" : ""));
+      target.setAttribute("transform", `translate(${asked.x} ${asked.y})`);
+      tell(figure, "ef", number(ef));
+      tell(figure, "compared", number(seen.size));
+      tell(figure, "all", number(points.length));
+      tell(figure, "hit", found === nearest ? words.found : words.missed);
+    };
+
+    picture.addEventListener("click", function (event) {
+      const box = picture.getBoundingClientRect();
+      asked = { x: ((event.clientX - box.left) / box.width) * 600, y: ((event.clientY - box.top) / box.height) * 340 };
+      update();
+    });
+    on(figure, "[data-do]").addEventListener("click", function () {
+      asked = { x: 30 + 540 * Math.random(), y: 30 + 280 * Math.random() };
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide", ".gl-buttons");
+    update();
+  });
+
+  // ---- an agent: how many runs of a hundred get to the end
+  document.querySelectorAll(".gl-agent").forEach(function (figure) {
+    const words = play(figure);
+    const dots = all(figure, ".gl-hundred i");
+    const sliders = all(figure, "input");
+    let checked = false;
+
+    const update = function () {
+      const [steps, chance] = sliders.map((slider) => Number(slider.value));
+      const p = chance / 100;
+      const reach = Math.round(100 * (checked ? 1 - (1 - p) ** 2 : p) ** steps);
+      tell(figure, "steps", number(steps));
+      tell(figure, "chance", percent(chance, chance % 1 ? 1 : 0));
+      dots.forEach((dot, k) => dot.classList.toggle("is-on", k < reach));
+      on(figure, ".gl-says").textContent = fill(words.says, { reach: number(reach) });
+    };
+
+    choice(figure, function (one) {
+      checked = one.kind === "checked";
+      update();
+    });
+    sliders.forEach((slider) => slider.addEventListener("input", update));
+    show(figure, ".gl-slide");
+    update();
+  });
+
+  // ---- MCP: one question, message by message
+  document.querySelectorAll(".gl-mcp").forEach(function (figure) {
+    const words = play(figure);
+    const lines = all(figure, ".gl-wires li");
+    const button = on(figure, "[data-do]");
+    let step = 0;
+
+    const go = function (k) {
+      step = k;
+      lines.forEach(function (line, n) {
+        line.classList.toggle("is-on", n === k);
+        line.classList.toggle("is-ahead", n > k);
+      });
+      on(figure, ".gl-says").textContent = words.steps[k].says;
+      on(figure, ".gl-wire code").textContent = words.steps[k].wire;
+      button.textContent = k === lines.length - 1 ? words.again : words.next;
+    };
+
+    lines.forEach((line, k) => line.firstElementChild.addEventListener("click", () => go(k)));
+    button.addEventListener("click", () => go((step + 1) % lines.length));
+    show(figure, ".gl-buttons");
+    go(0);
+  });
+
+  // ---- structured output: five likeliest tokens and what the grammar allows
+  document.querySelectorAll(".gl-json").forEach(function (figure) {
+    const data = load(figure);
+    const words = play(figure);
+    const rows = all(figure, ".gl-bars p");
+    const slider = on(figure, "input");
+    const visible = (token) => token.replace(/ /g, "␣").replace(/\n/g, "↵");
+    let kind = "without";
+
+    const update = function () {
+      const steps = data[kind];
+      const k = Number(slider.value) - 1;
+      const step = steps[k];
+      const typed = on(figure, ".gl-typed");
+      typed.replaceChildren(
+        steps
+          .slice(0, k)
+          .map((one) => one.pick)
+          .join("")
+          .trimStart(),
+        make("b", step.pick)
+      );
+      tell(figure, "step", number(k + 1));
+      bars(
+        rows,
+        step.top.map(([token, share, allowed]) => [visible(token), share, allowed ? "is-allowed" : "is-forbidden"])
+      );
+      on(figure, ".gl-says").textContent = fill(words.says, { allowed: number(step.n), pick: visible(step.pick), chance: step.p < 0.01 ? words.under : percent(step.p, step.p < 9.5 ? 2 : 0) });
+    };
+
+    choice(figure, function (one) {
+      kind = one.kind;
+      slider.max = data[kind].length;
+      slider.value = 1;
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
+
+  // ---- prompt caching: a changed part takes everything below it out of the cache
+  document.querySelectorAll(".gl-prompt").forEach(function (figure) {
+    const words = play(figure);
+    const parts = all(figure, ".gl-parts button");
+    const sizes = parts.map((part) => Number(part.dataset.tokens));
+    const last = parts.length - 1;
+
+    const change = function (k) {
+      const sum = (from, to) => sizes.slice(from, to).reduce((a, b) => a + b, 0);
+      const read = sum(0, k);
+      const anew = sum(k, last);
+      parts.forEach(function (part, n) {
+        part.classList.toggle("is-kept", n < k);
+        part.setAttribute("aria-pressed", n === k);
+        part.querySelector("small").textContent = n < k ? words.kept : n === k ? words.changed : words.after;
+      });
+      tell(figure, "read", number(read));
+      tell(figure, "anew", number(anew + sizes[last]));
+      tell(figure, "price", percent((100 * (0.1 * read + 1.25 * anew + sizes[last])) / sum(0), 0));
+    };
+
+    parts.forEach((part, k) => part.addEventListener("click", () => change(k)));
+    change(last);
+  });
+
+  // ---- test-time compute: a vote and a check over n attempts
+  // a chance close to one is not rounded up to certainty
+  const sure = (share) => (share > 99.99 ? "> " + percent(99.99, 2) : percent(share, share > 99.9 ? 2 : share > 99 || share < 1 ? 1 : 0));
+  document.querySelectorAll(".gl-tries").forEach(function (figure) {
+    const words = play(figure);
+    const sliders = all(figure, "input");
+
+    const update = function () {
+      const p = Number(sliders[0].value) / 100;
+      const n = 2 * Number(sliders[1].value) + 1;
+      // the chance of k right attempts, one from another
+      let part = (1 - p) ** n;
+      let vote = 0;
+      for (let k = 0; k <= n; k++) {
+        if (k > n / 2) vote += part;
+        part *= (((n - k) / (k + 1)) * p) / (1 - p);
+      }
+      const tries = Array.from({ length: n }, () => Math.random() < p);
+      const right = tries.filter(Boolean).length;
+      tell(figure, "chance", percent(100 * p, 0));
+      tell(figure, "tries", number(n));
+      tell(figure, "vote", sure(100 * vote));
+      tell(figure, "check", sure(100 * (1 - (1 - p) ** n)));
+      on(figure, ".gl-attempts").replaceChildren(...tries.map((one) => make("i", "", one ? "is-on" : "")));
+      on(figure, ".gl-says").textContent = fill(right > n / 2 ? words.won : words.lost, { right: number(right), n: number(n) });
+    };
+
+    sliders.forEach((slider) => slider.addEventListener("input", update));
+    on(figure, "[data-do]").addEventListener("click", update);
+    show(figure, ".gl-slide", ".gl-buttons");
+    update();
+  });
+
+  // ---- GRPO: the grades of a group and the push each answer gets
+  document.querySelectorAll(".gl-grpo").forEach(function (figure) {
+    const words = play(figure);
+    const answers = all(figure, "button");
+
+    const update = function () {
+      const grades = answers.map((one) => Number(one.getAttribute("aria-pressed") === "true"));
+      const right = grades.reduce((a, b) => a + b, 0);
+      const mean = right / grades.length;
+      const spread = Math.sqrt(mean * (1 - mean));
+      answers.forEach(function (one, k) {
+        const push = spread ? (grades[k] - mean) / spread : 0;
+        const bar = one.querySelector("b");
+        bar.style.width = (50 * Math.abs(push)) / 2.65 + "%";
+        bar.style.left = push < 0 ? 50 - (50 * Math.abs(push)) / 2.65 + "%" : "50%";
+        one.querySelector("small").textContent = (push < 0 ? "\u2212" : push > 0 ? "+" : "") + number(Math.abs(push), push ? 2 : 0);
+      });
+      on(figure, ".gl-says").textContent = fill(spread ? words.says : right ? words.easy : words.hard, { right: number(right) });
+    };
+
+    answers.forEach((one) =>
+      one.addEventListener("click", function () {
+        one.setAttribute("aria-pressed", one.getAttribute("aria-pressed") !== "true");
+        update();
+      })
+    );
+    update();
+  });
+
+  // ---- number formats: the bits of a number
+  document.querySelectorAll(".gl-bits").forEach(function (figure) {
+    const words = play(figure);
+    const switches = on(figure, ".gl-switches");
+    // bits of the exponent, bits of the mantissa, and the largest number where no infinity is kept
+    const formats = { FP32: [8, 23], BF16: [8, 7], FP16: [5, 10], FP8: [4, 3, 448], FP4: [2, 1, 6] };
+    const chosen = { value: "3.14159265", format: "BF16" };
+    let bits = [];
+
+    const largest = ([e, m, top]) => top || (2 - 2 ** -m) * 2 ** (2 ** (e - 1) - 1);
+    const encode = function (value, format) {
+      const [e, m, top] = format;
+      const bias = 2 ** (e - 1) - 1;
+      let power = Math.max(value ? Math.floor(Math.log2(value)) : 1 - bias, 1 - bias);
+      const scaled = value / 2 ** (power - m);
+      let whole = Math.floor(scaled);
+      const rest = scaled - whole;
+      if (rest > 0.5 || (rest === 0.5 && whole % 2)) whole += 1;
+      if (whole === 2 ** (m + 1)) {
+        whole /= 2;
+        power += 1;
+      }
+      let exponent = whole < 2 ** m ? 0 : power + bias;
+      let mantissa = whole % 2 ** m;
+      if (whole * 2 ** (power - m) > largest(format)) {
+        exponent = 2 ** e - 1;
+        mantissa = top ? (e === 4 ? 6 : 1) : 0;
+      }
+      return [0].concat(...[[exponent, e], [mantissa, m]].map(([part, size]) => Array.from({ length: size }, (_, k) => Math.floor(part / 2 ** (size - 1 - k)) % 2)));
+    };
+    const decode = function (list, [e, m, top]) {
+      const read = (part) => part.reduce((sum, bit) => 2 * sum + bit, 0);
+      const exponent = read(list.slice(1, e + 1));
+      const mantissa = read(list.slice(e + 1));
+      const sign = list[0] ? -1 : 1;
+      if (exponent === 2 ** e - 1 && (!top || (e === 4 && mantissa === 7))) return mantissa ? NaN : sign * Infinity;
+      return sign * (exponent ? (1 + mantissa / 2 ** m) * 2 ** (exponent - 2 ** (e - 1) + 1) : (mantissa / 2 ** m) * 2 ** (2 - 2 ** (e - 1)));
+    };
+    const plain = (value) => (value < 0 ? "\u2212" : "") + number(Math.abs(value), Math.min(7, Math.max(0, 6 - Math.floor(Math.log10(Math.abs(value) || 1))))).replace(/([.,]\d*?)0+$/, "$1").replace(/[.,]$/, "");
+    const written = function (value) {
+      if (Number.isNaN(value)) return "NaN";
+      if (!Number.isFinite(value)) return value < 0 ? "−∞" : "∞";
+      if (!value || (Math.abs(value) >= 1e-3 && Math.abs(value) < 1e6)) return plain(value);
+      const power = Number(value.toExponential(3).split("e")[1]);
+      return plain(Number((value / 10 ** power).toFixed(3))) + "·10" + String(power).replace(/./g, (one) => (one === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[one]));
+    };
+
+    const update = function () {
+      const format = formats[chosen.format];
+      const wanted = Number(chosen.value);
+      const kept = decode(bits, format);
+      switches.replaceChildren(
+        ...bits.map(function (bit, k) {
+          const one = make("button", String(bit), k ? (k <= format[0] ? "is-exponent" : "is-mantissa") : "is-sign");
+          one.type = "button";
+          one.addEventListener("click", function () {
+            bits[k] = 1 - bits[k];
+            update();
+            switches.children[k].focus();
+          });
+          return one;
+        })
+      );
+      const off = (100 * Math.abs(kept - wanted)) / wanted;
+      tell(figure, "kept", written(kept));
+      tell(figure, "off", Number.isFinite(off) ? (off < 0.0001 ? words.none : off > 999 ? words.much : percent(off, off < 0.095 ? 3 : off < 9.5 ? 1 : 0)) : words.much);
+      tell(figure, "most", written(largest(format)));
+    };
+
+    chosenIn(figure, function (what, kind) {
+      chosen[what] = kind;
+      bits = encode(Number(chosen.value), formats[chosen.format]);
+      update();
+    });
+  });
+
+  // ---- GGUF: the size of a file and the memory it takes
+  document.querySelectorAll(".gl-gguf").forEach(function (figure) {
+    const words = play(figure);
+    const levels = figure.dataset.levels.split("|").map((one) => one.split(" "));
+    const slider = on(figure, "input");
+    let billions = 8.03;
+
+    const update = function () {
+      const [name, bits] = levels[slider.value];
+      const size = (billions * bits) / 8;
+      const short = (value) => fill(words.size, { size: number(value, value < 99.5 ? 1 : 0) });
+      tell(figure, "level", name);
+      tell(figure, "file", short(size));
+      tell(figure, "bits", number(Number(bits), 1));
+      tell(figure, "less", bits < 15 ? fill(words.times, { times: number(16 / bits, 1) }) : "–");
+      all(figure, ".gl-memory p").forEach(function (row) {
+        const fits = size < Number(row.dataset.memory);
+        row.classList.toggle("is-over", !fits);
+        row.querySelector("b").style.width = Math.min(100, (100 * size) / row.dataset.memory) + "%";
+        row.querySelector("small").textContent = fits ? percent((100 * size) / row.dataset.memory, 0) : words.over;
+      });
+    };
+
+    choice(figure, function (one) {
+      billions = Number(one.kind);
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+    update();
+  });
+
+  // ---- activation functions: the value and the slope
+  document.querySelectorAll(".gl-act").forEach(function (figure) {
+    const slider = on(figure, "input");
+    const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+    // the normal distribution, Abramowitz and Stegun 26.2.17
+    const below = function (x) {
+      const t = 1 / (1 + 0.2316419 * Math.abs(x));
+      const tail = (Math.exp(-(x * x) / 2) / Math.sqrt(2 * Math.PI)) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+      return x < 0 ? tail : 1 - tail;
+    };
+    const functions = { relu: (x) => Math.max(0, x), gelu: (x) => x * below(x), silu: (x) => x * sigmoid(x), sigmoid };
+    const place = (x, y) => `${(300 + 75 * x).toFixed(1)} ${(200 - 50 * y).toFixed(1)}`;
+    const signedTo = (value) => (value < -0.005 ? "\u2212" : "") + number(Math.abs(value), 2);
+    let kind = "relu";
+
+    const update = function () {
+      const f = functions[kind];
+      const x = Number(slider.value) / 10;
+      const slope = kind === "relu" ? Number(x > 0) : (f(x + 1e-3) - f(x - 1e-3)) / 2e-3;
+      const curve = Array.from({ length: 161 }, (_, k) => k / 20 - 4);
+      on(figure, ".gl-shape").setAttribute("d", "M" + curve.map((at) => place(at, f(at))).join("L"));
+      const reach = 1.1 / Math.hypot(1, slope);
+      on(figure, ".gl-tangent").setAttribute("d", `M${place(x - reach, f(x) - slope * reach)}L${place(x + reach, f(x) + slope * reach)}`);
+      const [cx, cy] = place(x, f(x)).split(" ");
+      const dot = on(figure, "circle");
+      dot.setAttribute("cx", cx);
+      dot.setAttribute("cy", cy);
+      tell(figure, "x", (x < 0 ? "\u2212" : "") + number(Math.abs(x), 1));
+      tell(figure, "value", signedTo(f(x)));
+      tell(figure, "slope", signedTo(slope));
+    };
+
+    choice(figure, function (one) {
+      kind = one.kind;
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
+
+  // ---- distillation: what the teacher thinks of a digit
+  document.querySelectorAll(".gl-digits").forEach(function (figure) {
+    const data = load(figure);
+    const rows = all(figure, ".gl-bars p");
+    const slider = on(figure, "input");
+    let one = data[0];
+
+    all(figure, "canvas").forEach(function (canvas, k) {
+      const pen = canvas.getContext("2d");
+      data[k].pixels.forEach(function (ink, at) {
+        pen.fillStyle = `rgba(20, 20, 24, ${ink / 16})`;
+        pen.fillRect(at % 8, Math.floor(at / 8), 1, 1);
+      });
+    });
+
+    const update = function () {
+      const heat = Number(slider.value) / 2;
+      const top = Math.max(...one.z);
+      const weights = one.z.map((z) => Math.exp((z - top) / heat));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      bars(
+        rows,
+        weights.map((weight, k) => [String(k), (100 * weight) / sum, k === one.is ? "is-true" : ""])
+      );
+      tell(figure, "temperature", number(heat, 1));
+      tell(figure, "label", String(one.is));
+    };
+
+    choice(figure, function (button) {
+      one = data[button.kind];
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
+
+  // ---- Muon: the strength of the directions of one gradient
+  document.querySelectorAll(".gl-muon").forEach(function (figure) {
+    const data = load(figure);
+    const columns = all(figure, ".gl-columns i");
+    const slider = on(figure, "input");
+
+    const update = function () {
+      const step = Number(slider.value);
+      columns.forEach((column, k) => (column.style.height = Math.max(0.6, (100 * data.values[step][k]) / 1.25) + "%"));
+      tell(figure, "steps", number(step));
+      tell(figure, "share", percent(100 * data.share[step], data.share[step] < 0.095 ? 1 : 0));
+    };
+
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+    update();
+  });
+
+  // ---- diffusion: points on their way from noise to a drawing
+  document.querySelectorAll(".gl-noise").forEach(function (figure) {
+    const picture = on(figure, "svg");
+    const slider = on(figure, "input");
+    const frames = {};
+    ["diffusion", "flow"].forEach((kind) => (frames[kind] = Uint8Array.from(atob(figure.dataset[kind]), (one) => one.charCodeAt(0))));
+    const count = frames.flow.length / 42;
+    const dots = Array.from({ length: count }, () => svg("circle", { r: 3 }));
+    let kind = "diffusion";
+    let clock = 0;
+    picture.append(...dots);
+
+    const update = function () {
+      const step = Number(slider.value);
+      const at = (k) => (frames[kind][2 * count * step + k] / 255) * 5.6 - 2.8;
+      dots.forEach(function (dot, k) {
+        dot.setAttribute("cx", (300 + 74 * at(2 * k)).toFixed(1));
+        dot.setAttribute("cy", (200 + 74 * at(2 * k + 1)).toFixed(1));
+      });
+      tell(figure, "noise", number(2 * step));
+    };
+    const stop = () => window.clearInterval(clock);
+
+    choice(figure, function (one) {
+      kind = one.kind;
+      update();
+    });
+    slider.addEventListener("input", function () {
+      stop();
+      update();
+    });
+    on(figure, "[data-do]").addEventListener("click", function () {
+      stop();
+      slider.value = 0;
+      update();
+      clock = window.setInterval(function () {
+        slider.value = Number(slider.value) + 1;
+        update();
+        if (Number(slider.value) === 20) stop();
+      }, 90);
+    });
+    show(figure, ".gl-slide", ".gl-buttons");
+  });
 })();

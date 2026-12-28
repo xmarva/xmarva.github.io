@@ -2129,6 +2129,670 @@ html[data-theme="dark"] .gl-table canvas {
   min-height: 3.2rem;
 }
 
+// ---------------------------------------------------------------- the pictures of the fourth batch
+// ---- RAG
+.gl-rag {
+  .gl-passage {
+    min-height: 3.4rem;
+    margin: 0 0 0.9rem;
+    padding: 0.5rem 0.9rem;
+    border-left: 2px solid var(--gl-chosen);
+    background: color-mix(in srgb, var(--gl-chosen) 7%, transparent);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    transition: opacity 0.2s;
+
+    &.is-away {
+      opacity: 0.4;
+    }
+  }
+
+  .gl-bars {
+    margin-bottom: 1.1rem;
+  }
+
+  .gl-choose:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .gl-bars span,
+  .gl-asked b {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+}
+
+// ---- HNSW
+.gl-hnsw {
+  svg {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+  }
+
+  circle {
+    fill: color-mix(in srgb, var(--g-ink) 26%, var(--global-bg-color));
+
+    &.is-seen {
+      fill: color-mix(in srgb, var(--gl-chosen) 55%, var(--global-bg-color));
+    }
+
+    &.is-found {
+      fill: var(--gl-chosen);
+      stroke: var(--gl-chosen);
+      stroke-width: 5;
+      stroke-opacity: 0.25;
+    }
+
+    &.is-missed {
+      fill: none;
+      stroke: var(--g-ink);
+      stroke-width: 1.4;
+    }
+  }
+
+  path {
+    fill: none;
+  }
+
+  .gl-edges {
+    stroke: color-mix(in srgb, var(--g-ink) 11%, transparent);
+    stroke-width: 0.8;
+  }
+
+  g path {
+    stroke: var(--gl-chosen);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+
+    &.is-1 {
+      stroke-width: 2.6;
+    }
+
+    &.is-2 {
+      stroke-width: 3.8;
+    }
+  }
+
+  .gl-target {
+    stroke: var(--g-ink);
+    stroke-width: 1.8;
+  }
+}
+
+// ---- an agent
+.gl .gl-hundred {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 5px;
+  margin-top: 1.3rem;
+
+  i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g-ink) 10%, transparent);
+    transition: background 0.15s;
+
+    &.is-on {
+      background: var(--gl-chosen);
+    }
+  }
+}
+
+.gl-agent .gl-slide span,
+.gl-tries .gl-slide span {
+  min-width: 11.4rem;
+}
+
+// ---- MCP: three columns and the messages between them
+.gl-mcp {
+  .gl-three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .gl-wires {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.15rem 0;
+    margin-top: 0.5rem;
+    list-style: none;
+
+    // the lines that hang from the three names
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(var(--g-line), var(--g-line)) 16.67% 0 / 1px 100% no-repeat;
+      background-image: linear-gradient(var(--g-line), var(--g-line)), linear-gradient(var(--g-line), var(--g-line)), linear-gradient(var(--g-line), var(--g-line));
+      background-position:
+        16.67% 0,
+        50% 0,
+        83.33% 0;
+      background-repeat: no-repeat;
+      background-size: 1px 100%;
+    }
+
+    li {
+      position: relative;
+      margin: 0;
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    .is-app-model,
+    .is-model-app {
+      grid-column: 2 / 4;
+    }
+
+    .is-app-server,
+    .is-server-app {
+      grid-column: 4 / 6;
+    }
+  }
+
+  .gl-wires button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0.18rem 0.6rem 0.3rem;
+    border: 0;
+    border-bottom: 1.4px solid color-mix(in srgb, var(--g-ink) 45%, transparent);
+    background: none;
+    color: var(--g-ink);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    text-align: center;
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -4.2px;
+      width: 7px;
+      height: 7px;
+      border: solid color-mix(in srgb, var(--g-ink) 45%, transparent);
+      border-width: 1.4px 1.4px 0 0;
+    }
+  }
+
+  .is-model-app button::after,
+  .is-app-server button::after {
+    right: 1px;
+    transform: rotate(45deg);
+  }
+
+  .is-app-model button::after,
+  .is-server-app button::after {
+    left: 1px;
+    transform: rotate(-135deg);
+  }
+
+  .is-ahead {
+    opacity: 0.3;
+  }
+
+  .is-on button {
+    border-color: var(--gl-chosen);
+    color: var(--gl-chosen);
+
+    &::after {
+      border-color: var(--gl-chosen);
+    }
+  }
+
+  .gl-wire {
+    min-height: 11.2rem;
+    margin: 0.7rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--g-ink) 4%, transparent);
+    color: var(--g-ink);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+
+    code {
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-size: inherit;
+      white-space: inherit;
+    }
+  }
+}
+
+// ---- structured output
+.gl-json {
+  .gl-asked b,
+  .gl-typed,
+  .gl-bars span {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .gl-typed {
+    min-height: 1.7rem;
+    margin-top: 0.5rem;
+
+    b {
+      padding: 0.1rem 0.15rem;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--gl-chosen) 14%, transparent);
+      color: var(--gl-chosen);
+      font-weight: 500;
+      white-space: pre;
+    }
+  }
+
+  .is-forbidden {
+    color: var(--g-muted);
+
+    span {
+      text-decoration: line-through;
+      text-decoration-color: color-mix(in srgb, var(--g-ink) 55%, transparent);
+    }
+
+    b {
+      background: color-mix(in srgb, var(--g-ink) 26%, transparent);
+    }
+  }
+}
+
+// ---- prompt caching
+.gl .gl-parts {
+  display: grid;
+  gap: 4px;
+
+  button {
+    display: grid;
+    grid-template-columns: 9.6rem 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: baseline;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--gl-chosen) 13%, transparent);
+    color: var(--g-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    text-align: left;
+
+    &:hover {
+      border-color: var(--gl-chosen);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--gl-chosen);
+    }
+  }
+
+  b {
+    font-weight: 500;
+  }
+
+  span,
+  small {
+    color: var(--g-muted);
+    font-size: 0.84rem;
+  }
+
+  .is-kept {
+    background: color-mix(in srgb, var(--g-ink) 5%, transparent);
+  }
+}
+
+// ---- test-time compute
+.gl .gl-attempts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 4.6rem;
+  margin-top: 1.2rem;
+  align-content: flex-start;
+
+  i {
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1.4px solid color-mix(in srgb, var(--g-ink) 30%, transparent);
+    border-radius: 50%;
+
+    &.is-on {
+      border-color: var(--gl-chosen);
+      background: var(--gl-chosen);
+    }
+  }
+}
+
+.gl-tries .gl-slide:first-child {
+  margin-top: 0;
+}
+
+.gl-tries .gl-attempts {
+  margin-bottom: -0.4rem;
+}
+
+.gl-tries .gl-facts,
+.gl-act .gl-facts {
+  grid-template-columns: 1fr 1fr;
+}
+
+// ---- GRPO
+.gl .gl-group8 {
+  display: grid;
+  gap: 3px;
+  margin-top: 0.8rem;
+
+  button {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr 3.6rem;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.22rem 0;
+    border: 0;
+    background: none;
+    color: var(--g-muted);
+    font: inherit;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+
+    &::before {
+      content: none;
+    }
+
+    &:hover span {
+      border-color: var(--gl-chosen);
+    }
+
+    &[aria-pressed="true"] span {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--gl-chosen) 14%, transparent);
+      color: var(--gl-chosen);
+      font-weight: 500;
+    }
+  }
+
+  span {
+    padding: 0.1rem 0;
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  i {
+    position: relative;
+    height: 0.62rem;
+    border-radius: 3px;
+    background: linear-gradient(var(--g-muted), var(--g-muted)) 50% 0 / 1px 100% no-repeat color-mix(in srgb, var(--g-ink) 5%, transparent);
+  }
+
+  b {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: color-mix(in srgb, var(--g-ink) 38%, transparent);
+    transition: 0.15s;
+  }
+
+  [aria-pressed="true"] b {
+    background: var(--gl-chosen);
+  }
+
+  small {
+    font-size: 0.84rem;
+    text-align: right;
+  }
+}
+
+// ---- number formats
+.gl-bits {
+  .gl-choose + .gl-choose {
+    margin-top: -0.7rem;
+  }
+}
+
+.gl .gl-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 4.6rem;
+  align-content: flex-start;
+
+  button {
+    width: 1.75rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    color: var(--g-ink);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1.4px var(--gl-chosen);
+    }
+  }
+}
+
+.gl .gl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin-top: 0.6rem;
+  color: var(--g-muted);
+  font-size: 0.84rem;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  span::before {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 3px;
+  }
+}
+
+.gl-bits {
+  .gl-switches .is-sign,
+  .is-sign::before {
+    background: color-mix(in srgb, var(--g-ink) 24%, transparent);
+  }
+
+  .gl-switches .is-exponent,
+  .is-exponent::before {
+    background: color-mix(in srgb, var(--gl-chosen) 32%, transparent);
+  }
+
+  .gl-switches .is-mantissa,
+  .is-mantissa::before {
+    background: color-mix(in srgb, var(--g-ink) 8%, transparent);
+  }
+}
+
+// ---- GGUF
+.gl .gl-memory {
+  display: grid;
+  gap: 0.34rem;
+  margin-top: 1.2rem;
+  font-size: 0.9rem;
+
+  p {
+    display: grid;
+    grid-template-columns: 13.4rem 1fr 6.2rem;
+    gap: 0.8rem;
+    align-items: center;
+    line-height: 1.4;
+  }
+
+  i {
+    height: 0.62rem;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--g-ink) 5%, transparent);
+  }
+
+  b {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gl-chosen);
+    transition: width 0.15s;
+  }
+
+  small {
+    color: var(--g-muted);
+    font-size: 0.82rem;
+    text-align: right;
+  }
+
+  .is-over {
+    color: var(--g-muted);
+
+    b {
+      background: color-mix(in srgb, var(--g-ink) 22%, transparent);
+    }
+  }
+}
+
+// ---- activation functions
+.gl-act {
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  path {
+    fill: none;
+  }
+
+  .gl-axis {
+    stroke: var(--g-line);
+  }
+
+  .gl-shape {
+    stroke: color-mix(in srgb, var(--g-ink) 62%, transparent);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+
+  .gl-tangent {
+    stroke: var(--gl-chosen);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  circle {
+    fill: var(--gl-chosen);
+  }
+}
+
+// ---- distillation
+.gl-digits {
+  .gl-choose {
+    gap: 0.6rem;
+
+    button {
+      padding: 0.3rem;
+    }
+  }
+
+  canvas {
+    display: block;
+    width: 3.4rem;
+    height: 3.4rem;
+    image-rendering: pixelated;
+  }
+
+  .gl-bars {
+    gap: 0.14rem;
+
+    p {
+      grid-template-columns: 1rem 1fr 3.6rem;
+    }
+
+    .is-true span {
+      color: var(--gl-chosen);
+      font-weight: 600;
+    }
+  }
+
+  .gl-side {
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+  }
+}
+
+html[data-theme="dark"] .gl-digits canvas {
+  filter: invert(1);
+}
+
+// ---- Muon
+.gl .gl-columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 170px;
+  border-bottom: 1px solid var(--g-line);
+
+  i {
+    flex: 1;
+    border-radius: 2px 2px 0 0;
+    background: var(--gl-chosen);
+    transition: height 0.25s;
+  }
+}
+
+.gl .gl-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  color: var(--g-muted);
+  font-size: 0.84rem;
+}
+
+.gl-muon .gl-facts {
+  grid-template-columns: 1fr;
+}
+
+.gl-muon .gl-slide span {
+  min-width: 11.4rem;
+}
+
+// ---- diffusion
+.gl-noise {
+  svg {
+    display: block;
+    width: 100%;
+    max-height: 400px;
+  }
+
+  circle {
+    fill: var(--gl-chosen);
+    fill-opacity: 0.78;
+    transition:
+      cx 0.09s linear,
+      cy 0.09s linear;
+  }
+}
+
+// a numbered list in the text of a term
+.gl-term > ol:not(.gl-sources) {
+  margin-bottom: 1rem;
+}
+
 // ---------------------------------------------------------------- a term in a lesson and its card
 #markdown-content a.gl-word {
   color: inherit;
@@ -2431,6 +3095,59 @@ html[data-theme="dark"] .gl-table canvas {
 
     i {
       height: 1.35rem;
+    }
+  }
+
+  .gl .gl-hundred {
+    grid-template-columns: repeat(20, 1fr);
+    gap: 4px;
+  }
+
+  .gl-agent .gl-slide,
+  .gl-tries .gl-slide,
+  .gl-muon .gl-slide {
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+
+    input {
+      flex-basis: 100%;
+    }
+  }
+
+  .gl .gl-parts button {
+    grid-template-columns: 1fr auto;
+
+    span {
+      grid-row: 2;
+      grid-column: 1 / 3;
+    }
+  }
+
+  .gl .gl-memory p {
+    grid-template-columns: 1fr 5.4rem;
+
+    i {
+      grid-row: 2;
+      grid-column: 1 / 3;
+    }
+  }
+
+  .gl .gl-switches button {
+    width: 1.6rem;
+    height: 2rem;
+  }
+
+  .gl-mcp .gl-wires button {
+    padding: 0.18rem 0.1rem 0.3rem;
+    font-size: 0.62rem;
+  }
+
+  .gl-digits .gl-choose {
+    gap: 0.35rem;
+
+    canvas {
+      width: 2.7rem;
+      height: 2.7rem;
     }
   }
 }

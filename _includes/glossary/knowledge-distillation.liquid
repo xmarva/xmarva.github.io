@@ -1,0 +1,11 @@
+{%- comment -%}
+  Five digits of the scikit-learn set and what the teacher, five small networks together, thinks of them at a temperature.
+  The pixels and the logits are in _data/glossary_play/digits.json.
+{%- endcomment -%}
+<figure class="gl-play gl-digits" data-table="{{ site.data.glossary_play.digits | jsonify | escape }}">
+  <div class="gl-choose" role="group" hidden>{% for one in site.data.glossary_play.digits %}<button type="button" data-kind="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ page.play.digit }} {{ one.is }}"><canvas width="8" height="8"></canvas></button>{% endfor %}</div>
+  <label class="gl-slide" hidden><span>{{ page.play.temperature }} <b data-is="temperature"></b></span><input type="range" min="2" max="20" step="1" value="2"></label>
+  <div class="gl-bars">{% for k in (0..9) %}<p><span>{{ k }}</span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <p class="gl-side">{{ page.play.label }} <b data-is="label"></b></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

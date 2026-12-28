@@ -1,0 +1,15 @@
+{%- comment -%}
+  A small HNSW index over 220 points, built and searched in the browser by assets/js/glossary.js: a click asks for the
+  nearest point, and the search walks down the levels.
+{%- endcomment -%}
+<figure class="gl-play gl-hnsw" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-graph"><svg viewBox="0 0 600 340" role="img" aria-label="{{ page.play.picture }}"></svg></div>
+  <label class="gl-slide" hidden><span>ef <b data-is="ef">1</b></span><input type="range" min="0" max="4" step="1" value="0"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.compared }}</dt><dd data-is="compared"></dd></div>
+    <div><dt>{{ page.play.all }}</dt><dd data-is="all"></dd></div>
+    <div><dt>{{ page.play.hit }}</dt><dd data-is="hit"></dd></div>
+  </dl>
+  <div class="gl-buttons" hidden><button type="button" data-do="ask">{{ page.play.ask }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
