@@ -1,0 +1,11 @@
+{% comment %} Ready numbers for popular models on /tools/kv-cache-calculator/. The names open the model in the calculator above. {% endcomment %}
+{% include lang.liquid %}
+{% assign t = w.kvc.table %}
+<div class="kv-scroll">
+<table class="kv-table">
+<thead><tr><th scope="col">{{ t.model }}</th><th scope="col">{{ t.params }}</th><th scope="col">{{ t.file }}</th><th scope="col">{{ t.q4 }}</th><th scope="col">{{ t.cache }}</th><th scope="col">{{ t.card }}</th></tr></thead>
+<tbody>
+{% for m in site.data.kv_models.models %}{% assign n = m[lang] %}<tr><th scope="row"><a href="?model={{ m.id }}" data-model="{{ m.id }}" rel="nofollow">{{ m.name }}</a></th><td>{{ n.params }}</td><td>{{ n.file }}</td><td>{{ n.q4 | default: n.file }}</td><td>{{ n.cache }}</td><td>{{ n.card }}{% if n.size != "" %}<small>, {{ n.size }}</small>{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>

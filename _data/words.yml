@@ -78,40 +78,75 @@ en:
     send: Send
     sending: Sending…
     directly: Or write directly
-  kvc: # the calculator, _includes/kv_calculator.liquid; N and W stand for numbers
-    model: Model id
-    context: Context, tokens
-    batch: Conversations at once
-    cache_numbers: Cache numbers
+  kvc: # the calculator, _includes/kv_calculator.liquid; {n} and the like are filled in by assets/js/kv-calculator.js
+    model: Model
+    placeholder: Qwen/Qwen3-8B or a link to a Hugging Face page
+    try: For example
+    context: Context
+    tokens: tokens
+    chats: Conversations
     weights: Weights
-    bit16: 16-bit
-    bit8: 8-bit
-    bit4: 4-bit
-    count: Count
-    or: " or "
+    cache: Numbers in the cache
+    bits: { b16: 16-bit, q8: "8-bit, FP8 or Q8_0", q6: Q6_K, q5: Q5_K_M, q4: Q4_K_M }
+    published: as published
+    kv16: 16-bit
+    kv8: 8-bit
+    kv4: 4-bit
     units: [KB, MB, GB, TB]
-    latent: latent attention
-    multi_query: multi-query
-    grouped: grouped-query, N key-value heads
-    multi_head: multi-head
-    layers: [layers, layers]
-    sliding: N of them slide over W tokens
-    recurrent: N recurrent layers with a fixed state, not counted
-    per_token: cache per token, all layers
-    per_conversation: cache, one conversation of
-    cache: cache
-    conversations: [conversation, conversations]
-    weights_short: weights
-    parameters: B parameters
-    unknown: unknown
-    both: weights and cache
-    fits: fits
-    gpus: GPUs
-    legend: 'Grey: weights; red: the cache. "Fits" leaves a tenth of the card for activations and the framework.'
-    example: A model id looks like
-    loading: Reading
-    gated: "This repository is gated: its config can't be read without signing in. Try a public copy, for example unsloth/Meta-Llama-3.1-8B."
-    missing: No config.json found for
+    forms: { tokens: [token, tokens], chats: [conversation, conversations], cards: [card, cards] }
+    fits: "{total} in all, and one {card} is enough"
+    lacks: "{total} in all, which takes {n} × {card}"
+    only_cache: "The cache alone takes {cache}"
+    parts: The weights take {weights} and the cache {cache}.
+    room: The card has room for {n chats} of this length, or for one of {long tokens}.
+    room_one: A second conversation of this length won't fit, but this one can grow to {long tokens}.
+    room_full: This is the longest text the model can read, and {n chats} of that length would fit.
+    room_only: This is the longest text the model can read, and the card has room for one such conversation.
+    help: One card is enough if you
+    or: " or "
+    help_weights: take the weights in {q}
+    help_cache: keep the cache in {b} bits
+    help_both: take the weights in Q4_K_M and keep the cache in 8 bits
+    help_context: shorten the context to {n tokens}
+    help_chats: "keep {n chats}"
+    fewer: "One card won't hold this model whatever you do, but "
+    help_fewer: with the weights in Q4_K_M {n cards} will do
+    hopeless: No amount of squeezing will seat this model on one such card.
+    strip: { weights: weights, cache: cache, spare: set aside for the framework, free: free }
+    strip_hint: Click on the free part of the card to add conversations.
+    layers: "Of {n} layers, "
+    layers_all: "{n} layers, and every one remembers the whole text."
+    kinds:
+      full: "{n} remember the whole text"
+      window: "{n} remember the last {w tokens}"
+      packed: "{n} keep compressed notes on it"
+      state: "{n} keep a state of constant size"
+      none: "{n} have no cache of their own"
+    per_token: The next token will add {b} to the cache.
+    overtakes: At {n tokens} the cache weighs as much as the model.
+    layers_label: What each layer keeps for one conversation
+    card: Card
+    own: Your own card
+    own_one: "{n} GB card"
+    gb: GB
+    used: Filled
+    cards_needed: "takes {n}"
+    fit_chats: Conversations of this length
+    fit_long: Longest context
+    copy: Copy a link to this calculation
+    copied: The link is copied
+    loading: Reading {id}
+    from_copy: The repository is gated, so the config was read from its open copy, {id}.
+    from_parent: The repository is gated, so the config was read from the model it was made of, {id}.
+    from_base: This is a quantized copy, so the config was read from the original, {id}.
+    unchecked: The cache of {type} hasn't been compared with the model itself yet, so take it as an estimate.
+    no_weights: The repository doesn't say how large its weights are, so only the cache is counted.
+    gated: This repository is gated and has no open copy, so its config can't be read without signing in.
+    missing: Hugging Face has no open model {id} with a config.json. Check the name, or choose a model from the list.
+    offline: Hugging Face doesn't answer. The models in the table below are counted without it.
+    strange: The config of {id} doesn't look like one of a language model.
+    noscript: The calculator counts in your browser and needs JavaScript. Ready numbers for popular models are in the table below.
+    table: { model: Model, params: "Parameters, billions", file: Weights as published, q4: Packed weights, cache: Cache for 32K tokens, card: Card that is enough }
 ru:
   course: Курс
   lesson: урок
@@ -195,36 +230,76 @@ ru:
     sending: Отправляю…
     directly: Или напишите напрямую
   kvc:
-    model: Имя модели
-    context: Контекст, токенов
-    batch: Разговоров одновременно
-    cache_numbers: Числа в кэше
+    model: Модель
+    placeholder: Qwen/Qwen3-8B или ссылка на страницу Hugging Face
+    try: Например
+    context: Контекст
+    tokens: токенов
+    chats: Разговоров
     weights: Веса
-    bit16: 16 бит
-    bit8: 8 бит
-    bit4: 4 бита
-    count: Посчитать
-    or: ", "
+    cache: Числа в кэше
+    bits: { b16: 16 бит, q8: "8 бит, FP8 или Q8_0", q6: Q6_K, q5: Q5_K_M, q4: Q4_K_M }
+    published: как у авторов
+    kv16: 16 бит
+    kv8: 8 бит
+    kv4: 4 бита
     units: [КБ, МБ, ГБ, ТБ]
-    latent: латентное внимание
-    multi_query: одна голова ключей и значений на всех
-    grouped: "запросы сгруппированы, голов ключей и значений: N"
-    multi_head: обычное многоголовое внимание
-    layers: [слой, слоя, слоёв]
-    sliding: "из них со скользящим окном: N, размер окна в токенах: W"
-    recurrent: "из них рекуррентных с постоянным состоянием: N, они не учтены"
-    per_token: кэш на один токен, все слои
-    per_conversation: кэш одного разговора, токенов
-    cache: кэш
-    conversations: [разговор, разговора, разговоров]
-    weights_short: веса
-    parameters: " млрд параметров"
-    unknown: неизвестно
-    both: веса и кэш вместе
-    fits: хватит
-    gpus: GPU
-    legend: Серым показаны веса, красным кэш. «Хватит» значит, что десятая часть карты ещё останется активациям и фреймворку.
-    example: "Имя модели пишется так:"
-    loading: Читаю
-    gated: Репозиторий закрыт, и без входа его конфигурацию не прочесть. Попробуйте открытую копию, например unsloth/Meta-Llama-3.1-8B.
-    missing: Не нашёлся config.json для
+    forms:
+      tokens: [токен, токена, токенов]
+      tokens_of: [токена, токенов, токенов]
+      chats: [разговор, разговора, разговоров]
+      layers_of: [слоя, слоёв, слоёв]
+      cards: [карты, карт, карт]
+    fits: "Нужно {total}, хватит одной карты {card}"
+    lacks: "Нужно {total}, а это уже {n} × {card}"
+    only_cache: "Один только кэш займёт {cache}"
+    parts: Веса займут {weights}, кэш {cache}.
+    room: "Всего на карту войдёт {n chats} такой длины или один, но на {long tokens}."
+    room_one: Второй такой разговор уже не поместится, зато этот можно растянуть до {long tokens_of}.
+    room_full: "Длиннее текст модель не прочтёт, а таких разговоров на карту войдёт {n}."
+    room_only: Длиннее текст модель не прочтёт, и на карту войдёт один такой разговор.
+    help: Одной карты хватит, если
+    or: " или "
+    help_weights: взять веса в {q}
+    help_cache: хранить кэш в {b} битах
+    help_both: взять веса в Q4_K_M, а кэш хранить в 8 битах
+    help_context: сократить контекст до {n tokens_of}
+    help_chats: "оставить {n chats}"
+    fewer: "На одну такую карту модель не сядет, зато "
+    help_fewer: с весами в Q4_K_M хватит {n cards}
+    hopeless: Как веса ни сжимай, на одну такую карту эта модель не сядет.
+    strip: { weights: веса, cache: кэш, spare: запас для фреймворка, free: свободно }
+    strip_hint: Щёлкните по свободной части карты, и разговоров станет больше.
+    layers: "Из {n layers_of} "
+    layers_all: "Слоёв здесь {n}, и каждый помнит весь текст."
+    kinds:
+      full: "весь текст помнят {n}"
+      window: "последние {w tokens} помнят {n}"
+      packed: "сжатую запись текста ведут {n}"
+      state: "состоянием постоянного размера обходятся {n}"
+      none: "своего кэша нет у {n}"
+    per_token: Следующий токен добавит к кэшу {b}.
+    overtakes: На отметке в {n tokens} кэш по весу догоняет саму модель.
+    layers_label: Сколько хранит каждый слой для одного разговора
+    card: Карта
+    own: Своя карта
+    own_one: "на {n} ГБ"
+    gb: ГБ
+    used: Занято
+    cards_needed: "нужно {n}"
+    fit_chats: Разговоров такой длины
+    fit_long: Самый длинный контекст
+    copy: Скопировать ссылку на этот расчёт
+    copied: Ссылка скопирована
+    loading: Читаю {id}
+    from_copy: Репозиторий закрыт, поэтому конфигурация взята у открытой копии {id}.
+    from_parent: Репозиторий закрыт, поэтому конфигурация взята у модели, из которой его сделали, {id}.
+    from_base: Это сжатая копия, и конфигурация взята у исходной модели {id}.
+    unchecked: Кэш архитектуры {type} ещё не сверен с самой моделью, так что считайте это оценкой.
+    no_weights: Репозиторий не сообщает, сколько весят его веса, поэтому посчитан только кэш.
+    gated: Репозиторий закрыт, открытой копии у него нет, а без входа конфигурацию не прочесть.
+    missing: На Hugging Face не нашлось открытой модели {id} с файлом config.json. Проверьте имя или выберите модель из списка.
+    offline: Hugging Face не отвечает. Модели из таблицы ниже посчитаются и без него.
+    strange: Конфигурация {id} не похожа на языковую модель.
+    noscript: Калькулятор считает прямо в браузере, и ему нужен JavaScript. Готовые числа для популярных моделей стоят в таблице ниже.
+    table: { model: Модель, params: "Параметров, млрд", file: Веса как у авторов, q4: Сжатые веса, cache: Кэш на 32 тысячи токенов, card: Какой карты хватит }

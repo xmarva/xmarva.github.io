@@ -1,0 +1,6 @@
+{% comment %} What one more token adds to the cache of eleven models, from the heaviest to the lightest {% endcomment %}
+{% include lang.liquid %}
+{% assign heavy = site.data.kv_models.models | sort: 'share' | reverse %}
+<ul class="kv-tokens">
+{% for m in heavy %}{% assign n = m[lang] %}{% if n.why %}<li><b>{{ m.name }}</b><span><i style="--share: {{ m.share }}"></i>{{ n.token }}</span><small>{{ n.why }}</small></li>
+{% endif %}{% endfor %}</ul>

@@ -36,7 +36,7 @@
 /projects/ai-fashion-virtual-try-on-app/: "An AI virtual try-on app for digital and real clothes: pose estimation, garment warping, Stable Diffusion inpainting, 3D bodies and cloth simulation."
 /projects/cashierless-store/: "A cashierless store built on computer vision: ceiling cameras follow every shopper on the floor plan, see what they take and send a receipt at the door."
 /projects/medical-assistant/: "An AI medical assistant that reads the literature for a doctor: entities from articles mapped to medical vocabularies, a graph, and evidence ranking."
-/tools/kv-cache-calculator/: "How much GPU memory an LLM needs for its weights and KV cache, for any Hugging Face model: grouped-query and latent attention, sliding windows, hybrids."
+/tools/kv-cache-calculator/: "How much VRAM an LLM needs. Weights and KV cache of any Hugging Face model, conversations and context length on your GPU, and a table of popular models."
 /blog/category/machine-learning/: "Long reads on machine learning and LLMs by Eva Koroleva, with experiments and PyTorch code: Transformers, inference, fine-tuning, vision and speech."
 /blog/category/cognitive-science/: "Articles on cognitive science by Eva Koroleva: consciousness, the free energy principle, the brain compared with AI models, emotion and creativity."
 /blog/category/philosophy/: "Articles on the philosophy of mind and ethics by Eva Koroleva: the hard problem of consciousness, the computational theory of mind and game theory."

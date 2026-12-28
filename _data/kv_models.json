@@ -1,0 +1,902 @@
+{
+ "read": "2026-12-28",
+ "models": [
+  {
+   "id": "unsloth/Llama-3.2-3B-Instruct",
+   "name": "Llama 3.2 3B",
+   "params": 3212749824,
+   "file": 6425549967,
+   "token": 114688,
+   "spec": {
+    "type": "llama",
+    "checked": true,
+    "layers": 28,
+    "heads": 24,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0000000000000000000000000000"
+   },
+   "en": {
+    "params": "3.2",
+    "file": "6.4 GB",
+    "q4": "2.0 GB",
+    "cache": "3.8 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "115 KB"
+   },
+   "ru": {
+    "params": "3,2",
+    "file": "6,4 ГБ",
+    "q4": "2,0 ГБ",
+    "cache": "3,8 ГБ",
+    "card": "RTX 3060",
+    "size": "12 ГБ",
+    "token": "115 КБ"
+   },
+   "share": 35
+  },
+  {
+   "id": "unsloth/Meta-Llama-3.1-8B-Instruct",
+   "name": "Llama 3.1 8B",
+   "params": 8030261248,
+   "file": 16060580326,
+   "token": 131072,
+   "spec": {
+    "type": "llama",
+    "checked": true,
+    "layers": 32,
+    "heads": 32,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "00000000000000000000000000000000"
+   },
+   "en": {
+    "params": "8.0",
+    "file": "16.1 GB",
+    "q4": "4.9 GB",
+    "cache": "4.3 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "131 KB",
+    "why": "grouped-query attention, 32 layers"
+   },
+   "ru": {
+    "params": "8,0",
+    "file": "16,1 ГБ",
+    "q4": "4,9 ГБ",
+    "cache": "4,3 ГБ",
+    "card": "RTX 3060",
+    "size": "12 ГБ",
+    "token": "131 КБ",
+    "why": "запросы сгруппированы, 32 слоя"
+   },
+   "share": 40
+  },
+  {
+   "id": "Qwen/Qwen3-8B",
+   "name": "Qwen3 8B",
+   "params": 8190735360,
+   "file": 16381549654,
+   "token": 147456,
+   "spec": {
+    "type": "qwen3",
+    "checked": true,
+    "layers": 36,
+    "heads": 32,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 40960,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "8.2",
+    "file": "16.4 GB",
+    "q4": "5.0 GB",
+    "cache": "4.8 GB",
+    "card": "RTX 3060",
+    "size": "12 GB",
+    "token": "147 KB",
+    "why": "grouped-query attention, 36 layers"
+   },
+   "ru": {
+    "params": "8,2",
+    "file": "16,4 ГБ",
+    "q4": "5,0 ГБ",
+    "cache": "4,8 ГБ",
+    "card": "RTX 3060",
+    "size": "12 ГБ",
+    "token": "147 КБ",
+    "why": "запросы сгруппированы, 36 слоёв"
+   },
+   "share": 45
+  },
+  {
+   "id": "Qwen/Qwen3-14B",
+   "name": "Qwen3 14B",
+   "params": 14768307200,
+   "file": 29536702154,
+   "token": 163840,
+   "spec": {
+    "type": "qwen3",
+    "checked": true,
+    "layers": 40,
+    "heads": 40,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 40960,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "14.8",
+    "file": "29.5 GB",
+    "q4": "9.0 GB",
+    "cache": "5.4 GB",
+    "card": "T4",
+    "size": "16 GB",
+    "token": "164 KB"
+   },
+   "ru": {
+    "params": "14,8",
+    "file": "29,5 ГБ",
+    "q4": "9,0 ГБ",
+    "cache": "5,4 ГБ",
+    "card": "T4",
+    "size": "16 ГБ",
+    "token": "164 КБ"
+   },
+   "share": 50
+  },
+  {
+   "id": "openai/gpt-oss-20b",
+   "name": "gpt-oss 20B",
+   "params": 20914757184,
+   "file": 13761353259,
+   "token": 24576,
+   "spec": {
+    "type": "gpt_oss",
+    "checked": true,
+    "layers": 24,
+    "heads": 64,
+    "kv": 8,
+    "head": 64,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "window",
+      "near": 1024,
+      "span": 128
+     },
+     {
+      "type": "full",
+      "per": 1024
+     }
+    ],
+    "order": "010101010101010101010101"
+   },
+   "en": {
+    "params": "20.9",
+    "file": "13.8 GB",
+    "q4": "",
+    "cache": "0.8 GB",
+    "card": "RTX 5080",
+    "size": "16 GB",
+    "token": "24.6 KB"
+   },
+   "ru": {
+    "params": "20,9",
+    "file": "13,8 ГБ",
+    "q4": "",
+    "cache": "0,8 ГБ",
+    "card": "RTX 5080",
+    "size": "16 ГБ",
+    "token": "24,6 КБ"
+   },
+   "share": 7.5
+  },
+  {
+   "id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "name": "Mistral Small 3.2 24B",
+   "params": 24011361280,
+   "file": 48022858467,
+   "token": 163840,
+   "spec": {
+    "type": "mistral3",
+    "checked": true,
+    "layers": 40,
+    "heads": 32,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "24.0",
+    "file": "48.0 GB",
+    "q4": "14.7 GB",
+    "cache": "5.4 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "164 KB"
+   },
+   "ru": {
+    "params": "24,0",
+    "file": "48,0 ГБ",
+    "q4": "14,7 ГБ",
+    "cache": "5,4 ГБ",
+    "card": "RTX 4090",
+    "size": "24 ГБ",
+    "token": "164 КБ"
+   },
+   "share": 50
+  },
+  {
+   "id": "Qwen/Qwen3.8-27B",
+   "name": "Qwen3.8 27B",
+   "params": 27781427952,
+   "file": 55563118992,
+   "token": 65536,
+   "spec": {
+    "type": "qwen3_5",
+    "checked": true,
+    "layers": 64,
+    "heads": 24,
+    "kv": 4,
+    "head": 256,
+    "latent": 0,
+    "max": 262144,
+    "kinds": [
+     {
+      "type": "state",
+      "fixed": 3227648
+     },
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0001000100010001000100010001000100010001000100010001000100010001"
+   },
+   "en": {
+    "params": "27.8",
+    "file": "55.6 GB",
+    "q4": "17.0 GB",
+    "cache": "2.3 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "65.5 KB",
+    "why": "linear attention, every fourth layer full"
+   },
+   "ru": {
+    "params": "27,8",
+    "file": "55,6 ГБ",
+    "q4": "17,0 ГБ",
+    "cache": "2,3 ГБ",
+    "card": "RTX 4090",
+    "size": "24 ГБ",
+    "token": "65,5 КБ",
+    "why": "линейное внимание, полное в каждом четвёртом слое"
+   },
+   "share": 20
+  },
+  {
+   "id": "meta-models/Muse-Glimmer-1.5-30B",
+   "name": "Muse Glimmer 1.5 30B",
+   "params": 29776626688,
+   "file": 59553565388,
+   "token": 13312,
+   "spec": {
+    "type": "muse_glimmer",
+    "checked": true,
+    "layers": 52,
+    "heads": 32,
+    "kv": 2,
+    "head": 128,
+    "latent": 0,
+    "max": 1048576,
+    "kinds": [
+     {
+      "type": "window",
+      "near": 512,
+      "span": 2048
+     },
+     {
+      "type": "full",
+      "per": 512
+     }
+    ],
+    "order": "0001000100010001000100010001000100010001000100010001"
+   },
+   "en": {
+    "params": "29.8",
+    "file": "59.6 GB",
+    "q4": "18.2 GB",
+    "cache": "0.5 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "13.3 KB",
+    "why": "windows of 2,048 tokens and two key-value heads"
+   },
+   "ru": {
+    "params": "29,8",
+    "file": "59,6 ГБ",
+    "q4": "18,2 ГБ",
+    "cache": "0,5 ГБ",
+    "card": "RTX 4090",
+    "size": "24 ГБ",
+    "token": "13,3 КБ",
+    "why": "окна по 2 048 токенов и всего две головы ключей"
+   },
+   "share": 4.06
+  },
+  {
+   "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+   "name": "Nemotron 3 Nano 30B",
+   "params": 31577937344,
+   "file": 63157307568,
+   "token": 6144,
+   "spec": {
+    "type": "nemotron_h",
+    "checked": true,
+    "layers": 52,
+    "heads": 32,
+    "kv": 2,
+    "head": 128,
+    "latent": 0,
+    "max": 262144,
+    "kinds": [
+     {
+      "type": "state",
+      "fixed": 2146304
+     },
+     {
+      "type": "none"
+     },
+     {
+      "type": "full",
+      "per": 512
+     }
+    ],
+    "order": "0101021010102101010210101021010102101010102101010101"
+   },
+   "en": {
+    "params": "31.6",
+    "file": "63.2 GB",
+    "q4": "19.3 GB",
+    "cache": "0.3 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "6.1 KB",
+    "why": "Mamba, full attention in 6 layers of 52"
+   },
+   "ru": {
+    "params": "31,6",
+    "file": "63,2 ГБ",
+    "q4": "19,3 ГБ",
+    "cache": "0,3 ГБ",
+    "card": "RTX 4090",
+    "size": "24 ГБ",
+    "token": "6,1 КБ",
+    "why": "Mamba, полное внимание в 6 слоях из 52"
+   },
+   "share": 1.88
+  },
+  {
+   "id": "google/gemma-4-31B-it",
+   "name": "Gemma 4 31B",
+   "params": 31273088876,
+   "file": 62546458494,
+   "token": 81920,
+   "spec": {
+    "type": "gemma4",
+    "checked": true,
+    "layers": 60,
+    "heads": 32,
+    "kv": 16,
+    "head": 256,
+    "latent": 0,
+    "max": 262144,
+    "kinds": [
+     {
+      "type": "window",
+      "near": 8192,
+      "span": 1024
+     },
+     {
+      "type": "full",
+      "per": 4096
+     }
+    ],
+    "order": "000001000001000001000001000001000001000001000001000001000001"
+   },
+   "en": {
+    "params": "31.3",
+    "file": "62.5 GB",
+    "q4": "19.2 GB",
+    "cache": "3.5 GB",
+    "card": "RTX 4090",
+    "size": "24 GB",
+    "token": "81.9 KB",
+    "why": "windows of 1,024 tokens, 10 full layers of 60"
+   },
+   "ru": {
+    "params": "31,3",
+    "file": "62,5 ГБ",
+    "q4": "19,2 ГБ",
+    "cache": "3,5 ГБ",
+    "card": "RTX 4090",
+    "size": "24 ГБ",
+    "token": "81,9 КБ",
+    "why": "окна по 1 024 токена, полных слоёв 10 из 60"
+   },
+   "share": 25
+  },
+  {
+   "id": "Qwen/Qwen3-32B",
+   "name": "Qwen3 32B",
+   "params": 32762123264,
+   "file": 65524386890,
+   "token": 262144,
+   "spec": {
+    "type": "qwen3",
+    "checked": true,
+    "layers": 64,
+    "heads": 64,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 40960,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "32.8",
+    "file": "65.5 GB",
+    "q4": "20.1 GB",
+    "cache": "8.6 GB",
+    "card": "RTX 5090",
+    "size": "32 GB",
+    "token": "262 KB"
+   },
+   "ru": {
+    "params": "32,8",
+    "file": "65,5 ГБ",
+    "q4": "20,1 ГБ",
+    "cache": "8,6 ГБ",
+    "card": "RTX 5090",
+    "size": "32 ГБ",
+    "token": "262 КБ"
+   },
+   "share": 80
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B",
+   "name": "Qwen4 35B-A3B",
+   "params": 56823261843,
+   "file": 113646872640,
+   "token": 21120,
+   "spec": {
+    "type": "qwen4_moe",
+    "checked": true,
+    "layers": 40,
+    "heads": 16,
+    "kv": 2,
+    "head": 256,
+    "latent": 0,
+    "max": 1048576,
+    "kinds": [
+     {
+      "type": "state",
+      "fixed": 2162688
+     },
+     {
+      "type": "full",
+      "per": 1056
+     }
+    ],
+    "order": "0001000100010001000100010001000100010001"
+   },
+   "en": {
+    "params": "56.8",
+    "file": "114 GB",
+    "q4": "34.8 GB",
+    "cache": "0.8 GB",
+    "card": "A100",
+    "size": "40 GB",
+    "token": "21.1 KB",
+    "why": "linear attention, two key-value heads"
+   },
+   "ru": {
+    "params": "56,8",
+    "file": "114 ГБ",
+    "q4": "34,8 ГБ",
+    "cache": "0,8 ГБ",
+    "card": "A100",
+    "size": "40 ГБ",
+    "token": "21,1 КБ",
+    "why": "линейное внимание, две головы ключей"
+   },
+   "share": 6.45
+  },
+  {
+   "id": "unsloth/Llama-3.3-70B-Instruct",
+   "name": "Llama 3.3 70B",
+   "params": 70553706496,
+   "file": 141107557487,
+   "token": 327680,
+   "spec": {
+    "type": "llama",
+    "checked": true,
+    "layers": 80,
+    "heads": 64,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "70.6",
+    "file": "141 GB",
+    "q4": "43.2 GB",
+    "cache": "10.7 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "328 KB",
+    "why": "grouped-query attention, 80 layers"
+   },
+   "ru": {
+    "params": "70,6",
+    "file": "141 ГБ",
+    "q4": "43,2 ГБ",
+    "cache": "10,7 ГБ",
+    "card": "H100",
+    "size": "80 ГБ",
+    "token": "328 КБ",
+    "why": "запросы сгруппированы, 80 слоёв"
+   },
+   "share": 100
+  },
+  {
+   "id": "zai-org/GLM-4.5-Air",
+   "name": "GLM-4.5 Air",
+   "params": 110468824832,
+   "file": 220941594815,
+   "token": 188416,
+   "spec": {
+    "type": "glm4_moe",
+    "checked": true,
+    "layers": 46,
+    "heads": 96,
+    "kv": 8,
+    "head": 128,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 2048
+     }
+    ],
+    "order": "0000000000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "110",
+    "file": "221 GB",
+    "q4": "67.7 GB",
+    "cache": "6.2 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "188 KB"
+   },
+   "ru": {
+    "params": "110",
+    "file": "221 ГБ",
+    "q4": "67,7 ГБ",
+    "cache": "6,2 ГБ",
+    "card": "H100",
+    "size": "80 ГБ",
+    "token": "188 КБ"
+   },
+   "share": 57.5
+  },
+  {
+   "id": "openai/gpt-oss-120b",
+   "name": "gpt-oss 120B",
+   "params": 116829156672,
+   "file": 65248947695,
+   "token": 36864,
+   "spec": {
+    "type": "gpt_oss",
+    "checked": true,
+    "layers": 36,
+    "heads": 64,
+    "kv": 8,
+    "head": 64,
+    "latent": 0,
+    "max": 131072,
+    "kinds": [
+     {
+      "type": "window",
+      "near": 1024,
+      "span": 128
+     },
+     {
+      "type": "full",
+      "per": 1024
+     }
+    ],
+    "order": "010101010101010101010101010101010101"
+   },
+   "en": {
+    "params": "117",
+    "file": "65.2 GB",
+    "q4": "",
+    "cache": "1.2 GB",
+    "card": "H100",
+    "size": "80 GB",
+    "token": "36.9 KB",
+    "why": "every other layer with a window of 128 tokens"
+   },
+   "ru": {
+    "params": "117",
+    "file": "65,2 ГБ",
+    "q4": "",
+    "cache": "1,2 ГБ",
+    "card": "H100",
+    "size": "80 ГБ",
+    "token": "36,9 КБ",
+    "why": "через слой окно в 128 токенов"
+   },
+   "share": 11.25
+  },
+  {
+   "id": "deepseek-ai/DeepSeek-V3.2",
+   "name": "DeepSeek V3.2",
+   "params": 685355329792,
+   "file": 689491988055,
+   "token": 85888,
+   "spec": {
+    "type": "deepseek_v32",
+    "checked": true,
+    "layers": 61,
+    "heads": 128,
+    "kv": 0,
+    "head": 56,
+    "latent": 576,
+    "max": 163840,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 704
+     }
+    ],
+    "order": "0000000000000000000000000000000000000000000000000000000000000"
+   },
+   "en": {
+    "params": "685",
+    "file": "689 GB",
+    "q4": "420 GB",
+    "cache": "2.8 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "85.9 KB",
+    "why": "latent attention and a search index"
+   },
+   "ru": {
+    "params": "685",
+    "file": "689 ГБ",
+    "q4": "420 ГБ",
+    "cache": "2,8 ГБ",
+    "card": "4 × H200",
+    "size": "",
+    "token": "85,9 КБ",
+    "why": "латентное внимание и поисковый индекс"
+   },
+   "share": 26.21
+  },
+  {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+   "name": "DeepSeek V4.1 Flash",
+   "params": 763205315794,
+   "file": 510304183238,
+   "token": 3200,
+   "spec": {
+    "type": "deepseek_v41",
+    "checked": true,
+    "layers": 40,
+    "heads": 64,
+    "kv": 1,
+    "head": 512,
+    "latent": 0,
+    "max": 1048576,
+    "kinds": [
+     {
+      "type": "window",
+      "near": 1024,
+      "span": 128
+     },
+     {
+      "type": "packed",
+      "near": 1024,
+      "span": 130,
+      "per": 320,
+      "ratio": 2
+     },
+     {
+      "type": "packed",
+      "near": 1024,
+      "span": 129,
+      "per": 640,
+      "ratio": 1
+     }
+    ],
+    "order": "0010000010000010000020000000000000000000"
+   },
+   "en": {
+    "params": "763",
+    "file": "510 GB",
+    "q4": "",
+    "cache": "0.1 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "3.2 KB",
+    "why": "compressed, and four layers write for all forty"
+   },
+   "ru": {
+    "params": "763",
+    "file": "510 ГБ",
+    "q4": "",
+    "cache": "0,1 ГБ",
+    "card": "4 × H200",
+    "size": "",
+    "token": "3,2 КБ",
+    "why": "сжатая запись, четыре слоя ведут её за все сорок"
+   },
+   "share": 0.98
+  },
+  {
+   "id": "zai-org/GLM-5.3",
+   "name": "GLM-5.3",
+   "params": 753329940480,
+   "file": 755643409571,
+   "token": 95232,
+   "spec": {
+    "type": "glm_moe_dsa",
+    "checked": true,
+    "layers": 78,
+    "heads": 64,
+    "kv": 0,
+    "head": 192,
+    "latent": 576,
+    "max": 1048576,
+    "kinds": [
+     {
+      "type": "full",
+      "per": 704
+     },
+     {
+      "type": "full",
+      "per": 576
+     }
+    ],
+    "order": "000111011101110111011101110111011101110111011101110111011101110111011101110111"
+   },
+   "en": {
+    "params": "753",
+    "file": "756 GB",
+    "q4": "461 GB",
+    "cache": "3.1 GB",
+    "card": "4 × H200",
+    "size": "",
+    "token": "95.2 KB"
+   },
+   "ru": {
+    "params": "753",
+    "file": "756 ГБ",
+    "q4": "461 ГБ",
+    "cache": "3,1 ГБ",
+    "card": "4 × H200",
+    "size": "",
+    "token": "95,2 КБ"
+   },
+   "share": 29.06
+  },
+  {
+   "id": "moonshotai/Kimi-K3.1-Pro",
+   "name": "Kimi K3.1 Pro",
+   "params": 2780110363392,
+   "file": 1561352937446,
+   "token": 27648,
+   "spec": {
+    "type": "kimi_k31",
+    "checked": true,
+    "layers": 93,
+    "heads": 96,
+    "kv": 0,
+    "head": 74,
+    "latent": 576,
+    "max": 1048576,
+    "kinds": [
+     {
+      "type": "state",
+      "fixed": 6586368
+     },
+     {
+      "type": "full",
+      "per": 576
+     }
+    ],
+    "order": "000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100011"
+   },
+   "en": {
+    "params": "2,780",
+    "file": "1.56 TB",
+    "q4": "",
+    "cache": "1.4 GB",
+    "card": "12 × H200",
+    "size": "",
+    "token": "27.6 KB"
+   },
+   "ru": {
+    "params": "2 780",
+    "file": "1,56 ТБ",
+    "q4": "",
+    "cache": "1,4 ГБ",
+    "card": "12 × H200",
+    "size": "",
+    "token": "27,6 КБ"
+   },
+   "share": 8.44
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{% comment %} The questions of /tools/kv-cache-calculator/ from _data/kv_questions.yml, and the page's markup for search engines {% endcomment %}
+{% include lang.liquid %}
+{% assign questions = site.data.kv_questions[lang] %}
+<div class="kv-questions">
+{% for item in questions %}<details><summary>{{ item.q }}</summary>{{ item.a | markdownify }}</details>
+{% endfor %}</div>
+{% assign page_url = page.url | absolute_url %}
+{% capture home %}{% if lang == 'ru' %}/ru/{% else %}/{% endif %}{% endcapture %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [
+  {"@type": "WebApplication", "@id": {{ page_url | append: '#calculator' | jsonify }}, "name": {{ page.title | jsonify }}, "url": {{ page_url | jsonify }},
+   "description": {{ page.seo_description | default: page.description | jsonify }}, "inLanguage": {{ lang | jsonify }},
+   "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true,
+   "image": {{ page.og_image | jsonify }}, "featureList": {{ page.features | jsonify }},
+   "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
+   "author": {"@id": {{ site.person_url | append: '#person' | jsonify }}}},
+  {"@type": "FAQPage", "@id": {{ page_url | append: '#questions' | jsonify }}, "inLanguage": {{ lang | jsonify }}, "mainEntity": [
+    {% for item in questions %}{"@type": "Question", "name": {{ item.q | jsonify }}, "acceptedAnswer": {"@type": "Answer", "text": {{ item.a | markdownify | strip_html | strip_newlines | strip | jsonify }}}}{% unless forloop.last %},
+    {% endunless %}{% endfor %}]},
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": {{ site.title | jsonify }}, "item": {{ home | strip | absolute_url | jsonify }}},
+    {"@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ page_url | jsonify }}}]}
+]}
+</script>
