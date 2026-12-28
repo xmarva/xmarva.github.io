@@ -1,5 +1,6 @@
 // The subscription to new articles (_includes/newsletter.liquid): a band with the words on the left and the field on the
 // right, after the introduction of an article, on top of the footer and, larger and in one column, on the page /newsletter/.
+// On the home page it is one narrow line on the dotted ground of the covers.
 .newsletter {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -113,6 +114,31 @@
   border-bottom: 1px solid var(--global-divider-color);
 }
 
+// as wide as the list, one line high
+.newsletter-slim {
+  grid-template-columns: auto minmax(0, 27rem);
+  justify-content: space-between;
+  margin: 0 0 2.4rem;
+  padding: 0.75rem 0.8rem 0.75rem 1.3rem;
+  border: 1px solid var(--cover-line);
+  background-color: var(--cover-bg);
+  background-image: radial-gradient(circle, var(--plate-dot) 0.9px, transparent 1.4px);
+  background-position: center;
+  background-size: 12px 12px;
+
+  .newsletter-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  input[type="email"],
+  .course-button {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+}
+
 .newsletter-alone {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.6rem;
@@ -137,15 +163,29 @@
   .newsletter-alone h1 {
     font-size: 1.9rem;
   }
+
+  .newsletter-slim {
+    gap: 0.5rem;
+    padding: 0.8rem 0.9rem 0.9rem;
+  }
 }
 
 @media (max-width: 420px) {
-  .newsletter form {
+  .newsletter:not(.newsletter-slim) form {
     flex-wrap: wrap;
   }
 
-  .newsletter input[type="email"],
-  .newsletter .course-button {
+  .newsletter-slim form {
+    gap: 0.4rem;
+  }
+
+  .newsletter-slim .course-button {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .newsletter:not(.newsletter-slim) input[type="email"],
+  .newsletter:not(.newsletter-slim) .course-button {
     flex: 1 0 100%;
     justify-content: center;
   }

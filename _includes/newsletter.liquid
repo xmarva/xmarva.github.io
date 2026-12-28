@@ -1,12 +1,12 @@
-{% comment %} The subscription to new articles: worker/newsletter.js takes the address and sends a letter with a link to /newsletter/, where the second form confirms it. After the introduction of each article, in the footer of the other pages and, with alone=true, on the page /newsletter/ of each language. Styles are in _sass/_newsletter.scss. {% endcomment %}
+{% comment %} The subscription to new articles: worker/newsletter.js takes the address and sends a letter with a link to /newsletter/, where the second form confirms it. After the introduction of each article, in the footer of the other pages, with slim=true on the home page under the pinned posts (one line, without the description) and, with alone=true, on the page /newsletter/ of each language. Styles are in _sass/_newsletter.scss. {% endcomment %}
 {% include lang.liquid %}
 {% assign n = w.newsletter %}
 {% if site.newsletter.enabled and n %}
   {% assign contact = site.pages | where: 'permalink', '/contact/' | first %}
-  <section class="newsletter{% if include.alone %} newsletter-alone{% endif %}" aria-label="{{ n.title }}">
+  <section class="newsletter{% if include.alone %} newsletter-alone{% endif %}{% if include.slim %} newsletter-slim{% endif %}" aria-label="{{ n.title }}">
     <div>
       {% if include.alone %}<h1>{{ n.title }}</h1>{% else %}<p class="newsletter-title">{{ n.title }}</p>{% endif %}
-      <p class="newsletter-lead">{{ n.lead }}</p>
+      {% unless include.slim %}<p class="newsletter-lead">{{ n.lead }}</p>{% endunless %}
       {% if include.alone %}<p class="newsletter-ready">{{ n.ready }}</p>{% endif %}
     </div>
     <div>
