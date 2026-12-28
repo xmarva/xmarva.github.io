@@ -25,7 +25,7 @@ GPT-4o, Llama 3 y DeepSeek-V3 son obra de empresas distintas, se entrenaron con 
 
 El bloque viene de un artículo de 2017 con un título famoso, [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) (Vaswani et al.). No decía una palabra de chatbots. Hablaba de traducir del inglés al alemán y al francés, y su modelo, el **Transformer**, superó a todos los sistemas de traducción publicados hasta entonces.
 
-Del inglés al alemán, incluso la menor de sus dos versiones superó a los demás sistemas, tras doce horas de entrenamiento en ocho GPU.
+En la traducción del inglés al alemán lo consiguió incluso la menor de sus dos versiones, tras doce horas de entrenamiento en ocho GPU.
 
 La traducción es además el mejor ejemplo para entender por qué el bloque está hecho como está. Esta es la frase que nos acompañará todo el curso:
 
@@ -210,9 +210,9 @@ Leamos la tabla columna por columna.
 - **layers**, las capas: cuántos bloques hay apilados. Los traductores (el modelo de 2017, opus-mt-en-ru y el nuestro) tienen dos pilas, un **codificador** que lee la frase original y un **decodificador** que escribe la traducción. GPT-2, Llama y DeepSeek se quedan solo con el decodificador, porque su trabajo es continuar un texto.
 - **d_model**: la longitud del vector que representa a cada token en su camino por el modelo.
 - **heads** y **d_ff**: el número de cabezas de atención y la anchura de la capa feed-forward; las dos cosas se explican más abajo.
-- **note**, la nota: DeepSeek-V3 sustituye la mayoría de las capas feed-forward por una *mezcla de expertos*, muchas capas de ese tipo de las que cada token usa solo unas pocas. La lección 5 trata de cambios de este tipo; el esqueleto sigue siendo el mismo.
+- **note**, la nota: DeepSeek-V3 sustituye la mayoría de las capas feed-forward por una *mezcla de expertos*, muchas capas de ese tipo de las que cada token usa solo unas pocas. La lección 5 trata de cambios como este; el esqueleto sigue siendo el mismo.
 
-Compare las filas de los otros dos traductores. opus-mt-en-ru, el modelo que intentaremos superar, tiene exactamente la forma del modelo base de 2017. En tres años de progreso cambiaron los datos y la manera de entrenar, pero los planos siguieron iguales. Nuestro modelo sigue esos planos con todas las dimensiones a la mitad, y así es lo bastante pequeño para entrenarlo en la lección 3 con una GPU gratuita.
+Compare las filas de los otros dos traductores. opus-mt-en-ru, el modelo que intentaremos superar, tiene exactamente la forma del modelo base de 2017. En tres años de progreso cambiaron los datos y la manera de entrenar, pero los planos quedaron como estaban. Nuestro modelo sigue esos planos con todas las dimensiones a la mitad, y así es lo bastante pequeño para entrenarlo en la lección 3 con una GPU gratuita.
 
 ## 2. El modelo entero, de un vistazo
 {: id="2-the-plan"}
@@ -409,7 +409,7 @@ Supongamos que los componentes de una consulta $$\mathbf{q}$$ y de una clave $$\
 $$\operatorname{Var}(\mathbf{q} \cdot \mathbf{k}) = \sum_{i=1}^{d_k} \operatorname{Var}(q_i k_i)
 = \sum_{i=1}^{d_k} \mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = d_k.$$
 
-Las puntuaciones, por tanto, se dispersan como $$\sqrt{d_k}$$, y cuanto más ancha es la cabeza, más grandes salen. El softmax las pasa por una exponencial, que agranda todavía más las diferencias, y casi todo el peso acaba en una sola clave. Entonces el aprendizaje se atasca, porque la derivada de la salida $$p_i$$ del softmax respecto a una puntuación $$s_j$$ es
+Las puntuaciones, por tanto, tienen una dispersión que crece como $$\sqrt{d_k}$$, y son más grandes cuanto más ancha es la cabeza. El softmax las pasa por una exponencial, que agranda todavía más las diferencias, y casi todo el peso acaba en una sola clave. Entonces el aprendizaje se atasca, porque la derivada de la salida $$p_i$$ del softmax respecto a una puntuación $$s_j$$ es
 
 $$\frac{\partial p_i}{\partial s_j} = p_i\,(\delta_{ij} - p_j),$$
 
@@ -1115,7 +1115,7 @@ print("log|V| + sigma²/2: ", round(math.log(VOCAB_SIZE) + sigma2 / 2, 3))
 <pre class="tfs-printed" markdown="0"><code>measured loss:      11.603
 log|V| + sigma²/2:  10.186</code></pre>
 
-La pérdida supera la predicción en más de una unidad entera. Una diferencia como esa suele delatar un error en el código, de modo que miremos qué predice el modelo. Debajo de cada token leído aparecerá el que considera más probable.
+La pérdida supera la predicción en más de una unidad. Una diferencia como esa suele delatar un error en el código, así que veamos qué predice el modelo. Debajo de cada token leído aparecerá el que considera más probable.
 
 ```python
 predicted = logits.argmax(dim=-1)

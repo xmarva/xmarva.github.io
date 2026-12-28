@@ -1215,7 +1215,7 @@ La segunda clase es posible gracias a un modelo diminuto y aleatorio, con veinte
 
 pytest tiene pocas reglas. Reúne los archivos llamados `test_*.py`, ejecuta en ellos cada función cuyo nombre empiece por `test_` y da por fallida la que encuentre un `assert` falso o termine con una excepción.
 
-Lo que una prueba necesita lo pide por su nombre, como argumento. pytest busca una **fixture** que se llame así, es decir, una función marcada con `@pytest.fixture`, en el archivo de la prueba o en `conftest.py`, la llama y le pasa el resultado a la prueba.
+Cada prueba pide por su nombre, como argumento, lo que necesita. pytest busca en el archivo de la prueba o en `conftest.py` una **fixture** con ese nombre, es decir, una función marcada con `@pytest.fixture`, la llama y le pasa el resultado a la prueba.
 
 Con `scope="session"`, la fixture se construye una sola vez para toda la ejecución en lugar de una vez por prueba. `tmp_path_factory`, una de las fixtures que trae pytest, crea carpetas temporales. Este es el modelo diminuto, convertido en fixture:
 
@@ -1561,7 +1561,7 @@ def test_chrf_on_a_sample_of_the_test_set(published):
 
 Veinte pruebas superadas demuestran que el código hace lo que ellas comprueban; de todo lo demás no dicen nada. Para medir lo que valen unas pruebas hay que romper el código a propósito y contar cuántas veces lo detectan.
 
-Eso son las **pruebas de mutación**, una idea de [DeMillo, Lipton y Sayward (1978)](https://doi.org/10.1109/C-M.1978.218136). Cada error deliberado es un mutante, y la prueba que falla a causa de él lo *mata*. Herramientas como mutmut generan miles de mutantes cambiando operadores y constantes.
+En eso consisten las **pruebas de mutación**, una idea de [DeMillo, Lipton y Sayward (1978)](https://doi.org/10.1109/C-M.1978.218136). Cada error deliberado es un mutante, y la prueba que falla a causa de él lo *mata*. Herramientas como mutmut generan miles de mutantes cambiando operadores y constantes.
 
 Los nuestros están escritos a mano. Los errores que importan en el código de un modelo, como un `model.eval()` olvidado, no consisten en un operador cambiado, y cada pasada de nuestras pruebas dura más de un minuto.
 
@@ -2103,7 +2103,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/07/es/output-04.png" alt="El chrF cae con las frases largas y con las noticias. En Tatoeba es de 63,8 con 1–5 palabras, de 65,3 con 6–8, de 61,5 con 9–12 y de 40,7 con 13 o más; en las noticias de WMT20 se queda en 25,8" loading="lazy">
 
-Hasta las doce palabras, la puntuación se mantiene entre 61 y 65; de trece en adelante cae a unos 41, con 81 frases. En eso se apoya la ficha cuando desaconseja las frases largas.
+Hasta las doce palabras, la puntuación se mantiene entre 61 y 65; de trece en adelante cae a unos 41 (son 81 frases). En eso se apoya la ficha cuando desaconseja las frases largas.
 
 La cuarta, un punto débil bien conocido de la traducción automática. El inglés dice «my doctor» y no aclara si es hombre o mujer. El español tiene que elegir entre «mi doctor» y «mi doctora», y el ruso tampoco puede evitarlo: врач es masculino, y si se trata de una mujer, tiene que decirlo el verbo, «сказал**а**».
 
@@ -2135,7 +2135,7 @@ display(table(gender[gender.pronoun == "she"][["profession", "perevod"]]))
 
 El género del verbo depende de la profesión. Con el médico o el ingeniero va en masculino, diga lo que diga la frase, y con la enfermera en femenino, porque медсестра es un sustantivo femenino.
 
-El ruso es correcto, y ahí está el problema. Quien lee «Мой врач сказал, что она устала» entiende que un médico varón dijo que una mujer estaba cansada, y esa lectura el inglés apenas la sugiere.
+El ruso es correcto, y ahí está el problema. Quien lee «Мой врач сказал, что она устала» entiende que un médico varón dijo que una mujer estaba cansada, una lectura que el inglés apenas sugiere.
 
 La causa probable son los datos, donde se hablará más de médicos que de médicas; Stanovsky et al. encontraron la misma tendencia en sistemas comerciales.
 
@@ -2314,7 +2314,7 @@ instead. Inputs longer than 256 tokens are cut, with a warning.
 [course]: https://github.com/mlsamurai/transformers-from-scratch
 [package]: https://github.com/mlsamurai/transformers-from-scratch/tree/main/perevod</code></pre>
 
-La ficha no afirma en ningún momento que el modelo sea bueno. Dice dónde se puede usar y dónde no, con la medición al lado de cada afirmación, para que cada cual decida en su caso. Esa es la idea de Mitchell et al., que de cada modelo se pregunte para qué es bueno.
+La ficha no afirma en ningún momento que el modelo sea bueno. Dice dónde se puede usar y dónde no, con la medición al lado de cada afirmación, para que cada cual decida en su caso. Esa es la idea de Mitchell et al.: más que preguntar si un modelo es bueno, preguntar para qué sirve.
 
 La ficha lleva la licencia CC BY 2.0, distinta de la MIT del paquete. Los pesos siguen la licencia de las frases de Tatoeba con las que se entrenaron, y el código que los ejecuta tiene la suya. Un modelo y el paquete que lo envuelve se licencian por separado.
 

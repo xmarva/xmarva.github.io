@@ -418,7 +418,7 @@ the same with a key-value head per query head: 68.7 GB</code></pre>
 ## 4. Un entrenamiento estable, con QK-norm y techo suave
 {: id="4-training-stability-qk-norm-and-soft-capping"}
 
-El segundo problema se presenta durante el entrenamiento, y sale caro porque suele presentarse tarde. En 2023 un equipo de Google estaba ampliando un Vision Transformer hasta los 22 mil millones de parámetros cuando vio que la versión de 8 mil millones divergía al cabo de unos miles de pasos.
+El segundo problema surge durante el entrenamiento, y sale caro porque suele manifestarse tarde. En 2023 un equipo de Google estaba ampliando un Vision Transformer hasta los 22 mil millones de parámetros cuando vio que la versión de 8 mil millones divergía al cabo de unos miles de pasos.
 
 La culpa la tenían las puntuaciones de atención. Crecían sin límite, el softmax las convertía en un uno rodeado de ceros, cada cabeza miraba un único token, con una entropía casi nula, y la pérdida subía<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Dehghani, M., Djolonga, J., Mustafa, B., et al. (2023). Scaling vision Transformers to 22 billion parameters. ICML 2023.">3</a>]</sup>.
 
@@ -548,7 +548,7 @@ class TinyLM(nn.Module):
         return self.head(self.norm(h))
 ```
 
-El bucle de entrenamiento es el de la lección 4, con AdamW, calentamiento, una tasa de aprendizaje que baja siguiendo un coseno y el gradiente recortado en 1. Lo único que cambiamos es el valor máximo de esa tasa.
+El bucle de entrenamiento es el de la lección 4, con AdamW, calentamiento, una tasa de aprendizaje que baja siguiendo un coseno y el gradiente recortado a 1. Lo único que cambiamos es el valor máximo de esa tasa.
 
 ```python
 def wiki_bytes(split):
@@ -1515,8 +1515,8 @@ con un rango $$r$$ de 8 o 16, mientras que $$d_{in}$$ y $$d_{out}$$ se cuentan p
 
 Con GPT-3, según el artículo, LoRA «puede dividir por 10 000 el número de parámetros entrenables y por 3 la memoria de GPU necesaria». Y como $$BA$$ se puede sumar a $$W$$ después del entrenamiento, el modelo ajustado va exactamente igual de rápido que el original.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/lora-light.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa partido por r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/lora-dark.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa partido por r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/lora-light.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa dividido entre r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/lora-dark.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa dividido entre r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
 
 ```python
 class LoRA(nn.Module):

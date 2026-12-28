@@ -22,7 +22,7 @@ En 1961 cuatro investigadores del Laboratorio Lincoln del MIT le pasaban a una c
 
 Los autores pensaban en grande: «el ejecutivo, el comandante militar y el científico necesitan hacerle preguntas a la computadora en inglés corriente».
 
-Sesenta y cinco años después, preguntarle a una base de datos en inglés es una función corriente. En Spider, la prueba de referencia del campo, el mejor modelo de 2018 acertaba exactamente el 12,4% de las consultas; en 2023, GPT-4 con prompts muy trabajados obtenía el resultado correcto en el 86,6%.
+Sesenta y cinco años después, hacerle preguntas en inglés a una base de datos es algo habitual. En Spider, la prueba de referencia del campo, el mejor modelo de 2018 daba con la consulta exacta el 12,4% de las veces; en 2023, GPT-4 con prompts muy trabajados obtenía el resultado correcto en el 86,6%.
 
 Entonces llegó Spider 2.0, construido con bases de datos de empresas de verdad, «que a menudo tienen más de 1000 columnas», y o1-preview resolvió el 21,3% de sus tareas<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Lei, F., Chen, J., Ye, Y., et al. (2025). Spider 2.0: evaluating language models on real-world enterprise text-to-SQL workflows. ICLR 2025.">2</a>]</sup>.
 
@@ -608,7 +608,7 @@ Un codificador-decodificador necesita una tarea con entrada y salida, y un texto
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/objectives-light.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, así que su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/objectives-dark.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, así que su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
 
-La versión de T5 se llama *borrado de tramos* (span corruption). Quita el 15% de los tokens en tramos de 3 en promedio y pone en el lugar de cada tramo un token centinela, `<extra_id_0>`, `<extra_id_1>` y así sucesivamente. Al decodificador le pide solo los tramos borrados, cada uno detrás de su centinela, y un centinela más para cerrar.
+La versión de T5 se llama *borrado de tramos* (span corruption). Quita el 15% de los tokens, en tramos que miden 3 en promedio, y pone en el lugar de cada tramo un token centinela, `<extra_id_0>`, `<extra_id_1>` y así sucesivamente. Al decodificador le pide solo los tramos borrados, cada uno detrás de su centinela, y un centinela más para cerrar.
 
 El texto que hay que escribir es corto, y esa era la intención, porque la decisión «se tomó para reducir el costo computacional del preentrenamiento». Entre las muchas variantes que probó el artículo, los detalles de cómo se estropeaba el texto importaban poco. Lo que sí contaba era el tipo de tarea, porque «los objetivos de quitar ruido superaron al modelado del lenguaje».
 
@@ -737,7 +737,7 @@ Spider se hizo en Yale en 2018. Once estudiantes dedicaron «un total de 1000 ho
 
 La dificultad está en cómo se repartieron los datos. Las bases de datos de la prueba no aparecen nunca en el entrenamiento, y el modelo tiene que leer un esquema que no ha visto jamás.
 
-El mejor modelo del artículo acertó exactamente el 12,4% de las consultas de prueba. En 2021, T5-3B alcanzó en el conjunto de prueba un 75,1% de resultados correctos con ayuda de PICARD, un decodificador que rechaza cualquier token con el que la consulta dejaría de ser válida.
+El mejor modelo del artículo dio con la consulta exacta en el 12,4% de las preguntas de prueba. En 2021, T5-3B alcanzó en el conjunto de prueba un 75,1% de resultados correctos con ayuda de PICARD, un decodificador que rechaza cualquier token con el que la consulta dejaría de ser válida.
 
 Sin PICARD, según sus autores, «el 12% de las consultas SQL que genera el modelo T5-3B en el conjunto de validación de Spider dan un error al ejecutarse»<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Scholak, T., Schucher, N., &amp; Bahdanau, D. (2021). PICARD: parsing incrementally for constrained auto-regressive decoding from language models. EMNLP 2021.">7</a>]</sup>. GPT-4 con prompts muy trabajados subió la marca hasta el 85,3% y luego hasta el 86,6% en 2023, y en febrero de 2024 los autores de Spider cerraron la clasificación.
 
@@ -1261,7 +1261,7 @@ table(pd.DataFrame(kinds.most_common(), columns=["SQLite says", "queries"]))
 
 Cinco de cada seis fallos son del mismo tipo, una consulta que nombra una columna que la tabla no tiene. Los errores de sintaxis son raros. En 20 minutos el modelo ha aprendido a escribir un SQL gramatical, pero todavía no lee el esquema de forma fiable.
 
-Quienes trabajan en pasar texto a SQL llaman a esto *enlazar con el esquema* (schema linking), y por eso los mejores sistemas con T5 en Spider le daban al modelo, además de los nombres, algo del contenido de cada base de datos. Este es uno de los fallos, dibujado junto al esquema de verdad:
+En los artículos sobre el paso de texto a SQL, acertar con las tablas y las columnas se llama *enlazar con el esquema* (schema linking), y por eso los mejores sistemas con T5 en Spider le daban al modelo, además de los nombres, algo del contenido de cada base de datos. Este es uno de los fallos, dibujado junto al esquema de verdad:
 
 ```python
 invented = failed[failed["status"].str.startswith("no such column")]
@@ -1386,7 +1386,7 @@ En la comparación de los propios autores de T5 quedó primero el codificador-de
 
 La primera es qué se medía. El artículo de T5 medía el aprendizaje por transferencia, es decir, preentrenar y luego hacer un ajuste fino para cada tarea. Los modelos que cambiaron el campo se usaron de otra manera, con un prompt y sin ajuste alguno.
 
-BigScience comparó los dos usos antes de elegir la arquitectura de BLOOM. Entrenó modelos de 5 mil millones de parámetros con 170 mil millones de tokens y encontró que «el mejor objetivo y la mejor arquitectura son los opuestos en estas dos situaciones». Recién preentrenados, ganaba un decodificador causal entrenado como simple modelo de lenguaje; en cuanto se añadía un ajuste fino multitarea, ganaba un codificador-decodificador entrenado para completar texto enmascarado<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Wang, T., Roberts, A., Hesslow, D., Le Scao, T., et al. (2022). What language model architecture and pretraining objective work best for zero-shot generalization? ICML 2022.">11</a>]</sup>.
+BigScience comparó los dos usos antes de elegir la arquitectura de BLOOM. Entrenó modelos de 5 mil millones de parámetros con 170 mil millones de tokens y encontró que «el mejor objetivo y la mejor arquitectura son los opuestos en estas dos situaciones». Entre los modelos recién preentrenados ganaba un decodificador causal entrenado como simple modelo de lenguaje; en cuanto se añadía un ajuste fino multitarea, ganaba un codificador-decodificador entrenado para completar texto enmascarado<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Wang, T., Roberts, A., Hesslow, D., Le Scao, T., et al. (2022). What language model architecture and pretraining objective work best for zero-shot generalization? ICML 2022.">11</a>]</sup>.
 
 El informe de BLOOM<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Referencia 12: BigScience Workshop (2022). BLOOM: a 176B-parameter open-access multilingual language model. arXiv:2211.05100.">12</a>]</sup> dejó escrito el veredicto del mercado: «todos los modelos de lenguaje punteros de más de 100 mil millones de parámetros son causales y de solo decodificador».
 
@@ -1414,7 +1414,7 @@ En traducción están [NLLB-200](https://arxiv.org/abs/2207.04672), de Meta, y l
 
 Los autores de Imagen encontraron que «aumentar el tamaño del codificador de texto influye bastante más que aumentar el de la U-Net»<sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Referencia 17: Saharia, C., Chan, W., Saxena, S., et al. (2022). Photorealistic text-to-image diffusion models with deep language understanding. NeurIPS 2022.">17</a>]</sup>, y los de Stable Diffusion 3, que prescindir de T5 cuesta poco, salvo cuando el prompt pide que en la imagen haya texto escrito<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Referencia 18: Esser, P., Kulal, S., Blattmann, A., et al. (2024). Scaling rectified flow transformers for high-resolution image synthesis. ICML 2024.">18</a>]</sup>.
 
-Y están los trabajos con estructura, como el nuestro, donde una pregunta se convierte en SQL, un documento en campos o un ticket de soporte en una categoría con su explicación. Para algo así, un codificador-decodificador pequeño, ajustado con unos miles de ejemplos, es barato de ejecutar y, según nuestra experiencia, difícil de superar con ese tamaño.
+Y están las tareas con una salida estructurada, como la nuestra, en las que una pregunta se convierte en SQL, un documento en campos o un ticket de soporte en una categoría con su explicación. Para algo así, un codificador-decodificador pequeño, ajustado con unos miles de ejemplos, es barato de ejecutar y, según nuestra experiencia, difícil de superar con ese tamaño.
 
 No sirve, en cambio, para la conversación abierta ni para aprender de ejemplos puestos en el prompt. Los modelos con los que la gente conversa son decodificadores, y la lección 6 trata de lo que ha cambiado dentro de ellos desde GPT-2.
 

@@ -788,7 +788,7 @@ Con los datos reales construimos $$K$$ en aritmética de 32 bits, que en una T4 
 
 Ahora, la puntuación. En cada sitio correlacionamos las predicciones con las respuestas registradas a las 640 imágenes de prueba, elevamos la correlación al cuadrado y la dividimos por la fiabilidad del sitio.
 
-El resultado es la parte de la varianza *explicable* que predice el modelo, y un 1 significa que predice todo lo que se repite de un ensayo a otro. El 48,5% de Yamins es este mismo número, la mediana de los sitios de IT.
+El resultado es la parte de la varianza *explicable* que predice el modelo, y un 1 significa que predice todo lo que se repite de un ensayo a otro. El 48,5% de Yamins es esta misma medida, la mediana de los sitios de IT.
 
 ```python
 def brain_scores(K):
@@ -1060,7 +1060,7 @@ Un modelo de codificación ajusta pesos, y con un ajuste lo bastante flexible mu
 
 El método describe un área del cerebro, o una capa, por lo distintas que le parecen las dos imágenes de cada par. Esa distancia es $$1 - $$ la correlación de los dos patrones de actividad, y con las distancias de todos los pares se forma una matriz. Después se comparan directamente las matrices<sup class="cite">[<a href="#ref-27" id="cite-28" data-ref="27" aria-label="Referencia 27: Kriegeskorte, N., Mur, M., Ruff, D. A., Kiani, R., Bodurka, J., Esteky, H., Tanaka, K., &amp; Bandettini, P. A. (2008). Matching categorical object representations in inferior temporal cortex of man and monkey. Neuron, 60(6), 1126–1141. Data: rsagroup/rsatoolbox, MIT.">27</a>]</sup>.
 
-Sus datos clásicos son 92 fotografías de caras, cuerpos, animales, objetos y lugares. Las vieron cuatro personas en un escáner de fMRI, dos sesiones cada una, y dos monos en los que se registraron, entre ambos, 674 neuronas de IT<sup class="cite">[<a href="#ref-28" id="cite-29" data-ref="28" aria-label="Referencia 28: Kiani, R., Esteky, H., Mirpour, K., &amp; Tanaka, K. (2007). Object category structure in response patterns of neuronal population in monkey inferior temporal cortex. Journal of Neurophysiology, 97(6), 4296–4309.">28</a>]</sup>. Las matrices y las imágenes vienen con la biblioteca RSA toolbox.
+Los datos clásicos de este análisis son 92 fotografías de caras, cuerpos, animales, objetos y lugares. Las vieron cuatro personas en un escáner de fMRI, dos sesiones cada una, y dos monos en los que se registraron, entre ambos, 674 neuronas de IT<sup class="cite">[<a href="#ref-28" id="cite-29" data-ref="28" aria-label="Referencia 28: Kiani, R., Esteky, H., Mirpour, K., &amp; Tanaka, K. (2007). Object category structure in response patterns of neuronal population in monkey inferior temporal cortex. Journal of Neurophysiology, 97(6), 4296–4309.">28</a>]</sup>. Las matrices y las imágenes vienen con la biblioteca RSA toolbox.
 
 ```python
 TOOLBOX = "https://raw.githubusercontent.com/rsagroup/rsatoolbox/main/demos/92imageData/"

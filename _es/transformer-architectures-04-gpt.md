@@ -130,8 +130,8 @@ Entrenar con esta regla sale barato por dos motivos. Las respuestas correctas so
 
 Además, una sola pasada por una secuencia de $$T$$ tokens entrena las $$T$$ predicciones a la vez. La máscara causal deja que la posición $$t$$ vea las posiciones de la $$1$$ a la $$t$$ y ninguna posterior, de modo que el modelo no puede espiar la respuesta que se le pide.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/es/objective-light.png" width="760" alt="Las respuestas correctas las pone el propio texto. La entrada es el texto y el objetivo es ese mismo texto desplazado una posición a la izquierda. La máscara causal es una cuadrícula triangular: cada posición se atiende a sí misma y a todas las anteriores, nunca a las posteriores, y así una sola pasada da una predicción en cada posición, hecha solo con el contexto de la izquierda" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/es/objective-dark.png" width="760" alt="Las respuestas correctas las pone el propio texto. La entrada es el texto y el objetivo es ese mismo texto desplazado una posición a la izquierda. La máscara causal es una cuadrícula triangular: cada posición se atiende a sí misma y a todas las anteriores, nunca a las posteriores, y así una sola pasada da una predicción en cada posición, hecha solo con el contexto de la izquierda" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/es/objective-light.png" width="760" alt="Las respuestas correctas las pone el propio texto. La entrada es el texto y el objetivo es ese mismo texto desplazado una posición a la izquierda. La máscara causal es una cuadrícula triangular: cada posición ve su propio token y todos los anteriores, nunca los posteriores, y así una sola pasada da una predicción en cada posición, hecha solo con el contexto de la izquierda" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/es/objective-dark.png" width="760" alt="Las respuestas correctas las pone el propio texto. La entrada es el texto y el objetivo es ese mismo texto desplazado una posición a la izquierda. La máscara causal es una cuadrícula triangular: cada posición ve su propio token y todos los anteriores, nunca los posteriores, y así una sola pasada da una predicción en cada posición, hecha solo con el contexto de la izquierda" loading="lazy">
 
 Terminado el entrenamiento, la regla tiene una segunda vida. Para generar texto, el modelo predice una distribución sobre el token siguiente; de ella se escoge un token, se añade al final, y el texto alargado vuelve a entrar en el modelo. Todo lo que escribe un chatbot sale así, token a token.
 
@@ -156,9 +156,9 @@ En los periódicos pasó a ser un modelo «demasiado peligroso para publicarlo»
 
 GPT-3, de mayo de 2020, conservó el diseño de GPT-2, aunque alternaba capas de atención completa con otras de atención local en bandas, y lo llevó a 175 mil millones de parámetros en 96 capas, entrenadas con 300 mil millones de tokens<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Brown, T. B., Mann, B., Ryder, N., Subbiah, M., et al. (2020). Language models are few-shot learners. NeurIPS 2020.">8</a>]</sup>.
 
-Su artículo le puso nombre al *aprendizaje en contexto* (in-context learning). Al modelo se le muestran en el prompt unos cuantos ejemplos de una tarea y, sin cambiar ninguno de sus pesos, la resuelve.
+Su artículo le puso nombre al *aprendizaje en contexto* (in-context learning). Al modelo se le muestran en el prompt unos cuantos ejemplos de una tarea, y con eso la resuelve, sin que cambie ninguno de sus pesos.
 
-Las personas a las que se pidió distinguir las noticias escritas por GPT-3 de las auténticas acertaron alrededor del 52% de las veces, apenas más que si hubieran tirado una moneda. Los pesos no se publicaron nunca. Los modelos de chat que llegaron después, de ChatGPT a Llama, Qwen y DeepSeek, pertenecen todos a esta familia, la de las pilas de capas de decodificador que predicen el token siguiente.
+Las personas a las que se pidió distinguir las noticias escritas por GPT-3 de las auténticas acertaron alrededor del 52% de las veces, apenas más que si hubieran tirado una moneda. Los pesos no se publicaron nunca. Los modelos de chat que llegaron después, de ChatGPT a Llama, Qwen y DeepSeek, pertenecen todos a esta familia, la de las redes de solo decodificador que predicen el token siguiente.
 
 Las configuraciones de GPT-1 y de los cuatro GPT-2 están en el Hub de Hugging Face, y para saber cuántos números guardan los archivos safetensors no hace falta descargarlos:
 
@@ -429,7 +429,7 @@ del reference
 <pre class="tfs-printed" markdown="0"><code>largest difference in the scores: 6.1e-05
 the scores themselves reach 181</code></pre>
 
-Es, otra vez, un error de redondeo, porque las dos implementaciones suman los mismos números en distinto orden. Nuestras cien líneas son GPT-2.
+La diferencia es, otra vez, de redondeo, porque las dos implementaciones suman los mismos números en distinto orden. Nuestras cien líneas son GPT-2.
 
 Para ver qué piensa el modelo de un texto basta una pasada con teacher forcing, es decir, dándole en cada posición el texto verdadero en lugar de lo que él habría escrito. Así se obtiene la probabilidad que asignó a cada token que vino después. Probemos con una frase de una noticia de 2016, que GPT-2 bien pudo haber leído:
 
@@ -609,7 +609,7 @@ for _ in range(3):
 
 El flujo residual es, después de cualquier capa, un vector del mismo ancho que el último, y nada impide aplicarle antes de tiempo la LayerNorm final y la proyección al vocabulario.
 
-Lo que sale es la conjetura del modelo sobre el token siguiente, *tal como está* después de esa capa. La idea se llama *lente de logits*<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: nostalgebraist (2020). interpreting GPT: the logit lens. LessWrong.">11</a>]</sup>, y con GPT-2 funciona porque una pila pre-norm no hace más que sumar al flujo, de modo que cada capa va refinando la misma conjetura.
+Lo que sale es la conjetura sobre el token siguiente que el modelo tiene *en ese punto*, después de esa capa. La idea se llama *lente de logits*<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: nostalgebraist (2020). interpreting GPT: the logit lens. LessWrong.">11</a>]</sup>, y con GPT-2 funciona porque una pila pre-norm no hace más que sumar al flujo, de modo que cada capa va refinando la misma conjetura.
 
 Nos fijaremos en la última palabra de dos prompts. Después de cada capa, ¿qué espera GPT-2 a continuación?
 
@@ -782,7 +782,7 @@ print(f"10 moves, {len(pieces)} tokens")
 
 <pre class="tfs-printed" markdown="0"><code>10 moves, 35 tokens</code></pre>
 
-Para examinar a un jugador, sea un programa de ajedrez o un modelo de lenguaje, sacamos posiciones de las partidas apartadas. Cortamos la partida en una jugada al azar, le damos como prompt lo jugado hasta ahí y le preguntamos qué viene después. `python-chess` repite las jugadas y juzga la respuesta. Las mismas posiciones servirán luego para nuestro modelo, escritas en su formato.
+Para examinar a un jugador, sea un programa de ajedrez o un modelo de lenguaje, sacamos posiciones de las partidas apartadas. Cortamos la partida en una jugada elegida al azar, le damos como prompt lo jugado hasta ahí y le preguntamos qué viene después. `python-chess` repite las jugadas y juzga la respuesta. Las mismas posiciones servirán luego para nuestro modelo, escritas en su formato.
 
 ```python
 def moves_of(game):
@@ -1166,7 +1166,7 @@ Aquí la diferencia se vuelve un abismo. El modelo de Karvonen le da mate al riv
 
 La causa probable es el rival. Quien mueve al azar construye posiciones que ningún humano de 1800 puntos consentiría, con piezas indefensas y reyes que pasean por el tablero, y nuestro modelo no ha visto nunca nada parecido. Su 89,5% en posiciones humanas se debía en buena parte a las costumbres de las partidas humanas.
 
-El de Karvonen ha leído 61 mil millones de caracteres, suficientes para no desorientarse cuando la partida se aleja de lo conocido. Carlini observó lo mismo en gpt-3.5-turbo-instruct. Si a la misma posición se llega por una secuencia de jugadas inverosímil, «¡juega la mitad de bien!».
+El de Karvonen ha leído 61 mil millones de caracteres, suficientes para no desorientarse cuando la partida se aleja de lo conocido. Carlini observó que a gpt-3.5-turbo-instruct sí le pasa. Si a la misma posición se llega por una secuencia de jugadas inverosímil, «¡juega la mitad de bien!».
 
 Esta fue la victoria más corta, y así quedó el tablero:
 
@@ -1350,7 +1350,7 @@ El modelo sin entrenar marca el nivel mínimo. Alrededor de la mitad de las casi
 
 El modelo de Karvonen supera con mucho ese mínimo hacia la mitad de la pila. Después de la capa 6 la sonda lee el 97,2% de las casillas ocupadas, el 98,4% de todas y, en el 52% de las posiciones, el tablero entero sin un solo error. En las dos últimas capas el acierto baja un poco, mientras el tablero se convierte en la jugada siguiente.
 
-En su artículo, el modelo de 8 capas alcanza el acierto máximo en esa misma capa 6.
+En el artículo de Karvonen, el modelo de 8 capas alcanza el acierto máximo en esa misma capa 6.
 
 En nuestro modelo, a los 25 minutos, se lee el 69% de las casillas ocupadas, y la curva todavía sube en la última capa. El tablero sigue en construcción. A ninguno de los dos modelos le pidió nadie un tablero. Les bastó con predecir el carácter siguiente de una partida para construirlo, y a nosotros nos basta una matriz para leerlo.
 

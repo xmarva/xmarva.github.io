@@ -629,7 +629,7 @@ Esta es la lista de causas, desde las primeras construcciones ingenuas hasta dos
 | la hora de los archivos, en todas las capas | cada archivo lleva la hora en que se escribió | `SOURCE_DATE_EPOCH` y `rewrite-timestamp=true` |
 | las fechas en la configuración de la imagen | salen del reloj en el momento de construir | `SOURCE_DATE_EPOCH` |
 | todos los `.pyc` que escribió pip | el encabezado contiene la hora del código fuente | `ARG SOURCE_DATE_EPOCH`, para que pip la vea |
-| un archivo de log en la capa del modelo | hf-xet le pone la hora por nombre | borrarlo en el mismo `RUN` |
+| un archivo de log en la capa del modelo | hf-xet lo nombra con la hora | borrarlo en el mismo `RUN` |
 | la imagen base, al mes siguiente | la etiqueta se mueve | `FROM python:3.12-slim@sha256:…` |
 | los paquetes, al mes siguiente | salen versiones nuevas | el archivo de bloqueo, con hashes |
 | los metadatos del wheel | pip descarga el hatchling más nuevo | `build.lock` y `--no-build-isolation` |
@@ -1429,7 +1429,7 @@ Y aquí está, [xmarva/perevod](https://huggingface.co/spaces/xmarva/perevod):
 
 En la primera visita se descargan los dos grafos, y el navegador los conserva. Después la página funciona sin red, y la traducción tarda más o menos lo mismo que en este notebook, sea cual sea el dispositivo. El modelo no sabe más allí que aquí, claro. Es el mismo, con las limitaciones que enumera su ficha.
 
-Tenemos, pues, dos maneras de entregar un modelo, cada una con su propósito. La imagen sirve para montar un servicio, con los mismos bytes en todos los servidores, que cualquiera puede comprobar, y sin dejar nada al azar en el arranque.
+Tenemos, pues, dos maneras de entregar un modelo, cada una con su propósito. La imagen sirve para montar un servicio. Lleva a todos los servidores los mismos bytes, que cualquiera puede comprobar, y no deja nada al azar en el arranque.
 
 La página sirve para mostrar el modelo a la gente. Es gratuita y privada, y su único límite es el dispositivo del visitante. Las dos salen de los mismos pesos en el mismo commit, y las dos se cotejaron con el paquete, traducción por traducción.
 

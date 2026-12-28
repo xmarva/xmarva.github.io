@@ -461,7 +461,7 @@ scale_emb            12
 scale_depth          1.4
 dim_model_base       256</code></pre>
 
-Tres de esos números son propios de MiniCPM y vienen de los «tensor programs», una manera de plantear el entrenamiento. Los embeddings se multiplican por `scale_emb`; cada rama residual, por `scale_depth` dividido entre la raíz cuadrada del número de capas; y el último estado oculto se divide entre `hidden_size / dim_model_base` antes de la capa de salida.
+Tres de esos números son propios de MiniCPM y vienen de los «tensor programs», un método para fijar las escalas con las que se entrena una red. Los embeddings se multiplican por `scale_emb`; cada rama residual, por `scale_depth` dividido entre la raíz cuadrada del número de capas; y el último estado oculto se divide entre `hidden_size / dim_model_base` antes de la capa de salida.
 
 Las posiciones rotatorias llevan un factor de estiramiento para cada frecuencia, `short_factor`, que también figura en la configuración. Lo demás es el decodificador de la lección 6 con la atención que acabamos de escribir.
 
@@ -974,12 +974,12 @@ Con 1024 números ninguno de los dos métodos pierde nada, y tiene su explicaci�
 
 Por debajo de 1024 los métodos se separan. La SVD de los pesos se viene abajo enseguida, mientras que la PCA de las activaciones empeora poco a poco, y por eso TransMLA trabaja con las claves y los valores que el modelo produce de verdad. Pero hasta la PCA pierde de forma apreciable con la cuarta parte de la caché original, y de ahí para abajo la pérdida aumenta.
 
-De modo que un modelo se puede convertir, aunque no gratis. MHA2MLA necesita después un ajuste fino, con un 1% de los datos de preentrenamiento como mucho, y TransMLA, sin él, cede algo de rendimiento. Antes, además, hay que separar las posiciones rotatorias, algo que nuestro experimento ni siquiera intentó.
+De modo que un modelo se puede convertir, pero no sale gratis. MHA2MLA necesita después un ajuste fino, con un 1% de los datos de preentrenamiento como mucho, y TransMLA, sin él, cede algo de rendimiento. Antes, además, hay que separar las posiciones rotatorias, algo que nuestro experimento ni siquiera intentó.
 
 ## 7. Menos bits por número
 {: id="7-fewer-bits-per-number"}
 
-El formato de los números se puede cambiar en cualquier modelo. Los autores de KIVI descubrieron que las claves y los valores necesitan un trato distinto: «la caché de claves debe cuantizarse por canal […]. En cambio, la de valores debe cuantizarse por token», porque «en la caché de claves algunos canales fijos presentan magnitudes muy grandes, mientras que en la de valores los atípicos no siguen ningún patrón apreciable»<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Liu, Z., Yuan, J., Jin, H., et al. (2024). KIVI: a tuning-free asymmetric 2bit quantization for KV cache. ICML 2024.">4</a>]</sup>.
+El formato de los números se puede cambiar en cualquier modelo. Los autores de KIVI descubrieron que las claves y los valores necesitan un trato distinto: «la caché de claves debe cuantizarse por canal […]. En cambio, la de valores debe cuantizarse por token», porque «en la caché de claves algunos canales fijos presentan magnitudes muy grandes, mientras que en la de valores los números atípicos no siguen ningún patrón apreciable»<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Liu, Z., Yuan, J., Jin, H., et al. (2024). KIVI: a tuning-free asymmetric 2bit quantization for KV cache. ICML 2024.">4</a>]</sup>.
 
 Probemos las dos maneras de agrupar con las claves y los valores de Qwen3, a 8, 4 y 2 bits. Los redondeamos justo antes de que entren en la caché y medimos la pérdida.
 

@@ -248,7 +248,7 @@ Que los cuatro elijan aquí a los mismos expertos no es casualidad. Ni el softma
 
 Y dos de los cuatro son la misma función. Aplicar el softmax a todos los expertos y renormalizar las $$k$$ probabilidades mayores da exactamente lo mismo que aplicarlo a las $$k$$ puntuaciones mayores, porque los expertos descartados solo aparecen en el denominador común, y ese se cancela al renormalizar.
 
-O sea que Mixtral y Qwen3, por un lado, y Granite y gpt-oss, por otro, escriben el mismo enrutador en distinto orden. El de OLMoE sí es diferente, igual que los de Qwen1.5-MoE y DeepSeek-V2-Lite, que funcionan como él. Sus ocho pesos suman menos de uno, y lo que falta es justo la probabilidad que el enrutador dio a los expertos que no eligió.
+O sea que Mixtral y Qwen3, por un lado, y Granite y gpt-oss, por otro, escriben el mismo enrutador en distinto orden. El de OLMoE sí es diferente, igual que los de Qwen1.5-MoE y DeepSeek-V2-Lite, que funcionan como él. En OLMoE los ocho pesos suman menos de uno, y lo que falta es justo la probabilidad que el enrutador dio a los expertos que no eligió.
 
 La sigmoide de DeepSeek-V3 da pesos distintos de todos los anteriores. Y con el término de sesgo, que aquí vale cero, el modelo puede influir en la elección de los expertos sin alterar los pesos.
 
@@ -1089,7 +1089,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/07/es/output-03.png" alt="Podado para Python hasta 48 expertos por capa, el modelo casi no pierde en Python. Dos gráficos, uno del modelo podado para Python y otro del podado para el ruso, con la pérdida en texto reservado según se conserven 16, 32, 48 o 64 expertos por capa, que son modelos de 4,2, 7,4, 10,6 y 13,8 GB. La pérdida que menos sube es siempre la del texto para el que se podó, y con 16 expertos se disparan las cuatro" loading="lazy">
 
-La poda solo respeta al texto para el que se hizo. Si conservamos tres cuartas partes de los expertos, los que más usa Python, el código casi no se resiente, mientras que con los demás textos el modelo empeora de manera visible. Con el ruso pasa lo mismo.
+Un modelo podado solo sigue sirviendo para el tipo de texto que guio la poda. Si conservamos tres cuartas partes de los expertos, los que más usa Python, el código casi no se resiente, mientras que con los demás textos el modelo empeora de manera visible. Con el ruso pasa lo mismo.
 
 Con la mitad de los expertos hasta el texto elegido paga un precio alto, y con la cuarta parte el modelo se viene abajo para todos. Así que a una mezcla se le puede quitar, para un trabajo concreto y sin entrenar nada, un cuarto de los expertos, con la memoria que ocupan. Para cortar más haría falta un ajuste fino que recuperara lo perdido.
 

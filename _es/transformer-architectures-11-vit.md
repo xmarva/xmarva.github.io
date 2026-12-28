@@ -537,7 +537,7 @@ Con posiciones, barajar los parches perjudica a unas fotos y a otras no. El pela
 
 Naseer y sus colegas mostraron en 2021 que los ViT funcionan sorprendentemente bien aunque se baraje la imagen. El motivo se ve en la tabla. Buena parte de lo que identifica un objeto cabe dentro de los propios parches.
 
-Y estas son las respuestas del modelo con las fotos intactas, las cinco primeras para cada una:
+Y estas son las respuestas del modelo con las fotos intactas, las cinco más probables para cada una:
 
 ```python
 probs = ours.softmax(-1)
@@ -697,7 +697,7 @@ Cuantos más píxeles tiene un objeto, mejor se reconoce, así que los autores d
 
 Al embedding de parches y al codificador no les afecta, porque trabajan con cualquier número de tokens. Lo único que hay que cambiar son los embeddings de posición, que se aprendieron para una cuadrícula de 14 × 14.
 
-El artículo hace lo mismo que la lección 9, solo que en dos dimensiones, y los *interpola*. Toma los 196 vectores como si fueran una imagen de 14 × 14 con 768 canales y le cambia el tamaño.
+El artículo los *interpola*, como en la lección 9, solo que en dos dimensiones. Toma los 196 vectores como si fueran una imagen de 14 × 14 con 768 canales y le cambia el tamaño.
 
 ```python
 def stretch_positions(pos, new_grid):
@@ -1197,7 +1197,7 @@ plt.show()
 
 Los errores son pocos, y muchos tienen que ver con la vegetación herbácea, que el modelo toma por pasto, por cultivo o por bosque. A esta escala, el matorral, el prado y los árboles jóvenes tienen la misma textura entre verde y parda.
 
-También confunde los cultivos anuales con los permanentes y, de vez en cuando, clasifica como carretera un terreno que una carretera atraviesa. Mire las doce imágenes y usted también dudará. A 10 metros por píxel, un huerto de frutales y un campo de trigo pueden verse iguales.
+También confunde los cultivos anuales con los permanentes y, de vez en cuando, clasifica como carretera un terreno por el que pasa una. Mire las doce imágenes y usted también dudará. A 10 metros por píxel, un huerto de frutales y un campo de trigo pueden verse iguales.
 
 ## 8. Dónde está hoy el ViT
 {: id="8-where-the-vit-is-today"}

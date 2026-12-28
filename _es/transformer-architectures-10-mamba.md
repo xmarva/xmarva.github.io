@@ -28,7 +28,7 @@ En diciembre de 2023 Albert Gu y Tri Dao, el mismo Tri Dao de FlashAttention, pu
 
 La idea viene de un lugar inesperado, la teoría de control, y de sus *modelos de espacio de estados*. En ese lenguaje se formula el filtro de Kalman, que ayudó a guiar las naves Apolo hasta la Luna.
 
-En esta lección desmontamos Mamba con los pesos reales de mamba-130m. Veremos de qué ecuación parte, cómo una ecuación continua se convierte en una capa, qué decide recordar el modelo en una frase real, cómo un barrido (scan) calcula en paralelo una recurrencia y cómo se genera texto con un estado que nunca crece.
+En esta lección desmontamos Mamba con los pesos reales de mamba-130m. Veremos de qué ecuación parte, cómo esa ecuación continua se convierte en una capa, qué decide recordar el modelo en una frase real, cómo un barrido (scan) calcula en paralelo una recurrencia y cómo se genera texto con un estado que nunca crece.
 
 Después veremos qué se pierde con un estado fijo y qué lugar ocupa Mamba en los modelos híbridos actuales, y entrenaremos desde cero dos modelos pequeños para ver qué se gana con la selectividad.
 
@@ -146,7 +146,7 @@ donde
 
 $$\bar a = e^{\Delta a}, \qquad \bar b = \frac{e^{\Delta a} - 1}{a}\, b.$$
 
-$$\bar a$$ es la fracción del estado que sobrevive a un paso, siempre entre 0 y 1, porque $$a < 0$$. El modelo de espacio de estados se ha vuelto una recurrencia lineal, una RNN sin no linealidad dentro del bucle. Gracias a esa ausencia, en la sección 6 podremos calcularla en paralelo.
+$$\bar a$$ es la fracción del estado que sobrevive a un paso, siempre entre 0 y 1, porque $$a < 0$$. El modelo de espacio de estados se ha vuelto una recurrencia lineal, una RNN sin ninguna función no lineal dentro del bucle. Gracias a eso, en la sección 6 podremos calcularla en paralelo.
 
 El código de Mamba toma un atajo para $$\bar b$$. Con $$\Delta a$$ pequeño, $$e^{\Delta a} - 1 \approx \Delta a$$, así que $$\bar b \approx \Delta\, b$$, el paso de Euler. ¿Es una aproximación muy burda? El cociente entre los dos es $$(e^{\Delta a} - 1)/(\Delta a)$$ y depende solo del producto $$\Delta a$$:
 
@@ -393,7 +393,7 @@ Nuestro bucle y el de la biblioteca coinciden hasta el redondeo de los números 
 ### Una frase a través de un bloque
 {: id="one-sentence-through-one-block"}
 
-La clase oculta las formas de los tensores, así que vamos a pasar la frase por el primer bloque a mano, etapa por etapa, y a mostrar cada forma y algunos de los números. Tenga a la vista el esquema del bloque.
+La clase oculta las formas de los tensores, así que vamos a pasar a mano por el primer bloque la frase de la comprobación anterior, etapa por etapa, y a mostrar cada forma y algunos de los números. Tenga a la vista el esquema del bloque.
 
 ```python
 m = mamba.layers[0].mixer
@@ -511,7 +511,7 @@ Los tokens que *empiezan* algo son los que más reemplazan, como la primera pala
 
 Con «Ro» y «ald» ya en el estado, el resto del nombre es previsible y queda poco nuevo que escribir. Nadie se lo explicó al modelo, que aprendió esos pasos prediciendo la palabra siguiente.
 
-Los pasos determinan además el *horizonte de memoria* de cada canal, es decir, el número de tokens tras el cual conserva menos de $$e^{-1}$$, algo más de un tercio, de lo que tenía. En un canal con valor $$a$$ y paso típico $$\Delta$$, el horizonte es de $$1 / (\Delta \lvert a\rvert)$$ tokens. Así se reparten, con una página de texto, los horizontes de todos los canales y números de estado del modelo:
+Los pasos determinan además el *horizonte de memoria* de cada canal, es decir, el número de tokens tras el cual conserva menos de $$e^{-1}$$, algo más de un tercio, de lo que tenía. En un canal con valor $$a$$ y paso típico $$\Delta$$, el horizonte es de $$1 / (\Delta \lvert a\rvert)$$ tokens. Así se reparten, con una página de texto, los horizontes de todos los canales y todos los números del estado:
 
 ```python
 page = tok(
@@ -547,7 +547,7 @@ for q in [0.1, 0.5, 0.9, 0.99]:
     print(f"{q:.0%} of horizons are under {np.quantile(horizons, q):,.2g} tokens")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/es/output-03.png" alt="La mayoría de los canales de mamba-130m olvida en unos pocos tokens. Histograma del horizonte de memoria, en tokens y en escala logarítmica, de una centésima a un millón, con todos los pares de canal y número de estado: el pico está cerca de un token, hay otro más bajo hacia 0,04 y una cola larga llega a cientos de miles" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/es/output-03.png" alt="La mayoría de los canales de mamba-130m olvida en unos pocos tokens. Histograma del horizonte de memoria, en tokens y en escala logarítmica, de una centésima a un millón, con todos los pares de canal y número del estado: el pico está cerca de un token, hay otro más bajo hacia 0,04 y una cola larga llega a cientos de miles" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>10% of horizons are under 0.03 tokens
 50% of horizons are under 1.7 tokens
@@ -715,7 +715,7 @@ El estado ocupa más o menos lo que la caché de Pythia tras unas pocas decenas 
 
 Seis meses después de Mamba, Dao y Gu publicaron Mamba-2 con un título que suena a provocación, *Transformers are SSMs*, los Transformers son modelos de espacio de estados. El cambio en el modelo es pequeño.
 
-$$A$$ pasa a ser un número por cabeza, en lugar de uno por cada canal y número de estado; los canales se agrupan en cabezas de 64, como las de la atención; $$B$$ y $$C$$ se calculan a la vez que la entrada y ya no después, y el estado crece de 16 números a 128.
+$$A$$ pasa a ser un número por cabeza, en lugar de uno por cada canal y cada número del estado; los canales se agrupan en cabezas de 64, como las de la atención; $$B$$ y $$C$$ se calculan a la vez que la entrada y ya no después, y el estado crece de 16 números a 128.
 
 La consecuencia es grande. Si se desenrolla la recurrencia con un escalar $$a$$ por cabeza, la salida en la posición $$t$$ es una suma ponderada de esa posición y todas las anteriores:
 
@@ -972,7 +972,7 @@ for ax, matrix, title in [
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/es/output-04.png" alt="Mamba-2 se desvanece hacia el pasado; Pythia escoge unos pocos tokens. Dos matrices triangulares con los 37 tokens de la frase en filas y columnas, y más oscuro cuanto mayor es el peso. A la izquierda, |M| de la cabeza 0 de la capa 12 de Mamba-2, con cada fila dividida entre su suma: manchas junto a la diagonal que palidecen hacia la izquierda. A la derecha, el softmax de la cabeza 0 de la capa 6 de Pythia-160m, con casillas sueltas muy oscuras, muchas de ellas en la primera columna" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/es/output-04.png" alt="La atención de Mamba-2 se desvanece hacia el pasado; la de Pythia escoge unos pocos tokens. Dos matrices triangulares con los 37 tokens de la frase en filas y columnas, y más oscuro cuanto mayor es el peso. A la izquierda, |M| de la cabeza 0 de la capa 12 de Mamba-2, con cada fila dividida entre su suma: manchas junto a la diagonal que palidecen hacia la izquierda. A la derecha, el softmax de la cabeza 0 de la capa 6 de Pythia-160m, con casillas sueltas muy oscuras, muchas de ellas en la primera columna" loading="lazy">
 
 Las dos matrices son triangulares inferiores, porque ninguno de los dos modelos mira hacia adelante. La cabeza con softmax concentra la atención en unos pocos tokens escogidos, a menudo el primero, que es el sumidero de atención de la lección 6.
 
@@ -1132,7 +1132,7 @@ En la mayor parte del lenguaje eso no importa, porque casi nada de lo que leemos
 
 La industria ha terminado por mezclar las dos cosas. La mayoría de las capas son recurrentes, para leer textos largos a bajo costo, y unas pocas son de atención, para poder recuperar cualquier dato.
 
-El propio artículo de Mamba-2 midió la proporción en un modelo de 350 millones de parámetros. La mejor perplejidad, mejor que la de los dos diseños puros, se obtuvo al sustituir por atención más o menos una capa de cada diez. Estas son las disposiciones de siete modelos recientes, leídas de sus configuraciones. Cada configuración describe la suya a su manera, así que cada una necesita su propia línea de código.
+El propio artículo de Mamba-2 midió la proporción en un modelo de 350 millones de parámetros. La mejor perplejidad, mejor que la de los dos diseños puros, se obtuvo al sustituir por atención más o menos una capa de cada diez. Estas son las disposiciones de siete modelos recientes, leídas de sus configuraciones. Cada archivo de configuración describe la disposición a su manera, así que cada modelo necesita su propia línea de código.
 
 ```python
 def layout(repo):
@@ -1406,7 +1406,7 @@ mean step on noise tokens: 0.0297</code></pre>
 
 Nadie le dijo al modelo qué tokens importan. Aprendió a dar pasos grandes a los de color y casi nulos a los de ruido, que pasan de largo sin tocar el estado.
 
-La excepción está al principio del todo, donde el ruido también recibe pasos grandes. El estado aún no guarda nada, escribir encima no cuesta, y el entrenamiento nunca tuvo motivo para bajarlos.
+La excepción está justo al principio, donde el ruido también recibe pasos grandes. El estado aún no guarda nada, escribir encima no cuesta, y el entrenamiento nunca tuvo motivo para bajarlos.
 
 El modelo fijo tiene un solo paso para todo y escribe el ruido igual que los colores, así que los dieciséis colores se pierden entre cientos de tokens de ruido.
 
@@ -1442,8 +1442,8 @@ AI21 probó Mamba-2 para Jamba 1.5 y se quedó con Mamba-1, que funcionaba mejor
 
 El pasaporte de Mamba, que convirtió los modelos de espacio de estados en una tecnología del lenguaje:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/passport-light.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más tres entradas. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/passport-dark.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más tres entradas. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/passport-light.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más las tres últimas entradas de la convolución. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/passport-dark.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más las tres últimas entradas de la convolución. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
 
 ## Fuentes
 {: id="references"}

@@ -875,7 +875,7 @@ Con este criterio mediremos a un modelo de visión y lenguaje. Si se le pide que
 ## 5. Cómo busca el modelo
 {: id="5-a-vision-language-model-searches"}
 
-Ahora le mostramos las mismas pantallas a una máquina. Qwen3-VL es la familia abierta de modelos de visión y lenguaje de Alibaba, que salió en otoño de 2025 con tamaños de entre 2 y 235 mil millones de parámetros<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631.">9</a>]</sup>.
+Ahora le mostramos las mismas pantallas a una máquina. Qwen3-VL es la familia abierta de modelos de visión y lenguaje de Alibaba, que salió a finales de 2025 con tamaños de entre 2 y 235 mil millones de parámetros<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631.">9</a>]</sup>.
 
 El modelo *instruct* de 4 mil millones, con números de 16 bits, cabe en una T4 gratuita y contesta a una pregunta sobre una imagen en una fracción de segundo. Lo cargamos con el código de atención más sencillo («eager») para que en la sección siguiente pueda entregarnos sus pesos de atención.
 
@@ -1117,11 +1117,11 @@ if device == "cuda":
 
 <img class="tfs-output" src="/assets/posts/cog/05/es/output-08.png" alt="El modelo falla en la búsqueda por conjunción igual que las personas con prisa. Sensibilidad d′ de Qwen3-VL-4B-Instruct, de 3 a 48 elementos, y de las personas, de 3 a 18. En la búsqueda por un rasgo el modelo se mantiene en una línea plana. En la conjunción se hunde ya con doce elementos y va cerca de las personas con un plazo de 575 ms; con el 2 entre varios 5, cerca de las que tienen un plazo de 1150 ms. Sin plazo, las personas quedan muy por encima" loading="lazy">
 
-El modelo encuentra la barra roja entre las verdes sin un solo error, haya en la pantalla 3 elementos o haya 48. El AUC, que es la probabilidad de que una pantalla con objetivo reciba un sí más firme que otra sin él, vale 1,00.
+El modelo encuentra la barra roja entre las verdes sin un solo error, haya en la pantalla 3 elementos o haya 48. La AUC, que es la probabilidad de que una pantalla con objetivo reciba un sí más firme que otra sin él, vale 1,00.
 
-(A d′ le ponemos un tope de 3,64, el valor que corresponde a un AUC de 0,995, para que un resultado perfecto no se vaya al infinito.)
+(A d′ le ponemos un tope de 3,64, el valor que corresponde a una AUC de 0,995, para que un resultado perfecto no se vaya al infinito.)
 
-La búsqueda por conjunción empieza casi igual de bien, con un AUC de 0,98 para tres elementos, cae a 0,65 con doce y desde ahí se queda entre 0,60 y 0,72, más cerca de una moneda al aire que de una persona. Con el 2 entre varios 5 ocurre lo mismo, de 1,00 con tres elementos a 0,59 con dieciocho.
+La búsqueda por conjunción empieza casi igual de bien, con una AUC de 0,98 para tres elementos, cae a 0,65 con doce y desde ahí se queda entre 0,60 y 0,72, más cerca de una moneda al aire que de una persona. Con el 2 entre varios 5 ocurre lo mismo, de 1,00 con tres elementos a 0,59 con dieciocho.
 
 Las curvas del modelo encajan con las de las personas que contestan contra el reloj. De 3 a 18 elementos, el plazo que más acerca a las personas al modelo es el de 575 ms en la búsqueda por conjunción y el de 1150 ms en la del 2, contados desde que aparece la pantalla. En la búsqueda por un rasgo de Wolfe las respuestas correctas tardaban en promedio entre 420 y 480 ms, así que en 575 ms cabe la etapa paralela de la visión y muy poco más.
 
@@ -1459,7 +1459,7 @@ if device == "cuda":
         print(f"{n} dark dots, the model's most common answers: {common}")
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/es/output-12.png" alt="Hasta seis puntos el modelo cuenta casi sin error, y luego acierta unos números y falla otros. A la izquierda, puntos oscuros; a la derecha, puntos de ocho colores. La línea de Qwen3-VL-4B-Instruct va casi siempre por encima de las de las personas, cae a cero con 11 puntos y tiene picos con 10 y con 15; las de las personas bajan poco a poco" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/es/output-12.png" alt="Hasta seis puntos el modelo cuenta casi sin error, y luego acierta unos números y falla otros. A la izquierda, puntos oscuros; a la derecha, puntos de ocho colores. La línea de Qwen3-VL-4B-Instruct va casi siempre más alta que las curvas de las personas, cae a cero con 11 puntos y tiene picos con 10 y con 15; las de las personas bajan poco a poco" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>1 to 6 dark dots: 99% exact
 7 to 15 dark dots: 44% exact
@@ -2285,7 +2285,7 @@ if device == "cuda":
 
 Cuatro ventanas no sirven de nada. En cada una quedan en promedio 6 o 12 elementos, o sea, una búsqueda por conjunción completa, y el sí más convincente de los cuatro es tan poco fiable como el sí a la pantalla entera.
 
-Con dieciséis ventanas, de cuatro elementos como mucho, d′ sube de 0,83 a 2,51 cuando hay 24 elementos y de 0,79 a 1,69 cuando hay 48. Con una mirada por elemento la búsqueda llega al máximo que permite la medida, con un AUC de 1,00 en los dos casos.
+Con dieciséis ventanas, de cuatro elementos como mucho, d′ sube de 0,83 a 2,51 cuando hay 24 elementos y de 0,79 a 1,69 cuando hay 48. Con una mirada por elemento la búsqueda llega al máximo que permite la medida, con una AUC de 1,00 en los dos casos.
 
 Una mirada por elemento son 24 o 48 pasadas donde antes bastaba una, esté o no esté el objetivo, porque se hacen todas antes de contestar.
 

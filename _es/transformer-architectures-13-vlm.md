@@ -249,7 +249,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/13/es/output-01.png" alt="Tres recibos y un gráfico de barras, cada uno con su respuesta correcta. Los recibos son fotos con la tienda borrosa y las líneas de la compra legibles; encima va el total de cada uno. El gráfico tiene ocho barras azules, una por ciudad, con el valor escrito en lo alto, y la pregunta es por Dakar, que tiene 300" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/13/es/output-01.png" alt="Tres recibos y un gráfico de barras, cada uno con su respuesta correcta. Los recibos son fotos con los datos de la tienda difuminados y las líneas de la compra legibles; encima va el total de cada uno. El gráfico tiene ocho barras azules, una por ciudad, con el valor escrito en lo alto, y la pregunta es por Dakar, que tiene 300" loading="lazy">
 
 *Recibos: CORD (Naver Clova), CC BY 4.0. Gráfico: dibujado en este notebook.*
 
@@ -275,7 +275,7 @@ Los autores de Frozen ya habían entrenado un codificador de imágenes para alim
 
 LLaVA aportó los datos con los que entrenar esa transformación. En la primera etapa solo se entrenaba el proyector, con 595 mil imágenes con descripción, filtradas del conjunto CC3M, para que pusiera las características de la imagen donde el modelo de lenguaje espera palabras.
 
-Después, el proyector y el modelo de lenguaje se entrenaban juntos con 158 mil conversaciones sobre fotos de COCO. Las había escrito GPT-4 sin ver las imágenes, a partir de las descripciones y de los recuadros de los objetos <sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Datasets of the LLaVA line: LLaVA-Pretrain, LLaVA-Instruct-150K, LLaVA-OneVision-Data. PixMo: allenai/pixmo-cap, ODC-BY 1.0.">9</a>]</sup>. Las descripciones le enseñan a un modelo a nombrar lo que ve. Las conversaciones le enseñaron a contestar preguntas sobre la imagen, y así se convirtió en un asistente.
+Después, el proyector y el modelo de lenguaje se entrenaban juntos con 158 mil conversaciones sobre fotos de COCO. Las había escrito GPT-4 sin ver las imágenes, a partir de las descripciones y de los recuadros de los objetos <sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Datasets of the LLaVA line: LLaVA-Pretrain, LLaVA-Instruct-150K, LLaVA-OneVision-Data. PixMo: allenai/pixmo-cap, ODC-BY 1.0.">9</a>]</sup>. Con descripciones, un modelo aprende a nombrar lo que ve. Las conversaciones enseñaron a LLaVA a contestar preguntas sobre la imagen, y así lo convirtieron en un asistente.
 
 Medio año más tarde, LLaVA-1.5 cambió la transformación lineal por un MLP de dos capas, le dio al codificador imágenes de 336 píxeles y se entrenó con 558 mil imágenes con descripción<sup class="cite">[<a href="#ref-9" id="cite-11" data-ref="9" aria-label="Referencia 9: Datasets of the LLaVA line: LLaVA-Pretrain, LLaVA-Instruct-150K, LLaVA-OneVision-Data. PixMo: allenai/pixmo-cap, ODC-BY 1.0.">9</a>]</sup> y luego con una mezcla de 665 mil ejemplos. En la mezcla entraban las conversaciones, tareas académicas como contestar preguntas sobre imágenes o leer textos en fotos, y unas 40 mil conversaciones sin imagen alguna, para que al modelo de lenguaje no se le olvidara hablar.
 
@@ -339,7 +339,7 @@ the receipt: (432, 648) pixels, total 60.000</code></pre>
 
 **Paso 1. La cuadrícula de teselas.** SigLIP se entrenó con cuadrados de 384 píxeles de lado, y un recibo es un rectángulo alto que no suele caber en uno.
 
-La familia LLaVA lo resuelve, desde LLaVA-NeXT, con *AnyRes*. Hay una lista de cuadrículas hechas con teselas de 384 píxeles, y se elige la que conserva más píxeles de la imagen después de ajustarla a ella. Si hay empate, gana la que desperdicia menos espacio en relleno<sup class="cite">[<a href="#ref-12" id="cite-14" data-ref="12" aria-label="Referencia 12: Liu, H., Li, C., Li, Y., et al. (2024). LLaVA-NeXT: improved reasoning, OCR, and world knowledge. Blog post.">12</a>]</sup>. La elección cabe en unas pocas líneas.
+La familia LLaVA lo resuelve, desde LLaVA-NeXT, con *AnyRes*. Hay una lista de cuadrículas hechas con teselas de 384 píxeles, y se elige aquella en la que la imagen, una vez ajustada, conserva más píxeles. Si hay empate, gana la que desperdicia menos espacio en relleno<sup class="cite">[<a href="#ref-12" id="cite-14" data-ref="12" aria-label="Referencia 12: Liu, H., Li, C., Li, Y., et al. (2024). LLaVA-NeXT: improved reasoning, OCR, and world knowledge. Blog post.">12</a>]</sup>. La elección cabe en unas pocas líneas.
 
 ```python
 def best_grid(height, width, pinpoints):
@@ -684,7 +684,7 @@ Desde la capa 12 el porcentaje sube, y en la 22, de un total de 24, más o menos
 
 En las dos últimas capas vuelve a caer, porque los estados ocultos se orientan ya hacia el siguiente token de la respuesta. En el primer recibo, las palabras que aparecen en el punto más alto son *tax* («impuesto») y *total*, rótulos de la misma parte del papel por la que preguntamos.
 
-Un cinco por ciento parece poco, pero el criterio es estricto. Un token solo cuenta si su palabra más probable es exactamente una del recibo, y la mayoría de los tokens de imagen cubren márgenes, sombras y la mesa de debajo del papel, donde no hay palabra que encontrar.
+Un cinco por ciento parece poco, pero el criterio es estricto. Un token solo cuenta si su palabra más probable es exactamente una del recibo, y la mayoría de los tokens de imagen cubren márgenes, sombras y la mesa que hay debajo del papel, donde no hay palabra que encontrar.
 
 Neo y sus colegas, que contaban nombres de objetos en fotos de COCO, obtuvieron un 23,7% con LLaVA-1.5 y un 6,5% con Qwen2-VL 2B. Nuestro modelo de 500 millones de parámetros, con recibos indonesios, queda cerca de la segunda cifra.
 

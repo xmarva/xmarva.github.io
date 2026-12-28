@@ -23,7 +23,7 @@ El decodificador, que solo veía el flujo de la sangre en el cerebro de esa pers
 
 Captó el sentido general, aunque perdió la mayoría de las palabras. Había aprendido con unas dieciséis horas de registros de esa misma persona, y con cerebros ajenos apenas superaba el azar. Si el oyente, en lugar de seguir el relato, nombraba animales en silencio, no se podía recuperar casi nada.
 
-Aun así, logró extraer el significado de relatos que no conocía a partir de una señal que va varios segundos por detrás de las palabras y se mide una sola vez cada dos segundos.
+Aun así, el decodificador logró extraer el significado de relatos que no conocía a partir de una señal que va varios segundos por detrás de las palabras y se mide una sola vez cada dos segundos.
 
 Lo hizo posible un **modelo de codificación** (encoding model), que recorre el camino contrario. A partir de las palabras que oye una persona, predice la actividad de cada **vóxel**, es decir, de cada uno de los pequeños cubos en que el escáner divide su cerebro.
 
@@ -347,7 +347,7 @@ La forma de esa respuesta se llama **función de respuesta hemodinámica**. En u
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/bold-light.png" width="760" alt="La señal BOLD responde con segundos de retraso. A la izquierda, una breve ráfaga de actividad de las neuronas en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia los 16 y vuelve a la línea de base. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/bold-dark.png" width="760" alt="La señal BOLD responde con segundos de retraso. A la izquierda, una breve ráfaga de actividad de las neuronas en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia los 16 y vuelve a la línea de base. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
 
-Los vóxeles, además, son gruesos. Logothetis calculó que *«un vóxel típico de fMRI sin filtrar, de 55 μl, contiene 5,5 millones de neuronas, 2,2–5,5 × 10^10 sinapsis, 22 km de dendritas y 220 km de axones»*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">11</a>]</sup>.
+Los vóxeles, además, son gruesos. Logothetis calculó que *«un vóxel típico de fMRI sin filtrar, de 55 μl, contiene 5,5 millones de neuronas, 2,2–5,5 × 10¹⁰ sinapsis, 22 km de dendritas y 220 km de axones»*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">11</a>]</sup>.
 
 Los nuestros tienen la tercera parte de ese volumen. Todo lo que encuentre un modelo de codificación lo encontrará en el riego sanguíneo de una multitud de neuronas.
 
@@ -1309,7 +1309,7 @@ print(f"explainable variance of the reliable voxels that GPT-2 explains: {share:
 
 <pre class="tfs-printed" markdown="0"><code>explainable variance of the reliable voxels that GPT-2 explains: 27%</code></pre>
 
-El color de cada hexágono indica cuántos vóxeles reúne. Casi ninguno de los fiables queda por encima de la diagonal, como debe ser, y en los mejores el modelo se acerca a ella. A la izquierda, donde el techo es bajo, la superan bastantes, porque allí tanto el techo como la r se miden con mucho error. El porcentaje que imprime el código se calcula sobre los vóxeles fiables. De toda la varianza que podría explicar allí un modelo perfecto del relato, esa es la parte que explica una sola capa del GPT-2 más pequeño.
+El color de cada hexágono indica cuántos vóxeles reúne. Casi ninguno de los fiables queda por encima de la diagonal, como debe ser, y en los mejores el modelo se acerca a ella. A la izquierda, donde el techo es bajo, la superan bastantes, porque allí tanto el techo como la r se miden con mucho error. El porcentaje que imprime el código se calcula sobre los vóxeles fiables y dice cuánto explica una sola capa del GPT-2 más pequeño de toda la varianza que podría explicar allí un modelo perfecto del relato.
 
 ## 8. Qué parte de la puntuación es puro ritmo
 {: id="8-how-much-of-the-score-is-the-rate-of-words"}
@@ -1597,7 +1597,7 @@ Esto es identificar, es decir, elegir entre fragmentos que se conocen de anteman
 <div class="callout" markdown="1">
 <p class="callout-label">Privacidad</p>
 
-Sin la colaboración de la persona, el método no funciona. El modelo necesita muchas horas de alguien quieto y atento, se ajusta solo a su cerebro, y en los experimentos de Tang bastaba con que el oyente nombrara animales en silencio para que no se pudiera descifrar casi nada. Conviene recordar, con todo, la advertencia de los propios autores.
+Sin la colaboración de la persona, el método no funciona. El modelo necesita muchas horas de alguien quieto y atento, se ajusta únicamente al cerebro de esa persona, y en los experimentos de Tang bastaba con que el oyente nombrara animales en silencio para que no se pudiera descifrar casi nada. Conviene recordar, con todo, la advertencia de los propios autores.
 </div>
 
 <blockquote class="pull" markdown="1">
@@ -1627,7 +1627,7 @@ El veredicto justo es *en parte*. Los modelos de lenguaje captan mucho de aquell
 Un modelo de codificación pone a prueba una hipótesis sobre qué información lleva un vóxel. Si la mejor capa de GPT-2 predice un vóxel, ese vóxel lleva información que también llevan los rasgos de GPT-2. Cómo la calcula es otra pregunta. Un termómetro predice muy bien la venta de helados y no dice nada del apetito.
 </div>
 
-El mapa de la mente recibe así su primera entrada. El mapa es la estantería de aquí abajo, y el color que hay bajo cada lección indica cuánto de esa capacidad tiene la IA de hoy.
+El mapa de la mente recibe así su primera entrada. El mapa es la estantería de aquí abajo, y el color que hay bajo cada lección indica en qué medida tiene la IA de hoy esa capacidad.
 
 La próxima lección entra en la multitud de neuronas que hay dentro de un vóxel. Una sola neurona de la corteza calcula como una pequeña red profunda, y el cerebro aprende sin los gradientes exactos que necesita la retropropagación. La lección trata de cómo lo consigue.
 

@@ -111,7 +111,7 @@ Antes de BERT, lo habitual para que una red supiera algo del idioma era darle un
 
 La solución estaba a la vista de todos: leer primero la frase entera y calcular el vector de *bank* a partir de las palabras vecinas. Eso es justo lo que hace un modelo de lenguaje.
 
-Un modelo de lenguaje se entrena para predecir la palabra siguiente con texto sin etiquetar, que es gratis y no se acaba nunca, y por eso su estado oculto en cada posición resume todo lo leído hasta allí. En 2018 dos modelos mostraron cuánto vale ese resumen.
+Un modelo de lenguaje se entrena con texto sin etiquetar, que es gratis y no se acaba nunca. Como tiene que predecir la palabra siguiente, su estado oculto en cada posición resume todo lo leído hasta allí. En 2018 dos modelos mostraron cuánto vale ese resumen.
 
 ELMo entrenaba dos modelos de lenguaje recurrentes, uno que leía de izquierda a derecha y otro de derecha a izquierda, y a la salida concatenaba sus estados<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Peters, M. E., Neumann, M., Iyyer, M., Gardner, M., Clark, C., Lee, K., &amp; Zettlemoyer, L. (2018). Deep contextualized word representations. NAACL 2018.">3</a>]</sup>. El primer GPT de OpenAI era un decodificador de Transformer que se entrenaba de izquierda a derecha y después se ajustaba entero para cada tarea<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Radford, A., Narasimhan, K., Salimans, T., &amp; Sutskever, I. (2018). Improving language understanding by generative pre-training. OpenAI.">4</a>]</sup>.
 
@@ -240,7 +240,7 @@ print("segments:", pair["token_type_ids"])
 
 Los números de segmento, 0 para la primera frase y 1 para la segunda, hacían falta para la otra tarea con la que se entrenó BERT, la **predicción de la frase siguiente** (next sentence prediction). En la mitad de los pares las dos frases eran consecutivas de verdad; en la otra mitad se habían juntado al azar, y BERT tenía que distinguir unos pares de otros.
 
-Esa tarea resultó casi inútil, y RoBERTa, con la que empieza la lección siguiente, la abandonó. La palabra *unbothered* («tan tranquilos») no era lo bastante frecuente para tener un token propio y entra partida en trozos. Gracias a ese recurso casi ninguna palabra queda fuera del vocabulario.
+Esa tarea resultó casi inútil, y RoBERTa, con la que empieza la lección siguiente, la abandonó. La palabra *unbothered* («despreocupados») no era lo bastante frecuente para tener un token propio y entra partida en trozos. Gracias a ese recurso casi ninguna palabra queda fuera del vocabulario.
 
 Este es el BERT *uncased*, el que no distingue mayúsculas de minúsculas. Antes de partir el texto, su tokenizador lo pasa todo a minúsculas y le quita los acentos. Google publicó también uno *cased*, y la diferencia importa más de lo que parece:
 
@@ -528,7 +528,7 @@ print(f"  became another:  {1 - became_mask - unchanged:.1%}")
   left unchanged:  10.3%
   became another:  9.9%</code></pre>
 
-De vez en cuando la palabra aleatoria coincide con la original, y por eso los tokens intactos (`left unchanged`) superan el 10% por muy poco. El generador de datos de Google elegía exactamente el 15% de cada secuencia. La mayoría de las bibliotecas actuales sortean cada token por separado y, si eso cambia algo, nadie lo ha medido.
+De vez en cuando la palabra aleatoria coincide con la original, y por eso los tokens intactos (`left unchanged`) superan el 10% por muy poco. El generador de datos de Google elegía exactamente el 15% de cada secuencia. La mayoría de las bibliotecas actuales sortean cada token por separado, y nadie ha medido que eso cambie algo.
 
 Los elegidos se quedan algo por debajo del 15% porque `[CLS]` y `[SEP]` no entran en el sorteo.
 
@@ -707,7 +707,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/01/es/output-08.png" alt="Las cabezas de cada capa tienen sus costumbres. Los cuatro mapas muestran qué parte de su atención dedica cada una a [CLS], a [SEP], al token anterior y al siguiente. Las filas son capas y las columnas, cabezas; cuanto más oscura la casilla, más atención" loading="lazy">
 
-Las capas se reparten el trabajo. En las capas 2 a 4 la atención se concentra en `[CLS]`. En las capas 5 a 10 casi todas las cabezas dirigen buena parte de su atención a `[SEP]`, un token que no dice nada de ninguna palabra en particular. En las dos últimas capas vuelve a dispersarse.
+Las capas se reparten el trabajo. En las capas 2 a 4 la atención se concentra en `[CLS]`. En las capas 5 a 10 casi todas las cabezas dirigen buena parte de su atención a `[SEP]`, un token que no dice nada de ninguna palabra en particular. En las dos últimas vuelve a dispersarse.
 
 Clark y sus colegas sugirieron que una cabeza deja su atención en `[SEP]` cuando no tiene nada útil que hacer en ese contexto. A alguna parte tiene que dirigirla, porque el softmax siempre reparte todo el peso.
 
@@ -1396,7 +1396,7 @@ Antes de enmascarar datos reales, un modelo así necesita unos cientos de docume
 
 Hace años que BERT perdió el primer puesto en todas las tablas de clasificación, y sigue estando en todas partes.
 
-En los trabajos para los que se hizo, clasificar textos y etiquetar tokens, un codificador ajustado de cien millones de parámetros suele acertar tanto como un gran modelo de lenguaje al que se le pide por favor, y sale mucho más barato. Nuestro etiquetador procesó casi tres mil documentos en menos de un minuto con una T4 gratuita, mientras que un modelo de 70 mil millones de parámetros usa más de seiscientas veces más pesos para cada token que escribe.
+En los trabajos para los que se hizo, clasificar textos y etiquetar tokens, un codificador ajustado de cien millones de parámetros suele acertar tanto como un gran modelo de lenguaje al que se le pide lo mismo con un buen prompt, y sale mucho más barato. Nuestro etiquetador procesó casi tres mil documentos en menos de un minuto con una T4 gratuita, mientras que un modelo de 70 mil millones de parámetros tiene más de seiscientas veces los pesos de BERT y ha de usarlos para cada token que escribe.
 
 BERT lee toda la entrada de una vez y contesta con una etiqueta que el programa puede usar tal cual. Un LLM escribe token a token, y de su prosa todavía hay que extraer la respuesta. Y, si no queda más remedio, BERT funciona también en una CPU.
 

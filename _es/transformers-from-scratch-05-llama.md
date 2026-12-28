@@ -204,7 +204,7 @@ print("train:", len(train), "validation:", len(valid), "test:", len(test))
 
 <pre class="tfs-printed" markdown="0"><code>train: 508093 validation: 10370 test: 36385</code></pre>
 
-El bucle de entrenamiento de la lección 3 vive ahora en el paquete del curso, en `tfs.training`, y no ha cambiado: lotes de unos 6000 tokens con frases de longitud parecida, entropía cruzada con suavizado de etiquetas, Adam, recorte del gradiente y precisión mixta.
+El bucle de entrenamiento de la lección 3 está ahora en el paquete del curso, en `tfs.training`, y no ha cambiado: lotes de unos 6000 tokens con frases de longitud parecida, entropía cruzada con suavizado de etiquetas, Adam, recorte del gradiente y precisión mixta.
 
 ```python
 def encode_all(sentences):
@@ -787,7 +787,7 @@ Queda, eso sí, por detrás del modelo de 2017 *con* calentamiento. Con pre-norm
 ### Cinco modelos con el mismo presupuesto
 {: id="five-models-one-budget"}
 
-Ahora cada modelo entrena el mismo número de pasos con los mismos lotes, el mismo calendario y la misma semilla. El calentamiento de la lección 3 dura casi cinco épocas, prácticamente lo que duran estos entrenamientos, y por eso usamos otro más corto. La tasa de aprendizaje llega al mismo pico que en la lección 3, pero en 1000 pasos, y después baja igual, como $$1/\sqrt{t}$$.
+Ahora cada modelo se entrena durante el mismo número de pasos, con los mismos lotes, el mismo calendario y la misma semilla. El calentamiento de la lección 3 dura casi cinco épocas, prácticamente lo que duran estos entrenamientos, y por eso usamos otro más corto. La tasa de aprendizaje llega al mismo pico que en la lección 3, pero en 1000 pasos, y después baja igual, como $$1/\sqrt{t}$$.
 
 Cinco épocas por modelo quedan lejos de las veinte de la lección 3. Es el compromiso habitual en una ablación: se entrenan muchos modelos durante poco tiempo, en lugar de uno a fondo, con la confianza de que lo que ayuda al principio seguirá ayudando después. En la sección 12 veremos si se cumple con el modelo final.
 
@@ -861,7 +861,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-04.png" alt="Seis curvas que caen casi juntas. Pérdida de validación en cada una de las cinco épocas. Al final queda por debajo de todas «+ RoPE», el modelo con los cuatro cambios, y por encima, «+ pre-norm» y «+ RMSNorm»" loading="lazy">
 
-Las seis curvas caen a la par, y las diferencias al final son pequeñas. Mire también los minutos en la salida del programa. RMSNorm, SwiGLU y RoPE alargaron un poco el entrenamiento, cada uno por su lado.
+Las seis curvas caen a la par, y las diferencias al final son pequeñas. Mire también los minutos en la salida del programa. Cada uno de los tres últimos cambios, RMSNorm, SwiGLU y RoPE, alargó un poco el entrenamiento.
 
 Nuestros RMSNorm y RoPE constan de varias operaciones pequeñas, y cada una es un viaje aparte por la memoria de la GPU, justo lo que evita la atención fusionada. En producción estas operaciones también se fusionan.
 
@@ -1014,7 +1014,7 @@ Falta un cambio que hacen todos los modelos de verdad, y este tiene que ver con 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/kv-cache-light.png" width="760" alt="Con la caché, en el quinto paso se calcula un token en lugar de cinco. Sin ella el decodificador recalcula en cada paso las claves y los valores de todas las posiciones; con ella, los de las cuatro primeras se conservan de los pasos anteriores y solo se calculan los del token nuevo" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/kv-cache-dark.png" width="760" alt="Con la caché, en el quinto paso se calcula un token en lugar de cinco. Sin ella el decodificador recalcula en cada paso las claves y los valores de todas las posiciones; con ella, los de las cuatro primeras se conservan de los pasos anteriores y solo se calculan los del token nuevo" loading="lazy">
 
-La **caché KV** guarda las claves y los valores que cada capa calculó en los pasos anteriores, de modo que a cada paso el decodificador solo recibe el último token. La máscara causal ya no hace falta, porque la única consulta nueva puede mirar todas las claves de la caché, que son de posiciones anteriores.
+La **caché KV** guarda las claves y los valores que cada capa calculó en los pasos anteriores, de modo que en cada paso el decodificador solo recibe el último token. La máscara causal ya no hace falta, porque la única consulta nueva puede mirar todas las claves de la caché, que son de posiciones anteriores.
 
 Las claves y los valores de la atención cruzada vienen de la salida del codificador, que no cambia mientras se traduce una frase, y basta con calcularlos una vez por frase.
 
@@ -1231,7 +1231,7 @@ A las veinte épocas las semillas coinciden mucho más que a las cinco. Los tres
 Frente a los modelos de 2017 entrenados con el código de esta lección la ganancia es menor, pero se mantiene. Todos los entrenamientos del diseño nuevo quedan por encima de todos los del antiguo. Esto es, sin adornos, lo que da una arquitectura cuando los datos no cambian: unas milésimas de COMET, una fracción de lo que nos separa de opus-mt-en-ru.
 </div>
 
-En la lección 4 descubrimos que el modelo de la lección 3 se rompe en las frases largas. ¿Aguanta más el nuevo?
+En la lección 4 descubrimos que el modelo de la lección 3 se derrumba en las frases largas. ¿Aguanta más el nuevo?
 
 ```python
 encoded = tokenizer.encode_batch(list(test.en))
@@ -1260,7 +1260,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-06.png" alt="Cuanto más larga es la frase, más se nota la ventaja del modelo nuevo. En horizontal, la longitud de la frase inglesa en tokens; en vertical, la media de COMET. En las más cortas los dos pasan de 0,9; en las de más de 30 tokens el nuevo se queda en unos 0,45 y el de la lección 3, en 0,41" loading="lazy">
 
-La ganancia no se reparte por igual. En las frases cortas los dos modelos empatan. Cuanto más larga es la frase, más se adelanta el nuevo, y las largas son justo donde se rompía el de la lección 3. El nuevo también se rompe pasados los treinta tokens, solo que más tarde y en menor medida.
+La ganancia no se reparte por igual. En las frases cortas los dos modelos empatan. Cuanto más larga es la frase, más se adelanta el nuevo, y las largas son justo donde se derrumbaba el de la lección 3. El nuevo también falla pasados los treinta tokens, solo que más tarde y en menor medida.
 
 Estas son las traducciones de los dos modelos para las frases de la lección 3, unas al lado de otras:
 

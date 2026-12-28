@@ -19,7 +19,7 @@ toc:
 
 En 2021 tres neurocientíficos de Jerusalén, David Beniaguev, Idan Segev y Michael London, intentaron sustituir una célula del cerebro por una red neuronal artificial. La célula era un modelo por computadora, muy detallado, de una neurona piramidal de la corteza de la rata, construido a partir de una gran cantidad de registros de células reales.
 
-La célula simulada recibía impulsos por 1278 sinapsis y respondía con impulsos propios. La pregunta era qué tamaño debe tener una red para dar la misma respuesta, milisegundo a milisegundo.
+La célula simulada recibía impulsos por 1278 sinapsis y respondía con impulsos propios. La pregunta era qué tamaño debía tener una red para dar la misma respuesta, milisegundo a milisegundo.
 
 Hicieron falta siete capas. Una red convolucional temporal con 128 canales en cada capa reprodujo al milisegundo los impulsos y el voltaje de la célula. Después los autores desactivaron un solo tipo de receptor en las dendritas del modelo, el NMDA, y bastó con una red de una única capa oculta<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Beniaguev, D., Segev, I., &amp; London, M. (2021). Single cortical neurons as deep artificial neural networks. Neuron, 109(17), 2727–2739. Preprint: bioRxiv 613141. Data: NMDA test data and NMDA train data, CC BY-SA 4.0.">1</a>]</sup>.
 
@@ -941,7 +941,7 @@ Hay que predecir el voltaje del soma con los impulsos recortados a −55 mV, com
 
 De aquí en adelante evaluaremos todos los modelos con dos medidas. La **varianza explicada** del voltaje es la parte de su varianza de la que da cuenta la predicción.
 
-Para los impulsos, la **AUC** es la probabilidad de que un milisegundo con impulso, tomado al azar, reciba una puntuación más alta que un milisegundo sin él, también al azar; 0,5 equivale a acertar por azar y 1 es la perfección.
+Para los impulsos, la **AUC** es la probabilidad de que un milisegundo con impulso reciba una puntuación más alta que otro sin él, elegidos los dos al azar; 0,5 es lo que daría lanzar una moneda, y 1, la perfección.
 
 Como los impulsos escasean, más o menos uno por cada mil milisegundos, contamos también la **proporción de impulsos detectados con un 0,1% de falsas alarmas**, es decir, cuántos de los impulsos verdaderos superan un umbral tan alto que solo lo cruza uno de cada mil milisegundos sin impulso.
 
@@ -1277,7 +1277,7 @@ Hacen falta cinco capas de convolución temporal para que el error baje al nivel
 
 Aquellas redes se entrenaron durante días. Nosotros podemos permitirnos minutos, y el siguiente experimento es una carrera en igualdad de condiciones, con los mismos datos y los mismos cinco minutos de una T4 para una red de una sola capa y otra de siete.
 
-Las dos arrancan con pesos aleatorios, ven los mismos diez archivos de entrenamiento, 2,1 horas de la vida de la célula, y aprenden con AdamW y una tasa de aprendizaje que decae siguiendo un coseno. La pérdida es la del artículo, entropía cruzada binaria para los impulsos más 0,02 veces el error cuadrático del voltaje.
+Las dos parten de pesos aleatorios, ven los mismos diez archivos de entrenamiento, 2,1 horas de la vida de la célula, y aprenden con AdamW y una tasa de aprendizaje que decae siguiendo un coseno. La pérdida es la del artículo, entropía cruzada binaria para los impulsos más 0,02 veces el error cuadrático del voltaje.
 
 ```python
 def train_tcn(model, sims, minutes, lr=3e-3, batch=64, length=500):
@@ -1358,7 +1358,7 @@ plt.show()
 
 Gana la profundidad. A los cinco minutos la red de siete capas llega a una AUC de 0,951 y detecta el 12% de los impulsos con un 0,1% de falsas alarmas, y su pérdida todavía baja al final. La pérdida de la red de una capa ronda el mismo nivel desde el segundo minuto.
 
-La red profunda tiene 9,2 millones de pesos, y la de una capa, 7,4. Esta última aprende el voltaje mejor que el modelo lineal (84% frente a 73%), pero sigue sin saber cuándo va a disparar la célula, porque su AUC de impulsos, 0,83, queda por debajo de la del modelo lineal.
+La red profunda tiene 9,2 millones de pesos, y la de una capa, 7,4. Esta última aprende el voltaje mejor que el modelo lineal (84% frente a 73%), pero sigue sin saber cuándo va a disparar la célula. Su AUC de impulsos, 0,83, queda por debajo de la del modelo lineal.
 
 Las redes del artículo se entrenaron durante días, y las de una capa llegan a 0,98 con esta célula. Lo que muestra la carrera es cuánto más fácil le resulta a una red con profundidad encontrar las reglas de la célula. Con los mismos datos y el mismo tiempo de cálculo, la red profunda recorre casi todo el camino mientras la otra todavía está buscando.
 
@@ -1421,7 +1421,7 @@ Los filtros 4 y 66 leen sobre todo la inhibición, cada uno con su propia distri
 
 Hasta aquí las redes se han entrenado con retropropagación, el algoritmo que hay detrás de todas las redes modernas. Calcula, para cada peso, cuánto cambiaría el error si ese peso cambiara, y para eso propaga el error hacia atrás por la red, capa a capa. En la pasada hacia atrás, cada capa multiplica el error por la traspuesta de los mismos pesos con los que calculó su salida.
 
-Ese último paso choca con la biología. En el cerebro una sinapsis lleva las señales en un solo sentido, y una neurona no tiene cómo saber la fuerza de las sinapsis que su axón forma en el otro extremo.
+Ese último paso choca con la biología. En el cerebro una sinapsis lleva las señales en un solo sentido, y una neurona no tiene manera de conocer la fuerza de las sinapsis que su axón forma en el otro extremo.
 
 Para que la retropropagación funcionara en el cerebro haría falta una vía de retorno aparte, con una conexión de la misma fuerza por cada conexión hacia adelante, y cada pareja tendría que seguir igualada mientras el aprendizaje la cambia. Stephen Grossberg lo llamó en 1987 el **problema del transporte de pesos** (weight transport problem).
 
@@ -1577,7 +1577,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/02/es/output-12.png" alt="Cuatro reglas de aprendizaje en Fashion-MNIST. A la izquierda, la exactitud en la prueba, época a época: en verde la retropropagación, en violeta la alineación por retroalimentación, en ámbar la alineación directa y en gris el control, que solo entrena la capa de salida. A la derecha, en grados, la línea continua da el ángulo entre los pesos hacia adelante y la matriz de retroalimentación, y la discontinua, el que hay entre la señal de enseñanza y la que habría enviado la retropropagación. Los cuatro ángulos se van cerrando" loading="lazy">
 
-Las tres reglas que entrenan las capas ocultas terminan muy juntas al cabo de 20 épocas, la retropropagación con un 86,6%, la alineación por retroalimentación con un 85,7% y la directa con un 87,7%. Si solo se entrena la capa de salida, con las ocultas sin entrenar, la red se queda en el 81,2%, así que las capas ocultas sí aprenden algo de la retroalimentación aleatoria.
+Las tres reglas que entrenan las capas ocultas terminan muy juntas al cabo de 20 épocas, la retropropagación con un 86,6%, la alineación por retroalimentación con un 85,7% y la directa con un 87,7%. Si solo se entrena la capa de salida y las ocultas conservan sus pesos aleatorios, la red se queda en el 81,2%, así que las capas ocultas sí aprenden algo de la retroalimentación aleatoria.
 
 Los ángulos muestran cómo. Dos matrices aleatorias de este tamaño forman al principio un ángulo de unos 90°. Tras una época, los pesos hacia adelante de la capa de salida se han acercado a la matriz de retroalimentación hasta los 71°, y con la alineación directa, hasta los 63°. Tras veinte épocas quedan a 56° y 48°.
 
@@ -1743,7 +1743,7 @@ Dieciséis neuronas con dieciséis reglas locales reproducen las dieciséis prim
 
 Las componentes son las de siempre en las imágenes naturales, primero degradados y luego franjas cada vez más finas, todas extendidas por el parche entero. La red de Sanger comprime su entrada tan bien como puede hacerlo un código lineal, en el sentido de los mínimos cuadrados, y a eso se refiere el *optimal* del título de su artículo.
 
-Las neuronas de la corteza visual primaria no se parecen en nada a estas. David Hubel y Torsten Wiesel descubrieron en el gato que allí una célula típica responde a un borde o una barra en un solo lugar y con una sola orientación<sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Referencia 18: Hubel, D. H., &amp; Wiesel, T. N. (1959). Receptive fields of single neurones in the cat&#x27;s striate cortex. Journal of Physiology, 148, 574–591.">18</a>, <a href="#ref-19" id="cite-21" data-ref="19" aria-label="Referencia 19: Hubel, D. H., &amp; Wiesel, T. N. (1962). Receptive fields, binocular interaction and functional architecture in the cat&#x27;s visual cortex. Journal of Physiology, 160, 106–154.">19</a>]</sup>.
+Las neuronas de la corteza visual primaria no se parecen en nada a estas. David Hubel y Torsten Wiesel descubrieron, en gatos, que una célula típica de esa zona responde a un borde o una barra en un solo lugar y con una sola orientación<sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Referencia 18: Hubel, D. H., &amp; Wiesel, T. N. (1959). Receptive fields of single neurones in the cat&#x27;s striate cortex. Journal of Physiology, 148, 574–591.">18</a>, <a href="#ref-19" id="cite-21" data-ref="19" aria-label="Referencia 19: Hubel, D. H., &amp; Wiesel, T. N. (1962). Receptive fields, binocular interaction and functional architecture in the cat&#x27;s visual cortex. Journal of Physiology, 160, 106–154.">19</a>]</sup>.
 
 En 1996 Bruno Olshausen y David Field se preguntaron qué objetivo de aprendizaje daría células así, y encontraron una respuesta que cabe en una frase: describir bien cada parche con el menor número posible de neuronas activas. Su algoritmo de aprendizaje *«desarrolla una familia completa de campos receptivos localizados, orientados y de paso de banda, parecidos a los que se encuentran en la corteza visual primaria»*<sup class="cite">[<a href="#ref-20" id="cite-22" data-ref="20" aria-label="Referencia 20: Olshausen, B. A., &amp; Field, D. J. (1996). Emergence of simple-cell receptive field properties by learning a sparse code for natural images. Nature, 381, 607–609.">20</a>]</sup>.
 
@@ -1841,7 +1841,7 @@ Una T4 llega, en el mejor de los casos, a 65 billones de operaciones de media pr
 
 La comparación es burda en los dos sentidos. La red está lejos de ser el modelo más barato de una neurona, y muchas células de la corteza son más sencillas que una piramidal de la capa 5; por otro lado, una corteza real, además de funcionar, aprende.
 
-Aun así, la distancia es de unos ocho órdenes de magnitud. Una parte se debe a cómo gasta la energía cada una. La GPU paga todas las multiplicaciones de todas las unidades en todos los milisegundos.
+Aun así, la distancia es de unos ocho órdenes de magnitud. Una parte se debe a que la GPU y la corteza gastan la energía de manera distinta. La GPU paga todas las multiplicaciones de todas las unidades en todos los milisegundos.
 
 La corteza paga por impulso y por sinapsis activa, y mantiene en silencio a casi todas sus neuronas. Según el cálculo de Lennie, menos del 1% están muy activas a la vez, mientras que nuestro código disperso para fotografías usa todavía el 17% de sus unidades en cada parche.
 

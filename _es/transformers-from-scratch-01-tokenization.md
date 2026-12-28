@@ -20,7 +20,7 @@ toc:
 
 Durante un tiempo los chatbots fueron famosos por equivocarse con una pregunta: *¿cuántas erres hay en «strawberry»?* Parece una prueba de atención.
 
-Pero lo que pone a prueba es, sobre todo, algo que el modelo no puede ver. Esto es lo que recibe GPT-4o cuando se lo preguntamos en inglés:
+Pero la pregunta pone a prueba, sobre todo, algo que el modelo no puede ver. Esto es lo que recibe GPT-4o cuando se lo preguntamos en inglés:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/es/hero-light.png" width="760" alt="Lo que recibe GPT-4o. La pregunta «How many r&#x27;s are in strawberry?» llega como ocho tokens, cada uno con su número; la palabra strawberry, con el espacio que lleva delante, es uno solo, el 101830" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/es/hero-dark.png" width="760" alt="Lo que recibe GPT-4o. La pregunta «How many r&#x27;s are in strawberry?» llega como ocho tokens, cada uno con su número; la palabra strawberry, con el espacio que lleva delante, es uno solo, el 101830" loading="lazy">
@@ -29,7 +29,7 @@ Ocho números enteros. La palabra <code markdown="0">&nbsp;strawberry</code>, co
 
 Si el modelo sabe algo de cómo se escribe la palabra que hay detrás de ese número, lo ha aprendido de forma indirecta, en los pocos pasajes de sus textos de entrenamiento en los que alguien la deletreó.
 
-El programa que convierte el texto en números se llama **tokenizador**. Se construye antes que el modelo, a partir de una montaña de texto, y después se congela. Todos los modelos de los que haya oído hablar leen el mundo a través de una lista así, de trozos elegidos de antemano.
+El programa que convierte el texto en números se llama **tokenizador**. Se construye antes que el modelo, a partir de una montaña de texto, y después se congela. Todos los modelos de los que haya oído hablar leen el mundo a través de una lista fija de trozos elegidos de ese modo.
 
 De esos trozos depende cuánto cuesta una solicitud, qué idiomas maneja bien el modelo y, como acaba de ver, qué es capaz de contar.
 
@@ -177,7 +177,7 @@ table(example_counts)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">vocabulary</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Russian</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-2 (2019)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-4 (2023)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100,263</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3 (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128,256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V3 (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128,815</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-4o (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td></tr></tbody></table></div>
 
-Estos son los mismos números en un gráfico. Al final de la lección lo dibujaremos otra vez, con un tokenizador más, y por eso lo dibuja una función aparte.
+Estos son los mismos números en un gráfico. Al final de la lección lo dibujaremos otra vez, con un tokenizador más, y por eso el código va en una función.
 
 El inglés va en verde azulado y el ruso en rosa, aquí y en todos los gráficos del curso. Son los colores del codificador, que lee inglés, y del decodificador, que escribe ruso.
 
@@ -224,7 +224,7 @@ show_tokens(llm_tokenizers["GPT-2 (2019)"], ["Исследовательница
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-03.png" alt="La palabra Исследовательница en los trozos de GPT-2. Son diecinueve tokens, casi todos de una sola letra; seis llevan el signo �, que ocupa el lugar de una letra partida" loading="lazy">
 
-La mayoría de las letras son un token por sí solas, y algunas, como la primera, están partidas por la mitad. Cada `�` es un fragmento de letra que por sí solo no forma un texto válido, así que no se trata de un fallo de la pantalla.
+La mayoría de las letras son un token por sí solas, y algunas, como la primera, están partidas por la mitad. Cada `�` es un fragmento de letra que, sin el resto, no forma un texto válido, así que no se trata de un fallo de la pantalla.
 
 GPT-2 trabaja con **bytes**. Escribe el texto en UTF-8, donde cada letra cirílica ocupa dos bytes, y su alfabeto inicial son los 256 bytes posibles.
 
@@ -588,7 +588,7 @@ training pairs left: 518463</code></pre>
 ### Una validación sin fugas
 {: id="a-validation-split-that-doesnt-leak"}
 
-También hace falta un conjunto de validación, con datos que el modelo no ve nunca mientras entrena y que sirven para elegir la configuración y detener el entrenamiento a tiempo. Lo habitual es apartar un 2% de los pares, elegidos al azar. Aquí sería un error, y el dibujo muestra por qué.
+También hace falta un conjunto de validación, con datos que nunca se usan para entrenar el modelo y que sirven para elegir la configuración y detener el entrenamiento a tiempo. Lo habitual es apartar un 2% de los pares, elegidos al azar. Aquí sería un error, y el dibujo muestra por qué.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/es/leakage-light.png" width="760" alt="El reparto aleatorio y el reparto por componentes conexas. A la izquierda, el par Cut it out! / Прекрати! cae en validación mientras sus dos frases siguen en pares de entrenamiento; a la derecha, los ocho pares del grupo van juntos a validación" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/es/leakage-dark.png" width="760" alt="El reparto aleatorio y el reparto por componentes conexas. A la izquierda, el par Cut it out! / Прекрати! cae en validación mientras sus dos frases siguen en pares de entrenamiento; a la derecha, los ocho pares del grupo van juntos a validación" loading="lazy">
@@ -1424,7 +1424,7 @@ print(tokenizer.encode(RU_EXAMPLE).tokens)
 <pre class="tfs-printed" markdown="0"><code>vocabulary of 16000 trained in 19.3 s
 [&#x27;▁И&#x27;, &#x27;сс&#x27;, &#x27;ледо&#x27;, &#x27;ватель&#x27;, &#x27;ница&#x27;, &#x27;▁сказала&#x27;, &#x27;,&#x27;, &#x27;▁что&#x27;, &#x27;▁вы&#x27;, &#x27;мот&#x27;, &#x27;алась&#x27;, &#x27;.&#x27;]</code></pre>
 
-Compare los tiempos. El entrenador de Rust ha construido el doble de símbolos en 19,3 segundos, y de paso ha normalizado los textos, los ha separado en palabras y las ha contado. El nuestro, en Python, tardó 15 solo en las 8000 fusiones, con las palabras ya contadas.
+Compare los tiempos. El entrenador de Rust ha construido el doble de símbolos en 19,3 segundos, y de paso ha normalizado los textos, los ha separado en palabras y las ha contado. El nuestro, en Python, tardó 15 segundos solo en las 8000 fusiones, con las palabras ya contadas.
 
 Los dos ven exactamente las mismas palabras, como hemos comprobado, así que sus fusiones deberían coincidir salvo donde las reglas son distintas. Hugging Face resuelve a su modo los empates entre pares igual de frecuentes y se salta los pares vistos una sola vez (`min_frequency=2`). El tokenizador guardado lleva sus fusiones en orden; comparemos las mil primeras con las nuestras:
 

@@ -19,7 +19,7 @@ toc:
 
 El 26 de febrero de 2015 la foto de un vestido a rayas partió internet en dos. Unos lo veían blanco y dorado, otros azul y negro, y ningún bando se explicaba cómo podía el otro ver semejante cosa. Los píxeles eran los mismos para todos.
 
-Rosa Lafer-Sousa, Katherine Hermann y Bevil Conway preguntaron a 1401 personas qué veían. El 57% dijo que azul y negro; el 30%, blanco y dorado; el 11%, azul y marrón<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Lafer-Sousa, R., Hermann, K. L., &amp; Conway, B. R. (2015). Striking individual differences in color perception uncovered by &#x27;the dress&#x27; photograph. Current Biology, 25(13), R545–R546. Data: rlaferso/-TheDress, MIT.">1</a>]</sup>. La foto está [en Wikipedia](https://en.wikipedia.org/wiki/The_dress) y pertenece a Cecilia Bleasdale, así que aquí me limito a enlazarla y trabajo con la encuesta.
+Rosa Lafer-Sousa, Katherine Hermann y Bevil Conway preguntaron a 1401 personas qué veían. El 57% dijo que azul y negro; el 30%, blanco y dorado; el 11%, azul y marrón<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Lafer-Sousa, R., Hermann, K. L., &amp; Conway, B. R. (2015). Striking individual differences in color perception uncovered by &#x27;the dress&#x27; photograph. Current Biology, 25(13), R545–R546. Data: rlaferso/-TheDress, MIT.">1</a>]</sup>. La foto está [en Wikipedia](https://en.wikipedia.org/wiki/The_dress) y pertenece a Cecilia Bleasdale, así que esta lección solo la enlaza y trabaja con la encuesta.
 
 La discordia tiene una explicación sencilla. El color que recoge una foto es el de la tela multiplicado por el de la luz que cae sobre ella, y esta foto no da casi ninguna pista sobre esa luz.
 
@@ -483,7 +483,7 @@ El modelo del observador trabaja con el logaritmo de la velocidad, porque ahí e
 
 $$P(\text{más rápido}) = \Phi\!\left(\frac{\log v_t - \log v_r + a\,(\sigma_t^2 - \sigma_r^2)}{\sqrt{\sigma_t^2 + \sigma_r^2}}\right).$$
 
-Para cada persona ajustamos, por máxima verosimilitud, un nivel de ruido por contraste y una pendiente por velocidad de referencia. Después integramos las pendientes y con eso recuperamos la distribución a priori.
+Para cada persona, salvo la número 3, que solo vio dos contrastes, ajustamos, por máxima verosimilitud, un nivel de ruido por contraste y una pendiente por velocidad de referencia. Después integramos las pendientes y con eso recuperamos la distribución a priori.
 
 ```python
 def fit_speed(t):
@@ -596,7 +596,7 @@ A medida que el ruido crecía, sus participantes daban menos peso a la vista, y 
 ## 6. El mundo enseña qué esperar
 {: id="6-priors-from-the-world-and-a-twist"}
 
-¿De dónde saca el cerebro sus expectativas? La respuesta obvia es que de la estadística del mundo en que vive. Tomemos la orientación de las líneas.
+¿De dónde saca el cerebro sus expectativas? La respuesta obvia es que las saca de la estadística del mundo en que vive. Tomemos la orientación de las líneas.
 
 En las fotografías, da igual si son de ciudades o de bosques, hay más bordes verticales y horizontales que oblicuos. Ahna Girshick, Michael Landy y Eero Simoncelli mostraron que, cuando la gente juzga una orientación, se guía por una expectativa que coincide con esa estadística<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Girshick, A. R., Landy, M. S., &amp; Simoncelli, E. P. (2011). Cardinal rules: visual orientation perception reflects knowledge of environmental statistics. Nature Neuroscience, 14(7), 926–932.">13</a>]</sup>.
 
@@ -737,7 +737,7 @@ Un sistema visual que ve muchos bordes verticales y horizontales dedica más neu
 
 El ruido deja entonces de ser uniforme. Cerca de una orientación cardinal, la verosimilitud es estrecha por el lado de la cardinal y ancha por el otro, y eso empuja la distribución a posteriori lejos del pico de la distribución a priori.
 
-Démosle al observador esa codificación, con la misma distribución a priori sacada de las mismas fotos y un nivel de ruido que solo depende de cuánto se dispersan los errores de la gente. Sus sesgos cambian de signo. La correlación con los humanos es de +0,92, y hasta el tamaño es casi el correcto, porque los sesgos de la gente son 1,11 veces los del modelo.
+Démosle al observador esa codificación, con la misma distribución a priori sacada de las mismas fotos y un nivel de ruido que solo depende de cuánto se dispersan los errores de la gente. Sus sesgos cambian de signo. La correlación con los humanos es de +0,92, y también el tamaño de los sesgos es casi el correcto, porque los de la gente son 1,11 veces los del modelo.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para ingenieros</p>
@@ -808,7 +808,7 @@ Las buenas expectativas sobre la profundidad y el tamaño nos engañan de manera
 
 ¿Tiene las mismas expectativas una máquina que ha aprendido de miles de millones de imágenes? Le mostramos las mismas figuras a Qwen2-VL-7B, un modelo abierto de visión y lenguaje<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Referencia 18: Wang, P., Bai, S., Tan, S., et al. (2024). Qwen2-VL: enhancing vision-language model&#x27;s perception of the world at any resolution. arXiv. Weights: Qwen/Qwen2-VL-7B-Instruct, Apache 2.0.">18</a>]</sup>, comprimido a 4 bits para que quepa en una T4.
 
-Con cada imagen le hacemos la pregunta que contestaron las personas y medimos hacia qué respuesta se inclina y cuánto, es decir, la diferencia entre los logits de las dos palabras con las que puede empezar. Tomamos las quince fuerzas y las cuatro diferencias reales más grandes, en las que la gente casi siempre acertaba si no había ilusión.
+Con cada imagen le hacemos la pregunta que contestaron las personas y medimos hacia cuál de las dos respuestas se inclina y cuánto, es decir, la diferencia entre los logits de la primera palabra de cada una. Tomamos las quince fuerzas y las cuatro diferencias reales más grandes, en las que la gente casi siempre acertaba si no había ilusión.
 
 ```python
 # the images the people saw: every strength, the four largest differences, both sides

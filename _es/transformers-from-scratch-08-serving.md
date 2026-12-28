@@ -595,7 +595,7 @@ Sin caché, los pasos tardan más conforme crece la traducción; con ella, todos
 
 El siguiente recurso al que acude todo el mundo para acelerar un modelo es la **cuantización**. Los pesos se guardan como enteros de 8 bits, en lugar de números de coma flotante de 32, y se multiplica con enteros. Cada matriz de pesos recibe una escala $$s$$ tal que $$w \approx s \cdot q$$, donde $$q$$ es un entero entre −128 y 127.
 
-En PyTorch, la cuantización dinámica se pide con una sola función. Los pesos de cada `nn.Linear` pasan a int8 de una vez por todas; después, cada vez que la capa recibe una entrada, mide su rango y la escala del mismo modo, multiplica con enteros y devuelve el resultado a la escala original<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
+En PyTorch, la cuantización dinámica se pide con una sola función. Los pesos de cada `nn.Linear` pasan a int8 de una vez por todas; después, cada vez que la capa recibe una entrada, mide su rango, la pasa a int8 del mismo modo, multiplica con enteros y devuelve el resultado a la escala original<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
 
 ```python
 from torch.ao.quantization import quantize_dynamic
@@ -1018,7 +1018,7 @@ GET /health - Health</code></pre>
 
 Llegamos a la pregunta de esta lección: ¿con qué rapidez contesta el servicio cuando lo usa mucha gente? La manera obvia de averiguarlo es un bucle que envía una solicitud, espera la respuesta, apunta el tiempo y envía la siguiente. Para simular a más gente se ponen unos cuantos bucles en paralelo.
 
-Así trabajan las herramientas de «usuarios virtuales» que esperan la respuesta, como Locust o los grupos de hilos habituales de JMeter. Gil Tene le puso nombre a lo que falla en ese método, **omisión coordinada**<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>.
+Así trabajan las herramientas de «usuarios virtuales» que esperan la respuesta, como Locust o los grupos de hilos habituales de JMeter. Gil Tene le puso nombre a lo que falla en ese método: **omisión coordinada**<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/omission-light.png" width="760" alt="Quien espera cada respuesta apenas nota la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes resulta lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y concluye que el servicio casi nunca es lento" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/omission-dark.png" width="760" alt="Quien espera cada respuesta apenas nota la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes resulta lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y concluye que el servicio casi nunca es lento" loading="lazy">
@@ -1278,7 +1278,7 @@ En esa prueba, entre el segundo 18 y el 21, cayó una ráfaga que superaba en un
 
 En la prueba del 90% esas dos frases llegaron justo antes de un rato más tranquilo, y a los tres segundos su cola había desaparecido. Por lo tanto, este servidor se comporta como una cola y nada más, y cada prueba de treinta segundos es una tirada de dados.
 
-De aquí salen dos reglas prácticas. Por debajo del 70% de la capacidad, más o menos, basta una prueba corta. Cerca del límite, una sola prueba puede dar casi cualquier resultado. Al 95%, en ocho de cada diez pruebas de treinta segundos la media queda entre la cuarta parte de la que da la fórmula de Kingman para el régimen estacionario y un valor algo superior a ella.
+De aquí salen dos reglas prácticas. Por debajo del 70% de la capacidad, más o menos, basta una prueba corta. Cerca del límite, una sola prueba puede dar casi cualquier resultado. Al 95%, la media de ocho de cada diez pruebas de treinta segundos queda entre la cuarta parte y algo más del valor que da la fórmula de Kingman para el régimen estacionario.
 
 Eso explica que el punto medido al 95% esté tan por debajo de la curva. Con esa carga el tiempo de relajación es de 94 segundos, y en treinta, un tercio de ese tiempo, una cola que empieza vacía no llega al régimen estacionario. Cerca del límite, haga pruebas largas, o muchas, antes de fiarse de un número.
 

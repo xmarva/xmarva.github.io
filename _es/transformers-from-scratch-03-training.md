@@ -354,7 +354,7 @@ Ese objetivo exige certeza absoluta. En datos como los nuestros, donde *He's stu
 
 $$q_j = (1 - \varepsilon)\,[j = y] + \frac{\varepsilon}{\lvert\mathcal{V}\rvert}.$$
 
-Las dos ideas caben en una imagen: lo que cuesta una probabilidad y los dos objetivos, dibujados para un vocabulario de ocho tokens, para que la parte repartida se vea (en el nuestro, a cada uno de los dieciséis mil tokens le toca $$\varepsilon / 16\,000$$).
+Las dos ideas caben en una imagen: lo que cuesta una probabilidad y los dos objetivos, dibujados con un vocabulario de ocho tokens para que se vea la parte repartida (en el nuestro, a cada uno de los dieciséis mil tokens le toca $$\varepsilon / 16\,000$$).
 
 ```python
 EPSILON = 0.1
@@ -442,7 +442,7 @@ print("lowest possible smoothed loss:", round(floor, 3))
 
 <pre class="tfs-printed" markdown="0"><code>lowest possible smoothed loss: 1.293</code></pre>
 
-Por eso vamos a vigilar dos números. Uno es la pérdida suavizada con la que el modelo entrena, que se estabilizará por encima de ese mínimo. El otro es la entropía cruzada normal sobre los datos de validación, y ese es el que de verdad queremos bajar.
+Por eso vamos a vigilar dos números. Uno es la pérdida suavizada con la que se entrena el modelo, que se estabilizará por encima de ese mínimo. El otro es la entropía cruzada normal sobre los datos de validación, y ese es el que de verdad queremos bajar.
 
 ## 5. El optimizador y la tasa de aprendizaje
 {: id="5-the-optimizer-and-the-learning-rate"}
@@ -651,7 +651,7 @@ print("Adam ends at the same point in all three valleys:", same_path)
 
 En un valle poco desigual, un descenso de gradiente bien ajustado incluso va por delante. Pero en cuanto la desigualdad crece se queda muy atrás, mientras que Adam termina exactamente en el mismo punto en los tres valles.
 
-Adam divide el gradiente de cada coordenada entre su tamaño habitual, y por eso no le afecta que el paisaje se estire en una dirección. En la pérdida de un Transformer hay millones de direcciones cuyas curvaturas difieren en varios órdenes de magnitud. De ahí que se entrene con Adam en lugar del descenso de gradiente corriente.
+Adam divide el gradiente de cada coordenada entre su tamaño habitual, y por eso no le afecta que el paisaje se estire en una dirección. En la pérdida de un Transformer hay millones de direcciones cuyas curvaturas difieren en varios órdenes de magnitud. De ahí que se entrene con Adam y no con el descenso de gradiente corriente.
 
 ### El calendario de la tasa de aprendizaje
 {: id="the-learning-rate-schedule"}
@@ -1155,7 +1155,7 @@ La decodificación voraz nunca corrige un token ya escrito, y eso tiene un costo
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/beam-toy-light.png" width="760" alt="La decodificación voraz elige el mejor primer token y pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/beam-toy-dark.png" width="760" alt="La decodificación voraz elige el mejor primer token y pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
 
-La **búsqueda en haz** (beam search) conserva las $$k$$ traducciones parciales más probables, el haz, en vez de una sola. En cada paso prolonga cada una con todos los tokens posibles, puntúa las $$k \cdot \lvert\mathcal{V}\rvert$$ candidatas por el logaritmo de su probabilidad total y se queda con las $$k$$ mejores. La candidata que acaba en `<eos>` está terminada y se aparta. Con $$k = 1$$ tenemos la decodificación voraz; con una $$k$$ tan grande como el número de frases posibles encontraríamos siempre la traducción más probable, pero el costo sería inasumible. Entre los dos extremos, un puñado de candidatas ya resuelve la mayoría de los casos en que la voraz se equivoca.
+La **búsqueda en haz** (beam search) conserva las $$k$$ traducciones parciales más probables, el haz, en vez de una sola. En cada paso prolonga cada una con todos los tokens posibles, puntúa las $$k \cdot \lvert\mathcal{V}\rvert$$ candidatas por el logaritmo de su probabilidad total y se queda con las $$k$$ mejores. La candidata que acaba en `<eos>` está terminada y se aparta. Con $$k = 1$$ tenemos la decodificación voraz; con una $$k$$ tan grande como el número de frases posibles encontraríamos siempre la traducción más probable, pero el costo sería prohibitivo. Entre los dos extremos, un puñado de candidatas ya resuelve la mayoría de los casos en que la voraz se equivoca.
 
 Hace falta una corrección.
 
@@ -1340,7 +1340,7 @@ Una temperatura baja da casi toda la probabilidad al token más probable. Con te
 
 El segundo ajuste, **top-p** o muestreo de núcleo (nucleus sampling), recorta esa cola. Se ordenan los tokens por probabilidad, se conserva el conjunto más pequeño cuyas probabilidades suman al menos $$p$$ y se sortea solo dentro de él, con las probabilidades reajustadas para que vuelvan a sumar 1.
 
-En la cola hay miles de tokens que uno por uno son improbables, pero juntos suman una parte sorprendente de la probabilidad, y basta con que el sorteo caiga ahí una vez para que la frase pueda descarrilar.
+En la cola hay miles de tokens que uno por uno son improbables, pero juntos suman una parte sorprendentemente grande de la probabilidad, y basta con que el sorteo caiga ahí una vez para que la frase pueda descarrilar.
 
 ```python
 @torch.no_grad()
@@ -1594,7 +1594,7 @@ En las frases de prueba el nuestro es irregular, como cabe esperar de veinte min
 ## 12. Guardar y publicar
 {: id="12-save-and-publish"}
 
-La lección 4 evalúa este modelo con todos los datos de prueba y necesita sus pesos. Los guardamos en el formato `safetensors`, que contiene tensores y nada más, así que al cargar el archivo no puede ejecutarse código, junto con un `config.json` donde consta cómo reconstruir el modelo.
+La lección 4 evalúa este modelo con todos los datos de prueba y necesita sus pesos. Los guardamos en el formato `safetensors`, que contiene tensores y nada más, de modo que cargar el archivo no puede ejecutar código. Al lado va un `config.json` donde consta cómo reconstruir el modelo.
 
 ```python
 from safetensors.torch import load_file, save_file

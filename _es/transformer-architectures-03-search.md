@@ -22,7 +22,7 @@ En 2019 ningún modelo leía inglés mejor que BERT, y pocos buscaban peor. Para
 
 Nils Reimers e Iryna Gurevych, de la Universidad Técnica de Darmstadt, cambiaron una sola cosa. Hicieron que BERT leyera cada frase una vez y la resumiera en un vector, con lo que comparar dos textos se redujo a un producto escalar. La misma búsqueda pasó a tardar unos 5 segundos<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP-IJCNLP 2019.">1</a>]</sup>.
 
-Hoy Sentence-BERT está, con un nombre o con otro, detrás de la mayoría de los buscadores que usamos. Encuentra los documentos con los que responde un sistema RAG, propone los «artículos relacionados», detecta duplicados y atiende la caja de búsqueda de los sitios de documentación. También tiene rivales, con ventajas y costos muy distintos, y hay una fórmula de hace treinta años que ninguno de ellos puede permitirse ignorar.
+Hoy Sentence-BERT está, con un nombre o con otro, detrás de la mayoría de los buscadores que usamos. Encuentra los documentos con los que responde un sistema RAG, propone los «artículos relacionados», detecta duplicados y responde en el cuadro de búsqueda de los sitios de documentación. También tiene rivales, con ventajas y costos muy distintos, y hay una fórmula de hace treinta años que ninguno de ellos puede permitirse ignorar.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/hero-light.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esas similitudes" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/hero-dark.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esas similitudes" loading="lazy">
@@ -31,7 +31,7 @@ En esta lección construiremos los tres buscadores de la figura, comprobaremos c
 
 **Qué vamos a hacer**
 
-1. Escribir BM25, la fórmula que todo buscador neuronal tiene todavía que superar, y ver hasta dónde se llega contando palabras.
+1. Escribir BM25, la fórmula que todo buscador neuronal todavía tiene que superar, y ver hasta dónde se llega contando palabras.
 2. Entender por qué los vectores de un codificador, tal como salen, no sirven para buscar, y arreglarlo como lo hace Sentence-BERT. Entrenaremos un bicodificador (bi-encoder) con negativos del mismo lote y sin más datos que los títulos y los resúmenes de los propios artículos.
 3. Cargar en el mismo código el modelo más descargado del Hub de Hugging Face, averiguar qué se gana con mil millones de pares de entrenamiento y adaptarlo a nuestro corpus en diez minutos.
 4. Escribir un reordenador, que es un codificador cruzado (cross-encoder), y la interacción tardía de ColBERT, y comprobar los dos con los pesos reales.
@@ -450,7 +450,7 @@ print(f"{len(texts):,} papers encoded in {time.time() - start:.0f} s")
 
 <pre class="tfs-printed" markdown="0"><code>57,986 papers encoded in 105 s</code></pre>
 
-El recall es de 0,00 incluso entre los veinte primeros. El histograma muestra por qué. Compara los cosenos de parejas de artículos elegidos al azar con los de cada pregunta y el artículo que busca.
+El recall, redondeado, es de 0,00 incluso entre los veinte primeros. El histograma muestra por qué. Compara los cosenos de parejas de artículos elegidos al azar con los de cada pregunta y el artículo que busca.
 
 ```python
 def cosines(docs, found, n=4000):
@@ -479,7 +479,7 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-03.png" alt="Para MiniLM-L6, tal como viene, todos los textos se parecen. Los cosenos de dos artículos al azar se apiñan alrededor de 0,95; los de una pregunta con su artículo, alrededor de 0,85" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-03.png" alt="Para MiniLM-L6, tal como viene, todos los textos se parecen. Los cosenos de dos artículos elegidos al azar se apiñan alrededor de 0,95; los de una pregunta con su artículo, alrededor de 0,85" loading="lazy">
 
 Dos resúmenes elegidos al azar tienen un coseno de alrededor de 0,95; una pregunta y el artículo que busca, de solo 0,85, más o menos.
 
@@ -616,7 +616,7 @@ student_docs, student_scores = dense_search("MiniLM-L6, trained here", student)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-En diez minutos el modelo ha pasado de cero a un tercio de las preguntas, sin haber visto ni una sola pregunta en el entrenamiento. Sigue muy por debajo de BM25, y se entiende. Un título no es una pregunta, y 55 000 pares no son muchos.
+En diez minutos el modelo ha pasado de no acertar nada a resolver un tercio de las preguntas, sin haber visto ni una sola en el entrenamiento. Sigue muy por debajo de BM25, y se entiende por qué. Un título no es una pregunta, y 55 000 pares no son muchos.
 
 Así queda, después de entrenar, la matriz de similitud de ocho de los artículos con los que aprendió. Seis de los ocho títulos encuentran su resumen, en la diagonal. De los fallos también se aprende. SPREADING VECTORS FOR SIMILARITY SEARCH apenas comparte palabras con su resumen, que habla de cuantizadores para indexar.
 
@@ -642,14 +642,14 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/es/output-05.png" alt="Seis de los ocho títulos eligen su propio resumen. Similitud de ocho títulos, en las filas, con sus ocho resúmenes, en las columnas, después del entrenamiento: los seis aciertos están en la diagonal, entre 0,54 y 0,67; el cuarto título no se parece a ningún resumen y el séptimo prefiere el del sexto" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-06.png" alt="Con el entrenamiento, los cosenos se separan. A la izquierda, antes: los pares de artículos al azar y los de una pregunta con su artículo se apiñan casi todos por encima de 0,75. A la derecha, después: los pares al azar rodean el cero y las preguntas con su artículo quedan alrededor de 0,5" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-06.png" alt="Con el entrenamiento, los cosenos se separan. A la izquierda, antes: los pares aleatorios de artículos y los de una pregunta con su artículo se apiñan casi todos por encima de 0,75. A la derecha, después: los pares aleatorios rodean el cero y las preguntas con su artículo quedan alrededor de 0,5" loading="lazy">
 
-El cono se ha abierto. Los pares de artículos al azar se reparten ahora alrededor de cero, y las preguntas, que el modelo no vio durante el entrenamiento, quedan a su derecha, alrededor de 0,5. El modelo ha aprendido cuándo dos textos de este corpus dicen lo mismo, y se lo ha enseñado el propio corpus.
+El cono se ha abierto. Los pares aleatorios de artículos se reparten ahora alrededor de cero, y las preguntas, que el modelo no vio durante el entrenamiento, quedan a su derecha, alrededor de 0,5. El modelo ha aprendido cuándo dos textos de este corpus dicen lo mismo, y se lo ha enseñado el propio corpus.
 
 ## 5. Qué se gana con mil millones de pares
 {: id="5-what-a-billion-pairs-buy"}
 
-Decir que **all-MiniLM-L6-v2** es el modelo de embeddings más popular es quedarse corta. Con 184 millones de descargas en el mes anterior a esta lección, es el modelo más descargado, de cualquier clase, de todo el Hub de Hugging Face.
+Decir que **all-MiniLM-L6-v2** es el modelo de embeddings más popular es decir poco. Con 184 millones de descargas en el mes anterior a esta lección, es el modelo más descargado, de cualquier clase, de todo el Hub de Hugging Face.
 
 Según su ficha, partió del mismo `nreimers/MiniLM-L6-H384-uncased` que nosotros y se entrenó con la misma pérdida y con 1 170 060 424 pares de 290 fuentes, entre ellas Reddit, Stack Exchange, WikiAnswers y PAQ. De esos pares, 41 769 185 son títulos con su resumen, del corpus de artículos científicos S2ORC, es decir, nuestra tarea a una escala 750 veces mayor. El entrenamiento duró 100 000 pasos de 1024 pares en una TPU v3-8.
 
@@ -710,7 +710,7 @@ adapted_docs, adapted_scores = dense_search("all-MiniLM-L6-v2, adapted here", ad
 
 El modelo general aportó lo que mil millones de pares enseñan sobre la lengua, y nuestros pares le mostraron cómo son los títulos y los resúmenes de este corpus. Es la mejora más barata de la lección, y está al alcance de cualquiera que tenga un corpus. No pide etiquetas ni preguntas, y le basta una T4.
 
-Los modelos **BGE**, de la Academia de Inteligencia Artificial de Pekín, son una generación más nueva de la misma idea<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. La arquitectura vuelve a ser la de BERT; lo nuevo es un preentrenamiento orientado a la búsqueda, un entrenamiento contrastivo con una colección más grande y más limpia, y una última fase con datos etiquetados.
+Los modelos **BGE**, de la Academia de Inteligencia Artificial de Pekín, son una versión más reciente de la misma idea<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. La arquitectura vuelve a ser la de BERT; lo nuevo es un preentrenamiento orientado a la búsqueda, un entrenamiento contrastivo con una colección más grande y más limpia, y una última fase con datos etiquetados.
 
 El de tamaño base tiene 12 capas y 768 dimensiones. Su ficha dice dos cosas que es fácil pasar por alto. Una, que el embedding es el vector de `[CLS]` en lugar de la media. Otra, que la consulta, a diferencia del documento, debe empezar con una instrucción; si falta, avisa la ficha, habrá «una ligera degradación».
 
@@ -742,13 +742,13 @@ table(pd.DataFrame(results))
 ## 6. El codificador cruzado lee la pregunta y el artículo juntos
 {: id="6-the-cross-encoder-reading-the-question-and-the-paper-together"}
 
-Un bicodificador nunca ve la consulta y el documento a la vez. Compara dos apuntes tomados por separado.
+Un bicodificador nunca ve la consulta y el documento a la vez. Compara dos resúmenes hechos por separado.
 
 Un **codificador cruzado** es un BERT corriente que lee un par de textos en el formato de entrada de la lección 1. La consulta y el documento entran como una sola secuencia, `[CLS] query [SEP] document [SEP]`, cada parte con su identificador de segmento, y en todas las capas cada token de la consulta atiende a cada token del documento.
 
 Encima lleva un clasificador que convierte el vector `[CLS]` en un número, la puntuación de relevancia.
 
-Como segunda etapa, después de BM25, BERT consiguió uno de sus primeros éxitos en la búsqueda<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>. De las tres arquitecturas, el codificador cruzado es la más precisa y también la más cara, porque hasta que no llega la consulta no se puede calcular nada.
+BERT consiguió uno de sus primeros éxitos en la búsqueda justo así, como segunda etapa después de BM25<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>. De las tres arquitecturas, el codificador cruzado es la más precisa y también la más cara, porque hasta que no llega la consulta no se puede calcular nada.
 
 Puntuar los 58 000 artículos para una sola pregunta exigiría 58 000 pasadas del codificador. Por eso el codificador cruzado se usa como **reordenador** (reranker). Un buscador rápido propone unas decenas de candidatos y el reordenador los pone en orden.
 
@@ -1156,13 +1156,13 @@ La pregunta por DeBERTa devuelve un artículo anterior sobre posiciones relativa
 ## 10. Cuál elegir hoy
 {: id="10-which-one-to-use-today"}
 
-La tabla de esta lección repite en pequeño lo que los benchmarks de búsqueda encuentran una y otra vez. BM25 es un punto de partida que se resiste a perder por mucho, y nunca conviene descartarlo, porque encuentra los nombres, números, códigos y términos raros que un embedding confunde con otros cercanos.
+La tabla de esta lección repite en pequeño lo que los benchmarks de búsqueda encuentran una y otra vez. BM25 es un punto de partida que, cuando pierde, pierde por poco, y nunca conviene descartarlo, porque encuentra los nombres, números, códigos y términos raros que un embedding confunde con otros cercanos.
 
 Un bicodificador capta las paráfrasis y el significado, y cuesta un vector por documento. Fusionar su lista con la de BM25 sale casi gratis y suele dar mejor resultado que cualquiera de las dos por separado.
 
 Un codificador cruzado sobre las primeras decenas de candidatos mejora todavía más la calidad, a cambio de latencia en cada consulta. Aquí le dio doce puntos a un buscador débil; la fusión, que ya era buena, solo mejoró cuando su orden se combinó con el del reordenador.
 
-ColBERT lleva la comparación token a token a la primera etapa, y la paga en memoria. La compresión residual de ColBERTv2 reduce ese índice «entre 6 y 10 veces», y el motor PLAID busca en él hasta «7 veces más rápido en una GPU y 45 veces en una CPU» que el ColBERTv2 corriente<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
+ColBERT lleva la comparación token a token a la primera etapa, y la paga en memoria. La compresión residual de ColBERTv2 reduce ese índice «entre 6 y 10 veces», y el motor PLAID busca en él hasta «7 veces más rápido en una GPU y 45 veces en una CPU» que el ColBERTv2 original<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
 
 Hoy, para elegir un modelo de embeddings, se consulta una clasificación como la de MTEB<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Referencia 14: Muennighoff, N., Tazi, N., Magne, L., &amp; Reimers, N. (2022). MTEB: massive text embedding benchmark. EACL 2023.">14</a>]</sup> y después se prueba con los datos propios, porque las tareas de la clasificación son las de otros.
 

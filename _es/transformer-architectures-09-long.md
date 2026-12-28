@@ -610,7 +610,7 @@ def draw_clocks(freq, stretched=None):
 draw_clocks(rope_frequencies(tiny.head_dim, tiny.base))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/09/es/output-02.png" alt="A 16 000 tokens de distancia, el par lento marca un ángulo que el entrenamiento nunca mostró. Tres relojes, de izquierda a derecha: el par 2, que dio 183,29 vueltas en el entrenamiento; el par 16, con 3,26, y el par 28, con 0,10. En gris, los ángulos conocidos, que llenan los dos primeros círculos y en el tercero se quedan en un sector estrecho; la manecilla roja apunta allí lejos de ese sector" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/09/es/output-02.png" alt="A 16 000 tokens de distancia, el par lento marca un ángulo que el entrenamiento nunca mostró. Tres relojes, de izquierda a derecha: el par 2, que dio 183,29 vueltas en el entrenamiento; el par 16, con 3,26, y el par 28, con 0,10. En gris, los ángulos conocidos, que llenan los dos primeros círculos y en el tercero ocupan solo un sector estrecho; la manecilla roja del tercer reloj apunta muy lejos de ese sector" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>pair  2: training showed up to  360.0°; at 16,000 it asks for  515516.6°
 pair 16: training showed up to  360.0°; at 16,000 it asks for    9167.3°
@@ -708,7 +708,7 @@ donde $$\gamma_i$$ va de 1 en los pares rápidos a 0 en los lentos. Lo segundo q
 
 $$\sqrt{1/t} = 0{,}1 \ln s + 1.$$
 
-Cuanto más largo es el texto, más claves hay para repartir la atención de cada consulta y más plano resulta el softmax. La temperatura vuelve a afilarlo. La fórmula es un ajuste empírico de los autores.
+En un texto más largo, la atención de cada consulta se reparte entre más claves y el softmax resulta más plano. La temperatura vuelve a afilarlo. La fórmula es un ajuste empírico de los autores.
 
 Las implementaciones multiplican por $$\sqrt{1/t}$$ tanto las consultas como las claves, y por eso la fórmula está escrita para la raíz. El aplanamiento lo mediremos en la sección 6.
 
@@ -1033,7 +1033,7 @@ YaRN interpola del todo los pares que nunca completaron una vuelta y encuentra l
 
 Todos estos resultados se obtuvieron sin entrenamiento. En los artículos, después de estirar viene un ajuste fino, de mil pasos para la interpolación de posiciones y de cuatrocientos para YaRN, y un modelo así ajustado da resultados mucho mejores que cualquiera de estos.
 
-La carrera mide hasta qué punto cada método es un buen punto de partida para ese ajuste y cuánto pierde un modelo que se usa sin él.
+La carrera mide lo bueno que es cada método como punto de partida para ese ajuste y cuánto pierde un modelo que se usa sin él.
 
 ## 7. Una atención que no cabe
 {: id="7-attention-that-doesnt-fit"}
@@ -1401,7 +1401,7 @@ La aguja era un dato fuera de lugar. Cuesta más dar con uno que está en su sit
 
 La novela es *Los botes del “Glen Carrig”*, que William Hope Hodgson publicó en 1907. Unos náufragos van a la deriva por un mar cubierto de algas, se defienden en una isla de los pulpos gigantes y de los «hombres de las algas» e intentan llegar a un barco que lleva años atrapado allí.
 
-Está escrita en una imitación del inglés del siglo XVIII. Sus 77 mil tokens no caben en la ventana de Qwen3, y la novela es tan poco conocida que un modelo pequeño difícilmente se habrá aprendido los detalles. El Proyecto Gutenberg la tiene.
+Está escrita en una imitación del inglés del siglo XVIII. Sus 77 mil tokens no caben en la ventana de Qwen3, y la novela es tan poco conocida que un modelo pequeño difícilmente habrá memorizado los detalles. El texto está en el Proyecto Gutenberg.
 
 ```python
 import re
@@ -1578,8 +1578,8 @@ En las respuestas impresas se ve otra costumbre. Con un prompt corto, el modelo 
 
 Y el pasaporte de Llama 3.1, el modelo que convirtió los 128 mil tokens en lo normal entre los modelos abiertos:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/09/es/passport-light.png" width="760" alt="El pasaporte de Llama 3.1 8B. Publicado en julio de 2024 por Meta con la licencia Llama 3.1 Community License. Tipo: solo decodificador, 8 mil millones de parámetros. Atención: 32 cabezas de consulta que comparten 8 de clave y valor. Posiciones: rotatorias, con base 500 000, estiradas con un factor de 8 desde los 8192 tokens del preentrenamiento según la frecuencia, con un método de Meta. Contexto: 131 072 tokens. Vocabulario: 128 256 tokens. Sirve para documentos largos con un tamaño que cabe en una GPU. No sirve para confiar en que lea toda la ventana" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/es/passport-dark.png" width="760" alt="El pasaporte de Llama 3.1 8B. Publicado en julio de 2024 por Meta con la licencia Llama 3.1 Community License. Tipo: solo decodificador, 8 mil millones de parámetros. Atención: 32 cabezas de consulta que comparten 8 de clave y valor. Posiciones: rotatorias, con base 500 000, estiradas con un factor de 8 desde los 8192 tokens del preentrenamiento según la frecuencia, con un método de Meta. Contexto: 131 072 tokens. Vocabulario: 128 256 tokens. Sirve para documentos largos con un tamaño que cabe en una GPU. No sirve para confiar en que lea toda la ventana" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/09/es/passport-light.png" width="760" alt="El pasaporte de Llama 3.1 8B. Publicado en julio de 2024 por Meta con la Llama 3.1 Community License. Tipo: solo decodificador, 8 mil millones de parámetros. Atención: 32 cabezas de consulta que comparten 8 de clave y valor. Posiciones: rotatorias, con base 500 000, estiradas con un factor de 8 desde los 8192 tokens del preentrenamiento según la frecuencia, con un método de Meta. Contexto: 131 072 tokens. Vocabulario: 128 256 tokens. Sirve para documentos largos con un tamaño que cabe en una GPU. No sirve para tareas que exijan leer con fiabilidad la ventana entera" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/es/passport-dark.png" width="760" alt="El pasaporte de Llama 3.1 8B. Publicado en julio de 2024 por Meta con la Llama 3.1 Community License. Tipo: solo decodificador, 8 mil millones de parámetros. Atención: 32 cabezas de consulta que comparten 8 de clave y valor. Posiciones: rotatorias, con base 500 000, estiradas con un factor de 8 desde los 8192 tokens del preentrenamiento según la frecuencia, con un método de Meta. Contexto: 131 072 tokens. Vocabulario: 128 256 tokens. Sirve para documentos largos con un tamaño que cabe en una GPU. No sirve para tareas que exijan leer con fiabilidad la ventana entera" loading="lazy">
 
 ## Fuentes
 {: id="references"}

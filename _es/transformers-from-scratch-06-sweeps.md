@@ -36,7 +36,7 @@ En la lección 5 comparamos arquitecturas con una sola tasa de aprendizaje. En e
 1. Registrar todos los entrenamientos en Weights & Biases, con cuenta o sin ella.
 2. Encontrar el rango de tasas de aprendizaje que funcionan, en el diseño de 2017 y en el de la lección 5, en un minuto cada uno.
 3. Escribir desde cero la búsqueda aleatoria y la eliminación sucesiva, y gastar en ellas un presupuesto fijo de GPU.
-4. Entrenar la configuración ganadora hasta el final y compararla con el modelo de la lección 5, con el bootstrap y con los entrenamientos
+4. Entrenar la configuración ganadora hasta el final y compararla con el modelo de la lección 5, primero mediante el bootstrap y después con los entrenamientos
    que allí se repitieron con otras semillas.
 5. Hacer una búsqueda parecida con un barrido (sweep) de Weights & Biases, con optimización bayesiana y parada temprana, y publicar
    el modelo ajustado.
@@ -187,7 +187,7 @@ En las lecciones 3 a 5 los resultados se quedaban en líneas impresas, una pérd
 
 **Weights & Biases** (W&B) lleva el registro de los experimentos. De cada ejecución guarda la configuración, todo lo que usted registre, la carga de la máquina y la versión del código, y después muestra las ejecuciones unas al lado de otras.
 
-Bastan cuatro llamadas. `wandb.init` abre una ejecución con su configuración, `run.log` añade una fila de números, `run.summary` guarda los valores finales y `run.finish` cierra la ejecución. Sin clave, las mismas llamadas escriben en el disco (`mode="offline"`), y `wandb sync` lo sube más tarde. Esta es una época con la receta de la lección 5, medida después de cada mitad:
+Bastan cuatro llamadas. `wandb.init` abre una ejecución con su configuración, `run.log` añade una fila de números, `run.summary` guarda los valores finales y `run.finish` cierra la ejecución. Sin clave, las mismas llamadas escriben los registros en el disco (`mode="offline"`), y `wandb sync` los sube más tarde. Esta es una época con la receta de la lección 5, medida después de cada mitad:
 
 ```python
 run = wandb.init(project=PROJECT, mode=WANDB_MODE,
@@ -307,12 +307,12 @@ for name, (rates, losses) in ranges.items():
 <pre class="tfs-printed" markdown="0"><code>2017 design: lowest loss at a learning rate of 5.4e-03
 lesson 5&#x27;s design: lowest loss at a learning rate of 5.4e-03</code></pre>
 
-Los dos modelos aprenden más deprisa con una tasa parecida, unas cinco veces $$10^{-3}$$, muy por encima del máximo de la lección 3. La diferencia está en la tasa con la que se rompe cada uno.
+La tasa con la que más deprisa aprenden es parecida en los dos modelos, unas cinco veces $$10^{-3}$$, muy por encima del máximo de la lección 3. La diferencia está en la tasa con la que se rompe cada uno.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-El diseño de 2017 se rompe con una tasa de aprendizaje muchas veces menor que la que aguanta el de la lección 5. Esa es la ventaja de pre-norm, que la ablación de la lección 5 no podía mostrar. El modelo no sale mejor, pero funciona con un rango más ancho de tasas de aprendizaje, y por eso es más fácil de ajustar y más difícil de romper. A la escala de Llama, donde un entrenamiento que diverge cuesta millones, es justo lo que hace falta.
+El diseño de 2017 se rompe con una tasa de aprendizaje muchas veces menor que la que aguanta el de la lección 5. Esa es la ventaja de pre-norm, que la ablación de la lección 5 no podía mostrar. El modelo no sale mejor, pero funciona con un rango más amplio de tasas de aprendizaje, y por eso es más fácil de ajustar y más difícil de romper. A la escala de Llama, donde un entrenamiento que diverge cuesta millones, es justo lo que hace falta.
 </div>
 
 ## 4. Búsqueda aleatoria
@@ -491,7 +491,7 @@ table(pd.DataFrame({"hyperparameter": names,
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">hyperparameter</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">rank correlation with the loss</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">peak_lr</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">warmup</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">dropout</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">label_smoothing</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">batch_tokens</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.38</td></tr></tbody></table></div>
 
-Tras media época, los hiperparámetros que más pesan son la tasa de aprendizaje y el calentamiento. Con un máximo más alto y un calentamiento más corto, la pérdida es menor. Otra vez ganan las configuraciones que arrancan deprisa.
+Tras media época, los hiperparámetros que más pesan son la tasa de aprendizaje y el calentamiento. Con una tasa máxima más alta y un calentamiento más corto, la pérdida es menor. Otra vez ganan las configuraciones que arrancan deprisa.
 
 El dropout todavía cuenta poco. Está para combatir el sobreajuste, y a la media época aún no lo hay. Estas correlaciones describen los primeros minutos del entrenamiento y no dicen nada del final. Es el mismo sesgo de antes, en números.
 
@@ -593,7 +593,7 @@ table(pd.DataFrame(rows), digits=4)
 
 Hemos ganado más o menos la mitad de lo que dieron los cuatro cambios de arquitectura de la lección 5 frente al diseño de 2017 entrenado igual. La pérdida de validación se movió mucho más que COMET, porque una pérdida menor no mejora las traducciones en la misma medida.
 
-Una búsqueda no sustituye a un modelo mejor, pero sí a una costumbre. En la lección 5 entrenamos una arquitectura nueva con los números de 2017, que resultaron estar cerca de los buenos, pero no lo eran.
+Una búsqueda no sustituye a un modelo mejor, pero sí a una costumbre: en la lección 5 entrenamos una arquitectura nueva con los números de 2017, y resultaron estar cerca de los buenos, sin serlo.
 
 Hay un número que la búsqueda no tocó, el de épocas. Las veinte vienen del presupuesto de la lección 3 y nunca las pusimos a prueba. En las tres últimas, impresas arriba, la pérdida ya había dejado de bajar, así que esta vez veinte bastaron.
 
