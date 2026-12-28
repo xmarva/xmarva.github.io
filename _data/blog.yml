@@ -5,7 +5,5 @@ chips:
   - { category: machine-learning, label: Machine Learning }
   - { category: cognitive-science, label: Cognitive Science }
   - { category: system-design, label: System Design }
-  - { category: crypto, label: Crypto }
-  - { category: cybersecurity, label: Cybersecurity }
   - { category: finance, label: Finance }
   - { category: philosophy, label: Philosophy }

@@ -16,7 +16,7 @@
     The map of the site under every page: courses, topics and articles that readers and search engines should reach from
     anywhere. The courses come from _data/courses.yml; topics are the slugs of categories; styles are in _sass/_footer.scss.
   {% endcomment %}
-  {% assign footer_topics = 'machine-learning,cognitive-science,philosophy,system-design,cybersecurity,finance,crypto' | split: ',' %}
+  {% assign footer_topics = 'machine-learning,cognitive-science,system-design,finance,philosophy' | split: ',' %}
   <footer class="sticky-bottom site-footer" role="contentinfo">
     {% if site.newsletter.enabled %}
       {% include scripts/newsletter.liquid %}

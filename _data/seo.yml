@@ -41,7 +41,5 @@
 /blog/category/cognitive-science/: "Articles on cognitive science by Eva Koroleva: consciousness, the free energy principle, the brain compared with AI models, emotion and creativity."
 /blog/category/philosophy/: "Articles on the philosophy of mind and ethics by Eva Koroleva: the hard problem of consciousness, the computational theory of mind and game theory."
 /blog/category/system-design/: "Articles on machine learning system design by Eva Koroleva: LLM inference optimization, serving a Transformer with FastAPI and reproducible Docker images."
-/blog/category/crypto/: "Articles on crypto by Eva Koroleva, tested on data: what AI trading bots and LLMs can do on Binance, and how accurate Polymarket's prices are."
 /blog/category/finance/: "Articles on finance by Eva Koroleva: how accurate prediction markets like Polymarket are, and what machine learning and LLMs can do in trading."
-/blog/category/cybersecurity/: "Articles on AI security by Eva Koroleva: trading agents that hold exchange keys, and attacks on large language models such as jailbreaks and prompt injection."
 /blog/category/code/: "Articles on code by Eva Koroleva: rules for readable, maintainable Python, from naming and docstrings to tests, exceptions and refactoring."

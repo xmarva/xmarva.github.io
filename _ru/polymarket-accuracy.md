@@ -7,7 +7,7 @@ date: 2026-11-05 00:00:00
 last_updated: 2026-11-05
 description: "Сверяю цены с исходами почти трёх миллионов рынков. Где Polymarket точен, что прячется за словом «точность» и сколько съедают спред и комиссии"
 tags: [prediction-markets, polymarket, calibration, forecasting, trading]
-categories: [finance, crypto]
+categories: [finance]
 featured: true
 pin_order: 3
 thumbnail: /assets/posts/polymarket-accuracy/ru/cover.png

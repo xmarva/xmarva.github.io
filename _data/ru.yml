@@ -12,9 +12,7 @@ topics:
   cognitive-science: Когнитивная наука
   philosophy: Философия
   system-design: Проектирование систем
-  cybersecurity: Кибербезопасность
   finance: Финансы
-  crypto: Криптовалюты
 courses: # by id: the texts of _data/courses.yml in Russian; parts, lessons, short and notes go in the order of the lessons there,
          # and an empty line leaves the English one out
   tfs:

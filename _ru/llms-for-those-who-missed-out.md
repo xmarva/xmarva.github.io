@@ -8,7 +8,7 @@ last_updated: 2026-11-02
 description: "Что внутри большой языковой модели, как её обучают в три этапа и что она умела весной 2024 года. По следам лекции Андрея Карпаты, с проверкой и замерами"
 seo_title: "Как работают большие языковые модели, для тех, кто всё пропустил"
 tags: [nlp, llm]
-categories: [machine-learning, cybersecurity]
+categories: [machine-learning]
 featured: false
 thumbnail: /assets/posts/llms-for-those-who-missed-out/ru/cover.png
 og_image: https://modelsofmind.com/assets/posts/llms-for-those-who-missed-out/ru/cover.png

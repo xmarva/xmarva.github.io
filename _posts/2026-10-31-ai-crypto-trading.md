@@ -7,7 +7,7 @@ doi: 10.5281/zenodo.24114945
 doi_date: 2026-11-10
 description: "AI trading bots and LLM agents tested on six years of Binance data: what machine learning predicts, what trading fees eat, and why LLM backtests lie"
 tags: [machine-learning, llm, crypto, trading, ai-agents]
-categories: [crypto, machine-learning, finance, cybersecurity]
+categories: [finance, machine-learning]
 featured: false
 thumbnail: /assets/posts/ai-crypto-trading/cover.png
 og_image: https://modelsofmind.com/assets/posts/ai-crypto-trading/cover.png

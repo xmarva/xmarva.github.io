@@ -5,7 +5,7 @@ date: 2024-12-02 15:09:00
 last_updated: 2026-11-02
 description: "What a large language model is, how it is trained in three stages, and what it could and could not do in spring 2024: a tour after Andrej Karpathy's talk, with the claims checked against their sources and measured on small open models"
 tags: [nlp, llm]
-categories: [machine-learning, cybersecurity]
+categories: [machine-learning]
 featured: false
 thumbnail: /assets/posts/llms-for-those-who-missed-out/cover.png
 og_image: https://modelsofmind.com/assets/posts/llms-for-those-who-missed-out/cover.png
