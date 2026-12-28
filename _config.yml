@@ -194,9 +194,7 @@ disqus_shortname: # put your disqus shortname
 # -----------------------------------------------------------------------------
 
 newsletter:
-  enabled: false
-  endpoint: # your loops endpoint (e.g., https://app.loops.so/api/newsletter-form/YOUR-ENDPOINT)
-  # https://loops.so/docs/forms/custom-form
+  enabled: true # the form in the articles and in the footer; the letters go through Resend (worker/newsletter.js)
 
 # -----------------------------------------------------------------------------
 # Collections

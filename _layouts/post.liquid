@@ -69,14 +69,19 @@ layout: default
       </details>
     {% endif %}
     <div id="markdown-content">
+      {% comment %} the subscription stands between the introduction and the first heading {% endcomment %}
+      {% assign introduction = content | split: '<h2' | first %}
+      {% assign sections = content | remove_first: introduction %}
+      {{ introduction }}
+      {% include newsletter.liquid %}
       {% if lesson_course %}
         {% comment %} the course's shelf closes the text, before the references {% endcomment %}
-        {% assign before_references = content | split: '<h2 id="references"' | first %}
+        {% assign before_references = sections | split: '<h2 id="references"' | first %}
         {{ before_references }}
         {% include course_shelf.liquid course=lesson_course number=lesson_number %}
-        {{ content | remove_first: before_references }}
+        {{ sections | remove_first: before_references }}
       {% else %}
-        {{ content }}
+        {{ sections }}
       {% endif %}
       {% if url_beginning == '/blog/' %}
         {% include post_cite.liquid lesson_number=lesson_number lesson_course=lesson_course %}

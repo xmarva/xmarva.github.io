@@ -5,9 +5,11 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  // The Worker answers for the form and for the English pages that exist in other languages (worker/language.js); everything else comes straight from the files
-  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/contact", "/", "/about/", "/contact/", "/privacy/", "/blog/*", "/teaching/*", "/glossary/*", "/tools/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
-  // The form of /contact/: three letters in a minute from one address. The mailbox that receives them is the secret MAILBOX of the Worker.
+  // The Worker answers for the forms and for the English pages that exist in other languages (worker/language.js); everything else comes straight from the files
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/*", "/", "/about/", "/contact/", "/privacy/", "/blog/*", "/teaching/*", "/glossary/*", "/tools/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  // The forms: three in a minute from one address. The mailbox that receives the letters of /contact/ is the secret MAILBOX of the Worker.
   "send_email": [{ "name": "LETTERS", "allowed_sender_addresses": ["form@modelsofmind.com"] }],
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }]
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }],
+  // New articles go to the subscribers every day at 14:00 UTC (worker/newsletter.js). The key of Resend is the secret RESEND_API_KEY of the Worker.
+  "triggers": { "crons": ["0 14 * * *"] }
 }

@@ -92,6 +92,27 @@ en:
     send: Send
     sending: Sending…
     directly: Or write directly
+  newsletter: # the form (_includes/newsletter.liquid) and the letters (worker/newsletter.js)
+    menu: Newsletter
+    title: New articles by email
+    lead: Leave your address and I will write to you when a new article is out. Every letter has a link to unsubscribe.
+    email: Your email
+    trap: Leave this field empty
+    send: Subscribe
+    sending: Sending…
+    sent: Almost there. Open the letter from Models of Mind and confirm your subscription. If it is not in your inbox, look in the spam folder.
+    failed: That did not work. Please try again a little later or write to
+    ready: Press the button, and I will write to you when a new article is out.
+    confirm: Confirm the subscription
+    done: You are subscribed. The next article will come to you by email.
+    stale: This link no longer works, it is good for seven days. Subscribe again and a new one will come.
+    letter:
+      subject: Confirm your subscription to Models of Mind
+      ask: Someone, most likely you, asked for the new articles of the blog Models of Mind to be sent to this address. If you would like them, press the button.
+      ignore: If it was not you, simply delete this letter. Nothing more will come without your confirmation.
+      read: Read the article
+      why: You receive this letter because you subscribed to the new articles of Models of Mind.
+      leave: Unsubscribe
   kvc: # the calculator, _includes/kv_calculator.liquid; {n} and the like are filled in by assets/js/kv-calculator.js
     model: Model
     placeholder: Qwen/Qwen3-8B or a link to a Hugging Face page
@@ -257,6 +278,27 @@ ru:
     send: Отправить
     sending: Отправляю…
     directly: Или напишите напрямую
+  newsletter:
+    menu: Рассылка
+    title: Новые статьи по почте
+    lead: Оставьте адрес, и я напишу вам, когда выйдет новая статья. Отписаться можно из любого письма.
+    email: Ваша почта
+    trap: Оставьте это поле пустым
+    send: Подписаться
+    sending: Отправляю…
+    sent: Почти готово. Откройте письмо от Models of Mind и подтвердите подписку. Если во входящих его нет, загляните в «Спам».
+    failed: Не получилось. Попробуйте чуть позже или напишите на
+    ready: Нажмите кнопку, и я напишу вам, когда выйдет новая статья.
+    confirm: Подтвердить подписку
+    done: Вы подписаны. Следующая статья придёт к вам письмом.
+    stale: Эта ссылка уже не работает, она живёт семь дней. Подпишитесь ещё раз, и придёт новая.
+    letter:
+      subject: Подтвердите подписку на Models of Mind
+      ask: Кто-то, скорее всего вы, попросил присылать на этот адрес новые статьи блога Models of Mind. Если вы и правда хотите их получать, нажмите кнопку.
+      ignore: Если это были не вы, просто удалите письмо. Без подтверждения больше ничего не придёт.
+      read: Читать статью
+      why: Вы получили это письмо, потому что подписались на новые статьи блога Models of Mind.
+      leave: Отписаться
   kvc:
     model: Модель
     placeholder: Qwen/Qwen3-8B или ссылка на страницу Hugging Face
@@ -425,6 +467,27 @@ es:
     send: Enviar
     sending: Enviando…
     directly: O escriba a esta dirección
+  newsletter:
+    menu: Boletín
+    title: Nuevos artículos por correo
+    lead: Deje su dirección y le escribiré cuando salga un artículo nuevo. En cada mensaje hay un enlace para darse de baja.
+    email: Su correo
+    trap: Deje este campo vacío
+    send: Suscribirme
+    sending: Enviando…
+    sent: Ya casi está. Abra el mensaje de Models of Mind y confirme la suscripción. Si no lo ve en la bandeja de entrada, mire en la carpeta de spam.
+    failed: No ha funcionado. Inténtelo de nuevo un poco más tarde o escriba a
+    ready: Pulse el botón y le escribiré cuando salga un artículo nuevo.
+    confirm: Confirmar la suscripción
+    done: Suscripción confirmada. El próximo artículo le llegará por correo.
+    stale: Este enlace ya no funciona, vale siete días. Suscríbase otra vez y le llegará uno nuevo.
+    letter:
+      subject: Confirme su suscripción a Models of Mind
+      ask: Alguien, probablemente usted, pidió que los nuevos artículos del blog Models of Mind llegaran a esta dirección. Si quiere recibirlos, pulse el botón.
+      ignore: Si no fue usted, borre este mensaje. Sin su confirmación no le llegará nada más.
+      read: Leer el artículo
+      why: Recibe este mensaje porque se suscribió a los nuevos artículos de Models of Mind.
+      leave: Darse de baja
   kvc:
     model: Modelo
     placeholder: Qwen/Qwen3-8B o un enlace a Hugging Face

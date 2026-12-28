@@ -1,0 +1,152 @@
+// The subscription to new articles (_includes/newsletter.liquid): a band with the words on the left and the field on the
+// right, after the introduction of an article, on top of the footer and, larger and in one column, on the page /newsletter/.
+.newsletter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1rem 2.6rem;
+  align-items: center;
+  padding: 1.9rem 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  form {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--global-text-color) 24%, transparent);
+    border-radius: 999px;
+    background: var(--global-bg-color);
+    color: var(--global-text-color);
+    font: inherit;
+    font-size: 1rem;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--global-text-color) 45%, transparent);
+    }
+
+    &:focus {
+      border-color: var(--global-theme-color);
+      outline: 1px solid var(--global-theme-color);
+    }
+  }
+
+  .course-button {
+    flex: none;
+    padding: 0.5rem 1.4rem;
+    border: 0;
+    font-family: inherit;
+    line-height: 1.5;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}
+
+.newsletter-title {
+  color: var(--global-text-color);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.newsletter-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.newsletter-note {
+  display: none;
+  color: var(--global-text-color);
+  outline: none;
+  scroll-margin-top: 16rem;
+
+  &.newsletter-on,
+  &:target {
+    display: block;
+  }
+
+  form:not(.newsletter-off) ~ & {
+    margin-top: 0.8rem;
+  }
+}
+
+.newsletter form.newsletter-off,
+.newsletter form.newsletter-confirm,
+.newsletter-ready,
+.newsletter-confirming .newsletter-lead {
+  display: none;
+}
+
+.newsletter-confirming form.newsletter-confirm:not(.newsletter-off) {
+  display: flex;
+}
+
+.newsletter-confirming .newsletter-ready {
+  display: block;
+}
+
+// no form is left, so nothing asks for the address or the button any more
+.newsletter-over .newsletter-lead,
+.newsletter-over .newsletter-ready {
+  display: none;
+}
+
+.post-page .newsletter {
+  margin-top: 3rem;
+  border-top: 1px solid var(--global-divider-color);
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.site-footer .newsletter {
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.newsletter-alone {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6rem;
+  max-width: 560px;
+  margin: 1.6rem auto 1rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
+
+  h1 {
+    margin: 0 0 0.9rem;
+    font-size: 2.3rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 767px) {
+  .newsletter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .newsletter-alone h1 {
+    font-size: 1.9rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .newsletter form {
+    flex-wrap: wrap;
+  }
+
+  .newsletter input[type="email"],
+  .newsletter .course-button {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}

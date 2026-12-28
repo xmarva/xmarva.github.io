@@ -1,0 +1,33 @@
+{% comment %} The subscription to new articles: worker/newsletter.js takes the address and sends a letter with a link to /newsletter/, where the second form confirms it. After the introduction of each article, in the footer of the other pages and, with alone=true, on the page /newsletter/ of each language. Styles are in _sass/_newsletter.scss. {% endcomment %}
+{% include lang.liquid %}
+{% assign n = w.newsletter %}
+{% if site.newsletter.enabled and n %}
+  {% assign contact = site.pages | where: 'permalink', '/contact/' | first %}
+  <section class="newsletter{% if include.alone %} newsletter-alone{% endif %}" aria-label="{{ n.title }}">
+    <div>
+      {% if include.alone %}<h1>{{ n.title }}</h1>{% else %}<p class="newsletter-title">{{ n.title }}</p>{% endif %}
+      <p class="newsletter-lead">{{ n.lead }}</p>
+      {% if include.alone %}<p class="newsletter-ready">{{ n.ready }}</p>{% endif %}
+    </div>
+    <div>
+      <form action="/api/subscribe" method="post" data-done="sent" data-sending="{{ n.sending }}">
+        <input type="hidden" name="lang" value="{{ lang }}">
+        <label class="newsletter-trap" aria-hidden="true">{{ n.trap }}<input name="fold" tabindex="-1" autocomplete="off"></label>
+        <input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="{{ n.email }}" aria-label="{{ n.email }}">
+        <button class="course-button">{{ n.send }}</button>
+      </form>
+      {% if include.alone %}
+        <form class="newsletter-confirm" action="/api/confirm" method="post" data-done="done" data-sending="{{ n.sending }}">
+          <input type="hidden" name="lang" value="{{ lang }}">
+          <input type="hidden" name="token">
+          <button class="course-button">{{ n.confirm }}</button>
+        </form>
+        <p id="newsletter-done" class="newsletter-note" role="status" tabindex="-1">{{ n.done }}</p>
+        <p id="newsletter-stale" class="newsletter-note" role="alert" tabindex="-1">{{ n.stale }}</p>
+      {% endif %}
+      <p id="newsletter-sent" class="newsletter-note" role="status" tabindex="-1">{{ n.sent }}</p>
+      <p id="newsletter-failed" class="newsletter-note" role="alert" tabindex="-1">{{ n.failed }} <a href="mailto:{{ contact.address }}">{{ contact.address }}</a>.</p>
+    </div>
+  </section>
+  <script defer src="{{ '/assets/js/newsletter.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}

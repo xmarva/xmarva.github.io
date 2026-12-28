@@ -4,14 +4,14 @@ title: privacidad
 permalink: /es/privacy/
 seo_title: Privacidad
 full_title: Privacidad en Models of Mind
-seo_description: "Cómo cuenta sus visitas el blog Models of Mind, qué carga una página desde otros servidores y qué pasa con un mensaje enviado desde el formulario."
+seo_description: "Cómo cuenta sus visitas el blog Models of Mind, qué carga una página desde otros servidores y qué pasa con sus mensajes y su dirección."
 ---
 
 <div class="privacy" markdown="1">
 
 # Privacidad
 
-Aquí no hay publicidad. El blog cuenta las visitas y me hace llegar sus mensajes.
+Aquí no hay publicidad. El blog cuenta las visitas, me hace llegar sus mensajes y escribe a quienes se suscribieron a los nuevos artículos.
 
 ## Visitas
 
@@ -33,6 +33,12 @@ Su preferencia por el tema claro u oscuro se queda en su navegador.
 
 El formulario me envía su nombre, su dirección y su mensaje. Pasan por Cloudflare, y el blog no guarda ninguna copia. Google Analytics sabe que se envió un mensaje, pero no lo que dice. Uso la dirección solo para responderle.
 
-Si quiere que borre un mensaje o saber qué datos suyos tengo, escriba a [eva@evakoroleva.com](mailto:eva@evakoroleva.com).
+## Nuevos artículos por correo
+
+Cuando se suscribe, su dirección llega a [Resend](https://resend.com/legal/privacy-policy), el servicio que entrega los mensajes. Le envía uno para que confirme la suscripción y, una vez confirmada, guarda su dirección y el idioma que eligió. El blog no registra si abre un mensaje ni si sigue su enlace. En cada mensaje hay un enlace para darse de baja.
+
+## Sus datos
+
+Si quiere que borre un mensaje o su dirección, o saber qué datos suyos tengo, escriba a [eva@evakoroleva.com](mailto:eva@evakoroleva.com).
 
 </div>

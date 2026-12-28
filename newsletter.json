@@ -1,0 +1,43 @@
+---
+layout: null
+permalink: /newsletter.json
+sitemap: false
+---
+{% comment %}
+  What the letters are made of, for worker/newsletter.js: in each language the words, the page of the form and the newest
+  articles, the newest first. An article with `newsletter: false` in its front matter is not sent.
+{% endcomment %}
+{%- assign contact = site.pages | where: 'permalink', '/contact/' | first -%}
+{
+  "reply": {{ contact.address | jsonify }},
+  "languages": {
+    {%- assign comma = '' -%}
+    {%- for entry in site.data.words -%}
+      {%- assign lang = entry[0] -%}
+      {%- assign words = entry[1].newsletter -%}
+      {%- unless words -%}{%- continue -%}{%- endunless -%}
+      {%- if lang == site.lang -%}
+        {%- assign prefix = '' -%}{%- assign texts = site.posts -%}
+      {%- else -%}
+        {%- assign prefix = lang | prepend: '/' -%}{%- assign texts = site[lang] | sort: 'date' | reverse -%}
+      {%- endif -%}
+      {{ comma }}
+    {{ lang | jsonify }}: {
+      "page": "{{ prefix }}/newsletter/",
+      "words": {{ words | jsonify }},
+      "posts": [
+        {%- assign between = '' -%}
+        {%- for post in texts limit: 10 -%}
+          {%- if post.draft or post.newsletter == false -%}{%- continue -%}{%- endif -%}
+          {%- assign cover = post.og_image | default: post.thumbnail -%}
+          {%- if cover -%}{%- assign cover = cover | absolute_url -%}{%- endif -%}
+          {{ between }}
+        { "url": {{ post.url | absolute_url | jsonify }}, "title": {{ post.title | jsonify }}, "description": {{ post.dek | default: post.description | jsonify }}, "image": {{ cover | jsonify }}, "date": {{ post.date | date_to_xmlschema | jsonify }} }
+          {%- assign between = ',' -%}
+        {%- endfor %}
+      ]
+    }
+      {%- assign comma = ',' -%}
+    {%- endfor %}
+  }
+}
