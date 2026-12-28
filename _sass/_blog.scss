@@ -296,6 +296,12 @@ $cover-ratio: 1200 / 630;
   .post-references-body {
     padding-bottom: 1rem;
   }
+
+  // the further reading under the references
+  + .post-references {
+    margin-top: -1rem;
+    border-top: 0;
+  }
 }
 
 // ---------------------------------------------------------------- code in posts
