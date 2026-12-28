@@ -63,6 +63,21 @@ en:
   online_course: Online course
   courses_lead: The articles of this blog are gathered here into three courses and put in a logical order, so that each one prepares you for the next. The courses are for people who read Python and want to know what goes on inside a language model. They will suit a student, an engineer used to ready-made libraries, and anyone curious how much a machine's mind has in common with ours.
   new: New
+  glossary:
+    title: Glossary
+    lead: The ideas that the courses and the essays rest on, in a line each. Behind the line there is a picture to try or the lesson that builds the idea from scratch.
+    short: The ideas behind the courses in a line each, with pictures to try.
+    all: All terms
+    find: Find a term
+    order: Order
+    by_topic: By topic
+    by_name: A–Z
+    none: There is no such term here yet.
+    lessons: Build it from scratch
+    further: Read on
+    near: Close to it
+    sources: Sources
+    article: Article
   contact:
     title: Contact
     lead: Write to me if a lesson won’t run, if an article gets something wrong, or if there is a question about minds and machines you would like to read about here.
@@ -212,6 +227,21 @@ ru:
   lessons_count: [урок, урока, уроков]
   lessons_of: [урока, уроков, уроков]
   new: Новый
+  glossary:
+    title: Глоссарий
+    lead: Понятия, на которых держатся курсы и статьи блога, каждое в одну строку. А за строкой картинка, которую можно потрогать, или урок, где всё собрано с нуля.
+    short: Понятия, на которых держатся курсы, в одну строку каждое, и картинки, которые можно потрогать.
+    all: Все понятия
+    find: Найти понятие
+    order: Порядок
+    by_topic: По темам
+    by_name: По алфавиту
+    none: Такого понятия здесь пока нет.
+    lessons: Собрать с нуля
+    further: Читать дальше
+    near: Рядом
+    sources: Источники
+    article: Статья
   contact:
     title: Контакты
     lead: Напишите мне, если урок не запускается, если я где-то ошиблась или если у вас есть вопрос о разуме и машинах, ответ на который хочется прочесть в этом блоге.
@@ -364,6 +394,21 @@ es:
   courses_lead: Aquí los artículos del blog se leen en orden, repartidos en tres cursos, de modo que cada uno prepara el terreno para el siguiente. Los cursos son para quien lee Python y quiere saber qué pasa dentro de un modelo de lenguaje. Le servirán a un estudiante, a un ingeniero acostumbrado a las bibliotecas ya hechas y a cualquiera que se pregunte cuánto tiene en común la mente de una máquina con la nuestra.
   lessons_count: [lección, lecciones]
   new: Nueva
+  glossary:
+    title: Glosario
+    lead: Las ideas en que se apoyan los cursos y los artículos, cada una en una línea. Detrás de la línea hay una imagen para probar o la lección que construye la idea desde cero.
+    short: Las ideas en que se apoyan los cursos, cada una en una línea, con imágenes para probar.
+    all: Todos los términos
+    find: Buscar un término
+    order: Orden
+    by_topic: Por temas
+    by_name: A–Z
+    none: Ese término todavía no está aquí.
+    lessons: Construirlo desde cero
+    further: Para seguir leyendo
+    near: Cerca de aquí
+    sources: Fuentes
+    article: Artículo
   contact:
     title: Contacto
     lead: Escríbame si una lección no funciona, si me equivoqué en algún artículo o si tiene una pregunta sobre mentes y máquinas que le gustaría ver tratada en el blog.

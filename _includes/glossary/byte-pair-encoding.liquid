@@ -1,0 +1,16 @@
+{%- comment -%}
+  Byte-pair encoding on three words, one merge at a press. The words with their counts and every label are in the page's front matter (play);
+  assets/js/glossary.js counts the pairs and merges them in the browser, by the rule of lesson 1: the most frequent pair, and
+  between equals the one whose letters come later in Unicode.
+{%- endcomment -%}
+<figure class="gl-play gl-bpe" data-merges="{{ page.play.merges }}">
+  <div class="gl-words">
+    {%- for word in page.play.words -%}
+      <p data-word="▁{{ word[0] }}" data-count="{{ word[1] }}"><small>× {{ word[1] }}</small><span>{% assign letters = word[0] | split: '' %}<i>▁</i>{% for letter in letters %}<i>{{ letter }}</i>{% endfor %}</span></p>
+    {%- endfor -%}
+  </div>
+  <p class="gl-next" aria-live="polite" data-next="{{ page.play.next }}" data-done="{{ page.play.done }}"></p>
+  <p class="gl-buttons" hidden><button type="button" data-do="step">{{ page.play.step }}</button><button type="button" data-do="restart">{{ page.play.restart }}</button></p>
+  <p class="gl-made is-empty" data-label="{{ page.play.made }}"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

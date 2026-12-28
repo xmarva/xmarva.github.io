@@ -98,6 +98,27 @@
           },
         },
       {%- endfor -%}
+      {%- for topic in site.data.glossary -%}
+        {%- for term in topic.terms -%}
+          {%- capture own -%}/glossary/{{ term.id }}/{%- endcapture -%}
+          {%- assign address = term.lesson | default: own -%}
+          {%- if lang != 'en' -%}{%- assign address = address | prepend: lang | prepend: '/' -%}{%- endif -%}
+          {%- comment -%} the search reads titles and descriptions, so the other names of the term, the English one first, follow the line in brackets {%- endcomment -%}
+          {%- assign known = term.also | default: '' -%}
+          {%- if term.name[lang] != term.name.en -%}{%- if term.also -%}{%- assign known = term.name.en | append: ', ' | append: known -%}{%- else -%}{%- assign known = term.name.en -%}{%- endif -%}{%- endif -%}
+          {%- assign about = term.line[lang] -%}
+          {%- if known != '' -%}{%- assign about = about | append: ' (' | append: known | append: ')' -%}{%- endif -%}
+          {
+            id: "term-{{ term.id }}",
+            title: {{ term.name[lang] | jsonify }},
+            description: {{ about | jsonify }},
+            section: {{ w.glossary.title | jsonify }},
+            handler: () => {
+              window.location.href = {{ address | relative_url | jsonify }};
+            },
+          },
+        {%- endfor -%}
+      {%- endfor -%}
       {%- for collection in site.collections -%}
         {%- unless collection.label == 'posts' or site.languages contains collection.label or collection.label == 'projects' or collection.label == 'news' -%}
           {%- for item in collection.docs -%}

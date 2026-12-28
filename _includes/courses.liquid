@@ -2,7 +2,7 @@
   The courses of _data/courses.yml with `show: true`, in the order to take them, without numbers and all on the left
   edge, each with a row of its first five lessons' pictures; the course's own page is _layouts/course.liquid. Styles in _sass/_teaching.scss, markup for
   search engines in _includes/metadata.liquid. A lesson counts as new for 45 days. Used by the page /teaching/ of
-  each language.
+  each language. The glossary closes the page.
 {% endcomment %}
 {% include lang.liquid %}
 {% assign routed = catalogue | where: 'show', true %}
@@ -45,4 +45,9 @@
       {% endif %}
     </section>
   {% endfor %}
+  <section class="courses-item" aria-labelledby="glossary">
+    <h2 class="courses-title" id="glossary"><a href="{{ '/glossary/' | relative_url }}">{{ w.glossary.title }}</a></h2>
+    <p class="courses-summary">{{ w.glossary.short }}</p>
+    <p class="courses-links"><a class="courses-all" href="{{ '/glossary/' | relative_url }}">{{ w.glossary.all }}</a></p>
+  </section>
 </div>

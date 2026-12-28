@@ -1,0 +1,166 @@
+# The glossary (/glossary/, _includes/glossary.liquid): the topics in order, each with its terms.
+#
+# A term:
+#   id       a short name; the drawing is under it in _includes/glossary_mark.liquid, and the term's own page, when it has
+#            one, at /glossary/<id>/ (_pages/glossary/<id>.md and the same in ru/ and es/, laid out by _layouts/term.liquid)
+#   name     the term in every language
+#   also     its other names, which the search field of the list and the search of the site know too
+#   line     what it is, in one line of the list (up to about 75 characters)
+#   lesson   for a term without a page of its own: the section of a lesson or an article that explains it
+#   match    for a term with a page: a regular expression by which _plugins/glossary-links.rb finds its first mention in a
+#            post and underlines it with dots; hovering it shows the definition (assets/js/link-previews.js)
+# A term is here only if a lesson or an article of the blog explains it.
+- id: attention
+  name: { en: Attention, ru: Внимание, es: Atención }
+  terms:
+    - id: cross-attention
+      name: { en: Cross-attention, ru: Перекрёстное внимание, es: Atención cruzada }
+      also: encoder–decoder attention
+      line:
+        en: One sequence looks at another, as a translation looks at its original.
+        ru: Один текст смотрит на другой, как перевод на оригинал.
+        es: Un texto mira a otro, como una traducción mira a su original.
+      match: { en: "cross-attention", ru: "перекрёстн\\p{L}+ внимани\\p{L}+", es: "atención cruzada" }
+    - id: self-attention
+      name: { en: Self-attention, ru: Самовнимание, es: Autoatención }
+      line:
+        en: Every token looks at the other tokens of its own text.
+        ru: Каждый токен оглядывается на другие токены своего же текста.
+        es: Cada token mira a los demás tokens de su propio texto.
+      lesson: /blog/2026/transformers-from-scratch-02-transformer/#4-attention
+    - id: multi-head-attention
+      name: { en: Multi-head attention, ru: Многоголовое внимание, es: Atención multicabeza }
+      also: MHA
+      line:
+        en: Several attentions side by side, each looking for something of its own.
+        ru: Несколько вниманий сразу, и каждое высматривает что-то своё.
+        es: Varias atenciones a la vez, cada una en busca de lo suyo.
+      lesson: /blog/2026/transformers-from-scratch-02-transformer/#7-several-heads
+    - id: causal-mask
+      name: { en: Causal mask, ru: Каузальная маска, es: Máscara causal }
+      also: look-ahead mask, tgt_mask
+      line:
+        en: Hides the tokens that come later while a model learns to write.
+        ru: Прячет от модели следующие слова, пока та учится писать.
+        es: Oculta los tokens que vienen después mientras el modelo aprende a escribir.
+      lesson: /blog/2026/transformers-from-scratch-02-transformer/#6-masks
+    - id: kv-cache
+      name: { en: KV cache, ru: KV-кэш, es: Caché KV }
+      also: key–value cache
+      line:
+        en: Keys and values kept while a model writes, so nothing is computed twice.
+        ru: Ключи и значения, которые модель бережёт, чтобы не считать их заново.
+        es: Claves y valores que el modelo guarda para no calcularlos dos veces.
+      lesson: /blog/2025/inference-optimization/#the-kv-cache-what-the-model-has-to-remember
+- id: tokens
+  name: { en: Tokens and positions, ru: Токены и позиции, es: Tokens y posiciones }
+  terms:
+    - id: byte-pair-encoding
+      name: { en: Byte-pair encoding, ru: BPE, es: BPE }
+      also: BPE
+      line:
+        en: Builds a vocabulary by merging the most frequent pairs of pieces.
+        ru: Собирает словарь, раз за разом сливая самую частую пару кусочков.
+        es: Forma un vocabulario fusionando una y otra vez el par más frecuente.
+      match: { en: "byte-pair encoding|BPE", ru: "BPE", es: "codificación por pares de bytes|BPE" }
+    - id: rope
+      name: { en: RoPE, ru: RoPE, es: RoPE }
+      also: rotary position embedding
+      line:
+        en: Turns queries and keys by an angle that grows with position.
+        ru: Поворачивает запросы и ключи на угол, который растёт с номером токена.
+        es: Gira consultas y claves un ángulo que crece con la posición.
+      lesson: /blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings
+- id: training
+  name: { en: Training and fine-tuning, ru: Обучение и дообучение, es: Entrenamiento y ajuste }
+  terms:
+    - id: label-smoothing
+      name: { en: Label smoothing, ru: Сглаживание меток, es: Suavizado de etiquetas }
+      line:
+        en: Asks a model for a little less than full certainty.
+        ru: Отучает модель от стопроцентной уверенности.
+        es: Le pide al modelo un poco menos que una certeza total.
+      lesson: /blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed
+    - id: lora
+      name: { en: LoRA, ru: LoRA, es: LoRA }
+      also: low-rank adaptation, PEFT
+      line:
+        en: Adapts a frozen matrix by adding the product of two thin ones.
+        ru: Дообучает модель, прибавляя к большой матрице произведение двух тонких.
+        es: Ajusta un modelo sumando a una matriz grande el producto de dos estrechas.
+      lesson: /blog/2025/adapters/#lora
+    - id: adapter
+      name: { en: Adapter, ru: Адаптер, es: Adaptador }
+      also: PEFT
+      line:
+        en: A small bottleneck layer trained inside a frozen model.
+        ru: Маленький слой с узким горлышком внутри замороженной модели.
+        es: Una capa pequeña, estrecha en el centro, dentro de un modelo congelado.
+      lesson: /blog/2025/adapters/#adapters
+    - id: ia3
+      name: { en: IA³, ru: IA³, es: IA³ }
+      also: IA3, PEFT
+      line:
+        en: Rescales keys, values and feed-forward activations with learned vectors.
+        ru: Умножает ключи, значения и активации на несколько выученных векторов.
+        es: Multiplica claves, valores y activaciones por unos pocos vectores aprendidos.
+      lesson: /blog/2025/adapters/#ia-rescaling-instead-of-adding
+- id: measuring
+  name: { en: Measuring, ru: Измерения, es: Mediciones }
+  terms:
+    - id: perplexity
+      name: { en: Perplexity, ru: Перплексия, es: Perplejidad }
+      line:
+        en: Among how many equally likely tokens a model seems to be choosing.
+        ru: Между сколькими равновероятными токенами модель как будто выбирает.
+        es: Entre cuántos tokens igual de probables parece dudar un modelo.
+      lesson: /blog/2026/transformers-from-scratch-03-training/#7-training
+    - id: bleu
+      name: { en: BLEU, ru: BLEU, es: BLEU }
+      line:
+        en: Scores a translation by the runs of words it shares with a reference.
+        ru: Оценивает перевод по цепочкам слов, которые совпали с эталоном.
+        es: Mide cuántas palabras seguidas comparte una traducción con la de referencia.
+      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#4-bleu
+    - id: chrf
+      name: { en: chrF, ru: chrF, es: chrF }
+      also: chrF++
+      line:
+        en: Scores a translation by the runs of characters it shares with a reference.
+        ru: Оценивает перевод по цепочкам букв, которые совпали с эталоном.
+        es: Mide cuántas letras seguidas comparte una traducción con la de referencia.
+      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#5-chrf
+- id: mind
+  name: { en: Mind, ru: Разум, es: Mente }
+  terms:
+    - id: physical-symbol-system
+      name: { en: Physical symbol system, ru: Физическая символьная система, es: Sistema físico de símbolos }
+      also: PSSH
+      line:
+        en: Newell and Simon’s claim that intelligence is the handling of symbols.
+        ru: Гипотеза Ньюэлла и Саймона, по которой разум — это работа с символами.
+        es: La tesis de Newell y Simon de que la inteligencia es manejo de símbolos.
+      match: { en: "physical symbol systems?", ru: "физическ\\p{L}+ символьн\\p{L}+ систем\\p{L}+", es: "sistemas? físicos? de símbolos" }
+    - id: somatic-marker
+      name: { en: Somatic marker, ru: Соматический маркер, es: Marcador somático }
+      line:
+        en: Damasio’s bodily signal that marks an option as good or bad.
+        ru: Телесный сигнал, который, по Дамасио, метит выбор как удачный или дурной.
+        es: La señal del cuerpo que, según Damasio, marca una opción como buena o mala.
+      lesson: /blog/2025/antonio-damasio/#the-hypothesis
+    - id: free-energy-principle
+      name: { en: Free energy principle, ru: Принцип свободной энергии, es: Principio de energía libre }
+      also: active inference
+      line:
+        en: Friston’s idea that living things act and perceive to keep surprise low.
+        ru: Живое, по Фристону, действует и воспринимает так, чтобы реже удивляться.
+        es: Según Friston, lo vivo actúa y percibe para sorprenderse menos.
+      lesson: /blog/2026/free-energy-principle/
+    - id: global-workspace
+      name: { en: Global workspace, ru: Глобальное рабочее пространство, es: Espacio de trabajo global }
+      also: GNW
+      line:
+        en: The theory that a thought is conscious once the whole brain receives it.
+        ru: Теория, по которой мысль осознана, если её услышал весь мозг.
+        es: La teoría de que un pensamiento es consciente cuando llega a todo el cerebro.
+      lesson: /blog/2026/theories-of-consciousness/#scientific-theories-of-consciousness

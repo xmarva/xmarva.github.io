@@ -4,12 +4,19 @@ sitemap: false
 permalink: /assets/json/previews.json
 ---
 {%- comment -%}
-  Title, description and cover of every post, read by assets/js/link-previews.js when a reader hovers a link to a post.
+  What assets/js/link-previews.js shows over a link in a post: the title, description and cover of every post, and the
+  name, definition and drawing of every term of the glossary that has a page.
 {%- endcomment -%}
 {
-{%- assign texts = site.posts | concat: site.ru -%}
+{%- assign texts = site.posts | concat: site.ru | concat: site.es -%}
 {%- for post in texts -%}
   {%- assign description = site.data.seo[post.url] | default: post.seo_description | default: post.description | strip_html | strip_newlines -%}
-  {{ post.url | jsonify }}: {"title": {{ post.title | strip_html | jsonify }}, "description": {{ description | truncate: 220 | jsonify }}, "cover": {{ post.thumbnail | default: "" | relative_url | jsonify }}, "date": {% if post.lang == "ru" %}{{ post.date | date_in: "ru", "%-d %B %Y" | jsonify }}{% else %}{{ post.date | date: "%-d %B %Y" | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}
+  {{ post.url | jsonify }}: {"title": {{ post.title | strip_html | jsonify }}, "description": {{ description | truncate: 220 | jsonify }}, "cover": {{ post.thumbnail | default: "" | relative_url | jsonify }}, "date": {{ post.date | date_in: post.lang, "%-d %B %Y" | jsonify }}},
+{%- endfor -%}
+{%- assign terms = site.pages | where_exp: "page", "page.term" -%}
+{%- for page in terms -%}
+  {%- capture mark -%}{%- include glossary_mark.liquid id=page.term -%}{%- endcapture -%}
+  {%- assign lang = page.lang | default: site.lang -%}
+  {{ page.url | jsonify }}: {"title": {{ page.title | jsonify }}, "description": {{ page.answer | jsonify }}, "mark": {{ mark | strip_newlines | jsonify }}, "date": {{ site.data.words[lang].glossary.title | jsonify }}}{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 }
