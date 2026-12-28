@@ -8,7 +8,7 @@ last_updated: 2026-11-03
 description: "Торговые боты и LLM-агенты на шести годах данных Binance. Что удаётся предсказать, сколько съедают комиссии и почему бэктесты LLM врут"
 seo_title: "На что способны торговые боты с ИИ на крипторынке"
 tags: [machine-learning, llm, crypto, trading, ai-agents]
-categories: [crypto, machine-learning, finance, cybersecurity]
+categories: [finance, machine-learning]
 featured: false
 thumbnail: /assets/posts/ai-crypto-trading/ru/cover.png
 og_image: https://modelsofmind.com/assets/posts/ai-crypto-trading/ru/cover.png

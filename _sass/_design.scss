@@ -211,7 +211,6 @@ samp {
   --cat-cog: #0f8c7e;
   --cat-money: #b06d0b;
   --cat-systems: #3c6e9e;
-  --cat-security: #5b6575;
   --cat-philosophy: #a23d68;
 }
 
@@ -237,7 +236,6 @@ html[data-theme="dark"] {
   --cat-cog: #3cc2b0;
   --cat-money: #f0b04a;
   --cat-systems: #7fb0e0;
-  --cat-security: #9aa3b2;
   --cat-philosophy: #e58ab0;
 }
 
@@ -562,8 +560,6 @@ html[data-theme="dark"] .post-content figure.post-figure .tfs-light {
   &[data-category="cognitive-science"] {
     #{$property}: var(--cat-cog);
   }
-  &[data-filter="crypto"],
-  &[data-category="crypto"],
   &[data-filter="finance"],
   &[data-category="finance"] {
     #{$property}: var(--cat-money);
@@ -572,10 +568,6 @@ html[data-theme="dark"] .post-content figure.post-figure .tfs-light {
   &[data-category="system-design"],
   &[data-category="code"] {
     #{$property}: var(--cat-systems);
-  }
-  &[data-filter="cybersecurity"],
-  &[data-category="cybersecurity"] {
-    #{$property}: var(--cat-security);
   }
   &[data-filter="philosophy"],
   &[data-category="philosophy"] {

@@ -11,7 +11,7 @@
 
   Every page of the blog carries all the posts: those of other pages are hidden until a chip is pressed, so that a
   chip shows every post of its category, not only those on the current page (plain ES2017 at the end: the production
-  build minifies it with Uglifier). A chip's category can be linked to as #category, e.g. /#crypto.
+  build minifies it with Uglifier). A chip's category can be linked to as #category, e.g. /#finance.
 
   Parameters: posts (the rows of this page), pinned (show the pinned posts: the first page only), newer, older (links
   to the neighbouring pages, if any), mode: "category" on a category's page (only the posts given, no chips, and no
@@ -30,11 +30,13 @@
 <style>
   .bh { --bh-border: var(--global-divider-color); --bh-muted: var(--global-text-color-light); margin: 2.4rem 0 1rem; }
 
-  /* the topics stay in one row; on a narrow screen the row scrolls sideways and fades at the edge */
+  /* the topics fill the column from edge to edge: one row, on a tablet two rows of three, on a phone three of two */
   .bh-chips { display: flex; gap: 0.45rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-  .bh-chips li { flex: none; }
+  .bh-chips li { flex: 1 1 auto; }
   .bh-chip {
+    width: 100%;
     padding: 0.3rem 0.8rem;
+    text-align: center;
     white-space: nowrap;
     border: 1px solid var(--bh-border);
     border-radius: 999px;
@@ -161,15 +163,11 @@
   .bh [hidden] { display: none !important; }
 
   @media (max-width: 991px) {
-    .bh-chips {
-      overflow-x: auto;
-      margin: 0 -15px 1.1rem;
-      padding: 0 15px;
-      scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 15px, #000 calc(100% - 40px), transparent);
-      mask-image: linear-gradient(to right, transparent, #000 15px, #000 calc(100% - 40px), transparent);
-    }
-    .bh-chips::-webkit-scrollbar { display: none; }
+    .bh-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .bh-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bh-chip { padding: 0.35rem 0.2rem; font-size: min(0.88rem, 3.4vw); }
   }
   @media (max-width: 767px) {
     .bh { margin-top: 1.5rem; }
@@ -484,13 +482,6 @@
       if (pins) pins.hidden = filter !== "all";
       count();
     }
-    // in a row that scrolls sideways, the chosen topic moves to the middle
-    function centre(button) {
-      var row = button.parentNode.parentNode;
-      if (row.scrollWidth <= row.clientWidth) return;
-      var offset = button.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      row.scrollLeft += offset - (row.clientWidth - button.offsetWidth) / 2;
-    }
     function chip(filter) {
       for (var i = 0; i < chips.length; i++) {
         if (chips[i].getAttribute("data-filter") === filter) return chips[i];
@@ -501,7 +492,6 @@
       chips[k].addEventListener("click", function (event) {
         var filter = event.currentTarget.getAttribute("data-filter");
         show(filter);
-        centre(event.currentTarget);
         var address = location.pathname + location.search + (filter === "all" ? "" : "#" + filter);
         if (history.replaceState) history.replaceState(null, "", address);
       });
@@ -510,7 +500,6 @@
       var linked = decodeURIComponent(location.hash.slice(1));
       if (!linked || !chip(linked)) return false;
       show(linked);
-      centre(chip(linked));
       return true;
     }
     follow();
