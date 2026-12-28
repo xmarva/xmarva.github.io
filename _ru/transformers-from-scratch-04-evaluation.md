@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformers-from-scratch-04-evaluation/
-title: "Оценка машинного перевода с chrF и COMET"
+title: "Как измерить качество машинного перевода"
 date: 2025-08-11 13:00:00
 last_updated: 2026-11-02
-description: "Пишем с нуля BLEU, chrF и COMET, проверяем сами метрики по оценкам профессиональных переводчиков и ищем у соперника следы тестовых данных."
+description: "Пишем с нуля BLEU, chrF и COMET, сверяем сами метрики с оценками профессиональных переводчиков и выясняем, не подсматривал ли соперник в тест"
 tags: [transformers-from-scratch, machine-translation, evaluation, bleu, comet]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/04/ru/cover.png
@@ -18,41 +18,41 @@ toc:
 
 <p class="tfs-links"><strong>Трансформеры с нуля до продакшена</strong> · урок 4 из 10 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-04-bleu-chrf-comet">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/04_evaluation.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">код на GitHub</a></p>
 
-На WMT24, главном соревновании машинных переводчиков, в 9 языковых парах из 11 победила модель Claude 3.5 Sonnet. Так решили люди, которые читали переводы.
+Измерить качество перевода берутся и люди, и программы, вот только победители у них бывают разные. На WMT24, главном соревновании машинных переводчиков, люди прочли переводы и в 9 языковых парах из 11 присудили победу модели Claude 3.5 Sonnet.
 
-Автоматический рейтинг во всех парах ставил на первое место другую систему, Tower 70B от Unbabel, и организаторы назвали вероятную причину. Tower выбирала лучший из своих вариантов перевода с помощью COMET, той самой метрики, на которую опирался и рейтинг. Система научилась угождать судье.
+Автоматический рейтинг во всех парах ставил на первое место другую систему, Tower 70B от Unbabel, и организаторы назвали вероятную причину. Лучший из своих вариантов перевода Tower выбирала с помощью COMET, той самой метрики, на которую опирался и рейтинг. Система научилась угождать судье.
 
-Почти всю свою историю машинный перевод оценивали метрикой куда более грубой. Из 769 статей о машинном переводе, вышедших с 2010 по 2020 год, BLEU приводили 98,8 %, а 74,3 % не приводили ничего другого <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Marie, B., Fujita, A., Rubino, R. (2021). Scientific Credibility of Machine Translation Research: A Meta-Evaluation of 769 Papers. ACL.">1</a>]</sup>.
+А ведь почти всю свою историю машинный перевод мерили прибором куда более грубым. Из 769 статей о машинном переводе, вышедших с 2010 по 2020 год, метрику BLEU приводили 98,8 %, а 74,3 % не приводили ничего другого <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Marie, B., Fujita, A., Rubino, R. (2021). Scientific Credibility of Machine Translation Research: A Meta-Evaluation of 769 Papers. ACL.">1</a>]</sup>.
 
-В 2022 году организаторы соревнования метрик на той же WMT вынесли в название отчёта призыв *Stop Using BLEU*, «перестаньте пользоваться BLEU». Чем она им не угодила, видно по одному предложению из нашей собственной тестовой части:
+В 2022 году организаторы соревнования метрик на той же WMT вынесли прямо в название отчёта призыв *Stop Using BLEU*, «перестаньте пользоваться BLEU». Чем она им не угодила, видно по одному предложению из нашей собственной тестовой части:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/ru/hero-light.png" width="760" alt="Один верный перевод против пятнадцати верных образцов. opus-mt-en-ru переводит «Are you coming alone?» как «Ты идёшь одна?», а в тестовой части у этого предложения 15 русских переводов, и каждый составляет отдельную пару. Если сверять с ними по очереди, один и тот же верный перевод получает BLEU от 16 до 35" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/ru/hero-dark.png" width="760" alt="Один верный перевод против пятнадцати верных образцов. opus-mt-en-ru переводит «Are you coming alone?» как «Ты идёшь одна?», а в тестовой части у этого предложения 15 русских переводов, и каждый составляет отдельную пару. Если сверять с ними по очереди, один и тот же верный перевод получает BLEU от 16 до 35" loading="lazy">
 
-Перевод верный. Верны и все пятнадцать **образцов** (references), то есть человеческих переводов, с которыми сверяют машинный. По-русски приходится решать то, о чём английский умалчивает: на «ты» или на «вы», мужчина или женщина, пешком или на колёсах, и добровольцы Tatoeba записали почти все сочетания.
+Перевод верный. Верны и все пятнадцать **образцов** (references), то есть человеческих переводов, с которыми сверяют машинный. По-русски приходится решать то, о чём английский умалчивает: на «ты» или на «вы», мужчина или женщина, пешком или на колёсах. Добровольцы, которые пополняют Tatoeba, записали почти все сочетания.
 
-В нашей тестовой части каждый из них лежит отдельной парой. Поэтому один и тот же перевод получает пятнадцать отметок, и пятнадцать раз подряд BLEU объявляет его посредственным.
+В нашей тестовой части каждый из них лежит отдельной парой. Поэтому один и тот же перевод получает пятнадцать отметок, и все пятнадцать раз BLEU находит его посредственным.
 
-На этом уроке вы с нуля напишете BLEU, chrF и COMET, каждую метрику сверите с её общепринятой реализацией, а потом устроите проверку самим метрикам. После этого они ответят на вопросы, которые остались от третьего урока: лучше ли переводит лучевой поиск, чем жадное декодирование, и далеко ли нашей модели, обученной за двадцать минут, до opus-mt-en-ru.
+На этом уроке вы с нуля напишете BLEU, chrF и COMET, сверите каждую метрику с её общепринятой реализацией, а потом проверите и сами метрики. После этого они ответят на вопросы, которые остались от третьего урока: лучше ли переводит лучевой поиск, чем жадное декодирование, и далеко ли нашей модели, обученной за двадцать минут, до opus-mt-en-ru.
 
 По дороге обнаружится, что соперник заранее видел четверть экзамена, и мы выясним, помогло ли ему это.
 
 **Что мы сделаем**
 
 1. Воспроизведём опубликованную оценку opus-mt-en-ru и поймём, почему опубликованные оценки так часто нельзя сравнивать между собой.
-2. Напишем BLEU и chrF и увидим, что делают с ними токенизация, буква ё и несколько образцов у одного предложения.
+2. Напишем BLEU и chrF и увидим, что вытворяют с ними токенизация, буква ё и несколько образцов у одного предложения.
 3. Разберём по винтику COMET: напишем её прямой проход по чекпойнту и сверим с официальным пакетом.
 4. Проверим метрики на оценках профессиональных переводчиков и на переводах, испорченных нарочно.
 5. Сравним нашу модель с opus-mt-en-ru, на этот раз с доверительными интервалами, найдём тестовые пары, которые opus-mt видел при обучении, и посмотрим, где какая модель ошибается.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, в Colab в меню *Runtime → Change runtime type → T4 GPU*.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*.
 
-Ноутбук скачивает данные и токенизатор первого урока, модель третьего, opus-mt-en-ru и чекпойнт COMET (2,3 ГБ). На T4 он выполняется минут за двадцать.
+Данные и токенизатор первого урока, модель третьего, opus-mt-en-ru и чекпойнт COMET (2,3 ГБ) ноутбук скачает сам. На T4 он выполняется минут за двадцать.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук, в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -112,7 +112,7 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-Тестовую часть первого урока берём с Hugging Face Hub:
+Тестовую часть, которую мы собрали на первом уроке, берём с Hugging Face Hub:
 
 ```python
 path = hf_hub_download("xmarva/tfs-tatoeba-en-ru", "data/test.parquet", repo_type="dataset")
@@ -127,10 +127,10 @@ print("test pairs:", len(test), "distinct English sentences:", test.en.nunique()
 
 <pre class="tfs-printed" markdown="0"><code>test pairs: 36385 distinct English sentences: 29243</code></pre>
 
-## 1. Оценка из карточки модели
+## 1. Чего стоит число из карточки
 {: id="1-a-score-from-a-model-card"}
 
-У переводчика opus-mt-en-ru, рядом с которым мы поставили нашу модель на третьем уроке, карточка на Hub заканчивается таблицей оценок. Прочитаем её прямо оттуда:
+Карточка переводчика opus-mt-en-ru, рядом с которым мы поставили нашу модель на третьем уроке, заканчивается на Hub таблицей оценок. Прочитаем её прямо оттуда:
 
 ```python
 card = hf_hub_download("Helsinki-NLP/opus-mt-en-ru", "README.md")
@@ -150,7 +150,7 @@ table(pd.DataFrame(rows), digits=3)
 
 Карточку написали в феврале 2020 года, ещё до того, как Tatoeba Translation Challenge <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Tiedemann, J. (2020). The Tatoeba Translation Challenge – Realistic Data Sets for Low Resource and Multilingual MT. WMT.">2</a>]</sup> опубликовал тест, которым пользуемся мы. За словом *Tatoeba* в ней стоит выборка из 5000 пар, которую по рецепту обучения отложили из корпуса Tatoeba.
 
-Команда OPUS-MT ведёт таблицу лидеров, где старые модели заново оценивают на новых тестах. Вот та же самая модель на трёх выпусках англо-русского теста из Tatoeba Challenge:
+Команда OPUS-MT ведёт таблицу лидеров, где старые модели заново оценивают на новых тестах. Вот как opus-mt-en-ru справился с тремя выпусками англо-русского теста из Tatoeba Challenge:
 
 ```python
 LEADERBOARD = (
@@ -170,9 +170,9 @@ table(published, digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">test set</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">sentences</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BLEU</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2020-07-28</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48.800</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.671</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2021-03-30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15,118</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">47.600</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.667</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tatoeba-test-v2021-08-07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19,425</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46.800</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.661</td></tr></tbody></table></div>
 
-Модель та же, веса те же, а числа три, и над каждым написано Tatoeba. С каждым выпуском тест рос, и наш, v2023-09-26, самый новый. Выпуск v2021-08-07 входит в него целиком, и это легко проверить: скачаем его, нормализуем так же, как нормализовали свой на первом уроке, и поищем каждую пару в нашей тестовой части.
+Модель та же, веса те же, а числа три, и над каждым написано Tatoeba. С каждым выпуском тест рос, и наш, v2023-09-26, самый новый. Выпуск v2021-08-07 вошёл в него целиком, и верить мне на слово не нужно: скачаем его, нормализуем так же, как нормализовали свой на первом уроке, и поищем каждую пару в нашей тестовой части.
 
-Нормализация взята из первого урока без изменений: форма Unicode NFKC, никаких знаков ударения, прямые кавычки, одно тире на все случаи и один пробел между словами.
+Нормализация осталась такой же, как на первом уроке: форма Unicode NFKC, никаких знаков ударения, прямые кавычки, одно тире на все случаи и один пробел между словами.
 
 ```python
 QUOTES = {"«": '"', "»": '"', "„": '"', "“": '"', "”": '"', "‘": "'", "’": "'", "–": "—"}
@@ -210,7 +210,7 @@ print("v2021-08-07 pairs:", len(v2021), "of them in our test set:", found)
 
 Все пары до единой на месте. Значит, число из таблицы лидеров мы можем получить сами, а с этого и надо начинать знакомство с любой метрикой, прежде чем ей доверять. Переведём эти предложения моделью opus-mt-en-ru в том виде, в каком она опубликована на Hub, и оценим их с помощью sacreBLEU, общепринятой реализации BLEU и chrF.
 
-Настройки декодирования у opus-mt-en-ru оставим родные, четыре луча, как мы видели на третьем уроке. Сортировка по длине собирает в один батч похожие по длине предложения, а кэш следит, чтобы ни одно не переводилось дважды, ведь одно английское предложение встречается в нескольких тестовых парах.
+Настройки декодирования оставим переводчику родные, те самые четыре луча, которые мы видели на третьем уроке. Сортировка собирает в один батч похожие по длине предложения, а кэш следит, чтобы ни одно не переводилось дважды: одно английское предложение может встретиться в нескольких тестовых парах.
 
 ```python
 opus_tokenizer = AutoTokenizer.from_pretrained("Helsinki-NLP/opus-mt-en-ru")
@@ -255,9 +255,9 @@ leaderboard:  BLEU 46.8  chrF 0.66066
 we measure:   BLEU 46.8  chrF 0.6608
 signature:    nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0</code></pre>
 
-BLEU совпала с таблицей лидеров до десятых, chrF разошлась с ней на волосок. Тест тот же, веса те же, метрика та же, и те же у неё настройки (их записывает последняя строка, signature), вот числа и сошлись.
+BLEU совпала с таблицей лидеров до десятых, chrF разошлась с ней на волосок. Чуда тут нет: тест тот же, веса те же, метрика та же, и те же у неё настройки (их записывает последняя строка, signature).
 
-Измените любое из этих четырёх условий, и сходиться они перестанут. Число 48,4 в карточке и числа в таблице лидеров относятся к одним и тем же весам, но к разным тестам, и ничто в карточке не предупредит вас, что под именем Tatoeba в ней скрывается совсем не тот тест, которым пользуются все остальные.
+Измените любое из этих четырёх условий, и числа разойдутся. Оценка 48,4 в карточке и оценки в таблице лидеров относятся к одним и тем же весам, но к разным тестам, и ничто в карточке не предупредит вас, что под именем Tatoeba в ней скрывается совсем не тот тест, которым пользуются все остальные.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
@@ -265,20 +265,20 @@ BLEU совпала с таблицей лидеров до десятых, chrF
 Оценку можно сравнивать только с оценками на том же тесте, по тем же образцам и с теми же настройками метрики.
 </div>
 
-## 2. План
+## 2. План матча
 {: id="2-the-plan"}
 
-Теперь к делу: наша модель против opus-mt-en-ru на всей нашей тестовой части.
+Разминка окончена, впереди главное: наша модель против opus-mt-en-ru на всей нашей тестовой части.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/ru/plan-light.png" width="760" alt="План урока. Тестовые пары переводят три системы: наша модель с жадным декодированием, она же с лучевым поиском и opus-mt-en-ru. Переводы сверяют с образцами метрики BLEU, chrF и COMET, сами метрики проверяют по оценкам профессиональных переводчиков и на переводах, испорченных нарочно, а разницу между системами снабжают доверительными интервалами с помощью бутстрэпа" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/ru/plan-dark.png" width="760" alt="План урока. Тестовые пары переводят три системы: наша модель с жадным декодированием, она же с лучевым поиском и opus-mt-en-ru. Переводы сверяют с образцами метрики BLEU, chrF и COMET, сами метрики проверяют по оценкам профессиональных переводчиков и на переводах, испорченных нарочно, а разницу между системами снабжают доверительными интервалами с помощью бутстрэпа" loading="lazy">
 
-Три переводчика, три метрики. BLEU считает общие слова, chrF считает общие символы, а COMET и сама нейросеть, которую учили предсказывать, какую оценку поставил бы человек. Вторая половина урока проверяет уже сами метрики.
+Три переводчика, три метрики. BLEU считает общие слова, chrF — общие символы, а COMET и сама нейросеть, которую учили предсказывать, какую оценку поставил бы человек. Во второй половине урока судить будем уже самих судей.
 
 ## 3. Переводим тестовую часть
 {: id="3-translating-the-test-set"}
 
-Модель и токенизатор берём с Hub, куда их выложили третий и первый уроки:
+Модель и токенизатор берём с Hub, где они лежат после третьего и первого уроков:
 
 ```python
 tokenizer_path = hf_hub_download("xmarva/tfs-bpe-en-ru-16k", "tokenizer.json")
@@ -294,9 +294,9 @@ print(sum(p.numel() for p in model.parameters()), "parameters")
 
 <pre class="tfs-printed" markdown="0"><code>9625600 parameters</code></pre>
 
-Лучевой поиск из третьего урока переводил по одному предложению, и на всю тестовую часть у него ушёл бы почти час.
+Лучевой поиск, написанный на третьем уроке, переводил по одному предложению, и на всю тестовую часть у него ушёл бы почти час.
 
-В пакете курса, в `tfs.decoding`, лежат те же две процедуры, жадная и лучевая, повторённые шаг в шаг, но с одним отличием: на каждом шаге незаконченные лучи многих предложений проходят через декодер вместе. Соседство в батче не должно изменить ни одного перевода. Проверим это на предложениях третьего урока, переведя сперва каждое отдельно, а потом все сразу:
+В пакете курса, в `tfs.decoding`, лежат те же две процедуры, жадная и лучевая, повторённые в точности, с одним отличием: на каждом шаге незаконченные лучи многих предложений проходят через декодер вместе. Соседство в батче не должно изменить ни одного перевода. Проверим это на предложениях третьего урока, переведя сперва каждое отдельно, а потом все сразу:
 
 ```python
 PROBES = [
@@ -317,7 +317,7 @@ table(pd.DataFrame({"English": PROBES, "ours, beam of 4": together}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam of 4</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The researcher said she was exhausted.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она измотанная.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The teacher said she was tired.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Учитель сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">My neighbour said he was busy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой сосед сказал, что занят.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom forgot to lock the door.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I can&#x27;t believe you did that.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Поверить не могу, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are you coming alone?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты придёшь один?</td></tr></tbody></table></div>
 
-Теперь переведём все английские предложения тестовой части, без повторов, и сделаем это трижды. Каждый переводчик видит предложение один раз, сколько бы образцов к нему ни прилагалось.
+Остаётся трижды перевести все английские предложения тестовой части, без повторов. Каждый переводчик видит предложение один раз, сколько бы образцов к нему ни прилагалось.
 
 ```python
 sentences = list(dict.fromkeys(test.en))
@@ -341,7 +341,7 @@ ours, beam of 4: 72 s
 opus-mt-en-ru: 120 s
 29243 sentences each</code></pre>
 
-Прежде чем ставить оценки, нужно ещё одно. На первом уроке мы нормализовали наши образцы, поэтому вместо «ёлочек» в них прямые кавычки, а тире только одного вида.
+Прежде чем ставить оценки, уравняем условия. На первом уроке мы нормализовали наши образцы, поэтому вместо «ёлочек» в них прямые кавычки, а тире только одного вида.
 
 Наша модель училась на нормализованном тексте и пишет так же. opus-mt-en-ru учился на сыром и ставит «ёлочки», которых в наших образцах нет, и метрика засчитала бы их как неверные символы. Чтобы сравнение было честным, проведём все переводы через ту же нормализацию, через которую прошли образцы:
 
@@ -373,29 +373,29 @@ table(test.sample(6, random_state=SEED)[["en", "ru", *SYSTEMS]])
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ru</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, greedy</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">opus-mt-en-ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The novel has been translated into German.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Роман переведён на немецкий язык.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Роман был переведён на немецкий роман.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Роман был переведён на немецкий роман.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Роман был переведен на немецкий язык.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I wonder why you never told me about it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Интересно, почему ты никогда мне об этом не рассказывал.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Интересно, почему ты никогда мне об этом не рассказывал.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Интересно, почему ты никогда мне об этом не рассказывал.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Интересно, почему ты никогда не говорил мне об этом.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Arguing is no way to go about it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Спорить здесь не вариант.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">И продолжаться не сподвигается.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Спасание — не способа пойти об этом.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Спорить — это не способ.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Please tell me I&#x27;m right.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Скажи мне, пожалуйста, что я прав.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Пожалуйста, скажи мне, что я прав.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Пожалуйста, скажи мне, что я прав.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Пожалуйста, скажи мне, что я прав.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I watch TV all the time.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я всё время смотрю телевизор.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я постоянно смотрю телевизор.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я постоянно смотрю телевизор.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я все время смотрю телевизор.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tell Tom that I may be late.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Скажи Тому, что я могу опоздать.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Скажи Тому, что я, возможно, опоздаю.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Скажи Тому, что я, возможно, опоздаю.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Скажи Тому, что я, возможно, опоздаю.</td></tr></tbody></table></div>
 
-## 4. BLEU
+## 4. BLEU считает слова
 {: id="4-bleu"}
 
-**BLEU**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Papineni, K., Roukos, S., Ward, T., Zhu, W.-J. (2002). BLEU: a Method for Automatic Evaluation of Machine Translation. ACL.">3</a>]</sup> спрашивает без обиняков: сколько цепочек слов из перевода есть и в образце? Считает она **n-граммы**, то есть n слов подряд, при n от 1 до 4. Совпавшие отдельные слова говорят о том, что слова выбраны нужные, а совпавшие четвёрки ещё и о том, что стоят они в нужном порядке.
+**BLEU**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Papineni, K., Roukos, S., Ward, T., Zhu, W.-J. (2002). BLEU: a Method for Automatic Evaluation of Machine Translation. ACL.">3</a>]</sup> спрашивает без обиняков: сколько цепочек слов из перевода есть и в образце? Считает она **n-граммы**, то есть n слов подряд, при n от 1 до 4. Если совпали отдельные слова, переводчик выбрал нужные слова, а если совпали и четвёрки, то ещё и поставил их в нужном порядке.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/04/ru/bleu-ngrams-light.png" width="760" alt="Один синоним ломает n-граммы любой длины. Наша модель переводит «Tell Tom that I may be late.» как «Скажи Тому, что я, возможно, опоздаю.», а в образце вместо «возможно» стоит «может быть». Отдельных слов совпало 9 из 10, а четвёрок только 3 из 7, и вместе со штрафом за краткость верный перевод получает BLEU 60" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/04/ru/bleu-ngrams-dark.png" width="760" alt="Один синоним ломает n-граммы любой длины. Наша модель переводит «Tell Tom that I may be late.» как «Скажи Тому, что я, возможно, опоздаю.», а в образце вместо «возможно» стоит «может быть». Отдельных слов совпало 9 из 10, а четвёрок только 3 из 7, и вместе со штрафом за краткость верный перевод получает BLEU 60" loading="lazy">
 
 Две тонкости не дают метрику обмануть. Слово, которое перевод повторяет, засчитывается самое большее столько раз, сколько оно встречается в образце. Это называется **отсечением** (clipping), и потому десять раз подряд напечатать «Том» бесполезно.
 
-Но и точность (precision), то есть доля n-грамм перевода, которые нашлись в образце, сама по себе наградила бы перевод, который говорит только то, в чём уверен. В переводе «Том.» каждое слово есть в образце. Поэтому, если переводы короче образцов, BLEU умножает оценку ещё и на **штраф за краткость** (brevity penalty).
+Но и точность (precision), то есть доля n-грамм перевода, которые нашлись в образце, сама по себе наградила бы трусливого переводчика, который говорит только то, в чём уверен. В переводе «Том.» каждое слово есть в образце. Поэтому, если переводы короче образцов, BLEU умножает оценку ещё и на **штраф за краткость** (brevity penalty).
 
 $$p_n = \frac{\sum_{s} \sum_{g \in G_n(h_s)} \min\big(c_{h_s}(g),\, c_{r_s}(g)\big)}{\sum_{s} \sum_{g \in
 G_n(h_s)} c_{h_s}(g)}, \qquad \mathrm{BP} = \begin{cases} 1 & c > r \\ e^{\,1 - r/c} & c \le r \end{cases},
 \qquad \mathrm{BLEU} = \mathrm{BP} \cdot \exp\Big(\frac{1}{4} \sum_{n=1}^{4} \log p_n\Big).$$
 
-Здесь $$G_n(h_s)$$ обозначает набор разных n-грамм в переводе $$h_s$$ тестового предложения $$s$$. $$c_{h_s}(g)$$ показывает, сколько раз n-грамма $$g$$ встретилась в переводе, $$c_{r_s}(g)$$ показывает, сколько раз она есть в образце, а минимум из двух чисел и есть отсечение. Доля n-грамм перевода, которые подтверждает образец, обозначена $$p_n$$, причём обе суммы сначала берут по всему тесту и только потом делят одну на другую.
+Здесь $$G_n(h_s)$$ — набор разных n-грамм в переводе $$h_s$$ тестового предложения $$s$$, $$c_{h_s}(g)$$ — сколько раз n-грамма $$g$$ встретилась в переводе, $$c_{r_s}(g)$$ — сколько раз она есть в образце, а минимум из двух чисел и есть отсечение. Наконец, $$p_n$$ — доля n-грамм перевода, которые подтверждает образец, причём обе суммы сначала берут по всему тесту и только потом делят одну на другую.
 
-$$c$$ и $$r$$ обозначают общую длину всех переводов и всех образцов, в словах. Четыре точности сводит вместе среднее геометрическое, а оно ничего не прощает: ноль при любом $$n$$ обнуляет всю оценку. В статьях пишут это число, умноженное на 100.
+$$c$$ и $$r$$ — общая длина всех переводов и всех образцов, в словах. Четыре точности сводит вместе среднее геометрическое, а оно ничего не прощает: ноль при любом $$n$$ обнуляет всю оценку. В статьях пишут это число, умноженное на 100.
 
-Обратите внимание: BLEU описывает весь тест целиком. Папинени с соавторами так и пишут, что ей «нужно совпадать с суждением людей лишь в среднем по тестовому корпусу; оценки отдельных предложений часто будут расходиться с суждениями людей». Картинка выше с её единственным предложением помогает понять метрику, но судить по ней о переводе нельзя.
+Заметьте, что BLEU описывает весь тест целиком. Её создатели, Папинени с соавторами, сами об этом предупреждали: метрике «достаточно совпадать с суждением людей в среднем по тестовому корпусу, а оценки отдельных предложений часто будут с ним расходиться». Картинка выше с её единственным предложением помогает понять метрику, но судить по ней о переводе нельзя.
 
-Начнём со слов. Где в «забыл,» кончается слово и начинается запятая? Токенизатор, который sacreBLEU берёт по умолчанию, называется **13a** и отделяет знаки препинания от слов. Возьмём его взаймы, чтобы наша BLEU и BLEU из sacreBLEU видели одни и те же слова и сверить их можно было до последнего знака:
+Прежде чем считать слова, надо договориться, что такое слово. Где в «забыл,» кончается глагол и начинается запятая? Токенизатор, который sacreBLEU берёт по умолчанию, называется **13a** и отделяет знаки препинания от слов. Возьмём его взаймы, чтобы наша BLEU и BLEU из sacreBLEU видели одни и те же слова и сверить их можно было до последнего знака:
 
 ```python
 from sacrebleu.tokenizers.tokenizer_13a import Tokenizer13a
@@ -406,7 +406,7 @@ print(tokenize_13a("Том забыл, чтобы я забыл дверь.").sp
 
 <pre class="tfs-printed" markdown="0"><code>[&#x27;Том&#x27;, &#x27;забыл&#x27;, &#x27;,&#x27;, &#x27;чтобы&#x27;, &#x27;я&#x27;, &#x27;забыл&#x27;, &#x27;дверь&#x27;, &#x27;.&#x27;]</code></pre>
 
-Теперь сам подсчёт. `bleu_stats` возвращает всё, что BLEU нужно от одного предложения: сколько n-грамм совпало и сколько их всего при каждом $$n$$, и ещё две длины. Функция сразу умеет принимать несколько образцов, это понадобится в разделе 6. Тогда n-грамма засчитывается самое большее столько раз, сколько она встречается в том образце, где её больше всего, а длиной образца считается та, что ближе всего к длине перевода.
+Считать будет функция `bleu_stats`. Она возвращает всё, что BLEU нужно от одного предложения: сколько n-грамм совпало и сколько их всего при каждом $$n$$, и ещё две длины. Принимать несколько образцов она умеет сразу, это понадобится в разделе 6. Тогда n-грамма засчитывается самое большее столько раз, сколько она встречается в том образце, где её больше всего, а длиной образца считается та, что ближе всего к длине перевода.
 
 ```python
 def ngram_counts(items, n):
@@ -436,7 +436,7 @@ def bleu_stats(hypothesis, references, max_n=4):
     return matched + total + [len(words), closest]
 ```
 
-И формула, применённая к суммам по всему тесту:
+Остаётся применить формулу к суммам по всему тесту:
 
 ```python
 def bleu_from_stats(stats, max_n=4):
@@ -454,7 +454,7 @@ def bleu_from_stats(stats, max_n=4):
 
 Возьмём тест из трёх предложений, такой маленький, что проверить его можно вручную. Первое предложение на третьем уроке написала наша модель после двух эпох обучения, и второе «забыл» в нём отсекается.
 
-Второе отличается от образца одной буквой. Третье взято с картинки.
+Второе отличается от образца одной буквой, третье взято с картинки.
 
 ```python
 tiny = [
@@ -479,9 +479,9 @@ print("BLEU of the three:", round(ours, 2), "= sacreBLEU's", round(theirs, 2))
 Скажи Тому, что я, возможно, опоздаю. | matched [9, 7, 5, 3] of [10, 9, 8, 7] | lengths [10, 11]
 BLEU of the three: 41.87 = sacreBLEU&#x27;s 41.87</code></pre>
 
-Слово «забыл» засчитано один раз. Потерянная ё стоила второму предложению целого слова и всех n-грамм вокруг него, и точно так же синоним обошёлся третьему. Два перевода из трёх верны, а весь тест получает оценку из последней строки.
+Слово «забыл» засчитано один раз. Потерянная ё стоила второму предложению целого слова и всех n-грамм вокруг него, и точно так же синоним обошёлся третьему. Два перевода из трёх верны, а весь тест не набрал и половины от возможных ста.
 
-Теперь вся тестовая часть. Статистику каждого предложения мы посчитаем один раз и сохраним, а раздел 10 будет тысячу раз составлять из неё случайные выборки.
+Очередь за настоящим тестом. Статистику каждого предложения мы посчитаем один раз и сохраним, а раздел 10 будет тысячу раз составлять из неё случайные выборки.
 
 ```python
 bleu_rows = {}
@@ -502,7 +502,7 @@ table(pd.DataFrame(scores), digits=1)
 
 На всех системах наши функции совпадают с sacreBLEU до последнего знака.
 
-<p class="takeaway" markdown="1">Впереди opus-mt-en-ru, у него BLEU 45,4. У нашей модели с лучевым поиском 40,8, это примерно на пункт больше, чем с жадным декодированием, где выходит 39,6.</p>
+<p class="takeaway" markdown="1">Впереди opus-mt-en-ru, у него BLEU 45,4. Наша модель с лучевым поиском набрала 40,8, примерно на пункт больше, чем с жадным декодированием, где выходит 39,6.</p>
 
 Много ли это, один пункт, выясним в разделе 10. А сначала посмотрим, от чего меняются эти числа, пока в самих переводах не меняется ни буквы.
 
@@ -528,12 +528,12 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/ru/output-01.png" alt="Штраф за краткость у трёх систем. Если переводы длиннее образцов, штрафа нет, если короче, оценка умножается на число меньше 1. У нашей модели отношение c/r равно 1,004 с жадным декодированием и 0,979 с лучевым поиском, у opus-mt-en-ru 0,992" loading="lazy">
 
-При жадном декодировании слов выходит чуть больше, чем в образцах, и платить не за что. А лучевой поиск пишет коротковато и платит: третий урок предупреждал, что он предпочитает короткие переводы, и штраф за длину исправляет это лишь отчасти. Часть того, что наша модель благодаря ему выиграла в точности, съедает штраф за краткость. opus-mt-en-ru тоже ищет четырьмя лучами и тоже платит, но меньше.
+При жадном декодировании слов выходит чуть больше, чем в образцах, и платить не за что. А лучевой поиск пишет коротковато и платит: третий урок предупреждал, что он предпочитает короткие переводы, и штраф за длину исправляет это лишь отчасти. Часть выигрыша в точности, который лучевой поиск принёс нашей модели, штраф за краткость забирает обратно. opus-mt-en-ru тоже ищет четырьмя лучами и тоже платит, но меньше.
 
-### Токенизация и зачем оценке BLEU подпись
+### Зачем оценке BLEU подпись
 {: id="tokenization-and-why-a-bleu-score-needs-a-signature"}
 
-Токенизатор 13a происходит от `mteval-v13a.pl`, скрипта на Perl, которым на WMT много лет выставляли оценки. Его правила отделяют от слов знаки препинания из ASCII и больше никакие. В исходном коде sacreBLEU есть пометка, что написан он «в расчёте на западные языки».
+Токенизатор 13a происходит от `mteval-v13a.pl`, скрипта на Perl, которым на WMT много лет выставляли оценки. Он отделяет от слов знаки препинания из ASCII и больше никакие. В исходном коде sacreBLEU прямо помечено, что написан он «в расчёте на западные языки».
 
 Русские «ёлочки» и многоточие «…» остаются приклеенными к словам. Токенизатор `intl` отделяет все знаки препинания, какие есть в Unicode. Сравним их на одном из сырых переводов opus-mt-en-ru:
 
@@ -554,7 +554,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/output-02.png" alt="Одно предложение и два токенизатора. 13a оставляет кавычки-ёлочки приклеенными к первому и последнему слову прямой речи, а intl отделяет их в самостоятельные токены" loading="lazy">
 
-Слова другие, n-граммы другие, и BLEU выходит другая. Вот BLEU тех же трёх систем на тех же переводах и по тем же образцам, но с разными токенизаторами из sacreBLEU, с приведением всех букв к строчным и без него:
+Слова другие, n-граммы другие, и BLEU выходит другая. Насколько другая, покажет таблица. Системы, переводы и образцы в ней те же, меняются только токенизатор из sacreBLEU и регистр букв, который то сохраняют, то приводят к строчному:
 
 ```python
 rows = []
@@ -572,9 +572,9 @@ table(pd.DataFrame(rows), digits=1)
 
 Без токенизации (`none`) «забыл,» и «забыл» становятся разными словами, и все оценки падают на несколько пунктов. Если считать словом каждый символ (`char`), оценки раздуваются больше чем на двадцать пунктов.
 
-Приведение к строчным немного прибавляет. Замена `13a` на `intl` на нашем нормализованном тексте прибавляет ещё меньше, потому что первый урок уже превратил «ёлочки» в прямые кавычки, а их 13a отделять умеет. Порядок трёх систем не меняется ни разу. Зато сами числа гуляют, и размах у них больше, чем разрыв между лучевым поиском и жадным декодированием.
+Приведение к строчным немного прибавляет. Замена `13a` на `intl` на нашем нормализованном тексте прибавляет ещё меньше, потому что на первом уроке мы превратили «ёлочки» в прямые кавычки, а их 13a отделять умеет. Системы ни разу не поменялись местами. Зато сами числа гуляют, и размах у них больше, чем разрыв между лучевым поиском и жадным декодированием.
 
-Поэтому [Мэтт Пост (2018)](https://aclanthology.org/W18-6319/) написал sacreBLEU и попросил всех приводить рядом с каждой оценкой её **подпись** (signature). По его измерениям, на одних и тех же переводах общеупотребительные настройки расходятся между собой на величину до 1,8 BLEU, а в англо-русской паре на 1,3. Без подписи оценку не с чем сравнивать:
+Потому-то [Мэтт Пост (2018)](https://aclanthology.org/W18-6319/) и написал sacreBLEU, а заодно попросил всех приводить рядом с каждой оценкой её **подпись** (signature). По его измерениям, на одних и тех же переводах общеупотребительные настройки расходятся между собой на величину до 1,8 BLEU, а в англо-русской паре на 1,3. Без подписи оценку не с чем сравнивать:
 
 ```python
 metric = sacrebleu.BLEU()
@@ -584,11 +584,11 @@ print(metric.get_signature())
 
 <pre class="tfs-printed" markdown="0"><code>nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0</code></pre>
 
-`nrefs:1`: на предложение приходится один образец. `case:mixed`: регистр букв важен. `eff:no`: уловку под названием effective order, которая выручает предложения короче четырёх слов, не применяли.
+`nrefs:1`: на предложение приходится один образец. `case:mixed`: регистр букв важен. `eff:no`: обошлись без уловки под названием effective order, которая выручает предложения короче четырёх слов.
 
-`tok:13a`: какой взят токенизатор. `smooth:exp`: что делать, если совпадений ноль. `version`: версия пакета, ведь и реализации меняются.
+`tok:13a`: какой взят токенизатор. `smooth:exp`: что делать, если совпадений ноль. `version`: версия пакета, потому что реализации тоже меняются.
 
-Но и подпись не спасёт, если различаются сами тексты. Наши образцы нормализованы на первом уроке, поэтому мы нормализовали и переводы opus-mt-en-ru. Без этого его оценка падает всего лишь из-за формы кавычек и тире:
+Но и подпись не спасёт, если различаются сами тексты. Образцы мы нормализовали ещё на первом уроке, поэтому пришлось нормализовать и переводы opus-mt-en-ru. Без этого его оценка падает всего лишь из-за формы кавычек и тире:
 
 ```python
 raw_by_pair = test.en.map(dict(zip(sentences, opus_raw)))
@@ -600,12 +600,12 @@ print("opus-mt-en-ru, normalized:", round(bleu_from_stats(bleu_rows["opus-mt-en-
 <pre class="tfs-printed" markdown="0"><code>opus-mt-en-ru, raw:        44.47
 opus-mt-en-ru, normalized: 45.39</code></pre>
 
-### Буква ё
+### Во что обходится буква ё
 {: id="the-letter-ё"}
 
 В печати вместо ё обычно ставят е: «все» вместо «всё», «еще» вместо «ещё». Оба написания правильны, обязательна ё только там, где без неё слово можно прочесть неверно.
 
-Добровольцы Tatoeba букву ё пишут нередко. Как часто именно и как с ней обходятся три наших переводчика?
+Добровольцы Tatoeba букву ё пишут нередко. Насколько часто, и следуют ли их примеру три наших переводчика?
 
 ```python
 def has_yo(text):
@@ -638,14 +638,14 @@ table(pd.DataFrame(rows), digits=3)
 
 Наша модель училась на Tatoeba и ставит ё примерно так же часто, как образцы. opus-mt-en-ru учился на всём OPUS и по большей части обходится без неё.
 
-Если ё и е уравнять, opus-mt-en-ru прибавляет больше пункта BLEU, а наша модель почти ничего. Значит, часть разрыва между ними съедала типографика, и на самом деле opus-mt-en-ru ушёл вперёд дальше, чем казалось. Одну букву он пишет так, как принято в русской печати, а BLEU объявляет это ошибкой перевода.
+Если ё и е уравнять, opus-mt-en-ru прибавляет больше пункта BLEU, а наша модель почти ничего. Выходит, типографика подыгрывала нашей модели, и на самом деле opus-mt-en-ru ушёл вперёд дальше, чем казалось. Одну букву он пишет так, как принято в русской печати, а BLEU объявляет это ошибкой перевода.
 
-## 5. chrF
+## 5. chrF считает символы
 {: id="5-chrf"}
 
-Русское слово собрано из частей: за основой идут суффиксы и окончания, а в них падеж, число и род. Что от этого делается со словарём, мы подсчитали на первом уроке.
+Русское слово собрано из частей: за основой идут суффиксы и окончания, а в них падеж, число и род. Как от этого разбухает словарь, мы подсчитали на первом уроке.
 
-BLEU же ставит за верное слово в неверной форме столько же, сколько за пропущенное: «сказал» для неё не «сказала», «Тому» не «Том». Метрика для русского языка должна бы засчитывать отчасти верное слово хотя бы отчасти.
+BLEU же ставит за верное слово в неверной форме столько же, сколько за пропущенное: «сказал» для неё не «сказала», «Тому» не «Том». Метрике для русского языка не мешало бы засчитывать отчасти верное слово хотя бы отчасти.
 
 **chrF**<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Popović, M. (2015). chrF: character n-gram F-score for automatic MT evaluation. WMT.">4</a>]</sup> так и делает, потому что вместо слов считает символы. Она убирает пробелы, берёт из перевода и образца символьные n-граммы при n от 1 до 6 и смотрит, сколько среди них общих:
 
@@ -658,7 +658,7 @@ $$\mathrm{chrP} = \frac{1}{N} \sum_{n=1}^{N} \frac{m_n}{h_n}, \qquad \mathrm{chr
 \frac{m_n}{r_n}, \qquad \mathrm{chrF}_\beta = (1 + \beta^2)\, \frac{\mathrm{chrP} \cdot
 \mathrm{chrR}}{\beta^2\, \mathrm{chrP} + \mathrm{chrR}}.$$
 
-Здесь $$h_n$$ и $$r_n$$ обозначают, сколько символьных n-грамм в переводах и в образцах, а $$m_n$$ показывает, сколько среди них общих (с отсечением, как в BLEU), и всё это просуммировано по тесту. Точность и полноту усредняют по всем длинам n-грамм, их $$N = 6$$, и сводят в F-меру, где полнота весит в $$\beta$$ раз больше точности.
+Здесь $$h_n$$ и $$r_n$$ — сколько символьных n-грамм в переводах и в образцах, а $$m_n$$ — сколько среди них общих (с отсечением, как в BLEU), и всё это просуммировано по тесту. Точность и полноту усредняют по всем длинам n-грамм, их $$N = 6$$, и сводят в F-меру, где полнота весит в $$\beta$$ раз больше точности.
 
 В sacreBLEU взято $$\beta = 2$$, потому что при этом значении, по наблюдениям [Майи Попович (2016)](https://aclanthology.org/W16-2341/), метрика лучше всего согласуется с суждениями людей. Если n-грамм какой-нибудь длины нет вовсе, скажем, шестибуквенных в ответе из трёх букв, эту длину при усреднении пропускают.
 
@@ -709,7 +709,7 @@ def chrf_stats(hypothesis, references, max_n=6):
     return best
 ```
 
-Сначала слово с картинки, потом предложение об исследовательнице из третьего урока, где два русских слова лишились женских окончаний:
+Сначала испытаем её на слове с картинки, потом на предложении об исследовательнице, знакомом по третьему уроку, где два русских слова лишились женских окончаний:
 
 ```python
 pairs = [
@@ -727,11 +727,11 @@ for hypothesis, reference in pairs:
 <pre class="tfs-printed" markdown="0"><code>сказал | chrF 77.6, sentence BLEU 0.0
 Исследователь сказал, что она устала. | chrF 73.4, sentence BLEU 61.5</code></pre>
 
-Одиночному слову chrF ставит больше трёх четвертей полной оценки, а BLEU ставит ноль. В предложении об исследовательнице, где показана ошибка, которую модели третьего урока и вправду сделали, снисходительны обе метрики, и chrF сильнее: два неверных слова расходятся с верными только на конце.
+За одиночное слово chrF ставит больше трёх четвертей полной оценки, а BLEU — ноль. К предложению об исследовательнице, где показана ошибка, которую модели третьего урока и вправду сделали, снисходительны обе метрики, и chrF сильнее: два неверных слова расходятся с верными только на конце.
 
-В этом сила chrF, и в этом же её слабость. Ведь на этих окончаниях держится вся разница между женщиной, которая говорит о себе, и мужчиной, который говорит о ком-то другом.
+В этом сила chrF, и в этом же её слабость. На таких вот окончаниях держится вся разница между женщиной, которая говорит о себе, и мужчиной, который говорит о ком-то другом.
 
-И вся тестовая часть, снова со сверкой по sacreBLEU:
+На всей тестовой части снова сверимся с sacreBLEU:
 
 ```python
 chrf_rows = {}
@@ -754,9 +754,9 @@ table(pd.DataFrame(scores), digits=1)
 
 Опять полное совпадение. Системы chrF расставляет в том же порядке, что и BLEU, только числа у неё крупнее, потому что по символам перевод совпадает с образцом полнее, чем по целым словам.
 
-В последнем столбце стоит **chrF++**<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Popović, 2017. aclanthology.org.">5</a>]</sup>, которую в sacreBLEU включает параметр `word_order=2`. Это та же chrF, только вместе с символами она считает отдельные слова и пары слов. У нас это мало что меняет. В статье отдельные слова для русского оказались полезны, а пары слов нет, и Попович предположила, что дело в богатой морфологии русского языка и свободном порядке слов.
+В последнем столбце стоит **chrF++**<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Popović, 2017. aclanthology.org.">5</a>]</sup>, которую в sacreBLEU включает параметр `word_order=2`. Это та же chrF, только вместе с символами она считает отдельные слова и пары слов. У нас это мало что меняет. В статье о ней для русского оказались полезны отдельные слова, а пары слов нет, и Попович предположила, что дело в богатой морфологии русского языка и свободном порядке слов.
 
-## 6. Несколько образцов у одного предложения
+## 6. Пятнадцать правильных ответов
 {: id="6-several-references-per-sentence"}
 
 Вернёмся к картинке, с которой начался урок. Tatoeba хранит все переводы, какие только добавили добровольцы, поэтому у многих английских предложений нашей тестовой части образцов несколько. Сколько же?
@@ -778,7 +778,7 @@ several = (references.apply(len) > 1).sum()
 print("sentences with several references:", several, "of", len(references))
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-03.png" alt="У большинства предложений один образец, а у некоторых их много. По горизонтали число образцов у английского предложения, по вертикали число таких предложений, шкала логарифмическая; у рекордсменов образцов 15" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-03.png" alt="У большинства предложений один образец, а у некоторых их много. Слева направо растёт число образцов у английского предложения, снизу вверх число таких предложений, шкала логарифмическая; у рекордсменов образцов 15" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>sentences with several references: 4934 of 29243</code></pre>
 
@@ -800,7 +800,7 @@ plt.show()
 
 Тест сложен из отдельных пар. Если так их и оценивать, по одной, перевод всякий раз сверяют с единственным образцом, и предложение, у которого образцов пятнадцать, система переводит один раз, а отметок получает пятнадцать. Авторы Tatoeba Challenge об этом знают. В их README сказано, что данные «неявно образуют тест с несколькими образцами, но с неверной нормировкой».
 
-Исправить это можно так: каждое английское предложение оценить один раз, сразу по всем его образцам. Обе метрики на это рассчитаны. BLEU засчитывает n-грамму самое большее столько раз, сколько она встречается в том образце, где её больше всего, и берёт длину образца, самую близкую к длине перевода, а chrF берёт самый подходящий образец.
+Исправить это нетрудно: надо оценить каждое английское предложение один раз, сразу по всем его образцам. Обе метрики на это рассчитаны. BLEU засчитывает n-грамму самое большее столько раз, сколько она встречается в том образце, где её больше всего, и берёт длину образца, самую близкую к длине перевода, а chrF берёт самый подходящий образец.
 
 Наши функции принимают список образцов. sacreBLEU ждёт «потоков» (reference streams): в потоке с номером k лежат k-е образцы всех предложений, а там, где образцов меньше, стоит `None`.
 
@@ -837,11 +837,11 @@ table(pd.DataFrame(rows), digits=1)
 
 И с несколькими образцами наши функции совпадают с sacreBLEU. Когда образцы взяты все, каждая система прибавляет около трёх пунктов BLEU и двух chrF, потому что переводу теперь достаточно совпасть с одним из способов сказать то же самое.
 
-Порядок систем остаётся прежним, разрывы между ними тоже. На этом тесте дополнительные образцы помогают всем одинаково, и это хорошая новость.
+Порядок систем остаётся прежним, разрывы между ними тоже. На этом тесте дополнительные образцы одинаково щедры ко всем, и это хорошая новость.
 
-Плохую новость вы видели на картинке в начале урока: оценка одного предложения по одному образцу может оказаться грубо неверной. Здравой оценку всего корпуса делает только усреднение по большому тесту.
+Плохую вы видели на картинке в начале урока: оценка одного предложения по одному образцу может оказаться грубо неверной. Образумить её способно только усреднение по большому тесту.
 
-## 7. COMET
+## 7. COMET, или Нейросеть в судейском кресле
 {: id="7-comet"}
 
 BLEU и chrF сравнивают строки. Ни та ни другая не знает, что «возможно» и «может быть» значат одно и то же и что потерянное «не» переворачивает смысл предложения, хотя стоит всего двух букв.
@@ -855,11 +855,11 @@ BLEU и chrF сравнивают строки. Ни та ни другая не
 
 Читает предложения **XLM-R large**<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Conneau, A. et al. (2020). Unsupervised Cross-lingual Representation Learning at Scale. ACL. XLM-R.">7</a>]</sup>, энкодер трансформера вроде того, что мы собрали на втором уроке, только в 24 слоя глубиной и предобученный на текстах ста языков. Каждое из трёх предложений он читает отдельно и превращает в вектор.
 
-Небольшая сеть сверху смотрит на вектор перевода $$h$$ рядом с вектором образца $$r$$ и вектором исходного предложения $$s$$. Их произведения и расстояния координата за координатой измеряют, насколько перевод близок по смыслу к тому и к другому.
+Небольшая сеть сверху сопоставляет вектор перевода $$h$$ с вектором образца $$r$$ и вектором исходного предложения $$s$$. По их произведениям и расстояниям она судит, координата за координатой, насколько перевод близок по смыслу к тому и к другому.
 
-Учили её на **прямых оценках** (direct assessment, DA) с WMT 2017–2020 годов. Так называют отметки, которые разметчики ставили переводам по шкале от 0 до 100. Предсказывать COMET научилась именно эти отметки, а значит, переняла и вкусы тех, кто их ставил. Насколько хорошо она сходится с тщательными оценками профессионалов, спросим у неё в разделе 8.
+Учили её на **прямых оценках** (direct assessment, DA) с WMT 2017–2020 годов. Так называют отметки, которые разметчики ставили переводам по шкале от 0 до 100. COMET научилась предсказывать эти отметки, а значит, переняла и вкусы тех, кто их ставил. Насколько хорошо она сходится с тщательными оценками профессионалов, спросим у неё в разделе 8.
 
-Официальный пакет называется `unbabel-comet`, но ставить его мы не будем. Его нынешний выпуск требует numpy ниже версии 2.0 и сломал бы окружение этого ноутбука, а в своём собственном, свежем, упал дважды, так и не оценив ни одного предложения. Сначала при импорте, потому что ему понадобился модуль, которого в новых `setuptools` больше нет, а потом в загрузчике данных, с нынешним PyTorch.
+Официальный пакет называется `unbabel-comet`, но ставить его мы не будем. Его нынешний выпуск требует numpy ниже версии 2.0 и сломал бы окружение этого ноутбука, а в отдельном, свежем, упал дважды, так и не оценив ни одного предложения. Сначала при импорте, потому что ему понадобился модуль, которого в новых `setuptools` больше нет, а потом в загрузчике данных, с нынешним PyTorch.
 
 Написать прямой проход COMET самим быстрее, чем всё это чинить, а заодно станет видно, как метрика устроена. Начнём с её настроек, которые лежат на Hub в маленьком файле:
 
@@ -897,7 +897,7 @@ validation_data:
 - data/wmt-enru-newstest2021.csv
 - data/wmt-zhen-newstest2021.csv</code></pre>
 
-Файл читается как рецепт. `pretrained_model: xlm-roberta-large` называет энкодер. `layer: mix` и `layer_transformation: sparsemax` говорят, какие из его слоёв читает COMET, а `pool: avg` говорит, как из предложения получается один вектор. `hidden_sizes` и `activations` описывают небольшую сеть сверху, а в `train_data` указаны прямые оценки с WMT 2017–2020 годов.
+Файл читается как рецепт. `pretrained_model: xlm-roberta-large` называет энкодер. `layer: mix` и `layer_transformation: sparsemax` говорят, какие из его слоёв читает COMET, а `pool: avg` — как из предложения получается один вектор. `hidden_sizes` и `activations` описывают небольшую сеть сверху, а в `train_data` указаны прямые оценки с WMT 2017–2020 годов.
 
 Чекпойнт занимает 2,3 ГБ, и сложены в нём тензоры. С параметром `weights_only=True` функция `torch.load` отказывается загружать что-либо, кроме тензоров и простых значений, поэтому скачанный чекпойнт не сможет запустить на вашем компьютере свой код. Вот всё, что в нём есть помимо энкодера:
 
@@ -920,7 +920,7 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">tensor</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">shape</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">layerwise_attention.gamma</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(1,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">layerwise_attention.dropout_mask</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(25,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">layerwise_attention.dropout_fill</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(25,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.0.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(3072, 6144)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.0.bias</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(3072,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.3.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(1024, 3072)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.3.bias</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(1024,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.6.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(1, 1024)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">estimator.ff.6.bias</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">(1,)</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">layerwise_attention.scalar_parameters.*</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">25 × (1,)</td></tr></tbody></table></div>
 
-Кроме энкодера, здесь всего две небольшие части: 25 чисел, по которым смешиваются слои XLM-R, вместе с общим множителем `gamma`, и три линейных слоя сети, которая выдаёт оценку. Тензоры `dropout_mask` и `dropout_fill` нужны только при обучении.
+Набралось всего две небольшие части: 25 чисел, по которым смешиваются слои XLM-R, вместе с общим множителем `gamma`, и три линейных слоя сети, которая выдаёт оценку. Тензоры `dropout_mask` и `dropout_fill` нужны только при обучении.
 
 ### Энкодер
 {: id="the-encoder"}
@@ -952,13 +952,13 @@ print(sum(p.numel() for p in encoder.parameters()), "parameters in the encoder")
 ### Смесь слоёв и sparsemax
 {: id="a-mix-of-layers-and-sparsemax"}
 
-`layer: mix` означает, что COMET читает не один только последний слой XLM-R. Она берёт все 25 выходов, то есть эмбеддинги и каждый из 24 слоёв, и складывает их с выученными весами. Нижние слои больше знают о словах, верхние о смысле в контексте, а сколько брать от каждого, решило обучение.
+`layer: mix` означает, что одним последним слоем XLM-R дело не ограничивается. COMET берёт все 25 выходов, то есть эмбеддинги и каждый из 24 слоёв, и складывает их с выученными весами. Нижние слои больше знают о словах, верхние о смысле в контексте, а сколько брать от каждого, решило обучение.
 
-Веса из 25 выученных чисел делает функция **sparsemax**<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Martins, A., Astudillo, R. (2016). From Softmax to Sparsemax. ICML.">8</a>]</sup>, которая заняла здесь место softmax. Как и softmax, она из любых чисел делает неотрицательные веса, которые в сумме дают 1. Но, в отличие от softmax, она умеет давать вес, равный в точности нулю:
+Выученные 25 чисел превращает в веса функция **sparsemax**<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Martins, A., Astudillo, R. (2016). From Softmax to Sparsemax. ICML.">8</a>]</sup>, которая заняла здесь место softmax. Как и softmax, она из любых чисел делает неотрицательные веса, которые в сумме дают 1. Но, в отличие от softmax, она умеет давать вес, равный в точности нулю:
 
 $$\operatorname{sparsemax}(\mathbf{z})_i = \max(z_i - \tau,\ 0).$$
 
-$$\tau$$ здесь тот единственный порог, при котором веса в сумме дают 1. Всё, что ниже порога, обрезается до нуля, всё, что выше, сохраняет расстояние до него. Чтобы найти $$\tau$$, числа сортируют по убыванию, $$z_{(1)} \ge z_{(2)} \ge
+Здесь $$\tau$$ — тот единственный порог, при котором веса в сумме дают 1. Всё, что ниже порога, обрезается до нуля, всё, что выше, сохраняет расстояние до него. Чтобы найти $$\tau$$, числа сортируют по убыванию, $$z_{(1)} \ge z_{(2)} \ge
 \dots$$. Уцелеют первые $$k$$ из них, причём $$k$$ надо взять наибольшее из тех, при которых $$1 + k\, z_{(k)} > \sum_{j \le k} z_{(j)}$$, и тогда $$\tau = \big(\sum_{j \le k} z_{(j)} - 1\big) / k$$.
 
 ```python
@@ -971,7 +971,7 @@ def sparsemax(z):
     return (z - tau).clamp(min=0)
 ```
 
-Почему сортировка даёт верный ответ, сразу не видно, поэтому сверим её с самим определением. Найдём $$\tau$$, при котором веса в сумме дают 1, простым делением отрезка пополам, без всякой хитрости, и сравним.
+Почему сортировка даёт верный ответ, с ходу не видно, поэтому сверим её с самим определением. Найдём $$\tau$$, при котором веса в сумме дают 1, простым делением отрезка пополам, без всякой хитрости, и сравним.
 
 ```python
 def sparsemax_by_search(z, steps=100):
@@ -996,7 +996,7 @@ for z in [torch.tensor([2.0, 1.0, -1.0]), torch.tensor([0.5, 0.3, 0.1])]:
 <pre class="tfs-printed" markdown="0"><code>[2.0, 1.0, -1.0] → sparsemax [1.0, 0.0, 0.0]  softmax [0.705, 0.259, 0.035]
 [0.5, 0.3, 0.1] → sparsemax [0.533, 0.333, 0.133]  softmax [0.402, 0.329, 0.269]</code></pre>
 
-В первом примере весь вес достаётся самому большому числу, остальные слишком от него отстали. Во втором уцелели все три. А теперь 25 слоёв COMET:
+В первом примере весь вес достаётся самому большому числу, остальные слишком от него отстали. Во втором уцелели все три. А вот как COMET поделила вес между своими 25 слоями:
 
 ```python
 layer_scores = torch.cat(layer_scores)
@@ -1022,7 +1022,7 @@ print("the mix is multiplied by gamma =", round(gamma.item(), 3))
 <pre class="tfs-printed" markdown="0"><code>layers with weight exactly 0: [8, 9]
 the mix is multiplied by gamma = 0.836</code></pre>
 
-Больше всего COMET прислушивается к эмбеддингам и самым нижним слоям. Двух слоёв в середине для неё будто нет. Почти всё остальное поделено между слоями верхней половины. Нижние слои несут сами слова, верхние их смысл в контексте, и метрике перевода нужно и то и другое.
+Больше всего COMET прислушивается к эмбеддингам и самым нижним слоям, двух слоёв в середине для неё будто нет, а почти всё остальное поделено между слоями верхней половины. Нижние слои несут сами слова, верхние их смысл в контексте, и метрике перевода нужно и то и другое.
 
 ### От предложений к оценке
 {: id="from-sentences-to-a-score"}
@@ -1086,7 +1086,7 @@ def comet(sources, translations, references, batch_size=512):
     return scores
 ```
 
-Считает ли наш код то же, что официальный пакет? Эти пять троек оценил `unbabel-comet` 2.2.7 в отдельном окружении, а оценки переписаны сюда. Наши должны совпасть с ними до четвёртого знака:
+Считает ли наш код то же, что официальный пакет? Эти пять троек оценил сам `unbabel-comet` 2.2.7, запущенный в отдельном окружении, а оценки переписаны сюда. Наши должны совпасть с ними до четвёртого знака:
 
 ```python
 PACKAGE_SCORES = [  # (source, translation, reference, score from unbabel-comet 2.2.7)
@@ -1116,11 +1116,11 @@ for row, mine in zip(PACKAGE_SCORES, ours):
 0.3471 = 0.3471  &#x27;&#x27;
 0.6141 = 0.6141  &#x27;Tom forgot to lock the door.&#x27;</code></pre>
 
-Наш прямой проход даёт те же оценки, что и пакет. К ним стоит присмотреться. Перевод третьего урока, где исследовательница превратилась в мужчину, отстаёт от верного всего на несколько сотых, то есть неверный род двух слов метрика почти не заметила.
+Наш прямой проход даёт те же оценки, что и пакет, и к ним стоит присмотреться. Перевод третьего урока, где исследовательница превратилась в мужчину, отстаёт от верного всего на несколько сотых. Неверный род двух слов метрика почти не заметила.
 
-А английское предложение, которое просто скопировали и не перевели, обошло ломаный русский второй эпохи. Твёрдой шкалы у оценок COMET тоже нет: ничто не удерживает их в пределах $$[0, 1]$$, и даже пустой перевод получает около трети.
+А английское предложение, которое просто скопировали и не перевели, обошло ломаный русский второй эпохи. Твёрдой шкалы у оценок COMET тоже нет: ничто не удерживает их в пределах $$[0, 1]$$, и даже за пустую строку, то есть за молчание, дают около трети.
 
-Теперь вся тестовая часть. Каждый текст превращается в вектор один раз, поэтому три системы обходятся немногим дороже одной:
+На всей тестовой части каждый текст превращается в вектор один раз, поэтому три системы обходятся немногим дороже одной:
 
 ```python
 start = time.perf_counter()
@@ -1138,7 +1138,7 @@ table(pd.DataFrame(scores), digits=3)
 
 Порядок прежний: впереди opus-mt-en-ru, за ним лучевой поиск, потом жадное декодирование. Разрывы на шкале COMET выглядят маленькими, но оценки у неё теснятся вверху, и хорошего переводчика от посредственного отделяют в среднем несколько сотых. Эти числа говорят о чём-то, только когда стоят рядом, поодиночке они бесполезны.
 
-И предложение, с которого начался урок. Сверим перевод opus-mt-en-ru с каждым из пятнадцати образцов по всем трём метрикам:
+Вернёмся к предложению, с которого начался урок. Сверим перевод opus-mt-en-ru с каждым из пятнадцати образцов по всем трём метрикам:
 
 ```python
 hero_refs = references[HERO]
@@ -1164,16 +1164,16 @@ table(pd.DataFrame(rows).sort_values("COMET", ascending=False), digits=2)
 
 <p class="takeaway" markdown="1">BLEU и chrF скачут вслед за словами каждого образца, от 15,97 до 35,36 и от 9,35 до 70,55. COMET считает перевод хорошим, с каким бы из пятнадцати его ни сверяли.</p>
 
-Кое-какие образцы COMET всё-таки предпочитает остальным, а именно те, что ближе по словам, но весь разброс у неё меньше одной десятой. Вот чем сравнение смыслов отличается от сравнения строк.
+Любимчики среди образцов есть и у COMET, те, что ближе по словам, но весь разброс у неё меньше одной десятой. Такова разница между сравнением строк и сравнением смыслов.
 
-## 8. Метрики против профессиональных переводчиков
+## 8. Что скажут профессиональные переводчики
 {: id="8-metrics-against-professional-translators"}
 
-Метрика и сама модель: она предсказывает суждение человека, и проверяют её, как любую модель, на данных, которых она не видела.
+Метрика — тоже модель, только предсказывает она суждение человека. Значит, и проверять её надо, как любую модель, на данных, которых она не видела.
 
 Самые тщательные человеческие суждения, какие можно найти, называются **MQM**<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Freitag, M. et al. (2021). Experts, Errors, and Context: A Large-Scale Study of Human Evaluation for Machine Translation. TACL. MQM.">9</a>]</sup>. Профессиональные переводчики отмечают в переводе каждую ошибку, указывают её вид (искажён смысл, хромает язык, неверен термин…) и серьёзность, а оценкой служит взвешенная сумма ошибок со знаком минус. Ноль означает, что перевод безупречен.
 
-Для соревнования метрик на WMT22<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Freitag, M. et al. (2022). Results of WMT22 Metrics Shared Task: Stop Using BLEU – Neural Metrics Are Better and More Robust. WMT.">10</a>]</sup> профессиональные переводчики оценили таким способом англо-русские переводы, отрывок за отрывком: новости, соцсети, интернет-торговлю, разговоры. Опубликованы оценки 15 систем на одних и тех же отрывках, и они новее данных, на которых училась COMET (те заканчиваются 2020 годом):
+Для соревнования метрик на WMT22<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Freitag, M. et al. (2022). Results of WMT22 Metrics Shared Task: Stop Using BLEU – Neural Metrics Are Better and More Robust. WMT.">10</a>]</sup> профессиональные переводчики разобрали таким способом англо-русские переводы, отрывок за отрывком: новости, соцсети, интернет-торговлю, разговоры. Опубликованы оценки 15 систем на одних и тех же отрывках, и они новее данных, на которых училась COMET (те заканчиваются 2020 годом):
 
 ```python
 MQM_REPO = "RicardoRei/wmt-mqm-human-evaluation"
@@ -1219,11 +1219,11 @@ table(judged, digits=2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">system</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">MQM</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BLEU</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BLEU rank</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">chrF rank</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET rank</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Online-W</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-1.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32.91</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bleu_bestmbr</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-1.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">36.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60.31</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Online-B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-1.94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">35.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60.29</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Online-G</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">33.39</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">JDExploreAcademy</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.08</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">33.21</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">comet_bestmbr</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.09</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">29.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">56.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Lan-Bridge</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.34</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">33.34</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Online-Y</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.35</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59.18</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Online-A</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">33.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58.44</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.87</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PROMT</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-2.94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31.29</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">56.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">HuaweiTSC</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-3.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">56.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SRPOL</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-3.68</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">56.68</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">eTranslation</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-3.79</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">29.76</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">55.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">QUARTZ_TuneReranking</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-4.06</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">51.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">M2M100_1.2B-B4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-4.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">28.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">53.18</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td></tr></tbody></table></div>
 
-Взгляните на верх таблицы. Переводчикам больше всех понравилась `Online-W`, коммерческая онлайн-система, а по BLEU ей до первого места далеко.
+Взгляните на верх таблицы. Любимице переводчиков, коммерческой онлайн-системе `Online-W`, по BLEU до первого места далеко.
 
-Первое место по BLEU занимает `bleu_bestmbr`. Эту систему добавили сами организаторы, и из множества вариантов перевода она выбирает тот, у которого выше всех BLEU, если образцами считать остальные варианты. Первое место по COMET занимает `comet_bestmbr`, тот же фокус, проделанный со старой версией COMET. Каждая метрика венчает на царство систему, построенную ей в угоду.
+Первое место по BLEU занимает `bleu_bestmbr`. Эту систему добавили сами организаторы, и из множества вариантов перевода она выбирает тот, у которого выше всех BLEU, если образцами считать остальные варианты. Первое место по COMET занимает `comet_bestmbr`, где тот же трюк проделан со старой версией COMET. Каждая метрика венчает на царство систему, построенную ей в угоду.
 
-То же самое на картинке, где каждая точка обозначает систему:
+То же самое на картинке, где на каждую систему приходится по точке:
 
 ```python
 LABELLED = ["Online-W", "bleu_bestmbr", "comet_bestmbr", "M2M100_1.2B-B4"]
@@ -1242,7 +1242,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-06.png" alt="Три метрики против оценок переводчиков. Каждая точка обозначает систему, по горизонтали отложена MQM, по вертикали BLEU, chrF или COMET. Подписаны Online-W, первая у переводчиков, bleu_bestmbr, первая по BLEU и chrF, comet_bestmbr, первая по COMET, и M2M100_1.2B-B4, последняя у переводчиков" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-06.png" alt="Три метрики против оценок переводчиков. Каждая точка — система, слева направо растёт MQM, снизу вверх BLEU, chrF или COMET. Подписаны Online-W, первая у переводчиков, bleu_bestmbr, первая по BLEU и chrF, comet_bestmbr, первая по COMET, и M2M100_1.2B-B4, последняя у переводчиков" loading="lazy">
 
 Всю картинку можно свести к одному числу, **доле верно упорядоченных пар** (pairwise accuracy)<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: Kocmi, T. et al. (2021). To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation. WMT. Pairwise accuracy.">11</a>]</sup>. Возьмём все пары систем и о каждой спросим, расставила ли её метрика в том же порядке, что и переводчики. Из 15 систем получается 105 пар.
 
@@ -1264,15 +1264,15 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">metric</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pairs in the translators&#x27; order</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">accuracy</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BLEU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">82 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.781</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chrF</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">89 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.848</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COMET</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">93 of 105</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.886</td></tr></tbody></table></div>
 
-Чаще всего с переводчиками согласна COMET, реже chrF, а реже всех BLEU. Это в миниатюре вывод соревнования метрик WMT22, где BLEU оказалась последней из 13 метрик, работающих с образцами. К тому же выводу пришли Коцми с соавторами. Они проверили 3344 пары систем и заключили:
+Чаще всего с переводчиками согласна COMET, реже chrF, а реже всех BLEU. Это в миниатюре вывод соревнования метрик WMT22, где BLEU оказалась последней из 13 метрик, работающих с образцами. Тем же кончилось дело у Коцми с соавторами. Они проверили 3344 пары систем и заключили:
 
 <blockquote class="pull" markdown="1">
-Не пользуйтесь BLEU: она хуже других метрик, и ею слишком злоупотребляли.
+Не пользуйтесь BLEU: она уступает другим метрикам, и пользовались ею чересчур часто.
 
 <cite>Коцми и др. (2021)</cite>
 </blockquote>
 
-Всех пар правильно не расставил никто, даже COMET.
+Всех пар, впрочем, не расставил правильно никто, даже COMET.
 
 ## 9. Переводы, испорченные нарочно
 {: id="9-translations-broken-on-purpose"}
@@ -1281,7 +1281,7 @@ table(pd.DataFrame(rows), digits=3)
 
 Хорошие найдутся в тестовой части. Если у предложения есть два разных образца, второй и будет верным переводом, который всего лишь оказался не первым. Сверим его с первым. Плохие сделаем сами: возьмём тот же первый образец, испортим его одним маленьким известным способом и сверим испорченную копию с оригиналом.
 
-Метрика, которая понимает перевод, должна предпочесть другой верный перевод испорченной копии образца, хотя у копии с образцом общие почти все слова. Испортить предложение можно пятью способами: выбросить «не», сделать из Тома Джона, потерять последнее слово, оставить английский текст без перевода или написать е вместо ё.
+Метрика, которая понимает перевод, должна предпочесть другой верный перевод испорченной копии образца, хотя у копии с образцом общие почти все слова. Вредить будем пятью способами: выбросим «не», сделаем из Тома Джона, потеряем последнее слово, оставим английский текст без перевода или напишем е вместо ё.
 
 ```python
 def breakages(reference, english):
@@ -1356,13 +1356,13 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/ru/output-07.png" alt="Как часто метрика предпочитает другой верный перевод испорченной копии. В строках пять видов порчи, в столбцах BLEU, chrF и COMET. Если пропало «не», верный перевод предпочтут в 23, 15 и 77 % случаев, если Том стал Джоном, в 15, 20 и 22 %, если нет последнего слова, в 9, 43 и 92 %, если оставлен английский, в 99, 100 и 100 %, а в контрольной строке с е вместо ё в 24, 17 и 16 %" loading="lazy">
 
-Прочтём строку за строкой. Английский текст без перевода ловят все, ведь общих слов с образцом у него нет. Когда потеряно последнее слово, BLEU и chrF всё равно чаще предпочитают покалеченную копию, а COMET, как правило, нет.
+Проще всего с английским текстом без перевода: его ловят все, потому что общих слов с образцом у него нет. Когда потеряно последнее слово, BLEU и chrF всё равно чаще предпочитают покалеченную копию, а COMET, как правило, нет.
 
-Когда потеряно «не» и смысл перевернулся, BLEU и chrF в большинстве случаев ставят перевёрнутое предложение выше верного пересказа. COMET в большинстве случаев права, но далеко не всегда.
+Когда потеряно «не» и смысл перевернулся, BLEU и chrF по большей части ставят перевёрнутое предложение выше верного пересказа. COMET в большинстве случаев права, но далеко не всегда.
 
-А Том, который стал Джоном, обманывает всех троих. От BLEU и chrF другого и не ждёшь, для них это одно слово из многих. У COMET это известное слепое пятно: [Амрайн и Зеннрих (2022)](https://aclanthology.org/2022.aacl-main.83/) обнаружили, что её модели «недостаточно чувствительны к расхождениям в числах и именах собственных».
+А Том, который стал Джоном, провёл всех троих. От BLEU и chrF другого и не ждёшь, для них это одно слово из многих. У COMET это известное слепое пятно: [Амрайн и Зеннрих (2022)](https://aclanthology.org/2022.aacl-main.83/) обнаружили, что её модели «недостаточно чувствительны к расхождениям в числах и именах собственных».
 
-Средние оценки рассказывают о том же с другой стороны: во сколько обходится каждая порча в единицах каждой метрики.
+Средние оценки рассказывают о том же с другой стороны. По ним видно, во сколько обходится каждая порча в единицах каждой метрики:
 
 ```python
 rows = []
@@ -1392,10 +1392,10 @@ COMET за ё почти ничего не берёт, и правильно д�
 Каждая метрика к чему-нибудь слепа. Прежде чем ей довериться, выясните, к чему.
 </div>
 
-## 10. Парный бутстрэп, или какие различия настоящие
+## 10. Как бутстрэп отличает успех от везения
 {: id="10-the-paired-bootstrap-which-differences-are-real"}
 
-Вернёмся к нашим системам. Все оценки выше измерены на одной тестовой части, а любой тест остаётся лишь выборкой: с другими предложениями и числа вышли бы немного другими.
+Вернёмся к нашим системам. Все оценки выше измерены на одной тестовой части, а любой тест — лишь выборка: окажись в нём другие предложения, и числа вышли бы немного другими.
 
 Правда ли лучевой поиск лучше жадного декодирования, или ему просто повезло с предложениями? На это может ответить сам тест.
 
@@ -1404,7 +1404,7 @@ COMET за ё почти ничего не берёт, и правильно д�
 
 **Парный бутстрэп**<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: Koehn, P. (2004). Statistical Significance Tests for Machine Translation Evaluation. EMNLP. The paired bootstrap.">12</a>]</sup> строит новые тесты из того, который у нас уже есть. Из теста наугад тянут столько же предложений, сколько в нём было, и каждое тут же возвращают на место, поэтому одни попадаются дважды, а другие ни разу. Обе системы оценивают на одной и той же выборке и записывают разницу.
 
-Тысяча выборок даёт тысячу разниц. Кён пишет об этом так: «Если, скажем, одна система обходит другую в 95 % случаев, мы делаем вывод, что она лучше, со статистической значимостью 95 %».
+Тысяча выборок даёт тысячу разниц. Что с ними делать, объяснил Филипп Кён: «Если, скажем, одна система обходит другую в 95 % случаев, мы делаем вывод, что она лучше, со статистической значимостью 95 %».
 
 Обходится это дёшево, потому что статистику каждого предложения мы сохранили. Выборка сводится к списку номеров. Чтобы получить для неё BLEU и chrF, достаточно сложить строки с этими номерами, а COMET равна средней оценке этих предложений.
 
@@ -1463,7 +1463,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/04/ru/output-08.png" alt="Разница между лучевым поиском и жадным декодированием в тысяче выборок. Три гистограммы, для BLEU, chrF и COMET, и каждая целиком лежит правее красной черты, которой отмечен ноль" loading="lazy">
 
-Ни одна из тысячи разниц до нуля не дотянулась. Это роскошь, ведь в статьях тест часто состоит из тысячи-другой предложений. Составим из нашей тестовой части тесты поменьше и спросим бутстрэп ещё раз, как часто выигрывает лучевой поиск:
+Ни одна из тысячи разниц до нуля не дотянулась. Но и тест у нас роскошный, в статьях он часто состоит из тысячи-другой предложений. Составим из нашей тестовой части тесты поменьше и спросим бутстрэп ещё раз, как часто выигрывает лучевой поиск:
 
 ```python
 rng = np.random.default_rng(SEED)
@@ -1485,7 +1485,7 @@ table(pd.DataFrame(rows))
 
 На сотне предложений COMET уже почти не сомневается, что лучевой поиск лучше, а BLEU на тех же самых переводах ненамного надёжнее подброшенной монеты. Чтобы догнать COMET, ей нужно ещё несколько сотен предложений.
 
-Одно предложение даёт BLEU горстку совпавших n-грамм. Сигнал получается шумный, и, чтобы шум усреднился, предложений нужно больше. Когда тест маленький, от выбора метрики зависит, увидите ли вы вообще что-нибудь.
+Одно предложение даёт BLEU горстку совпавших n-грамм. Сигнал получается шумный, и, чтобы шум усреднился, предложений нужно больше. Когда тест маленький, от выбора метрики зависит, разглядите ли вы вообще что-нибудь.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
@@ -1493,10 +1493,10 @@ table(pd.DataFrame(rows))
 Сообщайте о разнице вместе с её доверительным интервалом из бутстрэпа или не сообщайте вовсе.
 </div>
 
-## 11. Что opus-mt-en-ru видел при обучении
+## 11. Подсматривал ли соперник
 {: id="11-what-opus-mt-en-ru-saw-in-training"}
 
-В нашем сравнении осталось проверить ещё одно: для обеих ли систем этот тест действительно тест. Из наших обучающих данных первый урок убрал каждую пару, у которой есть с тестовой частью хоть одно общее предложение.
+В нашем сравнении осталось проверить ещё одно: для обеих ли систем этот тест действительно тест. Из своих обучающих данных мы на первом уроке убрали каждую пару, у которой есть с тестовой частью хоть одно общее предложение.
 
 Для opus-mt-en-ru этого никто не делал. Об этом прямо сказано в правилах Tatoeba Challenge: «Нынешние модели OPUS-MT использовать нельзя, поскольку в них есть данные Tatoeba, которые могут пересекаться с тестовыми данными этого выпуска!»
 
@@ -1524,9 +1524,9 @@ print(f"test pairs in it: {test['seen by opus-mt'].sum()} of {len(test)}")
 <pre class="tfs-printed" markdown="0"><code>pairs in OPUS Tatoeba v20190709: 487196
 test pairs in it: 9714 of 36385</code></pre>
 
-Около четверти нашей тестовой части лежало в открытом доступе, уже нарезанное на пары для обучения, за полгода до того, как обучили opus-mt-en-ru. А рецепт отправлял в обучение все такие пары, кроме отложенных десяти тысяч.
+Улики серьёзные. Около четверти нашей тестовой части лежало в открытом доступе, уже нарезанное на пары для обучения, за полгода до того, как обучили opus-mt-en-ru. А рецепт отправлял в обучение все такие пары, кроме отложенных десяти тысяч.
 
-Помогло ли это? Оценим обе части отдельно. Наша модель послужит контролем. Ни одной из этих пар она не видела, поэтому, если «виденная» часть даётся ей легче, дело в самой части, и память тут ни при чём.
+Помогло ли это сопернику? Оценим обе части отдельно. Наша модель послужит контролем. Ни одной из этих пар она не видела, поэтому, если «виденная» часть даётся ей легче, дело в самой части, и память тут ни при чём.
 
 ```python
 rows = []
@@ -1605,9 +1605,9 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">metric</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">opus-mt − ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">95% of draws from</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">to</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BLEU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.925</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.489</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.377</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">chrF</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.053</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.705</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.414</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COMET</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.066</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.064</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.067</td></tr></tbody></table></div>
 
-На чистой части opus-mt-en-ru отрывается ещё сильнее, чем на всей тестовой. Так вышло потому, что та часть, которую он видел, легче, и именно на ней наша модель подбирается к нему ближе всего.
+На чистой части opus-mt-en-ru отрывается ещё сильнее, чем на всей тестовой. Объясняется это просто: виденная часть легче, и именно на ней наша модель подбирается к нему ближе всего.
 
-## 12. Где ошибается каждая модель
+## 12. Где спотыкается каждая модель
 {: id="12-where-each-model-goes-wrong"}
 
 За одним числом не разглядеть, где именно ошибки. COMET оценивает каждое предложение отдельно, поэтому тест можно отсортировать по чему угодно и следить, как меняются оценки. Начнём с длины английского предложения в токенах:
@@ -1637,13 +1637,13 @@ plt.show()
 print("pairs per length:", dict(zip(labels, counts.tolist())))
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-10.png" alt="Чем длиннее предложение, тем сильнее отстаёт наша модель. По горизонтали длина английского предложения в токенах, по вертикали средняя оценка COMET; у opus-mt-en-ru она снижается плавно, примерно с 0,94 до 0,82, а у нашей модели и с жадным декодированием, и с лучевым поиском падает примерно с 0,92 до 0,4" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/04/ru/output-10.png" alt="Чем длиннее предложение, тем сильнее отстаёт наша модель. Слева направо растёт длина английского предложения в токенах, снизу вверх средняя оценка COMET; у opus-mt-en-ru она снижается плавно, примерно с 0,94 до 0,82, а у нашей модели и с жадным декодированием, и с лучевым поиском падает примерно с 0,92 до 0,4" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>pairs per length: {&#x27;1–5&#x27;: 3520, &#x27;6–8&#x27;: 15656, &#x27;9–11&#x27;: 10614, &#x27;12–15&#x27;: 4383, &#x27;16–20&#x27;: 1196, &#x27;21–30&#x27;: 576, &#x27;over 30&#x27;: 440}</code></pre>
 
-opus-mt-en-ru с ростом длины сдаёт медленно. Наша модель на коротких предложениях держится с ним почти вровень, а на длинных разваливается. Она училась на Tatoeba, где длинных предложений мало (самые длинные третий урок и вовсе выбросил), и удерживать их целиком ей никогда не приходилось.
+opus-mt-en-ru с ростом длины сдаёт медленно. Наша модель на коротких предложениях держится с ним почти вровень, а на длинных разваливается. Она училась на Tatoeba, где длинных предложений мало (самые длинные мы на третьем уроке и вовсе выбросили), и удерживать их целиком ей никогда не приходилось.
 
-Длинных предложений в тесте немного, и на среднем это почти не сказывается. Вот поэтому средние и нужно раскладывать на части.
+Длинных предложений в тесте немного, и на среднем эта беда почти не сказывается. Вот поэтому средние и нужно раскладывать на части.
 
 Как выглядят провалы? Вот переводы нашей модели с самыми низкими оценками:
 
@@ -1655,9 +1655,9 @@ table(worst[["en", "ours, beam", "COMET ours, beam"]])
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET ours, beam</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">AlphaZero is a chess player that developed its creative style solely by playing games against itself.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Дельльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльльль</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">In the starting position of the game, White has the rooks in a1 and h1, the knights in b1 and g1, the bishops in c1 and f1, the queen in d1, and the king in e1. Its eight pawns occupy the second row of the board, from a2 to h2.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Начинаю ставить партию в паузу, у Уайру и в печь в столети и в столочке отры.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Avoid exposure to direct sunlight.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Извия экспортировку экспортивность.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A state that entrusts its protection to mercenaries will sooner or later perish, as did ancient Rome, whose inhabitants only wanted to eat and entertain themselves, and left the protection of their native land to the Germanic tribes. The latter betrayed their employers as soon as it became profitable. A real, strong enemy retreats only when all the inhabitants of the country are ready to stand up against it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Государство, которое доверие при пристуют ко власти, или времён при при при при при при при при при изучении своих обязательствах стабибибибибиле при при при при при при при при при при при при при при при при при при при</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Australia is now considering removing humpback whales from the endangered species list because of their growing numbers.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Австралия сейчас рассматривает колосс-похимирные шапки с корпуса из-за того, что у неё реализа того, чтобы выбрасывать чисровые чисровые чистые числы из-за того, чтобы вычивать чи</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">White: rook on a1, pawn on b6, king on c8. Black: pawns on a7 and b7, king on a8, bishop on b8. White puts the opponent in zugzwang by playing the rook to a6, after which Black has only two options: take the rook on a6 or move his bishop to any other square on the diagonal b8-h2. In the first case, White advances his pawn from b6 to b7 and checkmates. In the second situation, the white rook takes the black pawn on a7, with the same result.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Бесчастный поломанный паузу, находящийся из бровку, а не полому.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr></tbody></table></div>
 
-Шахматные позиции, абзац о Древнем Риме, киты в списке вымирающих видов. Эти предложения либо длинны, либо написаны языком специалистов и на житейские фразы Tatoeba совсем не похожи. На некоторых декодер скатывается к повторению одного слога или слова, и лучевой поиск тут бессилен, потому что высокую вероятность такому повтору даёт сама модель.
+Шахматные позиции, абзац о Древнем Риме, киты в списке вымирающих видов. Эти предложения либо длинны, либо написаны языком специалистов и на житейские фразы Tatoeba совсем не похожи. На некоторых декодер заклинивает, и он без конца твердит один слог или слово, чему первая строка таблицы свидетель. Лучевой поиск тут бессилен, потому что высокую вероятность такому повтору даёт сама модель.
 
-Теперь возьмём слова, которые нашей модели попадались редко или не попадались вовсе. Для каждого тестового предложения найдём самое редкое английское слово и посчитаем, сколько раз оно встретилось в наших обучающих данных:
+Другая беда — слова, которые нашей модели попадались редко или не попадались вовсе. Для каждого тестового предложения найдём самое редкое английское слово и посчитаем, сколько раз оно встретилось в наших обучающих данных:
 
 ```python
 path = hf_hub_download("xmarva/tfs-tatoeba-en-ru", "data/train.parquet",
@@ -1687,7 +1687,7 @@ table(pd.DataFrame(rows), digits=3)
 
 Слово, которое встретилось ей раз-другой или ни разу, наша модель переводит наугад, а opus-mt-en-ru прочёл при обучении несравненно больше текста.
 
-А теперь наоборот: предложения, на которых наша модель обходит opus-mt-en-ru с самым большим отрывом.
+Пора и порадоваться за своих. Вот предложения, на которых наша модель обходит opus-mt-en-ru с самым большим отрывом:
 
 ```python
 distinct = test.drop_duplicates("en").copy()
@@ -1701,14 +1701,14 @@ table(distinct.nlargest(6, "ours − opus-mt")[["en", "ours, beam", "opus-mt-en-
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ours, beam</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">opus-mt-en-ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I shook my head no.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я покачал головой.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я ударился головой, нет.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">What&#x27;s your name and address?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как твоё имя и адрес?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как вас зовут и как вас зовут?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">How often should I get an oil change?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как часто мне следует поменять масло?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как часто я должен получать мелочь?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mary tried to compose herself.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мэри пыталась успокоиться.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мэри пыталась сочинить себя.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We&#x27;re up to our ears in debt.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы по уши в долгах.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы в долгу перед нашими ушами.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom and I are bosom buddies.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы с Томом приятели.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы с Томом дружим с грудями.</td></tr></tbody></table></div>
 
-Наша модель выигрывает примерно на четверти предложений, и посмотрите, где отрыв самый большой: чаще всего на идиомах. opus-mt-en-ru переводит *bosom buddies* (закадычные друзья) и *up to our ears* (по уши) слово за словом, а Мэри, которой надо было взять себя в руки, у него пытается «сочинить себя».
+Наша модель выигрывает примерно на четверти предложений, и самый большой отрыв у неё чаще всего на идиомах. Их opus-mt-en-ru переводит слово за словом. Закадычные друзья (*bosom buddies*) у него «дружат с грудями», тот, кто по уши в долгах (*up to our ears*), оказывается «в долгу перед нашими ушами», а Мэри, которой надо было взять себя в руки, пытается «сочинить себя».
 
-Нашу модель этим оборотам научила Tatoeba, где они попадаются снова и снова. Маленькая модель, обученная на подходящих данных, на своём поле обходит большую, обученную на всём подряд.
+Нашу модель этим оборотам научила Tatoeba, где они попадаются снова и снова. Дома и стены помогают: маленькая модель, обученная на подходящих данных, на своём поле обходит большую, обученную на всём подряд.
 
 ## 13. Сохраняем и публикуем
 {: id="13-save-and-publish"}
 
-Пятый урок изменит модель, и ему понадобится точка отсчёта, которую надо превзойти, то есть эти переводы и их оценки. Они отправятся на Hub небольшим набором данных: каждая тестовая пара с тремя переводами, оценка COMET для каждого из них и пометка из раздела 11.
+На пятом уроке мы будем переделывать модель, и понадобится точка отсчёта, которую надо превзойти, то есть эти переводы и их оценки. Они отправятся на Hub небольшим набором данных: каждая тестовая пара с тремя переводами, оценка COMET для каждого из них и пометка из раздела 11.
 
 ```python
 COLUMNS = ["en", "ru", *SYSTEMS, *[f"COMET {s}" for s in SYSTEMS], "seen by opus-mt"]
@@ -1791,6 +1791,6 @@ xmarva/tfs-translations-en-ru</code></pre>
 19. {:#ref-19} Tiedemann, J., Thottingal, S. (2020). [OPUS-MT: Building open translation services for the World](https://aclanthology.org/2020.eamt-1.61/). EAMT.
 {: .tfs-refs}
 
-<p class="tfs-neighbours"><a href="/blog/2026/transformers-from-scratch-03-training/">← Урок 3. Обучение трансформера и лучевой поиск</a> <a href="/blog/2026/transformers-from-scratch-05-llama/">Урок 5. Что Llama изменила в трансформере →</a></p>
+<p class="tfs-neighbours"><a href="/blog/2026/transformers-from-scratch-03-training/">← Урок 3. Учим трансформер переводить</a> <a href="/blog/2026/transformers-from-scratch-05-llama/">Урок 5. Что Llama изменила в трансформере →</a></p>
 
 {% endraw %}
