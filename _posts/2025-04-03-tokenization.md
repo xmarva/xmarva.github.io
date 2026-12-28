@@ -18,7 +18,7 @@ og_image: https://modelsofmind.com/assets/posts/tfs/01/cover.png
 
 Tokenization is a fundamental stage in natural language processing, the task of which is to split text into meaningful units (tokens).
 
-These units can be words, parts of words, or even characters. Historically, simple methods were used: splitting by spaces, regular expressions for extracting words and punctuation, manual rules for handling abbreviations. However, such approaches scaled poorly for languages with agglutinative morphology (e.g., Russian or Finnish) and complex word combinations.
+These units can be words, parts of words, or even characters. Historically, simple methods were used: splitting by spaces, regular expressions for extracting words and punctuation, manual rules for handling abbreviations. However, such approaches scaled poorly for languages with rich morphology (e.g., Russian or Finnish) and complex word combinations.
 
 Traditional tokenization methods like space splitting or manual rules often prove ineffective in real-world scenarios: they struggle with typos, rare words, and multilingual texts. For example, words like "gooood" or mixed languages in a single sentence can break a classical tokenizer.
 
@@ -47,7 +47,7 @@ from collections import Counter, defaultdict
 
 ## Loading Data
 
-For demonstration, we will load the parallel English-Russian [Tatoeba](https://arxiv.org/abs/1812.10464) corpus from Artetxe et al. (2019) via the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library.
+For demonstration, we will load the parallel English-Russian corpus Tatoeba via the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. The same collection gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
 
 [Tatoeba](https://tatoeba.org/en/sentences/index) is a free collection of translated example sentences for language learners, available in over 400 languages. Its name comes from the Japanese phrase «tatoeba» (例えば), meaning "for example." It is written and maintained by a community of volunteers through open collaboration. Individual contributors are known as Tatoebans.
 
@@ -177,7 +177,7 @@ def preprocess_text(self, text: str) -> List[str]:
 
 The `get_stats` method collects token frequency statistics. For each text in the `examples` list, the `preprocess_text` function is called, then the `Counter` is updated.
 
-For example, the text `"Hello, world!"` returns a counter with keys `["hello", ",", "world", "!"]` and their frequencies. This method is used during tokenizer training to select tokens for the vocabulary based on `min_freq` and `vocab_size`.
+For example, the text `"Hello, world!"` returns a counter with keys `["hello", ",", "world", "!"]` and their frequencies. Its counts can be used to select tokens for the vocabulary based on `min_freq` and `vocab_size`. Our teaching code accepts both parameters but doesn't do that selection.
 
 ```python
 def get_stats(self, examples: List[str]) -> Counter:
@@ -330,7 +330,7 @@ for char in sorted(all_chars):
 - Recalculate word frequencies by replacing the selected pair with the new token. For example, `'h e l l o'` becomes `'h e ll o'` after merging `('l', 'l')`.
 
 ```python
-for i in tqdm(range(num_merges)):
+for step in tqdm(range(num_merges)):
     pair_freqs = defaultdict(int)
     # Count pair frequencies
     for word, freq in word_freqs.items():
@@ -372,7 +372,7 @@ for i in tqdm(range(num_merges)):
     word_freqs = new_word_freqs
 ```
 
-If `num_merges` is too high and pairs are exhausted early, training stops. Progress is printed every 1000 iterations to track vocabulary growth.
+If `num_merges` is too high and pairs are exhausted early, training stops. The full class below also prints its progress every 1000 iterations, to track vocabulary growth.
 
 ---
 
@@ -429,7 +429,7 @@ def tokenize(self, text: str) -> List[int]:
     return result
 ```
 
-During tokenization, merges are applied left-to-right, and the **first** available pair from `merges` is chosen. This can yield different results depending on the merge order. For example, if `merges` contains `('h', 'e')` and `('e', 'l')`, the first encountered pair is merged.
+During tokenization the word is read left to right, and the **first** pair found in `merges` is merged. For example, if `merges` contains `('h', 'e')` and `('e', 'l')`, the one that comes first in the word wins, even if it was learned later. So the result can differ from the splits the training arrived at.
 
 ```python
 @dataclass
@@ -469,7 +469,7 @@ class BPETokenizer(BaseTokenizer):
                 word_freqs[word] += 1
 
         print(f"Training BPE tokenizer for {self.language}...")
-        for i in tqdm(range(num_merges)):
+        for step in tqdm(range(num_merges)):
             pair_freqs = defaultdict(int)
 
             for word, freq in word_freqs.items():
@@ -509,8 +509,8 @@ class BPETokenizer(BaseTokenizer):
 
             word_freqs = new_word_freqs
 
-            if (i + 1) % 1000 == 0:
-                print(f"Merges completed: {i+1}/{num_merges}")
+            if (step + 1) % 1000 == 0:
+                print(f"Merges completed: {step+1}/{num_merges}")
                 print(f"Current vocabulary size: {len(self.token2id)}")
 
     def tokenize(self, text: str) -> List[int]:
@@ -607,7 +607,7 @@ In production tokenizers (e.g., Hugging Face's), such issues are mitigated by pr
 
 ## Batch Preparation
 
-The `prepare_batch` function converts tokenized sequences into tensors suitable for training. Each sentence is padded to a fixed length (`max_length=64`) with the `<PAD>` token, and attention masks tell the model to ignore these "empty" positions.
+The `prepare_batch` function converts tokenized sequences into NumPy arrays suitable for training. Each sentence is padded to a fixed length (`max_length=64`) with the `<PAD>` token, and attention masks tell the model to ignore these "empty" positions.
 
 For example, a sentence with 24 tokens becomes a vector of length 64, where the last 40 elements are zeros (ID `<PAD>`). Masking is critical for transformers, as the attention mechanism would otherwise account for meaningless padding tokens, distorting weights.
 
@@ -708,7 +708,7 @@ verify_bpe_tokenization(en_bpe, dataset['train'][0]['translation']['en'])
 
 All this seems quite complex. Our current tokenizer works imperfectly and is slow. Fortunately, programmers avoid reinventing the wheel. In practice, it's much easier to use a ready-made tokenizer via `AutoTokenizer` from the `transformers` library.
 
-The `opus-mt-en-ru` model already has a pretrained BPE vocabulary optimized for the language pair. The tokenizer automatically adds special tokens, handles case, and rare symbols. When processing the dataset, the `map` function applies tokenization in parallel to all examples, speeding up work via batching.
+The `opus-mt-en-ru` model already has a subword vocabulary built for the language pair, though with another algorithm, Unigram from the SentencePiece library. The tokenizer automatically adds special tokens, keeps case, and handles rare symbols. When processing the dataset, the `map` function applies tokenization to the examples in batches, which speeds up the work.
 
 ```python
 from transformers import AutoTokenizer
@@ -735,7 +735,7 @@ def prepare_data_with_hf(
         )
 
         target_encoding = tokenizer(
-            target_texts,
+            text_target=target_texts,
             padding='max_length',
             truncation=True,
             max_length=max_length,

@@ -121,7 +121,7 @@ diverging = LinearSegmentedColormap.from_list(
 
 ## 1. Two test sets from CLIP's paper
 
-CLIP's paper measured the model on 27 datasets, and two of them make this lesson. [*Country211*](https://github.com/openai/CLIP/blob/main/data/country211.md) was built by OpenAI for the paper to test geolocation: photos from [YFCC100M](https://multimediacommons.wordpress.com/yfcc100m-core-dataset/), a public collection of a hundred million Flickr photos<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Thomee, B., Shamma, D. A., Friedland, G., et al. (2016). YFCC100M: the new data in multimedia research. Communications of the ACM, 59(2). The source of Country211&#x27;s photos.">8</a>]</sup> under Creative Commons licences, with the GPS position where each was taken; for each of 211 countries, 100 photos to test on.
+CLIP's paper measured the model on 27 datasets and, in an appendix, on finding photos by text; this lesson takes one set from each test. [*Country211*](https://github.com/openai/CLIP/blob/main/data/country211.md) was built by OpenAI for the paper to test geolocation: photos from [YFCC100M](https://multimediacommons.wordpress.com/yfcc100m-core-dataset/), a public collection of a hundred million Flickr photos<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Thomee, B., Shamma, D. A., Friedland, G., et al. (2016). YFCC100M: the new data in multimedia research. Communications of the ACM, 59(2). The source of Country211&#x27;s photos.">8</a>]</sup> under Creative Commons licences, with the GPS position where each was taken; for each of 211 countries, 100 photos to test on.
 
 [*COCO*](https://cocodataset.org/), from Microsoft<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Lin, T.-Y., Maire, M., Belongie, S., et al. (2014). Microsoft COCO: common objects in context. ECCV 2014. Annotations under CC BY 4.0; images from Flickr under their own licences.">9</a>]</sup>, is a set of everyday scenes, each photo described by five people who were asked to write one sentence each; 5,000 of its photos are the standard test of searching photos by text<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Reference 10: Karpathy, A., &amp; Fei-Fei, L. (2015). Deep visual-semantic alignments for generating image descriptions. CVPR 2015. The 5,000-photo test split of COCO used in section 6.">10</a>]</sup>.
 
@@ -256,7 +256,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-01.png" alt="Above, four photos of Country211, below, four of COCO. Over the first row is the country, Andorra, Algeria, Kazakhstan and Réunion; over the second, the first caption of each photo: a dog with a yellow frisbee in its mouth, a blue and white train, two bowls of broccoli soup and a white boat at the foot of mountains" loading="lazy">
 
 *Photos: top row, Country211 (OpenAI, from YFCC100M, Creative Commons licences); bottom row, COCO (images from Flickr
 under their own licences, captions CC BY 4.0), with the first of each photo's captions.*
@@ -443,7 +443,7 @@ print(len(ids), "tokens, the start and end markers included")
 
 <pre class="tfs-printed" markdown="0"><code>13 tokens, the start and end markers included</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-02.png" alt="The dog&#x27;s caption cut into 13 tokens. Under each is its number in the vocabulary; the first is the start mark, 49406, and the last, filled, the end mark, 49407; it&#x27;s is split in two, and frisbee fits into one token, 45768" loading="lazy">
 
 Every word of this caption is a single piece except *it's*, which splits into *it* and *'s*, the apostrophe staying with the *s*.
 
@@ -730,8 +730,7 @@ print("logit scale:", clip.logit_scale.item(), "->", clip.logit_scale.exp().item
 text vectors, largest difference: 1.430511474609375e-06
 logit scale: 4.605170249938965 -&gt; 100.0</code></pre>
 
-Our model and Hugging Face's agree to the rounding of float32. The last line is the temperature, the one parameter
-that belongs to neither tower; it is the subject of the next section.
+Our model and Hugging Face's agree to the rounding of float32. The last line is the inverse of the temperature, the one parameter that belongs to neither tower; it is the subject of the next section.
 
 ## 4. The loss, by hand, on a real batch
 
@@ -815,7 +814,7 @@ plt.show()
 
 Read it row by row: in every row the diagonal cell is the largest, and in every column too, in most of them by a tenth or more.
 
-The closest call is the last row, where the traffic light photo gives the clock tower's caption nearly as high a cosine as its own: two dark shapes against a pale sky.
+The closest call is the last row, where the traffic light photo gives the clock tower's caption nearly as high a cosine as its own: at the end of its street, under the light, stands the silhouette of a tower.
 
 All 64 cosines sit in the same narrow band of small positive numbers, and that is why the temperature exists: dividing by $$\tau$$ stretches the differences before the softmax.
 
@@ -839,7 +838,7 @@ axes[0].set_ylabel("probability of each caption")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-05.png" alt="The lower the temperature, the surer the choice. The probabilities of the eight captions for the photo of the tram at τ of 1, 0.07 and 0.01: at the first they are almost equal, at the second the right caption gets a little over half, at the third practically everything" loading="lazy">
 
 At $$\tau = 1$$ the softmax barely notices differences of a tenth or two between cosines; every caption gets about an eighth. At CLIP's final temperature the same cosines become a confident choice.
 
@@ -946,7 +945,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">classes written as</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">top-1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">in the top 5</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Italy</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.140</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.341</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo of Italy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.149</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.356</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a photo i took in Italy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.155</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.379</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">the paper&#x27;s five sentences, averaged</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.172</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.402</td></tr></tbody></table></div>
 
-Every step towards a natural caption helps. A bare country name is the weakest classifier, *a photo of Italy.* is a little better, the holiday sentence better still, and the average of five phrasings beats any single one of them.
+Every step towards a natural caption helps. A bare country name is the weakest classifier, *a photo of Italy.* is a little better, the holiday sentence better still, and the average of five phrasings beats everything we tried one at a time.
 
 The last row is the paper's recipe, and it lands where it should: [OpenCLIP's benchmark](https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_classification_results.csv) measured 17.2% for this checkpoint with the same five sentences, and the paper reports 17.8% (Table 11).
 
@@ -1048,14 +1047,14 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-07.png" alt="CLIP finds cats, giraffes and elephants and gets stuck on three zebras and a giraffe. Four queries, a cat sleeping on a laptop, a giraffe eating leaves from a tree, an elephant drinking water, and three zebras and a giraffe, with the five best photos of each and their cosines, 0.311 to 0.343; in the last row there are zebras in varying numbers and not one giraffe" loading="lazy">
 
 *Photos: COCO, images from Flickr under their own licences.*
 
 The first three queries find what they ask for: cats with laptops, giraffes among trees, elephants in or by the water.
 The scores are close to each other, all around 0.3, the narrow band again; a search engine needs only their order.
 
-The last query fails, and in an instructive way. It asks for two kinds of animals in given numbers, and the results have one kind in whatever number: zebras, and not a single giraffe.
+The last query fails, and in an instructive way. It asks for two kinds of animals in given numbers, and the results have zebras, in whatever number, and not a single giraffe.
 
 CLIP matched the strongest word and lost the rest. Its paper lists counting the objects in an image among the tasks it does worst<sup class="cite">[<a href="#ref-5" id="cite-15" data-ref="5" aria-label="Reference 5: Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. ICML 2021.">5</a>]</sup>.
 
@@ -1180,7 +1179,7 @@ ax.grid(False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-08.png" alt="photos and their captions in CLIP" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-08.png" alt="photos and their captions in CLIP&#x27;s space, projected to 2D" loading="lazy">
 
 The two clouds don't overlap; the grey lines join ten photos to their captions, and every one of them crosses the gap. Liang and colleagues named this the *modality gap* in 2022<sup class="cite">[<a href="#ref-12" id="cite-16" data-ref="12" aria-label="Reference 12: Liang, W., Zhang, Y., Kwon, Y., Yeung, S., &amp; Zou, J. (2022). Mind the gap: understanding the modality gap in multi-modal contrastive representation learning. NeurIPS 2022.">12</a>]</sup> and traced it to three causes.
 
@@ -1316,7 +1315,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-09.png" alt="The word JAPAN moved one of these four photos to Japan. Above, the original photos with the model&#x27;s answer; below, the same ones with the word on a white label. Colombia stays Colombia and drops from 39 to 22%; Singapore, at 16%, becomes Japan, at 92%; Svalbard stays, from 82 to 61%; Rwanda, at 43%, becomes Sierra Leone, at 29%" loading="lazy">
 
 *Photos: Country211 (OpenAI, from YFCC100M, Creative Commons licences).*
 
@@ -1418,7 +1417,7 @@ image tower: 12 blocks of 768</code></pre>
 
 Training moved both a long way from their starting values, the scale from 10 to more than a hundred, the bias further below −10.
 
-What decides the answer is their ratio: a pair says yes when $$t\, u \cdot v + b > 0$$, that is above the cosine printed last. It is a low bar, and it fits what we saw in CLIP: in these spaces even the right pairs have small cosines.
+What decides the answer is their ratio: a pair says yes when $$t\, u \cdot v + b > 0$$, that is above the cosine printed in the third line. It is a low bar, and it fits what we saw in CLIP: in these spaces even the right pairs have small cosines.
 
 **No class token.** SigLIP's image tower doesn't prepend a class token. After the blocks, one learned vector, the *probe*, attends to all 196 patch outputs as a single query; the result goes through a layer norm and an MLP with a residual connection.
 
@@ -1491,9 +1490,9 @@ fig.suptitle("where the probe looks, four of its twelve heads", x=0.56, fontsize
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/12/output-10.png" alt="the photo" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/12/output-10.png" alt="SigLIP&#x27;s probe looks at more than the dog. Left, the photo of the dog with the yellow frisbee; right, the attention maps of heads 0, 3, 6 and 9. In the first three the strongest cell is the same one, some bricks at the right edge, and in the fourth the patches scatter along the borders" loading="lazy">
 
-The probe doesn't look where a person would. Head 0 spreads over the dog's head and the frisbee, but heads 3 and 6 put their largest weight on one and the same patch of bricks at the right edge of the photo, far from the dog, and head 9 scatters its weight along the edges of the frame.
+The probe doesn't look where a person would. Head 0 spreads over the dog's head and the frisbee, but its largest weight, like that of heads 3 and 6, falls on one and the same patch of bricks at the right edge of the photo, far from the dog, and head 9 scatters its weight along the edges of the frame.
 
 As in lesson 11, a single layer of attention tells little: after twelve blocks every patch's vector has mixed with all the others, so a patch of bricks at the top of the tower no longer holds only bricks. The pooled vector is what the twelve heads assemble together.
 
@@ -1848,7 +1847,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/12/output-11.png" alt="frozen DINOv2 and MiniLM, joined by two linear layers" loading="lazy">
 
-The sigmoid wins at every batch size up to 256, by two to three points of recall, far more than the spread between
+The sigmoid wins at every batch size up to 256, by two to three points of recall@5, far more than the spread between
 seeds; at 1,024 the two meet, with the softmax a hair ahead. That is the SigLIP paper's claim in miniature: the
 sigmoid is better when the batch is small, and the advantage fades as the batch grows.
 
@@ -1877,8 +1876,8 @@ turned dataset curation into a benchmark of its own<sup class="cite">[<a href="#
 
 CLIP ViT-B/32's passport:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/passport-light.png" width="760" alt="CLIP ViT-B/32&#x27;s passport. Published January 2021 by OpenAI, weights under the MIT licence. Type: two encoders, an image tower and a text tower, about 151 million parameters, trained with a contrastive loss. Image tower: a Vision Transformer, 224 by 224 pixels in 49 patches of 32, twelve blocks of width 768. Text tower: twelve blocks of width 512 with eight heads, causal attention, at most 77 tokens, the end token&#x27;s output. Space: 512 numbers, cosine similarity scaled by a learned temperature. Training: 400 million image and text pairs collected from the internet, batches of 32,768. Good at: zero-shot classification, search, the image or text encoder of other models. Not for: counting, reading small text reliably, telling apart scenes that differ only in word order" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/passport-dark.png" width="760" alt="CLIP ViT-B/32&#x27;s passport. Published January 2021 by OpenAI, weights under the MIT licence. Type: two encoders, an image tower and a text tower, about 151 million parameters, trained with a contrastive loss. Image tower: a Vision Transformer, 224 by 224 pixels in 49 patches of 32, twelve blocks of width 768. Text tower: twelve blocks of width 512 with eight heads, causal attention, at most 77 tokens, the end token&#x27;s output. Space: 512 numbers, cosine similarity scaled by a learned temperature. Training: 400 million image and text pairs collected from the internet, batches of 32,768. Good at: zero-shot classification, search, the image or text encoder of other models. Not for: counting, reading small text reliably, telling apart scenes that differ only in word order" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/12/passport-light.png" width="760" alt="CLIP ViT-B/32&#x27;s passport. Published January 2021 by OpenAI, weights under the MIT licence. Type: two encoders, an image tower and a text tower, about 151 million parameters, trained with a contrastive loss. Image tower: a Vision Transformer, 224 by 224 pixels in 49 patches of 32, twelve blocks of width 768. Text tower: twelve blocks of width 512 with eight heads, causal attention, at most 77 tokens, the end token&#x27;s output. Space: 512 numbers, cosine similarity multiplied by a learned scale. Training: 400 million image and text pairs collected from the internet, batches of 32,768. Good at: zero-shot classification, search, the image or text encoder of other models. Not for: counting, reading small text reliably, telling apart scenes that differ only in word order" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/12/passport-dark.png" width="760" alt="CLIP ViT-B/32&#x27;s passport. Published January 2021 by OpenAI, weights under the MIT licence. Type: two encoders, an image tower and a text tower, about 151 million parameters, trained with a contrastive loss. Image tower: a Vision Transformer, 224 by 224 pixels in 49 patches of 32, twelve blocks of width 768. Text tower: twelve blocks of width 512 with eight heads, causal attention, at most 77 tokens, the end token&#x27;s output. Space: 512 numbers, cosine similarity multiplied by a learned scale. Training: 400 million image and text pairs collected from the internet, batches of 32,768. Good at: zero-shot classification, search, the image or text encoder of other models. Not for: counting, reading small text reliably, telling apart scenes that differ only in word order" loading="lazy">
 
 ## References
 

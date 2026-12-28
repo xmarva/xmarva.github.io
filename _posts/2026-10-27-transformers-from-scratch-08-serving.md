@@ -456,7 +456,7 @@ def beam_search(model, tokenizer, sentences, beam_size=4, alpha=0.6, max_tokens=
 
 Each step does three things. It collects the cache rows of the live hypotheses of every sentence still being translated, and reorders the caches to them.
 
-On the first step that turns one row per sentence into one row per hypothesis; later, sentences that are done drop out, and their rows with them. Then one decoder step runs for all those hypotheses at once, and each gets its `beam_size` best next tokens.
+After the first step that turns one row per sentence into one row per hypothesis; later, sentences that are done drop out, and their rows with them. Then one decoder step runs for all those hypotheses at once, and each gets its `beam_size` best next tokens.
 
 Finally, for each sentence, every hypothesis is extended by each of its tokens, the candidates are sorted, those that end with `<eos>` are set aside as finished, and the best `beam_size` others survive. A sentence stops when it has `beam_size` finished hypotheses.
 
@@ -1135,7 +1135,7 @@ mean service time. The load test runs at fractions of it, from a fifth to almost
 
 It reports two **percentiles** of the latency. The median, p50, is the latency half of the requests beat. The 90th percentile, p90, is the one nine requests in ten beat: one user in ten waits longer.
 
-Dean and Barroso's "slow one time in a hundred" is the 99th percentile, but thirty seconds hold a few hundred requests at most, and their 99th percentile would rest on the slowest two or three. A load test before a release runs for many minutes and reports the 99th percentile and beyond.
+Dean and Barroso's "slow one time in a hundred" is the 99th percentile, but thirty seconds hold a few hundred requests at most, and their 99th percentile would rest on a handful of the slowest. A load test before a release runs for many minutes and reports the 99th percentile and beyond.
 
 ```python
 LOADS = [0.2, 0.4, 0.6, 0.7, 0.8, 0.9, 0.95]
@@ -1197,7 +1197,7 @@ $$\mathbb{E}[T] = \frac{1}{\mu - \lambda} = \frac{S}{1 - \rho}.$$
 
 The factor $$1/(1 - \rho)$$ is the whole story: at $$\rho = 0.5$$ a request takes twice its service time on average, at $$0.9$$ ten times, at $$0.99$$ a hundred. The last 10% of capacity costs more latency than the first 90%.
 
-That's why services are planned to stay well below full at their busiest hour, often around 60–70% busy, where waiting adds one and a half to two and a half service times and a burst of traffic doesn't push them over the edge.
+That's why services are planned to stay well below full at their busiest hour, often around 60–70% busy, where waiting adds 1.5 to 2.3 service times and a burst of traffic doesn't push them over the edge.
 
 Real service times are rarely exponential. Kingman's approximation keeps the factor and corrects for how spread
 out the service times are<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Reference 7: Kingman, J. F. C. (1961). The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4).">7</a>]</sup>:
@@ -1542,7 +1542,7 @@ Rereading lesson 7 for this release turned up two gaps in its tests, and 0.2.0 c
 
 Lesson 7 planted "dropout left on" to see which tests notice, and the test that the same input gives the same translation was one of them.
 
-Then section 11 made the tiny model learn its four pairs by heart, and the model became too sure of itself for dropout to change a word: that test stopped noticing, as lesson 7's second grid shows.
+Then section 11 made the tiny model learn its four pairs by heart, and the model became so sure of itself that dropout changes a word only now and then: that test catches the bug if it is lucky, and in lesson 7's second grid it wasn't.
 
 A test that compares outputs can lose its power this way when the model changes; the direct check can't. The file with one more test at the end:
 

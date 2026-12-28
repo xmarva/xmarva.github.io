@@ -21,7 +21,7 @@ toc:
 <aside class="tldr" markdown="1">
 <p class="tldr-label">In short</p>
 
-Polymarket's prices are good probabilities where people actually trade. A week before the close, markets with real trading are off by under two percentage points on average, and a day before the close they remove 82% of the error of a forecaster who knows only the base rate.
+Polymarket's prices are good probabilities where people actually trade. A week before the close, markets with real trading are off by under two percentage points on average, and a day before the close, those active for at least a month remove 82% of the error of a forecaster who knows only the base rate.
 
 The famous accuracy figures say less than they seem, because most questions resolve No. What mispricing is left sits at the tails, cheap longshots a little too dear and near-certain favourites a little too cheap, and it is about the size of the spread.
 
@@ -36,7 +36,7 @@ On the last evening of October I opened Polymarket to look at one number. The US
 
 A share that pays a dollar if Democrats win the Senate cost 71.5 cents. The House was hardly a contest by the market's account: 94.5 cents for Democrats.
 
-A week earlier the same kind of number had been wrong in public. Going into Brazil's presidential runoff on 25 October, Polymarket and Kalshi gave Flávio Bolsonaro about an 80% chance of beating Lula, and Lula won<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: CNBC (2026). Lula wins Brazil election despite prediction markets favoring Bolsonaro. 26 October 2026.">1</a>]</sup>. Semafor's headline that week was that prediction markets had "blown three big elections"<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: Semafor (2026). Prediction markets flop on recent elections. 30 October 2026.">2</a>]</sup>.
+A week earlier the same kind of number had been wrong in public. Going into Brazil's presidential runoff on 25 October, Polymarket and Kalshi gave Flávio Bolsonaro about an 80% chance of beating Lula, and Lula won<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: CNBC (2026). Lula wins Brazil election despite prediction markets favoring Bolsonaro. 26 October 2026.">1</a>]</sup>. Semafor wrote that week that prediction markets had "blown three big elections"<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: Semafor (2026). Prediction markets flop on recent elections. 30 October 2026.">2</a>]</sup>.
 
 By the time you read this you probably know how the Senate went, and I don't. Suppose Republicans keep it. Was 71.5 wrong?
 
@@ -60,8 +60,8 @@ Shares trade in an order book, as on a stock exchange: buyers post bids, sellers
 
 The price the site shows, the number the press calls "the odds", is the midpoint between the best bid and the best ask, or the last trade if the gap between them is wider than ten cents<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Reference 4: Polymarket (2026). Prices and the order book. Documentation.">4</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/anatomy-light.png" width="760" alt="A Polymarket share on the US Senate on 31 October 2026: Yes, Democrats control the Senate, at 71.5¢, and No at 28.5¢; together they make a dollar. The best bid is 71¢ and the best ask 72¢. A Yes share bought at 72¢ pays $$1 if Democrats win, a gain of 28¢, and nothing if they lose, a loss of 72¢. It pays off on average only if the chance of a Democratic Senate is above 72%" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/anatomy-dark.png" width="760" alt="A Polymarket share on the US Senate on 31 October 2026: Yes, Democrats control the Senate, at 71.5¢, and No at 28.5¢; together they make a dollar. The best bid is 71¢ and the best ask 72¢. A Yes share bought at 72¢ pays $$1 if Democrats win, a gain of 28¢, and nothing if they lose, a loss of 72¢. It pays off on average only if the chance of a Democratic Senate is above 72%" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/anatomy-light.png" width="760" alt="A Polymarket share on the US Senate on 31 October 2026: Yes, Democrats control the Senate, at 71.5¢, and No at 28.5¢; together they make a dollar. The best bid is 71¢ and the best ask 72¢. A Yes share bought at 72¢ pays $1 if Democrats win, a gain of 28¢, and nothing if they lose, a loss of 72¢. It pays off on average only if the chance of a Democratic Senate is above 72%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/anatomy-dark.png" width="760" alt="A Polymarket share on the US Senate on 31 October 2026: Yes, Democrats control the Senate, at 71.5¢, and No at 28.5¢; together they make a dollar. The best bid is 71¢ and the best ask 72¢. A Yes share bought at 72¢ pays $1 if Democrats win, a gain of 28¢, and nothing if they lose, a loss of 72¢. It pays off on average only if the chance of a Democratic Senate is above 72%" loading="lazy">
 
 Why should that price be a probability? Because of a simple argument about money. If you believe Democrats win the Senate with probability $$q$$, a Yes share bought at price $$p$$ is worth $$q \cdot 1 + (1 - q) \cdot 0 = q$$ to you on average.
 
@@ -237,7 +237,7 @@ The honest comparison is skill: the market removes 48% of the base-rate forecast
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Key point</p>
 
-Accuracy flatters any forecaster whose questions mostly resolve one way. Ask for skill: the share of the base-rate forecaster's error that is gone. On Polymarket it is 70% a week before the close, and 54% on the questions still in doubt.
+Accuracy flatters any forecaster whose questions mostly resolve one way. Ask for skill: the share of the base-rate forecaster's error that is gone. On these Polymarket markets it is 70% a week before the close, and 54% on the questions still in doubt.
 </div>
 
 Those are the numbers to keep in mind the next time anyone, a platform or a pundit, advertises 90% accuracy.
@@ -265,12 +265,12 @@ In that sample, contracts priced between 10 and 20 cents a week before the close
 
 It looked like the reverse of everything the racetrack literature says, and a trading strategy in one line. Here are the longshots of the sample drawn by topic, grouped two ways.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/trap-light.png" width="760" alt="Contracts priced 2 to 20 cents a week before the close: how often they won divided by their price, grouped by the market&#x27;s total volume and by the dollars traded in it in the week before. By total volume: under $$1K 0.49; $$1K–10K 0.60; $$10K–100K 1.13; $$100K–1M 1.34; $$1M–10M 2.14. By the week before: under $$100 0.72; $$100–1K 0.87; $$1K–10K 0.96; $$10K–100K 0.81" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/trap-dark.png" width="760" alt="Contracts priced 2 to 20 cents a week before the close: how often they won divided by their price, grouped by the market&#x27;s total volume and by the dollars traded in it in the week before. By total volume: under $$1K 0.49; $$1K–10K 0.60; $$10K–100K 1.13; $$100K–1M 1.34; $$1M–10M 2.14. By the week before: under $$100 0.72; $$100–1K 0.87; $$1K–10K 0.96; $$10K–100K 0.81" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/trap-light.png" width="760" alt="Contracts priced 2 to 20 cents a week before the close: how often they won divided by their price, grouped by the market&#x27;s total volume and by the dollars traded in it in the week before. By total volume: under $1K 0.49; $1K–10K 0.60; $10K–100K 1.13; $100K–1M 1.34; $1M–10M 2.14. By the week before: under $100 0.72; $100–1K 0.87; $1K–10K 0.96; $10K–100K 0.81" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/trap-dark.png" width="760" alt="Contracts priced 2 to 20 cents a week before the close: how often they won divided by their price, grouped by the market&#x27;s total volume and by the dollars traded in it in the week before. By total volume: under $1K 0.49; $1K–10K 0.60; $10K–100K 1.13; $100K–1M 1.34; $1M–10M 2.14. By the week before: under $100 0.72; $100–1K 0.87; $1K–10K 0.96; $10K–100K 0.81" loading="lazy">
 
 On the left, grouped by the dollars a market traded over its whole life, contracts priced 2 to 20 cents won about half as often as priced in markets under &#36;1,000 (a ratio of 0.49) and twice as often in markets of &#36;1–10 million (2.14).
 
-On the right, the same contracts grouped by the dollars traded in the week before the forecast show *nothing of the kind*: 0.72 in the thinnest markets, 0.87 and 0.96 as trading grows. Favourites mirror it, from 1.05 to 0.88 on the left and flat at about 1.0 on the right.
+On the right, the same contracts grouped by the dollars traded in the week before the forecast show *nothing of the kind*: 0.72 in the thinnest markets, 0.87 and 0.96 as trading grows, and 0.81 in the last group, which holds only 133 contracts and has a very wide interval. Favourites mirror it, from 1.05 to 0.88 on the left and flat at about 1.0 on the right.
 
 The left panel is an artefact, and the reason is in what volume counts. A market's total volume includes all the trading after the forecast, and nothing makes people trade like a surprise.
 
@@ -288,13 +288,13 @@ Never filter, group or weight markets by their total volume, or by anything else
 
 The right panel is the honest version, because *the week before a forecast is over when the forecast is made*. It says something useful.
 
-In thin markets longshots are overpriced, and the more a market trades, the closer to fair they become. That is why the rest of this post, like the calibration above, uses the test of &#36;1,000 traded in the week before and never groups markets by their total volume.
+In thin markets longshots are overpriced, and with more trading the price moves closer to fair, at least up to the last group, which is too small to tell. That is why the rest of this post, like the calibration above, uses the test of &#36;1,000 traded in the week before and never groups markets by their total volume.
 
 ## Longshots lose, favourites earn a little
 
 Calibration is an average, and averages hide the tails. The tails are where traders make or lose money, and economists have known for seventy years where to look: at the racetrack, bettors overpay for longshots and underpay for favourites<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Reference 18: Griffith, R. M. (1949). Odds adjustments by American horse-race bettors. American Journal of Psychology, 62(2), 290–294.">18</a>]</sup>.
 
-In six million American horse races, betting on horses at 100 to 1 or longer lost about 61% of the stake, while betting on the favourite in every race lost only 5.5%<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Reference 19: Snowberg, E., &amp; Wolfers, J. (2010). Explaining the favorite–long shot bias: is it risk-love or misperceptions? Journal of Political Economy, 118(4), 723–746.">19</a>]</sup>. On Kalshi, contracts bought below 10 cents lost over 60% of the money put into them<sup class="cite">[<a href="#ref-20" id="cite-20" data-ref="20" aria-label="Reference 20: Bürgi, C., Deng, W., &amp; Whelan, K. (2026). Makers and takers: the economics of the Kalshi prediction market. GWU Center for Economic Research Working Paper 2026-001.">20</a>]</sup>.
+In more than six million starts in American horse races, each horse in each race counted once, betting on horses at 100 to 1 or longer lost about 61% of the stake, while betting on the favourite in every race lost only 5.5%<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Reference 19: Snowberg, E., &amp; Wolfers, J. (2010). Explaining the favorite–long shot bias: is it risk-love or misperceptions? Journal of Political Economy, 118(4), 723–746.">19</a>]</sup>. On Kalshi, contracts bought below 10 cents lost over 60% of the money put into them<sup class="cite">[<a href="#ref-20" id="cite-20" data-ref="20" aria-label="Reference 20: Bürgi, C., Deng, W., &amp; Whelan, K. (2026). Makers and takers: the economics of the Kalshi prediction market. GWU Center for Economic Research Working Paper 2026-001.">20</a>]</sup>.
 
 To look for it on Polymarket, I treated both sides of every market as a contract: a Yes at the price $$p$$ and a No at $$1 - p$$. Buying a contract at price $$p$$ that pays $$y \in \{0, 1\}$$ returns $$y / p - 1$$ on the stake. If prices were exact probabilities, the average return in every price band would be zero.
 
@@ -307,7 +307,7 @@ The cheapest band, under 2 cents, lost 22%, with an interval wide enough to incl
 
 At the other end, contracts at 95 to 98 cents won 97.8% of the time and returned 1.15% in the week, and those at 98 to 99.5 cents returned 0.35%; both intervals stay above zero. Between 5 and 95 cents the averages cannot be told apart from zero.
 
-<p class="takeaway" markdown="1">Longshots under 5 cents lose a quarter to two fifths of the stake; favourites above 95 cents earn a fraction of a percent a week, before costs.</p>
+<p class="takeaway" markdown="1">Longshots under 5 cents lose a quarter to two fifths of the stake; favourites above 95 cents earn between a third of a percent and a little over one percent a week, before costs.</p>
 
 <details class="method" markdown="1">
 <summary>How the returns are counted, and why the weighting matters</summary>
@@ -325,10 +325,10 @@ The downside is a total loss on the rare occasion the favourite fails, and the 5
 
 ## What the spread and the fees take
 
-The price shown is the middle of the order book, but a buyer pays the ask. On the last night of October I recorded the best bid and ask of all 124,068 open markets, 57,468 of them with orders on both sides, and measured what buying at the ask costs above the middle, as a share of the price paid.
+The price shown is the middle of the order book, but a buyer pays the ask. On the last night of October I recorded the best bid and ask of all 124,068 open markets, 57,468 of them with orders on both sides at most twenty cents apart, and for those measured what buying at the ask costs above the middle, as a share of the middle.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/spread-light.png" width="760" alt="Median cost of buying at the ask instead of the middle of the book, as a share of the price, by contract price: 0.5–2¢ 66.7%; 2–5¢ 66.1%; 5–10¢ 29.4%; 10–20¢ 13.0%; 20–30¢ 6.7%; 30–40¢ 4.8%; 40–50¢ 2.5%; 50–60¢ 2.0%; 60–70¢ 2.4%; 70–80¢ 2.1%; 80–90¢ 2.3%; 90–95¢ 2.2%; 95–98¢ 2.1%; 98–99.5¢ 0.6%" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/spread-dark.png" width="760" alt="Median cost of buying at the ask instead of the middle of the book, as a share of the price, by contract price: 0.5–2¢ 66.7%; 2–5¢ 66.1%; 5–10¢ 29.4%; 10–20¢ 13.0%; 20–30¢ 6.7%; 30–40¢ 4.8%; 40–50¢ 2.5%; 50–60¢ 2.0%; 60–70¢ 2.4%; 70–80¢ 2.1%; 80–90¢ 2.3%; 90–95¢ 2.2%; 95–98¢ 2.1%; 98–99.5¢ 0.6%" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/spread-light.png" width="760" alt="Median cost of buying at the ask instead of the middle of the book, as a share of the middle, by contract price: 0.5–2¢ 66.7%; 2–5¢ 66.1%; 5–10¢ 29.4%; 10–20¢ 13.0%; 20–30¢ 6.7%; 30–40¢ 4.8%; 40–50¢ 2.5%; 50–60¢ 2.0%; 60–70¢ 2.4%; 70–80¢ 2.1%; 80–90¢ 2.3%; 90–95¢ 2.2%; 95–98¢ 2.1%; 98–99.5¢ 0.6%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/spread-dark.png" width="760" alt="Median cost of buying at the ask instead of the middle of the book, as a share of the middle, by contract price: 0.5–2¢ 66.7%; 2–5¢ 66.1%; 5–10¢ 29.4%; 10–20¢ 13.0%; 20–30¢ 6.7%; 30–40¢ 4.8%; 40–50¢ 2.5%; 50–60¢ 2.0%; 60–70¢ 2.4%; 70–80¢ 2.1%; 80–90¢ 2.3%; 90–95¢ 2.2%; 95–98¢ 2.1%; 98–99.5¢ 0.6%" loading="lazy">
 
 For contracts between 40 and 95 cents the median cost is about 2% of the price. Below 20 cents it explodes: 13% for contracts at 10 to 20 cents, 29% at 5 to 10, and about two thirds of the price under 5 cents.
 
@@ -340,7 +340,7 @@ As a share of the money paid that is $$r(1 - p)$$: about 5% of the stake for a 5
 
 Many of the busiest markets ran with the fee switched off on the day I looked, so the rate has to be checked market by market.
 
-Put together, a longshot buyer who crosses the spread gives up between a tenth and two thirds of the stake before the event even happens.
+Put together, a longshot buyer who crosses the spread gives up between a tenth and two fifths of the stake, not counting the fee, before the event even happens.
 
 A favourite buyer gives up a couple of percent, more than the whole edge the previous chart found: after half the spread the 95–98 cent band goes from +1.15% to −0.9% a week, and the 98–99.5 cent band from +0.35% to −0.3%. The diamonds on that chart show it.
 
@@ -420,7 +420,7 @@ The interesting question is whether such a correction helps on markets it has no
 
 Fitted on the markets that closed before July 2025, the correction has a slope of 1.12 a week before the close and 1.18 a month before: the prices should have been a little bolder, the same compression the calibration chart showed, and close to Walker's 1.112.
 
-Applied to the 13,618 markets that closed later, it changes the Brier score a week out by −0.0001, with a 95% interval from −0.0009 to +0.0008, and a month out by −0.0003. In other words, *nothing*.
+Applied to the 13,618 markets that closed later, it makes the Brier score a week out worse by 0.0001, with a 95% interval from 0.0009 worse to 0.0008 better, and a month out worse by 0.0003. In other words, it does *nothing*.
 
 The bias is real on average, but too small and too unstable over time for a formula to turn it into a better forecast, let alone a profit after the spread.
 
@@ -509,7 +509,7 @@ The weak spots are where theory and the data agree they should be. Thin markets 
 
 Crypto price markets share one driver and resolve together, so a bad month for Bitcoin looks like miscalibration. Insiders sometimes move prices before the news, which makes the forecast *right* and the trade *unfair*. And the dollar arrives only if the oracle agrees that the event happened.
 
-For a trader the useful findings are modest and specific. The mispricing that survives is at the tails: contracts under 5 cents lose a quarter to two fifths of the stake on average, and near-certain favourites earn a fraction of a percent a week, more when they are bought a month or more before the close.
+For a trader the useful findings are modest and specific. The mispricing that survives is at the tails: contracts under 5 cents lose a quarter to two fifths of the stake on average, and near-certain favourites earn a little over one percent a week at best; bought a month before the close and held to the end, they make somewhat more in total.
 
 It is about the size of the spread and the fee, which is why it survives. Nothing in the data suggests a general bias that a formula could exploit, and a two-number correction fitted on the past made the future no better.
 

@@ -3,7 +3,7 @@ layout: post
 title: "How BERT changed from RoBERTa to ModernBERT"
 date: 2026-03-20 11:00:00
 last_updated: 2026-11-02
-description: "What seven years did to BERT: RoBERTa's training recipe, ELECTRA's replaced-token detection, DeBERTa's disentangled attention and ModernBERT's LLM-era block, each written in PyTorch and checked against the real weights, and the four compared on triaging GitHub issues of projects they never saw."
+description: "What six years did to BERT: RoBERTa's training recipe, ELECTRA's replaced-token detection, DeBERTa's disentangled attention and ModernBERT's LLM-era block, each written in PyTorch, three of them checked against the real weights, and four encoders compared on triaging GitHub issues of projects they never saw."
 tags: [transformer-architectures, roberta, electra, deberta, modernbert, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/02/cover.png
@@ -109,8 +109,7 @@ The cleverer-sounding changes mattered less. BERT masked each sentence once, whe
 
 Dropping BERT's second game, telling a real next sentence from a random one, "matches or slightly improves" the results, so the inputs became whole stretches of text instead of pairs.
 
-The architecture is BERT's. So our BERT from lesson 1 should take RoBERTa's weights, and it does, with two changes
-that are left-overs of the code RoBERTa was trained with. Here is lesson 1's model again, in one cell:
+The architecture is BERT's. So our BERT from lesson 1 should take RoBERTa's weights, and it does, with two changes that are left-overs of the code RoBERTa was trained with. The first is in the positions, which RoBERTa numbers from 2. Here is lesson 1's model again, in one cell:
 
 ```python
 class Embeddings(nn.Module):
@@ -221,7 +220,7 @@ del reference
 
 <pre class="tfs-printed" markdown="0"><code>largest difference from Hugging Face&#x27;s RoBERTa: 5.7e-06</code></pre>
 
-RoBERTa's other visible change is its tokenizer. BERT's WordPiece splits text into characters it knows, and a character it doesn't know becomes `[UNK]`, the same token for an emoji, a Chinese name and a Greek letter.
+RoBERTa's other visible change is its tokenizer. BERT's WordPiece splits text into pieces it knows, and a word with a character it doesn't know becomes `[UNK]`, the same token for an emoji and for a rare Chinese character.
 
 RoBERTa borrowed GPT-2's **byte-level BPE**: the text is first turned into bytes, and any byte sequence can be spelled out with 256 byte tokens, so nothing is ever unknown.
 
@@ -245,7 +244,7 @@ for name, tok in [("WordPiece", bert_tokenizer), ("byte BPE", roberta_tokenizer)
 <pre class="tfs-printed" markdown="0"><code>WordPiece: 1 unknown tokens
 byte BPE: 0 unknown tokens</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/02/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/02/output-01.png" alt="Faced with a rocket, WordPiece gives up and byte-level BPE spells it out. The two tokenizers cut a line of code with a rocket emoji and a sentence with accents and a Greek word. The only [UNK], filled, is the rocket&#x27;s" loading="lazy">
 
 WordPiece also lowercased everything and stripped the accents; byte BPE keeps the text exactly, and turns what it
 hasn't seen often into more, smaller pieces, sometimes single bytes of a multi-byte character. For text that
@@ -616,8 +615,7 @@ $$
 
 Here $$q^c, k^c$$ are the usual queries and keys of the tokens, and $$q^r, k^r$$ are queries and keys computed, with the
 same projection matrices, from a table of relative-position embeddings; $$\delta(i, j)$$ is the distance from $$i$$ to
-$$j$$, put into a bucket. The second term asks "what does this word look for at that distance", the third "what
-does that word look for at this distance". The scale has 3 instead of 1 because three terms are summed.
+$$j$$, put into a bucket. The second term asks "what does this word look for at that distance", the third "what does that word offer to one at this distance". The scale has 3 instead of 1 because three terms are summed.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/02/deberta-light.png" width="760" alt="DeBERTa&#x27;s attention score between two tokens as the sum of three terms: content to content, as in BERT; content to position, the query of the first token against the embedding of their relative distance; and position to content, the key of the second token against the distance seen from the other side" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/deberta-dark.png" width="760" alt="DeBERTa&#x27;s attention score between two tokens as the sum of three terms: content to content, as in BERT; content to position, the query of the first token against the embedding of their relative distance; and position to content, the key of the second token against the distance seen from the other side" loading="lazy">
@@ -627,7 +625,7 @@ baseline on SuperGLUE, a benchmark built to be hard for models, 89.9 against 89.
 added that the model "is by no means reaching the human-level intelligence of NLU"
 <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Reference 5: Microsoft Research, 2021. microsoft.com.">5</a>]</sup>.
 
-DeBERTa-v3 sorts distances into 256 buckets: exact up to 128 tokens in either direction, and logarithmically
+DeBERTa-v3 sorts distances into 256 buckets on each side: exact up to 128 tokens in either direction, and logarithmically
 coarser beyond, so a model trained on 512-token inputs can still tell near from far in longer ones:
 
 ```python
@@ -650,7 +648,7 @@ ax.set_ylabel("bucket")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/02/output-02.png" alt="DeBERTa-v3" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/02/output-02.png" alt="DeBERTa-v3&#x27;s bucket for each relative distance" loading="lazy">
 
 The rest of a DeBERTa-v3 layer is BERT's: post-norm, GELU. One more detail of v3: there are no absolute positions
 anywhere, not even at the input.
@@ -741,7 +739,7 @@ del reference, deberta, deberta_weights
 float64: largest difference 3.1e-07, largest activation 9.5</code></pre>
 
 In float32 the two implementations agree to four or five decimal places, the rounding of summing the same numbers
-in a different order; in float64, to seven. Our forty lines are DeBERTa's attention.
+in a different order; in float64, to six. Our forty lines are DeBERTa's attention.
 
 The explicit `.to(dtype)` in that loop is there for a reason we found the hard way while writing this lesson.
 
@@ -756,7 +754,7 @@ float64 is the quickest way to tell a bug from rounding: a bug survives it, roun
 
 ## 4. ModernBERT: an encoder rebuilt from LLM parts
 
-For five years after DeBERTa, decoder-only models got all the attention and nearly all the improvements. ModernBERT, from Answer.AI and LightOn, took those improvements back into an encoder <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Reference 6: Warner, B., Chaffin, A., Clavié, B., Weller, O., Hallström, O., Taghadouini, S., Gallagher, A., Biswas, R., Ladhak, F., Aarsen, T., Cooper, N., Adams, G., Howard, J., &amp; Poli, I. (2024). Smarter, better, faster, longer: a modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. arXiv:2412.13663.">6</a>]</sup>.
+For more than four years after DeBERTa, decoder-only models got all the attention and nearly all the improvements. ModernBERT, from Answer.AI and LightOn, took those improvements back into an encoder <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Reference 6: Warner, B., Chaffin, A., Clavié, B., Weller, O., Hallström, O., Taghadouini, S., Gallagher, A., Biswas, R., Ladhak, F., Aarsen, T., Cooper, N., Adams, G., Howard, J., &amp; Poli, I. (2024). Smarter, better, faster, longer: a modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. arXiv:2412.13663.">6</a>]</sup>.
 
 Every piece of its block has appeared in this course before, mostly in lesson 5 of the first one: pre-normalisation, rotary positions (RoPE) instead of learned ones, a gated feed-forward layer (GeGLU, the GELU sibling of Llama's SwiGLU), and no bias terms except in the last layer that scores the vocabulary.
 
@@ -1042,7 +1040,7 @@ heatmap(confusions[best], rows=KINDS, cols=KINDS, annotate=True, fmt="{:.2f}", c
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/02/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/02/output-04.png" alt="Almost a third of the bug reports were taken for questions. Rows are the true class of an issue, columns the class ModernBERT predicted with 1,024 tokens. On the diagonal, the share it got right: bug 0.65, feature 0.68, question 0.79 and docs 0.79" loading="lazy">
 
 <p class="takeaway" markdown="1">Reading four times more of each issue changed nothing: ModernBERT trained four times longer and classified four
 times slower for the same macro F1, 0.73.</p>

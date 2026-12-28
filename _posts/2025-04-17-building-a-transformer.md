@@ -72,7 +72,7 @@ Positional Encoding adds special signals (positional encodings) to the token emb
 
 $$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right), \quad PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
-where $$pos$$ is the position, $$d_{\text{model}}$$ is the embedding dimensionality, and $$i$$ is the index of the vector dimension.
+where $$pos$$ is the position, $$d_{\text{model}}$$ is the embedding dimensionality, and $$i$$ is the index of the pair of vector components, since they go in pairs.
 
 The core idea is that these sinusoidal functions allow the model to pay attention to **relative positions**.
 
@@ -88,17 +88,17 @@ A shift of $$k$$ positions can be expressed as a weighted sum of the original si
 
 #### Second, the distance between any two time steps is consistent across the sequence.
 
-The logarithmic decay of frequencies in the term $$10000^{2i/d_{\text{model}}}$$ ensures that different dimensions of the positional vector capture different levels of positional detail. For small $$i$$ (early vector components), the denominator becomes large, causing the sine and cosine arguments to grow slowly with $$pos$$. This creates low-frequency oscillations that help distinguish between distant positions — for example, the beginning of the text (positions 1–100) versus the middle (positions 101–200). For larger $$i$$, the denominator shrinks, the argument grows faster, and high-frequency oscillations emerge, encoding fine-grained differences between neighboring positions (e.g., 101 and 102).
+Because of the term $$10000^{2i/d_{\text{model}}}$$ the frequency falls geometrically from one pair of components to the next, so different parts of the positional vector capture different levels of positional detail. For small $$i$$ (early vector components), the denominator is close to 1, and the sine and cosine arguments grow quickly with $$pos$$. This creates high-frequency oscillations that tell even neighboring positions apart (e.g., 101 and 102). For larger $$i$$, the denominator becomes large, the argument grows slowly, and low-frequency oscillations emerge. They help distinguish between distant positions, for example, the beginning of the text (positions 1–100) versus the middle (positions 101–200).
 
 #### Third, this formula yields unique encodings for each position.
 
-Alternating sine and cosine for even and odd indices solves the uniqueness issue. If we used only sine, different positions might accidentally match due to the periodicity of the function (e.g., $$\sin(pos)$$ and $$\sin(pos + 2\pi)$$). Adding cosine for neighboring vector components eliminates this symmetry: the combination of $$\sin(f(pos))$$ and $$\cos(f(pos))$$ across different frequencies $$f$$ ensures that each position $$pos$$ has a unique vector. The orthogonality of sine and cosine (their dot product is close to zero) minimizes overlap with word embeddings, allowing the model to separately process semantics and position.
+Alternating sine and cosine for even and odd indices solves the uniqueness issue. If we used only sine, different positions could get almost the same values due to the periodicity of the function ($$\sin(pos)$$ equals $$\sin(pos + 2\pi)$$). Adding cosine for neighboring vector components eliminates this symmetry: the combination of $$\sin(f(pos))$$ and $$\cos(f(pos))$$ across different frequencies $$f$$ ensures that each position $$pos$$ has a unique vector. A vector this long also has room for both semantics and position, and the model can learn to process them separately.
 
 ---
 
 The sum $$\text{Embedding} + PE$$ is possible because word embeddings and positional encodings have the same dimensionality $$d_{\text{model}}$$. This addition requires no trainable parameters: the model receives a combined signal where the word's semantics are modulated by its position. Gradients flow through this operation without distortion, as the derivative of a sum is the sum of the derivatives. As a result, during training, the model automatically learns to adjust both the semantic embeddings and the use of positional information (via attention), without conflicting signals.
 
-While it's also possible to use **learned positional embeddings**, the sinusoidal version was chosen in the original paper because it enables the model to extrapolate to sequence lengths not seen during training. Experiments have shown that both versions yield nearly identical results.
+While it's also possible to use **learned positional embeddings**, the sinusoidal version was chosen in the original paper because its authors hoped it would let the model extrapolate to sequence lengths not seen during training. Experiments have shown that both versions yield nearly identical results.
 
 ```python
 class PositionalEncoding(nn.Module):
@@ -196,7 +196,7 @@ In practice, all computations are done in parallel using matrix operations, maki
 
 Let the input be an embedding matrix $$X \in \mathbb{R}^{n \times d_{\text{model}}}$$, where $$n$$ is the sequence length and $$d_{\text{model}}$$ is the embedding dimension.
 
-The idea remains the same: for each attention head $$h \in {1, \dots, H}$$, the input $$X$$ is projected into queries, keys, and values via trainable matrices:
+The idea remains the same: for each attention head $$h \in \{1, \dots, H\}$$, the input $$X$$ is projected into queries, keys, and values via trainable matrices:
 
 $$Q_h = X W_h^Q,\quad K_h = X W_h^K,\quad V_h = X W_h^V$$
 

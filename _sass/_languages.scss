@@ -103,9 +103,9 @@ html[lang="es"] #markdown-content details.method.cite > summary::before {
   }
 }
 
-// Russian and Spanish words are longer: on a phone a wide table scrolls inside its own box instead of widening the page
+// On a phone a wide table scrolls inside its own box instead of widening the page
 @media (max-width: 575px) {
-  html:is([lang="ru"], [lang="es"]) #markdown-content > table {
+  #markdown-content > table {
     display: block;
     max-width: 100%;
     overflow-x: auto;

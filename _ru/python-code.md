@@ -64,11 +64,11 @@ def calc_quotient(a, b, c, d):
     return a / b / c / d
 def process_data(a, b, c, d):
     s = calc_sum(a, b, c, d)
-    d = calc_diff(a, b, c, d)
+    diff = calc_diff(a, b, c, d)
     p = calc_product(a, b, c, d)
     q = calc_quotient(a, b, c, d)
     print("Sum: ", s)
-    print("Difference: ", d)
+    print("Difference: ", diff)
     print("Product: ", p)
     print("Quotient: ", q)
 ```
@@ -90,13 +90,13 @@ def calc_quotient(a, b, c, d):
 
 def process_data(a, b, c, d):
     s = calc_sum(a, b, c, d)
-    d = calc_diff(a, b, c, d)
+    diff = calc_diff(a, b, c, d)
     p = calc_product(a, b, c, d)
     q = calc_quotient(a, b, c, d)
     
     results = {
         "Sum": s,
-        "Difference": d,
+        "Difference": diff,
         "Product": p,
         "Quotient": q
     }
@@ -132,18 +132,15 @@ def calc_difference(a, b):
 def calc_sum(a, b):
     """
     This function calculates the sum of two numbers `a` and `b`.
-    The function takes in two keyword arguments, `a` and `b`, and returns their sum.
+    The function takes in two arguments, `a` and `b`, and returns their sum.
     """
-    # calculate the sum of `a` and `b`
-    c = a + b
-    return c
+    return a + b
 
 def calc_difference(a, b):
     """
     This function calculates the difference between two numbers `a` and `b`.
-    The function takes in two keyword arguments, `a` and `b`, and returns the difference of `a` and `b`.
+    The function takes in two arguments, `a` and `b`, and returns the difference of `a` and `b`.
     """
-    # calculate the difference between `a` and `b`
     return a - b
 ```
 

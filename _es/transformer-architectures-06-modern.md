@@ -100,7 +100,7 @@ if device == "cuda":
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
 ## 1. Catorce configuraciones
-{: id="1-a-dozen-configs"}
+{: id="1-fourteen-configs"}
 
 Todos los modelos de Hugging Face vienen con un `config.json`, unas pocas decenas de líneas que dicen qué anchura tiene el modelo, cuántas capas y cuántas cabezas, y qué trucos de su época lleva.
 

@@ -100,7 +100,7 @@ if device == "cuda":
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
 ## 1. Четырнадцать конфигураций
-{: id="1-a-dozen-configs"}
+{: id="1-fourteen-configs"}
 
 К каждой модели на Hugging Face приложен файл `config.json`, несколько десятков строк. Из них видно, какой ширины модель, сколько в ней слоёв и голов и какими приёмами своего года она успела обзавестись.
 

@@ -342,7 +342,7 @@ for char in sorted(all_chars):
 - Переписываем слова, подставляя вместо пары новый токен, и пересчитываем частоты. После слияния `('l', 'l')` вместо `'h e l l o'` получится `'h e ll o'`.
 
 ```python
-for i in tqdm(range(num_merges)):
+for step in tqdm(range(num_merges)):
     pair_freqs = defaultdict(int)
     # Count pair frequencies
     for word, freq in word_freqs.items():
@@ -482,7 +482,7 @@ class BPETokenizer(BaseTokenizer):
                 word_freqs[word] += 1
 
         print(f"Training BPE tokenizer for {self.language}...")
-        for i in tqdm(range(num_merges)):
+        for step in tqdm(range(num_merges)):
             pair_freqs = defaultdict(int)
 
             for word, freq in word_freqs.items():
@@ -522,8 +522,8 @@ class BPETokenizer(BaseTokenizer):
 
             word_freqs = new_word_freqs
 
-            if (i + 1) % 1000 == 0:
-                print(f"Merges completed: {i+1}/{num_merges}")
+            if (step + 1) % 1000 == 0:
+                print(f"Merges completed: {step+1}/{num_merges}")
                 print(f"Current vocabulary size: {len(self.token2id)}")
 
     def tokenize(self, text: str) -> List[int]:
@@ -751,7 +751,7 @@ def prepare_data_with_hf(
         )
 
         target_encoding = tokenizer(
-            target_texts,
+            text_target=target_texts,
             padding='max_length',
             truncation=True,
             max_length=max_length,

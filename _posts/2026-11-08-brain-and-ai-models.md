@@ -38,7 +38,7 @@ The model read each sentence through GPT-2 and predicted the response from GPT-2
 
 The winners to drive were odd: "People on Insta Be Like, "Gross!"" and "Turin loves me not, nor will." The winners to silence were the dullest sentences imaginable: "We were sitting on the couch."
 
-Played to new people the model had never seen, the drive sentences raised the response of the language network by 85.7% over ordinary sentences and the suppress sentences lowered it by 97.5%, on a standardised scale<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
+Read by new people the model had never seen, the drive sentences raised the response of the language network by 85.7% over ordinary sentences and the suppress sentences lowered it by 97.5%, on a standardised scale<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
 
 A language model had learned enough about one part of the human brain to steer it with the choice of words alone.
 
@@ -62,14 +62,14 @@ Then test the map on stimuli it hasn't seen. If the network's activity predicts 
 
 The prediction is scored as a correlation, and since the brain itself is noisy, the correlation is compared with a *noise ceiling*: how well one recording of the same person, or other people, predicts another.
 
-"The model explains 80% of the explainable variance" means its correlation is 80% of that ceiling. The other common method, *representational similarity analysis*, skips the map: it compares which stimuli the brain treats as similar with which ones the network treats as similar<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: Khaligh-Razavi &amp; Kriegeskorte, 2014. doi.org.">2</a>]</sup>.
+"The model explains 80% of the explainable variance" means that its squared correlation is 80% of that ceiling squared, though some papers report the ratio without squaring it. The other common method, *representational similarity analysis*, skips the map: it compares which stimuli the brain treats as similar with which ones the network treats as similar<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: Khaligh-Razavi &amp; Kriegeskorte, 2014. doi.org.">2</a>]</sup>.
 
 Both methods answer a narrower question than it seems. They show that two systems carry overlapping information about the stimuli, not that they compute it the same way.
 
 A linear map is flexible enough to find shared information in very different machinery. And the details of the test matter enormously, as we will see.
 
 <details class="method" markdown="1">
-<summary>Three numbers to keep in mind when reading these studies</summary>
+<summary>Three cautions for reading these studies</summary>
 
 Raw correlations are small. In one of the best-known language studies the best models reached a correlation of about 0.05 with single fMRI voxels, against a ceiling of 0.06<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Reference 3: Caucheteux &amp; King, 2022. doi.org.">3</a>]</sup>. "Close to the ceiling" can mean that both numbers are close to zero.
 
@@ -188,7 +188,7 @@ People resist because they get to look again; a 63-millisecond glimpse followed 
 
 If you have seen images "reconstructed from brain scans", they came from the Natural Scenes Dataset: eight people, each lying in a 7-tesla scanner for 30 to 40 sessions over a year and looking at 9,000 to 10,000 photographs<sup class="cite">[<a href="#ref-27" id="cite-30" data-ref="27" aria-label="Reference 27: Allen et al., 2022. doi.org.">27</a>]</sup>.
 
-Pipelines like MindEye2 map the scans into the input space of an image generator. Asked to pick which of 300 photographs a person saw, MindEye2 is right 98.3% of the time; with only one hour of a new person's data, on top of 40 hours each from seven others, 57.4%<sup class="cite">[<a href="#ref-28" id="cite-31" data-ref="28" aria-label="Reference 28: Scotti et al., 2024. arxiv.org.">28</a>]</sup>.
+Pipelines like MindEye2 map the scans into the input space of an image generator. Asked to pick which of 300 photographs a person saw, MindEye2 is right 98.8% of the time; with only one hour of a new person's data, on top of 40 hours each from seven others, 79.0%<sup class="cite">[<a href="#ref-28" id="cite-31" data-ref="28" aria-label="Reference 28: Scotti et al., 2024. arxiv.org.">28</a>]</sup>.
 
 Retrieval is real. Reconstruction is mostly the generator's. On a dataset built so that test images come from categories absent from training, the same methods produced realistic pictures of the training categories instead of what people saw; geometric shapes came out as photographs.
 
@@ -272,7 +272,7 @@ On a harder version of the same test with more complex scenes, people are right 
 <img class="tfs-figure tfs-light" src="/assets/posts/brain-and-ai-models/physics-light.png" width="760" alt="Accuracy at telling possible from impossible videos on the IntPhys 2 benchmark. People, by majority of three annotators, 96.4%. The best models are near chance at 50%: V-JEPA 2 57.5%, Gemini 2.5 Flash 55.6%, GPT-4o 53.8%, V-JEPA with RoPE 53.8%, Qwen-VL 2.5 52.3%, Cosmos-4B 49.4%" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/brain-and-ai-models/physics-dark.png" width="760" alt="Accuracy at telling possible from impossible videos on the IntPhys 2 benchmark. People, by majority of three annotators, 96.4%. The best models are near chance at 50%: V-JEPA 2 57.5%, Gemini 2.5 Flash 55.6%, GPT-4o 53.8%, V-JEPA with RoPE 53.8%, Qwen-VL 2.5 52.3%, Cosmos-4B 49.4%" loading="lazy">
 
-Robots now borrow knowledge from the web. RT-2, a vision-language model fine-tuned to output robot actions, doubled the success of its predecessor on objects and settings it hadn't seen, from 32% to 62%, and could follow instructions like "pick up the object that could be used as an improvised hammer".
+Robots now borrow knowledge from the web. RT-2, a vision-language model fine-tuned to output robot actions, nearly doubled the success of its predecessor on objects and settings it hadn't seen, from 32% to 62%, and could follow instructions like "pick up the object that could be used as an improvised hammer".
 
 Its authors were clear about the limit: "the robot does not acquire any ability to perform new motions"<sup class="cite">[<a href="#ref-49" id="cite-52" data-ref="49" aria-label="Reference 49: Brohan et al., 2023. arxiv.org.">49</a>]</sup>.
 

@@ -39,14 +39,14 @@ Every two or three minutes each model received the same prompt with prices and i
 
 Seventeen days later Qwen3-Max was up 23% and DeepSeek V3.1 up 5%, while Claude Sonnet 4.5, Grok 4, Gemini 2.5 Pro and GPT-5 had lost between a third and two thirds of their money. Bitcoin ended the period where it began.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/arena-light.png" width="760" alt="Account values of six language models trading crypto perpetual futures with $$10,000 each in Alpha Arena, season 1, 18 October to 3 November 2025, on a log scale, with Bitcoin held as a reference (-0.03%). Final returns: Qwen3-Max +23%, DeepSeek V3.1 +5%, Claude Sonnet 4.5 -33%, Grok 4 -48%, Gemini 2.5 Pro -55%, GPT-5 -63%. Grey bands show where a trader with no skill and the same volatility would end up; every model ends inside them" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/arena-dark.png" width="760" alt="Account values of six language models trading crypto perpetual futures with $$10,000 each in Alpha Arena, season 1, 18 October to 3 November 2025, on a log scale, with Bitcoin held as a reference (-0.03%). Final returns: Qwen3-Max +23%, DeepSeek V3.1 +5%, Claude Sonnet 4.5 -33%, Grok 4 -48%, Gemini 2.5 Pro -55%, GPT-5 -63%. Grey bands show where a trader with no skill and the same volatility would end up; every model ends inside them" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/arena-light.png" width="760" alt="Account values of six language models trading crypto perpetual futures with $10,000 each in Alpha Arena, season 1, 18 October to 3 November 2025, on a log scale, with Bitcoin held as a reference (-0.03%). Final returns: Qwen3-Max +23%, DeepSeek V3.1 +5%, Claude Sonnet 4.5 -33%, Grok 4 -48%, Gemini 2.5 Pro -55%, GPT-5 -63%. Grey bands show where a trader with no skill and the same volatility would end up; every model ends inside them" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/arena-dark.png" width="760" alt="Account values of six language models trading crypto perpetual futures with $10,000 each in Alpha Arena, season 1, 18 October to 3 November 2025, on a log scale, with Bitcoin held as a reference (-0.03%). Final returns: Qwen3-Max +23%, DeepSeek V3.1 +5%, Claude Sonnet 4.5 -33%, Grok 4 -48%, Gemini 2.5 Pro -55%, GPT-5 -63%. Grey bands show where a trader with no skill and the same volatility would end up; every model ends inside them" loading="lazy">
 
 The results went around social media as a ranking of which model "can trade". The chart says something more modest.
 
 The grey bands show where a trader with no skill at all, taking the same risk as the models, would end up: two times in three inside the darker band, nineteen times in twenty inside the lighter one.
 
-Every model finished inside the bands, and the winner's lead is a third of what luck alone would typically give.
+Every model finished inside the bands, and the winner's gain is a third of what luck alone would typically give.
 
 Nof1 said as much before the season ended: "We do not expect any of the models to do well, and early successes may be the result of luck."
 
@@ -79,8 +79,8 @@ For a model this means that a handful of hours carry a large share of the total 
 
 The second fact is about memory. The autocorrelation of a series at lag $$k$$ is its correlation with itself $$k$$ steps earlier. For returns it is close to zero at every lag; for the size of the returns, their absolute value, it is not:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/acf-light.png" width="760" alt="Autocorrelation of Bitcoin&#x27;s hourly returns stays within noise at every lag up to a week (lag 1: -0.005), while that of absolute returns starts at 0.29 and is still 0.16 after a week, with bumps at whole days" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/acf-dark.png" width="760" alt="Autocorrelation of Bitcoin&#x27;s hourly returns stays within noise at every lag up to a week (lag 1: -0.005), while that of absolute returns starts at 0.29 and is still 0.16 after a week, with bumps at whole days" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/acf-light.png" width="760" alt="Autocorrelation of Bitcoin&#x27;s hourly returns stays very close to zero at every lag up to a week (lag 1: -0.005), while that of absolute returns starts at 0.29 and is still 0.16 after a week, with bumps at whole days" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/acf-dark.png" width="760" alt="Autocorrelation of Bitcoin&#x27;s hourly returns stays very close to zero at every lag up to a week (lag 1: -0.005), while that of absolute returns starts at 0.29 and is still 0.16 after a week, with bumps at whole days" loading="lazy">
 
 The direction of the last hour says almost nothing about the direction of the next one, but a violent hour is likely to be followed by another violent hour, and that memory lasts for days.
 
@@ -121,10 +121,10 @@ The feature that carries most of the signal is the simplest: the return of the l
 
 The rank correlation between consecutive hourly returns of Bitcoin is −0.06 over the test period, small but steady, and it shows plainly in how often an hour moves the same way as the hour before:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/reversal-light.png" width="760" alt="Share of hours that move in the same direction as the previous hour, by year, for BTC, ETH and SOL. Every bar is below 50%, lowest in 2022 and 2023: BTC 2021 48.6%, 2022 46.0%, 2023 45.9%, 2024 46.7%, 2025 48.7%, 2026 47.7%; ETH 2021 48.5%, 2022 46.8%, 2023 46.1%, 2024 46.3%, 2025 48.2%, 2026 47.7%; SOL 2021 49.2%, 2022 48.0%, 2023 46.6%, 2024 46.9%, 2025 49.3%, 2026 47.7%" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/reversal-dark.png" width="760" alt="Share of hours that move in the same direction as the previous hour, by year, for BTC, ETH and SOL. Every bar is below 50%, lowest in 2022 and 2023: BTC 2021 48.6%, 2022 46.0%, 2023 45.9%, 2024 46.7%, 2025 48.7%, 2026 47.7%; ETH 2021 48.5%, 2022 46.8%, 2023 46.1%, 2024 46.3%, 2025 48.2%, 2026 47.7%; SOL 2021 49.2%, 2022 48.0%, 2023 46.6%, 2024 46.9%, 2025 49.3%, 2026 47.7%" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/reversal-light.png" width="760" alt="Share of hours that move in the same direction as the previous hour, by year, for BTC, ETH and SOL. Every bar is below 50%, and each coin&#x27;s lowest is 2023: BTC 2021 48.6%, 2022 46.0%, 2023 45.9%, 2024 46.7%, 2025 48.7%, 2026 47.7%; ETH 2021 48.5%, 2022 46.8%, 2023 46.1%, 2024 46.3%, 2025 48.2%, 2026 47.7%; SOL 2021 49.2%, 2022 48.0%, 2023 46.6%, 2024 46.9%, 2025 49.3%, 2026 47.7%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/reversal-dark.png" width="760" alt="Share of hours that move in the same direction as the previous hour, by year, for BTC, ETH and SOL. Every bar is below 50%, and each coin&#x27;s lowest is 2023: BTC 2021 48.6%, 2022 46.0%, 2023 45.9%, 2024 46.7%, 2025 48.7%, 2026 47.7%; ETH 2021 48.5%, 2022 46.8%, 2023 46.1%, 2024 46.3%, 2025 48.2%, 2026 47.7%; SOL 2021 49.2%, 2022 48.0%, 2023 46.6%, 2024 46.9%, 2025 49.3%, 2026 47.7%" loading="lazy">
 
-A mean-reverting wiggle like this is what liquidity providers are paid for. When an impatient trader pushes the price by buying a lot at once, someone has to sell to them, and that someone expects the price to drift back. The effect was strongest in 2022 and 2023 and weaker in 2025 and 2026.
+A mean-reverting wiggle like this is what liquidity providers are paid for. When an impatient trader pushes the price by buying a lot at once, someone has to sell to them, and that someone expects the price to drift back. For all three coins the effect was strongest in 2023, and it was weaker in 2025 and 2026.
 
 ## Where the edge goes
 
@@ -149,10 +149,10 @@ The fee is only part of the cost. A market order also crosses the spread and, if
 
 I took six snapshots of the books of Binance's perpetual futures, five minutes apart, and measured what a market buy of a given size costs against the mid price, for contracts ranked by their daily turnover:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/depth-light.png" width="760" alt="Cost of a market buy against the mid price on Binance perpetual futures, by order size from $$1,000 to $$1 million, for contracts ranked by daily turnover, log scales. #1 BTC: $$100K costs 0.01 bp; #2 ETH: $$100K costs 0.02 bp; #5 HYPE: $$100K costs 3.22 bp; #10 XRP: $$100K costs 1.07 bp; #25 AVAX: $$100K costs 6.10 bp; #50 PENGU: $$100K costs 10.56 bp; #100 1000FLOKI: $$100K costs 31.20 bp; #200 MET: $$100K costs 86.88 bp" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/depth-dark.png" width="760" alt="Cost of a market buy against the mid price on Binance perpetual futures, by order size from $$1,000 to $$1 million, for contracts ranked by daily turnover, log scales. #1 BTC: $$100K costs 0.01 bp; #2 ETH: $$100K costs 0.02 bp; #5 HYPE: $$100K costs 3.22 bp; #10 XRP: $$100K costs 1.07 bp; #25 AVAX: $$100K costs 6.10 bp; #50 PENGU: $$100K costs 10.56 bp; #100 1000FLOKI: $$100K costs 31.20 bp; #200 MET: $$100K costs 86.88 bp" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/depth-light.png" width="760" alt="Cost of a market buy against the mid price on Binance perpetual futures, by order size from $1,000 to $1 million, for contracts ranked by daily turnover, log scales. #1 BTC: $100K costs 0.01 bp; #2 ETH: $100K costs 0.02 bp; #5 HYPE: $100K costs 3.22 bp; #10 XRP: $100K costs 1.07 bp; #25 AVAX: $100K costs 6.10 bp; #50 PENGU: $100K costs 10.56 bp; #100 1000FLOKI: $100K costs 31.20 bp; #200 MET: $100K costs 86.88 bp" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/depth-dark.png" width="760" alt="Cost of a market buy against the mid price on Binance perpetual futures, by order size from $1,000 to $1 million, for contracts ranked by daily turnover, log scales. #1 BTC: $100K costs 0.01 bp; #2 ETH: $100K costs 0.02 bp; #5 HYPE: $100K costs 3.22 bp; #10 XRP: $100K costs 1.07 bp; #25 AVAX: $100K costs 6.10 bp; #50 PENGU: $100K costs 10.56 bp; #100 1000FLOKI: $100K costs 31.20 bp; #200 MET: $100K costs 86.88 bp" loading="lazy">
 
-For Bitcoin and Ether the book is so deep that even a million-dollar order costs a fraction of a basis point: 0.18 bp for Bitcoin, 1.3 bp for Ether. Further down the list the picture changes quickly.
+For Bitcoin and Ether the book is so deep that even a million-dollar order costs very little, 0.18 bp for Bitcoin and 1.3 bp for Ether. Further down the list the picture changes quickly.
 
 On the 25th most traded contract, a &#36;100,000 order costs 6 bp before any fee; on the 50th, 11 bp; on the 200th, 87 bp, and the visible book cannot fill a million at all.
 
@@ -167,14 +167,14 @@ Now the model's trades. The plain strategy is long when the model gives the next
 
 Without fees, a dollar traded on Bitcoin's forecasts from January 2022 grows to about ten. With 2 bp per side, the fee of a market maker on futures, it loses most of its value; with 5 bp, a taker's fee, it is gone.
 
-The model switches sides 16 times a day, and a 53.9% hit rate does not pay for that.
+The model makes 16 trades a day (switching sides takes two, one to close and one to open), and a 53.9% hit rate does not pay for that.
 
 It is also worse than 53.9% suggests. When the model is right, the hour moves 31.5 bp on average; when it is wrong, 35.6 bp. It is right more often on the small moves and wrong more often on the large ones, so the hit rate overstates the profit, a pattern that every strategy built on small reversals shares.
 
 The obvious fix is to trade less: keep the current position unless the model's probability crosses a band around one half, say above 0.55 or below 0.45. A wider band means fewer trades and fewer fees, but also acting on fewer of the model's opinions:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/fees-light.png" width="760" alt="Return per year against how often the strategy changes side, for four fee levels. BTC 16.0 changes a day: no fees 48%, 5 bp -244%; BTC 13.6 changes a day: no fees 42%, 5 bp -205%; BTC 11.3 changes a day: no fees 50%, 5 bp -155%; BTC 9.3 changes a day: no fees 44%, 5 bp -125%; BTC 6.0 changes a day: no fees 57%, 5 bp -53%; BTC 2.6 changes a day: no fees -5%, 5 bp -52%; SOL 15.8 changes a day: no fees 97%, 5 bp -191%; SOL 12.5 changes a day: no fees 117%, 5 bp -112%; SOL 9.8 changes a day: no fees 126%, 5 bp -52%; SOL 7.6 changes a day: no fees 93%, 5 bp -45%; SOL 4.3 changes a day: no fees 63%, 5 bp -15%; SOL 1.4 changes a day: no fees 16%, 5 bp -9%" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/fees-dark.png" width="760" alt="Return per year against how often the strategy changes side, for four fee levels. BTC 16.0 changes a day: no fees 48%, 5 bp -244%; BTC 13.6 changes a day: no fees 42%, 5 bp -205%; BTC 11.3 changes a day: no fees 50%, 5 bp -155%; BTC 9.3 changes a day: no fees 44%, 5 bp -125%; BTC 6.0 changes a day: no fees 57%, 5 bp -53%; BTC 2.6 changes a day: no fees -5%, 5 bp -52%; SOL 15.8 changes a day: no fees 97%, 5 bp -191%; SOL 12.5 changes a day: no fees 117%, 5 bp -112%; SOL 9.8 changes a day: no fees 126%, 5 bp -52%; SOL 7.6 changes a day: no fees 93%, 5 bp -45%; SOL 4.3 changes a day: no fees 63%, 5 bp -15%; SOL 1.4 changes a day: no fees 16%, 5 bp -9%" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/fees-light.png" width="760" alt="Return per year against how many trades the strategy makes a day, for four fee levels. BTC 16.0 trades a day: no fees 48%, 5 bp -244%; BTC 13.6 trades a day: no fees 42%, 5 bp -205%; BTC 11.3 trades a day: no fees 50%, 5 bp -155%; BTC 9.3 trades a day: no fees 44%, 5 bp -125%; BTC 6.0 trades a day: no fees 57%, 5 bp -53%; BTC 2.6 trades a day: no fees -5%, 5 bp -52%; SOL 15.8 trades a day: no fees 97%, 5 bp -191%; SOL 12.5 trades a day: no fees 117%, 5 bp -112%; SOL 9.8 trades a day: no fees 126%, 5 bp -52%; SOL 7.6 trades a day: no fees 93%, 5 bp -45%; SOL 4.3 trades a day: no fees 63%, 5 bp -15%; SOL 1.4 trades a day: no fees 16%, 5 bp -9%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/fees-dark.png" width="760" alt="Return per year against how many trades the strategy makes a day, for four fee levels. BTC 16.0 trades a day: no fees 48%, 5 bp -244%; BTC 13.6 trades a day: no fees 42%, 5 bp -205%; BTC 11.3 trades a day: no fees 50%, 5 bp -155%; BTC 9.3 trades a day: no fees 44%, 5 bp -125%; BTC 6.0 trades a day: no fees 57%, 5 bp -53%; BTC 2.6 trades a day: no fees -5%, 5 bp -52%; SOL 15.8 trades a day: no fees 97%, 5 bp -191%; SOL 12.5 trades a day: no fees 117%, 5 bp -112%; SOL 9.8 trades a day: no fees 126%, 5 bp -52%; SOL 7.6 trades a day: no fees 93%, 5 bp -45%; SOL 4.3 trades a day: no fees 63%, 5 bp -15%; SOL 1.4 trades a day: no fees 16%, 5 bp -9%" loading="lazy">
 
 With a band of ±0.05 the Bitcoin strategy trades 6 times a day instead of 16 and still earns 57% a year before costs (here and below, a year's hourly returns added up, without compounding).
 
@@ -211,8 +211,8 @@ The score is the out-of-sample $$R^2$$, the share of the variation of the target
 
 A volatility forecast is not a trading signal by itself, but it decides how large a position should be. A position scaled by the inverse of forecast volatility keeps its risk roughly constant, small when the market is wild and larger when it is calm:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/targeting-light.png" width="760" alt="Volatility over 30 days of holding Solana, swinging from about 40 to over 150 percent a year, and of a position sized by the forecast, which stays near the target of 50 percent. Realized volatility 93% against 48%, largest drawdown 95% against 72%" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/targeting-dark.png" width="760" alt="Volatility over 30 days of holding Solana, swinging from about 40 to over 150 percent a year, and of a position sized by the forecast, which stays near the target of 50 percent. Realized volatility 93% against 48%, largest drawdown 95% against 72%" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/targeting-light.png" width="760" alt="Volatility over 30 days of holding Solana, swinging from 30 to almost 250 percent a year, and of a position sized by the forecast, which stays near the target of 50 percent. Realized volatility 93% against 48%, largest drawdown 95% against 72%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/targeting-dark.png" width="760" alt="Volatility over 30 days of holding Solana, swinging from 30 to almost 250 percent a year, and of a position sized by the forecast, which stays near the target of 50 percent. Realized volatility 93% against 48%, largest drawdown 95% against 72%" loading="lazy">
 
 Holding Solana from 2022 to October 2026 meant a realized volatility of 93% a year and a worst fall of 94.5% from a peak. Scaling the position to a target of 50% held the realized volatility at 48% and cut the worst fall to 72%.
 
@@ -361,7 +361,7 @@ Then there are foundation models for time series, Transformers pretrained on mil
 
 Kronos was trained on more than 12 billion candles from 45 exchanges and reads open, high, low, close and volume as tokens<sup class="cite">[<a href="#ref-25" id="cite-25" data-ref="25" aria-label="Reference 25: Shi, Y., Fu, Z., Chen, S., Zhao, B., Xu, W., Zhang, C., &amp; Li, J. (2026). Kronos: a foundation model for the language of financial markets. AAAI 2026.">25</a>]</sup>; Chronos-2 is a general forecaster from Amazon<sup class="cite">[<a href="#ref-26" id="cite-26" data-ref="26" aria-label="Reference 26: Ansari, A. F., et al. (2025). Chronos-2: from univariate to universal forecasting. arXiv.">26</a>]</sup>.
 
-I found no independent test of them on crypto returns, so I ran one: both models, without fine-tuning, forecast every hour of 2026 for Bitcoin, Ether and Solana from the 512 hours before, and Chronos-2 also forecast daily volatility.
+I found no independent test of them on crypto returns, so I ran one. Without fine-tuning and from the 512 hours before, Chronos-2 forecast every hour of 2026 for Bitcoin, Ether and Solana, and Kronos every fourth. Chronos-2 also forecast daily volatility.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/foundation-light.png" width="760" alt="Left: share of hours of 2026 where the direction of the next hour was right, for LightGBM, Chronos-2 and Kronos-small. BTC 53.2%, 49.3%, 52.2%; ETH 52.3%, 49.6%, 50.7%; SOL 53.0%, 49.2%, 49.6%. Right: R squared of tomorrow&#x27;s log volatility, HAR against Chronos-2: BTC 0.77 against 0.67; ETH 0.83 against 0.64; SOL 0.89 against 0.66" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/foundation-dark.png" width="760" alt="Left: share of hours of 2026 where the direction of the next hour was right, for LightGBM, Chronos-2 and Kronos-small. BTC 53.2%, 49.3%, 52.2%; ETH 52.3%, 49.6%, 50.7%; SOL 53.0%, 49.2%, 49.6%. Right: R squared of tomorrow&#x27;s log volatility, HAR against Chronos-2: BTC 0.77 against 0.67; ETH 0.83 against 0.64; SOL 0.89 against 0.66" loading="lazy">
@@ -433,7 +433,7 @@ In September the SEC charged two groups that sold access to AI trading bots and 
 
 On 29 October 2026 it sued a pair of companies that took more than &#36;130 million for trading signals with a claimed accuracy of 99.6% and promised that "the monthly fund return rate is at least 60%"<sup class="cite">[<a href="#ref-45" id="cite-46" data-ref="45" aria-label="Reference 45: U.S. Securities and Exchange Commission (2026). Complaint, SEC v. BG Wealth Sharing Ltd. and DSJ Exchange Pty Ltd.. U.S. District Court, Northern District of California, filed 29 October 2026.">45</a>]</sup>.
 
-Sixty percent a month turns &#36;1,000 into &#36;281,000 in a year and into &#36;22 million in three. A strategy that did this would not need investors.
+Sixty percent a month turns &#36;1,000 into &#36;281,000 in a year and into &#36;22 billion in three. A strategy that did this would not need investors.
 
 The arithmetic of the earlier sections gives a better sense of scale: a model that is right 54% of the time on the next hour of Bitcoin, close to the best that published studies report, loses money at ordinary fees.
 
@@ -490,7 +490,7 @@ There is also a question for the market as a whole. Central banks have started t
 
 In Alpha Arena, four of the six models, given the same prompt, moved together with hourly correlations between 0.52 and 0.83.
 
-In a market where many agents read the same news with the same model, a crowded trade can form in minutes, and the hour that unwinds it is the kind that sits in the tails of the first chart of this post.
+In a market where many agents read the same news with the same model, a crowded trade can form in minutes, and the hour that unwinds it is the kind that sits in the tails of the histogram of Bitcoin's returns.
 
 ## References
 

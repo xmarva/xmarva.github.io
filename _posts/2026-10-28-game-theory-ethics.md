@@ -42,7 +42,7 @@ Glaucon's argument has a structure, and the structure has a name. Twenty-three c
 
 The table turned the old question into a precise one: under which conditions is it rational to be just, and which kind of justice is rational?
 
-This essay follows the answers that game theory gives, from Hobbes to evolutionary simulations, and marks the point where they stop. The models are small enough to compute exactly, and every picture below is computed from them.
+This essay follows the answers that game theory gives, from Hobbes to evolutionary simulations, and marks the point where they stop. The models are small enough to compute exactly, and almost every picture below comes from those calculations or from a simulation.
 
 ## 1. The prisoner's dilemma
 
@@ -176,8 +176,8 @@ The winner was "the simplest of all strategies submitted", tit for tat, sent by 
 
 A rerun of that second tournament from Axelrod's original code with 25,000 random seeds has since found that tit for tat wins about 63% of them<sup class="cite">[<a href="#ref-14" id="cite-16" data-ref="14" aria-label="Reference 14: Knight, V., Campbell, O., Harper, M., Gaffney, T. J., &amp; Glynatsi, N. E. (2025). Reviving, reproducing, and revisiting Axelrod&#x27;s second tournament. arXiv:2510.15438.">14</a>]</sup>, so the result is a tendency, not a law. Here is a small tournament of the same kind, with twelve classic strategies:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/game-theory-ethics/tournament-light.png" width="760" alt="Matches won against mean points per round for twelve strategies. Generous ZD scores highest, 2.50, winning 0 matches; the nice strategies take the top places without winning any. Always defect wins 9 of 11 matches and scores 2.05; Joss is last with 1.87" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/game-theory-ethics/tournament-dark.png" width="760" alt="Matches won against mean points per round for twelve strategies. Generous ZD scores highest, 2.50, winning 0 matches; the nice strategies take the top places without winning any. Always defect wins 9 of 11 matches and scores 2.05; Joss is last with 1.87" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/game-theory-ethics/tournament-light.png" width="760" alt="Matches won against mean points per round for twelve strategies. Generous ZD scores highest, 2.50, winning 0 matches; the six strategies that never defect first take the top six places and win almost no matches. Always defect wins 9 of 11 matches and scores 2.05; Joss is last with 1.87" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/game-theory-ethics/tournament-dark.png" width="760" alt="Matches won against mean points per round for twelve strategies. Generous ZD scores highest, 2.50, winning 0 matches; the six strategies that never defect first take the top six places and win almost no matches. Always defect wins 9 of 11 matches and scores 2.05; Joss is last with 1.87" loading="lazy">
 
 <p class="takeaway" markdown="1">The six strategies that never defect first take the top six places, while always defect wins nine of its eleven matches and finishes ninth.</p>
 
@@ -185,7 +185,7 @@ Between them, those six win almost no individual matches. The *Extortioner*, one
 
 It loses no match and finishes eleventh. Its generous twin, built never to earn more than its partner, wins no match and finishes first<sup class="cite">[<a href="#ref-16" id="cite-18" data-ref="16" aria-label="Reference 16: Stewart, A. J., &amp; Plotkin, J. B. (2013). From extortion to generosity, evolution in the Iterated Prisoner&#x27;s Dilemma. PNAS, 110(38), 15348–15353.">16</a>]</sup>.
 
-Axelrod's explanation is that a nice strategy can never get more than its partner in a single game, since it only defects in answer to a defection; it wins the tournament by doing reasonably well with everyone.
+Axelrod's explanation is the way tit for tat answers. It can never get more than its partner in a single game, since it returns defections one at a time and always after receiving them; it wins the tournament by doing reasonably well with everyone.
 
 His advice "Don't be envious" is a point about which comparison is rational: your score is measured against others in your position, not against the person across the table.
 

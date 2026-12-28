@@ -26,8 +26,8 @@ Meanwhile the question has become practical: in hospitals, where a quarter of pa
 
 <div class="stats">
 <div class="stat"><span class="stat-value">62%</span><span class="stat-label">of philosophers say there is a hard problem of consciousness; 52% lean physicalist</span></div>
-<div class="stat"><span class="stat-value">60 of 241</span><span class="stat-label">patients with no response to commands performed mental tasks in a scanner</span></div>
-<div class="stat"><span class="stat-value">0 of 655</span><span class="stat-label">prefrontal electrodes showed the ignition one leading theory predicted</span></div>
+<div class="stat"><span class="stat-value">60 of 241</span><span class="stat-label">patients with no response to commands performed mental tasks in a scanner or under EEG</span></div>
+<div class="stat"><span class="stat-value">0 of 655</span><span class="stat-label">prefrontal electrodes showed the second ignition one leading theory predicted</span></div>
 </div>
 
 </aside>
@@ -81,7 +81,7 @@ Third, physicalists disagree among themselves about what is left over once the f
 
 *Type-B* physicalists say there is a real gap in our understanding but not in the world: experience is physical, and we just can't see it a priori, as people couldn't see a priori that water is H₂O. *Type-C* physicalists say the gap is real and science will close it.
 
-Fourth, the philosophers who have thought hardest about it don't find it obvious. In the 2020 PhilPapers survey of 1,785 professional philosophers, 52% accepted or leaned towards physicalism about the mind and 32% towards non-physicalism; asked whether there is a hard problem of consciousness, 62% said yes and 30% no<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Bourget &amp; Chalmers, 2023. doi.org.">9</a>]</sup>. Many physicalists, in other words, think the hard problem is real.
+Fourth, the philosophers who have thought hardest about it don't find it obvious. In the 2020 PhilPapers survey, which 1,785 professional philosophers answered, though not every question, 52% accepted or leaned towards physicalism about the mind and 32% towards non-physicalism; asked whether there is a hard problem of consciousness, 62% said yes and 30% no<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Bourget &amp; Chalmers, 2023. doi.org.">9</a>]</sup>. Many physicalists, in other words, think the hard problem is real.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/theories-of-consciousness/survey-light.png" width="760" alt="Four bar charts from the 2020 PhilPapers Survey. Mind: physicalism 52%, non-physicalism 32%. Is there a hard problem: yes 62%, no 30%. Zombies: conceivable but not metaphysically possible 37%, metaphysically possible 24%, inconceivable 16%. Consciousness: functionalism 33%, dualism 22%, identity theory 13%, panpsychism 8%, eliminativism 5%" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/theories-of-consciousness/survey-dark.png" width="760" alt="Four bar charts from the 2020 PhilPapers Survey. Mind: physicalism 52%, non-physicalism 32%. Is there a hard problem: yes 62%, no 30%. Zombies: conceivable but not metaphysically possible 37%, metaphysically possible 24%, inconceivable 16%. Consciousness: functionalism 33%, dualism 22%, identity theory 13%, panpsychism 8%, eliminativism 5%" loading="lazy">
@@ -124,9 +124,9 @@ The argument has an ancestor in Saul Kripke's lectures of 1970. To make heat, Go
 
 To make pain, Kripke argued, God "must do something in addition to the mere creation of the C-fiber stimulation": he must make it felt<sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Reference 16: Kripke, 1980. hup.harvard.edu.">16</a>]</sup>.
 
-The survey shows where physicalists get off. In 2020, 16% of philosophers said zombies are inconceivable, the type-A answer; 37% said conceivable but not possible, the type-B answer; 24% said possible.
+The survey shows where each of them gets off. In 2020, 16% of philosophers said zombies are inconceivable, the type-A answer; 37% said conceivable but not possible, the type-B answer; 24% said possible.
 
-The modal physicalist grants that you can imagine a zombie and denies that imagining it tells you anything about what is possible, as you can imagine water that isn't H₂O.
+The type-B physicalist grants that you can imagine a zombie and denies that imagining it tells you anything about what is possible, as you can imagine water that isn't H₂O.
 
 ### The inverted spectrum
 
@@ -234,7 +234,7 @@ William James had put it in 1890: a hundred feelings packed together each remain
 
 ## Scientific theories of consciousness
 
-Philosophers ask what consciousness is. Neuroscientists ask which brain activity distinguishes seeing something from not seeing it, while the stimulus stays the same: a word flashed so briefly that sometimes you see it and sometimes you don't, two images competing for one eye.
+Philosophers ask what consciousness is. Neuroscientists ask which brain activity distinguishes seeing something from not seeing it, while the stimulus stays the same: a word flashed so briefly that sometimes you see it and sometimes you don't, two different images, one for each eye, competing to be seen.
 
 The answers have grown into theories, more than two hundred by one count<sup class="cite">[<a href="#ref-29" id="cite-29" data-ref="29" aria-label="Reference 29: Kuhn, 2024. doi.org.">29</a>]</sup>. Six of them matter most.
 
@@ -294,8 +294,8 @@ In 2024 a study at six centres tested 353 adults with disorders of consciousness
 
 The group included patients in coma and in a minimally conscious state, not only vegetative ones, and the tests missed many patients who could respond. But a quarter is a lot of people misjudged.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/theories-of-consciousness/patients-light.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on the scanner tests" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/theories-of-consciousness/patients-dark.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on the scanner tests" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/theories-of-consciousness/patients-light.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on those tests" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/theories-of-consciousness/patients-dark.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on those tests" loading="lazy">
 
 A test inspired by integrated information theory, the *perturbational complexity index*, takes a different route. It knocks on the cortex with a magnetic pulse and measures how complex the echo is in the EEG: a conscious brain responds with activity that is both widespread and varied, an unconscious one with a simple, local or uniform response<sup class="cite">[<a href="#ref-41" id="cite-42" data-ref="41" aria-label="Reference 41: Casali et al., 2013. doi.org.">41</a>]</sup>.
 
@@ -339,7 +339,7 @@ You can deny that this is a further question, as type-A physicalists do, but the
 
 The thought experiments are tools for finding your position, not proofs. Mary's room converted its own author. The fading-qualia argument for silicon consciousness came from a dualist.
 
-The science is progressing, mostly by eliminating things. Report is not experience, prefrontal cortex is not obviously where content lives, and no current theory survived its first preregistered test intact.
+The science is progressing, mostly by eliminating things. Report is not experience, prefrontal cortex is not obviously where content lives, and neither of the two theories put to the first preregistered test came out of it intact.
 
 The practical questions, which patients are conscious and whether a machine ever could be, won't wait for the philosophical one to be settled. The best we can do is to be clear about which theory each answer assumes.
 

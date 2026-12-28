@@ -250,8 +250,7 @@ print(f"index: {len(bm25.index):,} words, {postings:,} postings, "
 
 <pre class="tfs-printed" markdown="0"><code>index: 107,892 words, 4,346,702 postings, built in 9 s</code></pre>
 
-Here is what BM25 thinks matters in the first question. Words like *papers* and *methods* occur in thousands of
-abstracts and weigh little; *distillation* and *agnostic* are rare and carry the query.
+Here is what BM25 thinks matters in the first question. Words like *models* and *methods* occur in thousands of abstracts and weigh little; *distillation* and *agnostic* are rare and carry the query.
 
 ```python
 query = questions[0]
@@ -275,10 +274,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/output-01.png" alt="IDF of each word of the first question" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-02.png" alt="IDF of each word of the first question" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-02.png" alt="The rarity of each word of the first question, and what repeating a word is worth. On the first plot, the IDF of the question&#x27;s words. On the second, the multiplier of the IDF by how often the word occurs in the document: all three curves rise quickly and level off without reaching 2.2, lowest for a document twice the average length and highest for one half of it" loading="lazy">
 
-The multiplier can never exceed $$k_1 + 1 = 2.2$$, however often the word repeats, and a document twice the average
-length needs about twice the occurrences to earn the same score. Now the search itself:
+The multiplier can never exceed $$k_1 + 1 = 2.2$$, however often the word repeats, and a document twice the average length needs 1.75 times the occurrences to earn the same score. Now the search itself:
 
 ```python
 start = time.time()
@@ -461,7 +459,7 @@ print(f"{len(texts):,} papers encoded in {time.time() - start:.0f} s")
 
 <pre class="tfs-printed" markdown="0"><code>57,986 papers encoded in 105 s</code></pre>
 
-Not one of the 593 questions finds its paper, not even in the top twenty. The histogram shows why: the cosines of
+Recall rounds to 0.00, even in the top twenty. The histogram shows why: the cosines of
 random pairs of papers next to the cosines of questions with the papers they want.
 
 ```python
@@ -491,15 +489,15 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-03.png" alt="To MiniLM-L6 as it comes, all texts look alike. The cosines of two random papers crowd around 0.95, those of a question and its paper around 0.85" loading="lazy">
 
 Two random abstracts have a cosine of about 0.95, and a question with the paper it asks for only about 0.85.
 
-By this model's measure a question is further from its own answer than any abstract is from any other abstract: the vectors say "this is an abstract" or "this is a question" much louder than what the text is about.
+By this model's measure a question is usually further from its own answer than one abstract is from another picked at random: the vectors say "this is an abstract" or "this is a question" much louder than what the text is about.
 
 All of them crowd together. [Ethayarajh (2019)](https://arxiv.org/abs/1909.00512) found the same in almost every layer of BERT, ELMo and GPT-2: their representations are **anisotropic**, "occupying a narrow cone in the vector space" instead of spreading in all directions.
 
-So what does it return? Here are the papers it puts first most often:
+So what does it return? Here are the papers it puts in the top five most often:
 
 ```python
 top5 = base_scores.topk(5, dim=1).indices
@@ -628,7 +626,7 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>55,631 title–abstract pairs, 868 steps of 128
 trained in 529 s</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-04.png" alt="loss" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-04.png" alt="The model learns in a few hundred steps. Left, the loss falls from 4.6 to about 0.4; right, the share of titles that find their abstract among 128 rises to about 0.9" loading="lazy">
 
 Within a few hundred steps a title finds its own abstract among 128 nine times out of ten. That is the training
 task; whether it carries over to questions the model has never seen is what the evaluation says.
@@ -644,7 +642,7 @@ still well below BM25, and the reasons are plain: titles are not questions, and 
 
 Here is the similarity matrix of eight papers the model trained on, as it looks after training. Six of the eight titles find their own abstract, on the diagonal. The misses are telling: SPREADING VECTORS FOR SIMILARITY SEARCH shares hardly a word with its abstract, which is about quantizers for indexing.
 
-And the bright cells off the diagonal are not noise: the two papers on federated learning, rows 3 and 5, come out close to each other's abstracts, which is what a search engine should want.
+And the dark cells off the diagonal are not noise: the two papers on federated learning, rows 3 and 5, come out close to each other's abstracts, which is what a search engine should want.
 
 ```python
 sample = both[:8]
@@ -666,7 +664,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/output-05.png" alt="Titles against abstracts after training" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-06.png" alt="Titles against abstracts after training" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-06.png" alt="Training pulls the cosines apart. Left, before it, random pairs of papers and pairs of a question with its paper almost all crowd above 0.75. Right, after it, random pairs lie around zero and questions with their papers around 0.5" loading="lazy">
 
 The cone has opened. Random pairs of papers now spread around zero, and the questions, which the model never saw
 during training, sit to the right of them, around 0.5. The model learned what makes two texts in this corpus mean
@@ -721,7 +719,7 @@ works, only worse. A model is its weights and its pooling, and the card says whi
 
 The most practical question of the section is the next one. We have a general model trained on a billion pairs,
 and a corpus with 55,000 pairs of its own. Does a few minutes of the same training on our titles and abstracts,
-starting from all-MiniLM-L6-v2 instead of from scratch, adapt it to this corpus?
+starting from all-MiniLM-L6-v2 instead of the plain MiniLM-L6, adapt it to this corpus?
 
 ```python
 adapted, _ = load_encoder(MINILM)
@@ -939,8 +937,7 @@ def colbert_documents(texts, length=180):
 <pre class="tfs-printed" markdown="0"><code>ColBERTv2&#x27;s encoder, largest difference from Hugging Face: 2.1e-06</code></pre>
 
 Before indexing anything, here is MaxSim at work on the first question and the paper it wants. Each row is a token
-of the question, each column a token of the abstract; the brightest cell of a row is the match that row
-contributes.
+of the question, each column a token of the abstract; the darkest cell of a row is the match that row contributes.
 
 ```python
 q_vectors, q_ids = colbert_queries(questions[:1])
@@ -958,12 +955,12 @@ print(", ".join(f"{q}→{d_tokens[shown[j]]}" for q, j in zip(q_tokens[2:n_words
                                                           similarity.argmax(1)[2:-1])))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-07.png" alt="MaxSim: the question against the paper" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-07.png" alt="MaxSim: the question against the paper&#x27;s first tokens" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>best match of each question token:
 are→the, there→are, any→the, research→natural, papers→[unused1], on→of, methods→of, to→of, com→pre, ##press→##sti, large→tiny, -→of, scale→models, language→language, models→models, using→of, task→tasks, -→[CLS], ag→natural, ##nostic→bert, knowledge→understanding, di→di, ##sti→##sti, ##llation→##lling, techniques→of, ?→models</code></pre>
 
-Most question tokens find their namesakes, piece by piece: *di*, *##sti*, *##llation* find the *di*, *##sti*, *##lling* of *TinyBERT: Distilling BERT*, and *language* and *models* find themselves.
+The word *distillation* finds its relative piece by piece: *di*, *##sti*, *##llation* find the *di*, *##sti*, *##lling* of *TinyBERT: Distilling BERT*, and *language* and *models* find themselves.
 
 Some matches are about meaning rather than spelling: *large* finds *tiny*. The question's filler words, *are*, *there*, *on*, *to*, settle for whatever filler is nearest; they add a little to every paper's score and decide nothing.
 
@@ -1006,7 +1003,7 @@ evaluate("ColBERTv2", colbert_scores, time.time() - start, n_vectors * 128 * 2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ColBERTv2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,043.55</td></tr></tbody></table></div>
 
-ColBERTv2 lands between the small and the large single-vector models: 0.47, above BM25 and all-MiniLM-L6-v2, below bge and the adapted MiniLM. Its price is the index, eight million vectors and 2 GB in float16, more than twenty times bge's, and 14 ms per question even on a GPU.
+ColBERTv2 lands in the middle of the table: 0.47, above BM25 and all-MiniLM-L6-v2, below bge and the adapted MiniLM. Its price is the index, eight million vectors and 2 GB in float16, more than twenty times bge's, and 14 ms per question even on a GPU.
 
 Like the reranker, it learned what relevant means from MS MARCO's web queries, not from questions about papers.
 
@@ -1048,7 +1045,7 @@ table(pd.DataFrame(results).drop(columns=["ms per question", "index, MB"]))
 
 Fusion is the best deal in the table. BM25 + all-MiniLM-L6-v2 reaches 0.53, eleven points above the model alone and eight above BM25, from two rankings that each find what the other misses. Even our ten-minute model, at 0.32 on its own, lifts BM25 by two points.
 
-With the adapted MiniLM the hybrid reaches 0.56, as much as bge with BM25. The reranker on top of that hybrid changes nothing at five: on candidates this good, its judgement, learned from Bing queries, is no better than the hybrid's.
+With the adapted MiniLM the hybrid reaches 0.56, practically the same as bge with BM25. The reranker on top of that hybrid changes nothing at five: on candidates this good, its judgement, learned from Bing queries, is no better than the hybrid's.
 
 <p class="takeaway" markdown="1">Fused with the hybrid's order, the two judgements together give the best result of the lesson, 0.59 at five and
 0.73 at twenty.</p>
@@ -1089,7 +1086,7 @@ right.set_title("Quality against memory")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/output-08.png" alt="Quality against time" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/output-08.png" alt="The full search engine finds the most and takes the longest. Recall@5 of six methods and of the engine against the milliseconds per question, left, and the size of the index in MB, right, on log scales. ColBERTv2 takes by far the most memory" loading="lazy">
 
 The search engine is alone at the top of both charts. Almost all of its time is the reranker's, about 130 ms per
 question on a T4; everything else answers in a millisecond or less, except ColBERT, which also needs twenty times
@@ -1121,7 +1118,7 @@ display(table(pd.concat([words_win.head(3), meaning_wins.head(3)])))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BM25</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">MiniLM</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">engine</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">In the context of natural language processing, I am looking for research that explores the relationship between a model&#x27;s prediction entropy and its tendencies to copy existing text versus generating novel content. Can you recommend a paper?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">162</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">How to achieve zero-shot lip reading?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">187</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Is there any work that allows large numbers of model outputs to be encoded and compared by causal language models in a single forward pass?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">846</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can you recommend a conversational QA dataset where the human questioner does not have access to the evidence passage to simulate a more real-world information-seeking environment?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">155</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">23</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can you suggest any literature that explores the idea of training neural networks to translate text passages into related questions?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">When using pretrained transformer models for generating sentence embeddings, I&#x27;ve heard different strategies such as mean pooling and using the CLS token&#x27;s embedding. What study shows that mean pooling outperforms CLS in semantic similarity tasks?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td></tr></tbody></table></div>
 
-BM25 wins when a question hangs on a rare, exact term: *zero-shot lip reading*, *prediction entropy*, *a single forward pass*. The adapted model wins on paraphrase: the question about networks that "translate text passages into related questions" wants *Learning to Ask: Neural Question Generation for Reading Comprehension*, whose words the question doesn't use.
+BM25 wins when a question hangs on a rare, exact term: *zero-shot lip reading*, *prediction entropy*, *a single forward pass*. The adapted model wins on paraphrase: the question about networks that "translate text passages into related questions" wants *Learning to Ask: Neural Question Generation for Reading Comprehension*, which shares hardly a word with the question.
 
 Fusion keeps most of both, though not all: QuAC falls from second place under MiniLM to 23rd in the engine, dragged down by BM25's 155th.
 
@@ -1214,7 +1211,7 @@ Since 2024 its top places have mostly gone not to encoders but to decoders, larg
 
 On LitSearch itself the best embedder in the paper was one of them, the 7-billion-parameter GritLM, with 74.8% recall@5 on the specific questions. The next lessons are about decoders.
 
-Two results of the lesson are worth taking to your own projects. The largest gain from a single step came from ten minutes of training a general model on the corpus's own titles and abstracts, with no labels and no queries; if your documents have that kind of structure, use it before you buy a bigger model.
+Two results of the lesson are worth taking to your own projects. Ten minutes of training on the corpus's own titles and abstracts, with no labels and no queries, gave a general model nine points of recall; if your documents have that kind of structure, use it before you buy a bigger model.
 
 And the model card is part of the model: the same weights read with the wrong pooling lost twelve points without a word of warning.
 

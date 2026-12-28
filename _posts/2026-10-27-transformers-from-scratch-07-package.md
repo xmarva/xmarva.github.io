@@ -41,7 +41,7 @@ The picture is the package by lines of code, counted from the finished files: th
 1. Open a real package and a real model repository and see what makes them installable and findable.
 2. Move the model into a package with the src layout, a `pyproject.toml`, configs that refuse bad values, a
    two-line Python API and a command line.
-3. Write tests of four kinds, plant ten bugs to see which tests catch which, and fix the test the bugs expose.
+3. Write tests of four kinds, plant ten bugs to see which tests catch which, and fix the tests the bugs expose.
 4. Set up CI on GitHub Actions and run its wheel check here, step by step.
 5. Measure what the model can't do and write it into a model card.
 
@@ -172,8 +172,7 @@ when a file was changed.
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/wheel-dark.png" width="760" alt="Inside the sacreBLEU wheel: a zip archive with the package&#x27;s Python files and a dist-info folder (METADATA, entry_points.txt, RECORD, WHEEL and others). pip copies the package into site-packages, installs the dependencies listed in METADATA, and writes a sacrebleu command from entry_points.txt" loading="lazy">
 
 A model has the same problem in a different shape: the weights alone are useless without the code that runs
-them, the tokenizer, and the settings. On the Hugging Face Hub, the opus-mt model we have been chasing since
-lesson 4 keeps all of it in one repository, and so do ours:
+them, the tokenizer, and the settings. On the Hugging Face Hub, the opus-mt model we have been chasing since lesson 4 keeps all of it in one repository. Compare it with ours:
 
 ```python
 def repo_files(repo_id):
@@ -878,7 +877,7 @@ for bad in [typo_config, dict(lesson6_config, n_head=4), dict(lesson6_config, d_
 ModelConfig: unknown keys [&#x27;n_head&#x27;], known are [&#x27;setup&#x27;, &#x27;vocab_size&#x27;, &#x27;d_model&#x27;, &#x27;n_heads&#x27;, &#x27;d_ff&#x27;, &#x27;n_layers&#x27;, &#x27;dropout&#x27;, &#x27;pad_id&#x27;, &#x27;max_len&#x27;]
 ModelConfig: 4 heads don&#x27;t split d_model=250</code></pre>
 
-A capital letter, a missing letter in a key, a width that doesn't split into heads: three messages that point at
+Capital letters, a missing letter in a key, a width that doesn't split into heads: three messages that point at
 the line to fix.
 
 ## 7. The public API: two lines for the user
@@ -1039,8 +1038,8 @@ So the same input crashes or invents text depending on its neighbours in a batch
 A long input gets a warning rather than an error. Cutting a sentence silently would be worse than crashing: the
 user would get half a translation and no idea why.
 
-The last Python file of the package is its `__init__.py`. It sets the version and makes `from perevod import
-Translator<code markdown="0">&nbsp;work,&nbsp;but&nbsp;without&nbsp;importing&nbsp;PyTorch:&nbsp;the&nbsp;module-level&nbsp;</code>__getattr__`
+The last Python file of the package is its `__init__.py`. It sets the version and makes
+`from perevod import Translator` work, but without importing PyTorch: the module-level `__getattr__`
 <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Reference 3: PEP 621 (project metadata), PEP 517 (build backends), PEP 562 (module getattr).">3</a>]</sup> is called only when someone asks for a name the module doesn't
 have, so `Translator`, and PyTorch with it, load on first use. Section 9 measures why that's worth the trick.
 
@@ -1133,7 +1132,7 @@ print("perevod", perevod.__version__, "from", Path(perevod.__file__).parent)
   Building wheel for perevod (pyproject.toml) ... done
 perevod 0.1.0 from /usr/local/lib/python3.13/dist-packages/perevod</code></pre>
 
-The path shows where Python found it: site-packages, not our folder. Now the two lines:
+The path shows that Python didn't take it from our folder. It is in site-packages, which this system calls dist-packages. Now the two lines:
 
 ```python
 translator = Translator.from_pretrained(device="cpu")
@@ -1242,8 +1241,8 @@ a file and run on every change, by a program that complains when it fails.
 The hard part with a model is deciding what to assert. "The translation is good" can't be a test. What can be
 is narrower, and comes in four kinds:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/test-kinds-light.png" width="760" alt="Four kinds of tests for a model package. Tests of the config and glue need no model and run in milliseconds. Invariant tests need only a tiny random model. Golden tests run the published model on a dozen sentences and catch any change in its output. A quality floor scores the model on a test set and catches a model that got worse on average" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/test-kinds-dark.png" width="760" alt="Four kinds of tests for a model package. Tests of the config and glue need no model and run in milliseconds. Invariant tests need only a tiny random model. Golden tests run the published model on a dozen sentences and catch any change in its output. A quality floor scores the model on a test set and catches a model that got worse on average" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/test-kinds-light.png" width="760" alt="Four kinds of tests for a model package. Tests of the config and glue need no trained model and run in milliseconds. Invariant tests need only a tiny random model. Golden tests run the published model on a dozen sentences and catch any change in its output. A quality floor scores the model on a test set and catches a model that got worse on average" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/test-kinds-dark.png" width="760" alt="Four kinds of tests for a model package. Tests of the config and glue need no trained model and run in milliseconds. Invariant tests need only a tiny random model. Golden tests run the published model on a dozen sentences and catch any change in its output. A quality floor scores the model on a test set and catches a model that got worse on average" loading="lazy">
 
 The first two kinds need no real model, and that's their strength: they run in milliseconds, offline, on every push.
 
@@ -1729,7 +1728,7 @@ def show_grid(killed_by, title):
 show_grid(first_run, "Ten planted bugs and the tests that failed because of them")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/07/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/07/output-02.png" alt="Ten planted bugs and the tests that failed because of them. Every row is a bug and every column a test; a red cell means the test failed. The test that the published model translates as before fails most often, and two rows, the empty input that reaches the model and the lines that keep their final newline, have no red cell at all" loading="lazy">
 
 Read the grid column by column. The invariant tests, with their random twenty-word model, catch the structural bugs: a mask that lets the decoder peek, an encoder that attends to padding, dropout left on. They can't see the rest.
 
@@ -1927,20 +1926,20 @@ translations come back in the wrong order: 5 failing tests
 input lines keep their newline: 0 failing tests
 744 s for 10 mutants</code></pre>
 
-<img class="tfs-output" src="/assets/posts/tfs/07/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/07/output-03.png" alt="The same bugs against the improved tests. The rows of the empty input and of the translations that come back in another order now have red cells from fast tests. The only row without a red cell is the lines that keep their final newline" loading="lazy">
 
 Both worrying rows are fixed. The empty input now fails its own test and the command line's, because a model that has learned something writes a sentence where there should be none. Translations in the wrong order fail three fast tests instead of none.
 
 Lost positions, which needed the real model before, are caught offline now: the tiny model learned its sentences with RoPE and can't reproduce them without it. And the decoder that peeks at the next token, which only the causality test caught offline, now fails three fast tests instead of one.
 
-Two things didn't move, and that's information too. The missing $$\sqrt{d_{\text{model}}}$$ still escapes
+Two weak spots are still where they were, and that's information too. The missing $$\sqrt{d_{\text{model}}}$$ still escapes
 everything but the real model: the tiny model learned its four sentences so firmly that rescaled embeddings
 don't change them. And the length penalty still needs the golden test, because four short sentences give a
 beam search nothing to choose between.
 
 And one row got worse. "Dropout left on" was caught by four tests and now by three: the column of `test_the_same_input_gives_the_same_translation` is gone from the grid, because it no longer kills anything.
 
-A model that has learned four sentences by heart is too sure of itself for dropout to change a word, so the same input does give the same translation, dropout or not.
+A model that has learned four sentences by heart is so sure of itself that dropout changes a word only now and then. In this run the two translations of each sentence agreed, and the test passed with dropout on.
 
 A test that compares outputs can lose its power when the model under it changes, and nothing announces it. Lesson 8 adds the direct check, that the translator's model is not in training mode.
 
@@ -2212,7 +2211,7 @@ than with "she".</p>
 
 The verb follows the profession instead, masculine for a doctor or an engineer whatever the sentence says, feminine for a nurse, because медсестра is a feminine noun.
 
-The Russian is grammatical, and that's the trouble: "Мой врач сказал, что она устала" means that a male doctor said some other woman was tired, a reading the English hardly suggests.
+The Russian is grammatical, and that's the trouble: "Мой врач сказал, что она устала" reads as if a male doctor had said some woman was tired, a reading the English hardly suggests.
 
 The likely cause is the data, where male doctors are probably mentioned more often than female ones; Stanovsky et al. found the same pattern in commercial systems.
 

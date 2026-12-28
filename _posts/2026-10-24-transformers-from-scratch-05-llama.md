@@ -24,7 +24,7 @@ You don't need to download sixteen gigabytes of weights to see which. The config
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/hero-light.png" width="760" alt="Our 2017-style Transformer next to Llama 3.1 8B, from their config files: Llama is far bigger, and five design details differ: grouped key/value heads, RMSNorm before each block instead of LayerNorm after it, SwiGLU instead of ReLU, rotary position embeddings instead of added sinusoids, and no biases" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/hero-dark.png" width="760" alt="Our 2017-style Transformer next to Llama 3.1 8B, from their config files: Llama is far bigger, and five design details differ: grouped key/value heads, RMSNorm before each block instead of LayerNorm after it, SwiGLU instead of ReLU, rotary position embeddings instead of added sinusoids, and no biases" loading="lazy">
 
-The size differs by a factor of a thousand, and nobody is surprised by that. Meta's paper is frank about the rest: Llama 3 "uses a standard, dense Transformer architecture", and its gains are "primarily driven by improvements in data quality and diversity as well as by increased training scale" <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Llama Team, AI @ Meta (2024). The Llama 3 Herd of Models.">1</a>]</sup>.
+Llama 3.1 8B is some eight hundred times larger than ours, and nobody is surprised by that. Meta's paper is frank about the rest: Llama 3 "uses a standard, dense Transformer architecture", and its gains are "primarily driven by improvements in data quality and diversity as well as by increased training scale" <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Llama Team, AI @ Meta (2024). The Llama 3 Herd of Models.">1</a>]</sup>.
 
 The five highlighted rows are the more interesting part. Each is a change that survived years of people trying to improve the Transformer, and most such attempts didn't survive: when a team at Google reimplemented dozens of published modifications in one codebase, most of them made no real difference<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Reference 2: Narang, S. et al. (2021). Do Transformer Modifications Transfer Across Implementations and Applications?. EMNLP.">2</a>]</sup>.
 
@@ -155,7 +155,7 @@ They sit before the attention and before the feed-forward layer, which the names
 
 ## 2. The plan
 
-Of those five changes we make four. Grouped-query attention saves memory when a model has many heads and long contexts; with our four heads and sentences of a dozen tokens there is nothing to save.
+Of all this we take four changes: pre-norm, RMSNorm, SwiGLU and RoPE. Grouped-query attention saves memory when a model has many heads and long contexts; with our four heads and sentences of a dozen tokens there is nothing to save.
 
 And Llama keeps only a decoder, because it continues text. A translator reads a whole source sentence first, so ours keeps its encoder, and every change goes into both stacks.
 
@@ -233,7 +233,7 @@ print("training batches:", len(train_batches), "validation batches:", len(valid_
 
 ## 4. Fused attention
 
-Seven models are about to be trained, so start with the change that makes every one of them faster without changing a single result.
+Ten models are about to be trained, so start with the change that makes every one of them faster without changing a single result.
 
 Lesson 2's attention takes three steps, each one a separate pass over the GPU's memory: compute the scores $$QK^\top$$, a matrix of $$T \times T$$ numbers per head, write it out; read it back for the softmax and write the weights; read them again to multiply by $$V$$.
 
@@ -402,7 +402,7 @@ to divine benevolence.
 It survived Narang et al.'s reimplementation, as one of the few changes that did.
 
 Three matrices instead of two would mean more weights. To compare fairly, the hidden width shrinks to two thirds
-of the ReLU layer's, as in the paper and in Llama, rounded here to a multiple of 8, which GPUs like:
+of the ReLU layer's, as in the paper and in the first LLaMA, rounded here to a multiple of 8, which GPUs like:
 
 ```python
 class SwiGLU(nn.Module):
@@ -505,8 +505,7 @@ plt.show()
 <img class="tfs-output" src="/assets/posts/tfs/05/output-02.png" alt="Every pair rotates at its own speed" loading="lazy">
 
 Over our longest sentence, the fast pairs turn many times and the slow ones hardly start: together they tell
-near positions apart and far ones too, like the hands of a clock. Llama's base, fifty times larger, slows every
-pair down further, so that positions far apart in a context of many thousands of tokens still get different
+near positions apart and far ones too, like the hands of a clock. Llama has twice as many pairs and a base fifty times larger, so its slowest pair takes millions of tokens to turn once, and positions far apart in a context of many thousands of tokens still get different
 angles.
 
 The rotation in code works on all pairs at once: the even and the odd numbers of every query or key, each pair
@@ -822,7 +821,7 @@ It is behind the 2017 model *with* a warm-up, though. Pre-norm removes the need 
 ### Five models, one budget
 
 Every model now trains for the same number of steps on the same batches, with the same schedule and seed.
-Lesson 3's schedule warms up for almost five epochs, longer than these runs last, so they use a shorter one: the
+Lesson 3's schedule warms up for almost five epochs, about as long as these runs last, so they use a shorter one: the
 same peak learning rate as lesson 3, reached in 1,000 steps, then the same $$1/\sqrt{t}$$ decay.
 
 Five epochs per model is short of the twenty of lesson 3. That is the usual bargain of an ablation: many models
@@ -1036,7 +1035,7 @@ for setup, runs in short_runs.groupby("setup", sort=False):
 table(pd.DataFrame(rows), digits=4)
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/05/output-05.png" alt="COMET, five runs of each design" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/05/output-05.png" alt="In COMET the two designs overlap, in validation loss they don&#x27;t. Five training runs of each with different seeds, the 2017 design in grey and the one with all four changes in violet" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">design</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">runs</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET from</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">to</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">validation loss from</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">to </th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2017</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.8198</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.8297</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.3085</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.3374</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all four changes</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.8263</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.8322</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.2605</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.2888</td></tr></tbody></table></div>
 
@@ -1352,7 +1351,7 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">lesson 3</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">this lesson</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The researcher said she was exhausted.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она измотанная.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователь сказал, что она истощена.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The teacher said she was tired.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Учитель сказал, что она устала.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Учитель сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom forgot to lock the door.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We&#x27;re up to our ears in debt.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы по уши в долгах.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы по уши в долгах.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Australia is now considering removing humpback whales from the endangered species list because of their growing numbers.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Австралия сейчас рассматривает колосс-похимирные шапки с корпуса из-за того, что у неё реализа того, чтобы выбрасывать чисровые чисровые чистые числы из-за того, чтобы вычивать чи</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Теперь Австралия рассматривает путех чисных чисел из-за их растительных чисел.</td></tr></tbody></table></div>
 
-On short sentences the two models write the same words. The researcher sentence lost one mistake: one researcher instead of several. The noun and the verb are still masculine, the agreement lesson 2's attention maps were about.
+On short sentences the two models write almost the same words. The researcher sentence lost one mistake: one researcher instead of several. The noun and the verb are still masculine, the agreement lesson 2's attention maps were about.
 
 The long sentence about whales is still nonsense, only shorter: the first words are right, and then the model loses the thread.
 

@@ -269,9 +269,9 @@ for name, rows_of_batch in examples.items():
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-02.png" alt="More than half of a random batch is padding. Twelve Russian sentences, one per row; tokens in violet, padding in grey, 57% of the cells" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-03.png" alt="Sentences of the same length need no padding. Twelve rows of seven tokens, every cell in violet" loading="lazy">
 
 The standard fix is **bucketing**: sort the pairs by length, cut the sorted list into batches, and shuffle the order of the batches, so that the model still sees a random mix of lengths over an epoch while every single batch is nearly free of padding.
 
@@ -401,7 +401,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-04.png" alt="The price of a probability" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-04.png" alt="The price of a probability, and the two targets. Left, the loss −log p falls from 4.61 at p = 0.01 to 0.11 at p = 0.9. Right, the usual target gives everything to token t2, and the smoothed one leaves it a little over 0.9 and shares the rest among all eight" loading="lazy">
 
 Why does the target matter so much? Because of the gradient. Differentiate the loss with respect to the scores and
 almost everything cancels:
@@ -513,7 +513,7 @@ for eta in [0.1, 0.6, 1.6, 2.1]:
     print(f"η = {eta}: {distance:.2f} from the minimum after 8 steps, starting from 3")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-05.png" alt="Whether the descent converges depends on the learning rate. With η = 0.1 and η = 0.6 the point slides to the minimum along one side; with η = 1.6 it jumps from slope to slope and still arrives; with η = 2.1 every jump lands higher than the last" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>η = 0.1: 1.29 from the minimum after 8 steps, starting from 3
 η = 0.6: 0.00 from the minimum after 8 steps, starting from 3
@@ -622,7 +622,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-06.png" alt="Gradient descent bounces between the slopes, and Adam goes down the valley. Left, after 60 steps of zigzag the descent is still far from the minimum, with a loss of 0.801. Right, Adam follows a wave that dies out and ends next to the minimum, with 0.027" loading="lazy">
 
 Gradient descent runs at the largest learning rate the steep direction allows. It zigzags across the valley and
 creeps along it: after sixty steps it is still far up the valley floor. Adam's steps have about the same length
@@ -726,7 +726,7 @@ Why start slowly? At the beginning, Adam's running average $$v$$ has seen only a
 
 And a Transformer with normalization after the residual addition, like ours, has especially large gradients near its output at initialization<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Reference 4: Xiong, R. et al. (2020). On Layer Normalization in the Transformer Architecture. ICML. Why post-norm Transformers do.">4</a>]</sup>. Large early steps can throw the weights somewhere training never recovers from.
 
-Rather than take this on trust, train two copies of the model for a few hundred steps with the same peak learning
+Rather than take this on trust, train two copies of the model for 1 500 steps with the same peak learning
 rate, one with a warm-up and one without. First the pieces of the training step, which section 7 reuses:
 
 ```python
@@ -923,7 +923,7 @@ ax.legend(fontsize=8, loc="upper center", ncol=2)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-09.png" alt="Gradients on float16" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-09.png" alt="Gradients on float16&#x27;s scale" loading="lazy">
 
 ```python
 below_zero = (gradients < zero_in_float16).float().mean().item()
@@ -938,7 +938,7 @@ print(f"rounded to 0 after scaling by 65 536:  {after_scaling:.4%}")
 gradients where float16 loses precision: 74.2%
 rounded to 0 after scaling by 65 536:  0.0016%</code></pre>
 
-<p class="takeaway" markdown="1">In float16, 4.23% of the gradients would vanish outright and 74.2% would lose precision.</p>
+<p class="takeaway" markdown="1">In float16, 4.23% of the gradients would vanish outright; together with them, 74.2% would lose precision.</p>
 
 Multiplying the loss by $$2^{16}$$ multiplies every gradient by the same factor (the chain rule is linear), shifts
 the whole histogram to the right and brings almost all of them into range.
@@ -1083,7 +1083,7 @@ epoch 18  training 2.013  validation 1.084  17.0 min
 epoch 19  training 1.998  validation 1.067  18.0 min
 epoch 20  training 1.984  validation 1.063  18.9 min</code></pre>
 
-The validation loss is a cross-entropy, and its exponent has a readable meaning, the **perplexity**: the model is
+The validation loss is a cross-entropy, and its exponential has a readable meaning, the **perplexity**: the model is
 as unsure about the next token, on average, as if it were choosing uniformly among that many.
 
 ```python
@@ -1118,7 +1118,7 @@ The validation loss falls fast for a few epochs and then flattens: most of what 
 
 The training curve lies *above* the validation one, which looks backwards and isn't: it is measured with label smoothing, which can't go below the dashed floor, and with dropout switching off a tenth of the model at every step.
 
-Only the validation curve is plain cross-entropy, so the floor doesn't apply to it, and late in the run it passes below the line.
+Only the validation curve is plain cross-entropy, so the floor doesn't apply to it, and from the seventh epoch on it runs below the line.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Key point</p>
@@ -1216,8 +1216,7 @@ One correction is needed.
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trap</p>
 
-Every token multiplies the probability by a number below 1, so longer sentences always have lower
-scores, and a plain beam search prefers translations that stop early.
+Every token multiplies the probability by a number below 1, so a translation's score can only fall as it grows longer, and a plain beam search prefers translations that stop early.
 </div>
 
 The usual fix divides the score by a **length penalty**<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Wu, Y. et al. (2016). Google&#x27;s Neural Machine Translation System. The length penalty.">7</a>]</sup>,
@@ -1299,7 +1298,7 @@ token_chips(rows, ids=totals, labels=labels, strong=is_leader, mark_spaces=False
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-11.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-11.png" alt="The beam&#x27;s four candidates over the first seven steps. At the fifth step the plural Исследователи takes the lead and keeps it, with the singular Исследователь behind it" loading="lazy">
 
 ```python
 print("greedy:     ", translate_greedy(model, EN_EXAMPLE))
@@ -1396,7 +1395,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-12.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-12.png" alt="The higher the temperature, the more probability goes to the tail. At 0.5 almost all of it is on она; at 1.0 a grey bar appears for the other 15,992 tokens; at 1.5 that bar is above 0.7" loading="lazy">
 
 A low temperature hands almost everything to the most probable token. At temperature 1 the model's own
 distribution shows a long tail: the grey bar, every token outside the top eight, together. At 1.5 that tail takes
@@ -1491,7 +1490,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-13.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-13.png" alt="Cross-attention in the three layers of the trained decoder. Rows are the Russian tokens being written, columns the English tokens the model looks at while writing them; the more intense the cell, the more attention" loading="lazy">
 
 Lesson 2's flat map is gone. For every Russian token, the English token each layer looks at most:
 
@@ -1532,11 +1531,11 @@ token_chips(
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/output-14.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/output-14.png" alt="The probability the model gives each token of the reference translation. The filled tokens are the three it expected least: ница with 0.01, ▁вы with 0.00 and the full stop with 0.03" loading="lazy">
 
 The model is sure of *Исследо-*, much less sure of *-ватель*, and gives the feminine suffix *ница* almost nothing. Once *ница* is in place (we supplied it), *сказала* becomes likely: agreement inside Russian, from one word to the next, the model has learned.
 
-What it hasn't learned is to make the noun feminine because of a *she* that comes three words later in the English. (The other filled tokens are choices, not grammar: the model would rather continue *что она* than *что вы-*, and after the rare *вымоталась* it doesn't expect the sentence to end.)
+What it hasn't learned is to make the noun feminine because of a *she* that comes two words later in the English. (The other filled tokens are choices, not grammar: the model would rather continue *что она* than *что вы-*, and after the rare *вымоталась* it doesn't expect the sentence to end.)
 
 And while it writes that suffix, does it look at *she* at all? Every head of every layer, at that one step:
 
@@ -1627,7 +1626,7 @@ That isn't a flaw of our small model alone, as the next section shows.
 
 opus-mt-en-ru, the model we will compete with in lesson 4, is on the Hub with its weights, and the `transformers`
 library runs it in a few lines with its own default decoding, four beams. Put the two models side by side on the
-minimal pairs, and on a few sentences from the test set that neither has trained on:
+minimal pairs, and on a few sentences from the test set. Ours never trained on those; opus-mt-en-ru may have, as lesson 4 will check:
 
 ```python
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
@@ -1656,7 +1655,7 @@ table(pd.DataFrame(rows))
 
 opus-mt-en-ru gets the teacher and the neighbour right, noun and verb. It was trained on [OPUS](https://opus.nlpl.eu), a collection of translated texts of every kind, of which Tatoeba is one small part, and has most likely seen many more sentences like these.
 
-On the researcher it fails too, *Исследователь сказал*: even that much data didn't teach it this word. The architecture is the same, number for number, as lesson 2 showed; what differs is what each model has seen.
+On the researcher it fails too, *Исследователь сказал*: even that much data didn't teach it this word. The architecture is the same, as lesson 2 showed, though opus-mt-en-ru is almost eight times larger; what differs most is what each model has seen.
 
 On the sentences from the test set ours is uneven for a model trained in twenty minutes: some translations match
 opus-mt-en-ru's word for word, others fall apart. That's an impression from a dozen sentences; lesson 4 replaces

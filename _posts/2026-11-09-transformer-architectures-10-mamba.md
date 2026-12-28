@@ -142,8 +142,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/10/output-01.png" alt="Four leaky buckets: the same input, four memories" loading="lazy">
 
-The bucket with the smallest hole still remembers the splash when the stream arrives; the one with the largest has
-forgotten it within a unit of time and tracks only the present. That spread of memories is what a state space
+The bucket with the smallest hole still remembers the splash when the stream arrives; the one with the largest loses nearly two thirds of its water in a unit of time and tracks only the present. That spread of memories is what a state space
 layer is made of.
 
 ## 2. From an equation to a layer
@@ -250,8 +249,7 @@ conv_kernel        4
 num_hidden_layers  24
 vocab_size         50280</code></pre>
 
-Two scans will be written in section 6; `Mixer` takes one as an argument. The loop is the definition: run the
-recurrence one step at a time, for all channels and all $$N$$ state numbers at once.
+The scan will be written in two ways; `Mixer` keeps the one it uses in an attribute, so that we can swap it. Here is the first, the loop, which is the definition itself: run the recurrence one step at a time, for all channels and all $$N$$ state numbers at once. The parallel version comes in section 6.
 
 ```python
 def scan_loop(decay, write, c):
@@ -360,8 +358,7 @@ table(parts, digits=3)
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">part</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">shape</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">parameters</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A_log</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536 × 16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24,576</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.007</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">D</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">in_proj.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">3072 × 768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,359,296</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.626</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conv1d.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536 × 1 × 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,144</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.002</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conv1d.bias</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">x_proj.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">80 × 1536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">122,880</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.033</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">dt_proj.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536 × 48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">73,728</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.020</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">dt_proj.bias</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">out_proj.weight</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">768 × 1536</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,179,648</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.313</td></tr></tbody></table></div>
 
 The two projections, in and out, hold almost all of it, as the two matrices of an MLP do in a Transformer. The state
-space model itself, $$A$$, $$D$$, the convolution and the step's projections, is a small fraction: Mamba's work is
-done by a few thousand numbers per channel acting over time.
+space model itself, $$A$$, $$D$$, the convolution and the step's projections, is a small fraction: Mamba's work is done by about a hundred and fifty numbers per channel acting over time.
 
 Now the weights. The library's model runs in the same process here, because at 130 million parameters two copies
 fit anywhere; the smoke run uses a small random model of the same class.
@@ -527,7 +524,7 @@ print("replace most: ", " · ".join(tokens[i].strip() for i in order[:8]))
 print("replace least:", " · ".join(tokens[i].strip() for i in order[-8:]))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-02.png" alt="How much of the state each token replaces, against the layer" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-02.png" alt="How much of the state each token replaces, against the layer&#x27;s average" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>replace most:  In · December · the · Robert · Ro · thirty · a · four
 replace least: days · en · mun · - · ds · - · four · two</code></pre>
@@ -538,8 +535,7 @@ The tokens that *start* something replace the most: the first word of the senten
 
 Once the state holds "Ro" and "ald", the rest of the name is predictable and there is little new to write. Nobody told the model any of this; the steps were learned from predicting the next word.
 
-The same steps give each channel a *memory horizon*: the number of tokens after which a channel keeps less than a
-third, $$e^{-1}$$, of what it held. For a channel with entry $$a$$ and a typical step $$\Delta$$ that is
+The same steps give each channel a *memory horizon*: the number of tokens after which a channel keeps less than $$e^{-1}$$, a little over a third, of what it held. For a channel with entry $$a$$ and a typical step $$\Delta$$ that is
 $$1 / (\Delta \lvert a\rvert)$$ tokens. Across all channels and state numbers of the whole model, over a page of
 text:
 
@@ -597,7 +593,7 @@ same form,
 
 $$(\bar a_2, w_2) \circ (\bar a_1, w_1) = (\bar a_2 \bar a_1,\; \bar a_2 w_1 + w_2),$$
 
-and this composition is associative. Associative operations can be accumulated over a sequence in $$\log_2 L$$ rounds instead of $$L$$ steps: in round $$k$$, every position combines itself with the position $$2^k$$ to its left.
+and this composition is associative. Associative operations can be accumulated over a sequence in $$\log_2 L$$ rounds instead of $$L$$ steps: in round $$k$$, counting from zero, every position combines itself with the position $$2^k$$ to its left.
 
 After the last round every position holds the composition of everything before it. This is the Hillis–Steele scan from the parallel algorithms of the 1980s, and it needs only elementwise multiplications and additions.
 
@@ -963,7 +959,7 @@ chunk_size   256</code></pre>
 
 Now the attention matrix that Mamba-2 never writes down. For one head of a middle layer, on the Amundsen sentence,
 the matrix $$M_{ts} = c_t^{\top} b_s\, e^{a(\Delta_{s+1} + \dots + \Delta_t)}\, \Delta_s$$; next to it, the
-attention of a head of Pythia-160m on the same tokens. The check under the picture multiplies the matrix by the
+attention of a head of Pythia-160m on the same tokens. The check above the picture multiplies the matrix by the
 head's values and compares with the scan.
 
 ```python
@@ -1017,7 +1013,7 @@ for ax, matrix, title in [
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-04.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-04.png" alt="Mamba-2 fades towards the past, and Pythia picks a few tokens. Two triangular matrices with the 37 tokens of the sentence in rows and columns, stronger where the weight is larger. Left, |M| of head 0 of Mamba-2&#x27;s layer 12, each row divided by its sum: patches along the diagonal that pale to the left. Right, the softmax of head 0 of Pythia-160m&#x27;s layer 6, with a few very strong cells, many of them in the first column" loading="lazy">
 
 Both matrices are lower-triangular: neither model looks ahead. The softmax head spends its attention on a few chosen tokens, often the first one, the attention sink of lesson 6.
 
@@ -1085,12 +1081,12 @@ for name in curves:
     print(f"{name:12} loss at 1–2k: {inside:.2f}, at the last 2k: {beyond:.2f}")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-05.png" alt="Past the length of its training Pythia&#x27;s loss shoots up, and Mamba&#x27;s doesn&#x27;t move. The average of six PG-19 books, in nats per token, by position in the book: the two curves run together around 3 until shortly before position 3,000; there Pythia-160m&#x27;s jumps above 7, touches 10 and stays near 8, while mamba-130m&#x27;s stays around 3 up to 8,000" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>mamba-130m   loss at 1–2k: 3.05, at the last 2k: 3.16
 Pythia-160m  loss at 1–2k: 3.22, at the last 2k: 7.65</code></pre>
 
-Mamba reads eight times past its training length with its loss barely moving: there is no position for it to get
+Mamba reads up to four times its training context with its loss barely moving: there is no position for it to get
 wrong, only a state that keeps being updated. Pythia climbs the same wall as TinyLlama in lesson 9, from the same
 cause, rotary pairs asked for angles they never showed. On this test the fixed state wins outright.
 
@@ -1167,7 +1163,7 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-06.png" alt="On lists of 25 to 100 words Pythia does better than Mamba. The share of lists repeated word for word, ten of each length, with 10, 25, 50, 100 and 200 words: Pythia-160m 0.7, 0.4, 0.4, 0.1 and 0; mamba-130m 0.8, 0.2, 0, 0 and 0" loading="lazy">
 
 On the shortest lists the two are close. From there Mamba falls behind fast and soon copies no list at all, while Pythia still gets some of the longer lists right, because every word it needs is still in its cache, one lookup away; Mamba's state has to hold the whole list at once in a fixed number of numbers, and the longer the list, the less of each word survives.
 
@@ -1260,11 +1256,11 @@ for name, kinds in layouts.items():
 table(pd.DataFrame(rows), digits=2)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-07.png" alt="In all seven hybrids the attention layers are a minority spread over the whole depth. Every row is a model and every cell a layer: red for attention, violet for Mamba, green for linear attention, grey for layers with an MLP only. Mamba-2 with attention has 64 layers, 6 of them attention; in Qwen3-Next and Kimi Linear full attention returns every fourth layer; Nemotron-H puts MLP layers in between" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">layers that mix tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">attention</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share of attention</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mamba-2 + attention, 2024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Jamba, AI21, 2024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.12</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Zamba2, Zyphra, 2024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.16</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Nemotron-H, NVIDIA, 2025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">28</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Granite 4.0 H, IBM, 2025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-Next, 2025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Kimi Linear, 2025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.26</td></tr></tbody></table></div>
 
-The shares cluster where the Mamba-2 paper found its optimum: one attention layer in four to one in ten, spread evenly through the depth. Two other designs exist.
+The shares run from one attention layer in four to one in ten, spread through the depth, and the lowest of them sit near the optimum the Mamba-2 paper found. Two other designs exist.
 
 Falcon-H1 from TII runs attention and Mamba-2 heads *in parallel* inside every layer instead of alternating them, and Qwen3-Next and Kimi Linear replace Mamba with a different recurrence, the gated delta rule, which writes into its state more selectively; that family is the subject of [a separate post on hybrid attention](https://modelsofmind.com/blog/2026/hybrid-attention/).
 
@@ -1408,7 +1404,7 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>selective            accuracy 0.997  in 235 s
 fixed step, B and C  accuracy 0.065  in 231 s</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/10/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/output-08.png" alt="The selective model learns to copy the colours, and the other one stays where it started. The share of colour tokens copied by training step, with sequences of 256 tokens and two layers of Mamba-2: the selective curve passes 0.8 near step 2,000 and ends almost at 1; the one with a fixed step, B and C stays on the line of chance, 0.06, for all 6,000 steps" loading="lazy">
 
 The selective model learns the task within the budget, almost to the last token; the fixed one never leaves the
 guessing line. The paper trained a layer of this fixed kind far longer and it reached about half, but not more:
@@ -1478,7 +1474,7 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">noise tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">selective</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">fixed step, B and C</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.997</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.068</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.999</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.060</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.992</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.061</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.841</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.068</td></tr></tbody></table></div>
 
-Trained on 256 tokens, the selective model copies almost every colour at four times that length and most of them at eight: the noise it ignores costs it next to nothing. This is selectivity at its best, a few things worth keeping in a long stream.
+Trained on 256 tokens, the selective model copies almost every colour at four times that length. At eight times the noise begins to cost it, and it still gets 84% of them right. This is selectivity at its best, a few things worth keeping in a long stream.
 
 Section 9 showed its limit: when every word of a long list has to be kept, a state of fixed size runs out, and that is the job the hybrids of section 10 hand to attention.
 
@@ -1488,7 +1484,7 @@ Section 9 showed its limit: when every word of a long list has to be kept, a sta
 later, the first pure state space models of that size to compete with Transformers on standard benchmarks. Gu and
 Dao's group went on to Mamba-3 in 2026, with a state that updates more expressively and decodes faster.
 
-**Hybrids as the default.** Where long context and cheap serving matter, the shipped answer is a mixture: Jamba, Zamba2, Nemotron-H, Granite 4.0 H and Falcon-H1 keep a few attention layers for recall and use Mamba for the rest.
+**Hybrids as the default.** Where long context and cheap serving matter, the shipped answer is a mixture: Jamba, Zamba2, Nemotron-H and Granite 4.0 H keep a few attention layers for recall and use Mamba for the rest; Falcon-H1 runs both in every layer.
 
 AI21 tried Mamba-2 for Jamba 1.5 and kept Mamba-1, which worked better next to attention; the newest version is not always the best partner.
 

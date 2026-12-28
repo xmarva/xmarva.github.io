@@ -207,13 +207,12 @@ table(family[["model", "numbers stored", "by the formula", "gap", "one mask per 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">numbers stored</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">by the formula</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">gap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">one mask per layer</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">openai-gpt</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">119,680,512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">116,536,320</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,144,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,145,728</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">137,022,720</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">124,439,808</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12,582,912</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12,582,912</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-medium</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">379,988,992</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">354,823,168</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25,165,824</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25,165,824</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">811,778,816</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">774,030,080</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">37,748,736</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">37,748,736</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-xl</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,607,942,848</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,557,611,200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,331,648</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,331,648</td></tr></tbody></table></div>
 
 The formula is right, up to a gap that has a funny explanation. OpenAI's checkpoints store the causal mask, a
-$$C \times C$$ triangle of ones and zeros, as a tensor in every layer, so the files hold a million numbers per layer
-that aren't weights. GPT-1's gap is $$2d$$ short of its masks: it has no final LayerNorm, which the formula counted.
+$$C \times C$$ triangle of ones and zeros, as a tensor in every layer, so the GPT-2 files hold a million numbers per layer that aren't weights. GPT-1's gap is $$2d$$ short of its masks: it has no final LayerNorm, which the formula counted.
 
 The smallest GPT-2 has 124 million parameters. Its paper says 117M, and the larger ones 345M and 762M; OpenAI
 later admitted in its repository that "our original parameter counts were wrong"
 ([openai/gpt-2](https://github.com/openai/gpt-2)). 117M is the size of GPT-1, which the smallest GPT-2 was meant to
-match: the extra seven million are the bigger vocabulary and the longer context.
+match: the extra eight million are the bigger vocabulary and the longer context.
 
 Where those parameters live depends on the size. In the smallest GPT-2 the token embeddings are almost a third of
 the model; in GPT-2 XL they are a few percent, and the layers are everything:
@@ -238,7 +237,7 @@ ax.legend(loc="upper right", frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-01.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-01.png" alt="The larger the model, the less the embeddings weigh. Millions of parameters of the four GPT-2 models, split into embeddings and layers: the embeddings go from 32% in gpt2 to 15% in gpt2-medium, 8% in gpt2-large and 5% in gpt2-xl" loading="lazy">
 
 ## 3. GPT-2 in PyTorch
 
@@ -251,7 +250,7 @@ The mask is causal. And the LayerNorm moved: BERT normalised after adding the re
 
 The difference matters for training deep models. In a post-norm stack, the gradient that reaches the first layer has passed through a LayerNorm in every layer above it.
 
-In a pre-norm stack there is a clean path of additions from the loss to the embeddings, the *residual stream*, and each layer only adds to it. Deep pre-norm models train without the careful learning-rate warm-up that post-norm ones need <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Xiong, R., Yang, Y., He, D., Zheng, K., Zheng, S., Xing, C., Zhang, H., Lan, Y., Wang, L., &amp; Liu, T.-Y. (2020). On layer normalization in the Transformer architecture. ICML 2020.">9</a>]</sup>, and every large decoder since GPT-2 is pre-norm.
+In a pre-norm stack there is a clean path of additions from the loss to the embeddings, the *residual stream*, and each layer only adds to it. Deep pre-norm models train without the careful learning-rate warm-up that post-norm ones need <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Xiong, R., Yang, Y., He, D., Zheng, K., Zheng, S., Xing, C., Zhang, H., Lan, Y., Wang, L., &amp; Liu, T.-Y. (2020). On layer normalization in the Transformer architecture. ICML 2020.">9</a>]</sup>, and nearly every large decoder since GPT-2 is pre-norm.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Key point</p>
@@ -480,7 +479,7 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>loss 3.88
 the probability of each token, given the ones before it:</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-02.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-02.png" alt="GPT-2 gets what follows from the context and doesn&#x27;t see the news coming. The probability of each token of the sentence about AlphaGo given those before it: ol, from Sedol, has 1.00, Mind 0.95, to 0.76 and by 0.68; Deep, beat, Lee, four and Seoul have 0.00" loading="lazy">
 
 A loss of 3.88 is an average of very different guesses. Where the left context gives the next token away, GPT-2 is close to certain: *Mind* after *Deep*, the *ol* of *Sedol* once *Sed* is there, *to* after *four games*.
 
@@ -584,7 +583,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>900 tokens: 36.1 s without the cache, 4.9 s with it</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-03.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-03.png" alt="With the cache the time per token stops growing. Milliseconds per new token against the tokens the text already has: without a cache the line climbs in steps from about 6 to over 80, with it it stays flat at about 6" loading="lazy">
 
 Without the cache, each step reruns the whole text, so the time per token grows with the length and the total grows with its square; the staircase is the GPU working in blocks of fixed size, so the cost jumps every so many tokens.
 
@@ -609,8 +608,7 @@ for name, layers, d in [("GPT-2", 12, 768), ("GPT-2 XL", 48, 1600), ("GPT-3", 96
 GPT-2 XL      300 KB per token,  0.59 GB for 2,048 tokens
 GPT-3       4,608 KB per token,  9.00 GB for 2,048 tokens</code></pre>
 
-GPT-3's numbers are from its paper; it has no public weights. A single 2,048-token conversation with it holds
-several gigabytes of cache, before anyone else is served.
+GPT-3's numbers are from its paper; it has no public weights. A single 2,048-token conversation with it holds 9 GB of cache, before anyone else is served.
 
 Greedy decoding is a poor way to write prose: it picks the safest token every time, and safe texts repeat, as GPT-2's chess shows.
 
@@ -671,13 +669,13 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-04.png" alt="… " loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-04.png" alt="GPT-2 changes its answer from layer to layer. The most probable token after each layer for two prompts. Left, the one about Deep Blue: Garry up to layer 7 and Kas from layer 8, with Chess at layer 9 and a probability close to 1 at the end. Right, the one about Bobby Fischer: Boris up to layer 6, Johnson from 7 to 10, Chess at 11 and Becker at 12, with a probability of about 0.15" loading="lazy">
 
 For Deep Blue's opponent, the first seven layers just repeat the last word of the prompt, *Garry*: early layers still carry mostly their input, and the lens reads it back. From layer 8 *Kas* takes over, wavers once, and ends at full confidence.
 
 The second prompt asks for Bobby Fischer's opponent of 1972, Boris Spassky. The middle layers bet on *Johnson*, the Boris of British politics; the last one settles, with little confidence, on *Becker*, a tennis player.
 
-Spassky never appears. The smallest GPT-2 doesn't know him, and the lens shows how it fails: by sliding from one famous Boris to another.
+Spassky never comes first after any layer. The smallest GPT-2 doesn't know him, and the lens shows how it fails: by sliding from one famous Boris to another.
 
 The lens is biased: the final LayerNorm and unembedding were trained to read the last layer, not the middle ones, so early guesses look worse than what the layer knows. The *tuned lens* fixes this by training a small affine map for every layer<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Reference 12: Belrose, N., Ostrovsky, I., McKinney, L., Furman, Z., Smith, L., Halawi, D., Biderman, S., &amp; Steinhardt, J. (2023). Eliciting latent predictions from transformers with the tuned lens. arXiv:2303.08112.">12</a>]</sup>.
 
@@ -805,7 +803,7 @@ plt.show()
 print(f"10 moves, {len(pieces)} tokens")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-05.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-05.png" alt="GPT-2&#x27;s tokenizer shreds the notation. Ten moves of the Ruy Lopez cut into 35 tokens: Nf3 becomes N, f and 3, and Ba4 becomes Ba and 4" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>10 moves, 35 tokens</code></pre>
 
@@ -919,7 +917,7 @@ game.
 
 ## 9. A GPT that has read nothing but chess
 
-Now the same `GPT` class, with a 32-character vocabulary and a smaller body: 8 layers, 512 wide, 8 heads, a context of 512 characters. That is the size of Karvonen's smaller chess model, which will come in handy.
+Now the same `GPT` class, with a 32-character vocabulary and a smaller body: 8 layers, 512 wide, 8 heads, a context of 512 characters. Apart from the context, that is the size of Karvonen's smaller chess model, which will come in handy.
 
 We initialise it the way GPT-2 was: weights drawn from a normal distribution with a standard deviation of 0.02, and the two matrices of every layer that write into the residual stream scaled down by $$1/\sqrt{2L}$$, so that the stream doesn't grow with depth at the start.
 
@@ -1063,7 +1061,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-06.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-06.png" alt="Four minutes into the training our GPT is already ahead of GPT-2. Left, the loss per character falls from 0.79 to 0.45 in 27 minutes. Right, the share of legal moves in 200 positions rises from 0.52 to 0.92; the dashed line is GPT-2&#x27;s 0.28" loading="lazy">
 
 ## 10. Does it play chess?
 
@@ -1080,7 +1078,7 @@ print(f"our chess GPT: {chess_shares.get('legal', 0.0):.1%} legal moves, "
 Nine moves in ten are legal. And one move in three is the move the human actually played, in positions with
 some thirty legal options: the model has learned not only the rules, but how players rated 1800 like to play.
 
-What would more training buy? Karvonen published the models of his paper on the Hugging Face Hub under the MIT license, and his 8-layer model is ours to the letter: 8 layers, 512 wide, 8 heads, the same 32 characters.
+What would more training buy? Karvonen published the models of his paper on the Hugging Face Hub under the MIT license, and his 8-layer model has the shape of ours: 512 wide, 8 heads, the same 32 characters, with a context twice as long.
 
 It was trained with [nanoGPT](https://github.com/karpathy/nanoGPT) on 16 million Lichess games, and "took 72 hours to train on one RTX 3090 GPU". Our class can run it, after one more transplant.
 
@@ -1152,8 +1150,7 @@ print(f"the move the player actually made: GPT-2 {gpt2_same:.1%}, ours {chess_sa
 <pre class="tfs-printed" markdown="0"><code>the move the player actually made: GPT-2 3.2%, ours 32.5%, Karvonen&#x27;s 52.1%</code></pre>
 
 Karvonen's model makes a legal move in 99.6% of the positions and the player's own move in more than half of
-them. Ours, with the same architecture and 550 times less training, is legal 89.5% of the time, and almost all
-of its mistakes are moves that no piece can make. What it lacks is the board, not the notation.
+them. Ours, with the same architecture and 550 times less training, is legal 89.5% of the time, and more than eight in ten of its mistakes are moves that no piece can make. What it lacks is the board, not the notation.
 
 <p class="takeaway" markdown="1">The same 25 million parameters, 550 times more training: from nine legal moves in ten to all but a few in a
 thousand.</p>
@@ -1266,7 +1263,7 @@ if len(wins):
 
 <pre class="tfs-printed" markdown="0"><code>Karvonen&#x27;s, 72 hours: 1. e4 f5 2. exf5 a6 3. Qh5+ g6 4. fxg6 Nc6 5. g7#</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-07.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-07.png" alt="Checkmate in five moves. The board after 9 plies, White in capitals and Black in small letters: White&#x27;s pawn has reached g7 and opened the queen&#x27;s check from h5 to the black king on e8" loading="lazy">
 
 ## 11. Where is the board?
 
@@ -1387,7 +1384,7 @@ best_rows = probes.loc[probes.groupby("model")["occupied squares"].idxmax()]
 table(best_rows.set_index("model").loc[list(MODELS)].reset_index(), digits=3)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-08.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-08.png" alt="In Karvonen&#x27;s model the board can be read almost entirely after layer 6. The probe&#x27;s accuracy on occupied squares, layer by layer: 0.52 at every layer of the untrained model; up to 0.69 at layer 8 of ours, trained for 25 minutes; 0.97 at layer 6 of Karvonen&#x27;s, trained for 72 hours, and slightly less after it" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">layer</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">all squares</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">occupied squares</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">whole board right</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">untrained</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.769</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.523</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.055</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ours, 25 minutes</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.842</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.691</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.113</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Karvonen&#x27;s, 72 hours</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.984</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.972</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.523</td></tr></tbody></table></div>
 
@@ -1419,7 +1416,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/output-09.png" alt="Output of the code above" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/output-09.png" alt="The probe on our model gets a single pawn wrong. Left, the real board. Centre, the board read from our model after layer 6, with a4 and a2 framed: it leaves on a2 the pawn that is already on a4. Right, the board read from Karvonen&#x27;s model, without errors" loading="lazy">
 
 Karvonen's model reads this position without a mistake. Ours gets all of it but one pawn, and the mistake is telling: the pawn went from a2 to a4 long ago, and our probe still finds it on a2, its square at the start of the game.
 
