@@ -38,6 +38,8 @@
           button.disabled = false;
           button.textContent = {{ c.send | jsonify }};
           if (ok) form.reset();
+          // Google learns that a letter has gone, not what it says (scripts/count.liquid)
+          if (ok && window.gtag) gtag('event', 'generate_lead');
           location.replace(ok ? '#sent' : '#failed');
           document.getElementById(ok ? 'sent' : 'failed').focus({ preventScroll: true });
         });

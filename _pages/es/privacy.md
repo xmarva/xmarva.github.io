@@ -1,0 +1,38 @@
+---
+layout: page
+title: privacidad
+permalink: /es/privacy/
+seo_title: Privacidad
+full_title: Privacidad en Models of Mind
+seo_description: "Cómo cuenta sus visitas el blog Models of Mind, qué carga una página desde otros servidores y qué pasa con un mensaje enviado desde el formulario."
+---
+
+<div class="privacy" markdown="1">
+
+# Privacidad
+
+Aquí no hay publicidad. El blog cuenta las visitas y me hace llegar sus mensajes.
+
+## Visitas
+
+Cloudflare almacena el blog y lo entrega. Para ello trata su dirección IP y lo que su navegador dice de sí mismo. Le indica al blog desde qué país lo visita, para que la página se abra en su idioma, y cuenta las visitas [sin cookies](https://www.cloudflare.com/web-analytics/).
+
+A quienes lo visitan desde el Espacio Económico Europeo, el Reino Unido y Suiza el blog no les carga Google Analytics ni les instala cookies. En los demás países también cuenta las visitas Google Analytics. Instala cookies que duran hasta dos años y permiten distinguir a quien vuelve de quien entra por primera vez. Google recibe la dirección de la página, el sitio desde el que usted llegó, su ubicación aproximada, su dispositivo y navegador, qué enlaces a otros sitios y archivos abrió y hasta dónde se desplazó por la página. Sus funciones publicitarias están desactivadas, y los datos vinculados a las cookies se borran 14 meses después de su última visita. Google explica [cómo usa esos datos](https://policies.google.com/technologies/partner-sites?hl=es).
+
+Si no quiere que se cuenten sus visitas, bloquee las cookies de este sitio en su navegador o instale [el complemento de Google](https://tools.google.com/dlpage/gaoptout?hl=es).
+
+## Lo que llega de otros servidores
+
+Las fuentes tipográficas vienen de [Google Fonts](https://developers.google.com/fonts/faq/privacy) y el código que mueve los menús y las fórmulas, de [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net). Su navegador se los pide directamente, así que ambos ven su dirección IP, lea desde el país que lea. No instalan cookies.
+
+Cuando busca un modelo en la [calculadora de caché KV](/tools/kv-cache-calculator/), su navegador envía lo que escribe a [Hugging Face](https://huggingface.co/privacy).
+
+Su preferencia por el tema claro u oscuro se queda en su navegador.
+
+## Mensajes
+
+El formulario me envía su nombre, su dirección y su mensaje. Pasan por Cloudflare, y el blog no guarda ninguna copia. Google Analytics sabe que se envió un mensaje, pero no lo que dice. Uso la dirección solo para responderle.
+
+Si quiere que borre un mensaje o saber qué datos suyos tengo, escriba a [eva@evakoroleva.com](mailto:eva@evakoroleva.com).
+
+</div>

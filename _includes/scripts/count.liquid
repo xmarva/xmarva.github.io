@@ -1,0 +1,31 @@
+{% comment %}
+  Google Analytics. It sets cookies, so it is not loaded where the law asks for consent first: in the European Economic
+  Area with its overseas regions, the United Kingdom and Switzerland. Those visits are counted by Cloudflare Web Analytics,
+  which needs no cookies. Automated browsers and copies of the site on other addresses are not counted either.
+  /privacy/ describes this in every language: change them together.
+{% endcomment %}
+{% if site.google_analytics and jekyll.environment == 'production' %}
+  <script>
+    (function () {
+      if (location.origin !== {{ site.url | jsonify }} || navigator.webdriver) return;
+      var consent = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH AX GF GP MF MQ RE YT'.split(' ');
+      // the country of the visitor as Cloudflare sees it: XX and T1 (Tor) mean that it is unknown
+      fetch('/cdn-cgi/trace')
+        .then(function (r) { return r.text(); })
+        .then(function (text) {
+          var country = /^loc=(?!XX)([A-Z]{2})$/m.exec(text);
+          if (!country || consent.includes(country[1])) return;
+          window.dataLayer = [];
+          // Google reads the `arguments` object itself, not an array
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', '{{ site.google_analytics }}', { allow_google_signals: false, allow_ad_personalization_signals: false });
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.src = 'https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}';
+          document.head.append(tag);
+        })
+        .catch(function () {});
+    })();
+  </script>
+{% endif %}
