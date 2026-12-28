@@ -23,7 +23,7 @@ A esa célula simulada le llegaban impulsos por 1278 sinapsis, y contestaba con 
 
 Hicieron falta siete capas. Una red convolucional temporal con 128 canales en cada capa reprodujo al milisegundo los impulsos y el voltaje de la célula. Después los autores apagaron un solo tipo de receptor en las dendritas del modelo, el NMDA, y bastó con una red de una única capa oculta<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Beniaguev, D., Segev, I., &amp; London, M. (2021). Single cortical neurons as deep artificial neural networks. Neuron, 109(17), 2727–2739. Preprint: bioRxiv 613141. Data: NMDA test data and NMDA train data, CC BY-SA 4.0.">1</a>]</sup>.
 
-Todas las redes artificiales que usted ha usado, del perceptrón a GPT, están hechas sobre todo de una misma pieza, que multiplica las entradas por unos pesos, las suma en un solo sitio y pasa el resultado por un umbral.
+Todas las redes artificiales que usted ha usado, del perceptrón a GPT, están hechas sobre todo de una misma pieza, que multiplica cada entrada por su peso, un número que dice cuánto cuenta esa entrada, suma los productos en un solo punto y compara el total con un umbral.
 
 McCulloch y Pitts la propusieron en 1943 como modelo de una célula nerviosa. Según el resultado de Jerusalén, la célula de verdad hace el trabajo de toda una pila de esas piezas, y hasta se sabe qué parte de ella es la responsable.
 
@@ -31,7 +31,7 @@ En esta lección desmontamos las dos neuronas, la artificial y la biológica. Em
 
 Después abriremos la célula simulada, veremos correr los impulsos NMDA por sus ramas, cargaremos la red de Jerusalén en PyTorch y mediremos qué se gana con la profundidad. Y luego vendrá la otra mitad de la analogía, el aprendizaje.
 
-La retropropagación entrega a cada sinapsis su parte exacta del error, y en el cerebro no se conoce ningún cableado capaz de hacer ese reparto. Hay dos reglas más baratas, la retroalimentación al azar y la de Hebb, que aun así aprenden, y comprobaremos hasta dónde llega cada una.
+La retropropagación entrega a cada sinapsis su parte exacta del error, y en el cerebro no se conoce ningún cableado capaz de hacer ese reparto. Hay dos reglas más baratas, la retroalimentación aleatoria y la regla de Hebb, que aun así aprenden, y comprobaremos hasta dónde llega cada una.
 
 <aside class="tldr" markdown="1">
 <p class="tldr-label">En pocas palabras</p>
@@ -40,12 +40,12 @@ Una neurona artificial suma sus entradas en un punto; una neurona de la corteza 
 
 Para copiar milisegundo a milisegundo una célula piramidal simulada hace falta una red convolucional temporal de siete capas, porque los receptores NMDA vuelven no lineales sus ramas. Sin ellos, una sola capa oculta lo hace casi igual de bien.
 
-El cerebro no puede ejecutar la retropropagación tal como está escrita. Sin embargo, con retroalimentación al azar una red llega casi al mismo sitio, y las reglas de Hebb encuentran la estructura de las fotografías.
+El cerebro no puede ejecutar la retropropagación tal como está escrita. Sin embargo, con una retroalimentación aleatoria una red llega casi al mismo resultado, y las reglas de Hebb encuentran la estructura de las fotografías.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">0,9917</span><span class="stat-label">es la AUC de la red de siete capas que hace de neurona de la corteza, milisegundo a milisegundo</span></div>
 <div class="stat"><span class="stat-value">5 capas</span><span class="stat-label">necesita la célula con receptores NMDA para bajar al error que una sola capa alcanza sin ellos</span></div>
-<div class="stat"><span class="stat-value">85,7%</span><span class="stat-label">de aciertos en Fashion-MNIST con retroalimentación al azar; la retropropagación llega al 86,6%</span></div>
+<div class="stat"><span class="stat-value">85,7%</span><span class="stat-label">de aciertos en Fashion-MNIST con retroalimentación aleatoria; la retropropagación llega al 86,6%</span></div>
 </div>
 
 </aside>
@@ -60,7 +60,7 @@ El cerebro no puede ejecutar la retropropagación tal como está escrita. Sin em
 3. Ajustar un modelo lineal del árbol dendrítico y ver hasta dónde llega una suma ponderada de las entradas.
 4. Escribir en PyTorch la red convolucional temporal de Beniaguev, Segev y London, cargarle los pesos que entrenaron ellos y obtener la exactitud que publicaron.
 5. Comparar 174 redes que los autores entrenaron para copiar células con receptores NMDA y sin ellos, y entrenar dos propias.
-6. Entrenar una misma red con retropropagación, con alineación por retroalimentación y con alineación directa, y ver cómo sus pesos de ida van girando hacia unas matrices puestas al azar.
+6. Entrenar una misma red con retropropagación, con alineación por retroalimentación y con alineación directa, y ver cómo sus pesos hacia adelante se van alineando con unas matrices aleatorias.
 7. Dejar que las reglas de Hebb encuentren las componentes principales de unas fotografías, y que la codificación dispersa encuentre campos receptivos como los de la corteza visual.
 
 **Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; los datos de la simulación ya van adjuntos al notebook.
@@ -134,9 +134,9 @@ for name in ["KAGGLE_USERNAME", "KAGGLE_KEY"]:  # Colab and laptops: kagglehub r
 
 La neurona artificial es una suma ponderada y un umbral. McCulloch y Pitts la formularon en 1943 como modelo lógico de una célula nerviosa, con el argumento de que *«dado el carácter de “todo o nada” de la actividad nerviosa, los sucesos neuronales y las relaciones entre ellos se pueden tratar con la lógica proposicional»*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: McCulloch, W. S., &amp; Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity. Bulletin of Mathematical Biophysics, 5(4), 115–133.">2</a>]</sup>.
 
-Sus unidades no podían aprender, porque uno de sus cinco supuestos era que *«la estructura de la red no cambia con el tiempo»*. Rosenblatt hizo entrenables los pesos en 1958, y esa misma unidad, con una función suave en lugar del umbral brusco, llena todas las capas de una red moderna.
+Sus unidades no podían aprender, porque uno de sus cinco supuestos era que *«la estructura de la red no cambia con el tiempo»*. Rosenblatt hizo entrenables los pesos en 1958, y esa misma unidad, con una función suave en lugar del umbral brusco, forma todas las capas de una red moderna.
 
-La neurona biológica es una célula, y bastante rara. Para los ingenieros, este es el mínimo de anatomía que pide la lección. Una neurona recibe sus entradas en las **sinapsis**, los puntos de contacto donde el axón de otra célula suelta un transmisor químico.
+La neurona biológica es una célula, y bastante rara. Este es el mínimo de anatomía que un ingeniero necesita para la lección. Una neurona recibe sus entradas en las **sinapsis**, los puntos de contacto donde el axón de otra célula suelta un transmisor químico.
 
 La mayoría de las sinapsis están en las **dendritas**, un árbol ramificado que brota del cuerpo de la célula, el **soma**. Cada entrada empuja un poco el voltaje de la membrana, hacia arriba si la sinapsis es excitatoria y hacia abajo si es inhibitoria.
 
@@ -144,14 +144,14 @@ Cuando el voltaje cerca del soma cruza un umbral, la célula dispara un **potenc
 
 La neurona puntual del machine learning trata las dendritas como cables pasivos que llevan todas las entradas a un único punto de suma. Las de verdad trabajan bastante más. Las sinapsis excitatorias de la corteza liberan glutamato, que abre dos clases de receptores.
 
-Los receptores **AMPA** dejan pasar la corriente enseguida, sea cual sea el voltaje. Los **NMDA** tienen metido en el poro un ion de magnesio, que solo se marcha cuando la membrana de alrededor ya está despolarizada, es decir, con el voltaje por encima del de reposo<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Jahr, C. E., &amp; Stevens, C. F. (1990). Voltage dependence of NMDA-activated macroscopic conductances predicted by single-channel kinetics. Journal of Neuroscience, 10(9), 3178–3182.">3</a>]</sup>.
+Los receptores **AMPA** dejan pasar la corriente enseguida, sea cual sea el voltaje. Los **NMDA** tienen el poro tapado por un ion de magnesio, que solo sale cuando la membrana de alrededor ya está despolarizada, es decir, con el voltaje por encima del de reposo<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Jahr, C. E., &amp; Stevens, C. F. (1990). Voltage dependence of NMDA-activated macroscopic conductances predicted by single-channel kinetics. Journal of Neuroscience, 10(9), 3178–3182.">3</a>]</sup>.
 
-Por un receptor NMDA pasa corriente cuando llega su propio glutamato *y* además su vecindario ya está excitado. Eso es multiplicar dos señales en un punto de la membrana.
+Por un receptor NMDA pasa corriente cuando le llega su propio glutamato *y*, además, la zona que lo rodea ya está excitada. Eso equivale a multiplicar dos señales en un punto de la membrana.
 
-Si en una rama fina se activan bastantes sinapsis cercanas, prende en ella un **impulso NMDA** local, una meseta de decenas de milisegundos, dispare o no el soma<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Schiller, J., Major, G., Koester, H. J., &amp; Schiller, Y. (2000). NMDA spikes in basal dendrites of cortical pyramidal neurons. Nature, 404, 285–289.">4</a>]</sup>.
+Si en una rama fina se activan bastantes sinapsis cercanas, se desencadena en ella un **impulso NMDA** local, una meseta de voltaje que dura decenas de milisegundos, dispare o no el soma<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Schiller, J., Major, G., Koester, H. J., &amp; Schiller, Y. (2000). NMDA spikes in basal dendrites of cortical pyramidal neurons. Nature, 404, 285–289.">4</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/02/es/point-vs-cell-light.png" width="760" alt="Dos modelos de neurona. A la izquierda, la unidad de las redes artificiales desde McCulloch y Pitts, donde las entradas se ponderan, se suman en un solo sitio y pasan por un umbral. A la derecha, una célula piramidal de la capa 5 de una simulación de la corteza, con las dendritas basales cerca del cuerpo de la célula y una larga dendrita apical que sube. Cada uno de sus 639 segmentos dendríticos recibe sinapsis excitatorias e inhibitorias, y los receptores NMDA hacen no lineales las propias dendritas: cuando la membrana se despolariza, el magnesio sale del poro del receptor y la corriente crece, de modo que una rama puede disparar un impulso local por su cuenta" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/es/point-vs-cell-dark.png" width="760" alt="Dos modelos de neurona. A la izquierda, la unidad de las redes artificiales desde McCulloch y Pitts, donde las entradas se ponderan, se suman en un solo sitio y pasan por un umbral. A la derecha, una célula piramidal de la capa 5 de una simulación de la corteza, con las dendritas basales cerca del cuerpo de la célula y una larga dendrita apical que sube. Cada uno de sus 639 segmentos dendríticos recibe sinapsis excitatorias e inhibitorias, y los receptores NMDA hacen no lineales las propias dendritas: cuando la membrana se despolariza, el magnesio sale del poro del receptor y la corriente crece, de modo que una rama puede disparar un impulso local por su cuenta" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/02/es/point-vs-cell-light.png" width="760" alt="Dos modelos de neurona. A la izquierda, la unidad de las redes artificiales desde McCulloch y Pitts, donde las entradas se ponderan, se suman en un solo punto y el total se compara con un umbral. A la derecha, una célula piramidal de la capa 5 de una simulación de la corteza, con las dendritas basales cerca del cuerpo de la célula y una larga dendrita apical que sube. Cada uno de sus 639 segmentos dendríticos recibe sinapsis excitatorias e inhibitorias, y los receptores NMDA hacen no lineales las propias dendritas: cuando la membrana se despolariza, el magnesio sale del poro del receptor y la corriente crece, de modo que una rama puede disparar un impulso local por su cuenta" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/es/point-vs-cell-dark.png" width="760" alt="Dos modelos de neurona. A la izquierda, la unidad de las redes artificiales desde McCulloch y Pitts, donde las entradas se ponderan, se suman en un solo punto y el total se compara con un umbral. A la derecha, una célula piramidal de la capa 5 de una simulación de la corteza, con las dendritas basales cerca del cuerpo de la célula y una larga dendrita apical que sube. Cada uno de sus 639 segmentos dendríticos recibe sinapsis excitatorias e inhibitorias, y los receptores NMDA hacen no lineales las propias dendritas: cuando la membrana se despolariza, el magnesio sale del poro del receptor y la corriente crece, de modo que una rama puede disparar un impulso local por su cuenta" loading="lazy">
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para neurocientíficos</p>
@@ -162,7 +162,7 @@ En esta sección no hay nada que le sorprenda. Lo que añade la lección es la d
 ## 2. Registros de una neurona humana
 {: id="2-a-human-neuron-recorded"}
 
-Las neuronas humanas que se investigan salen del quirófano. Cuando se opera una epilepsia o un tumor, a veces hay que quitar corteza sana que está en el camino, y algunos pacientes la donan. En el Allen Institute for Brain Science mantienen vivo ese tejido durante horas, cortado en láminas finas.
+Las neuronas humanas que se investigan salen del quirófano. Cuando se opera una epilepsia o un tumor, a veces hay que extirpar corteza sana para llegar a la zona enferma, y algunos pacientes la donan. En el Allen Institute for Brain Science mantienen vivo ese tejido durante horas, cortado en láminas finas.
 
 Sobre la membrana de una neurona se sella una pipeta de vidrio, por ella se inyectan escalones de corriente y el voltaje se registra 50 000 veces por segundo. Luego se rellena la célula con un colorante, se fotografía y se traza su forma en tres dimensiones. Todo acaba en una base de datos pública, la [Allen Cell Types Database](https://celltypes.brain-map.org).
 
@@ -219,9 +219,9 @@ tag__apical              intact
 nr__reconstruction_type  full
 recordings 12.8 MB, shape 0.56 MB</code></pre>
 
-La forma viene en un archivo SWC, el formato de texto en que los neuroanatomistas guardan las células trazadas. Cada fila es un punto del trazado, con su tipo (soma, axón, dendrita basal, dendrita apical), sus coordenadas x, y, z en micrómetros, su radio y la fila del punto del que cuelga. Enlazadas así, las filas forman un árbol.
+La forma viene en un archivo SWC, el formato de texto en que los neuroanatomistas guardan las células trazadas. Cada fila es un punto del trazado, con su tipo (soma, axón, dendrita basal, dendrita apical), sus coordenadas x, y, z en micrómetros, su radio y el número de fila del punto anterior, al que va unido. Enlazadas así, las filas forman un árbol.
 
-Al cortar las láminas, toda neurona pierde algo, y lo que más sufre es el axón, que llega lejos. Las dendritas de esta célula están trazadas por completo, y la apical está intacta.
+Al cortar las láminas, toda neurona pierde algo, y la peor parte se la lleva el axón, que llega muy lejos. Las dendritas de esta célula están trazadas por completo, y la apical está intacta.
 
 ```python
 shape = pd.read_csv(
@@ -271,7 +271,7 @@ plt.show()
 basal dendrite   2.2 mm of cable
 apical dendrite  3.9 mm of cable</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/es/output-01.png" alt="Una neurona piramidal del lóbulo temporal humano. En rojo, la dendrita apical, que se aleja hacia arriba en un tronco muy largo; en violeta, las dendritas basales, alrededor del soma; en gris, el trozo de axón que se salvó en la lámina" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/es/output-01.png" alt="Una neurona piramidal del lóbulo temporal humano. En rojo, la dendrita apical, que se aleja hacia arriba en un tronco muy largo; en violeta, las dendritas basales, alrededor del soma; en gris, el trozo de axón que quedó en la lámina" loading="lazy">
 
 En esta sola célula caben seis milímetros de dendritas, 2,2 de basales y 3,9 de apicales. La dendrita apical sube hacia la superficie de la corteza, y las basales se abren alrededor del soma. Por todo ese árbol se reparten los miles de sinapsis de la célula.
 
@@ -420,7 +420,7 @@ Cuando el voltaje alcanza un umbral θ, el modelo anota un impulso y devuelve el
 
 $$\tau \frac{du}{dt} = -(u - u_\text{reposo}) + R\,I(t), \qquad u \ge \theta \;\Rightarrow\; \text{impulso},\; u \leftarrow u_\text{reinicio}.$$
 
-$$R$$ es la resistencia de la membrana, y una corriente $$I$$ mantenida el tiempo suficiente mueve el voltaje en $$R I$$. El condensador con fuga es de Louis Lapicque, que lo sacó en 1907 de sus experimentos con nervios de rana. En su artículo no hay impulso ni reinicio; se los colgaron décadas después, junto con el nombre de «integración y disparo»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Brunel, N., &amp; van Rossum, M. C. W. (2007). Lapicque&#x27;s 1907 paper: from frogs to integrate-and-fire. Biological Cybernetics, 97, 337–339.">5</a>]</sup>.
+$$R$$ es la resistencia de la membrana, y una corriente $$I$$ mantenida el tiempo suficiente mueve el voltaje en $$R I$$. El condensador con fuga es de Louis Lapicque, que lo dedujo en 1907 de sus experimentos con nervios de rana. En su artículo no hay impulso ni reinicio; se añadieron décadas después, junto con el nombre de «integración y disparo»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Brunel, N., &amp; van Rossum, M. C. W. (2007). Lapicque&#x27;s 1907 paper: from frogs to integrate-and-fire. Biological Cybernetics, 97, 337–339.">5</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/02/es/lif-light.png" width="760" alt="La neurona de integración y disparo con fuga. Con un escalón de corriente el voltaje sube por una curva de carga hacia un umbral; al alcanzarlo, el modelo emite un impulso, el voltaje se reinicia y la carga empieza otra vez. Cuatro impulsos en 160 milisegundos" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/es/lif-dark.png" width="760" alt="La neurona de integración y disparo con fuga. Con un escalón de corriente el voltaje sube por una curva de carga hacia un umbral; al alcanzarlo, el modelo emite un impulso, el voltaje se reinicia y la carga empieza otra vez. Cuatro impulsos en 160 milisegundos" loading="lazy">
@@ -449,11 +449,11 @@ print(f"R = {R * 1000:.0f} MΩ, τ = {TAU * 1000:.1f} ms, rest = {REST:.1f} mV")
   50 pA moves the voltage by +14.8 mV
 R = 250 MΩ, τ = 24.1 ms, rest = -60.4 mV</code></pre>
 
-La membrana no es del todo una resistencia. Si se le sacan 30 pA a la célula, el voltaje baja 6,3 mV; si se le meten 50 pA, sube 14,8 mV, alrededor de un 40% más por picoamperio, porque los canales iónicos de la membrana se abren y se cierran según el voltaje.
+La membrana no es del todo una resistencia. Con una corriente de −30 pA el voltaje baja 6,3 mV, y con una de 50 pA sube 14,8 mV, alrededor de un 40% más por picoamperio, porque los canales iónicos de la membrana se abren y se cierran según el voltaje.
 
 La recta que pasa entre los cuatro escalones da 250 MΩ. La curva de carga da τ = 24 ms, lo que tarda la membrana en recorrer el 63% del camino hasta su nuevo voltaje.
 
-El umbral tiene más trampa. Si lo ponemos donde empiezan los impulsos reales, cerca de −35 mV, el modelo necesita unos 100 pA para disparar, muy por encima de los 60 pA que le bastan a la célula.
+El umbral es más delicado. Si lo ponemos donde empiezan los impulsos reales, cerca de −35 mV, el modelo necesita unos 100 pA para disparar, muy por encima de los 60 pA que le bastan a la célula.
 
 Por eso fijamos la θ del modelo a partir de la corriente con la que la célula empieza a disparar, su **reobase**: $$\theta = u_\text{reposo} + R \cdot 60$$ pA. El reinicio lo ponemos en el valle que sigue a cada impulso, y un período refractario de 2 ms mantiene callado al modelo justo después de disparar.
 
@@ -663,7 +663,7 @@ plt.show()
 
 Con 36 pA más por impulso y 200 ms de decaimiento, el modelo se queda a dos impulsos de la célula, como mucho, en todas las corrientes de 70 a 210 pA, y su ritmo se frena como el de ella, solo que un poco tarde.
 
-Con 210 pA, los primeros intervalos del modelo son de 7, 8 y 12 ms, y los de la célula, de 12, 30 y 37; después los dos se instalan en los cuarenta y tantos. En el trazado de 130 pA los impulsos del modelo y los de la célula se van separando, unos veinte milisegundos más cada vez, aunque el paso general es parecido.
+Con 210 pA, los primeros intervalos del modelo son de 7, 8 y 12 ms, y los de la célula, de 12, 30 y 37; después los dos se estabilizan entre 40 y 50 ms. En el trazado de 130 pA los impulsos del modelo y los de la célula se van separando, unos veinte milisegundos más cada vez, aunque el paso general es parecido.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para ingenieros</p>
@@ -671,18 +671,18 @@ Con 210 pA, los primeros intervalos del modelo son de 7, 8 y 12 ms, y los de la 
 La corriente de adaptación es un estado recurrente con una constante de tiempo de 200 ms, larga al lado de un impulso. Lo que la célula contesta al presente depende de cuánto ha disparado en los últimos cientos de milisegundos. Una neurona puntual de una red feed-forward no tiene ninguna memoria de esa clase.
 </div>
 
-Un modelo con dos variables de estado ya acierta con los disparos de una célula humana cuando se le inyectan escalones de corriente en el soma. Es la prueba más amable que se le puede poner a un modelo de neurona. En el cerebro la entrada llega en miles de pulsos diminutos repartidos por un milímetro de dendrita, y la gran distancia se abre en lo que las dendritas hacen con ellos.
+Un modelo con dos variables de estado ya reproduce los disparos de una célula humana cuando se le inyectan escalones de corriente en el soma. Es la prueba más fácil que se le puede poner a un modelo de neurona. En el cerebro la entrada llega en miles de pulsos diminutos repartidos por un milímetro de dendrita, y la gran diferencia está en lo que las dendritas hacen con ellos.
 
 ## 4. Una neurona de la corteza en la computadora
 {: id="4-a-cortical-neuron-in-a-computer"}
 
 Nadie puede registrar a la vez todas las sinapsis de una neurona viva. Beniaguev y sus colegas usaron una célula en la que se conocen todas, porque es una simulación.
 
-El modelo es la célula piramidal de la capa 5 de la corteza somatosensorial de la rata que construyó Etay Hay<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Hay, E., Hill, S., Schürmann, F., Markram, H., &amp; Segev, I. (2011). Models of neocortical layer 5b pyramidal cells capturing a wide range of dendritic and perisomatic active properties. PLoS Computational Biology, 7(7), e1002107.">7</a>]</sup>. Parte de una forma reconstruida, con las dendritas cortadas en 639 compartimentos, cada uno con una docena de tipos de canales iónicos, y está afinado para reproducir registros del soma y de las dendritas de células reales.
+El modelo es la célula piramidal de la capa 5 de la corteza somatosensorial de la rata que construyó Etay Hay<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Hay, E., Hill, S., Schürmann, F., Markram, H., &amp; Segev, I. (2011). Models of neocortical layer 5b pyramidal cells capturing a wide range of dendritic and perisomatic active properties. PLoS Computational Biology, 7(7), e1002107.">7</a>]</sup>. Parte de una forma reconstruida, con las dendritas cortadas en 639 compartimentos, cada uno con una docena de tipos de canales iónicos, y está ajustado para reproducir registros del soma y de las dendritas de células reales.
 
 Sus ecuaciones las resuelve el simulador NEURON, a pasos de una fracción de milisegundo y de manera muy parecida a como Hodgkin y Huxley resolvieron las suyas para el axón del calamar.
 
-Cada uno de los 639 segmentos dendríticos recibe una sinapsis excitatoria, con receptores AMPA y NMDA, y otra inhibitoria, 1278 entradas en total. Las alimentan trenes de impulsos al azar cuya frecuencia sumada equivale a la de unas 8000 sinapsis excitatorias a 1 Hz y 2000 inhibitorias a 4 Hz.
+Cada uno de los 639 segmentos dendríticos recibe una sinapsis excitatoria, con receptores AMPA y NMDA, y otra inhibitoria, 1278 entradas en total. Las alimentan trenes de impulsos aleatorios cuya frecuencia sumada equivale a la de unas 8000 sinapsis excitatorias a 1 Hz y 2000 inhibitorias a 4 Hz.
 
 La simulación anota una vez por milisegundo lo que ocurre en el soma, el voltaje y los impulsos. Los autores subieron a Kaggle decenas de horas de esa vida simulada, con licencia CC BY-SA 4.0. Usamos dos archivos de prueba, que suman 256 simulaciones de seis segundos, la red que entrenaron los autores y diez archivos de entrenamiento.
 
@@ -834,7 +834,7 @@ plt.show()
 
 Cada punto es un impulso presináptico, uno que llega a una sinapsis. Los de color ámbar excitan su segmento y los violeta lo inhiben; en cada franja van primero los segmentos basales, ordenados por su distancia al soma, y después los apicales.
 
-La entrada parece ruido, y estadísticamente lo es, impulsos al azar con frecuencias que derivan despacio a lo largo de los seis segundos. La célula la convierte en una docena de impulsos.
+La entrada parece ruido, y estadísticamente lo es, impulsos aleatorios con frecuencias que varían despacio a lo largo de los seis segundos. La célula la convierte en una docena de impulsos.
 
 Los archivos de prueba guardan también el voltaje dentro de cada uno de los 639 segmentos, algo que ningún experimento podría registrar. Para ver cosas así se hacen las simulaciones.
 
@@ -916,18 +916,18 @@ plt.show()
 
 Cuarenta milisegundos antes del impulso el árbol está tranquilo. Veinte antes, varias ramas del penacho, en lo más alto, rondan ya los −20 mV. Sus sinapsis han encendido impulsos NMDA a un milímetro del soma, que todavía no nota nada.
 
-En el momento del impulso el voltaje es máximo alrededor del soma, y el potencial de acción inunda de vuelta las dendritas basales. Diez milisegundos después le toca al largo tronco apical, y a los treinta todo el árbol ha vuelto a la calma.
+En el momento del impulso el voltaje es máximo alrededor del soma, y el potencial de acción se propaga hacia atrás por las dendritas basales. Diez milisegundos después le toca al largo tronco apical, y a los treinta todo el árbol ha vuelto a la calma.
 
 El modelo de Hay se construyó para reproducir esta clase de conversación entre los dos extremos de la célula.
 
-En neuronas reales de la capa 5, Matthew Larkum y sus colegas vieron que un impulso que vuelve del soma, si coincide con una entrada al penacho con pocos milisegundos de diferencia, hace saltar un impulso de calcio cerca de lo alto del tronco, y la célula emite una ráfaga<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Larkum, M. E., Zhu, J. J., &amp; Sakmann, B. (1999). A new cellular mechanism for coupling inputs arriving at different cortical layers. Nature, 398, 338–341.">8</a>]</sup>.
+En neuronas reales de la capa 5, Matthew Larkum y sus colegas vieron que un impulso que vuelve del soma, si coincide con una entrada al penacho con pocos milisegundos de diferencia, desencadena un impulso de calcio cerca de lo alto del tronco, y la célula emite una ráfaga<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Larkum, M. E., Zhu, J. J., &amp; Sakmann, B. (1999). A new cellular mechanism for coupling inputs arriving at different cortical layers. Nature, 398, 338–341.">8</a>]</sup>.
 
-Cuando la entrada de arriba y la de abajo llegan juntas, obtienen una respuesta especial, la ráfaga, que ninguna de las dos arranca por separado.
+Cuando la entrada de arriba y la de abajo llegan juntas, provocan una respuesta especial, la ráfaga, que ninguna de las dos consigue por separado.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para psicólogos</p>
 
-Una sola neurona ya toma una decisión, la de si han llegado bastantes entradas de las que importan, lo bastante juntas y en los lugares adecuados. Un impulso en el soma es el final de una votación que se hace rama por rama.
+Una sola neurona ya toma una decisión, la de si han llegado suficientes entradas importantes, lo bastante juntas y en los lugares adecuados. Un impulso en el soma es el final de una votación que se hace rama por rama.
 </div>
 
 ## 5. Hasta dónde llega una suma ponderada
@@ -1057,7 +1057,7 @@ penalty 10: 0.590 of held-out training voltage explained</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">spikes AUC</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">spikes caught at 0.1% false alarms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">voltage explained</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.9373</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0420</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.7310</td></tr></tbody></table></div>
 
-La suma ponderada sale airosa con el voltaje, un 73% de la varianza, y mal parada con los impulsos. Una AUC de 0,94 suena a mucho, pero con una falsa alarma por cada mil milisegundos tranquilos el modelo solo detecta el 4% de los impulsos.
+La suma ponderada funciona bien con el voltaje, del que explica un 73% de la varianza, y mal con los impulsos. Una AUC de 0,94 suena a mucho, pero con una falsa alarma por cada mil milisegundos tranquilos el modelo solo detecta el 4% de los impulsos.
 
 Su trazado, en la próxima figura, enseña por qué. Sigue las subidas y bajadas lentas del voltaje y aplana todos los picos, que es de donde salen los impulsos.
 
@@ -1198,7 +1198,7 @@ plt.show()
 
 El trasplante ha salido bien. En nuestras 256 simulaciones de prueba, la copia en PyTorch de la red de los autores logra una AUC de 0,9917 y explica el 94,4% del voltaje; el preprint del artículo da 0,9911 y 94,6%. Con un 0,1% de falsas alarmas detecta el 18% de los impulsos, cuatro veces más que el modelo lineal.
 
-En el trazado sube a los picos que el modelo lineal aplana, y su probabilidad de impulso salta donde hay impulsos de verdad y una vez más, cerca del final, donde no hay ninguno. Además es rápida, porque despacha en 12 segundos de una T4 los 1536 segundos de vida de la célula.
+En el trazado sube a los picos que el modelo lineal aplana, y su probabilidad de impulso salta donde hay impulsos de verdad y una vez más, cerca del final, donde no hay ninguno. Además es rápida, porque una T4 predice en 12 segundos los 1536 segundos de vida de la célula.
 
 ## 7. Para qué hace falta la profundidad
 {: id="7-where-the-depth-comes-from"}
@@ -1275,9 +1275,9 @@ Con receptores AMPA nada más, una red totalmente conectada de una capa oculta l
 
 Para que el error baje al nivel que en la célula AMPA alcanza una sola capa hacen falta cinco de convolución temporal. Incluso la mejor red para la célula completa, con siete capas (0,9926), queda por detrás de una de dos capas en la célula sin NMDA. La profundidad la exige el receptor que multiplica señales en las dendritas.
 
-Aquellas redes se entrenaron durante días. Nosotros podemos permitirnos minutos, y el siguiente experimento es una carrera limpia, con los mismos datos y los mismos cinco minutos de una T4 para una red de una sola capa y otra de siete.
+Aquellas redes se entrenaron durante días. Nosotros podemos permitirnos minutos, y el siguiente experimento es una carrera en igualdad de condiciones, con los mismos datos y los mismos cinco minutos de una T4 para una red de una sola capa y otra de siete.
 
-Las dos arrancan con pesos al azar, ven los mismos diez archivos de entrenamiento, 2,1 horas de la vida de la célula, y aprenden con AdamW y una tasa de aprendizaje que decae siguiendo un coseno. La pérdida es la del artículo, entropía cruzada binaria para los impulsos más 0,02 veces el error cuadrático del voltaje.
+Las dos arrancan con pesos aleatorios, ven los mismos diez archivos de entrenamiento, 2,1 horas de la vida de la célula, y aprenden con AdamW y una tasa de aprendizaje que decae siguiendo un coseno. La pérdida es la del artículo, entropía cruzada binaria para los impulsos más 0,02 veces el error cuadrático del voltaje.
 
 ```python
 def train_tcn(model, sims, minutes, lr=3e-3, batch=64, length=500):
@@ -1414,31 +1414,31 @@ Cada plantilla es un patrón que abarca el árbol entero. El filtro 89 da peso p
 
 Cerca del soma solo cuentan los últimos milisegundos; en las puntas de la dendrita apical todavía importa lo que llegó hace 30 o 40 ms. Es lo que cabe esperar de un cable largo, que retrasa y emborrona lo que entra por el extremo lejano.
 
-Los filtros 4 y 66 leen sobre todo la inhibición, cada uno con su propio reparto de pesos por el árbol, y a la excitación apenas le hacen caso. Los autores interpretan así la primera capa entera, y dicen que la integración sináptica en las ramas dendríticas *«podría entenderse como una comparación de patrones con un conjunto de plantillas espaciotemporales»*<sup class="cite">[<a href="#ref-1" id="cite-9" data-ref="1" aria-label="Referencia 1: Beniaguev, D., Segev, I., &amp; London, M. (2021). Single cortical neurons as deep artificial neural networks. Neuron, 109(17), 2727–2739. Preprint: bioRxiv 613141. Data: NMDA test data and NMDA train data, CC BY-SA 4.0.">1</a>]</sup>.
+Los filtros 4 y 66 leen sobre todo la inhibición, cada uno con su propia distribución de pesos por el árbol, y a la excitación apenas le hacen caso. Los autores interpretan así la primera capa entera, y dicen que la integración sináptica en las ramas dendríticas *«podría entenderse como una comparación de patrones con un conjunto de plantillas espaciotemporales»*<sup class="cite">[<a href="#ref-1" id="cite-9" data-ref="1" aria-label="Referencia 1: Beniaguev, D., Segev, I., &amp; London, M. (2021). Single cortical neurons as deep artificial neural networks. Neuron, 109(17), 2727–2739. Preprint: bioRxiv 613141. Data: NMDA test data and NMDA train data, CC BY-SA 4.0.">1</a>]</sup>.
 
 ## 9. Aprender sin retropropagación
 {: id="9-learning-without-backpropagation"}
 
-Hasta aquí las redes se han entrenado con retropropagación, el algoritmo que hay detrás de todas las redes modernas. Calcula, para cada peso, cuánto cambiaría el error si ese peso cambiara, y para eso manda el error hacia atrás por la red, capa a capa. En el camino de vuelta, cada capa multiplica el error por la traspuesta de sus propios pesos de ida.
+Hasta aquí las redes se han entrenado con retropropagación, el algoritmo que hay detrás de todas las redes modernas. Calcula, para cada peso, cuánto cambiaría el error si ese peso cambiara, y para eso propaga el error hacia atrás por la red, capa a capa. En el camino de vuelta, cada capa multiplica el error por la traspuesta de los mismos pesos con los que calculó su salida.
 
-En ese último paso protesta la biología. En el cerebro una sinapsis lleva las señales en un solo sentido, y una neurona no tiene cómo saber la fuerza de las sinapsis que su axón forma al otro lado.
+Ese último paso choca con la biología. En el cerebro una sinapsis lleva las señales en un solo sentido, y una neurona no tiene cómo saber la fuerza de las sinapsis que su axón forma al otro lado.
 
-Para que la retropropagación funcionara en el cerebro haría falta una vía de vuelta aparte, espejo de cada conexión de ida y con su misma fuerza, y las dos tendrían que seguir iguales mientras el aprendizaje las cambia. Stephen Grossberg lo llamó en 1987 el **problema del transporte de pesos** (weight transport problem).
+Para que la retropropagación funcionara en el cerebro haría falta una vía de retorno aparte, con una conexión de la misma fuerza por cada conexión hacia adelante, y las dos tendrían que seguir iguales mientras el aprendizaje las cambia. Stephen Grossberg lo llamó en 1987 el **problema del transporte de pesos** (weight transport problem).
 
 Dos años después Francis Crick señaló que la retropropagación, tomada al pie de la letra, necesita que la información viaje hacia atrás por los axones<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Crick, F. (1989). The recent excitement about neural networks. Nature, 337, 129–132.">9</a>]</sup>, y esa señalización retrógrada es demasiado lenta para la tarea. La corteza no tiene un cableado recíproco, punto a punto, como el que la retropropagación exige<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Lillicrap, T. P., Santoro, A., Marris, L., Akerman, C. J., &amp; Hinton, G. (2020). Backpropagation and the brain. Nature Reviews Neuroscience, 21, 335–346.">10</a>]</sup>.
 
-En 2016 Timothy Lillicrap y sus colegas probaron el sustituto más burdo. El error vuelve por una matriz $$B$$ *fija y al azar*, en lugar de $$W^\top$$, y $$B$$ no aprende nunca. Lo llamaron **alineación por retroalimentación** (feedback alignment), y funcionó. En MNIST se quedó en un 2,1% de error en la prueba, frente al 2,4% de la retropropagación<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Lillicrap, T. P., Cownden, D., Tweed, D. B., &amp; Akerman, C. J. (2016). Random synaptic feedback weights support error backpropagation for deep learning. Nature Communications, 7, 13276.">11</a>]</sup>.
+En 2016 Timothy Lillicrap y sus colegas probaron el sustituto más burdo. El error vuelve por una matriz $$B$$ *fija y aleatoria*, en lugar de $$W^\top$$, y $$B$$ no aprende nunca. Lo llamaron **alineación por retroalimentación** (feedback alignment), y funcionó. En MNIST se quedó en un 2,1% de error en la prueba, frente al 2,4% de la retropropagación<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Lillicrap, T. P., Cownden, D., Tweed, D. B., &amp; Akerman, C. J. (2016). Random synaptic feedback weights support error backpropagation for deep learning. Nature Communications, 7, 13276.">11</a>]</sup>.
 
-Ese mismo año Arild Nøkland fue más lejos con la **alineación directa por retroalimentación** (direct feedback alignment), que manda el error de la salida derecho a cada capa oculta, a través de una matriz al azar propia de cada una y sin ninguna cadena de capa en capa<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Nøkland, A. (2016). Direct feedback alignment provides learning in deep neural networks. NeurIPS 2016.">12</a>]</sup>.
+Ese mismo año Arild Nøkland fue más lejos con la **alineación directa por retroalimentación** (direct feedback alignment), que manda el error de la salida directamente a cada capa oculta, a través de una matriz aleatoria propia de cada una y sin ninguna cadena de capa en capa<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Nøkland, A. (2016). Direct feedback alignment provides learning in deep neural networks. NeurIPS 2016.">12</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/02/es/transport-light.png" width="760" alt="Tres maneras de devolver el error por una red con dos capas ocultas. La retropropagación lo baja por las traspuestas de los pesos de ida, y para eso el camino de vuelta tiene que conocer los pesos de ida. La alineación por retroalimentación lo baja por matrices B fijas y al azar. La alineación directa manda el error de la salida derecho a cada capa oculta, por una matriz propia, fija y al azar, D1 o D2" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/es/transport-dark.png" width="760" alt="Tres maneras de devolver el error por una red con dos capas ocultas. La retropropagación lo baja por las traspuestas de los pesos de ida, y para eso el camino de vuelta tiene que conocer los pesos de ida. La alineación por retroalimentación lo baja por matrices B fijas y al azar. La alineación directa manda el error de la salida derecho a cada capa oculta, por una matriz propia, fija y al azar, D1 o D2" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/02/es/transport-light.png" width="760" alt="Tres maneras de devolver el error por una red con dos capas ocultas. La retropropagación lo baja por las traspuestas de los pesos hacia adelante, y para eso el camino de retorno tiene que conocer esos pesos. La alineación por retroalimentación lo baja por matrices B fijas y aleatorias. La alineación directa manda el error de la salida directamente a cada capa oculta, por una matriz propia, fija y aleatoria, D1 o D2" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/02/es/transport-dark.png" width="760" alt="Tres maneras de devolver el error por una red con dos capas ocultas. La retropropagación lo baja por las traspuestas de los pesos hacia adelante, y para eso el camino de retorno tiene que conocer esos pesos. La alineación por retroalimentación lo baja por matrices B fijas y aleatorias. La alineación directa manda el error de la salida directamente a cada capa oculta, por una matriz propia, fija y aleatoria, D1 o D2" loading="lazy">
 
-¿Por qué iba a enseñar algo una retroalimentación al azar? La respuesta de Lillicrap es geométrica. Sirve cualquiera, con tal de que la señal que entrega apunte a menos de 90° de la que entregaría la retropropagación, porque entonces el ajuste sigue yendo, en promedio, cuesta abajo.
+¿Por qué habría de enseñar algo una retroalimentación aleatoria? La respuesta de Lillicrap es geométrica. Sirve cualquiera, con tal de que la señal que entrega apunte a menos de 90° de la que entregaría la retropropagación, porque entonces el ajuste sigue yendo, en promedio, cuesta abajo.
 
-Al principio una $$B$$ al azar está a unos 90°. Pero los pesos de ida aprenden de esa señal y acaban alineados con $$B$$, hasta que la retroalimentación se parece al gradiente verdadero lo bastante para servir.
+Al principio, con una $$B$$ aleatoria, el ángulo es de unos 90°. Pero los pesos hacia adelante aprenden de esa señal y acaban alineados con $$B$$, hasta que la retroalimentación se parece al gradiente verdadero lo bastante para servir.
 
-Escribimos a mano las cuatro reglas de aprendizaje, sin autograd, para una red con dos capas ocultas de 256 unidades tanh entrenada en Fashion-MNIST, 70 000 fotos pequeñas de ropa en diez clases. La cuarta regla es un control. Solo entrena la capa de salida y deja al azar las dos ocultas, y así se ve cuánto aporta lo que aprenden las ocultas.
+Escribimos a mano las cuatro reglas de aprendizaje, sin autograd, para una red con dos capas ocultas de 256 unidades tanh entrenada en Fashion-MNIST, 70 000 fotos pequeñas de ropa en diez clases. La cuarta regla es un control. Solo entrena la capa de salida y deja las dos ocultas con sus pesos aleatorios del principio, y así se ve cuánto aporta lo que aprenden las ocultas.
 
 ```python
 FASHION = "http://fashion-mnist.s3-website.eu-central-1.amazonaws.com"
@@ -1575,22 +1575,22 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/02/es/output-12.png" alt="Cuatro reglas de aprendizaje en Fashion-MNIST. A la izquierda, la exactitud en la prueba, época a época: en verde la retropropagación, en violeta la alineación por retroalimentación, en ámbar la alineación directa y en gris el control, que solo entrena la capa de salida. A la derecha, en grados, la línea continua da el ángulo entre los pesos de ida y la matriz de retroalimentación, y la discontinua, el que hay entre la señal de enseñanza y la que habría mandado la retropropagación. Los cuatro ángulos se van cerrando" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/es/output-12.png" alt="Cuatro reglas de aprendizaje en Fashion-MNIST. A la izquierda, la exactitud en la prueba, época a época: en verde la retropropagación, en violeta la alineación por retroalimentación, en ámbar la alineación directa y en gris el control, que solo entrena la capa de salida. A la derecha, en grados, la línea continua da el ángulo entre los pesos hacia adelante y la matriz de retroalimentación, y la discontinua, el que hay entre la señal de enseñanza y la que habría mandado la retropropagación. Los cuatro ángulos se van cerrando" loading="lazy">
 
-Las tres reglas que entrenan las capas ocultas terminan muy juntas al cabo de 20 épocas, la retropropagación con un 86,6%, la alineación por retroalimentación con un 85,7% y la directa con un 87,7%. Si solo se entrena la capa de salida, con las ocultas al azar, la red se para en el 81,2%, así que las capas ocultas sí aprenden algo de la retroalimentación al azar.
+Las tres reglas que entrenan las capas ocultas terminan muy juntas al cabo de 20 épocas, la retropropagación con un 86,6%, la alineación por retroalimentación con un 85,7% y la directa con un 87,7%. Si solo se entrena la capa de salida, con las ocultas sin entrenar, la red se queda en el 81,2%, así que las capas ocultas sí aprenden algo de la retroalimentación aleatoria.
 
-Los ángulos enseñan cómo. Dos matrices al azar de este tamaño forman al principio unos 90°. Tras una época, los pesos de ida de la capa de salida se han acercado a la matriz de retroalimentación hasta los 71°, y con la alineación directa, hasta los 63°. Tras veinte épocas quedan a 56° y 48°.
+Los ángulos muestran cómo. Dos matrices aleatorias de este tamaño forman al principio unos 90°. Tras una época, los pesos hacia adelante de la capa de salida se han acercado a la matriz de retroalimentación hasta los 71°, y con la alineación directa, hasta los 63°. Tras veinte épocas quedan a 56° y 48°.
 
-La señal de enseñanza que llega a la última capa oculta gira con ellos y termina a 52° y 47° de la que habría mandado la retropropagación, con holgura por debajo de los 90° que el aprendizaje tolera. La red tuerce sus propios pesos de ida hasta que una retroalimentación fija y al azar se convierte en una aproximación aprovechable del gradiente.
+La señal de enseñanza que llega a la última capa oculta gira con ellos y termina a 52° y 47° de la que habría mandado la retropropagación, muy por debajo de los 90° que el aprendizaje tolera. La red va girando sus propios pesos hacia adelante hasta que una retroalimentación fija y aleatoria se convierte en una aproximación útil del gradiente.
 
-El truco tiene límites. El grupo de Lillicrap, al repasar la idea cuatro años después, advirtió de que *«los pesos de retroalimentación al azar pueden no bastar para aprender en redes más profundas»*.
+El truco tiene límites. El grupo de Lillicrap, al repasar la idea cuatro años después, advirtió de que *«los pesos de retroalimentación aleatorios pueden no bastar para aprender en redes más profundas»*.
 
 Los mismos autores propusieron que las conexiones de retroalimentación podrían cambiar la actividad de las neuronas, y que las diferencias en esa actividad, calculadas allí mismo, podrían llevar señales de error como las de la retropropagación<sup class="cite">[<a href="#ref-10" id="cite-14" data-ref="10" aria-label="Referencia 10: Lillicrap, T. P., Santoro, A., Marris, L., Akerman, C. J., &amp; Hinton, G. (2020). Backpropagation and the brain. Nature Reviews Neuroscience, 21, 335–346.">10</a>]</sup>. Cómo reparte la corteza el mérito entre sus sinapsis sigue siendo una pregunta abierta.
 
 ## 10. Lo que encuentra la regla de Hebb en las fotografías
 {: id="10-hebbs-rule-finds-the-structure-of-the-input"}
 
-La alineación por retroalimentación todavía necesita una señal de error que llegue por alguna vía de vuelta. La regla de aprendizaje más vieja de la neurociencia no necesita ninguna.
+La alineación por retroalimentación todavía necesita una señal de error que llegue por alguna vía de retorno. La regla de aprendizaje más vieja de la neurociencia no necesita ninguna.
 
 La escribió Donald Hebb en 1949: *«Cuando un axón de la célula A está lo bastante cerca de una célula B para excitarla y participa de manera repetida o persistente en hacerla disparar, en una de las dos células, o en ambas, se produce algún proceso de crecimiento o cambio metabólico que aumenta la eficacia de A como una de las células que hacen disparar a B»* (Hebb, 1949, p. 62).
 
@@ -1689,7 +1689,7 @@ plt.show()
 after 120,000 patches the weights have length 1.003
 cosine with the first component 0.99, with the plane of the first two 1.00</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/es/output-13.png" alt="Una sola neurona de Hebb encuentra la primera componente principal. A la izquierda, a medida que pasan miles de parches, los pesos se acercan al plano de las componentes 1 y 2 (en verde, el coseno con ese plano) y a la primera sola (en gris). A la derecha, los pesos de la neurona de Oja y las dos primeras componentes, dibujados como imágenes. La neurona parece el negativo de la componente 1" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/es/output-13.png" alt="Una sola neurona hebbiana encuentra la primera componente principal. A la izquierda, a medida que pasan miles de parches, los pesos se acercan al plano de las componentes 1 y 2 (en verde, el coseno con ese plano) y a la primera sola (en gris). A la derecha, los pesos de la neurona de Oja y las dos primeras componentes, dibujados como imágenes. La neurona parece el negativo de la componente 1" loading="lazy">
 
 Al cabo de mil o dos mil parches los pesos de la neurona caen en el plano de las dos primeras componentes, y hacia los diez mil apuntan ya a lo largo de la primera, con algún tambaleo por el camino.
 
@@ -1737,7 +1737,7 @@ tiles(
 variance share of each component, %: [17.7 15.7  6.4  5.7  4.2  3.3  3.1  2.3  2.2  2.1  2.   1.5  1.5  1.4
   1.3  1.3]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/02/es/output-14.png" alt="Dieciséis neuronas de Hebb arriba y las componentes principales debajo. Casi todas las parejas coinciden, alguna con el signo cambiado; solo la decimocuarta y la decimoquinta se apartan" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/02/es/output-14.png" alt="Dieciséis neuronas hebbianas arriba y las componentes principales debajo. Casi todas las parejas coinciden, alguna con el signo cambiado; solo la decimocuarta y la decimoquinta se apartan" loading="lazy">
 
 Dieciséis neuronas con dieciséis reglas locales reproducen las dieciséis primeras componentes principales, catorce de ellas con un coseno de 0,97 o más. Las componentes decimocuarta y decimoquinta llevan casi la misma varianza, un 1,4% y un 1,3%, y sus dos neuronas se reparten la pareja, con 0,69 y 0,68.
 
@@ -1753,7 +1753,7 @@ $$\min_{a}\; \tfrac12 \lVert x - \Phi a\rVert^2 + \lambda \lVert a\rVert_1 .$$
 
 Para cada lote de parches buscamos los coeficientes dispersos con ISTA, que da un paso de gradiente y luego encoge todos los coeficientes hacia cero, y después movemos un poco el diccionario para que reconstruya mejor.
 
-Ese ajuste, que multiplica el residuo por la actividad, es también un producto al estilo de Hebb. Como en el artículo, antes blanqueamos las fotografías, es decir, les aplanamos el espectro para que dejen de mandar las variaciones lentas, de gran escala.
+Ese ajuste, que multiplica el residuo por la actividad, es también un producto de tipo hebbiano. Como en el artículo, antes blanqueamos las fotografías, es decir, les aplanamos el espectro para que dejen de mandar las variaciones lentas, de gran escala.
 
 ```python
 whitened = []
@@ -1850,23 +1850,23 @@ La corteza paga por impulso y por sinapsis activa, y tiene calladas a casi todas
 
 La tesis que se ha puesto a prueba es que las unidades de las redes artificiales y su regla de aprendizaje son modelos de las neuronas del cerebro y de su manera de aprender.
 
-Los datos en contra llenan casi toda la lección. La neurona puntual no tiene dendritas, y en las dendritas hace la célula de la corteza buena parte de sus cálculos. En ramas sueltas prenden impulsos NMDA, el penacho y el soma detectan que sus entradas han coincidido, y una corriente de adaptación le da a la célula memoria de sus últimos cientos de milisegundos.
+Los datos en contra llenan casi toda la lección. La neurona puntual no tiene dendritas, y en las dendritas hace la célula de la corteza buena parte de sus cálculos. En ramas aisladas se desencadenan impulsos NMDA, el penacho y el soma detectan que sus entradas han coincidido, y una corriente de adaptación le da a la célula memoria de sus últimos cientos de milisegundos.
 
-Para copiar una sola célula simulada hizo falta una red de siete capas, y la profundidad la piden los receptores NMDA. La retropropagación, con la que se entrenaron todas las redes que imitan a la célula, exige una vía de vuelta en espejo que la corteza no tiene.
+Para copiar una sola célula simulada hizo falta una red de siete capas, y la profundidad la piden los receptores NMDA. La retropropagación, con la que se entrenaron todas las redes que imitan a la célula, exige una vía de retorno simétrica que la corteza no tiene.
 
 Los datos a favor son reales y más modestos. Una red artificial lo bastante profunda es un modelo excelente de una neurona, y por eso funciona el trasplante.
 
-Las reglas de aprendizaje que el cerebro sí podría ejecutar aprenden cosas de verdad. La retroalimentación al azar quedó a un punto o dos de la retropropagación en Fashion-MNIST, y las reglas de Hebb encontraron la estructura de las fotografías. En redes profundas todavía se quedan atrás, como advierten sus propios autores.
+Las reglas de aprendizaje que el cerebro sí podría ejecutar aprenden cosas de verdad. La retroalimentación aleatoria quedó a un punto o dos de la retropropagación en Fashion-MNIST, y las reglas de Hebb encontraron la estructura de las fotografías. En redes profundas todavía se quedan atrás, como advierten sus propios autores.
 
 A la IA de hoy, por tanto, esta pieza *le falta*. Sus redes están hechas de unidades mucho más simples que una neurona y se entrenan con una regla que el cerebro no podría ejecutar tal como está escrita. El parecido al que alude el nombre de «red neuronal» está en las redes de unidades; por dentro, una unidad y una célula tienen poco en común.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para filósofos</p>
 
-La red de siete capas predice la célula casi a la perfección y, por sí sola, explica poco. Un modelo puede reproducir un sistema sin decir por qué se comporta como se comporta. En esta historia, lo que hemos entendido salió de una comparación. Los autores quitaron una pieza de la célula, los receptores NMDA, y vieron desplomarse la profundidad necesaria.
+La red de siete capas predice la célula casi a la perfección y, por sí sola, explica poco. Un modelo puede reproducir un sistema sin decir por qué se comporta como se comporta. En esta historia, lo que hemos entendido salió de una comparación. Los autores quitaron una pieza de la célula, los receptores NMDA, y vieron que hacía falta mucha menos profundidad.
 </div>
 
-La próxima lección pasa de una célula a lo que la corteza hace con lo que recibe. Para percibir, el cerebro combina lo que le cuentan los sentidos con lo que ya espera, y en las ilusiones visuales se ve trabajar a esas expectativas.
+La próxima lección pasa de una célula a lo que la corteza hace con lo que recibe. Para percibir, el cerebro combina lo que le cuentan los sentidos con lo que ya espera, y en las ilusiones visuales se ve cómo actúan esas expectativas.
 
 ## Fuentes
 {: id="references"}
