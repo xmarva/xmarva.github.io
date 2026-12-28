@@ -1680,9 +1680,13 @@ and starts like this (on Linux without a GPU, add `--extra-index-url https://dow
 first command, or pip downloads gigabytes of CUDA libraries with PyTorch):
 
 ```bash
-pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.2.0#subdirectory=perevod"
+pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.2.0#subdirectory=perevod" "tokenizers<1"
 perevod-server --port 8000 --demo
 ```
+
+`tokenizers<1` is there because 0.2.0 came out before `tokenizers` 1.0, which moved the methods perevod calls to
+another class. Without it pip takes the newest `tokenizers`, and the server starts but answers every translation
+with an error 500.
 
 Then open http://127.0.0.1:8000 for the page and http://127.0.0.1:8000/docs for the API, or ask from a terminal:
 

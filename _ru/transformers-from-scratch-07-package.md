@@ -2377,8 +2377,10 @@ not publishing; the course&#x27;s copy is xmarva/perevod-en-ru</code></pre>
 Следующие уроки поставят из репозитория курса именно эту версию, по её тегу:
 
 ```bash
-pip install "perevod @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.1.0#subdirectory=perevod"
+pip install "perevod @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.1.0#subdirectory=perevod" "tokenizers<1"
 ```
+
+Приписка `tokenizers<1` появилась позже самого урока. В разделе 4 мы оставили зависимости без верхних границ, и в декабре 2026 года пришёл счёт: в `tokenizers` 1.0 методы, которые вызывает perevod, переехали в другой класс, и в ближайший понедельник проверка из раздела 12 покраснела. В ветке `main` пакет уже ладит с обеими версиями, но выпущенную 0.1.0 задним числом не исправишь, поэтому библиотеку постарше приходится просить самим.
 
 На восьмом уроке мы спрячем пакет за HTTP API и измерим, быстро ли он отвечает, когда спрашивают сразу многие. Часть ответа вы уже видели в разделе 9, когда команда больше двух секунд ждала PyTorch.
 

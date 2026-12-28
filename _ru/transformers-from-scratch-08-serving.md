@@ -1642,9 +1642,11 @@ jobs:
 Выпуск состоит из коммита и тега `perevod-v0.2.0` в репозитории курса. На своём компьютере его ставят и запускают так (на Linux без видеокарты добавьте к первой команде `--extra-index-url https://download.pytorch.org/whl/cpu`, иначе pip вместе с PyTorch скачает гигабайты библиотек CUDA):
 
 ```bash
-pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.2.0#subdirectory=perevod"
+pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.2.0#subdirectory=perevod" "tokenizers<1"
 perevod-server --port 8000 --demo
 ```
+
+Приписка `tokenizers<1` нужна потому, что 0.2.0 вышла раньше, чем `tokenizers` 1.0, где методы, на которых держится perevod, переехали в другой класс. Без неё pip возьмёт самую свежую библиотеку, сервер бодро запустится и на каждую просьбу о переводе ответит ошибкой 500.
 
 Потом откройте в браузере страницу http://127.0.0.1:8000 или описание API http://127.0.0.1:8000/docs, а можно спросить и прямо из терминала:
 

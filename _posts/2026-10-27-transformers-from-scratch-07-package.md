@@ -2468,8 +2468,13 @@ trusted publishing from a GitHub workflow, uploads them.
 The next lessons install exactly this version from the course repository, by its tag:
 
 ```bash
-pip install "perevod @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.1.0#subdirectory=perevod"
+pip install "perevod @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.1.0#subdirectory=perevod" "tokenizers<1"
 ```
+
+`tokenizers<1` is the price of section 4's dependencies without upper bounds. In December 2026 `tokenizers` 1.0
+moved the methods perevod calls to another class, and the Monday run of section 12 went red. The package on the
+`main` branch now works with both versions, but a release that is out doesn't change, so with 0.1.0 you ask for
+the older library yourself.
 
 Lesson 8 puts it behind an HTTP API and measures how fast it answers when many people ask at once, and the start-up
 times of section 9 already tell part of that story.
