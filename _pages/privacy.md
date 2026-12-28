@@ -4,7 +4,7 @@ title: privacy
 permalink: /privacy/
 seo_title: Privacy
 full_title: Privacy at Models of Mind
-seo_description: "How the blog Models of Mind counts its visits, what a page loads from other servers and what becomes of a letter sent from the form."
+seo_description: "How the blog Models of Mind counts its visits, what a page loads from other servers and what becomes of your letters and your address."
 hide_header: true
 own_heading: true
 _styles: >
@@ -16,13 +16,13 @@ _styles: >
   @media (max-width: 600px) { .privacy { margin-top: 1.6rem; } .privacy h1 { font-size: 1.9rem; } }
 ---
 
-{% comment %} What the blog counts, loads and receives. The counting is in _includes/scripts/count.liquid, the letters in worker/index.js, the libraries in _config.yml: change them and this page in every language together. {% endcomment %}
+{% comment %} What the blog counts, loads and receives. The counting is in _includes/scripts/count.liquid, the letters in worker/index.js, the newsletter in worker/newsletter.js, the libraries in _config.yml: change them and this page in every language together. {% endcomment %}
 
 <div class="privacy" markdown="1">
 
 # Privacy
 
-There is no advertising here. The blog counts its visits and passes your letters on to me.
+There is no advertising here. The blog counts its visits, passes your letters on to me and writes to those who subscribed to new articles.
 
 ## Visits
 
@@ -44,6 +44,12 @@ Your choice between the light and the dark theme stays in your browser.
 
 The form sends me your name, your address and your message. They pass through Cloudflare, and the blog keeps no copy. Google Analytics learns that a letter was sent, but not what it says. I use the address only to answer you.
 
-To have a letter deleted, or to ask what I hold about you, write to [eva@evakoroleva.com](mailto:eva@evakoroleva.com).
+## New articles by email
+
+When you subscribe, your address goes to [Resend](https://resend.com/legal/privacy-policy), the service that delivers the letters. It sends you one that asks you to confirm. After you confirm, it keeps your address and the language you chose. The blog does not track whether you open a letter or follow its link. Every letter has a link to unsubscribe.
+
+## Your data
+
+To have a letter or your address deleted, or to ask what I hold about you, write to [eva@evakoroleva.com](mailto:eva@evakoroleva.com).
 
 </div>
