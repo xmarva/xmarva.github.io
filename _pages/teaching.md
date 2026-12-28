@@ -2,7 +2,7 @@
 layout: page
 permalink: /teaching/
 title: courses
-description: Free courses on AI and the mind in the order to take them, from a Transformer in PyTorch to computational cognitive science, as notebooks on a free GPU
+description: The articles of the blog in a logical order, from a Transformer in PyTorch to computational cognitive science, for people who read Python and want to understand models from the inside
 seo_title: Free courses on Transformers in PyTorch
 seo_description: "Three free courses by Eva Koroleva: a Transformer from scratch to production, the architectures from BERT to diffusion, and cognitive science in Python."
 nav: true

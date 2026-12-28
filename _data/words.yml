@@ -56,14 +56,12 @@ en:
   all_courses: All courses
   breadcrumbs: Breadcrumbs
   minutes: min
-  about: About
-  about_lesson: About lesson
   run_lesson: Run lesson
   on_kaggle: on Kaggle
   open_lesson: Open lesson
   in_colab: in Colab
   online_course: Online course
-  courses_lead: Three free courses, in the order to take them. Every lesson is an article with a notebook you can run on Kaggle or Colab.
+  courses_lead: The articles of this blog are gathered here into three courses and put in a logical order, so that each one prepares you for the next. The courses are for people who read Python and want to know what goes on inside a language model. They will suit a student, an engineer used to ready-made libraries, and anyone curious how much a machine's mind has in common with ours.
   new: New
   contact:
     title: Contact
@@ -205,14 +203,12 @@ ru:
   all_courses: Все курсы
   breadcrumbs: Путь к странице
   minutes: мин
-  about: О чём
-  about_lesson: О чём урок
   run_lesson: Запустить урок
   on_kaggle: в Kaggle
   open_lesson: Открыть урок
   in_colab: в Colab
   online_course: онлайн-курс
-  courses_lead: Три бесплатных курса, и стоят они в том порядке, в каком их лучше проходить. К каждому уроку есть ноутбук, который запускается в Kaggle или Colab.
+  courses_lead: Статьи блога собраны здесь в три курса и выстроены в логическом порядке, так что каждая готовит к следующей. Курсы рассчитаны на тех, кто читает код на Python и хочет знать, что происходит внутри языковой модели. Они пригодятся студенту, инженеру, привыкшему к готовым библиотекам, и всякому, кому любопытно, много ли у машинного разума общего с нашим.
   lessons_count: [урок, урока, уроков]
   lessons_of: [урока, уроков, уроков]
   new: Новый

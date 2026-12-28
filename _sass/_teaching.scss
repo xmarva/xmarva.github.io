@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------- courses: /teaching/ and the course pages
 // /teaching/ (_pages/teaching.md) lists the courses in the order to take them, each with a row of its first lessons'
 // pictures. A course's page (_layouts/course.liquid) has three of those pictures fanned out beside the title, the
-// facts between two hairlines, and the lessons by part: the part's name on the left, the lessons in one column, their
-// pictures on the right edge. Red is for the numbers and for what moves you on.
+// facts between two hairlines, and the lessons under the headings of the parts. Everything stands on the left edge: the
+// lessons' pictures, then their titles. Red is for the lessons' numbers and for what moves you on.
 
 .courses,
 .course-page {
@@ -81,28 +81,19 @@ a.course-picture:hover {
 // ---------------------------------------------------------------- /teaching/
 
 .courses .course-lead {
-  margin-bottom: 2.2rem;
+  max-width: 760px;
+  font-size: 1.03rem;
+  line-height: 1.6;
+  color: var(--t-ink);
 }
 
 .courses-item {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  column-gap: 1.3rem;
   padding: 1.8rem 0 2.1rem;
   border-top: 1px solid var(--t-line);
-}
 
-.courses-num {
-  font-size: 1.4rem;
-  line-height: 1.35;
-  color: var(--t-accent);
-}
-
-.courses-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  .course-lead + & {
+    margin-top: 2.2rem;
+  }
 }
 
 .courses-title {
@@ -113,7 +104,7 @@ a.course-picture:hover {
 }
 
 .courses-title a,
-.courses-new a,
+.courses-new,
 .courses-pictures a,
 .course-lesson-title a {
   color: var(--t-ink);
@@ -124,15 +115,8 @@ a.course-picture:hover {
   }
 }
 
-.courses-all {
-  flex: none;
-  font-size: 0.92rem;
-  color: var(--t-accent);
-  text-decoration: none;
-}
-
 .courses .courses-summary {
-  max-width: 640px;
+  max-width: 760px;
   margin-top: 0.4rem;
   text-wrap: pretty;
 }
@@ -143,15 +127,23 @@ a.course-picture:hover {
   color: var(--t-muted);
 }
 
-.courses .courses-new {
+.courses .courses-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
   margin-top: 0.55rem;
   font-size: 0.9rem;
+}
 
-  span {
-    margin-right: 0.3rem;
-    font-weight: 500;
-    color: var(--t-accent);
-  }
+.courses-all {
+  color: var(--t-accent);
+  text-decoration: none;
+}
+
+.courses-new span {
+  margin-right: 0.3rem;
+  font-weight: 500;
+  color: var(--t-accent);
 }
 
 .courses .courses-pictures {
@@ -291,7 +283,8 @@ html[data-theme="dark"] .course-fan-card .course-picture {
 .course-page .course-facts {
   display: grid;
   grid-template-columns: repeat(5, auto);
-  justify-content: space-between;
+  justify-content: start;
+  column-gap: 3.6rem;
   margin-top: 2.3rem;
   padding: 0.95rem 0;
   border-top: 1px solid var(--t-line);
@@ -325,40 +318,34 @@ html[data-theme="dark"] .course-fan-card .course-picture {
 }
 
 .course-part {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  column-gap: 1.6rem;
-  padding: 1.35rem 0;
+  padding: 1.6rem 0 1.8rem;
   border-top: 1px solid var(--t-line);
 
   &:last-child {
     border-bottom: 1px solid var(--t-line);
   }
-
-  &.is-whole {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
-.course-part-title {
+.course-page .course-part-title {
+  margin-bottom: 1rem;
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.35rem;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.35;
 }
 
 .course-lesson {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 122px;
-  column-gap: 0.8rem;
+  grid-template-columns: 132px minmax(0, 1fr);
+  column-gap: 1.4rem;
   align-items: start;
 
   & + & {
-    margin-top: 1rem;
+    margin-top: 1.7rem;
   }
 
   &.is-soon {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: block;
     padding: 0.24rem 0;
     color: var(--t-muted);
   }
@@ -368,15 +355,15 @@ html[data-theme="dark"] .course-fan-card .course-picture {
   }
 }
 
-.course-lesson-text {
-  position: relative;
-  padding-left: 2.5rem;
+.course-lesson-head {
+  display: flex;
+  align-items: baseline;
 }
 
+// the same width for one digit and two, so that the titles of a part start on one line
 .course-num {
-  position: absolute;
-  left: 0;
-  top: 0;
+  flex: none;
+  min-width: 1.75rem;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   color: var(--t-accent);
@@ -399,7 +386,8 @@ html[data-theme="dark"] .course-fan-card .course-picture {
 }
 
 .course-soon {
-  font-size: 0.86rem;
+  margin-left: 0.6rem;
+  font-size: 0.82rem;
   color: var(--t-muted);
 }
 
@@ -475,36 +463,11 @@ html[data-theme="dark"] {
   }
 }
 
-// the lesson's description, opened by "About" (assets/js/courses.js)
-.course-more {
-  margin: 0 0 0 0.3rem;
-  padding: 0.2rem 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--t-muted);
-  cursor: pointer;
-
-  &::after {
-    content: "+";
-    display: inline-block;
-    width: 1em;
-    margin-left: 0.2rem;
-    text-align: center;
-  }
-
-  &[aria-expanded="true"]::after {
-    content: "\2212";
-  }
-
-  &:hover {
-    color: var(--t-accent);
-  }
-}
-
 .course-page .course-lesson-about {
-  margin: 0.6rem 0 0.5rem;
+  max-width: 660px;
+  margin-top: 0.3rem;
   font-size: 0.95rem;
+  line-height: 1.55;
   color: var(--t-muted);
   text-wrap: pretty;
 }
@@ -529,6 +492,17 @@ html[data-theme="dark"] {
   margin-top: 3rem;
 }
 
+// ---- the neighbours in the order of the courses, in a row from the left
+.course-page .course-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3.6rem;
+}
+
+.course-page .course-nav-link {
+  max-width: 17rem;
+}
+
 // ---------------------------------------------------------------- narrow screens
 
 @media (max-width: 767.98px) {
@@ -546,13 +520,7 @@ html[data-theme="dark"] {
   }
 
   .courses-item {
-    grid-template-columns: minmax(0, 1fr);
     padding: 1.5rem 0 1.7rem;
-  }
-
-  .courses-num,
-  .courses-all {
-    display: none;
   }
 
   .courses-title {
@@ -562,7 +530,11 @@ html[data-theme="dark"] {
   .courses .courses-pictures {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.7rem;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    // a long word in a third of a phone's width
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+    overflow-wrap: break-word;
 
     li:nth-child(n + 4) {
       display: none;
@@ -593,48 +565,33 @@ html[data-theme="dark"] {
     gap: 0.8rem 1rem;
   }
 
-  .course-part {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.7rem;
-  }
-
-  .course-part-title {
-    font-size: 0.95rem;
-    color: var(--t-muted);
+  .course-page .course-part-title {
+    font-size: 1.2rem;
   }
 
   .course-lesson {
-    grid-template-columns: minmax(0, 1fr) 92px;
-    column-gap: 0.55rem;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 0.9rem;
 
     & + & {
-      margin-top: 1.3rem;
+      margin-top: 1.7rem;
     }
   }
 
-  .course-lesson-text {
-    padding-left: 1.95rem;
+  .course-page .course-nav-link {
+    flex: 1 0 100%;
+    max-width: none;
   }
 
-  // the time and "About" on one line, the notebooks on the next
+  .course-page .course-lesson-about {
+    font-size: 0.92rem;
+  }
+
   .course-page .course-lesson-meta {
     flex-wrap: wrap;
-    gap: 0.45rem 0.5rem;
-    margin-top: 0.35rem;
   }
 
   .course-minutes {
     min-width: 0;
-  }
-
-  .course-more {
-    order: 1;
-    flex: 1 0 50%;
-    margin: 0;
-    text-align: left;
-  }
-
-  .course-chip {
-    order: 2;
   }
 }

@@ -3,7 +3,7 @@ layout: default
 ---
 {% comment %}
   A course's own page, /teaching/<slug>/, made for each shown course in _data/courses.yml by
-  _plugins/course-pages.rb: the title beside three of its lessons' pictures, the facts, the lessons by part, what to
+  _plugins/course-pages.rb: the title beside three of its lessons' pictures, the facts, the lessons under the headings of the parts, what to
   know first, what the course is, how to cite it, and its neighbours in the order of the courses. The markup for
   search engines is in _includes/metadata.liquid; the styles are in _sass/_teaching.scss.
 {% endcomment %}
@@ -20,7 +20,7 @@ layout: default
 <div class="post post-page course-page">
   <header class="course-hero{% unless latest %} is-new{% endunless %}">
     <div class="course-hero-text">
-      <nav class="course-kicker" aria-label="{{ w.breadcrumbs }}"><a href="{{ '/teaching/' | relative_url }}">{{ w.courses }}</a> · {{ course.number }} {{ w.of }} {{ routed.size }}</nav>
+      <nav class="course-kicker" aria-label="{{ w.breadcrumbs }}"><a href="{{ '/teaching/' | relative_url }}">{{ w.courses }}</a></nav>
       <h1 class="course-title">{{ course.title }}</h1>
       <p class="course-lead">{{ course.summary | smartify }}</p>
       <p class="course-actions">
@@ -114,29 +114,23 @@ layout: default
 
   {% assign previous_index = course.number | minus: 2 %}
   <nav class="course-nav" aria-label="{{ w.courses }}">
-    <div class="course-nav-side">
-      {% if course.number > 1 %}
-        {% assign other = routed[previous_index] %}
-        <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="prev">
-          <span class="course-nav-label">&larr; {{ w.previous_course }}</span>
-          <span class="course-nav-title">{{ other.title }}</span>
-        </a>
-      {% endif %}
-    </div>
-    <a class="course-nav-all" href="{{ '/teaching/' | relative_url }}">
+    {% if course.number > 1 %}
+      {% assign other = routed[previous_index] %}
+      <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="prev">
+        <span class="course-nav-label">&larr; {{ w.previous_course }}</span>
+        <span class="course-nav-title">{{ other.title }}</span>
+      </a>
+    {% endif %}
+    {% assign other = routed[course.number] %}
+    {% if other %}
+      <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="next">
+        <span class="course-nav-label">{{ w.next_course }} &rarr;</span>
+        <span class="course-nav-title">{{ other.title }}</span>
+      </a>
+    {% endif %}
+    <a class="course-nav-link" href="{{ '/teaching/' | relative_url }}">
       <span class="course-nav-label">{{ w.courses }}</span>
       <span class="course-nav-title">{{ w.all_courses }}</span>
     </a>
-    <div class="course-nav-side course-nav-side-next">
-      {% assign other = routed[course.number] %}
-      {% if other %}
-        <a class="course-nav-link" href="{{ other.url | relative_url }}" rel="next">
-          <span class="course-nav-label">{{ w.next_course }} &rarr;</span>
-          <span class="course-nav-title">{{ other.title }}</span>
-        </a>
-      {% endif %}
-    </div>
   </nav>
 </div>
-
-<script src="{{ '/assets/js/courses.js' | relative_url | bust_file_cache }}" defer></script>
