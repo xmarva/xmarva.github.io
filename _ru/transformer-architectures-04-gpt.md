@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformer-architectures-04-gpt/
-title: "GPT-2 с нуля и маленький GPT, который учится шахматам"
+title: "GPT-2 с нуля и маленький GPT-шахматист"
 date: 2026-04-28 13:00:00
 last_updated: 2026-11-03
-description: "GPT-2 на PyTorch с весами OpenAI, KV-кэш, логит-линза и маленький GPT, который выучил шахматы по партиям с Lichess и держит внутри доску."
+description: "GPT-2 на PyTorch с весами OpenAI, KV-кэш, логит-линза и маленький GPT, который выучил шахматы по чужим партиям с Lichess и держит доску в уме"
 tags: [transformer-architectures, gpt-2, gpt, chess, interpretability, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/04/ru/cover.png
@@ -18,41 +18,41 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 4 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-04-gpt-chess">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a04_gpt.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-В сентябре 2023 года OpenAI выпустила gpt-3.5-turbo-instruct, ничем не примечательную модель, которая умела дописывать текст, и уже через несколько дней люди заметили, что она играет в шахматы.
+В сентябре 2023 года OpenAI выпустила gpt-3.5-turbo-instruct, ничем не примечательную модель для дописывания текста. Через несколько дней люди заметили, что она играет в шахматы.
 
-Николас Карлини давал ей начало партии в PGN, записи, принятой в шахматных книгах и базах, и просил следующий ход. «GPT-4, например, не может даже доиграть со мной партию, не сделав нескольких невозможных ходов. А GPT-3.5-turbo-instruct способна у меня выиграть» <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Carlini, N. (2023). Playing chess with large language models.">1</a>]</sup>.
+Николас Карлини давал ей начало партии в PGN, записи, принятой в шахматных книгах и базах, и просил сделать следующий ход. «GPT-4, например, не может даже доиграть со мной партию, не сделав нескольких невозможных ходов. А GPT-3.5-turbo-instruct способна меня обыграть» <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Carlini, N. (2023). Playing chess with large language models.">1</a>]</sup>.
 
-Позже в игре против ботов Lichess она показала рейтинг 1755, а это уровень хорошего любителя <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ruoss, A., Delétang, G., Medapati, S., Grau-Moya, J., Wenliang, L. K., Catt, E., Reid, J., Lewis, C. A., Veness, J., &amp; Genewein, T. (2024). Amortized planning with large-scale transformers: a case study on chess. NeurIPS 2024.">2</a>]</sup>. Год спустя в блоге Dynomight проверили ещё дюжину языковых моделей, среди них открытые и более новые чат-модели OpenAI, и каждой поставили оценку «Ужасно» <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Dynomight (2024). Something weird is happening with LLMs and chess.">3</a>]</sup>.
+Позже в игре против ботов Lichess она набрала рейтинг 1755, уровень хорошего любителя <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ruoss, A., Delétang, G., Medapati, S., Grau-Moya, J., Wenliang, L. K., Catt, E., Reid, J., Lewis, C. A., Veness, J., &amp; Genewein, T. (2024). Amortized planning with large-scale transformers: a case study on chess. NeurIPS 2024.">2</a>]</sup>. Год спустя в блоге Dynomight проверили ещё дюжину языковых моделей, среди них открытые и более новые чат-модели OpenAI, и всем до единой поставили оценку «Ужасно» <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Dynomight (2024). Something weird is happening with LLMs and chess.">3</a>]</sup>.
 
-Отчасти это объясняет приложение к одной из статей OpenAI. В данных, на которых предобучали GPT-4, «были шахматные партии, записанные последовательностью ходов в формате Portable Game Notation (PGN)», и брали только партии игроков с рейтингом 1800 и выше <sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Burns, C., Izmailov, P., Kirchner, J. H., Baker, B., Gao, L., Aschenbrenner, L., Chen, Y., Ecoffet, A., Joglekar, M., Leike, J., Sutskever, I., &amp; Wu, J. (2023). Weak-to-strong generalization: eliciting strong capabilities with weak supervision. arXiv:2312.09390.">4</a>]</sup>.
+Отчасти разгадка прячется в приложении к одной из статей OpenAI. В данных, на которых предобучали GPT-4, «были шахматные партии, записанные последовательностью ходов в формате Portable Game Notation (PGN)», причём брали только партии игроков с рейтингом 1800 и выше <sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Burns, C., Izmailov, P., Kirchner, J. H., Baker, B., Gao, L., Aschenbrenner, L., Chen, Y., Ecoffet, A., Joglekar, M., Leike, J., Sutskever, I., &amp; Wu, J. (2023). Weak-to-strong generalization: eliciting strong capabilities with weak supervision. arXiv:2312.09390.">4</a>]</sup>.
 
-Правилам этих моделей никто не учил. Они читали записи партий, а это странный текст: ходы в нём перечислены, но позиция не показана ни разу.
+Правилам этих моделей никто не учил. Они читали записи партий, а это странный текст: ходы в нём перечислены все до одного, а позиция не показана ни разу.
 
-Чтобы сделать ход по правилам, нужно знать, где стоят фигуры, а в тексте об этом ни слова. Неужели модель, которая всю жизнь только и делала, что предсказывала следующий символ в записях партий, держит где-то внутри себя доску? Ответить на этот вопрос можно на бесплатной видеокарте.
+Чтобы сделать ход по правилам, нужно знать, где стоят фигуры, а в тексте об этом ни слова. Неужели модель, которая всю жизнь только и делала, что предсказывала следующий символ в записях партий, держит где-то внутри себя доску? Чтобы это выяснить, хватит бесплатной видеокарты.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/hero-light.png" width="760" alt="Шахматный GPT читает запись партии по одному символу и предсказывает следующий. На вход идут точка с запятой, 1, точка, e, 4, пробел, e, 5 и так далее, и нигде не сказано, где стоят фигуры. Линейный пробник, то есть одна матрица, читает остаточный поток после одного из средних слоёв и восстанавливает, что стоит на каждой из 64 клеток" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/hero-dark.png" width="760" alt="Шахматный GPT читает запись партии по одному символу и предсказывает следующий. На вход идут точка с запятой, 1, точка, e, 4, пробел, e, 5 и так далее, и нигде не сказано, где стоят фигуры. Линейный пробник, то есть одна матрица, читает остаточный поток после одного из средних слоёв и восстанавливает, что стоит на каждой из 64 клеток" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/hero-light.png" width="760" alt="Шахматный GPT читает запись партии по одному символу и предсказывает следующий. На вход идут точка с запятой, 1, точка, e, 4, пробел, e, 5 и так далее, а где стоят фигуры, нигде не сказано. Линейный пробник, то есть одна матрица, читает остаточный поток после одного из средних слоёв и восстанавливает, что стоит на каждой из 64 клеток" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/hero-dark.png" width="760" alt="Шахматный GPT читает запись партии по одному символу и предсказывает следующий. На вход идут точка с запятой, 1, точка, e, 4, пробел, e, 5 и так далее, а где стоят фигуры, нигде не сказано. Линейный пробник, то есть одна матрица, читает остаточный поток после одного из средних слоёв и восстанавливает, что стоит на каждой из 64 клеток" loading="lazy">
 
-Все эти модели относятся к семейству GPT и ведут род от модели OpenAI 2018 года, которую учили одному-единственному делу: предсказывать следующий токен. В этом уроке вы сами напишете GPT-2, загрузите в свой код веса OpenAI и увидите, как она пишет текст и как от слоя к слою меняет мнение.
+Все эти модели — из семейства GPT, потомки модели, которую OpenAI в 2018 году учила одному-единственному делу: предсказывать следующий токен. В этом уроке вы сами напишете GPT-2, загрузите в свой код веса OpenAI и увидите, как она сочиняет текст и как от слоя к слою меняет мнение.
 
-Потом вы за 25 минут обучите на партиях с Lichess собственный маленький GPT, проверите, хорошо ли он играет, и заглянете внутрь в поисках доски.
+Потом вы за 25 минут обучите на партиях с Lichess собственный маленький GPT, проверите, хорошо ли он играет, и заглянете к нему внутрь поискать доску.
 
 **Что мы сделаем**
 
-1. Узнаем, чему учат модель, состоящую из одного декодера, и почему ей хватило единственного правила.
-2. Прочтём чертежи GPT-1 и четырёх GPT-2 в их конфигурациях и посчитаем, где живут параметры.
+1. Узнаем, чему учат модель из одного декодера и почему ей хватило единственного правила.
+2. Прочтём в конфигурациях чертежи GPT-1 и четырёх GPT-2 и посчитаем, где живут параметры.
 3. Напишем GPT-2 на PyTorch, загрузим в неё веса OpenAI и получим те же числа, что у Hugging Face.
 4. Научим её писать текст с KV-кэшем и измерим, сколько он экономит.
-5. С помощью логит-линзы проследим, как GPT-2 слой за слоем меняет мнение.
-6. Попросим GPT-2 сыграть в шахматы, а потом обучим на партиях с Lichess собственный GPT и посмотрим, часто ли он ходит по правилам.
-7. Вскроем шахматную модель и найдём в ней доску линейным пробником.
+5. Через логит-линзу подсмотрим, как GPT-2 слой за слоем меняет мнение.
+6. Попросим GPT-2 сыграть в шахматы, а потом обучим на партиях с Lichess собственный GPT и проверим, часто ли он ходит по правилам.
+7. Вскроем шахматную модель и линейным пробником найдём внутри доску.
 
-**Что понадобится**: видеокарта. В Kaggle её включают через *Settings → Accelerator → GPU*, в Colab через *Runtime → Change runtime type → T4 GPU*. Ноутбук скачивает GPT-2 (550 МБ) и гигабайт партий с Lichess, а потом 25 минут обучает шахматную модель. На T4 всё вместе занимает около 40 минут.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает GPT-2 (550 МБ) и гигабайт партий с Lichess, а потом 25 минут будет обучать шахматную модель. На T4 всё вместе займёт около 40 минут.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук, в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -111,56 +111,56 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-## 1. Предсказать следующий токен, и больше ничего
+## 1. Угадай следующий токен
 {: id="1-one-rule-predict-the-next-token"}
 
-В первом уроке BERT читал предложение с пропусками и заполнял их, глядя в обе стороны.
+В первом уроке BERT читал предложение с пропусками и заполнял их, поглядывая в обе стороны.
 
 GPT читает текст слева направо и на каждой позиции угадывает следующий токен. Больше его ничему не учат. Вероятность текста $$x_1, \dots, x_T$$ записывают как цепочку таких догадок,
 
 $$p(x_1, \dots, x_T) = \prod_{t=1}^{T} p(x_t \mid x_1, \dots, x_{t-1}),$$
 
-и приближения здесь никакого нет: по цепному правилу теории вероятностей так раскладывается любое распределение над последовательностями. Модели остаётся вычислить каждый множитель. При обучении берут вероятность, которую она дала токену, действительно оказавшемуся следующим, и минимизируют её отрицательный логарифм, усреднённый по всему тексту:
+и это не приближение: по цепному правилу теории вероятностей так раскладывается любое распределение над последовательностями. Модели остаётся вычислить каждый множитель. При обучении берут вероятность, которую она дала токену, действительно оказавшемуся следующим, и минимизируют её отрицательный логарифм, усреднённый по всему тексту:
 
 $$\mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t}).$$
 
-Здесь $$\theta$$ обозначает веса, а $$x_{<t}$$ всё, что стоит до позиции $$t$$. Потеря $$\mathcal{L}$$ означает, что правильному токену модель давала вероятность $$e^{-\mathcal{L}}$$, если усреднять геометрически.
+Здесь $$\theta$$ — веса, а $$x_{<t}$$ — всё, что стоит до позиции $$t$$. Если потеря равна $$\mathcal{L}$$, значит, правильному токену модель давала в среднем (геометрическом) вероятность $$e^{-\mathcal{L}}$$.
 
-Обучать по такому правилу дёшево, и причин тому две. Правильными ответами служит сам текст, сдвинутый на одну позицию, поэтому для обучения годится любой текст и размечать его никому не нужно.
+Учить по такому правилу дёшево, и причин тому две. Во-первых, правильными ответами служит сам текст, сдвинутый на одну позицию, поэтому для обучения годится любой текст и размечать его никому не нужно.
 
-А ещё за один проход по последовательности из $$T$$ токенов модель учится на всех $$T$$ предсказаниях сразу. Каузальная маска позволяет позиции $$t$$ видеть позиции с $$1$$ по $$t$$ и ничего после них, так что подглядеть ответ, который у неё спрашивают, модель не может.
+Во-вторых, за один проход по последовательности из $$T$$ токенов модель учится на всех $$T$$ предсказаниях сразу. Подглядеть ответ, который у неё спрашивают, ей не даёт каузальная маска: позиция $$t$$ видит позиции с $$1$$ по $$t$$ и ничего после них.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/objective-light.png" width="760" alt="Правильным ответом на каждой позиции служит следующее слово того же текста. На входе текст, в ответах он же, сдвинутый на одну позицию. Каузальная маска нарисована нижним треугольником: каждая позиция смотрит на себя и на все предыдущие и никогда на последующие, поэтому за один проход предсказания получаются на всех позициях и каждое опирается только на левый контекст" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/objective-dark.png" width="760" alt="Правильным ответом на каждой позиции служит следующее слово того же текста. На входе текст, в ответах он же, сдвинутый на одну позицию. Каузальная маска нарисована нижним треугольником: каждая позиция смотрит на себя и на все предыдущие и никогда на последующие, поэтому за один проход предсказания получаются на всех позициях и каждое опирается только на левый контекст" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/objective-light.png" width="760" alt="Правильный ответ на каждой позиции — следующее слово того же текста. На входе текст, в ответах он же, сдвинутый на одну позицию. Каузальная маска нарисована нижним треугольником: каждая позиция смотрит на себя и на все предыдущие и никогда на последующие. Поэтому за один проход предсказания получаются сразу на всех позициях, и каждое опирается только на левый контекст" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/objective-dark.png" width="760" alt="Правильный ответ на каждой позиции — следующее слово того же текста. На входе текст, в ответах он же, сдвинутый на одну позицию. Каузальная маска нарисована нижним треугольником: каждая позиция смотрит на себя и на все предыдущие и никогда на последующие. Поэтому за один проход предсказания получаются сразу на всех позициях, и каждое опирается только на левый контекст" loading="lazy">
 
-После обучения то же правило начинает вторую жизнь. Чтобы написать текст, модель предсказывает распределение следующего токена, один токен из него выбирают и дописывают в конец, а удлинившийся текст снова подают на вход. Всё, что пишет чат-бот, рождается именно так, по одному токену.
+После обучения у того же правила начинается вторая жизнь. Чтобы написать текст, модель предсказывает распределение следующего токена, один токен из него выбирают и дописывают в конец, а удлинившийся текст снова подают на вход. Всё, что пишет чат-бот, рождается вот так, по одному токену.
 
-## 2. Три GPT
+## 2. Три GPT за два года
 {: id="2-three-gpts"}
 
-Первая GPT, которую OpenAI выпустила в июне 2018 года, была декодером трансформера из 12 слоёв. Обучали её на BooksCorpus, собрании из «более чем 7000 разных неизданных книг», а выбрали его потому, что «в нём есть длинные непрерывные отрезки текста» <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Radford, A., Narasimhan, K., Salimans, T., &amp; Sutskever, I. (2018). Improving language understanding by generative pre-training. OpenAI.">5</a>]</sup>.
+Первая GPT, которую OpenAI выпустила в июне 2018 года, была декодером трансформера из 12 слоёв. Обучали её на BooksCorpus, собрании из «более чем 7000 разных неизданных книг», а выбрали его потому, что «в нём есть длинные куски непрерывного текста» <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Radford, A., Narasimhan, K., Salimans, T., &amp; Sutskever, I. (2018). Improving language understanding by generative pre-training. OpenAI.">5</a>]</sup>.
 
-Предобучение заняло «1 месяц на 8 GPU». Затем под каждую задачу дообучали отдельную копию модели, и лучший на то время результат она улучшила «в 9 из 12 изученных задач».
+Предобучение заняло «1 месяц на 8 GPU». Затем под каждую задачу дообучали отдельную копию модели, и в 9 из 12 задач она превзошла лучший на то время результат.
 
 Четыре месяца спустя BERT, читавший в обе стороны, обошёл её на наборе тестов GLUE, и два года казалось, что победил энкодер.
 
-GPT-2, вышедшая в феврале 2019 года, была «прямым увеличением GPT, в 10 с лишним раз больше по числу параметров и в 10 с лишним раз по объёму обучающих данных» <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: OpenAI, 2019. openai.com.">6</a>]</sup>.
+GPT-2, вышедшая в феврале 2019 года, была той же GPT, только увеличенной: «параметров в 10 с лишним раз больше, обучающих данных тоже в 10 с лишним раз больше» <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: OpenAI, 2019. openai.com.">6</a>]</sup>.
 
-Данные назывались WebText. Это тексты страниц, на которые ссылались посты Reddit, набравшие хотя бы 3 очка кармы. Статья называет карму «эвристическим признаком того, что другие пользователи сочли ссылку интересной, познавательной или просто смешной». Набралось 8 млн документов, 40 ГБ.
+Данные назывались WebText. Это тексты страниц, на которые ссылались посты Reddit, набравшие хотя бы 3 очка кармы. Статья называет карму «эвристическим признаком того, что другие пользователи сочли ссылку интересной, познавательной или просто смешной». Так пользователи Reddit собрали для GPT-2 библиотеку: 8 млн документов, 40 ГБ.
 
-Самую большую модель, на 1,5 млрд параметров, ни под что не дообучали, и всё же она показала лучший результат на 7 из 8 тестов языкового моделирования. Она даже пересказывала статьи, если промпт кончался пометкой «TL;DR:», за которой в интернете обычно следует краткий пересказ <sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">7</a>]</sup>.
+Самую большую модель, на 1,5 млрд параметров, ни под что не дообучали, и всё же она показала лучший результат на 7 из 8 тестов языкового моделирования. Она даже пересказывала статьи, стоило закончить промпт пометкой «TL;DR:», за которой в интернете обычно следует краткий пересказ <sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">7</a>]</sup>.
 
-Отдавать её публике OpenAI не стала: «Мы опасаемся, что технологию станут использовать во вред, и поэтому не выпускаем обученную модель».
+Отдавать её публике OpenAI не стала: «Мы опасаемся, что технологию используют во вред, и поэтому не выпускаем обученную модель».
 
-Газеты сделали из этого модель, которую «слишком опасно выпускать», хотя сама OpenAI таких слов не произносила. Веса вышли в четыре приёма, от самой маленькой модели в феврале до полной в ноябре 2019 года.
+Газеты сделали из этого модель, которую «слишком опасно выпускать», хотя сама OpenAI таких слов не произносила. Веса вышли в четыре приёма: в феврале самая маленькая модель, в ноябре 2019 года полная.
 
-GPT-3 в мае 2020 года сохранила устройство GPT-2, только слои внимания в ней чередуются: одни полные, другие видят лишь узкую полосу соседних токенов. Она выросла до 175 млрд параметров в 96 слоях, а обучали её на 300 млрд токенов <sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Brown, T. B., Mann, B., Ryder, N., Subbiah, M., et al. (2020). Language models are few-shot learners. NeurIPS 2020.">8</a>]</sup>.
+GPT-3 в мае 2020 года сохранила устройство GPT-2, только слои внимания в ней чередуются: одни полные, другие видят лишь узкую полосу соседних токенов. Зато она выросла до 175 млрд параметров в 96 слоях, а прочла при обучении 300 млрд токенов <sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Brown, T. B., Mann, B., Ryder, N., Subbiah, M., et al. (2020). Language models are few-shot learners. NeurIPS 2020.">8</a>]</sup>.
 
-В статье о ней появилось название *обучение в контексте* (in-context learning): покажите модели в промпте несколько примеров задачи, и она справится, хотя веса её никто не трогал.
+В статье о ней появилось название *обучение в контексте* (in-context learning): покажите модели в промпте несколько примеров задачи, и она справится, хотя её веса никто не трогал.
 
-Когда людей просили отличить её новости от настоящих, они оказывались правы в «∼ 52 %» случаев, чуть чаще, чем если бы бросали монетку. Веса GPT-3 никогда не публиковали. Чат-модели, которые пришли следом, от ChatGPT до Llama, Qwen и DeepSeek, все из того же рода: стопка слоёв декодера, которая предсказывает следующий токен.
+Людей просили отличить её новости от настоящих, и угадывали они в «∼ 52 %» случаев, чуть чаще, чем если бы бросали монетку. Веса GPT-3 так и не опубликовали. Чат-модели, которые пришли следом, от ChatGPT до Llama, Qwen и DeepSeek, все из того же рода: стопка слоёв декодера, которая предсказывает следующий токен.
 
-Конфигурации GPT-1 и четырёх GPT-2 лежат на Hugging Face Hub, а файлы safetensors ещё до скачивания сообщают, сколько в них чисел:
+Конфигурации GPT-1 и четырёх GPT-2 лежат на Hugging Face Hub, а файлы safetensors ещё до скачивания признаются, сколько в них чисел:
 
 ```python
 GPT_FAMILY = ["openai-gpt", "gpt2", "gpt2-medium", "gpt2-large", "gpt2-xl"]
@@ -179,7 +179,7 @@ table(family)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">layers</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">width</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">heads</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">context</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">vocabulary</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">numbers stored</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">openai-gpt</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40,478</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">119,680,512</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">137,022,720</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-medium</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">379,988,992</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,280</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">811,778,816</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-xl</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">48</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,600</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,607,942,848</td></tr></tbody></table></div>
 
-Размер модели задают ширина $$d$$, число слоёв $$L$$ и словарь $$V$$. В каждом слое четыре матрицы внимания ($$Q$$, $$K$$, $$V$$ и выходная проекция, $$4d^2$$ весов) и две матрицы полносвязной сети, $$d \times 4d$$ и $$4d \times d$$ ($$8d^2$$). Вместе со смещениями и двумя LayerNorm выходит $$12d^2 + 13d$$ на слой. Эмбеддинги добавляют $$Vd$$ на токены и $$Cd$$ на позиции, где $$C$$ обозначает длину контекста. Выходной слой не добавляет ничего, а почему, мы скоро увидим. Сверим формулу с файлами:
+Размер модели задают ширина $$d$$, число слоёв $$L$$ и словарь $$V$$. В каждом слое четыре матрицы внимания ($$Q$$, $$K$$, $$V$$ и выходная проекция, $$4d^2$$ весов) и две матрицы полносвязной сети, $$d \times 4d$$ и $$4d \times d$$ ($$8d^2$$). Вместе со смещениями и двумя LayerNorm выходит $$12d^2 + 13d$$ на слой. Эмбеддинги добавляют $$Vd$$ на токены и $$Cd$$ на позиции, где $$C$$ — длина контекста. Выходной слой не добавляет ничего, и почему, мы скоро увидим. Сверим формулу с файлами:
 
 ```python
 def gpt_parameters(layers, d, vocab, context):
@@ -198,11 +198,11 @@ table(family[["model", "numbers stored", "by the formula", "gap", "one mask per 
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">numbers stored</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">by the formula</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">gap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">one mask per layer</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">openai-gpt</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">119,680,512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">116,536,320</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,144,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,145,728</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">137,022,720</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">124,439,808</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12,582,912</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12,582,912</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-medium</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">379,988,992</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">354,823,168</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25,165,824</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25,165,824</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-large</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">811,778,816</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">774,030,080</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">37,748,736</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">37,748,736</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt2-xl</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,607,942,848</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,557,611,200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,331,648</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,331,648</td></tr></tbody></table></div>
 
-Формула верна, а у остатка в столбце `gap` объяснение забавное. В чекпойнтах OpenAI каузальная маска, треугольник из единиц и нулей размером $$C \times C$$, хранится тензором в каждом слое, и в файлах GPT-2 набирается по миллиону чисел на слой, которые вовсе не веса. У GPT-1 остаток на $$2d$$ меньше, чем чисел в её масках: последней LayerNorm, которую посчитала формула, в этой модели нет.
+Формула верна, а у остатка в столбце `gap` объяснение забавное. Каузальную маску, треугольник из единиц и нулей размером $$C \times C$$, чекпойнты OpenAI хранят тензором в каждом слое, поэтому в файлах GPT-2 набирается по миллиону чисел на слой, которые вовсе не веса. У GPT-1 остаток на $$2d$$ меньше, чем чисел в её масках: последней LayerNorm, которую посчитала формула, в этой модели нет.
 
-В самой маленькой GPT-2 на самом деле 124 млн параметров. В статье о ней сказано 117 млн, а о моделях побольше 345 и 762 млн. Позже OpenAI признала в своём репозитории, что «первоначально мы посчитали параметры неверно» ([openai/gpt-2](https://github.com/openai/gpt-2)). 117 млн параметров у GPT-1, под размер которой самую маленькую GPT-2 и подгоняли, а почти восемь миллионов сверх того дали словарь побольше и контекст подлиннее.
+В самой маленькой GPT-2 на самом деле 124 млн параметров. В статье о ней значится 117 млн, а у моделей побольше 345 и 762 млн. Позже OpenAI признала в своём репозитории, что «первоначально мы посчитали параметры неверно» ([openai/gpt-2](https://github.com/openai/gpt-2)). 117 млн параметров было у GPT-1, под размер которой самую маленькую GPT-2 и подгоняли, а почти восемь миллионов сверх того дали словарь побольше и контекст подлиннее.
 
-Где живут параметры, зависит от размера модели. В самой маленькой GPT-2 на эмбеддинги токенов приходится почти треть, а в GPT-2 XL всего несколько процентов, и почти вся модель состоит из слоёв:
+Где живут параметры, зависит от размера модели. В самой маленькой GPT-2 почти треть занимают эмбеддинги токенов, а в GPT-2 XL им достаётся всего несколько процентов, и почти вся модель состоит из слоёв:
 
 ```python
 fig, ax = plt.subplots(figsize=(6.4, 2.6))
@@ -224,21 +224,21 @@ ax.legend(loc="upper right", frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/ru/output-01.png" alt="Чем больше GPT-2, тем меньшую её долю занимают эмбеддинги. У gpt2 это 32 % параметров, у gpt2-medium 15 %, у gpt2-large 8 %, у gpt2-xl 5 %, а всё остальное приходится на слои" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/ru/output-01.png" alt="Чем больше GPT-2, тем меньшая её доля уходит на эмбеддинги. У gpt2 это 32 % параметров, у gpt2-medium 15 %, у gpt2-large 8 %, у gpt2-xl 5 %, а всё остальное приходится на слои" loading="lazy">
 
 ## 3. GPT-2 на PyTorch
 {: id="3-gpt-2-in-pytorch"}
 
-Слой GPT-2 состоит из тех же двух частей, что и любой слой трансформера, из самовнимания и полносвязной сети, и каждая обёрнута в остаточную связь. По сравнению с BERT изменились две вещи.
+Слой GPT-2, как и любой слой трансформера, собран из двух частей, самовнимания и полносвязной сети, и каждая обёрнута в остаточную связь. По сравнению с BERT изменились две вещи.
 
-Маска стала каузальной, а LayerNorm переехала. BERT нормализует числа после того, как прибавит остаточную связь (это называется post-norm), а GPT-2 нормализует вход каждой части и сам остаточный путь не трогает (pre-norm). Статья о GPT-2 описывает это одной фразой и добавляет финальную LayerNorm после последнего слоя.
+Маска стала каузальной, а LayerNorm переехала. BERT сначала прибавляет остаточную связь, а потом нормализует сумму (это называется post-norm). GPT-2 нормализует вход каждой части, а сам остаточный путь не трогает (pre-norm). Статья о GPT-2 уделяет переезду одну фразу и добавляет финальную LayerNorm после последнего слоя.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/prenorm-light.png" width="760" alt="У BERT нормализация стоит на главном пути, а у GPT-2 на ответвлениях. В слое BERT (post-norm) LayerNorm идёт после каждого сложения и заново нормализует выход. В слое GPT-2 (pre-norm) она стоит перед вниманием и перед полносвязной сетью, а на главном пути, в остаточном потоке, от эмбеддингов до финальной LayerNorm нет ничего, кроме сложений" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/prenorm-dark.png" width="760" alt="У BERT нормализация стоит на главном пути, а у GPT-2 на ответвлениях. В слое BERT (post-norm) LayerNorm идёт после каждого сложения и заново нормализует выход. В слое GPT-2 (pre-norm) она стоит перед вниманием и перед полносвязной сетью, а на главном пути, в остаточном потоке, от эмбеддингов до финальной LayerNorm нет ничего, кроме сложений" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/prenorm-light.png" width="760" alt="У BERT нормализация стоит на главном пути, а у GPT-2 — на ответвлениях. В слое BERT (post-norm) LayerNorm идёт после каждого сложения и заново нормализует выход. В слое GPT-2 (pre-norm) она стоит перед вниманием и перед полносвязной сетью, а на главном пути, в остаточном потоке, от эмбеддингов до финальной LayerNorm нет ничего, кроме сложений" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/prenorm-dark.png" width="760" alt="У BERT нормализация стоит на главном пути, а у GPT-2 — на ответвлениях. В слое BERT (post-norm) LayerNorm идёт после каждого сложения и заново нормализует выход. В слое GPT-2 (pre-norm) она стоит перед вниманием и перед полносвязной сетью, а на главном пути, в остаточном потоке, от эмбеддингов до финальной LayerNorm нет ничего, кроме сложений" loading="lazy">
 
-При обучении глубоких моделей эта разница сказывается. В стопке слоёв post-norm градиент, пока доберётся до первого слоя, проходит через LayerNorm каждого слоя над ним.
+Когда обучают глубокую модель, эта разница сказывается. В стопке слоёв post-norm градиент, пока доберётся до первого слоя, проходит через LayerNorm каждого слоя над ним.
 
-В стопке pre-norm от функции потерь до эмбеддингов ведёт чистая дорога из одних сложений, *остаточный поток* (residual stream), и каждый слой только прибавляет к нему своё. Глубокие модели с pre-norm обучаются и без того бережного разогрева скорости обучения, который нужен моделям с post-norm <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Xiong, R., Yang, Y., He, D., Zheng, K., Zheng, S., Xing, C., Zhang, H., Lan, Y., Wang, L., &amp; Liu, T.-Y. (2020). On layer normalization in the Transformer architecture. ICML 2020.">9</a>]</sup>, и почти все большие декодеры после GPT-2 устроены так же.
+В стопке pre-norm от функции потерь до эмбеддингов ведёт чистая дорога из одних сложений, *остаточный поток* (residual stream), и каждый слой только прибавляет к нему своё. Глубокие модели с pre-norm обходятся без бережного разогрева скорости обучения, который нужен моделям с post-norm <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Xiong, R., Yang, Y., He, D., Zheng, K., Zheng, S., Xing, C., Zhang, H., Lan, Y., Wang, L., &amp; Liu, T.-Y. (2020). On layer normalization in the Transformer architecture. ICML 2020.">9</a>]</sup>, и почти все большие декодеры после GPT-2 устроены так же.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
@@ -246,7 +246,7 @@ plt.show()
 В модели с pre-norm каждый слой читает остаточный поток и прибавляет к нему свой результат. Поток похож на черновик, куда вписано всё, до чего модель успела додуматься. Поэтому и линза из раздела 6, и пробники из раздела 11 могут читать его после любого слоя.
 </div>
 
-Внимание возьмём из первого курса, с каузальной маской. Один раз напишем его вручную, а дальше воспользуемся функцией `scaled_dot_product_attention` из PyTorch, которая считает то же самое за одну слитную операцию и нигде не хранит матрицу весов размером $$T \times T$$. Проверим:
+Внимание возьмём из первого курса, с каузальной маской. Один раз напишем его вручную, а дальше доверимся функции `scaled_dot_product_attention` из PyTorch: она считает то же самое за одну слитную операцию и нигде не хранит матрицу весов размером $$T \times T$$. Проверим, что ответы совпали:
 
 ```python
 def attention_by_hand(q, k, v):
@@ -265,7 +265,7 @@ print("largest difference:", (attention_by_hand(q, k, v) - fused).abs().max().it
 
 <pre class="tfs-printed" markdown="0"><code>largest difference: 5.960464477539063e-08</code></pre>
 
-У слоя внимания есть необязательный `cache`, словарь, куда он складывает посчитанные ключи и значения. До раздела 5 он ничего не делает, а там ускорит генерацию.
+У слоя внимания есть необязательный `cache`, словарь, куда он складывает посчитанные ключи и значения. До раздела 5 словарь лежит без дела, а там ускорит генерацию.
 
 ```python
 class Attention(nn.Module):
@@ -294,11 +294,11 @@ class Attention(nn.Module):
         return self.out(y)
 ```
 
-В полносвязной сети, как и у BERT, работает GELU, только в том приближении через tanh, которое стояло в коде OpenAI:
+В полносвязной сети, как и у BERT, стоит GELU, только в том приближении через tanh, которое было в коде OpenAI:
 
 $$\text{GELU}(x) \approx \tfrac{1}{2}\,x\left(1 + \tanh\!\left(\sqrt{2/\pi}\,\left(x + 0{,}044715\,x^3\right)\right)\right).$$
 
-Точной GELU, $$x\,\Phi(x)$$, нужна функция ошибок, а на оборудовании 2018 года она вычислялась медленно. Вариант с tanh нигде не расходится с точным даже на 0,001. При пересадке нужно брать ту же функцию, с которой веса обучались, иначе ответы поплывут. В PyTorch есть обе, а какая нужна модели, сказано в конфигурации:
+Точной GELU, $$x\,\Phi(x)$$, нужна функция ошибок, а на оборудовании 2018 года она вычислялась медленно. Вариант с tanh нигде не расходится с точным даже на 0,001. Но для пересадки нужна та же функция, с которой веса обучались, иначе ответы поплывут. В PyTorch есть обе, а какую ждёт модель, сказано в конфигурации:
 
 ```python
 x = torch.linspace(-6, 6, 10001)
@@ -326,13 +326,13 @@ class Block(nn.Module):
 
 <pre class="tfs-printed" markdown="0"><code>largest gap, tanh GELU against exact: 4.7e-04</code></pre>
 
-Теперь соберём модель вокруг слоёв. Сначала эмбеддинги токенов складываются с выученными эмбеддингами позиций, по вектору на каждую позицию в пределах контекста, как у BERT. Затем идут слои, финальная LayerNorm и, наконец, выходной слой, который на самом деле никакой не слой.
+Вокруг слоёв соберём остальную модель. Сначала эмбеддинги токенов складываются с выученными эмбеддингами позиций, по вектору на каждую позицию в пределах контекста, как у BERT. Затем идут слои, финальная LayerNorm и, наконец, выходной слой, который на самом деле никакой не слой.
 
 Чтобы оценить токен словаря, GPT-2 скалярно умножает последнее скрытое состояние на *входной* эмбеддинг этого токена: одна и та же матрица и читает токены, и пишет их.
 
-Такая *общая матрица* (weight tying) экономит $$V \times d$$ параметров, 38,6 млн в самой маленькой GPT-2. Работает это потому, что хорошее представление мысли «следующим будет токен *Paris*» и должно быть похоже на эмбеддинг *Paris* <sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Press, O., &amp; Wolf, L. (2017). Using the output embedding to improve language models. EACL 2017.">10</a>]</sup>.
+Такая *общая матрица* (weight tying) экономит $$V \times d$$ параметров, 38,6 млн в самой маленькой GPT-2. Работает это потому, что хорошее представление мысли «следующим будет токен *Paris*» и должно походить на эмбеддинг *Paris* <sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Press, O., &amp; Wolf, L. (2017). Using the output embedding to improve language models. EACL 2017.">10</a>]</sup>.
 
-Ещё `forward` умеет отдавать остаточный поток после каждого слоя (`keep_states=True`), он понадобится в разделах 6 и 11.
+Ещё `forward` умеет отдавать остаточный поток после каждого слоя, если попросить: `keep_states=True`. Поток понадобится в разделах 6 и 11.
 
 ```python
 class GPT(nn.Module):
@@ -364,9 +364,9 @@ class GPT(nn.Module):
 ## 4. Веса OpenAI в нашем коде
 {: id="4-openais-weights-in-our-code"}
 
-В чекпойнте OpenAI тензоры названы иначе, поэтому запишем, какой куда попадёт. Ещё одно отличие прячется в размерах.
+Чекпойнт OpenAI называет тензоры по-своему, поэтому запишем, какой куда попадёт. Ещё одно отличие прячется в размерах.
 
-Линейные слои в коде OpenAI хранились как `Conv1D`. Название досталось в наследство от кода GPT-1, а веса такой слой держит в виде (входы, выходы), тогда как у `nn.Linear` порядок обратный, (выходы, входы). Поэтому четыре матрицы каждого слоя мы кладём транспонированными, а `load_state_dict` откажется работать, если чего-то не хватит или что-то окажется лишним:
+Линейные слои в коде OpenAI хранились как `Conv1D`; название досталось в наследство от кода GPT-1. Веса такой слой держит в виде (входы, выходы), тогда как у `nn.Linear` порядок обратный, (выходы, входы). Поэтому четыре матрицы каждого слоя мы кладём транспонированными. Если чего-то не хватит или что-то окажется лишним, `load_state_dict` откажется работать:
 
 ```python
 GPT2 = "openai-community/gpt2"
@@ -409,7 +409,7 @@ print(f"not loaded: {len(left_over)} tensors, e.g. {example}, "
 <pre class="tfs-printed" markdown="0"><code>loaded 124,439,808 parameters
 not loaded: 12 tensors, e.g. h.0.attn.bias, of shape (1, 1, 1024, 1024)</code></pre>
 
-Лишними оказались те самые каузальные маски из раздела 2. Теперь сверимся с эталоном, `GPT2LMHeadModel` из Hugging Face: пропустим через обе модели один и тот же текст и сравним оценки всех 50 257 токенов на каждой позиции.
+Лишними оказались старые знакомые, каузальные маски из раздела 2. Теперь сверимся с эталоном, `GPT2LMHeadModel` из Hugging Face: пропустим через обе модели один и тот же текст и сравним оценки всех 50 257 токенов на каждой позиции.
 
 ```python
 reference = GPT2LMHeadModel.from_pretrained(GPT2).to(device).eval()
@@ -429,9 +429,9 @@ del reference
 <pre class="tfs-printed" markdown="0"><code>largest difference in the scores: 6.1e-05
 the scores themselves reach 181</code></pre>
 
-Вся разница снова в округлении, потому что две реализации складывают те же числа в разном порядке. Наша сотня строк и есть GPT-2.
+Вся разница снова в округлении: две реализации складывают те же числа в разном порядке. Наша сотня строк и есть GPT-2.
 
-Узнать, что модель думает о тексте, помогает teacher forcing, приём, при котором ей на каждом шаге показывают правильное начало. За один проход мы получаем вероятность, которую модель давала каждому токену, действительно оказавшемуся следующим. Возьмём предложение из новости 2016 года, которую GPT-2 вполне могла читать:
+Узнать, что модель думает о тексте, помогает teacher forcing, приём, при котором ей на каждом шаге показывают правильное начало. За один проход выясняется, какую вероятность модель давала каждому токену, действительно оказавшемуся следующим. Возьмём предложение из новости 2016 года, которую GPT-2 вполне могла читать:
 
 ```python
 def next_token_probabilities(text):
@@ -460,18 +460,18 @@ the probability of each token, given the ones before it:</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/04/output-02.png" alt="Чем темнее клетка, тем увереннее GPT-2 ждала этот токен. Предложение о том, как AlphaGo обыграла Ли Седоля со счётом четыре к одному, разбито на токены. Самые тёмные клетки у ol, Mind, to и by, почти белые у Lee, Sed и Seoul" loading="lazy">
 
-Потеря 3,88 усредняет очень разные догадки. Там, где следующий токен ясен из того, что стоит слева, GPT-2 почти уверена: *Mind* после *Deep*, *ol* из *Sedol*, когда *Sed* уже есть, *to* после *four games*.
+За потерей 3,88 прячутся очень разные догадки. Там, где следующий токен ясен из того, что стоит слева, GPT-2 почти уверена: *Mind* после *Deep*, *ol* из *Sedol*, когда *Sed* уже есть, *to* после *four games*.
 
-Там, где предложение сообщает новость, модель теряется. *Lee*, *Sed* и *Seoul* не получают почти ничего, хотя тексты, на которых её учили, доходят до конца 2017 года, а матч сыграли намного раньше. В этих токенах и заключено всё, что предложение сообщает, и потеря именно на них самая высокая. Языковая модель, помимо прочего, измеряет удивление.
+Там, где предложение сообщает новость, модель теряется. *Lee*, *Sed* и *Seoul* не получают почти ничего, хотя тексты, на которых её учили, доходят до конца 2017 года, а матч сыграли намного раньше. В этих токенах и заключено всё, что предложение сообщает, и потеря на них самая высокая. Языковая модель, помимо прочего, измеряет удивление.
 
-## 5. Генерация текста и KV-кэш
+## 5. KV-кэш, чтобы не считать дважды
 {: id="5-generating-text-and-the-kv-cache"}
 
 Генерация устроена как цикл:
 
 <p class="flow"><span>оценки на последней позиции</span><span>выбрать токен</span><span>дописать его</span><span>запустить снова</span></p>
 
-Проще всего каждый раз брать самый вероятный токен, это *жадное декодирование*. Вот как GPT-2 продолжает самое знаменитое начало в шахматах, испанскую партию, записанную так, как её пишут в англоязычных книгах и на сайтах (N здесь обозначает коня, B слона):
+Проще всего каждый раз брать самый вероятный токен. Это *жадное декодирование*. Вот как GPT-2 продолжает самое знаменитое начало в шахматах, испанскую партию, записанную так, как её пишут в англоязычных книгах и на сайтах (N здесь конь, B слон):
 
 ```python
 @torch.no_grad()
@@ -497,18 +497,18 @@ print(tokenizer.decode(generate(gpt2, prompt, 40)[0]))
 
 <pre class="tfs-printed" markdown="0"><code>1. e4 e5 2. Nf3 Nc6 3. Bb5 Nc6 4. Nf3 Nc6 5. Bd3 Nc6 6. Bd2 Nc6 7. Bd3 Nc6 8. Bd2</code></pre>
 
-GPT-2 знает, как выглядит запись партии: номер, точка, буква и клетка. О самой игре она не знает ничего.
+Как выглядит запись партии, GPT-2 знает: номер, точка, буква и клетка. О самой игре она не знает ничего.
 
-Её первый ход, 3...Nc6, отправляет коня на клетку, где конь чёрных уже стоит. Белые отвечают 4.Nf3 с той же ошибкой, и дальше обе стороны переставляют фигуры, которых на доске нет. Жадное декодирование только затягивает петлю: стоит узору повториться, и самым вероятным продолжением становится ещё один повтор.
+Первым же ходом, 3...Nc6, она отправляет коня на клетку, где конь чёрных уже стоит. Белые отвечают 4.Nf3 с той же ошибкой, и дальше обе стороны двигают фигуры, которых на доске нет. Жадное декодирование только затягивает петлю: стоит узору повториться, и самым вероятным продолжением становится ещё один повтор.
 
-Посмотрите, сколько лишнего считает этот цикл. На шаге $$t$$ модель проходит по всем $$t$$ токенам, хотя ключи и значения первых $$t-1$$ вычислены ещё на прошлом шаге и с тех пор не изменились. Измениться они и не могли: каузальное внимание не даёт ранней позиции увидеть позднюю.
+Присмотритесь, сколько лишнего считает этот цикл. На шаге $$t$$ модель проходит по всем $$t$$ токенам, хотя ключи и значения первых $$t-1$$ вычислены ещё на прошлом шаге и с тех пор не изменились. Измениться они и не могли: каузальное внимание не даёт ранней позиции увидеть позднюю.
 
-*KV-кэш* (от key и value, «ключ» и «значение») хранит ключи и значения каждого слоя, и на каждом шаге в модель входит только один новый токен, запрос которого обращается к сохранённым ключам.
+*KV-кэш* (от key и value, «ключ» и «значение») хранит ключи и значения каждого слоя. На каждом шаге в модель входит только один новый токен, и его запрос обращается к сохранённым ключам.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/kvcache-light.png" width="760" alt="С KV-кэшем модель на каждом шаге обрабатывает только новый токен. Без кэша каждый шаг заново прогоняет через модель всю последовательность, поэтому работа на шаге t растёт вместе с t и шаги замедляются. С кэшем каждый слой хранит ключи и значения уже прочитанных токенов, а для нового вычисляет запрос, ключ и значение, дописывает ключ и значение в кэш и смотрит на всё, что там лежит" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/kvcache-dark.png" width="760" alt="С KV-кэшем модель на каждом шаге обрабатывает только новый токен. Без кэша каждый шаг заново прогоняет через модель всю последовательность, поэтому работа на шаге t растёт вместе с t и шаги замедляются. С кэшем каждый слой хранит ключи и значения уже прочитанных токенов, а для нового вычисляет запрос, ключ и значение, дописывает ключ и значение в кэш и смотрит на всё, что там лежит" loading="lazy">
 
-Результат от кэша меняться не должен. Проверим это жадным декодированием с кэшем и без него на том же промпте:
+Результат от кэша меняться не должен. Проверим это на том же промпте, жадным декодированием с кэшем и без него:
 
 ```python
 with_cache = generate(gpt2, prompt, 40, use_cache=True)
@@ -519,7 +519,7 @@ assert torch.equal(with_cache, without_cache)
 
 <pre class="tfs-printed" markdown="0"><code>same tokens with and without the cache: True</code></pre>
 
-А теперь измерим, сколько времени уходит на каждый новый токен с кэшем и без него по мере того, как текст растёт:
+А теперь то, ради чего всё затевалось. Измерим, сколько времени уходит на каждый новый токен с кэшем и без него по мере того, как текст растёт:
 
 ```python
 @torch.no_grad()
@@ -562,13 +562,13 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>900 tokens: 36.1 s without the cache, 4.9 s with it</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/04/ru/output-03.png" alt="Без кэша каждый следующий токен обходится дороже, с кэшем цена не меняется. По горизонтали токены в тексте, по вертикали миллисекунды на следующий токен. Серая линия без кэша поднимается ступеньками выше 80 миллисекунд, малиновая с KV-кэшем всё время держится чуть выше 5" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/ru/output-03.png" alt="Без кэша каждый следующий токен обходится дороже, с кэшем цена не меняется. Слева направо растёт число токенов в тексте, снизу вверх — миллисекунды на следующий токен. Серая линия без кэша взбирается ступеньками выше 80 миллисекунд, малиновая с KV-кэшем всё время держится чуть выше 5" loading="lazy">
 
-Без кэша каждый шаг прогоняет весь текст, поэтому время на токен растёт вместе с длиной, а общее время вместе с её квадратом. Лесенка на графике получается оттого, что GPU работает блоками постоянного размера, и через равные промежутки цена подскакивает.
+Без кэша каждый шаг заново прогоняет весь текст, поэтому время на токен растёт вместе с длиной, а общее время — вместе с её квадратом. Лесенка на графике оттого, что видеокарта работает блоками постоянного размера и цена подскакивает через равные промежутки.
 
 С кэшем токен номер 900 стоит столько же, сколько токен номер 20. На 900 токенов T4 тратит 36,1 секунды без кэша и 4,9 с кэшем, и с каждым токеном разрыв растёт.
 
-Платить за это приходится памятью: в каждом слое по два вектора ширины $$d$$ на каждый токен. У GPT-2 это немного, а у нынешних моделей именно кэш сильнее всего ограничивает число разговоров, которые помещаются на одну GPU, и о нём пойдёт речь в уроке 8 этого курса. В 16-битных числах выходит вот что:
+Платить за это приходится памятью: по два вектора ширины $$d$$ на каждый токен в каждом слое. У GPT-2 выходит немного, а у нынешних моделей именно кэш сильнее всего ограничивает число разговоров, которые помещаются на одну видеокарту, и о нём пойдёт речь в уроке 8 этого курса. Прикинем размер в 16-битных числах:
 
 ```python
 def kv_bytes_per_token(layers, d):
@@ -585,11 +585,11 @@ for name, layers, d in [("GPT-2", 12, 768), ("GPT-2 XL", 48, 1600), ("GPT-3", 96
 GPT-2 XL      300 KB per token,  0.59 GB for 2,048 tokens
 GPT-3       4,608 KB per token,  9.00 GB for 2,048 tokens</code></pre>
 
-Числа GPT-3 взяты из статьи о ней, открытых весов у неё нет. Один-единственный разговор на 2048 токенов занимает у неё девять гигабайт кэша, и это ещё до того, как она обслужит кого-нибудь другого.
+Числа GPT-3 взяты из статьи о ней, открытых весов у неё нет. Один-единственный разговор на 2048 токенов занимает у неё девять гигабайт кэша, и это ещё до того, как она займётся кем-нибудь другим.
 
-Для прозы жадное декодирование подходит плохо. Оно каждый раз берёт самый безопасный токен, а безопасные тексты повторяются, что мы и увидели на шахматах GPT-2.
+Прозу жадным декодированием лучше не писать. Оно каждый раз берёт самый безопасный токен, а безопасные тексты повторяются, в чём мы и убедились на шахматах GPT-2.
 
-*Сэмплирование* выбирает следующий токен случайно, из распределения самой модели, которое обычно заостряют *температурой* $$\tau$$. Оценки делят на $$\tau$$ до softmax, поэтому при $$\tau < 1$$ вероятные токены становятся ещё вероятнее, а при $$\tau \to 0$$ получается жадное декодирование. Вот три продолжения одного и того же начала при $$\tau = 0{,}8$$:
+*Сэмплирование* вытягивает следующий токен по жребию, из распределения самой модели, которое обычно заостряют *температурой* $$\tau$$. Оценки делят на $$\tau$$ до softmax, поэтому при $$\tau < 1$$ вероятные токены становятся ещё вероятнее, а при $$\tau \to 0$$ получается жадное декодирование. Вот три продолжения одного и того же начала при $$\tau = 0{,}8$$:
 
 ```python
 generator = torch.Generator(device=device).manual_seed(SEED)
@@ -604,14 +604,14 @@ for _ in range(3):
 · The strangest chess game ever played for a mere four years in a single day.  I&#x27;m not speaking of the grand tournament, here, about the Russian chess grandmaster —
 · The strangest chess game ever played is Chess Guides. It&#x27;s a game of chess, at least, but it could be more apt to be released on consoles right now. </code></pre>
 
-## 6. Логит-линза, или как GPT-2 меняет мнение
+## 6. Логит-линза, или Как GPT-2 меняет мнение
 {: id="6-the-logit-lens-gpt-2-changing-its-mind"}
 
-После любого слоя в остаточном потоке лежит вектор той же ширины, что и после последнего, и ничто не мешает применить к нему финальную LayerNorm и выходную матрицу раньше времени.
+После любого слоя в остаточном потоке лежит вектор той же ширины, что и после последнего, и ничто не мешает раньше времени применить к нему финальную LayerNorm и выходную матрицу.
 
-Получится догадка модели о следующем токене, *какой она сложилась* к этому слою. Приём называется *логит-линзой* (logit lens) <sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: nostalgebraist (2020). interpreting GPT: the logit lens. LessWrong.">11</a>]</sup>. На GPT-2 он работает потому, что в стопке pre-norm слои только прибавляют к потоку и каждый уточняет одну и ту же догадку.
+Получится догадка модели о следующем токене, *какой она сложилась* к этому слою. Приём называется *логит-линзой* (logit lens) <sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: nostalgebraist (2020). interpreting GPT: the logit lens. LessWrong.">11</a>]</sup>. С GPT-2 он удаётся потому, что в стопке pre-norm слои только прибавляют к потоку и каждый уточняет одну и ту же догадку.
 
-Смотреть будем на последнее слово каждого промпта. Какого слова GPT-2 ждёт следующим после каждого слоя?
+Смотреть будем на последнее слово каждого промпта. Какого продолжения GPT-2 ждёт после каждого слоя?
 
 ```python
 @torch.no_grad()
@@ -647,24 +647,24 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/ru/output-04.png" alt="По слоям видно, как складывается догадка GPT-2 о следующем слове. Слева промпт о сопернике Deep Blue. По седьмой слой включительно самым вероятным остаётся повтор слова Garry, с восьмого появляется Kas и к концу получает вероятность почти 1. Справа промпт о сопернике Бобби Фишера, где сначала повторяется Boris, в средних слоях побеждает Johnson, а в последнем Becker с вероятностью около 0,15" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/ru/output-04.png" alt="По слоям видно, как складывается догадка GPT-2 о следующем слове. Слева промпт о сопернике Deep Blue. По седьмой слой включительно самым вероятным остаётся повтор слова Garry, с восьмого появляется Kas и к концу получает вероятность почти 1. Справа промпт о сопернике Бобби Фишера: сначала повторяется Boris, в средних слоях побеждает Johnson, а в последнем Becker с вероятностью около 0,15" loading="lazy">
 
-Когда речь идёт о сопернике Deep Blue, первые семь слоёв просто повторяют последнее слово промпта, *Garry*. Ранние слои пока несут в основном то, что пришло на вход, и линза именно это из них и вычитывает. С восьмого слоя верх берёт *Kas*, начало фамилии Каспарова. На девятом слое эта догадка ненадолго уступает слову *Chess*, но к последнему слою уверенность уже полная.
+В первом промпте речь о сопернике Deep Blue, и семь слоёв подряд просто повторяют последнее слово, *Garry*. Ранние слои пока несут в основном то, что пришло на вход, это линза из них и вычитывает. С восьмого слоя верх берёт *Kas*, начало фамилии Каспарова. На девятом эта догадка ненадолго уступает слову *Chess*, но к последнему слою уверенность уже полная.
 
 Второй промпт спрашивает о сопернике Бобби Фишера в 1972 году, Борисе Спасском. Средние слои ставят на *Johnson*, Бориса из британской политики, а последний без особой уверенности останавливается на *Becker*, то есть на теннисисте.
 
-Спасский лучшей догадкой не становится ни в одном слое. Самая маленькая GPT-2 его не знает, и линза показывает, как именно она ошибается: соскальзывает с одного знаменитого Бориса на другого.
+Спасский лучшей догадкой не становится ни в одном слое. Самая маленькая GPT-2 его не знает, и линза показывает, как именно она выкручивается: соскальзывает с одного знаменитого Бориса на другого.
 
-У линзы есть перекос. Финальную LayerNorm и выходную матрицу обучали читать последний слой, а не средние, поэтому ранние догадки выглядят хуже, чем то, что слой на самом деле знает. *Настроенная линза* (tuned lens) исправляет это, обучая для каждого слоя небольшое аффинное преобразование <sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: Belrose, N., Ostrovsky, I., McKinney, L., Furman, Z., Smith, L., Halawi, D., Biderman, S., &amp; Steinhardt, J. (2023). Eliciting latent predictions from transformers with the tuned lens. arXiv:2303.08112.">12</a>]</sup>.
+У линзы есть перекос. Финальную LayerNorm и выходную матрицу учили читать последний слой, средние им в новинку, поэтому ранние догадки выглядят хуже, чем то, что слой на самом деле знает. *Настроенная линза* (tuned lens) исправляет это: для каждого слоя в ней обучают небольшое аффинное преобразование <sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: Belrose, N., Ostrovsky, I., McKinney, L., Furman, Z., Smith, L., Halawi, D., Biderman, S., &amp; Steinhardt, J. (2023). Eliciting latent predictions from transformers with the tuned lens. arXiv:2303.08112.">12</a>]</sup>.
 
-Но GPT-2 и простая линза читает достаточно хорошо, чтобы показать главное: ответ собирается постепенно, и в остаточном потоке за этим можно наблюдать. В разделе 11 мы прочтём тот же поток собственным пробником.
+Но и простая линза читает GPT-2 достаточно хорошо, чтобы показать главное: ответ собирается постепенно, и в остаточном потоке за этим можно наблюдать. В разделе 11 мы будем читать остаточный поток собственным пробником.
 
 ## 7. Гигабайт шахмат
 {: id="7-a-gigabyte-of-chess"}
 
-Lichess, бесплатный шахматный сервер с открытым кодом, каждый месяц публикует все сыгранные на нём рейтинговые партии под лицензией CC0, то есть отказывается от всех прав на них. К ноябрю 2026 года в базе было больше 8,3 млрд партий в обычные шахматы, а с апреля 2017 года в них записано и время на часах каждого игрока <sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Lichess (2026). Lichess open database. CC0.">13</a>]</sup>.
+Lichess, бесплатный шахматный сервер с открытым кодом, каждый месяц выкладывает все сыгранные на нём рейтинговые партии под лицензией CC0, то есть отказывается от всех прав на них. К ноябрю 2026 года в базе набралось больше 8,3 млрд партий в обычные шахматы, а с апреля 2017 года в них записано и время на часах каждого игрока <sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Lichess (2026). Lichess open database. CC0.">13</a>]</sup>.
 
-На Hugging Face лежит копия этой базы в файлах Parquet, разложенных по годам и месяцам. Мы возьмём январь 2025 года. Он разбит на 72 файла Parquet примерно по гигабайту, и одного нам хватит с избытком.
+На Hugging Face лежит копия этой базы в файлах Parquet, разложенных по годам и месяцам. Мы возьмём январь 2025 года. Он разбит на 72 файла примерно по гигабайту, и одного нам хватит с избытком.
 
 ```python
 LICHESS = "Lichess/standard-chess-games"
@@ -680,7 +680,7 @@ print(lichess["movetext"][0][:240], "…")
 <pre class="tfs-printed" markdown="0"><code>1,394,617 games
 1. Nc3 { [%clk 0:03:00] } 1... e5 { [%clk 0:03:00] } 2. e4 { [%clk 0:02:59] } 2... Bc5 { [%clk 0:02:59] } 3. Qh5 { [%clk 0:02:57] } 3... Nf6 { [%clk 0:02:58] } 4. Qxe5+ { [%clk 0:02:56] } 4... Be7 { [%clk 0:02:55] } 5. d3 { [%clk 0:02:55] } …</code></pre>
 
-При каждом ходе указано, сколько времени осталось на часах игрока, `{ [%clk 0:02:59] }`, а перед ходом чёрных номер повторяется в виде `1...`. Партии здесь самые разные, от пули (bullet), где у игрока бывает минута на всю партию, до классики:
+При каждом ходе указано, сколько времени осталось у игрока на часах, `{ [%clk 0:02:59] }`, а перед ходом чёрных номер повторяется в виде `1...`. Партии попадаются всякие, от пули (bullet), где у игрока бывает минута на всю партию, до классики:
 
 ```python
 # "Rated Blitz game", "Blitz swiss https://lichess.org/swiss/…" -> "Blitz"
@@ -693,7 +693,7 @@ table(kind.value_counts().rename_axis("time control").reset_index(name="games"))
 
 В пуле исход решают часы не меньше, чем ходы, и модель, обученная на таких партиях, научится зевать в цейтноте. Мы оставим блиц, рапид и классику, где у обоих игроков рейтинг 1800 и выше.
 
-Затем уберём часы и запишем каждую партию так, как делал Адам Карвонен для своего GPT, играющего в шахматы <sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Karvonen, A. (2024). Emergent world models and latent variable estimation in chess-playing language models. COLM 2024.">14</a>]</sup>: `;` отмечает начало, номера приклеены к ходам белых, и больше ничего.
+Затем уберём часы и запишем каждую партию так, как делал Адам Карвонен для своего GPT-шахматиста <sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Karvonen, A. (2024). Emergent world models and latent variable estimation in chess-playing language models. COLM 2024.">14</a>]</sup>: `;` отмечает начало, номера приклеены к ходам белых, и больше ничего.
 
 ```python
 CLOCK = re.compile(r"\{[^}]*\}")  # { [%clk 0:02:59] } and the like
@@ -739,9 +739,9 @@ a game is 387 characters long in the median, 663 at the 90th percentile</code></
 
 Символов тридцать два. Это вертикали от `a` до `h`, горизонтали от `1` до `8`, фигуры `K Q R B N` (король, ферзь, ладья, слон и конь), `x` для взятия, `+` и `#` для шаха и мата, `O-O` для рокировки, `=` для превращения пешки, цифры в номерах ходов, точка, пробел и `;`.
 
-Модели, которая читает этот алфавит, никто не объясняет, что такое конь. Она снова и снова видит `N` и за ней клетку в тех местах, куда ходили кони.
+Модели, которая читает этот алфавит, никто не объясняет, что такое конь. Она снова и снова видит `N` и следом клетку, всякий раз там, где в партии ходил конь.
 
-Отложим 4000 партий для проверки, а остальные сошьём в одну длинную ленту из номеров символов. Обучающим примером служит окно этой ленты, которое открывается началом какой-нибудь партии.
+Отложим 4000 партий для проверки, а остальные сошьём в одну длинную ленту из номеров символов. Обучающий пример — окно этой ленты, которое открывается началом какой-нибудь партии.
 
 ```python
 CONTEXT = 512  # characters the model reads at once: most games fit
@@ -768,7 +768,7 @@ print(f"{len(train_games):,} training games, {len(stream) / 1e6:.0f} million cha
 
 Шахматная запись рассыпана по всему интернету, в отчётах о партиях, на форумах и в файлах PGN, так что кое-что GPT-2 читала. В типичной позиции «порядка 30 возможных ходов», как в 1950 году оценил Клод Шеннон, а строк, похожих на ход, тысячи. Часто ли GPT-2 попадёт в возможный?
 
-Часть беды видна ещё до запуска модели. Токенизатор GPT-2 строили для английской прозы, и шахматную запись он режет на куски, не считаясь с границами ходов:
+Часть беды видна ещё до запуска модели. Токенизатор GPT-2 кроили под английскую прозу, и шахматную запись он режет, не считаясь с границами ходов:
 
 ```python
 LINE = "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7"
@@ -778,11 +778,11 @@ plt.show()
 print(f"10 moves, {len(pieces)} tokens")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/ru/output-05.png" alt="Токенизатор GPT-2 режет десять ходов на 35 токенов. Ход Nf3 распадается на N, f и 3, ход Ba4 на Ba и 4, а рокировка O-O на O, дефис и ещё одну O" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/ru/output-05.png" alt="Токенизатор GPT-2 искрошил десять ходов на 35 токенов. Ход Nf3 распадается на N, f и 3, ход Ba4 на Ba и 4, а рокировка O-O на O, дефис и ещё одну O" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>10 moves, 35 tokens</code></pre>
 
-Чтобы проверить игрока, будь то шахматная модель или языковая, возьмём позиции из отложенных партий. Партию обрываем на случайном ходе, всё сыгранное до него даём как промпт и спрашиваем, что дальше. Библиотека `python-chess` воспроизводит ходы и оценивает ответ. На тех же позициях мы потом проверим и нашу модель, только запишем их так, как привыкла она.
+Чтобы проверить игрока, будь то шахматная модель или языковая, возьмём позиции из отложенных партий. Партию обрываем на случайном ходу, всё сыгранное до него даём как промпт и спрашиваем, что дальше. Библиотека `python-chess` повторяет ходы на своей доске и судит ответ. Те же позиции потом достанутся и нашей модели, только записанные так, как привыкла она.
 
 ```python
 def moves_of(game):
@@ -831,7 +831,7 @@ print("the player played:", example["played"])
 our model gets: &#x27;;1.d4 Nf6 2.c4 e6 3.Nf3 d5 4.Bg5 Bb4+ 5.Nbd2 dxc4 6.Qa4+ Nc6 7.a3 Bxd2+ 8.Nxd2 Qxd4 9.Nxc4 O-O 10.Rd1 Qc5 11.Bxf6 &#x27;
 the player played: gxf6</code></pre>
 
-Испортить ход можно по-разному, и `python-chess` эти случаи различает. Ответ может вообще не быть ходом. Он может назвать ход, которого не сделает ни одна фигура: конём на клетку, куда конь не допрыгнет, или пешкой сквозь другую фигуру. Бывает ход, который фигура сделала бы, не стой король под шахом и не будь она сама связана; шахматные программисты называют такие ходы *псевдолегальными*. И, наконец, запись может подойти сразу двум фигурам.
+Испортить ход можно по-разному, и `python-chess` эти случаи различает. Ответ может вообще не быть ходом. Он может назвать ход, которого не сделает ни одна фигура: конём туда, куда конь не допрыгнет, или пешкой сквозь другую фигуру. Бывает ход, который фигура сделала бы, не стой король под шахом и не будь она сама связана; шахматные программисты называют такие ходы *псевдолегальными*. И, наконец, запись может подойти сразу двум фигурам.
 
 ```python
 def judge(board, move):
@@ -881,14 +881,14 @@ table(pd.DataFrame({"verdict": list(gpt2_shares), "share": list(gpt2_shares.valu
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">verdict</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no piece can do that</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.68</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">legal</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">leaves the king in check</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">not a move</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.02</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ambiguous</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr></tbody></table></div>
 
-GPT-2 почти всегда пишет что-то похожее на ход, и лишь 2 % её ответов ходами не оказались. Но в 68 % случаев такого хода не может сделать ни одна фигура на доске, а по правилам сделаны только 28 % ходов. Запись она выучила, а игру нет.
+GPT-2 почти всегда пишет что-то похожее на ход: лишь 2 % её ответов ходами не оказались. Но 68 % не под силу ни одной фигуре на доске, и по правилам сделаны только 28 % ходов. Запись она выучила, игру нет.
 
 ## 9. GPT, который не читал ничего, кроме шахмат
 {: id="9-a-gpt-that-has-read-nothing-but-chess"}
 
-Возьмём тот же класс `GPT`, но со словарём из 32 символов и телом поменьше: 8 слоёв шириной 512, 8 голов, контекст в 512 символов. Если не считать контекста, таких же размеров и меньшая из шахматных моделей Карвонена, и это нам ещё пригодится.
+Возьмём тот же класс `GPT`, но со словарём из 32 символов и телом поменьше: 8 слоёв шириной 512, 8 голов, контекст в 512 символов. Если не считать контекста, таких же размеров и меньшая из шахматных моделей Карвонена, что нам ещё пригодится.
 
-Начальные веса зададим так же, как у GPT-2. Возьмём их из нормального распределения со стандартным отклонением 0,02, а две матрицы каждого слоя, которые пишут в остаточный поток, вдобавок умножим на $$1/\sqrt{2L}$$, чтобы в начале обучения поток не рос с глубиной.
+Начальные веса зададим так же, как у GPT-2: возьмём их из нормального распределения со стандартным отклонением 0,02, а две матрицы каждого слоя, которые пишут в остаточный поток, вдобавок умножим на $$1/\sqrt{2L}$$, чтобы в начале обучения поток не рос с глубиной.
 
 ```python
 chess_config = {"vocab_size": len(VOCAB), "n_positions": CONTEXT, "n_embd": 512,
@@ -916,7 +916,7 @@ print(f"{sum(p.numel() for p in chess_gpt.parameters()) / 1e6:.1f} million param
 
 <pre class="tfs-printed" markdown="0"><code>25.5 million parameters</code></pre>
 
-Цикл обучения взят из первого курса, а настройки обычны для моделей вроде GPT-2. Это AdamW с $$\beta_2 = 0{,}95$$ и затуханием весов (weight decay) 0,1, только для матриц, короткий разогрев, спад скорости обучения по косинусу и обрезка градиента до нормы 1. T4 быстро считает в 16-битных числах, поэтому прямой проход идёт под `autocast`, а `GradScaler` следит, чтобы маленькие градиенты в этом формате не округлялись до нуля. `torch.compile` на время обучения превращает модель в слитные операции на GPU, а генерация и проверки идут на обычной модели. Раз в несколько минут будем останавливаться и проверять модель на 200 отложенных позициях. Функция, которая берёт у неё ход, написана ниже.
+Цикл обучения взят из первого курса, а настройки обычны для моделей вроде GPT-2: AdamW с $$\beta_2 = 0{,}95$$ и затуханием весов (weight decay) 0,1, только для матриц, короткий разогрев, спад скорости обучения по косинусу и обрезка градиента до нормы 1. В 16-битных числах T4 считает быстро, поэтому прямой проход идёт под `autocast`, а `GradScaler` следит, чтобы маленькие градиенты в этом формате не округлялись до нуля. `torch.compile` на время обучения превращает модель в слитные операции на видеокарте, а генерация и проверки идут на обычной модели. Раз в несколько минут будем останавливаться и проверять модель на 200 отложенных позициях. Функция, которая берёт у неё ход, написана ниже.
 
 ```python
 @torch.no_grad()
@@ -1003,7 +1003,7 @@ step  2500   19.8 min  loss 0.482  legal moves 91.0%
 step  3000   23.7 min  loss 0.460  legal moves 91.5%
 step  3400   26.9 min  loss 0.447  legal moves 92.0%</code></pre>
 
-Двадцать пять минут, 111 миллионов символов, примерно один проход по обучающим партиям. Через четыре минуты модель уже находит ход по правилам в половине проверочных позиций, намного чаще, чем это удаётся GPT-2, а через двадцать выходит на плато, около девяти из десяти. Что такое конь, ей никто не говорил.
+Двадцать пять минут, 111 миллионов символов, примерно один проход по обучающим партиям. Через четыре минуты модель уже находит ход по правилам в половине проверочных позиций, намного чаще GPT-2, а через двадцать выходит на плато, около девяти из десяти. Что такое конь, ей так никто и не сказал.
 
 ```python
 curve = pd.DataFrame(curve)
@@ -1025,10 +1025,10 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/04/ru/output-06.png" alt="Меньше чем за полчаса доля ходов по правилам дорастает с половины до девяти десятых. Слева потеря на символ падает с 0,79 до 0,45, справа доля ходов по правилам на 200 позициях поднимается с 0,53 до 0,92; серый пунктир отмечает GPT-2 с её 0,28" loading="lazy">
 
-## 10. Умеет ли он играть в шахматы?
+## 10. Умеет ли наш GPT играть в шахматы?
 {: id="10-does-it-play-chess"}
 
-Теперь полная проверка на тех же 1000 позициях, что достались GPT-2, только записанных так, как читает наша модель:
+Пора устроить полную проверку на тех же 1000 позициях, что достались GPT-2, только записанных на языке нашей модели:
 
 ```python
 chess_shares, chess_same = score(lambda p: chess_move(chess_gpt, p), positions)
@@ -1040,16 +1040,16 @@ print(f"our chess GPT: {chess_shares.get('legal', 0.0):.1%} legal moves, "
 
 Девять ходов из десяти сделаны по правилам. А каждый третий совпал с тем, который сыграл человек, притом что выбирать в этих позициях есть из чего: возможных ходов около тридцати. Вместе с правилами модель усвоила и то, как любят играть люди с рейтингом 1800.
 
-А что даст обучение подольше? Карвонен выложил модели из своей статьи на Hugging Face Hub под лицензией MIT, и у той из них, что на 8 слоёв, вдвое длиннее нашего только контекст, а всё остальное такое же: 8 слоёв шириной 512, 8 голов, те же 32 символа.
+А если учить подольше? Карвонен выложил модели из своей статьи на Hugging Face Hub под лицензией MIT. У той из них, что на 8 слоёв, контекст вдвое длиннее нашего, а всё остальное такое же: 8 слоёв шириной 512, 8 голов, те же 32 символа.
 
-Обучали её с помощью [nanoGPT](https://github.com/karpathy/nanoGPT) на 16 млн партий с Lichess, и «обучение заняло 72 часа на одной GPU RTX 3090». После ещё одной пересадки она заработает и в нашем классе.
+Обучали её с помощью [nanoGPT](https://github.com/karpathy/nanoGPT) на 16 млн партий с Lichess, и «обучение заняло 72 часа на одной GPU RTX 3090». Ещё одна пересадка, и она заработает в нашем классе.
 
-От чекпойнта GPT-2 её отличают три вещи. Линейные слои в nanoGPT сделаны как `nn.Linear`, поэтому транспонировать ничего не нужно. Смещений у них нет, так что наши мы обнулим, и функция получится та же самая. И GELU в nanoGPT точная, это мы запишем в конфигурацию.
+От чекпойнта GPT-2 её отличают три вещи. Линейные слои в nanoGPT сделаны как `nn.Linear`, поэтому транспонировать ничего не нужно. Смещений у них нет, так что свои мы обнулим, и функция получится та же самая. И GELU в nanoGPT точная, это мы запишем в конфигурацию.
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Ловушка</p>
 
-Чекпойнт PyTorch хранится в формате pickle, а при распаковке pickle может выполниться любой код, который лежит в файле. С `weights_only=True` функция `torch.load` не примет ничего, кроме тензоров и простых значений. Никогда не загружайте без этого флага чекпойнты из интернета.
+Чекпойнт PyTorch хранится в формате pickle, а при распаковке pickle может выполниться любой код, который лежит в файле. С `weights_only=True` функция `torch.load` не примет ничего, кроме тензоров и простых значений. Без этого флага чекпойнты из интернета не загружайте никогда.
 </div>
 
 ```python
@@ -1089,7 +1089,7 @@ print(f"{len(weights)} tensors in the file; {zeroed} biases of ours set to zero;
 characters seen in training: 61 billion; ours: 111 million
 52 tensors in the file; 49 biases of ours set to zero; output layer tied to the embeddings: True</code></pre>
 
-Устроим ту же проверку всем трём:
+Устроим всем трём моделям одну и ту же проверку:
 
 ```python
 karvonen_shares, karvonen_same = score(lambda p: chess_move(karvonen, p), positions)
@@ -1109,13 +1109,13 @@ print(f"the move the player actually made: GPT-2 {gpt2_same:.1%}, ours {chess_sa
 
 <pre class="tfs-printed" markdown="0"><code>the move the player actually made: GPT-2 3.2%, ours 32.5%, Karvonen&#x27;s 52.1%</code></pre>
 
-Модель Карвонена ходит по правилам в 99,6 % позиций, а больше чем в половине повторяет ход самого игрока. Наша, устроенная так же, но обучавшаяся в 550 раз меньше, укладывается в правила в 89,5 % случаев, и подавляющее большинство её ошибок приходится на ходы, которых не может сделать ни одна фигура. Запись она знает, не хватает ей доски.
+Модель Карвонена ходит по правилам в 99,6 % позиций, а больше чем в половине повторяет ход самого игрока. Наша устроена так же, но обучалась в 550 раз меньше. В правила она укладывается в 89,5 % случаев, а подавляющее большинство её ошибок — ходы, на которые не способна ни одна фигура. Запись она знает, не хватает ей доски.
 
-<p class="takeaway" markdown="1">Параметров те же 25 млн, а обучения в 550 раз больше, и доля ходов по правилам вырастает с девяти из десяти до всех, кроме нескольких на тысячу.</p>
+<p class="takeaway" markdown="1">Параметров те же 25 млн, а обучения в 550 раз больше, и там, где наша модель портит каждый десятый ход, модель Карвонена ошибается в нескольких ходах на тысячу.</p>
 
-Сделать ход по правилам в позиции из человеческой партии ещё полдела. Целая партия труднее, потому что позицию, которую модель должна понять, строят её собственные ходы. Пусть каждая модель играет белыми против соперника, который каждый раз выбирает случайный ход из возможных.
+Сделать ход по правилам в позиции из человеческой партии — ещё полдела. Целая партия труднее, потому что позицию, в которой модель должна разобраться, строят её же ходы. Пусть каждая модель играет белыми против соперника, который выбирает случайный ход из возможных.
 
-Если модель предлагает невозможный ход, у неё остаётся ещё четыре попытки, и в них ход уже сэмплируют, а не берут жадно. После пяти неудач ей засчитывают поражение. Партию, которая переросла контекст модели, останавливаем и считаем неоконченной, как и ту, что дошла до 150 полуходов (полуходом называют ход одной из сторон).
+Если модель предлагает невозможный ход, у неё остаётся ещё четыре попытки, уже с сэмплированием вместо жадного выбора. После пяти неудач ей засчитывают поражение. Партию, которая переросла контекст модели, останавливаем и считаем неоконченной, как и ту, что дошла до 150 полуходов (полуходом называют ход одной из сторон).
 
 ```python
 def play_against_random(model, seed, max_moves=150):
@@ -1166,7 +1166,7 @@ table(outcomes.reset_index())
 
 Виноват, скорее всего, соперник. Случайный игрок строит позиции, до каких человек с рейтингом 1800 дела бы не довёл: фигуры висят, король разгуливает по доске. Ничего похожего наша модель никогда не видела, и своими 89,5 % на человеческих позициях она во многом обязана привычкам людей.
 
-Модель Карвонена прочла 61 млрд символов, и этого хватило, чтобы не терять ориентиров, когда партия выходит за край карты. То же самое Карлини заметил у gpt-3.5-turbo-instruct: если привести её к той же позиции неправдоподобной цепочкой ходов, «она играет вдвое хуже!»
+Модель Карвонена прочла 61 млрд символов, и этого хватило, чтобы не терять ориентиров, когда партия выходит за край карты. Непривычные партии сбивали и gpt-3.5-turbo-instruct. Позиция может быть та же самая, но если к ней привела неправдоподобная цепочка ходов, заметил Карлини, «она играет вдвое хуже!»
 
 Вот самая короткая из всех побед и позиция, на которой она закончилась:
 
@@ -1226,25 +1226,25 @@ if len(wins):
 ## 11. Где же доска?
 {: id="11-where-is-the-board"}
 
-Чаще всего модель ходит по правилам, а возможен ли ход, зависит от того, где стоит каждая фигура. На входе об этом ничего нет: в тексте перечислены ходы, и клетка упоминается, только когда на неё кто-то пошёл.
+Чаще всего модель ходит по правилам, а можно ли так пойти, зависит от того, где стоит каждая фигура. На входе об этом ничего нет: в тексте перечислены ходы, и клетка упоминается, только когда на неё кто-то пошёл.
 
-Чтобы после двадцати ходов верно написать `Nc6`, модель должна была проследить, где какой конь и какие клетки свободны. Держит ли она где-то доску или нашла какую-то другую уловку?
+Чтобы после двадцати ходов верно написать `Nc6`, модель должна была проследить, где какой конь и какие клетки свободны. Держит ли она где-то доску или обходится какой-нибудь уловкой?
 
-У этого вопроса есть история. В 2022 году Кеннет Ли с соавторами обучили GPT из 8 слоёв на записях партий в реверси, или «Отелло», игру, где «словарь состоит из 60 слов», и спросили, держит ли модель в себе доску <sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Источник 15: Li, K., Hopkins, A. K., Bau, D., Viégas, F., Pfister, H., &amp; Wattenberg, M. (2023). Emergent world representations: exploring a sequence model trained on a synthetic task. ICLR 2023.">15</a>]</sup>.
+Этим вопросом задавались и до нас. В 2022 году Кеннет Ли с соавторами обучили GPT из 8 слоёв на записях партий в реверси, или «Отелло», весь словарь которых состоит из 60 слов, и спросили, держит ли модель в себе доску <sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Источник 15: Li, K., Hopkins, A. K., Bau, D., Viégas, F., Pfister, H., &amp; Wattenberg, M. (2023). Emergent world representations: exploring a sequence model trained on a synthetic task. ICLR 2023.">15</a>]</sup>.
 
-Линейные пробники, о которых чуть ниже, доску не нашли: их ошибка «ни разу не опускается ниже 20 %», и авторы статьи заключили, что доска внутри есть, но хранится нелинейно.
+Линейные пробники, о которых чуть ниже, доску не нашли: их ошибка «ни разу не опускается ниже 20 %». Авторы заключили, что доска внутри есть, но хранится нелинейно.
 
-Год спустя Нил Нанда с соавторами обнаружили, что доска всё-таки линейна, надо только верно задать вопрос. Деления на чёрные и белые фишки у модели нет, клетки она хранит «относительно игрока, чей сейчас ход (МОЯ, ТВОЯ, ПУСТАЯ)», и линейный пробник, которого спросили именно об этом, читает доску с точностью 99,6 % <sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Источник 16: Nanda, N., Lee, A., &amp; Wattenberg, M. (2023). Emergent linear representations in world models of self-supervised sequence models. BlackboxNLP 2023.">16</a>]</sup>.
+Год спустя Нил Нанда с соавторами обнаружили, что доска всё-таки линейна, надо только верно задать вопрос. На чёрные и белые модель фишки не делит. Клетки она хранит «относительно игрока, чей сейчас ход (МОЯ, ТВОЯ, ПУСТАЯ)», и линейный пробник, которого спросили именно об этом, читает доску с точностью 99,6 % <sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Источник 16: Nanda, N., Lee, A., &amp; Wattenberg, M. (2023). Emergent linear representations in world models of self-supervised sequence models. BlackboxNLP 2023.">16</a>]</sup>.
 
-Затем Адам Карвонен проделал то же с шахматами, на модели вроде нашей, которую 72 часа обучали на 16 млн партий с Lichess, и в варианте на 8 слоёв прочёл доску с точностью 99,1 % <sup class="cite">[<a href="#ref-14" id="cite-17" data-ref="14" aria-label="Источник 14: Karvonen, A. (2024). Emergent world models and latent variable estimation in chess-playing language models. COLM 2024.">14</a>]</sup>. Наша обучалась 25 минут.
+Затем Адам Карвонен проделал то же с шахматами, на модели вроде нашей, которую 72 часа обучали на 16 млн партий с Lichess, и в варианте на 8 слоёв прочёл доску с точностью 99,1 % <sup class="cite">[<a href="#ref-14" id="cite-17" data-ref="14" aria-label="Источник 14: Karvonen, A. (2024). Emergent world models and latent variable estimation in chess-playing language models. COLM 2024.">14</a>]</sup>. Наша училась 25 минут.
 
-*Линейный пробник* (linear probe) задаёт вопрос самым простым способом. Берём остаточный поток после какого-нибудь слоя в какой-нибудь точке партии, то есть вектор $$h \in \mathbb{R}^{512}$$, и обучаем линейное отображение $$W h + b$$ предсказывать для каждой из 64 клеток, что из 13 вариантов на ней стоит: ничего, одна из шести белых фигур или одна из шести чёрных.
+*Линейный пробник* (linear probe) задаёт вопрос самым простым способом. Берём остаточный поток после какого-нибудь слоя в какой-нибудь точке партии, то есть вектор $$h \in \mathbb{R}^{512}$$, и обучаем линейное отображение $$W h + b$$ выбирать для каждой из 64 клеток один из 13 вариантов: на ней пусто, стоит одна из шести белых фигур или одна из шести чёрных.
 
-Если линейное отображение может прочесть доску из потока, значит, она *там есть*, причём в самом простом виде, в каком сеть вообще умеет что-то хранить: как направления в своём пространстве <sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Источник 17: Alain, G., &amp; Bengio, Y. (2016). Understanding intermediate layers using linear classifier probes. arXiv:1610.01644.">17</a>]</sup>. Пробник обучают на состояниях замороженной модели, и веса самой модели не меняются.
+Если линейное отображение может прочесть доску из потока, значит, она *там есть*, причём в самом простом виде, в каком сеть вообще умеет что-то хранить: как направления в своём пространстве <sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Источник 17: Alain, G., &amp; Bengio, Y. (2016). Understanding intermediate layers using linear classifier probes. arXiv:1610.01644.">17</a>]</sup>. Пробник обучают на состояниях замороженной модели, её собственные веса не меняются.
 
-Поток мы читаем на точке после номера каждого хода, когда ходить собираются белые, и берём партии, на которых модель не обучалась.
+Поток мы читаем на точке после номера каждого хода, когда ходить собираются белые, и берём партии, которых модель при обучении не видела.
 
-В этот момент «мои» всегда белые, поэтому оба способа размечать доску, по цвету и по хозяину, совпадают. Для контроля такой же пробник обучим на необученной модели того же устройства. Всё, что он прочтёт, берётся из самого входа, ведь выучить такая модель ещё ничего не успела.
+В этот момент «мои» — всегда белые, поэтому оба способа размечать доску, по цвету и по хозяину, совпадают. Для контроля такой же пробник приставим к модели того же устройства, которую вообще не обучали. Всё, что он там прочтёт, берётся из самого входа: выучить такая модель ничего не успела.
 
 ```python
 @torch.no_grad()
@@ -1324,7 +1324,7 @@ print(f"{len(train_y):,} positions to train each probe, {len(test_y):,} to test 
 
 <pre class="tfs-printed" markdown="0"><code>103,308 positions to train each probe, 20,693 to test it</code></pre>
 
-Посмотрим, какую часть доски выдаёт каждый слой на занятых клетках. С пустыми легко, ведь большая часть доски почти всегда пуста:
+Посмотрим, какую часть доски выдаёт каждый слой на занятых клетках. Пустые не в счёт, угадывать их легко, ведь большая часть доски почти всегда пуста:
 
 ```python
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
@@ -1342,19 +1342,19 @@ best_rows = probes.loc[probes.groupby("model")["occupied squares"].idxmax()]
 table(best_rows.set_index("model").loc[list(MODELS)].reset_index(), digits=3)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/04/ru/output-08.png" alt="Точнее всего доска читается после шестого слоя модели Карвонена. По горизонтали номер слоя, по вертикали точность пробника на занятых клетках. Необученная модель останавливается на 0,52, наша к восьмому слою доходит до 0,69, а модель Карвонена на шестом достигает 0,97 и дальше немного спускается" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/04/ru/output-08.png" alt="Точнее всего доска читается после шестого слоя модели Карвонена. Слева направо идут слои, снизу вверх растёт точность пробника на занятых клетках. Необученная модель останавливается на 0,52, наша к восьмому слою доходит до 0,69, а модель Карвонена на шестом достигает 0,97 и дальше немного спускается" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">layer</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">all squares</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">occupied squares</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">whole board right</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">untrained</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.769</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.523</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.055</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ours, 25 minutes</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.842</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.691</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.113</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Karvonen&#x27;s, 72 hours</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.984</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.972</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.523</td></tr></tbody></table></div>
 
-Нижнюю границу задаёт необученная модель. Около половины занятых клеток можно прочесть в потоке любой сети, потому что вход выдаёт многое: фигура, которой ни разу не ходили, стоит на исходном месте, а последний ход говорит, куда пришла ещё одна.
+Нижнюю границу задаёт необученная модель. Около половины занятых клеток можно прочесть в потоке любой сети, потому что вход и сам выдаёт многое: фигура, которой ни разу не ходили, стоит на исходном месте, а последний ход говорит, куда пришла ещё одна.
 
-Модель Карвонена в средних слоях поднимается намного выше этой границы. После слоя 6 пробник верно читает 97,2 % занятых клеток и 98,4 % всех, а в 52 % позиций восстанавливает доску целиком, без единой ошибки. Последние два слоя немного теряют, потому что превращают доску в следующий ход.
+Модель Карвонена в средних слоях поднимается намного выше этой границы. После слоя 6 пробник верно читает 97,2 % занятых клеток и 98,4 % всех, а в 52 % позиций восстанавливает доску целиком, без единой ошибки. Последние два слоя немного теряют: им уже пора превращать доску в следующий ход.
 
-В его статье вершина нашлась на том же месте: «модель на 8 слоёв достигает наибольшей точности на слое 6».
+В статье самого Карвонена вершина нашлась на том же месте: «модель на 8 слоёв достигает наибольшей точности на слое 6».
 
-У нашей модели после 25 минут обучения читается 69 % занятых клеток, и на последнем слое кривая всё ещё ползёт вверх: доска пока строится. Доску ни у одной из двух моделей никто не просил. Чтобы она появилась, хватило предсказания следующего символа в записи партии, а прочесть её способна одна-единственная матрица.
+У нашей модели после 25 минут обучения читается 69 % занятых клеток, и на последнем слое кривая всё ещё ползёт вверх: доска пока строится. Доску ни у одной из двух моделей никто не просил. Она завелась сама, пока модели предсказывали следующий символ в записи партии, и, чтобы её прочесть, хватает одной-единственной матрицы.
 
-Посмотрим, что видят пробники в одной позиции из отложенной партии. Рядом с настоящей доской стоят две другие, прочитанные из остаточного потока обученных моделей на том слое, где модель Карвонена держит доску лучше всего. Клетки, в которых пробник ошибся, обведены.
+А вот что пробники видят в одной позиции из отложенной партии. Рядом с настоящей доской стоят две другие, прочитанные из остаточного потока обученных моделей на том слое, где модель Карвонена держит доску лучше всего. Клетки, в которых пробник ошибся, обведены.
 
 ```python
 layer = int(best_rows.set_index("model").loc["Karvonen's, 72 hours", "layer"])
@@ -1372,40 +1372,40 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/04/ru/output-09.png" alt="Пробник нашей модели ошибся только в одной пешке. Слева настоящая доска, посередине доска из нашей модели, справа доска из модели Карвонена, обе прочитаны после слоя 6. На средней обведены a4 и a2: пешка стоит на a4, а пробник находит её на a2" loading="lazy">
 
-Из модели Карвонена эта позиция читается без единой ошибки. Из нашей читается всё, кроме одной пешки, и ошибка эта красноречива: пешка давным-давно ушла с a2 на a4, а наш пробник по-прежнему видит её на a2, где она стояла в начале партии.
+Из модели Карвонена эта позиция читается без единой ошибки. Из нашей читается всё, кроме одной пешки, и ошибка эта красноречива: пешка давным-давно ушла с a2 на a4, а пробник по-прежнему видит её на a2, где она стояла в начале партии.
 
 Модель, которая научилась следить за доской лишь наполовину, в остальном полагается на то, как доски обычно выглядят.
 
-## 12. Где GPT уместен сегодня
+## 12. Чем GPT занят сегодня
 {: id="12-where-gpt-is-the-right-tool-today"}
 
-Сама GPT-2 ушла на покой со всех должностей, кроме двух. Во-первых, она служит лабораторной мышью для тех, кто изучает, что творится внутри моделей: открытая, достаточно маленькая, чтобы запустить её где угодно, и исследованная так подробно, что новые методы обычно сначала показывают на ней, как было и с логит-линзой.
+Сама GPT-2 ушла на покой со всех должностей, кроме двух. Во-первых, она служит лабораторной мышью у тех, кто изучает, что творится внутри моделей. Она открытая, запустится где угодно и исследована так подробно, что новые методы обычно сначала показывают на ней, как было и с логит-линзой.
 
-Во-вторых, это образцовый декодер, который собирают заново, чтобы понять, как он работает, и вы только что так и сделали. А чтобы писать, отвечать на вопросы и выполнять инструкции, возьмите новую открытую модель. Что изменилось в современных моделях, расскажет урок 6.
+Во-вторых, это образцовый декодер, который собирают заново, чтобы понять, как он работает, и вы только что так и сделали. А чтобы писать, отвечать на вопросы и выполнять инструкции, возьмите новую открытую модель. Что в новых моделях изменилось, расскажет урок 6.
 
-Зато само устройство из одного декодера встречается повсюду. Так сделаны все чат-модели, а ещё модели, которые пишут код или читают белки, музыку и клики как последовательности токенов.
+Зато само устройство из одного декодера теперь повсюду. Так сделаны все чат-модели, а ещё модели, которые пишут код или читают белки, музыку и клики как последовательности токенов.
 
-Шахматная модель показывает, почему это устройство так разошлось. Дайте GPT последовательность символов, в которой есть закономерности, и одного предсказания следующего токена хватит, чтобы он их выучил, в нашем случае правила и доску, хотя никто ему ничего не объяснял. Эта же модель показывает и предел.
+Почему это устройство так разошлось, видно по шахматной модели. Дайте GPT последовательность символов, в которой есть закономерности, и он выучит их, просто предсказывая следующий токен. В нашем случае это правила и доска, хотя никто ему ничего не объяснял. По той же модели виден и предел.
 
-Предсказывать следующий ход игроков с рейтингом 1800 и хорошо играть совсем не одно и то же. У Карлини gpt-3.5-turbo-instruct на один из худших дебютов в шахматах ответила тем же дебютом.
+Предсказывать следующий ход игроков с рейтингом 1800 и хорошо играть — совсем не одно и то же. У Карлини gpt-3.5-turbo-instruct на один из худших дебютов в шахматах ответила тем же дебютом.
 
 <blockquote class="pull" markdown="1">
-Важно, однако, помнить, что эта модель не старается выиграть. Она старается, чтобы текст PGN, который ей дали, выглядел как можно правдоподобнее.
+Важно, однако, помнить, что эта модель не пытается выиграть. Она старается, чтобы текст PGN, который ей дали, выглядел как можно правдоподобнее.
 
 <cite>Николас Карлини, 2023</cite>
 </blockquote>
 
-В DeepMind обучили трансформер на 270 млн параметров, но вместо ходов людей дали ему оценки позиций от шахматного движка Stockfish, и без всякого перебора вариантов он набрал в блице против людей на Lichess рейтинг 2895 <sup class="cite">[<a href="#ref-2" id="cite-19" data-ref="2" aria-label="Источник 2: Ruoss, A., Delétang, G., Medapati, S., Grau-Moya, J., Wenliang, L. K., Catt, E., Reid, J., Lewis, C. A., Veness, J., &amp; Genewein, T. (2024). Amortized planning with large-scale transformers: a case study on chess. NeurIPS 2024.">2</a>]</sup>.
+В DeepMind обучили трансформер на 270 млн параметров, но вместо ходов людей дали ему оценки позиций от шахматного движка Stockfish. Без всякого перебора вариантов он набрал в блице против людей на Lichess рейтинг 2895 <sup class="cite">[<a href="#ref-2" id="cite-19" data-ref="2" aria-label="Источник 2: Ruoss, A., Delétang, G., Medapati, S., Grau-Moya, J., Wenliang, L. K., Catt, E., Reid, J., Lewis, C. A., Veness, J., &amp; Genewein, T. (2024). Amortized planning with large-scale transformers: a case study on chess. NeurIPS 2024.">2</a>]</sup>.
 
-Когда в августе 2025 года Kaggle и Google DeepMind устроили шахматный турнир передовых языковых моделей, в финале o3 обыграла Grok 4 со счётом 4:0, а организаторы написали, что движки вроде Stockfish «без всяких сомнений победили бы любую из передовых моделей» <sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Источник 18: Google, 2025. blog.google.">18</a>]</sup>. Языковая модель играет в ту игру, в которую играют её данные.
+В августе 2025 года Kaggle и Google DeepMind устроили шахматный турнир передовых языковых моделей. В финале o3 обыграла Grok 4 со счётом 4:0, а организаторы написали, что движки вроде Stockfish «без всяких сомнений победили бы любую из передовых моделей» <sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Источник 18: Google, 2025. blog.google.">18</a>]</sup>. Языковая модель играет в ту игру, в которую играют её данные.
 
-Вот паспорт GPT-2 и семейное древо, на котором прибавилась ветвь этого урока:
+Вот паспорт GPT-2 и семейное древо с ветвью этого урока:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/passport-light.png" width="760" alt="Паспорт GPT-2 умещается на одной карточке. Опубликована в феврале 2019 года, OpenAI, полная модель вышла в ноябре 2019 года. Декодер. Предобучение: предсказание следующего токена на WebText, 40 ГБ веб-страниц. Внимание каузальное, в самой маленькой модели по 12 голов на слой. Позиции выученные, до 1024 токенов. LayerNorm перед каждым подслоем и ещё одна в конце. Активация GELU, приближение через tanh. Словарь: байтовый BPE, 50 257 токенов, матрица на выходе та же, что на входе. Размеры 124 млн, 355 млн, 774 млн и 1,5 млрд параметров. Хороша для исследований интерпретируемости, учёбы и как малая модель для сравнения, не годится для фактов, инструкций и длинных текстов" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/passport-dark.png" width="760" alt="Паспорт GPT-2 умещается на одной карточке. Опубликована в феврале 2019 года, OpenAI, полная модель вышла в ноябре 2019 года. Декодер. Предобучение: предсказание следующего токена на WebText, 40 ГБ веб-страниц. Внимание каузальное, в самой маленькой модели по 12 голов на слой. Позиции выученные, до 1024 токенов. LayerNorm перед каждым подслоем и ещё одна в конце. Активация GELU, приближение через tanh. Словарь: байтовый BPE, 50 257 токенов, матрица на выходе та же, что на входе. Размеры 124 млн, 355 млн, 774 млн и 1,5 млрд параметров. Хороша для исследований интерпретируемости, учёбы и как малая модель для сравнения, не годится для фактов, инструкций и длинных текстов" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/passport-light.png" width="760" alt="Всё главное о GPT-2 умещается на одной карточке. Опубликована в феврале 2019 года, OpenAI, полная модель вышла в ноябре 2019 года. Декодер. Предобучение: предсказание следующего токена на WebText, 40 ГБ веб-страниц. Внимание каузальное, в самой маленькой модели по 12 голов на слой. Позиции выученные, до 1024 токенов. LayerNorm перед каждым подслоем и ещё одна в конце. Активация GELU, приближение через tanh. Словарь: байтовый BPE, 50 257 токенов, матрица на выходе та же, что на входе. Размеры 124 млн, 355 млн, 774 млн и 1,5 млрд параметров. Хороша для исследований интерпретируемости, учёбы и как малая модель для сравнения, не годится для фактов, инструкций и длинных текстов" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/passport-dark.png" width="760" alt="Всё главное о GPT-2 умещается на одной карточке. Опубликована в феврале 2019 года, OpenAI, полная модель вышла в ноябре 2019 года. Декодер. Предобучение: предсказание следующего токена на WebText, 40 ГБ веб-страниц. Внимание каузальное, в самой маленькой модели по 12 голов на слой. Позиции выученные, до 1024 токенов. LayerNorm перед каждым подслоем и ещё одна в конце. Активация GELU, приближение через tanh. Словарь: байтовый BPE, 50 257 токенов, матрица на выходе та же, что на входе. Размеры 124 млн, 355 млн, 774 млн и 1,5 млрд параметров. Хороша для исследований интерпретируемости, учёбы и как малая модель для сравнения, не годится для фактов, инструкций и длинных текстов" loading="lazy">
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/family-light.png" width="760" alt="На семейном древе выделен GPT, герой этого урока. Энкодеры из первых трёх уроков, BERT, его потомки и поиск, уже пройдены, впереди современные LLM и другие декодеры, энкодер вместе с декодером и модели не только для текста" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/family-dark.png" width="760" alt="На семейном древе выделен GPT, герой этого урока. Энкодеры из первых трёх уроков, BERT, его потомки и поиск, уже пройдены, впереди современные LLM и другие декодеры, энкодер вместе с декодером и модели не только для текста" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/04/ru/family-light.png" width="760" alt="На семейном древе выделен GPT, герой этого урока. Энкодеры из первых трёх уроков, BERT, его потомки и поиск, пройдены; впереди современные LLM и другие декодеры, энкодер в паре с декодером и модели, которые работают не только с текстом" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/04/ru/family-dark.png" width="760" alt="На семейном древе выделен GPT, герой этого урока. Энкодеры из первых трёх уроков, BERT, его потомки и поиск, пройдены; впереди современные LLM и другие декодеры, энкодер в паре с декодером и модели, которые работают не только с текстом" loading="lazy">
 
 ## Источники
 {: id="references"}
@@ -1432,6 +1432,6 @@ plt.show()
 20. {:#ref-20} Shannon, C. E. (1950). Programming a computer for playing chess. *Philosophical Magazine*, 41(314).
 {: .tfs-refs}
 
-<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-03-search/">← Урок 3. Семантический поиск с Sentence-BERT, кросс-энкодерами и ColBERT</a> <a href="/blog/2026/transformer-architectures-05-t5/">Урок 5. T5 и BART с нуля и T5, который пишет SQL →</a></p>
+<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-03-search/">← Урок 3. Семантический поиск от Sentence-BERT до ColBERT</a> <a href="/blog/2026/transformer-architectures-05-t5/">Урок 5. T5 и BART с нуля и перевод с английского на SQL →</a></p>
 
 {% endraw %}

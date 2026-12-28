@@ -73,6 +73,7 @@ module Languages
   # and a number stays whole: 16 777 216, 40 ГБ, 2,8 млрд, 12 %, 320 ГБ/с
   THOUSANDS = /(?<![\p{L}\d.,])\d{1,3}(?:[ \n]\d{3})+(?!\d)/
   UNIT = /(?<=\d)[ \n]+(?=(?:%|[ГМКТ]?Б|[ГМК]бит|млн|млрд|трлн|тыс|мс|мкс|нс|мм|см|км|кг|к?Гц|Вт|В|мВ)(?![\p{L}]))/
+  DASH = /[ \n]+(?=—(?:[ \n]|\z))/ # a dash never begins a line
   SPEED = %r{(?<=Б|бит)/(?=с(?!\p{L}))}
 
   def self.typeset(html)
@@ -87,7 +88,7 @@ module Languages
   end
 
   def self.nbsp(text)
-    text.gsub(AFTER, "\u00a0").gsub(SHORT, "\\1\u00a0").gsub(THOUSANDS) { |n| n.gsub(/[ \n]/, "\u00a0") }
+    text.gsub(DASH, "\u00a0").gsub(AFTER, "\u00a0").gsub(SHORT, "\\1\u00a0").gsub(THOUSANDS) { |n| n.gsub(/[ \n]/, "\u00a0") }
         .gsub(UNIT, "\u00a0").gsub(SPEED, "/\u2060")
   end
 
