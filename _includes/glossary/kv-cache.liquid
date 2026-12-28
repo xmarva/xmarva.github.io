@@ -1,0 +1,15 @@
+{%- comment -%}
+  Eight steps of writing, one row each: what the model computes and, with a cache, what it takes from memory.
+  assets/js/glossary.js fills the cells up to the step of the slider and counts them.
+{%- endcomment -%}
+<figure class="gl-play gl-cache">
+  <div class="gl-choose" role="group" hidden><button type="button" data-kind="without" aria-pressed="true">{{ page.play.without }}</button><button type="button" data-kind="with" aria-pressed="false">{{ page.play.with }}</button></div>
+  <div class="gl-steps" aria-hidden="true">{% for word in page.play.words %}<span>{{ word }}</span>{% endfor %}{% for r in (0..7) %}{% for c in (0..7) %}<i{% if c > r %} class="is-none"{% endif %}></i>{% endfor %}{% endfor %}</div>
+  <label class="gl-slide" hidden><span>{{ page.play.step }} <b data-is="step">8</b></span><input type="range" min="1" max="8" step="1" value="8"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.counted }}</dt><dd data-is="counted">36</dd></div>
+    <div><dt>{{ page.play.kept }}</dt><dd data-is="kept">0</dd></div>
+    <div><dt>{{ page.play.long }}</dt><dd data-is="long"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

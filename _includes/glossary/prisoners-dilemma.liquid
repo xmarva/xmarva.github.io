@@ -1,0 +1,16 @@
+{%- comment -%}
+  Ten rounds of the prisoner's dilemma with Axelrod's numbers, 5, 3, 1 and 0. The partner is one of three strategies, or a
+  stranger who turns out to be one of them at the end.
+{%- endcomment -%}
+<figure class="gl-play gl-dilemma" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" role="group" hidden>{% for one in page.play.partners %}<button type="button" data-kind="{{ one.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <div class="gl-rounds" aria-hidden="true"><span>{{ page.play.you }}</span>{% for k in (1..10) %}<i></i>{% endfor %}<span>{{ page.play.they }}</span>{% for k in (1..10) %}<i></i>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <div class="gl-buttons" hidden><button type="button" data-do="C">{{ page.play.cooperate }}</button><button type="button" data-do="D">{{ page.play.defect }}</button><button type="button" data-do="again" hidden>{{ page.play.again }}</button></div>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.yours }}</dt><dd data-is="yours">0</dd></div>
+    <div><dt>{{ page.play.theirs }}</dt><dd data-is="theirs">0</dd></div>
+    <div><dt>{{ page.play.peace }}</dt><dd data-is="peace">0</dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

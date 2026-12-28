@@ -1,0 +1,16 @@
+{%- comment -%}
+  Six claims from the blog. The reader says how much they believe each, the red square is built on the miss, and its area
+  goes into the score.
+{%- endcomment -%}
+<figure class="gl-play gl-brier" data-play="{{ page.play | jsonify | escape }}">
+  <p class="gl-asked"><b>{{ page.play.claims[0].text }}</b><small></small></p>
+  <div class="gl-guess">
+    <svg viewBox="-2 -2 104 104" aria-hidden="true"><rect class="gl-whole" width="100" height="100" rx="2"/><rect class="gl-miss" y="50" width="50" height="50" rx="2"/></svg>
+    <div>
+      <label class="gl-slide" hidden><span>{{ page.play.sure }} <b data-is="sure"></b></span><input type="range" min="0" max="100" step="5" value="50"></label>
+      <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+    </div>
+  </div>
+  <div class="gl-foot"><div class="gl-buttons" hidden><button type="button" data-do="step">{{ page.play.answer }}</button></div><p class="gl-side">{{ page.play.score }} <b data-is="score">–</b></p></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

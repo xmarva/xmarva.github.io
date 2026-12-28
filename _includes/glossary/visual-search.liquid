@@ -1,0 +1,12 @@
+{%- comment -%}
+  Twelve searches for a red upright bar, among 4 or 24, half of them among grey upright bars and half among red lying and
+  grey upright ones. assets/js/glossary.js times the clicks and draws the two lines of the reader.
+{%- endcomment -%}
+<figure class="gl-play gl-seek" data-play="{{ page.play | jsonify | escape }}">
+  <p class="gl-asked"><b>{{ page.play.task }}</b><small></small></p>
+  <div class="gl-field">{% assign places = "8,20|22,62|36,30|50,72|64,18|78,56|91,28|14,84|58,44|85,82" | split: "|" %}{% for place in places %}{% assign xy = place | split: "," %}<i style="left: {{ xy[0] }}%; top: {{ xy[1] }}%"{% if forloop.index == 6 %} class="is-red"{% endif %}></i>{% endfor %}</div>
+  <p class="gl-says" aria-live="polite">{{ page.play.start }}</p>
+  <div class="gl-times" hidden><svg viewBox="0 0 300 120" aria-hidden="true"></svg><dl class="gl-facts"><div><dt>{{ page.play.one }}</dt><dd data-is="one"></dd></div><div><dt>{{ page.play.both }}</dt><dd data-is="both"></dd></div></dl></div>
+  <div class="gl-buttons" hidden><button type="button" data-do="step">{{ page.play.go }}</button></div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -73,6 +73,7 @@ en:
     by_topic: By topic
     by_name: A–Z
     none: There is no such term here yet.
+    play: With a picture to try
     lessons: Build it from scratch
     further: Read on
     near: Close to it
@@ -237,6 +238,7 @@ ru:
     by_topic: По темам
     by_name: По алфавиту
     none: Такого понятия здесь пока нет.
+    play: С картинкой, которую можно потрогать
     lessons: Собрать с нуля
     further: Читать дальше
     near: Рядом
@@ -404,6 +406,7 @@ es:
     by_topic: Por temas
     by_name: A–Z
     none: Ese término todavía no está aquí.
+    play: Con un dibujo para probar
     lessons: Construirlo desde cero
     further: Para seguir leyendo
     near: Cerca de aquí

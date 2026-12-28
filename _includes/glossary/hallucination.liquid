@@ -1,0 +1,12 @@
+{%- comment -%}
+  What three sizes of Whisper wrote on four recordings without a voice, told that the speech is English, told that it is
+  Russian and told nothing: the 36 outputs of the lesson on Whisper, section 8, in _data/glossary_play/whisper.json. drop
+  marks what Whisper's own check throws away, lang the language it heard by itself.
+{%- endcomment -%}
+<figure class="gl-play gl-heard" data-table="{{ site.data.glossary_play.whisper | jsonify | escape }}">
+  <div class="gl-choose" data-for="sound" role="group" hidden>{% for one in page.play.sounds %}<button type="button" data-kind="{{ one.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <svg class="gl-wave" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32H600"/></svg>
+  <div class="gl-choose" data-for="told" role="group" hidden>{% for one in page.play.told %}<button type="button" data-kind="{{ one.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <dl class="gl-wrote" aria-live="polite">{% assign models = "tiny,small,turbo" | split: "," %}{% for model in models %}{% assign start = site.data.glossary_play.whisper.silence.en[forloop.index0] %}<div{% if start.drop %} class="is-dropped"{% endif %}><dt>Whisper {{ model }}</dt><dd><span>{{ start.text }}</span><small>{{ page.play.dropped }}</small></dd></div>{% endfor %}</dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

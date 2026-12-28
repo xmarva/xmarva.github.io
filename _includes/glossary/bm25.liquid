@@ -1,0 +1,13 @@
+{%- comment -%}
+  A small search engine over the lines of this glossary. The documents are the names and the lines of all its terms in
+  the language of the page; assets/js/glossary.js ranks them with the formula of the page, k1 = 1.2 and b = 0.75.
+{%- endcomment -%}
+{%- include lang.liquid -%}
+{%- capture lines -%}[{% for topic in site.data.glossary %}{% assign more = forloop.last %}{% for one in topic.terms %}[{{ one.name[lang] | jsonify }},{{ one.line[lang] | jsonify }}]{% unless more and forloop.last %},{% endunless %}{% endfor %}{% endfor %}]{%- endcapture -%}
+<figure class="gl-play gl-bm25" data-lines="{{ lines | escape }}" data-none="{{ page.play.none }}" data-holds="{{ page.play.holds }}">
+  <label class="gl-find"><i class="ti ti-search" aria-hidden="true"></i><input type="search" value="{{ page.play.tries[0] }}" aria-label="{{ page.play.find }}" autocomplete="off"></label>
+  <div class="gl-choose" role="group" hidden>{% for one in page.play.tries %}<button type="button">{{ one }}</button>{% endfor %}</div>
+  <div class="gl-bars"></div>
+  <ol class="gl-found" aria-live="polite"></ol>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
