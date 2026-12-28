@@ -1,0 +1,382 @@
+// The course as a shelf of books at the end of a lesson (_includes/course_shelf.liquid)
+
+$shelf-height: 272px;
+$shelf-picture: 340px; // 5:4, like the lessons' pictures
+$shelf-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+.course-shelf {
+  margin: 3.2rem 0 3.4rem;
+
+  .is-has {
+    --verdict: #2f7d57;
+  }
+
+  .is-part {
+    --verdict: #b9790f;
+  }
+
+  .is-lacks {
+    --verdict: #c2385a;
+  }
+}
+
+html[data-theme="dark"] .course-shelf {
+  .is-has {
+    --verdict: #62bd90;
+  }
+
+  .is-part {
+    --verdict: #e0a441;
+  }
+
+  .is-lacks {
+    --verdict: #ee7a95;
+  }
+}
+
+.course-shelf .shelf-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.9rem;
+  font: 500 0.75rem/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+
+  a,
+  span {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--global-theme-color);
+  }
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+.course-shelf .shelf-row {
+  display: flex;
+  gap: 4px;
+  height: $shelf-height;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-shelf .shelf-book {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  transition: flex 0.5s $shelf-ease;
+
+  &.is-first {
+    margin-left: 9px; // a new part of the course
+  }
+
+  &.is-soon {
+    flex-grow: 0.5;
+  }
+
+  &.is-open {
+    flex: 0 0 $shelf-picture;
+  }
+
+  &.is-soon.is-open {
+    flex: 0 0 44px;
+  }
+
+  > a,
+  > button {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 6px;
+    background: var(--cover-bg, transparent);
+    color: var(--global-text-color-light);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.25s;
+
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 2px;
+    }
+  }
+
+  > button {
+    border-style: dashed;
+    background: none;
+    cursor: default;
+  }
+
+  // the picture keeps its size while the book opens around it
+  .cover-plate {
+    inset: 0 auto auto 50%;
+    width: $shelf-picture;
+    height: $shelf-height;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  &.is-open .cover-plate {
+    opacity: 1;
+    transition: opacity 0.45s 0.12s;
+  }
+
+  &.is-has::after,
+  &.is-part::after,
+  &.is-lacks::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -8px;
+    left: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--verdict);
+  }
+}
+
+.course-shelf .shelf-spine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0 11px;
+  overflow: hidden;
+  color: var(--global-text-color-light);
+  transition: opacity 0.2s 0.15s;
+
+  b {
+    flex: none;
+    font: 500 0.75rem/1 var(--font-sans);
+    color: inherit;
+  }
+
+  > span {
+    flex: 1;
+    min-height: 0;
+    font: 400 0.9rem/1.2 var(--font-sans);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    color: var(--global-text-color);
+    transition: color 0.2s;
+  }
+}
+
+// a Russian spine is read from the bottom up, an English one from the top down, as books are printed there
+html[lang="ru"] .course-shelf .shelf-spine > span {
+  transform: rotate(180deg);
+}
+
+.course-shelf .shelf-book {
+  > a:hover .shelf-spine > span {
+    color: var(--global-theme-color);
+  }
+
+  &.is-soon .shelf-spine {
+    b {
+      font-size: 0.68rem;
+    }
+
+    > span {
+      font-size: 0.75rem;
+      color: var(--global-text-color-light);
+      opacity: 0.8;
+    }
+  }
+
+  &.is-open:not(.is-soon) .shelf-spine {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  &.is-here > a {
+    border-color: var(--global-theme-color);
+  }
+
+  &.is-here .shelf-spine,
+  &.is-here .shelf-spine > span {
+    color: var(--global-theme-color);
+  }
+}
+
+// all the notes lie in one cell, so the page below doesn't jump when another book is opened
+.course-shelf .shelf-notes {
+  display: grid;
+  margin-top: 1.35rem;
+}
+
+.course-shelf .shelf-note {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s,
+    visibility 0s 0.3s;
+
+  &.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.35s 0.06s,
+      transform 0.35s 0.06s;
+  }
+}
+
+.course-shelf .shelf-meta {
+  margin: 0 0 0.35rem;
+  font: 400 0.85rem/1.4 var(--font-sans);
+  color: var(--global-text-color-light);
+}
+
+.course-shelf .shelf-verdict {
+  margin-left: 0.6rem;
+  white-space: nowrap;
+  color: var(--verdict);
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: currentcolor;
+    vertical-align: 0.06em;
+  }
+}
+
+.course-shelf .shelf-title {
+  margin: 0;
+  font: 600 1.25rem/1.32 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--global-text-color);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--global-theme-color);
+    }
+  }
+}
+
+.course-shelf .shelf-about {
+  max-width: 46rem;
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--post-ink, var(--global-text-color));
+}
+
+// on a phone the books lie open side by side and are leafed through with a finger
+@media (max-width: 767.98px) {
+  .course-shelf .shelf-head span {
+    display: none;
+  }
+
+  .course-shelf .shelf-row {
+    gap: 10px;
+    height: auto;
+    margin: 0 -15px;
+    padding: 0 15px 10px;
+    overflow-x: auto;
+    scroll-padding: 0 15px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .course-shelf .shelf-book {
+    &,
+    &.is-open {
+      flex: 0 0 74%;
+      aspect-ratio: 5 / 4;
+      scroll-snap-align: center;
+    }
+
+    &.is-soon,
+    &.is-soon.is-open {
+      flex: 0 0 34%;
+      aspect-ratio: auto;
+    }
+
+    &.is-first {
+      margin-left: 0;
+    }
+
+    &::after {
+      bottom: -7px !important;
+    }
+
+    .cover-plate {
+      inset: 0;
+      width: auto;
+      height: auto;
+      transform: none;
+      opacity: 1;
+    }
+
+    &:not(.is-soon) .shelf-spine {
+      display: none;
+    }
+
+    &.is-soon .shelf-spine {
+      flex-direction: column;
+      justify-content: center;
+
+      > span {
+        flex: none;
+        padding: 0 8px;
+        font-size: 0.85rem;
+        text-align: center;
+        white-space: normal;
+        writing-mode: horizontal-tb;
+        transform: none;
+        opacity: 1;
+      }
+    }
+  }
+
+  .course-shelf .shelf-about {
+    font-size: 0.95rem;
+  }
+
+  .course-shelf .shelf-verdict {
+    display: block;
+    margin: 0.15rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-shelf * {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .course-shelf {
+    display: none;
+  }
+}

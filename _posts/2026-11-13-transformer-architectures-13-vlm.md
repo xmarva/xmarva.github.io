@@ -1525,13 +1525,10 @@ Allen AI's Molmo was built to avoid that: for its PixMo data, people described i
 
 The licence of Llama 3.2 does not grant the rights to its multimodal models to people and companies based in the European Union. The training sets carry their own terms: each subset of a mixture keeps its licence, LLaVA-OneVision-Data is for research and education only, and ShareGPT4V's captions are non-commercial.
 
-LLaVA-OneVision 0.5B's passport, and the family tree with this lesson's branch:
+LLaVA-OneVision 0.5B's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/13/passport-light.png" width="760" alt="LLaVA-OneVision 0.5B&#x27;s passport. Published August 2024 by the LLaVA team; the Hugging Face port is under Apache 2.0. A vision encoder, a two-layer MLP projector and a decoder language model, about 0.9 billion parameters. Vision: SigLIP so400m, 384-pixel tiles of 729 tokens each. Language: Qwen2 0.5B with 24 blocks. Images: AnyRes, a thumbnail plus a grid of tiles with a newline per row. Training in stages: projector alignment, single images, then a one-vision mixture. Good at describing photos and short answers on small devices. Not for dense documents, counting or facts it cannot see" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/13/passport-dark.png" width="760" alt="LLaVA-OneVision 0.5B&#x27;s passport. Published August 2024 by the LLaVA team; the Hugging Face port is under Apache 2.0. A vision encoder, a two-layer MLP projector and a decoder language model, about 0.9 billion parameters. Vision: SigLIP so400m, 384-pixel tiles of 729 tokens each. Language: Qwen2 0.5B with 24 blocks. Images: AnyRes, a thumbnail plus a grid of tiles with a newline per row. Training in stages: projector alignment, single images, then a one-vision mixture. Good at describing photos and short answers on small devices. Not for dense documents, counting or facts it cannot see" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/13/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 13, vision-language models, highlighted and lessons 1 to 12 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/13/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 13, vision-language models, highlighted and lessons 1 to 12 done" loading="lazy">
 
 ## References
 

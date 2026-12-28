@@ -60,6 +60,7 @@ module CoursePages
           url = lesson["url"]
           url = "/ru#{url}" if url && texts.include?("/ru#{url}")
           lesson.merge("title" => words["lessons"][k], "about" => words["notes"][k], "url" => url,
+                       "spine" => words["spines"][k],
                        "short" => words["short"][k].to_s.empty? ? nil : words["short"][k])
         end
         parts = (course["parts"] || []).each_with_index.map { |part, k| part.merge("title" => words["parts"][k]) }

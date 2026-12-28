@@ -31,12 +31,34 @@ def background(cover):
     return cover.getpixel((cover.width - 4, cover.height - 4))
 
 
+def middle(cover):
+    """Where the picture starts, and how many columns there still belong to the title.
+
+    The picture is the right half of the cover. Two things may cross the middle: the last letter of a long title,
+    which is dropped, and a label of the picture itself, for which the cut moves to the left.
+    """
+    half = cover.width // 2
+    ink = np.asarray(cover.convert("L")) > 70
+    rows = np.flatnonzero(ink[:, half])
+    if not rows.size:
+        return half, 0
+    line = ink[rows[0] : rows[-1] + 1].any(axis=0)
+    start = half
+    while start > 0 and line[max(0, start - 40) : start].any():  # a gap between words is narrower than 40 pixels
+        start -= 1
+    if half - start < cover.width * 0.06:
+        return start, 0
+    return half, int(np.argmin(ink[:, half:].any(axis=0)))
+
+
 def plate(path):
     cover = Image.open(path).convert("RGB")
     bg = background(cover)
     if max(bg) > 60:  # not one of the site's dark covers: leave it to the fallback
         return None
-    panel = cover.crop((cover.width // 2, 0, cover.width, cover.height))
+    left, tail = middle(cover)
+    panel = cover.crop((left, 0, cover.width, cover.height))
+    panel.paste(bg, (0, 0, tail, panel.height))
     marks = panel.convert("L").point(lambda v: 255 if v > 70 else 0)
     box = marks.getbbox()
     if not box:

@@ -1218,13 +1218,10 @@ Two results of the lesson are worth taking to your own projects. The largest gai
 
 And the model card is part of the model: the same weights read with the wrong pooling lost twelve points without a word of warning.
 
-Sentence-BERT's passport, and the family tree with this lesson's branch:
+Sentence-BERT's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/03/passport-light.png" width="760" alt="Sentence-BERT&#x27;s passport: published August 2019 by Reimers and Gurevych at TU Darmstadt; a bi-encoder, one encoder applied to each text separately; built on BERT or RoBERTa; one vector per text, the mean of its token vectors, compared by cosine; trained in 2019 on about a million sentence pairs from SNLI and MultiNLI, today contrastively with in-batch negatives on up to a billion pairs; relatives are the cross-encoder and ColBERT; good at semantic search, retrieval, clustering and duplicates; not for exact names and numbers" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/passport-dark.png" width="760" alt="Sentence-BERT&#x27;s passport: published August 2019 by Reimers and Gurevych at TU Darmstadt; a bi-encoder, one encoder applied to each text separately; built on BERT or RoBERTa; one vector per text, the mean of its token vectors, compared by cosine; trained in 2019 on about a million sentence pairs from SNLI and MultiNLI, today contrastively with in-batch negatives on up to a billion pairs; relatives are the cross-encoder and ColBERT; good at semantic search, retrieval, clustering and duplicates; not for exact names and numbers" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 3, embeddings and search, highlighted and lessons 1 and 2 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 3, embeddings and search, highlighted and lessons 1 and 2 done" loading="lazy">
 
 ## References
 

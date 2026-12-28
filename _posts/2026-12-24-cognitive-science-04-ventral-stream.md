@@ -1723,9 +1723,6 @@ architecture and the learning rule that produced the features<sup class="cite">[
 architectures and diets gave nearly the same fit, so the fit alone can't tell us which of them the brain uses.
 </div>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/04/mind-map-light.png" width="760" alt="The course&#x27;s map of the mind after lesson 4. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Four are coloured so far: language in the cortex, in part; neurons and learning, lacking; perception as inference, in part; the ventral stream, in part" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/04/mind-map-dark.png" width="760" alt="The course&#x27;s map of the mind after lesson 4. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Four are coloured so far: language in the cortex, in part; neurons and learning, lacking; perception as inference, in part; the ventral stream, in part" loading="lazy">
-
 The next lesson moves from recognising one object to looking at many: attention, working memory and the binding
 problem, in people and in vision language models.
 

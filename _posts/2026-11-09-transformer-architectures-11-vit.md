@@ -1245,13 +1245,10 @@ systems start from when labels are few, as section 7 showed.
 **The eyes of language models.** A vision-language model takes a ViT's output vectors, one per patch, projects them
 into the language model's embedding space and puts them in the prompt next to the text tokens: lesson 13.
 
-ViT-B/16's passport, and the family tree with this lesson's branch:
+ViT-B/16's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/11/passport-light.png" width="760" alt="ViT-B/16&#x27;s passport. Published October 2020 by Google Research, Brain Team, weights under Apache 2.0. Type: encoder-only Transformer for images, 86 million parameters. Input: 224 by 224 pixels cut into 196 patches of 16 by 16, plus a class token. Encoder: 12 blocks of width 768 with 12 heads and an MLP of 3,072, layer norm before each part. Positions: 197 learned vectors. Training: ImageNet-21k, 14 million images, then ImageNet-1k. Good at: classifying photos and serving as a backbone for other tasks. Not for: small datasets trained from scratch" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/11/passport-dark.png" width="760" alt="ViT-B/16&#x27;s passport. Published October 2020 by Google Research, Brain Team, weights under Apache 2.0. Type: encoder-only Transformer for images, 86 million parameters. Input: 224 by 224 pixels cut into 196 patches of 16 by 16, plus a class token. Encoder: 12 blocks of width 768 with 12 heads and an MLP of 3,072, layer norm before each part. Positions: 197 learned vectors. Training: ImageNet-21k, 14 million images, then ImageNet-1k. Good at: classifying photos and serving as a backbone for other tasks. Not for: small datasets trained from scratch" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/11/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 11, the Vision Transformer, highlighted and lessons 1 to 10 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/11/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 11, the Vision Transformer, highlighted and lessons 1 to 10 done" loading="lazy">
 
 ## References
 

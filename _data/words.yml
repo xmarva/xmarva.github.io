@@ -6,6 +6,8 @@ en:
   lesson_title: Lesson
   of: of
   coming: coming
+  here: you are here
+  verdicts: { has: Today’s AI has this, part: Today’s AI has this in part, lacks: Today’s AI lacks this }
   lessons: lessons
   updated: updated
   min_read: [min read, min read]
@@ -116,6 +118,8 @@ ru:
   lesson_title: Урок
   of: из
   coming: готовится
+  here: вы здесь
+  verdicts: { has: У нынешнего ИИ это есть, part: У нынешнего ИИ это есть отчасти, lacks: У нынешнего ИИ этого нет }
   lessons: уроки
   updated: обновлено
   min_read: [минута чтения, минуты чтения, минут чтения]

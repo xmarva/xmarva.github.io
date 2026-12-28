@@ -1701,10 +1701,7 @@ layer predicts a voxel, the voxel carries information that GPT-2's features carr
 separate question: a thermometer predicts ice cream sales well and tells you nothing about appetite.
 </div>
 
-The map of the mind gets its first entry.
-
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/mind-map-light.png" width="760" alt="The course&#x27;s map of the mind after lesson 1. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Only the first, language in the cortex, is coloured, as in part: today&#x27;s language models capture much of what the language cortex responds to" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/mind-map-dark.png" width="760" alt="The course&#x27;s map of the mind after lesson 1. Six parts: brain and model, seeing and attending, memory and knowledge, learning, choosing and acting, language and intelligence, other minds and inner life, 21 entries in all. Only the first, language in the cortex, is coloured, as in part: today&#x27;s language models capture much of what the language cortex responds to" loading="lazy">
+The map of the mind gets its first entry. The map itself is the shelf below, where the colour under a lesson says how much of that ability today's AI has.
 
 The next lesson goes inside a single voxel's crowd. One cortical neuron turns out to compute like a small deep network
 of its own, and the brain learns without the exact gradients that backpropagation needs. How it gets away with that

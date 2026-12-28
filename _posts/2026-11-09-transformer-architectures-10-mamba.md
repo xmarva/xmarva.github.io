@@ -1494,13 +1494,10 @@ AI21 tried Mamba-2 for Jamba 1.5 and kept Mamba-1, which worked better next to a
 
 **Beyond text.** Long sequences with simple alphabets are the natural home: DNA, audio and time series.
 
-Mamba's passport, the model that made state space models a language technology, and the family tree:
+Mamba's passport, the model that made state space models a language technology:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/10/passport-light.png" width="760" alt="Mamba&#x27;s passport. Published December 2023 by Albert Gu of Carnegie Mellon University and Tri Dao of Princeton University, code and weights under Apache 2.0. Type: a selective state space model, with no attention and no MLP blocks. Sizes: 130 million to 2.8 billion parameters. Training: 300 billion tokens of the Pile, context 2,048. State: per layer, 1,536 channels of 16 numbers in mamba-130m, plus a window of three inputs. Positions: none; order comes from the recurrence. Generation: the same memory and time for every token. Good at: long sequences at linear cost, fast generation, DNA and audio. Not for: recalling long spans exactly; pair it with attention" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/passport-dark.png" width="760" alt="Mamba&#x27;s passport. Published December 2023 by Albert Gu of Carnegie Mellon University and Tri Dao of Princeton University, code and weights under Apache 2.0. Type: a selective state space model, with no attention and no MLP blocks. Sizes: 130 million to 2.8 billion parameters. Training: 300 billion tokens of the Pile, context 2,048. State: per layer, 1,536 channels of 16 numbers in mamba-130m, plus a window of three inputs. Positions: none; order comes from the recurrence. Generation: the same memory and time for every token. Good at: long sequences at linear cost, fast generation, DNA and audio. Not for: recalling long spans exactly; pair it with attention" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 10, Mamba and hybrids, highlighted and lessons 1 to 9 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 10, Mamba and hybrids, highlighted and lessons 1 to 9 done" loading="lazy">
 
 ## References
 

@@ -1270,13 +1270,10 @@ Fine-tuning a mixture has its own traps. The router can be trained or frozen; tr
 
 Adapters such as lesson 6's LoRA can go on the attention and on the experts alike. Long context, lesson 9, and the memory of the KV cache, lesson 8, apply to a mixture unchanged: its attention is a dense model's.
 
-OLMoE's passport, and the family tree with this lesson's branch:
+OLMoE's passport:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/07/passport-light.png" width="760" alt="OLMoE&#x27;s passport. Published September 2024 by the Allen Institute for AI, fully open: weights, data, code and logs, Apache 2.0. Type: decoder-only mixture of experts, 6.9 billion parameters, 1.3 billion active per token. Training: 5.1 trillion tokens, mostly English. Attention: 16 heads of 128, multi-head, QK-norm over the whole query and key projections. Positions: rotary, base 10,000. Experts: 64 SwiGLU experts of width 1,024 in each of 16 layers, 8 per token, no shared expert. Router: softmax over all experts, top 8, not renormalised; trained with a load-balancing loss and a z-loss. Vocabulary: 50,304 tokens, untied input and output. Good at: studying routing, English text at the cost of a 1B model. Not for: languages it barely saw, long contexts of more than 4,096 tokens" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/07/passport-dark.png" width="760" alt="OLMoE&#x27;s passport. Published September 2024 by the Allen Institute for AI, fully open: weights, data, code and logs, Apache 2.0. Type: decoder-only mixture of experts, 6.9 billion parameters, 1.3 billion active per token. Training: 5.1 trillion tokens, mostly English. Attention: 16 heads of 128, multi-head, QK-norm over the whole query and key projections. Positions: rotary, base 10,000. Experts: 64 SwiGLU experts of width 1,024 in each of 16 layers, 8 per token, no shared expert. Router: softmax over all experts, top 8, not renormalised; trained with a load-balancing loss and a z-loss. Vocabulary: 50,304 tokens, untied input and output. Good at: studying routing, English text at the cost of a 1B model. Not for: languages it barely saw, long contexts of more than 4,096 tokens" loading="lazy">
-
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/07/family-light.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 7, mixtures of experts, highlighted and lessons 1 to 6 done" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/07/family-dark.png" width="760" alt="The family of the Transformer as this course covers it, with lesson 7, mixtures of experts, highlighted and lessons 1 to 6 done" loading="lazy">
 
 ## References
 
