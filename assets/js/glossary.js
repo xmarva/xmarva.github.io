@@ -262,4 +262,306 @@
     figure.querySelector(".gl-buttons").hidden = false;
     restart();
   });
+
+  // ---- shared by the pictures below
+  const lang = document.documentElement.lang;
+  // 294,912 and 90.9 in English, 294 912 and 90,9 in Russian and Spanish
+  const number = function (value, digits) {
+    const english = lang === "en";
+    const [whole, part] = value.toFixed(digits || 0).split(".");
+    const spaced = whole.length > 4 || english ? whole.replace(/\B(?=(\d{3})+$)/g, english ? "," : "\u00a0") : whole;
+    return part ? spaced + (english ? "." : ",") + part : spaced;
+  };
+  const percent = (value, digits) => number(value, digits) + (lang === "ru" ? "\u00a0%" : "%");
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => values[key]);
+  const tell = (figure, key, text) => figure.querySelectorAll(`[data-is="${key}"]`).forEach((place) => (place.textContent = text));
+  const svg = function (name, attributes) {
+    const one = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.keys(attributes).forEach((key) => one.setAttribute(key, attributes[key]));
+    return one;
+  };
+  // a row of buttons of which one is pressed
+  const choice = function (figure, act) {
+    const row = figure.querySelector(".gl-choose");
+    const buttons = Array.from(row.querySelectorAll("button"));
+    const press = function (button) {
+      buttons.forEach((one) => one.setAttribute("aria-pressed", one === button));
+      act(button.dataset);
+    };
+    buttons.forEach((button) => button.addEventListener("click", () => press(button)));
+    row.hidden = false;
+    press(buttons.find((button) => button.getAttribute("aria-pressed") === "true"));
+  };
+
+  // ---- the causal mask: one table in three notations
+  document.querySelectorAll(".gl-mask").forEach(function (figure) {
+    const rows = Array.from(figure.querySelectorAll("tr")).slice(1);
+    const words = figure.dataset.words.split("|");
+    const says = figure.querySelector(".gl-says");
+    const signs = { inf: ["0", "−∞"], hides: ["False", "True"], shows: ["True", "False"] };
+
+    const choose = function (k) {
+      rows.forEach((row, r) => row.classList.toggle("is-on", r === k));
+      says.textContent = fill(figure.dataset.says, { seen: words.slice(0, k + 1).join(" "), next: words[k + 1] });
+    };
+
+    rows.forEach((row, k) => ["mouseenter", "click", "focusin"].forEach((event) => row.addEventListener(event, () => choose(k))));
+    choice(figure, function (chosen) {
+      figure.querySelectorAll("tr > td:not(:first-child)").forEach((cell) => (cell.textContent = signs[chosen.kind][cell.classList.contains("is-hidden") ? 1 : 0]));
+    });
+    choose(rows.findIndex((row) => row.classList.contains("is-on")));
+  });
+
+  // ---- multi-head attention: the twelve heads of an encoder on one sentence
+  document.querySelectorAll(".gl-heads").forEach(function (figure) {
+    const layers = JSON.parse(figure.dataset.weights);
+    const kinds = figure.dataset.kinds.split(" ").map(Number);
+    const notes = Array.from(figure.querySelectorAll("ul li")).map((note) => note.textContent);
+    const from = Array.from(figure.querySelectorAll('[data-row="from"] button'));
+    const to = Array.from(figure.querySelectorAll('[data-row="to"] i'));
+    const lines = figure.querySelector(".gl-lines");
+    const says = figure.querySelector(".gl-says");
+    const heads = layers.flat();
+    const four = layers[0].length;
+    const name = (h) => fill(figure.dataset.name, { layer: Math.floor(h / four) + 1, head: (h % four) + 1 });
+    let head = four + 3;
+    let token = from.findIndex((piece) => piece.classList.contains("is-on"));
+
+    const maps = heads.map(function (weights, h) {
+      const button = document.createElement("button");
+      const map = svg("svg", { viewBox: "0 0 9 9", "aria-hidden": "true" });
+      weights.forEach((row, r) => row.forEach((weight, c) => weight > 4 && map.append(svg("rect", { x: c, y: r, width: 1, height: 1, opacity: weight / 100 }))));
+      button.type = "button";
+      button.title = name(h);
+      button.setAttribute("aria-label", name(h));
+      button.append(map);
+      button.addEventListener("click", function () {
+        head = h;
+        draw();
+      });
+      return button;
+    });
+    figure.querySelector(".gl-maps").append(...maps);
+
+    const draw = function () {
+      const weights = heads[head];
+      const row = weights[token];
+      const best = row.indexOf(Math.max(...row));
+      const box = lines.getBoundingClientRect();
+      const middle = (piece) => piece.getBoundingClientRect().top + piece.offsetHeight / 2 - box.top;
+      const paths = [];
+      weights.forEach((line, r) =>
+        line.forEach(function (weight, c) {
+          if (weight < 8) return;
+          const [a, b, w] = [middle(from[r]), middle(to[c]), box.width];
+          const path = svg("path", { d: `M4 ${a}C${w / 2} ${a} ${w / 2} ${b} ${w - 4} ${b}` });
+          path.style.strokeWidth = 0.6 + weight / 25;
+          if (r === token) path.classList.add("is-on");
+          if (r === token) path.style.opacity = 0.35 + (0.65 * weight) / 100;
+          paths.push(path);
+        })
+      );
+      lines.replaceChildren(...paths.sort((a, b) => a.classList.contains("is-on") - b.classList.contains("is-on")));
+      from.forEach((piece, k) => piece.classList.toggle("is-on", k === token));
+      to.forEach(function (piece, k) {
+        piece.classList.toggle("is-on", k === best);
+        piece.classList.toggle("is-near", k !== best && row[k] >= 8);
+      });
+      maps.forEach((button, h) => button.setAttribute("aria-pressed", h === head));
+      const strong = document.createElement("b");
+      strong.textContent = name(head) + ".";
+      says.replaceChildren(strong, " " + notes[kinds[head]] + " ", fill(figure.dataset.says, { a: from[token].textContent, b: to[best].textContent, n: percent(row[best]) }));
+    };
+
+    from.forEach((piece, k) =>
+      ["mouseenter", "focus", "click"].forEach((event) =>
+        piece.addEventListener(event, function () {
+          token = k;
+          draw();
+        })
+      )
+    );
+    draw();
+    window.addEventListener("resize", draw);
+    if (document.fonts) document.fonts.ready.then(draw);
+  });
+
+  // ---- LoRA: the rank and what it costs
+  document.querySelectorAll(".gl-lora").forEach(function (figure) {
+    const ranks = figure.dataset.ranks.split(" ").map(Number);
+    const scores = figure.dataset.scores.split(" ").map(Number);
+    const slide = figure.querySelector("input");
+    const show = function () {
+      const r = ranks[slide.value];
+      figure.querySelector(".gl-scale").style.setProperty("--r", r);
+      tell(figure, "rank", r);
+      tell(figure, "trained", number(2 * 768 * r));
+      tell(figure, "share", percent((100 * 2 * r) / 768, 1));
+      tell(figure, "score", percent(scores[slide.value], 1));
+      slide.setAttribute("aria-valuetext", r);
+    };
+    slide.addEventListener("input", show);
+    slide.parentNode.hidden = false;
+    show();
+  });
+
+  // ---- adapters: where each method puts its weights
+  document.querySelectorAll(".gl-peft").forEach(function (figure) {
+    const parts = Array.from(figure.querySelectorAll("[data-in]"));
+    choice(figure, function (chosen) {
+      parts.forEach((part) => part.classList.toggle("is-on", part.dataset.in.split(" ").includes(chosen.method)));
+      figure.querySelector(".gl-says").textContent = chosen.what;
+      tell(figure, "trained", number(Number(chosen.trained)));
+      tell(figure, "share", percent(Number(chosen.share), chosen.share.includes(".") ? 2 : 0));
+      tell(figure, "score", percent(Number(chosen.score), 1));
+    });
+  });
+
+  // ---- positional encoding: the table and how alike the places look
+  document.querySelectorAll(".gl-position").forEach(function (figure) {
+    const [WIDTH, PAIRS, SHOWN, PLACES] = [256, 128, 64, 64];
+    const ink = figure.querySelector("canvas").getContext("2d");
+    const slide = figure.querySelector("input");
+    const says = figure.querySelector(".gl-says");
+    let sines = false;
+    // the angle of a place in one of the 128 pairs, from a radian a step to almost none
+    const angle = (place, pair) => place * Math.pow(10000, (-2 * pair) / WIDTH);
+
+    const table = function () {
+      ink.clearRect(0, 0, PLACES, SHOWN * 2);
+      [Math.sin, Math.cos].slice(0, sines ? 1 : 2).forEach(function (wave, half) {
+        for (let pair = 0; pair < SHOWN; pair++) {
+          for (let place = 0; place < PLACES; place++) {
+            ink.fillStyle = `rgba(0, 0, 0, ${(0.04 + 0.33 * (1 + wave(angle(place, pair)))).toFixed(3)})`;
+            ink.fillRect(place, half * SHOWN + pair, 1, 1);
+          }
+        }
+      });
+    };
+
+    const alike = function (a, b) {
+      let sum = 0;
+      for (let pair = 0; pair < PAIRS; pair++) {
+        sum += Math.sin(angle(a, pair)) * Math.sin(angle(b, pair));
+        if (!sines) sum += Math.cos(angle(a, pair)) * Math.cos(angle(b, pair));
+      }
+      return sum;
+    };
+
+    const show = function () {
+      const place = Number(slide.value);
+      const values = Array.from({ length: PLACES }, (_, other) => alike(place, other));
+      const top = sines ? 64 : 128;
+      const x = (k) => ((k + 0.5) * 640) / PLACES;
+      figure.querySelector(".gl-shape").setAttribute("d", "M" + values.map((value, k) => `${x(k)} ${(118 - (112 * value) / top).toFixed(1)}`).join("L"));
+      figure.querySelector(".gl-here").style.left = (100 * (place + 0.5)) / PLACES + "%";
+      tell(figure, "place", place);
+      says.textContent = fill(sines ? (place ? says.dataset.sine : says.dataset.zero) : says.dataset.both, { p: place, own: number(values[place], 1), next: number(place < PLACES - 1 ? values[place + 1] : values[place - 1], 1) });
+    };
+
+    slide.addEventListener("input", show);
+    slide.parentNode.hidden = false;
+    choice(figure, function (chosen) {
+      sines = chosen.kind === "sine";
+      table();
+      show();
+    });
+  });
+
+  // ---- RLHF: a reward model that learns the reader's taste from six choices
+  document.querySelectorAll(".gl-rlhf").forEach(function (figure) {
+    const texts = figure.dataset;
+    const pieces = texts.pieces.split("|");
+    const answers = Array.from(figure.querySelectorAll(".gl-answers button"));
+    const says = figure.querySelector(".gl-says");
+    const taste = figure.querySelector(".gl-taste");
+    const round = figure.querySelector(".gl-asked small");
+    const ROUNDS = 6;
+    // eight answers: with or without a kind opening, a comparison, a number
+    const all = Array.from({ length: 8 }, (_, k) => [k & 1, (k >> 1) & 1, (k >> 2) & 1]);
+    const text = (one) => [one[0] && pieces[0], pieces[1], one[1] && pieces[2], one[2] && pieces[3]].filter(Boolean).join(" ");
+    const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+    const dot = (a, b) => a.reduce((sum, value, k) => sum + value * b[k], 0);
+    const less = (a, b) => a.map((value, k) => value - b[k]);
+    let weights, seen, shown, pair;
+
+    // the loss of the page, −log σ(r(better) − r(worse)), with a light pull towards zero
+    const learn = function () {
+      weights = [0, 0, 0];
+      for (let step = 0; step < 400; step++) {
+        const slope = weights.map((weight) => 0.12 * weight);
+        seen.forEach(function (difference) {
+          const miss = 1 - sigmoid(dot(weights, difference));
+          difference.forEach((value, k) => (slope[k] -= miss * value));
+        });
+        weights = weights.map((weight, k) => weight - 0.3 * slope[k]);
+      }
+    };
+
+    // three pairs that differ in one piece each, then the trade-off the model is least sure of, then two pairs it is surest of
+    const next = function () {
+      const plain = [4, 2 * 8 + 3, 4 * 8 + 6][seen.length];
+      let best = plain && { a: plain >> 3, b: plain & 7 };
+      for (let a = 0; a < 8 && !plain; a++) {
+        for (let b = a + 1; b < 8; b++) {
+          if (shown.has(a * 8 + b)) continue;
+          const difference = less(all[a], all[b]);
+          const gap = Math.abs(dot(weights, difference));
+          if (difference.filter(Boolean).length < 2) continue;
+          const value = seen.length === 3 ? -gap : gap;
+          if (!best || value > best.value) best = { value, a, b };
+        }
+      }
+      shown.add(best.a * 8 + best.b);
+      return (seen.length % 2 ? [best.b, best.a] : [best.a, best.b]).map((k) => all[k]);
+    };
+
+    const show = function () {
+      const done = seen.length === ROUNDS;
+      if (done) {
+        const order = all.slice().sort((a, b) => dot(weights, b) - dot(weights, a));
+        pair = [order[0], order[7]];
+      } else {
+        pair = next();
+      }
+      answers.forEach(function (answer, k) {
+        answer.querySelector("span").textContent = text(pair[k]);
+        answer.querySelector("small").textContent = done ? (k ? texts.worst : texts.best) : "";
+        answer.disabled = done;
+      });
+      figure.classList.toggle("is-done", done);
+      round.textContent = done ? "" : fill(texts.round, { n: seen.length + 1, all: ROUNDS });
+      taste.hidden = seen.length === 0;
+      taste.querySelectorAll("b").forEach(function (bar, k) {
+        const half = Math.min(50, 17 * Math.abs(weights[k]));
+        bar.style.width = half + "%";
+        bar.style.left = (weights[k] < 0 ? 50 - half : 50) + "%";
+      });
+    };
+
+    const start = says.textContent;
+    const restart = function () {
+      weights = [0, 0, 0];
+      seen = [];
+      shown = new Set();
+      says.textContent = start;
+      show();
+    };
+
+    answers.forEach((answer, k) =>
+      answer.addEventListener("click", function () {
+        const difference = less(pair[k], pair[1 - k]);
+        const belief = sigmoid(dot(weights, difference));
+        const first = seen.length === 0;
+        seen.push(difference);
+        learn();
+        const guess = Math.abs(belief - 0.5) < 0.02 ? texts.even : belief > 0.5 ? texts.right : texts.wrong;
+        says.textContent = (first ? texts.first : fill(guess, { n: percent(Math.min(99, Math.max(1, Math.round(100 * belief)))) })) + (seen.length === ROUNDS ? " " + texts.done : "");
+        show();
+      })
+    );
+    figure.querySelector('[data-do="restart"]').addEventListener("click", restart);
+    figure.querySelector(".gl-buttons").hidden = false;
+    restart();
+  });
 })();

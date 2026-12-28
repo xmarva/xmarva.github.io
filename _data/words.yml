@@ -65,7 +65,7 @@ en:
   new: New
   glossary:
     title: Glossary
-    lead: The ideas that the courses and the essays rest on, in a line each. Behind the line there is a picture to try or the lesson that builds the idea from scratch.
+    lead: Key concepts in machine learning and cognitive science
     short: The ideas behind the courses in a line each, with pictures to try.
     all: All terms
     find: Find a term
@@ -229,7 +229,7 @@ ru:
   new: Новый
   glossary:
     title: Глоссарий
-    lead: Понятия, на которых держатся курсы и статьи блога, каждое в одну строку. А за строкой картинка, которую можно потрогать, или урок, где всё собрано с нуля.
+    lead: Ключевые понятия машинного обучения и когнитивистики
     short: Понятия, на которых держатся курсы, в одну строку каждое, и картинки, которые можно потрогать.
     all: Все понятия
     find: Найти понятие
@@ -396,7 +396,7 @@ es:
   new: Nueva
   glossary:
     title: Glosario
-    lead: Las ideas en que se apoyan los cursos y los artículos, cada una en una línea. Detrás de la línea hay una imagen para probar o la lección que construye la idea desde cero.
+    lead: Conceptos clave del aprendizaje automático y la ciencia cognitiva
     short: Las ideas en que se apoyan los cursos, cada una en una línea, con imágenes para probar.
     all: Todos los términos
     find: Buscar un término

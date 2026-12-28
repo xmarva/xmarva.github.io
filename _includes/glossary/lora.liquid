@@ -1,0 +1,18 @@
+{%- comment -%}
+  One 768 by 768 matrix of bert-base and the two narrow ones of LoRA, drawn to scale. The accuracies are measured on
+  SST-2 with the scale α/√r, three seeds each, in the article on LoRA (section "Rank under the two scales").
+{%- endcomment -%}
+<figure class="gl-play gl-lora" data-ranks="1 4 8 16 64 256" data-scores="90.5 90.6 90.9 90.9 91.4 91.4">
+  <label class="gl-slide" hidden><span>{{ page.play.rank }} <b data-is="rank">8</b></span><input type="range" min="0" max="5" step="1" value="2"></label>
+  <div class="gl-scale" style="--r: 8">
+    <div><i class="gl-w"></i><small>W, 768 × 768</small></div>
+    <b aria-hidden="true">+</b>
+    <div class="gl-product"><i class="gl-a"></i><i class="gl-b"></i><i class="gl-ba"></i><small><span>B, 768 × <span data-is="rank">8</span></span><span>A, <span data-is="rank">8</span> × 768</span></small></div>
+  </div>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.trained }}</dt><dd data-is="trained">{{ page.play.start[0] }}</dd></div>
+    <div><dt>{{ page.play.share }}</dt><dd data-is="share">{{ page.play.start[1] }}</dd></div>
+    <div><dt>{{ page.play.accuracy }}</dt><dd data-is="score">{{ page.play.start[2] }}</dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
