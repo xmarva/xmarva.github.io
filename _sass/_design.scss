@@ -25,6 +25,33 @@ textarea {
   font-family: var(--font-sans);
 }
 
+// the round mark before the blog's name in the header
+.navbar-brand .navbar-mark {
+  width: 28px;
+  height: 28px;
+  margin: -0.2rem 0.3rem 0 0;
+  vertical-align: middle;
+}
+
+// on a phone the name, the flags and the menu button share one line, the narrowest screens keep the name alone
+@media (max-width: 575px) {
+  .navbar .navbar-brand {
+    margin-right: 0.25rem;
+  }
+
+  .navbar-brand .navbar-mark {
+    width: 24px;
+    height: 24px;
+    margin-right: 0.15rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .navbar-brand .navbar-mark {
+    display: none;
+  }
+}
+
 // the author's profiles (_includes/social_icons.liquid) in the footer, a centred row above the copyright: small
 // muted glyphs, the theme's red on hover
 .social-icons {
@@ -260,6 +287,11 @@ footer,
     margin-left: -2.5px;
     border-radius: 50%;
     background: var(--global-theme-color);
+
+    // in the open menu of a phone the link is as wide as the screen, and the dot would hang in the middle of nothing
+    @media (max-width: 767px) {
+      content: none;
+    }
   }
 }
 

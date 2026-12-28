@@ -24,7 +24,7 @@
     <div class="container">
       <div class="site-footer-top">
         <a class="site-footer-name" href="{{ '/' | relative_url }}">
-          <img src="{{ '/assets/img/' | append: site.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{{ site.title }}</a>
+          <img src="{{ '/assets/img/logo.svg' | relative_url | bust_file_cache }}" alt="" width="40" height="40" loading="lazy">{{ site.title }}</a>
         {% if lang == 'ru' %}
           <p>
             Блог о машинном обучении и сознании. Длинные статьи с кодом и настоящими данными, бесплатные курсы по ИИ.
