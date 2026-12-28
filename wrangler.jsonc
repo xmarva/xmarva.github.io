@@ -6,7 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   // The Worker answers for the form and for the English pages that exist in other languages (worker/language.js); everything else comes straight from the files
-  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/contact", "/", "/about/", "/contact/", "/privacy/", "/blog/*", "/teaching/*", "/tools/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/contact", "/", "/about/", "/contact/", "/privacy/", "/blog/*", "/teaching/*", "/glossary/*", "/tools/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
   // The form of /contact/: three letters in a minute from one address. The mailbox that receives them is the secret MAILBOX of the Worker.
   "send_email": [{ "name": "LETTERS", "allowed_sender_addresses": ["form@modelsofmind.com"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }]

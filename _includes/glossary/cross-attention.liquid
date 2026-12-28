@@ -1,0 +1,13 @@
+{%- comment -%}
+  Which English piece the translator of lesson 3 looks at most while it writes each Russian one: decoder layer 2 of 3, the
+  mean of its four heads, from the table in section 10 of that lesson ("Inside the trained model"). data-to counts the English pieces from
+  0. The lines are drawn by assets/js/glossary.js; the words are in the page's front matter (play).
+{%- endcomment -%}
+<figure class="gl-play gl-cross">
+  <p class="gl-side">{{ page.play.writing }}</p>
+  <div class="gl-row" data-row="from"><span><button type="button" data-to="1">И</button><button type="button" data-to="1">сс</button><button type="button" data-to="3">ледо</button><button type="button" data-to="3">ватель</button><button type="button" data-to="4">ница</button></span><span><button type="button" data-to="4" class="is-on">сказала</button></span><span><button type="button" data-to="5">,</button></span><span><button type="button" data-to="5">что</button></span><span><button type="button" data-to="5">вы</button><button type="button" data-to="7">мот</button><button type="button" data-to="8">алась</button></span><span><button type="button" data-to="7">.</button></span></div>
+  <svg class="gl-lines" aria-hidden="true"></svg>
+  <div class="gl-row" data-row="to"><span><i>The</i></span><span><i>rese</i><i>ar</i><i>cher</i></span><span><i class="is-on">said</i></span><span><i>she</i></span><span><i>was</i></span><span><i>exhausted</i></span><span><i>.</i></span></div>
+  <p class="gl-side">{{ page.play.reading }}</p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

@@ -341,6 +341,32 @@
          {"@type": "ListItem", "position": {{ forloop.index }}, "url": {{ course.url | absolute_url | jsonify }}, "name": {{ course.title | jsonify }}}{% unless forloop.last %}, {% endunless %}
        {%- endfor -%}
        ]}}
+    {% elsif en_url == '/glossary/' %}
+      {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": {{ page_url | append: '#terms' | jsonify }}, "url": {{ page_url | jsonify }},
+       "name": {{ seo_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
+       "inLanguage": {{ lang | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}}, "author": {{ person_json }},
+       "hasDefinedTerm": [
+       {%- for topic in site.data.glossary -%}
+         {%- for term in topic.terms -%}
+           {"@type": "DefinedTerm", "name": {{ term.name[lang] | jsonify }}, "description": {{ term.line[lang] | jsonify }}{% unless term.lesson %}, "url": {{ page_url | append: term.id | append: '/' | jsonify }}{% endunless %}}{% unless forloop.last and forloop.parentloop.last %}, {% endunless %}
+         {%- endfor -%}
+       {%- endfor -%}
+       ]}
+    {% elsif page.term %}
+      {% comment %} A term of the glossary (_layouts/term.liquid): the article, the term it defines and the way to it {% endcomment %}
+      {% capture terms_url %}{{ page_url | split: page.term | first }}{% endcapture %}
+      {"@context": "https://schema.org", "@graph": [
+        {"@type": "TechArticle", "headline": {{ seo_title | default: page.title | jsonify }}, "description": {{ meta_description | jsonify }},
+         "url": {{ page_url | jsonify }}, "mainEntityOfPage": {{ page_url | jsonify }}, "inLanguage": {{ lang | jsonify }},
+         "image": {{ page.og_image | jsonify }}, "dateModified": {{ page.last_modified_at | date_to_xmlschema | jsonify }}, "isPartOf": {"@id": {{ website_id | jsonify }}},
+         "about": {"@id": {{ page_url | append: '#term' | jsonify }}}, "author": {{ person_json }}},
+        {"@type": "DefinedTerm", "@id": {{ page_url | append: '#term' | jsonify }}, "name": {{ page.title | jsonify }}, "alternateName": {{ page.aka | jsonify }},
+         "description": {{ page.answer | jsonify }}, "url": {{ page_url | jsonify }},
+         "inDefinedTermSet": {"@type": "DefinedTermSet", "@id": {{ terms_url | append: '#terms' | jsonify }}, "name": {{ w.glossary.title | jsonify }}, "url": {{ terms_url | jsonify }}}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": {{ w.glossary.title | jsonify }}, "item": {{ terms_url | jsonify }}},
+          {"@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ page_url | jsonify }}}]}
+      ]}
     {% elsif page.course_id %}
       {% comment %}
         A course's page (_layouts/course.liquid): a Course with what Google's course rich results ask for (provider,

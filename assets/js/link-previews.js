@@ -1,5 +1,6 @@
 // Links in a post to other posts of the site show a small card with the post's cover, title and description when
-// hovered or focused, so a reader can decide without leaving the page. Only on devices with a pointer that can hover;
+// hovered or focused, so a reader can decide without leaving the page. Links to a term of the glossary show its drawing
+// and definition (the first mention of a term gets such a link from _plugins/glossary-links.rb). Only on devices with a pointer that can hover;
 // on touch screens a link stays a link. The shelf at the end of a lesson shows the picture and the title itself, so its
 // links have no card. The cards come from /assets/json/previews.json, fetched on the first hover.
 (function () {
@@ -37,7 +38,7 @@
     } catch (error) {
       return null;
     }
-    if (url.origin !== window.location.origin || !/^(\/ru)?\/blog\/\d{4}\//.test(url.pathname)) return null;
+    if (url.origin !== window.location.origin || !/^(\/(ru|es))?\/(blog\/\d{4}|glossary)\/./.test(url.pathname)) return null;
     if (url.pathname === window.location.pathname) return null; // a jump within this page
     return url.pathname.replace(/\/?$/, "/");
   }
@@ -74,7 +75,8 @@
     const post = previews && previews[path];
     if (!post) return;
     if (!card) build();
-    card.innerHTML = "";
+    card.innerHTML = post.mark || "";
+    card.classList.toggle("is-term", Boolean(post.mark));
     if (post.cover) {
       const image = document.createElement("img");
       image.src = post.cover;

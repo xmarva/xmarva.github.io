@@ -1,0 +1,16 @@
+{%- comment -%}
+  The wolf, the goat and the cabbage as a symbol system. A press on a passenger takes them across, "the machine's move" is
+  the next step of a breadth-first search (assets/js/glossary.js), and the switch changes the names for bare shapes, which leaves the rules as they were.
+  The words are in the page's front matter (play).
+{%- endcomment -%}
+{%- assign play = page.play -%}
+<figure class="gl-play gl-river" data-eats="{{ play.eats_goat | escape }}|{{ play.eats_cabbage | escape }}" data-signs="{{ play.signs_wrong | escape }}" data-count="{{ play.count | escape }}" data-done="{{ play.done | escape }}">
+  <div class="gl-banks">
+    <p class="gl-bank" data-bank="0"><button type="button" data-who="0" data-sign="◆">{{ play.man }}</button><button type="button" data-who="1" data-sign="▲">{{ play.wolf }}</button><button type="button" data-who="2" data-sign="●">{{ play.goat }}</button><button type="button" data-who="3" data-sign="■">{{ play.cabbage }}</button></p>
+    <svg class="gl-water" viewBox="0 0 26 120" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0q6 7.5 0 15t0 15t0 15t0 15t0 15t0 15t0 15t0 15M18 0q6 7.5 0 15t0 15t0 15t0 15t0 15t0 15t0 15t0 15"/></svg>
+    <p class="gl-bank" data-bank="1"></p>
+  </div>
+  <p class="gl-says" aria-live="polite">{{ play.start }}</p>
+  <p class="gl-buttons" hidden><button type="button" data-do="step">{{ play.step }}</button><button type="button" data-do="restart">{{ play.restart }}</button><button type="button" data-do="signs" aria-pressed="false" data-names="{{ play.names }}" data-shapes="{{ play.shapes }}">{{ play.shapes }}</button></p>
+  <figcaption>{{ play.note }}</figcaption>
+</figure>

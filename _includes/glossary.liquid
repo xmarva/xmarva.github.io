@@ -1,0 +1,32 @@
+{% comment %}
+  The glossary, /glossary/ in each language: the terms of _data/glossary.yml under their topics, a drawing, the name and one
+  line each. A term leads to its own page or, until it has one, to the section of a lesson that explains it. The search field and the order
+  by name are in assets/js/glossary.js, styles in _sass/_glossary.scss, markup for search engines in _includes/metadata.liquid.
+{% endcomment %}
+{% include lang.liquid %}
+{% assign g = w.glossary %}
+
+<div class="gl">
+  <h1 class="gl-title">{{ g.title }}</h1>
+  <p class="gl-lead">{{ g.lead }}</p>
+  <div class="gl-tools" hidden>
+    <label class="gl-find"><i class="ti ti-search" aria-hidden="true"></i><input type="search" placeholder="{{ g.find }}" aria-label="{{ g.find }}" autocomplete="off"></label>
+    <div class="gl-sort" role="group" aria-label="{{ g.order }}">
+      <button type="button" data-by="topic" aria-pressed="true">{{ g.by_topic }}</button>
+      <button type="button" data-by="name" aria-pressed="false">{{ g.by_name }}</button>
+    </div>
+  </div>
+  {% for topic in site.data.glossary %}
+    <section class="gl-group" aria-labelledby="{{ topic.id }}">
+      <h2 id="{{ topic.id }}">{{ topic.name[lang] }}</h2>
+      <ul>
+        {% for term in topic.terms %}
+          {% capture own %}/glossary/{{ term.id }}/{% endcapture %}
+          <li data-name="{{ term.name[lang] | escape }}" data-also="{{ term.name.en | escape }} {{ term.also | escape }}"><a href="{{ term.lesson | default: own | relative_url }}">{% include glossary_mark.liquid id=term.id %}<b>{{ term.name[lang] }}</b><span>{{ term.line[lang] }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  <p class="gl-none" hidden>{{ g.none }}</p>
+</div>
+<script defer src="{{ '/assets/js/glossary.js' | relative_url | bust_file_cache }}"></script>

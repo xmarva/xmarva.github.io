@@ -1,0 +1,57 @@
+---
+layout: default
+---
+{% comment %}
+  A term of the glossary (_pages/glossary/<id>.md). The page's front matter holds
+    term      its id in _data/glossary.yml
+    aka       a line under the title: the other names
+    answer    the definition, two or three sentences; it is also the card shown over the term in the lessons
+    lessons   where the idea is built: url and why
+    near      ids of the terms close to it
+  and its text the rest, with the picture to try from _includes/glossary/<id>.liquid.
+{% endcomment %}
+{% include lang.liquid %}
+{% assign g = w.glossary %}
+{% for t in site.data.glossary %}{% for one in t.terms %}{% if one.id == page.term %}{% assign topic = t %}{% endif %}{% endfor %}{% endfor %}
+
+<article class="gl gl-term">
+  <nav class="gl-path" aria-label="{{ w.breadcrumbs }}"><a href="{{ '/glossary/' | relative_url }}">{{ g.title }}</a><i aria-hidden="true">/</i><a href="{{ '/glossary/#' | append: topic.id | relative_url }}">{{ topic.name[lang] }}</a></nav>
+  <h1 class="gl-title">{{ page.title }}</h1>
+  <p class="gl-aka">{{ page.aka }}</p>
+  <p class="gl-answer">{{ page.answer }}</p>
+
+  {{ content }}
+
+  {% capture lessons %}
+    {% assign built = false %}
+    {% for item in page.lessons %}
+      {% assign url = item.url %}
+      {% if lang != 'en' %}{% assign url = item.url | prepend: lang | prepend: '/' %}{% endif %}
+      {% assign post = texts | where: 'url', url | first %}
+      {% assign where = g.article %}{% assign name = post.short_title | default: post.title %}
+      {% for course in catalogue %}{% for lesson in course.lessons %}{% if lesson.url == url %}{% capture where %}{{ course.title }}, {{ w.lesson }} {{ forloop.index }}{% endcapture %}{% assign name = lesson.short | default: lesson.title %}{% assign built = true %}{% endif %}{% endfor %}{% endfor %}
+      <a class="gl-lesson" href="{{ url | relative_url }}">
+        <span class="course-picture">{% include cover_img.liquid src=post.thumbnail plate=true lazy=true %}</span>
+        <span><small>{{ where }}</small><b>{{ name }}</b><small>{{ item.why }}</small></span>
+      </a>
+    {% endfor %}
+  {% endcapture %}
+  <h2 id="lessons">{% if built %}{{ g.lessons }}{% else %}{{ g.further }}{% endif %}</h2>
+  <div class="gl-lessons">{{ lessons }}</div>
+
+  <h2 id="near">{{ g.near }}</h2>
+  <ul class="gl-near">
+    {% for id in page.near %}
+      {% for t in site.data.glossary %}{% for one in t.terms %}{% if one.id == id %}
+        {% capture own %}/glossary/{{ one.id }}/{% endcapture %}
+        <li><a href="{{ one.lesson | default: own | relative_url }}">{% include glossary_mark.liquid id=one.id %}<b>{{ one.name[lang] }}</b></a></li>
+      {% endif %}{% endfor %}{% endfor %}
+    {% endfor %}
+  </ul>
+
+  <h2 id="sources">{{ g.sources }}</h2>
+  <ol class="gl-sources">
+    {% for source in page.sources %}<li>{{ source | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>{% endfor %}
+  </ol>
+</article>
+<script defer src="{{ '/assets/js/glossary.js' | relative_url | bust_file_cache }}"></script>
