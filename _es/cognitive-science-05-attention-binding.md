@@ -17,13 +17,13 @@ toc:
 
 <p class="tfs-links"><strong>Ciencia cognitiva computacional</strong> · lección 5 de 21 · <a href="/teaching/computational-cognitive-science/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/cognitive-science-05-attention-and-binding">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c05_attention_binding.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/computational-cognitive-science">código en GitHub</a></p>
 
-En 2024 Declan Campbell, Taylor Webb y sus colegas les pusieron a GPT-4o, Claude 3.5 Sonnet y Gemini Ultra 1.5 la prueba clásica de la psicología de la atención.
+En 2024 Declan Campbell, Taylor Webb y sus colegas sometieron a GPT-4o, Claude 3.5 Sonnet y Gemini Ultra 1.5 a la prueba clásica de la psicología de la atención.
 
-Hay que encontrar una L verde entre varias L rojas y T verdes. Con cinco objetos en la pantalla los modelos acertaban unas nueve veces de cada diez, y a partir de ahí, cuantos más objetos, peor.
+Hay que encontrar una L verde entre varias L rojas y T verdes. Con cinco objetos en la pantalla los modelos acertaban unas nueve veces de cada diez, y con más objetos acertaban cada vez menos.
 
-Un círculo verde entre círculos rojos, en cambio, lo encontraban sin fallar aunque hubiera cincuenta. Contaban casi a la perfección hasta cinco y mal de seis en adelante, y al describir una escena se equivocaban sobre todo cuando varios objetos compartían formas y colores<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Campbell, D., Rane, S., Giallanza, T., De Sabbata, C. N., Ghods, K., Joshi, A., Ku, A., Frankland, S. M., Griffiths, T. L., Cohen, J. D., &amp; Webb, T. W. (2024). Understanding the limits of vision language models through the lens of the binding problem. Advances in Neural Information Processing Systems, 37, 113436–113460.">1</a>]</sup>.
+En cambio, encontraban sin fallar un círculo verde entre círculos rojos aunque hubiera cincuenta. Contaban casi a la perfección hasta cinco y mal de seis en adelante, y al describir una escena se equivocaban sobre todo cuando varios objetos compartían formas y colores<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Campbell, D., Rane, S., Giallanza, T., De Sabbata, C. N., Ghods, K., Joshi, A., Ku, A., Frankland, S. M., Griffiths, T. L., Cohen, J. D., &amp; Webb, T. W. (2024). Understanding the limits of vision language models through the lens of the binding problem. Advances in Neural Information Processing Systems, 37, 113436–113460.">1</a>]</sup>.
 
-Anne Treisman habría reconocido uno por uno todos estos errores. A principios de los años ochenta enseñaba a los participantes filas de letras de colores durante una o dos décimas de segundo, y descubrió que le cambiaban los colores de sitio. Describían una letra con el color de otra de la misma fila.
+Anne Treisman habría reconocido uno por uno todos estos errores. A principios de los años ochenta mostraba a los participantes filas de letras de colores durante una o dos décimas de segundo, y descubrió que atribuían a algunas letras un color que no tenían, el de otra letra de la misma fila.
 
 Estaban seguros de lo que habían visto y «se sorprendían mucho al enterarse de que habían cometido tantos errores de conjunción» ([Treisman y Schmidt, 1982](https://doi.org/10.1016/0010-0285(82)90006-8)).
 
@@ -33,7 +33,7 @@ Campbell y sus colegas concluyeron que los modelos de visión y lenguaje fallan 
 
 Es mucho decir de una máquina entrenada con miles de millones de imágenes, y se puede comprobar como es debido.
 
-En esta lección la idea se mide con cuatro conjuntos de datos humanos, y en todos consta el tiempo: búsquedas visuales cronometradas al milisegundo, con personas que miraban cuanto querían; puntos contados después de verlos entre 40 y 640 ms; las letras de colores de Treisman, visibles durante 150 ms, y colores vistos entre 100 ms y 2 s que luego había que retener en la memoria.
+En esta lección contrastamos la idea con cuatro conjuntos de datos humanos, y en todos consta el tiempo: búsquedas visuales cronometradas al milisegundo, con personas que miraban cuanto querían; puntos contados después de verlos entre 40 y 640 ms; las letras de colores de Treisman, visibles durante 150 ms, y colores vistos entre 100 ms y 2 s que luego había que retener en la memoria.
 
 Al otro lado están un modelo abierto, Qwen3-VL-4B, cuyos pesos de atención podemos leer, y cinco parientes suyos de entre 2 y 9 mil millones de parámetros.
 
@@ -42,20 +42,20 @@ Al otro lado están un modelo abierto, Qwen3-VL-4B, cuyos pesos de atención pod
 
 Qwen3-VL-4B busca como una persona a la que no le dan tiempo para recorrer la pantalla.
 
-Encuentra una barra roja entre barras verdes sin un solo error, haya las que haya. La barra roja vertical entre rojas horizontales y verdes verticales se le escapa cada vez más a medida que se llena la pantalla, y la caída sigue la curva que dan los tiempos de reacción de las personas si se les corta la respuesta a los 575 ms. Si le preguntan el color de una letra, contesta con el de otra en cuanto varias letras comparten un token de la imagen, y lo hace mucho más a menudo que con un color ausente de la pantalla. Son las conjunciones ilusorias que Anne Treisman encontró en las personas.
+Encuentra una barra roja entre barras verdes sin un solo error, haya las que haya. La barra roja vertical entre rojas horizontales y verdes verticales se le escapa cada vez más a medida que se llena la pantalla, y la caída sigue la misma curva que se obtiene con los tiempos de reacción de las personas cuando se les pone un plazo de 575 ms. Si le preguntan el color de una letra, contesta con el de otra en cuanto varias letras comparten un token de la imagen, y lo hace mucho más a menudo que con un color ausente de la pantalla. Son las conjunciones ilusorias que Anne Treisman encontró en las personas.
 
-Un objetivo que se distingue por un solo rasgo recibe 44 veces la atención de un distractor; uno que necesita dos, apenas 2,5 veces. Cuando se le enseña la pantalla elemento por elemento, como la recorre la atención humana, el modelo busca a la perfección, a cambio de una pasada por la red por cada uno.
+Un objetivo que se distingue por un solo rasgo recibe 44 veces la atención de un distractor; uno que se define por dos, apenas 2,5 veces. Cuando se le muestra la pantalla elemento por elemento, como la recorre la atención humana, el modelo busca a la perfección, a cambio de una pasada de la red por cada elemento.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">575 ms</span><span class="stat-label">el plazo de respuesta con el que las personas más se parecen a Qwen3-VL-4B cuando buscan una barra roja vertical, con entre 3 y 18 elementos en la pantalla</span></div>
-<div class="stat"><span class="stat-value">38%</span><span class="stat-label">de la probabilidad del modelo va a los colores de las otras dos letras cuando hay tres a 12 píxeles una de otra; a 48 píxeles, el 0,1%. Las personas, tras ver la fila 150 ms, dan uno de esos colores el 26% de las veces</span></div>
+<div class="stat"><span class="stat-value">38%</span><span class="stat-label">de la probabilidad del modelo va a los colores de las otras dos letras cuando hay tres, separadas 12 píxeles entre sí; con 48 píxeles de separación, el 0,1%. Las personas, tras ver la fila 150 ms, dan uno de esos colores el 26% de las veces</span></div>
 <div class="stat"><span class="stat-value">0,79 → 3,64</span><span class="stat-label">la sensibilidad d′ del modelo en la búsqueda por conjunción con 48 elementos, primero con una sola mirada a la pantalla y después con una mirada por elemento</span></div>
 </div>
 
 </aside>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/05/es/hero-light.png" width="760" alt="Las personas y un modelo de visión y lenguaje confunden de qué letra es cada color. A la izquierda, una fila con un dígito, tres letras de colores y otro dígito, 7 H X T 4, visible durante 150 ms; al preguntarles por el color de la X, 200 personas dieron el correcto el 51% de las veces, el de otra letra de la pantalla el 26% y uno que no estaba el 23%. A la derecha, una fila parecida, 5 S X O 2, que se le enseña a Qwen3-VL-4B con las letras a 12 píxeles, de modo que cada token de la imagen, de 32 por 32 píxeles, reúne dos o tres caracteres: el modelo da el color de la X el 52% de las veces, el de otra letra el 38% y uno ausente el 11%; con las letras a 48 píxeles acierta el 98,9% de las veces" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/es/hero-dark.png" width="760" alt="Las personas y un modelo de visión y lenguaje confunden de qué letra es cada color. A la izquierda, una fila con un dígito, tres letras de colores y otro dígito, 7 H X T 4, visible durante 150 ms; al preguntarles por el color de la X, 200 personas dieron el correcto el 51% de las veces, el de otra letra de la pantalla el 26% y uno que no estaba el 23%. A la derecha, una fila parecida, 5 S X O 2, que se le enseña a Qwen3-VL-4B con las letras a 12 píxeles, de modo que cada token de la imagen, de 32 por 32 píxeles, reúne dos o tres caracteres: el modelo da el color de la X el 52% de las veces, el de otra letra el 38% y uno ausente el 11%; con las letras a 48 píxeles acierta el 98,9% de las veces" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/05/es/hero-light.png" width="760" alt="Las personas y un modelo de visión y lenguaje confunden de qué letra es cada color. A la izquierda, una fila con un dígito, tres letras de colores y otro dígito, 7 H X T 4, visible durante 150 ms; al preguntarles por el color de la X, 200 personas dieron el correcto el 51% de las veces, el de otra letra de la pantalla el 26% y uno que no estaba el 23%. A la derecha, una fila parecida, 5 S X O 2, que se le muestra a Qwen3-VL-4B con las letras a 12 píxeles, de modo que cada token de la imagen, de 32 por 32 píxeles, reúne dos o tres caracteres: el modelo da el color de la X el 52% de las veces, el de otra letra el 38% y uno ausente el 11%; con las letras a 48 píxeles acierta el 98,9% de las veces" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/es/hero-dark.png" width="760" alt="Las personas y un modelo de visión y lenguaje confunden de qué letra es cada color. A la izquierda, una fila con un dígito, tres letras de colores y otro dígito, 7 H X T 4, visible durante 150 ms; al preguntarles por el color de la X, 200 personas dieron el correcto el 51% de las veces, el de otra letra de la pantalla el 26% y uno que no estaba el 23%. A la derecha, una fila parecida, 5 S X O 2, que se le muestra a Qwen3-VL-4B con las letras a 12 píxeles, de modo que cada token de la imagen, de 32 por 32 píxeles, reúne dos o tres caracteres: el modelo da el color de la X el 52% de las veces, el de otra letra el 38% y uno ausente el 11%; con las letras a 48 píxeles acierta el 98,9% de las veces" loading="lazy">
 
 **Qué vamos a hacer**
 
@@ -64,9 +64,9 @@ Un objetivo que se distingue por un solo rasgo recibe 44 veces la atención de u
 3. Poner a las personas contra el reloj y ver en qué queda su búsqueda cuando se acaba el tiempo.
 4. Dar las mismas pantallas a un modelo abierto de visión y lenguaje y mirar adónde va su atención.
 5. Contar puntos con personas que los vieron entre 40 y 640 ms, y con el modelo.
-6. Enseñar letras de colores durante un instante, como hacía Anne Treisman, y contar las conjunciones ilusorias de las personas y las del modelo.
+6. Mostrar letras de colores durante un instante, como hacía Anne Treisman, y contar las conjunciones ilusorias de las personas y las del modelo.
 7. Ajustar un modelo de mezclas a la memoria de trabajo y encontrar los errores de intercambio, la forma que toman en la memoria los fallos de integración.
-8. Ponerle al modelo un foco de atención y ver cuánto cuesta y qué se gana.
+8. Darle al modelo un foco de atención y ver cuánto cuesta y qué se gana.
 9. Repetir las pruebas con seis modelos, de Qwen3-VL-2B a Qwen3.5-9B.
 
 **Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU T4 x2*; en Colab, *Runtime → Change runtime type → T4 GPU*.
@@ -76,7 +76,7 @@ El notebook descarga los datos humanos de sus fuentes originales, unos 75 MB, y 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -155,7 +155,7 @@ def fetch(url, name, attempts=5):
 
 La palabra que importa es *uno*. Para un psicólogo la atención es un cuello de botella. El mundo ofrece más de lo que la mente puede procesar de una vez, y la atención decide qué entra y en qué orden.
 
-El machine learning tomó prestada la palabra en 2014. Dzmitry Bahdanau, Kyunghyun Cho y Yoshua Bengio dejaron que una red de traducción volviera a mirar las palabras de la frase original y las sopesara, y a ese sopesar lo llamaron atención<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Bahdanau, D., Cho, K., &amp; Bengio, Y. (2015). Neural machine translation by jointly learning to align and translate. ICLR 2015.">3</a>]</sup>.
+El machine learning tomó prestada la palabra en 2014. Dzmitry Bahdanau, Kyunghyun Cho y Yoshua Bengio dejaron que una red de traducción volviera a mirar las palabras de la frase original y les asignara un peso a cada una, y a esa ponderación la llamaron atención<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Bahdanau, D., Cho, K., &amp; Bengio, Y. (2015). Neural machine translation by jointly learning to align and translate. ICLR 2015.">3</a>]</sup>.
 
 Tres años después se construyó sobre ella el Transformer<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.">4</a>]</sup>. Esta segunda atención es una media ponderada.
 
@@ -164,17 +164,17 @@ Cada token puntúa a todos los demás, convierte las puntuaciones en pesos que s
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/05/es/two-attentions-light.png" width="760" alt="La atención en la psicología y en un Transformer. A la izquierda, seis objetos en una pantalla y un foco de atención que pasa de uno a otro y los visita por orden, uno, dos, tres; los rasgos que caen dentro del foco quedan unidos en un solo objeto. A la derecha, un token del Transformer mira seis tokens a la vez, y el grosor de las líneas indica los pesos de la atención, 0,41; 0,22; 0,14; 0,10; 0,08 y 0,05, que suman uno; en Qwen3-VL-4B lo hacen al mismo tiempo las 32 cabezas de cada una de las 36 capas" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/05/es/two-attentions-dark.png" width="760" alt="La atención en la psicología y en un Transformer. A la izquierda, seis objetos en una pantalla y un foco de atención que pasa de uno a otro y los visita por orden, uno, dos, tres; los rasgos que caen dentro del foco quedan unidos en un solo objeto. A la derecha, un token del Transformer mira seis tokens a la vez, y el grosor de las líneas indica los pesos de la atención, 0,41; 0,22; 0,14; 0,10; 0,08 y 0,05, que suman uno; en Qwen3-VL-4B lo hacen al mismo tiempo las 32 cabezas de cada una de las 36 capas" loading="lazy">
 
-Los dos significados se encuentran en un viejo problema del cerebro. La visión descompone muy pronto la escena en rasgos. A unas células les importa el color, a otras la orientación, a otras el movimiento, y viven en zonas en parte separadas.
+Los dos significados se encuentran en un viejo problema del cerebro. La visión descompone muy pronto la escena en rasgos. Unas células responden al color, otras a la orientación y otras al movimiento, y están en zonas en parte separadas.
 
-Enseñe a alguien una barra roja vertical junto a otra verde horizontal, y se activarán a la vez las células del rojo, las del verde, las de lo vertical y las de lo horizontal. En esa lista nada dice qué color va con qué barra. Es el problema de la integración, *binding problem* en inglés ([Treisman, 1996](https://doi.org/10.1016/S0959-4388(96)80070-5)), y las redes también lo tienen.
+Muéstrele a alguien una barra roja vertical junto a otra verde horizontal, y se activarán a la vez las células del rojo, las del verde, las de lo vertical y las de lo horizontal. En esa lista nada dice qué color va con qué barra. Es el problema de la integración, *binding problem* en inglés ([Treisman, 1996](https://doi.org/10.1016/S0959-4388(96)80070-5)), y las redes también lo tienen.
 
 El ejemplo favorito de Christoph von der Malsburg sale de un informe que Frank Rosenblatt escribió en 1961. Es una red con una unidad para el triángulo, otra para el cuadrado, otra para «arriba» y otra para «abajo».
 
-Si se encienden las cuatro, «no queda claro si lo que está en la posición superior es el triángulo o el cuadrado» ([von der Malsburg, 1999](https://doi.org/10.1016/S0896-6273(00)80825-9)). El propio Rosenblatt tenía un remedio, y lo llamó atención selectiva.
+Si se encienden las cuatro, «no queda claro si lo que está en la posición superior es el triángulo o el cuadrado» ([von der Malsburg, 1999](https://doi.org/10.1016/S0896-6273(00)80825-9)). El propio Rosenblatt tenía una solución, y la llamó atención selectiva.
 
-Anne Treisman le encargó a la atención el trabajo de unir. En su teoría de la integración de rasgos, todos los rasgos se registran en paralelo a lo ancho del campo visual, cada uno en su mapa, y la atención, que va de un lugar a otro, pega los que encuentra en cada sitio y forma con ellos un objeto ([Treisman y Gelade, 1980](https://doi.org/10.1016/0010-0285(80)90005-5)). Donde la atención no ha estado, los rasgos andan sueltos, y la mente puede juntarlos mal.
+Anne Treisman atribuyó a la atención la tarea de unir los rasgos. En su teoría de la integración de rasgos, todos se registran en paralelo en el campo visual entero, cada uno en su mapa, y la atención, que va de un lugar a otro, une los que encuentra en cada sitio y forma con ellos un objeto ([Treisman y Gelade, 1980](https://doi.org/10.1016/0010-0285(80)90005-5)). Donde la atención no ha estado, los rasgos quedan sueltos, y la mente puede unirlos mal.
 
-De la primera mitad de esta arquitectura un modelo de visión y lenguaje anda sobrado. Su codificador visual convierte cada parche de la imagen en un vector, y todos los parches a la vez. La pregunta de esta lección es si tiene además algo parecido a la segunda mitad, una manera de tratar los objetos de uno en uno.
+Un modelo de visión y lenguaje tiene de sobra la primera mitad de esta arquitectura. Su codificador visual convierte cada parche de la imagen en un vector, y lo hace con todos los parches a la vez. La pregunta de esta lección es si tiene además algo parecido a la segunda mitad, una manera de tratar los objetos de uno en uno.
 
 ## 2. Cómo buscamos las personas
 {: id="2-visual-search-in-people"}
@@ -183,13 +183,13 @@ Treisman puso a prueba su teoría con la búsqueda visual. Hay que encontrar un 
 
 Si el objetivo se distingue de todo lo demás en un solo rasgo, como una barra roja entre barras verdes, salta a la vista. Los mapas de rasgos lo encuentran en paralelo, y el tiempo de respuesta apenas depende de cuántos distractores haya.
 
-Si lo define una conjunción de rasgos, como una barra roja *y* vertical entre rojas horizontales y verdes verticales, ningún mapa puede encontrarlo por su cuenta. La atención tiene que ir visitando los elementos, y cada elemento de más cuesta tiempo.
+Si lo define una conjunción de rasgos, como una barra roja *y* vertical entre rojas horizontales y verdes verticales, ningún mapa puede encontrarlo por sí solo. La atención tiene que visitar los elementos, y cada elemento de más cuesta tiempo.
 
-Treisman y Gelade encontraron ese costo, y también algo más preciso. Cuando el objetivo no estaba, cada elemento costaba más o menos el doble que cuando estaba. Es lo que se espera de quien revisa los elementos de uno en uno y se detiene al dar con el objetivo: si está, revisa por término medio la mitad; si no está, todos.
+Treisman y Gelade encontraron ese costo, y también algo más preciso. Cuando el objetivo no estaba, cada elemento costaba más o menos el doble que cuando estaba. Es lo que se espera de quien revisa los elementos de uno en uno y se detiene al dar con el objetivo: si está, revisa en promedio la mitad; si no está, todos.
 
 Jeremy Wolfe, Evan Palmer y Todd Horowitz repitieron las tres búsquedas clásicas con unos 4000 ensayos por persona, suficientes para ver, además de la media, la distribución entera de los tiempos de reacción<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Wolfe, J. M., Palmer, E. M., &amp; Horowitz, T. S. (2010). Reaction time distributions constrain models of visual search. Vision Research, 50(14), 1304–1311. Data: Wolfe lab data sets.">5</a>]</sup>.
 
-En la búsqueda por un rasgo hay que encontrar una barra roja vertical entre barras verdes verticales. En la búsqueda por conjunción, la misma barra se esconde entre rojas horizontales y verdes verticales. La tercera, la búsqueda por disposición espacial, pide dar con un 2 de reloj digital entre varios 5, hechos con los mismos trazos colocados de otra manera.
+En la búsqueda por un rasgo hay que encontrar una barra roja vertical entre barras verdes verticales. En la búsqueda por conjunción, la misma barra se esconde entre rojas horizontales y verdes verticales. La tercera, la búsqueda por disposición espacial, consiste en encontrar un 2 de reloj digital entre varios 5, hechos con los mismos trazos colocados de otra manera.
 
 La pantalla no desaparecía hasta que la persona contestaba. El laboratorio publica los ensayos para quien quiera usarlos y solo pide que se diga de dónde salieron, así que el notebook los descarga de su página. Quitamos los tiempos de reacción de menos de 200 ms y de más de 4 s (8 s en los dígitos), como hicieron los autores.
 
@@ -356,11 +356,11 @@ table(slopes.loc[TASKS].reset_index())
 
 La barra roja salta a la vista. Un elemento más cuesta alrededor de 1 ms, o sea, nada. La búsqueda por conjunción cuesta 9 ms por elemento si el objetivo está y 26 ms si no está.
 
-Un 2 entre varios 5 cuesta 43 y 95 ms, y con dieciocho elementos una persona se pasa dos segundos largos mirando antes de decir que no. En las dos búsquedas difíciles la pendiente es más del doble cuando falta el objetivo, 2,8 veces la otra en la conjunción y 2,2 en los dígitos. Eso queda cerca, o por encima, del dos a uno que daría una búsqueda que se detiene al encontrarlo.
+Un 2 entre varios 5 cuesta 43 y 95 ms, y con dieciocho elementos una persona mira durante bastante más de dos segundos antes de decir que no. En las dos búsquedas difíciles la pendiente sin objetivo es más del doble que con él, 2,8 veces en la conjunción y 2,2 en los dígitos. Es una proporción cercana o superior a la de dos a uno que daría una búsqueda que se detiene al encontrarlo.
 
 La búsqueda por conjunción de Wolfe es mucho más rápida que la original de Treisman, y eso es lo habitual. Al juntar las pendientes de muchos estudios, Wolfe encontró un continuo que va de la más plana a la más empinada, sin ningún hueco entre un grupo «en paralelo» y otro «en serie»<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Wolfe, J. M. (1998). What can 1 million trials tell us about visual search? Psychological Science, 9(1), 33–39.">6</a>]</sup>.
 
-Roja y vertical es una conjunción fácil, porque el color y la orientación pueden, los dos, llevar la atención hacia el objetivo. De cómo la llevan trata la sección siguiente.
+Roja y vertical es una conjunción fácil, porque tanto el color como la orientación pueden guiar la atención hacia el objetivo. La sección siguiente trata de cómo la guían.
 
 ```python
 errors = 1 - search.groupby(["task", "present", "set size"])["correct"].mean()
@@ -396,7 +396,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/05/es/output-02.png" alt="Con más elementos la gente pasa por alto más objetivos y tarda más en encontrarlos. A la izquierda, omisiones (líneas continuas) y falsas alarmas (discontinuas) con 3, 6, 12 y 18 elementos: las omisiones suben hasta el 9% en la búsqueda del 2 y hasta el 5% en la conjunción, y las falsas alarmas no pasan del 2%. A la derecha, los tiempos de reacción de la búsqueda por conjunción con objetivo, con una cola derecha más larga cuantos más elementos hay" loading="lazy">
 
-Los errores lo confirman desde el otro lado. En las búsquedas difíciles las omisiones crecen con el número de elementos, del 2 al 5% en la conjunción y del 2 al 9% en los dígitos, y las falsas alarmas siguen siendo pocas. Cuando la gente falla, lo normal es que se le haya escapado el objetivo; rara vez ve uno donde no lo hay.
+Los errores cuentan la misma historia. En las búsquedas difíciles las omisiones crecen con el número de elementos, del 2 al 5% en la conjunción y del 2 al 9% en los dígitos, y las falsas alarmas siguen siendo pocas. Cuando la gente falla, lo normal es que se le haya escapado el objetivo; rara vez ve uno donde no lo hay.
 
 En el gráfico de la derecha, la distribución de los tiempos de reacción en la búsqueda por conjunción se ensancha cada vez que se añaden elementos, y la cola derecha se alarga, porque en algunos ensayos la búsqueda tarda en llegar al objetivo.
 
@@ -405,7 +405,7 @@ En el gráfico de la derecha, la distribución de los tiempos de reacción en la
 
 Datos como estos eran un problema para la teoría de la integración de rasgos. Si la atención eligiera los elementos al azar, la búsqueda por conjunción costaría tanto como cualquier otra búsqueda en serie, y a menudo cuesta mucho menos.
 
-Wolfe, Kyle Cave y Susan Franzel propusieron que la etapa paralela hace algo más que encontrar lo que salta a la vista. A partir de los rasgos, y según lo que uno esté buscando, calcula un mapa de prioridad, y la atención visita los elementos por ese orden<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Wolfe, J. M., Cave, K. R., &amp; Franzel, S. L. (1989). Guided search: an alternative to the feature integration model for visual search. Journal of Experimental Psychology: Human Perception and Performance, 15(3), 419–433.">7</a>]</sup>.
+Wolfe, Kyle Cave y Susan Franzel propusieron que la etapa paralela hace algo más que encontrar lo que salta a la vista. A partir de los rasgos, y según lo que uno esté buscando, calcula un mapa de prioridad, y la atención visita los elementos en ese orden<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Wolfe, J. M., Cave, K. R., &amp; Franzel, S. L. (1989). Guided search: an alternative to the feature integration model for visual search. Journal of Experimental Psychology: Human Perception and Performance, 15(3), 419–433.">7</a>]</sup>.
 
 Cuando se busca una barra roja vertical, todo lo rojo gana puntos y todo lo vertical también, de modo que el objetivo, que es las dos cosas, suele recibir pronto la visita. El mapa tiene ruido, y por eso la guía es imperfecta. El modelo se llama Guided Search, *búsqueda guiada*, y va por la sexta versión<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Wolfe, J. M. (2021). Guided Search 6.0: an updated model of visual search. Psychonomic Bulletin &amp; Review, 28(4), 1060–1092.">8</a>]</sup>.
 
@@ -622,15 +622,15 @@ plt.show()
 
 Por separado, ninguno de estos mapas sirve para esta búsqueda. En el del rojo se encienden el objetivo y todas las barras rojas horizontales; en el de lo vertical, el objetivo y todas las verdes verticales.
 
-Si se suman los dos mapas que le interesan al observador, el objetivo saca un 2 y cada distractor un 1, y en el mapa de prioridad el objetivo destaca. En un cerebro de verdad los mapas tienen ruido, y del ruido depende cuánto queda de esa ventaja. La etapa en serie no necesita saber nada más.
+Si se suman los dos mapas que le interesan al observador, el objetivo obtiene un 2 y cada distractor un 1, y en el mapa de prioridad el objetivo destaca. En un cerebro real los mapas tienen ruido, y del ruido depende cuánto queda de esa ventaja, que es el único dato que necesita la etapa en serie.
 
 La etapa en serie le da a cada elemento una prioridad. La de un distractor es puro ruido; la del objetivo es ruido más la guía, `guidance`, que se mide en desviaciones estándar de ese ruido.
 
 La atención visita los elementos de mayor a menor prioridad. Si el objetivo está por encima del umbral, `threshold`, la búsqueda lo encuentra, y el número de visitas es el puesto que ocupa en la lista.
 
-Lo que queda por debajo del umbral no se visita nunca. Por eso, si no hay objetivo, la búsqueda termina cuando se acaban los elementos que lo superan, y termina igual si el objetivo se quedó por debajo, solo que entonces es una omisión. Cada visita cuesta un tiempo fijo, que se suma a un tiempo base, uno para decir que sí y otro para decir que no.
+Los elementos que quedan por debajo del umbral no se visitan nunca. Por eso, si no hay objetivo, la búsqueda termina cuando se acaban los que lo superan. Lo mismo ocurre si el objetivo quedó por debajo, y entonces se cuenta como una omisión. Cada visita cuesta un tiempo fijo, que se suma a un tiempo base, uno para decir que sí y otro para decir que no.
 
-Antes de ajustar nada, una comprobación que se puede hacer de cabeza. Sin guía y sin umbral, el objetivo tiene la misma probabilidad de ocupar cualquier puesto de 1 a n, lo que da (n + 1)/2 visitas en promedio, y sin objetivo hacen falta las n. Cada elemento de más añade media visita si el objetivo está y una entera si no está, el dos a uno de Treisman y Gelade. Con tres elementos salen dos visitas si está y tres si no.
+Antes de ajustar nada, una comprobación que se puede hacer de cabeza. Sin guía y sin umbral, el objetivo tiene la misma probabilidad de ocupar cualquier puesto de 1 a n, lo que da (n + 1)/2 visitas en promedio, y sin objetivo hacen falta las n. Cada elemento de más añade media visita si el objetivo está y una entera si no está, la proporción de dos a uno de Treisman y Gelade. Con tres elementos salen dos visitas si está y tres si no.
 
 ```python
 def visit_counts(guidance, threshold, n, trials, rng):
@@ -656,11 +656,11 @@ print(f"  target absent:  {absent.mean():.2f}")
   target present: 2.00 items visited on average
   target absent:  3.00</code></pre>
 
-La simulación da lo mismo, así que pasamos al ajuste. Cada búsqueda lleva cinco números, la guía, el umbral, el tiempo por visita y los dos tiempos base, y buscamos los que mejor reproducen las omisiones del grupo y su tiempo medio de respuesta correcta con cada número de elementos.
+La simulación da lo mismo, así que pasamos al ajuste. Cada búsqueda tiene cinco parámetros, la guía, el umbral, el tiempo por visita y los dos tiempos base, y buscamos los valores que mejor reproducen las omisiones del grupo y su tiempo medio de respuesta correcta con cada número de elementos.
 
-Todos los candidatos se evalúan con los mismos números aleatorios. Así la función que mide el error queda lo bastante suave para que pueda bajar por ella el símplex de Nelder–Mead, un optimizador que no necesita gradientes.
+Todos los candidatos se evalúan con los mismos números aleatorios. Así la función de error es lo bastante suave para el símplex de Nelder–Mead, un optimizador que no necesita gradientes.
 
-Las barras son iguales en la búsqueda por un rasgo y en la búsqueda por conjunción, de modo que, con la atención ya puesta en una barra, comprobarla debería costar lo mismo en las dos. Ajustamos primero la conjunción y le prestamos su tiempo por visita a la búsqueda por un rasgo.
+Las barras son iguales en la búsqueda por un rasgo y en la búsqueda por conjunción, de modo que, con la atención ya puesta en una barra, comprobarla debería costar lo mismo en las dos. Ajustamos primero la conjunción y usamos ese mismo tiempo por visita en la búsqueda por un rasgo.
 
 ```python
 observed = {}
@@ -768,9 +768,9 @@ table(comparison.loc[TASKS].reset_index())
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">(&#x27;task&#x27;, &#x27;&#x27;)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;misses, %&#x27;, 18)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 3)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 6)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 12)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">(&#x27;model, %&#x27;, 18)</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">feature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.10</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">conjunction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">spatial</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.80</td></tr></tbody></table></div>
 
-La búsqueda guiada explica las tres búsquedas con un solo mecanismo y tres dosis de guía. La barra roja entre verdes queda 4,5 unidades de ruido por encima del resto y casi siempre recibe la primera visita, así que da igual cuántos elementos haya.
+La búsqueda guiada explica las tres búsquedas con un solo mecanismo y tres niveles de guía. La barra roja entre verdes queda 4,5 unidades de ruido por encima del resto y casi siempre recibe la primera visita, así que da igual cuántos elementos haya.
 
-A la barra roja vertical le tocan 0,59 unidades de guía. Con eso le va mejor que por azar, aunque no le alcanza para ponerse la primera, y cada visita cuesta 29 ms.
+La barra roja vertical recibe 0,59 unidades de guía. Eso basta para adelantarla respecto al azar, pero no para ponerla en primer lugar, y cada visita cuesta 29 ms.
 
 El 2 entre varios 5 no recibe casi nada, 0,11, porque los 2 y los 5 comparten todos los rasgos y solo los separa la colocación de los trazos. Cada visita dura 99 ms, que es lo que se tarda en distinguir un 2 de un 5 cuando ya se lo está mirando.
 
@@ -778,7 +778,7 @@ Treisman y Gelade dedujeron de sus pendientes unos 60 ms por elemento, y en la v
 
 Nuestra versión, más simple, se queda corta en las omisiones. Predice que apenas cambian con la pantalla, entre el 2 y el 4%, y las personas omiten más cuantos más elementos ven.
 
-En la versión 6 la búsqueda termina cuando una señal de abandono, que se acumula con el tiempo, alcanza un umbral, y ese umbral crece con el número de elementos y se mueve después de cada error. El nuestro es fijo y no sabe hacer eso. Este es uno de los recorridos que hace nuestro modelo por una pantalla, con la guía y el ruido que salieron del ajuste.
+En la versión 6 la búsqueda termina cuando una señal de abandono, que se acumula con el tiempo, alcanza un umbral, y ese umbral crece con el número de elementos y se mueve después de cada error. El nuestro es fijo y no puede hacerlo. Este es uno de los recorridos que hace nuestro modelo por una pantalla, con la guía y el ruido que salieron del ajuste.
 
 ```python
 guidance = fits["conjunction"][0]
@@ -811,13 +811,13 @@ plt.show()
 ## 4. Buscar contra el reloj
 {: id="4-search-against-the-clock"}
 
-Los observadores de Wolfe podían mirar cuanto quisieran, y las búsquedas difíciles las pagaban en tiempo. Las conjunciones ilusorias de Treisman, que llegarán en la sección 8, aparecen cuando no hay tiempo con que pagar, porque la imagen dura una fracción de segundo y enseguida la tapa una máscara.
+Los observadores de Wolfe podían mirar cuanto quisieran, y las búsquedas difíciles les costaban tiempo. Las conjunciones ilusorias de Treisman, que veremos en la sección 8, aparecen cuando no hay tiempo que gastar, porque la imagen dura una fracción de segundo y enseguida la tapa una máscara.
 
-Los mismos tiempos de reacción dejan ver cómo es la búsqueda con prisas, si se acepta un supuesto. Imaginemos que cada persona tuviera un plazo para responder y que todo ensayo en el que habría contestado más tarde se resolviera a cara o cruz.
+Los mismos tiempos de reacción dejan ver cómo es la búsqueda con prisas, si se acepta un supuesto. Imaginemos que cada persona tuviera un plazo para responder y que todo ensayo en el que habría contestado más tarde se decidiera lanzando una moneda.
 
-Entonces un acierto puede ser un sí dado a tiempo o un sí que salió de la moneda, y una falsa alarma, lo mismo. De los dos sale la sensibilidad d′, que es la distancia entre los ensayos con objetivo y sin él, en unidades de ruido. Un 0 es puro azar, y un 3, unos siete errores de cada cien en un observador sin sesgo.
+Entonces un acierto puede ser un sí dado a tiempo o un sí decidido por la moneda, y una falsa alarma también. Con las proporciones de unos y otras se calcula la sensibilidad d′, que es la distancia entre los ensayos con objetivo y sin él, en unidades de ruido. Un 0 es puro azar, y un 3 equivale a unos siete errores de cada cien en un observador sin sesgo.
 
-Un plazo de verdad cambia también la manera de buscar, y de eso esta aritmética no dice nada. Mide solo lo que el reloj le hace a la misma búsqueda.
+Un plazo real cambia también la manera de buscar, y esta aritmética no lo recoge. Solo mide el efecto del reloj sobre la misma búsqueda.
 
 ```python
 def rates_by(deadline, rows):
@@ -870,12 +870,12 @@ La búsqueda por conjunción pierde precisión con cada elemento que se añade, 
 
 La búsqueda por disposición espacial se desmorona. Un sistema visual sin tiempo para la atención en serie conserva la búsqueda por un rasgo y pierde la búsqueda por conjunción en cuanto la pantalla se llena.
 
-Con esta vara mediremos a un modelo de visión y lenguaje. Si se le pide que conteste sí o no con una sola palabra, como haremos aquí, responde en una pasada y no tiene forma de dedicarle más tiempo a una pantalla más difícil. Si solo cuenta con la mitad paralela de la visión, debería buscar como una persona con el plazo encima.
+Con este criterio mediremos a un modelo de visión y lenguaje. Si se le pide que conteste sí o no con una sola palabra, como haremos aquí, responde en una pasada y no tiene forma de dedicarle más tiempo a una pantalla más difícil. Si solo cuenta con la mitad paralela de la visión, debería buscar como una persona con un plazo para responder.
 
-## 5. Le toca buscar al modelo
+## 5. Cómo busca el modelo
 {: id="5-a-vision-language-model-searches"}
 
-Ahora las mismas pantallas, para una máquina. Qwen3-VL es la familia abierta de modelos de visión y lenguaje de Alibaba, que salió en otoño de 2025 con tamaños de entre 2 y 235 mil millones de parámetros<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631.">9</a>]</sup>.
+Ahora le mostramos las mismas pantallas a una máquina. Qwen3-VL es la familia abierta de modelos de visión y lenguaje de Alibaba, que salió a finales de 2025 con tamaños de entre 2 y 235 mil millones de parámetros<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631.">9</a>]</sup>.
 
 El modelo *instruct* de 4 mil millones, con números de 16 bits, cabe en una T4 gratuita y contesta a una pregunta sobre una imagen en una fracción de segundo. Lo cargamos con el código de atención más sencillo («eager») para que en la sección siguiente pueda entregarnos sus pesos de atención.
 
@@ -1115,15 +1115,15 @@ if device == "cuda":
     plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/es/output-08.png" alt="El modelo pierde la conjunción igual que las personas con prisa. Sensibilidad d′ de Qwen3-VL-4B-Instruct, de 3 a 48 elementos, y de las personas, de 3 a 18. En la búsqueda por un rasgo el modelo se mantiene en una línea plana. En la conjunción se hunde ya con doce elementos y va cerca de las personas con un plazo de 575 ms; con el 2 entre varios 5, cerca de las que tienen un plazo de 1150 ms. Sin plazo, las personas quedan muy por encima" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/es/output-08.png" alt="El modelo falla en la búsqueda por conjunción igual que las personas con prisa. Sensibilidad d′ de Qwen3-VL-4B-Instruct, de 3 a 48 elementos, y de las personas, de 3 a 18. En la búsqueda por un rasgo el modelo se mantiene en una línea plana. En la conjunción se hunde ya con doce elementos y va cerca de las personas con un plazo de 575 ms; con el 2 entre varios 5, cerca de las que tienen un plazo de 1150 ms. Sin plazo, las personas quedan muy por encima" loading="lazy">
 
-El modelo encuentra la barra roja entre las verdes sin un solo error, haya en la pantalla 3 elementos o haya 48. El AUC, que es la probabilidad de que una pantalla con objetivo reciba un sí más firme que otra sin él, vale 1,00.
+El modelo encuentra la barra roja entre las verdes sin un solo error, haya en la pantalla 3 elementos o haya 48. La AUC, que es la probabilidad de que una pantalla con objetivo reciba un sí más firme que otra sin él, vale 1,00.
 
-(A d′ le ponemos un tope de 3,64, el valor que corresponde a un AUC de 0,995, para que un resultado perfecto no se vaya al infinito.)
+(A d′ le ponemos un tope de 3,64, el valor que corresponde a una AUC de 0,995, para que un resultado perfecto no se vaya al infinito.)
 
-La búsqueda por conjunción empieza casi igual de bien, con un AUC de 0,98 para tres elementos, cae a 0,65 con doce y desde ahí se queda entre 0,60 y 0,72, más cerca de una moneda al aire que de una persona. Con el 2 entre varios 5 ocurre lo mismo, de 1,00 con tres elementos a 0,59 con dieciocho.
+La búsqueda por conjunción empieza casi igual de bien, con una AUC de 0,98 para tres elementos, cae a 0,65 con doce y desde ahí se queda entre 0,60 y 0,72, más cerca de una moneda al aire que de una persona. Con el 2 entre varios 5 ocurre lo mismo, de 1,00 con tres elementos a 0,59 con dieciocho.
 
-Puestas junto a las de las personas que contestan contra el reloj, las curvas encajan. De 3 a 18 elementos, el plazo que más acerca a las personas al modelo es el de 575 ms en la búsqueda por conjunción y el de 1150 ms en la del 2, contados desde que aparece la pantalla. En la búsqueda por un rasgo de Wolfe las respuestas correctas tardaban en promedio entre 420 y 480 ms, así que en 575 ms cabe la etapa paralela de la visión y muy poco más.
+Las curvas del modelo encajan con las de las personas que contestan contra el reloj. De 3 a 18 elementos, el plazo que más acerca a las personas al modelo es el de 575 ms en la búsqueda por conjunción y el de 1150 ms en la del 2, contados desde que aparece la pantalla. En la búsqueda por un rasgo de Wolfe las respuestas correctas tardaban en promedio entre 420 y 480 ms, así que en 575 ms cabe la etapa paralela de la visión y muy poco más.
 
 El modelo busca como una persona que ha visto la pantalla y no ha tenido tiempo de recorrerla.
 
@@ -1278,22 +1278,22 @@ if device == "cuda":
 
 En las primeras capas, y en las dos búsquedas, el modelo apenas distingue el objetivo de los distractores. Cuando basta un rasgo, la preferencia va creciendo desde la capa 16, más o menos, y llega a su máximo en la 24 de 36, donde la barra roja recibe 44 veces la atención que recibe en promedio una verde.
 
-Cuando hace falta la conjunción, el objetivo recibe en esa capa 2,5 veces la atención de un distractor medio, otro tanto en la siguiente y menos en todas las demás. En la media de las 30 pantallas se ve muy bien alrededor del objetivo. Donde lo define un rasgo hay un centro brillante, y donde lo define una conjunción, nada en particular.
+Cuando hace falta la conjunción, el objetivo recibe en esa capa 2,5 veces la atención de un distractor medio, otro tanto en la siguiente y menos en todas las demás. El promedio de las 30 pantallas lo muestra con claridad. Alrededor de un objetivo definido por un rasgo hay un centro brillante, y alrededor de uno definido por una conjunción, nada en particular.
 
-Pantalla por pantalla, la imagen es más confusa. Buena parte de la atención se va a unos pocos tokens de fondo vacío, que los Transformers usan como papel de borrador; en los Transformers de visión los describieron Timothée Darcet y sus colegas<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Darcet, T., Oquab, M., Mairal, J., &amp; Bojanowski, P. (2024). Vision transformers need registers. ICLR 2024.">10</a>]</sup>. Para la búsqueda cuenta cómo se reparte el resto entre las barras.
+Pantalla por pantalla, la imagen es más confusa. Buena parte de la atención se va a unos pocos tokens de fondo vacío, que los Transformers usan como borrador; en los Transformers de visión los describieron Timothée Darcet y sus colegas<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Darcet, T., Oquab, M., Mairal, J., &amp; Bojanowski, P. (2024). Vision transformers need registers. ICLR 2024.">10</a>]</sup>. Para la búsqueda, lo importante es cómo se reparte el resto entre las barras.
 
 Esta atención se comporta como la etapa paralela de la búsqueda guiada, y pone las dos búsquedas en el mismo orden. Con un rasgo que basta para separarlo del resto, el objetivo saca mucha ventaja. Con una conjunción, de la que cada distractor ya tiene la mitad, saca poca. Es lo mismo que salió del ajuste a las personas, 4,5 unidades de ruido en un caso y 0,59 en el otro.
 
-A las personas les sirve hasta un mapa de prioridad débil, porque detrás vienen las visitas en serie, que comprueban los elementos de uno en uno. Al modelo se le pide un solo sí o no, sin visitas, y de una ventaja pequeña le sale una respuesta poco firme.
+A las personas les sirve hasta un mapa de prioridad débil, porque después vienen las visitas en serie, que comprueban los elementos de uno en uno. Al modelo se le pide un solo sí o no, sin visitas, y una ventaja pequeña se convierte en una respuesta poco firme.
 
 ## 7. Cuántos puntos hay
 {: id="7-how-many-dots"}
 
-En 1871 el economista William Stanley Jevons se dedicó a tirar puñados de frijoles negros en una caja, echarles una ojeada y decir en voz alta cuántos había. Lo hizo 1027 veces. Con tres o cuatro frijoles no falló nunca; con cinco falló el 5% de las veces, y a partir de ahí los errores fueron a más<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Jevons, W. S. (1871). The power of numerical discrimination. Nature, 3(67), 281–282.">11</a>]</sup>.
+En 1871 el economista William Stanley Jevons se dedicó a tirar puñados de frijoles negros en una caja, echarles una ojeada y decir en voz alta cuántos había. Lo hizo 1027 veces. Con tres o cuatro frijoles no falló nunca; con cinco falló el 5% de las veces, y a partir de ahí los errores fueron en aumento<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Jevons, W. S. (1871). The power of numerical discrimination. Nature, 3(67), 281–282.">11</a>]</sup>.
 
-Casi ochenta años después E. L. Kaufman y sus colegas le pusieron nombre a ese tramo que sale sin esfuerzo, *subitización*, del latín *subitus*, repentino<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Kaufman, E. L., Lord, M. W., Reese, T. W., &amp; Volkmann, J. (1949). The discrimination of visual number. American Journal of Psychology, 62(4), 498–525.">12</a>]</sup>. La gente capta de un vistazo hasta unas cuatro cosas, y si hay más las calcula a ojo, con errores que crecen con la cantidad.
+Casi ochenta años después E. L. Kaufman y sus colegas le pusieron nombre al rango en el que contamos sin esfuerzo, *subitización*, del latín *subitus*, repentino<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Kaufman, E. L., Lord, M. W., Reese, T. W., &amp; Volkmann, J. (1949). The discrimination of visual number. American Journal of Psychology, 62(4), 498–525.">12</a>]</sup>. La gente capta de un vistazo hasta unos cuatro objetos, y si hay más los calcula a ojo, con errores que crecen con la cantidad.
 
-Los modelos de visión y lenguaje tienen fama de contar mal, y Campbell y sus colegas vieron que la precisión de los suyos se hundía por encima de cinco objetos. A las personas las midieron, con el reloj en marcha, Samuel Cheyette y Steven Piantadosi.
+Los modelos de visión y lenguaje tienen fama de contar mal, y Campbell y sus colegas vieron que la precisión de los suyos se hundía por encima de cinco objetos. Samuel Cheyette y Steven Piantadosi hicieron la medición en personas, con el tiempo controlado.
 
 Los participantes veían entre 1 y 15 puntos durante 40, 80, 160, 320 o 640 ms, después una máscara de ruido, y tecleaban cuántos habían visto<sup class="cite">[<a href="#ref-13" id="cite-14" data-ref="13" aria-label="Referencia 13: Cheyette, S. J., &amp; Piantadosi, S. T. (2020). A unified account of numerosity perception. Nature Human Behaviour, 4(12), 1265–1272. Data: OSF.">13</a>]</sup>.
 
@@ -1338,9 +1338,9 @@ table((people_count * 100).round(0).astype(int).reset_index())
 
 Con 640 ms la gente cuenta casi sin error hasta cuatro puntos, con entre un 94 y un 97% de aciertos. Con cinco baja al 84% y con seis, al 68%. De once en adelante, dar con el número exacto es cuestión de suerte, y ocurre entre el 11 y el 19% de las veces.
 
-Si se acorta la exposición, el tramo encoge por arriba. Con 320 ms todavía se cuentan bien cuatro puntos, el 87% de las veces; con 160 ms, tres, el 90%, y con 80 ms, dos, el 86%. Con 40 ms, hasta un único punto da problemas, y se cuenta bien solo el 68% de las veces.
+Si se acorta la exposición, el rango se reduce por arriba. Con 320 ms todavía se cuentan bien cuatro puntos (el 87% de las veces); con 160 ms, tres (el 90%), y con 80 ms, dos (el 86%). Con 40 ms, hasta un único punto da problemas, y se cuenta bien solo el 68% de las veces.
 
-Para Cheyette y Piantadosi, el tramo de la subitización «responde con flexibilidad a la cantidad de información visual disponible».
+Para Cheyette y Piantadosi, el rango de la subitización «responde con flexibilidad a la cantidad de información visual disponible».
 
 El modelo recibe la misma tarea, entre 1 y 15 puntos sobre un fondo gris y la pregunta «¿Cuántos puntos hay en esta imagen?».
 
@@ -1459,7 +1459,7 @@ if device == "cuda":
         print(f"{n} dark dots, the model's most common answers: {common}")
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/es/output-12.png" alt="Hasta seis puntos el modelo cuenta casi sin error, y luego acierta a saltos. A la izquierda, puntos oscuros; a la derecha, puntos de ocho colores. La línea de Qwen3-VL-4B-Instruct va casi siempre por encima de las de las personas, cae a cero con 11 puntos y tiene picos con 10 y con 15; las de las personas bajan poco a poco" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/es/output-12.png" alt="Hasta seis puntos el modelo cuenta casi sin error, y luego acierta unos números y falla otros. A la izquierda, puntos oscuros; a la derecha, puntos de ocho colores. La línea de Qwen3-VL-4B-Instruct va casi siempre más alta que las curvas de las personas, cae a cero con 11 puntos y tiene picos con 10 y con 15; las de las personas bajan poco a poco" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>1 to 6 dark dots: 99% exact
 7 to 15 dark dots: 44% exact
@@ -1471,24 +1471,24 @@ if device == "cuda":
 13 dark dots, the model&#x27;s most common answers: {14: 13, 13: 4, 15: 2}
 14 dark dots, the model&#x27;s most common answers: {15: 12, 14: 6, 16: 1}</code></pre>
 
-Hasta seis puntos el modelo es casi perfecto, con un 99% de respuestas exactas para los oscuros y un 98% para los de colores, mejor que las personas con cualquier exposición. Más allá de seis calcula a ojo, y su ojo tiene números favoritos.
+Hasta seis puntos el modelo es casi perfecto, con un 99% de respuestas exactas para los oscuros y un 98% para los de colores, mejor que las personas con cualquier exposición. Más allá de seis calcula a ojo, y en sus cálculos hay números favoritos.
 
 Con once puntos oscuros dice «diez» 17 veces de 20, entre doce y catorce suele decir uno de más, y con diez y con quince acierta mucho más a menudo que con los números vecinos.
 
 El color ayuda, como habían visto Campbell y sus colegas. De 7 a 15 puntos las respuestas exactas suben del 44% con los oscuros al 59% con los de colores.
 
-Por respuestas exactas, el modelo se parece sobre todo a las personas que vieron los puntos durante 640 ms, la exposición más larga del estudio. En los errores va por su cuenta, porque los números redondos tiran de sus estimaciones, mientras que las de las personas solo se van dispersando a medida que crece la cantidad.
+Por respuestas exactas, el modelo se parece sobre todo a las personas que vieron los puntos durante 640 ms, la exposición más larga del estudio. Sus errores, en cambio, siguen otro patrón. Los números redondos atraen sus estimaciones, mientras que las de las personas solo se dispersan más a medida que crece la cantidad.
 
 ## 8. Conjunciones ilusorias
 {: id="8-illusory-conjunctions"}
 
-Anne Treisman y Hilary Schmidt enseñaban durante un instante una fila de letras de colores entre dos dígitos negros, y lo primero que preguntaban eran los dígitos ([Treisman y Schmidt, 1982](https://doi.org/10.1016/0010-0285(82)90006-8)).
+Anne Treisman y Hilary Schmidt mostraban durante un instante una fila de letras de colores entre dos dígitos negros, y lo primero que preguntaban eran los dígitos ([Treisman y Schmidt, 1982](https://doi.org/10.1016/0010-0285(82)90006-8)).
 
-Los dígitos retenían la atención, la fila duraba muy poco, y cuando la gente pasaba a describir las letras, le ponía a menudo a una letra el color de la vecina. A esos errores los llamaron conjunciones ilusorias. Los rasgos se habían visto, y se habían juntado mal.
+Los dígitos retenían la atención, la fila duraba muy poco, y cuando la gente pasaba a describir las letras, a menudo atribuía a una letra el color de la vecina. A esos errores los llamaron conjunciones ilusorias. La gente había visto los rasgos, pero los había unido mal.
 
-Cuarenta años más tarde Lukas Gunschera y sus colegas repitieron la tarea en línea con 200 hombres, dentro de un estudio sobre la psicopatía (que resultó no tener nada que ver), y publicaron los datos en OSF con licencia CC BY 4.0<sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Referencia 14: Gunschera, L. J., Verschuere, B., Murphy, R. A., Temple-McCune, A., Dutton, K., &amp; Fox, E. (2023). No impaired integration in psychopathy: evidence from an illusory conjunction paradigm. Personality Disorders: Theory, Research, and Treatment, 14(5), 479–489. Data: OSF, CC BY 4.0.">14</a>]</sup>.
+Cuarenta años más tarde Lukas Gunschera y sus colegas repitieron la tarea en línea con 200 hombres, dentro de un estudio sobre la psicopatía (los rasgos psicopáticos resultaron no tener nada que ver), y publicaron los datos en OSF con licencia CC BY 4.0<sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Referencia 14: Gunschera, L. J., Verschuere, B., Murphy, R. A., Temple-McCune, A., Dutton, K., &amp; Fox, E. (2023). No impaired integration in psychopathy: evidence from an illusory conjunction paradigm. Personality Disorders: Theory, Research, and Treatment, 14(5), 479–489. Data: OSF, CC BY 4.0.">14</a>]</sup>.
 
-Primero salía una cruz durante 250 ms y luego, durante 150 ms, una fila como 7 H X T 4, con tres letras en tres de ocho colores posibles. Una era la letra buscada, X o N, y las otras salían de H, S, T y O. La persona tecleaba los dos dígitos y después marcaba con un clic el color de la letra buscada.
+Primero aparecía una cruz durante 250 ms y luego, durante 150 ms, una fila como 7 H X T 4, con tres letras en tres de ocho colores posibles. Una era la letra buscada, X o N, y las otras se elegían entre H, S, T y O. La persona tecleaba los dos dígitos y después marcaba con un clic el color de la letra buscada.
 
 ```python
 path = fetch("https://osf.io/download/vs8qw/", "conjunctions.csv")
@@ -1556,19 +1556,19 @@ print(
 <pre class="tfs-printed" markdown="0"><code>of the wrong answers, 54% are another letter&#x27;s colour; a blind guess would give 29%
 people after 150 ms: know the colour 46.3%, take another letter&#x27;s 17.3%, guess 36.5%</code></pre>
 
-La gente se equivoca la mitad de las veces. Si se contestara a ciegas, el 29% de los errores, 2 de cada 7, caería en el color de una de las otras dos letras; aquí cae el 54%.
+La gente se equivoca la mitad de las veces. Si contestara al azar, el 29% de los errores, 2 de cada 7, coincidiría con el color de una de las otras dos letras; aquí coincide el 54%.
 
-Para saber cuánto hay de cada clase de respuesta sirve una versión discreta del modelo de mezclas que Paul Bays y sus colegas ajustaron a la memoria del color (sección 9), y se resuelve con una fórmula cerrada. Con probabilidad $$\alpha$$ la persona sabe el color, con $$\beta$$ da el de otra letra y con $$\gamma$$ elige al azar entre los ocho.
+La proporción de cada clase de respuesta se obtiene con una versión discreta del modelo de mezclas que Paul Bays y sus colegas ajustaron a la memoria del color (sección 9), que aquí se resuelve con una fórmula cerrada. Con probabilidad $$\alpha$$ la persona sabe el color, con $$\beta$$ da el de otra letra y con $$\gamma$$ elige al azar entre los ocho.
 
 Entonces el color correcto sale con probabilidad $$\alpha+\gamma/8$$, el de cada una de las otras letras con $$\beta/2+\gamma/8$$ y cada color ausente con $$\gamma/8$$. Son tres ecuaciones, y de ellas salen las tres proporciones.
 
-Tras 150 ms la gente sabe el color el 46% de las veces; en otro 17% le pone a la letra buscada el color de otra, y en el resto contesta al azar.
+Tras 150 ms la gente sabe el color el 46% de las veces; en otro 17% atribuye a la letra buscada el color de otra, y en el resto contesta al azar.
 
-Y ahora, el modelo. Dibujamos filas como las que vieron los participantes de Gunschera, sobre el mismo gris claro y con los mismos ocho colores, y preguntamos «¿De qué color es la letra X?», con la lista de los ocho nombres.
+Ahora, el modelo. Dibujamos filas como las que vieron los participantes de Gunschera, sobre el mismo gris claro y con los mismos ocho colores, y preguntamos «¿De qué color es la letra X?», con la lista de los ocho nombres.
 
 El primer token de la respuesta da una probabilidad para cada nombre, así que con cada fila vemos cómo reparte el modelo sus preferencias entre los ocho colores, y eso es lo que promediamos.
 
-Variamos dos cosas que en el estudio de Gunschera eran fijas, el número de letras, 3, 5 o 7, y la distancia entre vecinas, de 48 píxeles a 12, con letras cada vez más pequeñas para que quepan. Un token de la imagen mide 32 píxeles de ancho, de modo que por debajo de esa distancia caen dos o tres letras en el mismo token.
+Variamos dos cosas que en el estudio de Gunschera eran fijas. Una es el número de letras, 3, 5 o 7. La otra es la distancia entre letras vecinas, que va de 48 píxeles a 12, con letras cada vez más pequeñas para que quepan. Un token de la imagen mide 32 píxeles de ancho, de modo que por debajo de esa distancia caen dos o tres letras en el mismo token.
 
 ```python
 from matplotlib import font_manager
@@ -1713,15 +1713,15 @@ if device == "cuda":
 
 Con las letras a 48 píxeles, una por token, el modelo da el color correcto el 99% de las veces o más, sea cual sea el número de letras. Al acercarlas empieza a hacer lo que hacían los participantes de Treisman.
 
-A 12 píxeles cada token reúne dos o tres letras. Con tres letras en la fila, el modelo pone el 38% de su probabilidad en los colores de las otras dos y el 11% en los cinco que no están. Eso es un 19% por cada color de otra letra y un 2% por cada color ausente, muy lejos del reparto parejo que daría contestar a ciegas. Son conjunciones ilusorias.
+A 12 píxeles cada token reúne dos o tres letras. Con tres letras en la fila, el modelo pone el 38% de su probabilidad en los colores de las otras dos y el 11% en los cinco que no están. Eso es un 19% por cada color de otra letra y un 2% por cada color ausente, muy lejos del reparto uniforme que daría contestar al azar. Son conjunciones ilusorias.
 
-Con más letras crece la parte de los colores ajenos, el 59% con cinco y el 71% con siete, aunque con siete solo queda un color ausente, de manera que ese caso dice poco sobre el origen de los errores.
+Con más letras crece la probabilidad que va a los colores de las demás, el 59% con cinco y el 71% con siete, aunque con siete solo queda un color ausente, de manera que ese caso dice poco sobre el origen de los errores.
 
 Todas las curvas caen con fuerza hasta que hay más o menos una letra por token, y más allá rozan el cero. A 12 píxeles las letras miden solo 14 píxeles de alto, y es posible que algunos errores se deban a que el modelo ni siquiera encuentra la X.
 
 Las personas cometen el mismo tipo de error por un motivo parecido. Asher Cohen y Richard Ivry mostraron durante un instante dos letras de colores fuera del foco de la atención y encontraron conjunciones ilusorias «solo si las letras estaban a menos de 1 grado una de otra»; dentro del foco, la distancia daba igual<sup class="cite">[<a href="#ref-15" id="cite-16" data-ref="15" aria-label="Referencia 15: Cohen, A., &amp; Ivry, R. (1989). Illusory conjunctions inside and outside the focus of attention. Journal of Experimental Psychology: Human Perception and Performance, 15(4), 650–663.">15</a>]</sup>.
 
-Según su explicación, donde no llega la atención los rasgos se registran con una idea muy tosca del lugar que ocupan. En un modelo de visión y lenguaje, esa idea tosca del lugar es el token de la imagen. Dos letras en un mismo token se vuelven un solo vector, una mezcla de dos colores y dos formas, y nada de lo que viene después en este modelo vuelve a separarlas.
+Según su explicación, donde no llega la atención los rasgos se registran con una información muy imprecisa sobre el lugar que ocupan. En un modelo de visión y lenguaje, esa localización imprecisa es el token de la imagen. Dos letras en un mismo token se vuelven un solo vector, una mezcla de dos colores y dos formas, y nada de lo que viene después en este modelo vuelve a separarlas.
 
 La misma pregunta vale para las figuras, esta vez con el otro procedimiento de Treisman, la descripción libre de todo lo que hay en la pantalla. Usaremos ocho formas en ocho colores, dibujadas grandes en una cuadrícula de 4 × 4 o pequeñas en una de 8 × 8.
 
@@ -1811,11 +1811,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/05/es/output-15.png" alt="Las figuras de colores, grandes y pequeñas. A la izquierda, en una cuadrícula de 4 × 4, un hexágono rosa, un corazón rojo, un triángulo azul, una cruz verde, una estrella cian y un rombo morado; a la derecha, más pequeñas, en una de 8 × 8, un hexágono naranja, un círculo rosa, una estrella roja, un corazón marrón, una cruz cian y un cuadrado verde" loading="lazy">
 
-Empezamos por la descripción libre, con escenas de 4, 6 y 8 figuras grandes repartidas por la imagen. Los colores y las formas se eligen al azar, de modo que a menudo varios objetos comparten color o forma. En esas condiciones cometían los modelos de Campbell la mayoría de sus errores.
+Empezamos por la descripción libre, con escenas de 4, 6 y 8 figuras grandes repartidas por la imagen. Los colores y las formas se eligen al azar, de modo que a menudo varios objetos comparten color o forma. En esas condiciones, los modelos de Campbell cometían la mayoría de sus errores.
 
 El modelo enumera las figuras, y cada una de las que nombra se cuenta como correcta, como conjunción ilusoria (un color y una forma que estaban en la escena, en objetos distintos) o como error de rasgo (un color o una forma que no estaban).
 
-Un error al azar también daría de vez en cuando con una conjunción, así que calculamos con qué frecuencia pasaría en cada escena.
+Una respuesta errónea dada al azar también coincidiría a veces con una conjunción, así que calculamos con qué frecuencia ocurriría en cada escena.
 
 ```python
 DESCRIBE = (
@@ -1895,32 +1895,32 @@ if device == "cuda":
 one description: cyan heart; brown triangle; blue square; orange star; red circle; orange cross
 what was there:   blue square; brown hexagon; red circle; red cross; orange cross; cyan heart; orange star; brown diamond</code></pre>
 
-En la descripción libre el modelo se maneja bien con las figuras grandes. De las que nombra, acierta el 93% cuando hay cuatro y el 86% cuando hay ocho. Lo que cambia, a medida que la escena se llena, es la clase de error.
+En la descripción libre el modelo funciona bien con las figuras grandes. De las que nombra, acierta el 93% cuando hay cuatro y el 86% cuando hay ocho. Lo que cambia, a medida que la escena se llena, es la clase de error.
 
-Con cuatro o seis figuras predominan los errores de rasgo, y las conjunciones ilusorias no se alejan mucho de lo que daría el azar. Con cuatro son el 14% de unos errores que ya son pocos, frente al 8% del azar; con seis, el 24%, frente al 28%. Con ocho figuras suben al 54%, frente al 39% del azar. El código imprime la descripción de una de esas escenas de ocho, y en ella hay un error de rasgo, un triángulo marrón donde lo que había era un hexágono y un rombo marrones.
+Con cuatro o seis figuras predominan los errores de rasgo, y las conjunciones ilusorias no se alejan mucho de lo que daría el azar. Con cuatro, donde hay pocos errores, son el 14% de ellos, frente al 8% del azar; con seis, el 24%, frente al 28%. Con ocho figuras suben al 54%, frente al 39% del azar. El código imprime la descripción de una de esas escenas de ocho, y en ella hay un error de rasgo, un triángulo marrón donde lo que había era un hexágono y un rombo marrones.
 
 A los participantes de Treisman y Schmidt les fue peor. En su cuarto experimento, con cuatro figuras de colores entre dos dígitos, visibles unos 200 ms, el 18% de las respuestas eran conjunciones ilusorias y el 6% incluían un rasgo que no estaba en la pantalla.
 
-El modelo, que mira figuras grandes y separadas durante todo lo que dura una pasada, une los rasgos mejor que una persona a la que le dan un quinto de segundo. Empieza a patinar solo cuando hay muchos objetos con rasgos en común, que es también lo que más les costaba a los modelos de Campbell.
+El modelo, que mira figuras grandes y separadas durante todo lo que dura una pasada, une los rasgos mejor que una persona a la que le dan un quinto de segundo. Empieza a fallar solo cuando hay muchos objetos con rasgos en común, que es también lo que más les costaba a los modelos de Campbell.
 
 ## 9. Errores de intercambio en la memoria de trabajo
 {: id="9-swap-errors-in-working-memory"}
 
-Lo que la vista ha unido tiene que seguir unido en la memoria. Steven Luck y Edward Vogel enseñaban unos cuantos cuadrados de colores durante una décima de segundo y, tras una breve pausa en blanco, preguntaban si algo había cambiado.
+Lo que la vista ha unido tiene que seguir unido en la memoria. Steven Luck y Edward Vogel mostraban unos cuantos cuadrados de colores durante una décima de segundo y, tras una breve pausa en blanco, preguntaban si algo había cambiado.
 
 La gente retenía unos cuatro elementos, y cuatro elementos con cuatro rasgos cada uno se retenían igual de bien que cuatro colores<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Referencia 16: Luck, S. J., &amp; Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions. Nature, 390(6657), 279–281.">16</a>]</sup>. Los objetos, por lo tanto, se guardan con los rasgos ya unidos, al menos hasta cierto punto.
 
-Paul Bays, Raquel Catalao y Masud Husain miraron qué pasa más allá de ese punto, con una medida más fina. Los participantes veían de uno a seis cuadrados de colores, luego se marcaba un lugar y había que elegir en una rueda de colores el que estaba allí. Es una respuesta continua, que dice por cuánto se equivoca cada uno<sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Referencia 17: Bays, P. M., Catalao, R. F. G., &amp; Husain, M. (2009). The precision of visual working memory is set by allocation of a shared resource. Journal of Vision, 9(10):7, 1–11. Data: OSF.">17</a>]</sup>.
+Paul Bays, Raquel Catalao y Masud Husain miraron qué pasa más allá de ese punto, con una medida más fina. Los participantes veían de uno a seis cuadrados de colores, luego se marcaba un lugar y había que elegir en una rueda de colores el que estaba allí. Es una respuesta continua, que indica cuánto se ha desviado cada participante<sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Referencia 17: Bays, P. M., Catalao, R. F. G., &amp; Husain, M. (2009). The precision of visual working memory is set by allocation of a shared resource. Journal of Vision, 9(10):7, 1–11. Data: OSF.">17</a>]</sup>.
 
-Hay tres maneras de equivocarse. El color se puede recordar con poca precisión, y entonces la respuesta cae cerca del verdadero. La persona puede dar, con bastante exactitud, el color de *otro* cuadrado; es un error de intercambio, en el que la memoria ha perdido el lazo entre un color y su lugar. O puede contestar al azar, sin más.
+Hay tres maneras de equivocarse. El color se puede recordar con poca precisión, y entonces la respuesta cae cerca del verdadero. La persona puede dar, con bastante exactitud, el color de *otro* cuadrado; es un error de intercambio, en el que la memoria ha perdido el vínculo entre un color y su lugar. O puede contestar al azar, sin más.
 
 Bays y sus colegas separaron las tres con un modelo de mezclas, que es el segundo modelo clave de la lección:
 
 $$\begin{aligned} p(\hat\theta) \;=\; {} & \alpha\,\phi_\kappa(\hat\theta-\theta) \\ & +\; \beta\,\frac{1}{m}\sum_{j=1}^{m}\phi_\kappa(\hat\theta-\varphi_j) \\ & +\; \gamma\,\frac{1}{2\pi}. \end{aligned}$$
 
-Aquí $$\hat\theta$$ es el color que da la persona, como ángulo en la rueda; $$\theta$$, el color verdadero del cuadrado señalado, y $$\varphi_1,\dots,\varphi_m$$, los de los otros $$m$$ cuadrados. $$\phi_\kappa$$ es una distribución de von Mises, la prima circular de la normal, centrada en cero y con precisión $$\kappa$$. Con probabilidad $$\alpha$$ la persona da el color correcto con ruido, con probabilidad $$\beta$$ uno de los otros con el mismo ruido y con probabilidad $$\gamma$$ un color al azar; $$\alpha+\beta+\gamma=1$$.
+Aquí $$\hat\theta$$ es el color que da la persona, como ángulo en la rueda; $$\theta$$, el color verdadero del cuadrado señalado, y $$\varphi_1,\dots,\varphi_m$$, los de los otros $$m$$ cuadrados. $$\phi_\kappa$$ es una distribución de von Mises, la versión circular de la normal, centrada en cero y con precisión $$\kappa$$. Con probabilidad $$\alpha$$ la persona da el color correcto con ruido, con probabilidad $$\beta$$ uno de los otros con el mismo ruido y con probabilidad $$\gamma$$ un color al azar; $$\alpha+\beta+\gamma=1$$.
 
-El ajuste cabe en unas pocas líneas de esperanza-maximización (EM). El paso E pregunta, en cada ensayo, qué parte de la probabilidad viene de cada componente. Una respuesta cercana al color de otro cuadrado es sobre todo un intercambio, y una respuesta alejada de todos los colores, sobre todo azar.
+El ajuste cabe en unas pocas líneas de esperanza-maximización (EM). El paso E calcula, en cada ensayo, qué parte de la probabilidad viene de cada componente. Una respuesta cercana al color de otro cuadrado es sobre todo un intercambio, y una respuesta alejada de todos los colores, sobre todo azar.
 
 El paso M iguala cada proporción a la media de esas partes, que se llaman responsabilidades, y busca el $$\kappa$$ con el que la von Mises tiene el mismo coseno medio que los errores ponderados. Antes de fiarnos del ajuste con personas, lo probamos con respuestas simuladas cuya solución conocemos.
 
@@ -2057,11 +2057,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/05/es/output-16.png" alt="Con más cuadrados la gente recuerda menos colores y los cambia más de sitio. A la izquierda, las respuestas con 1, 2, 4 y 6 cuadrados, repartidas en color recordado, color de otro cuadrado y azar: lo recordado baja de casi todo a poco más de la mitad, y los colores de otro cuadrado crecen hasta más de la cuarta parte. A la derecha, la distancia en radianes entre el color que se da y el verdadero, con un pico en cero más bajo cuantos más cuadrados hay" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/es/output-16.png" alt="Con más cuadrados la gente recuerda menos colores y los intercambia más. A la izquierda, las respuestas con 1, 2, 4 y 6 cuadrados, repartidas en color recordado, color de otro cuadrado y azar: lo recordado baja de casi todo a poco más de la mitad, y los colores de otro cuadrado crecen hasta más de la cuarta parte. A la derecha, la distancia en radianes entre el color que se da y el verdadero, con un pico en cero más bajo cuantos más cuadrados hay" loading="lazy">
 
 Con un solo cuadrado la gente recuerda el color casi a la perfección, con un $$\kappa$$ de alrededor de 19, y no puede intercambiarlo, porque no hay otro. Cada cuadrado que se añade le quita precisión a la memoria y trae más intercambios, el 3% de las respuestas con dos cuadrados, el 10% con cuatro y el 27% con seis.
 
-Con seis, más de la cuarta parte de todas las respuestas son un color bien recordado y puesto en el cuadrado equivocado.
+Con seis, más de la cuarta parte de todas las respuestas son un color bien recordado y atribuido al cuadrado equivocado.
 
 Bays y sus colegas variaron también el tiempo que los cuadrados pasaban en la pantalla, y encontraron que mirar más rato reduce sobre todo las respuestas al azar. Para ver qué efecto tiene en cada clase de respuesta, juntamos los ensayos de todos con cuatro y con seis cuadrados.
 
@@ -2079,13 +2079,13 @@ table(by_duration.round(3))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">items</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">shown for, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">know</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">swap</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">guess</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.07</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.18</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.81</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.09</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.21</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.13</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.58</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.15</td></tr></tbody></table></div>
 
-Cuanto más rato, más colores entran en la memoria. Con cuatro cuadrados, las respuestas al azar bajan del 28% tras 100 ms al 9% tras 2 s. Los intercambios no bajan con ellas.
+Cuanto más dura la mirada, más colores entran en la memoria. Con cuatro cuadrados, las respuestas al azar bajan del 28% tras 100 ms al 9% tras 2 s. Los intercambios no bajan con ellas.
 
-Se quedan entre el 7 y el 11% con cuatro cuadrados y entre el 27 y el 32% con seis, da igual si los cuadrados se vieron una décima de segundo o dos segundos enteros. Quien mira más tiempo capta más colores, y al retener varios sigue confundiendo cuál iba en cada sitio.
+Se quedan entre el 7 y el 11% con cuatro cuadrados y entre el 27 y el 32% con seis, tanto si los cuadrados se vieron una décima de segundo como si se vieron dos segundos enteros. Quien mira más tiempo capta más colores, pero al retener varios sigue confundiendo cuál iba en cada sitio.
 
 Un modelo de visión y lenguaje nunca tiene que recordar una imagen, porque la imagen sigue en el contexto y cada capa puede volver a mirarla.
 
-Lo justo, entonces, es preguntarle al modelo por lo que ve, «¿De qué color es la estrella?», con entre una y seis figuras de formas y colores distintos, grandes o pequeñas, cada una en su celda de la cuadrícula y sin compartir nunca un token. La fórmula cerrada de las letras da también aquí las tres proporciones.
+Lo justo, entonces, es preguntarle al modelo por lo que ve, «¿De qué color es la estrella?», en imágenes con una a seis figuras de formas y colores distintos, grandes o pequeñas, cada una en su celda de la cuadrícula y sin compartir nunca un token. La fórmula cerrada de las letras da también aquí las tres proporciones.
 
 ```python
 if device == "cuda":
@@ -2153,14 +2153,14 @@ if device == "cuda":
 
 El modelo contesta bien entre el 92 y el 100% de estas preguntas, con figuras grandes y con pequeñas, y sus intercambios no pasan nunca del 7%, frente al 27% de las personas cuando recuerdan seis colores.
 
-Los objetos separados, cada uno en sus propios tokens, no le dan ningún trabajo, al menos hasta seis. Los errores de integración le vienen de los dos sitios que ya hemos visto, los rasgos apiñados en un token y la pasada única en la que hay que encontrar un objeto por una combinación de rasgos.
+Los objetos separados, cada uno en sus propios tokens, no le plantean ninguna dificultad, al menos hasta seis. Sus errores de integración tienen las dos causas que ya hemos visto, los rasgos apiñados en un token y la pasada única en la que hay que encontrar un objeto por una combinación de rasgos.
 
 ## 10. Un foco para el modelo
 {: id="10-a-spotlight-for-the-model"}
 
-Si lo que le falta al modelo es la etapa en serie, se le puede atornillar desde fuera. Se corta la pantalla en ventanas, se hace la misma pregunta sobre cada una en una pasada aparte y, con que una diga que sí, la respuesta es sí. Probaremos con cuatro ventanas, con dieciséis y, por último, con un elemento por mirada, que es como recorre la pantalla la atención de las personas.
+Si lo que le falta al modelo es la etapa en serie, se le puede añadir desde fuera. Se corta la pantalla en ventanas, se hace la misma pregunta sobre cada una en una pasada aparte y, con que una diga que sí, la respuesta es sí. Probaremos con cuatro ventanas, con dieciséis y, por último, con un elemento por mirada, que es como recorre la pantalla la atención de las personas.
 
-En cada mirada hay menos elementos, y por tanto compiten menos rasgos dentro de una pasada. El precio se paga en pasadas y crece con la pantalla, igual que el tiempo de búsqueda de las personas.
+En cada mirada hay menos elementos, y por tanto compiten menos rasgos dentro de una pasada. El precio es el número de pasadas, que crece con el de elementos, igual que el tiempo de búsqueda de las personas.
 
 A los ingenieros se les ha ocurrido el mismo truco. Izadi y sus colegas trazaron tres líneas horizontales sobre las imágenes y le pidieron a GPT-4o que las recorriera línea por línea, y en sus escenas sintéticas la precisión al contar subió del 12 al 39%<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Referencia 18: Izadi, A., Banayeeanzade, M. A., Askari, F., Rahimiakbar, A., Vahedi, M. M., Hasani, H., &amp; Soleymani Baghshah, M. (2025). Visual structures helps visual reasoning: addressing the binding problem in VLMs. Advances in Neural Information Processing Systems, 38.">18</a>]</sup>.
 
@@ -2285,18 +2285,18 @@ if device == "cuda":
 
 Cuatro ventanas no sirven de nada. En cada una quedan en promedio 6 o 12 elementos, o sea, una búsqueda por conjunción completa, y el sí más convincente de los cuatro es tan poco fiable como el sí a la pantalla entera.
 
-Con dieciséis ventanas, de cuatro elementos como mucho, d′ sube de 0,83 a 2,51 cuando hay 24 elementos y de 0,79 a 1,69 cuando hay 48. Con una mirada por elemento la búsqueda es todo lo buena que permite la medida, con un AUC de 1,00 en los dos casos.
+Con dieciséis ventanas, de cuatro elementos como mucho, d′ sube de 0,83 a 2,51 cuando hay 24 elementos y de 0,79 a 1,69 cuando hay 48. Con una mirada por elemento la búsqueda llega al máximo que permite la medida, con una AUC de 1,00 en los dos casos.
 
 Una mirada por elemento son 24 o 48 pasadas donde antes bastaba una, esté o no esté el objetivo, porque se hacen todas antes de contestar.
 
-Un recorrido que se detuviera en el primer sí convincente costaría la mitad cuando el objetivo está, como les pasaba a los observadores de Treisman y Gelade. Los pesos del modelo no se han tocado en ningún momento; solo ha cambiado la manera de enseñarle la pantalla.
+Un recorrido que se detuviera en el primer sí convincente costaría la mitad cuando el objetivo está, como les pasaba a los observadores de Treisman y Gelade. Los pesos del modelo no se han tocado en ningún momento; solo ha cambiado la manera de mostrarle la pantalla.
 
 ## 11. Seis modelos de dos familias
 {: id="11-six-models-of-two-families"}
 
 ¿Será todo esto un problema de los modelos pequeños? Para averiguarlo les pasamos las mismas pruebas a Qwen3-VL, en tamaños de 2, 4 y 8 mil millones de parámetros, y a Qwen3.5, que salió en febrero de 2026, en los de 2, 4 y 9 mil millones<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Referencia 20: Qwen Team (2026). Qwen3.5: towards native multimodal agents. Blog post, February 2026.">20</a>]</sup>.
 
-Qwen3.5 se entrenó desde el principio con imágenes y texto a la vez, y en tres de cada cuatro capas la atención con softmax ha dejado el sitio a una recurrencia lineal, Gated DeltaNet. Procesa las imágenes, por tanto, de otra manera que Qwen3-VL, y esa diferencia puede pesar más que el tamaño.
+Qwen3.5 se entrenó desde el principio con imágenes y texto a la vez, y en tres de cada cuatro capas una recurrencia lineal, Gated DeltaNet, sustituye a la atención con softmax. Procesa las imágenes, por tanto, de otra manera que Qwen3-VL, y esa diferencia puede pesar más que el tamaño.
 
 Los modelos 8B y 9B necesitan dos T4 en float16 y se ejecutan en Kaggle; con una sola GPU el bucle se los salta.
 
@@ -2427,21 +2427,21 @@ Qwen3.5-2B, answers to 12 dots: [&#x27;13&#x27;, &#x27;10&#x27;, &#x27;10&#x27;,
 Qwen3.5-4B, answers to 12 dots: [&#x27;12&#x27;, &#x27;12&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;12&#x27;, &#x27;11&#x27;]
 Qwen3.5-9B, answers to 12 dots: [&#x27;12&#x27;, &#x27;13&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;14&#x27;, &#x27;13&#x27;, &#x27;12&#x27;, &#x27;12&#x27;]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/05/es/output-20.png" alt="Los seis modelos pierden la conjunción a medida que la pantalla se llena. Sensibilidad d′ con 3, 12, 24 y 48 elementos. Con 48, los tres Qwen3-VL y Qwen3.5-2B quedan por debajo de 1, mientras que Qwen3.5-4B y Qwen3.5-9B se mantienen entre 1,5 y 2. La línea negra de puntos, muy por encima, son las personas sin plazo, hasta 18 elementos" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/05/es/output-20.png" alt="Los seis modelos fallan más en la búsqueda por conjunción a medida que la pantalla se llena. Sensibilidad d′ con 3, 12, 24 y 48 elementos. Con 48, los tres Qwen3-VL y Qwen3.5-2B quedan por debajo de 1, mientras que Qwen3.5-4B y Qwen3.5-9B se mantienen entre 1,5 y 2. La línea negra de puntos, muy por encima, son las personas sin plazo, hasta 18 elementos" loading="lazy">
 
-Los seis modelos encuentran sin fallar la barra roja entre las verdes con 48 elementos, y a los seis se les va escapando la conjunción en las pantallas más llenas.
+Los seis modelos encuentran sin fallar la barra roja entre las verdes con 48 elementos, y los seis fallan cada vez más en la conjunción a medida que la pantalla se llena.
 
-El tamaño ayuda al principio. Con tres elementos, Qwen3-VL-8B y los dos Qwen3.5 mayores tocan el tope de la medida, Qwen3-VL-4B llega a 2,1 y los dos modelos 2B rondan el 1.
+El tamaño ayuda al principio. Con tres elementos, Qwen3-VL-8B y los dos Qwen3.5 mayores alcanzan el tope de la medida, Qwen3-VL-4B llega a 2,1 y los dos modelos 2B rondan el 1.
 
-Con 48 elementos la familia Qwen3-VL anda cerca del azar sea cual sea el tamaño, con d′ entre 0,10 y 0,68, y el 8B no se libra. Los dos Qwen3.5 mayores aguantan mejor, con 1,63 el 4B y 1,93 el 9B, mientras que su hermano 2B contesta al azar. Aun así, están muy por debajo de las personas con tiempo para mirar.
+Con 48 elementos la familia Qwen3-VL queda cerca del azar sea cual sea el tamaño, incluido el 8B, con d′ entre 0,10 y 0,68. Los dos Qwen3.5 mayores resisten mejor, con 1,63 el 4B y 1,93 el 9B, mientras que el 2B de la misma familia contesta al azar. Aun así, están muy por debajo de las personas con tiempo para mirar.
 
 Este experimento no puede decir de dónde viene la diferencia, si de las capas de atención lineal, de haber aprendido imágenes y texto a la vez desde el principio o de tener más datos y otros distintos.
 
-El 2 entre varios 5 divide a los modelos de otra manera. Para las personas es la búsqueda más difícil de las tres. Qwen3-VL-8B lo encuentra entre 48 elementos casi a la perfección, con un d′ de 3,30; Qwen3.5-9B se queda en 1,04, y los demás aciertan poco más que por azar, o ni eso.
+El 2 entre varios 5 divide a los modelos de otra manera. Para las personas es la búsqueda más difícil de las tres. Qwen3-VL-8B lo encuentra entre 48 elementos casi a la perfección, con un d′ de 3,30; Qwen3.5-9B se queda en 1,04, y los demás están en el nivel del azar o cerca de él.
 
 Una conjetura es que el 8B haya aprendido el 2 como un rasgo único gracias al texto que aparece dentro de las imágenes. Queda por explicar por qué no lo han aprendido los demás, que también se entrenaron con esa clase de texto.
 
-Qwen3-VL cuenta mejor cuanto mayor es, y pasa del 45 al 79% de respuestas exactas. En Qwen3.5 no ocurre, y el 9B es el peor de los seis, con un 41%.
+Qwen3-VL cuenta mejor cuanto mayor es, y pasa del 45 al 79% de respuestas exactas. En Qwen3.5 el tamaño no ayuda, y el 9B es el peor de los seis, con un 41%.
 
 ## Lo que esta lección añade al mapa de la mente
 {: id="what-this-lesson-adds-to-the-map-of-the-mind"}
@@ -2450,7 +2450,7 @@ La tesis que poníamos a prueba es que los modelos de visión y lenguaje fallan 
 
 A favor hay datos de peso.
 
-Qwen3-VL-4B encuentra entre 48 elementos, sin un error, un objetivo que se distingue en un solo rasgo. La búsqueda por conjunción, en cambio, se le deshace a medida que crece el número de elementos, por la misma curva que la de las personas cuando se corta a los 575 ms. Si las letras se apiñan en los tokens de la imagen, le pone a una letra el color de otra mucho más a menudo que un color ausente. Son las conjunciones ilusorias de Treisman, y el token hace el papel de la ubicación tosca que Cohen e Ivry encontraron para las letras fuera de la atención.
+Qwen3-VL-4B encuentra entre 48 elementos, sin un error, un objetivo que se distingue en un solo rasgo. La búsqueda por conjunción, en cambio, se deteriora a medida que crece el número de elementos, y lo hace con la misma curva que la de las personas cuando se corta a los 575 ms. Si las letras se apiñan en los tokens de la imagen, atribuye a una letra el color de otra mucho más a menudo que un color ausente. Son las conjunciones ilusorias de Treisman, y el token hace el papel de la localización imprecisa que Cohen e Ivry encontraron para las letras fuera de la atención.
 
 Dentro del modelo, la atención se comporta como la mitad paralela de la búsqueda guiada. A un objetivo que se distingue por un rasgo le da 44 veces la atención de un distractor, y a uno que necesita dos, solo 2,5 veces.
 
@@ -2458,20 +2458,20 @@ Y cuando la etapa en serie se añade desde fuera, con una mirada por elemento, l
 
 Los datos en contra marcan los límites de la analogía. Con los objetos separados, al modelo le sobra capacidad. Si se le pregunta por el color de una figura entre seis, acierta el 92% de las veces o más, con un 7% de intercambios como mucho. El 27% de intercambios de las personas viene de una memoria que al modelo nunca le hace falta.
 
-Cuenta casi sin error hasta seis puntos, mejor que las personas con cualquier exposición, y después calcula a ojo con sus números favoritos. Lo que no logra en una sola pasada es encontrar un objeto por una combinación de rasgos, ni separar dos que comparten token.
+Cuenta casi sin error hasta seis puntos, mejor que las personas con cualquier exposición, y después calcula a ojo, con sus propios números favoritos. Lo que no logra en una sola pasada es encontrar un objeto por una combinación de rasgos, ni separar dos que comparten token.
 
 Algunas habilidades de la familia no tienen equivalente humano. Qwen3-VL-8B encuentra de un vistazo el único 2 en una pantalla de 48 dígitos, una búsqueda que a las personas les cuesta entre 43 y 95 ms por elemento.
 
-Los dos Qwen3.5 mayores retrasan el derrumbe hasta pantallas más llenas, y el 9B conserva un d′ de 1,93 con 48 elementos, mientras que Qwen3-VL-8B está allí tan cerca del azar como el 2B. Ninguno busca como una persona con tiempo para mirar.
+Los dos Qwen3.5 mayores retrasan la caída hasta pantallas más llenas, y el 9B conserva un d′ de 1,93 con 48 elementos, mientras que Qwen3-VL-8B está allí tan cerca del azar como el 2B. Ninguno busca como una persona con tiempo para mirar.
 
 La IA de hoy tiene esta capacidad *en parte*. Los seis modelos Qwen de esta lección cuentan con la mitad paralela de la atención y unen los rasgos de un objeto que tiene un token para él solo. Les falta la mitad en serie, el foco que visita los objetos de uno en uno, a menos que un ingeniero se la construya con recortes y ampliaciones, con líneas que seguir o con ranuras (*slots*) que guardan un objeto cada una<sup class="cite">[<a href="#ref-21" id="cite-23" data-ref="21" aria-label="Referencia 21: Locatello, F., Weissenborn, D., Unterthiner, T., Mahendran, A., Heigold, G., Uszkoreit, J., Dosovitskiy, A., &amp; Kipf, T. (2020). Object-centric learning with slot attention. Advances in Neural Information Processing Systems, 33, 11525–11538.">21</a>]</sup>.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para filósofos</p>
 
-Treisman y Schmidt pedían a los participantes que dijeran solo aquello de lo que estuvieran bastante seguros, y las conjunciones ilusorias llegaban con tanta confianza como las respuestas correctas; «al menos algunos errores de conjunción se experimentan, de manera consciente y con seguridad, como objetos físicos percibidos». Por un momento, alguien vio una X morada que nunca estuvo en la pantalla.
+Treisman y Schmidt pedían a los participantes que dijeran solo aquello de lo que estuvieran bastante seguros, y daban las conjunciones ilusorias con tanta seguridad como las respuestas correctas; «al menos algunos errores de conjunción se experimentan, de manera consciente y con seguridad, como objetos físicos percibidos». Por un momento, alguien vio una X morada que nunca estuvo en la pantalla.
 
-El problema de la integración es también una vieja pregunta sobre la experiencia, la de por qué una escena nos llega como cuadrados rojos y círculos verdes y nunca como lo rojo y lo cuadrado, cada uno por su lado. En las personas, los rasgos que la atención no ha alcanzado se pueden juntar mal y aun así vivirse como un objeto. El modelo también los junta mal cuando dos letras comparten token, y lo cuenta con las mismas palabras llanas que usaría para una respuesta correcta. Si el modelo experimenta algo es asunto de la lección 20. Lo que la comparación ya deja claro es que hablar de un objeto con soltura no prueba, en ninguno de los dos sistemas, que sus rasgos se hayan unido bien.
+El problema de la integración es también una vieja pregunta sobre la experiencia, la de por qué una escena nos llega como cuadrados rojos y círculos verdes y nunca como lo rojo y lo cuadrado, cada uno por su lado. En las personas, los rasgos que la atención no ha alcanzado se pueden unir mal y aun así vivirse como un objeto. El modelo también los une mal cuando dos letras comparten token, y lo cuenta con las mismas palabras llanas que usaría para una respuesta correcta. Si el modelo experimenta algo es asunto de la lección 20. Lo que la comparación ya deja claro es que hablar de un objeto con soltura no prueba, en ninguno de los dos sistemas, que sus rasgos se hayan unido bien.
 </div>
 
 La próxima lección sigue con la vista y pregunta qué esperan de los objetos los bebés y los modelos de video. Trata de la física intuitiva y del conocimiento nuclear, en las personas y en V-JEPA.

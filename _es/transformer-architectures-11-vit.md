@@ -18,15 +18,15 @@ toc:
 
 <p class="tfs-links"><strong>Arquitecturas Transformer, de BERT a la difusión</strong> · lección 11 de 15 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-11-vision-transformer">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a11_vit.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">código en GitHub</a></p>
 
-Durante ocho años, desde AlexNet (2012) hasta 2020, todo clasificador de imágenes serio fue una red convolucional, una CNN. La convolución trae de fábrica dos creencias sobre las imágenes: que los píxeles vecinos tienen que ver unos con otros y que un patrón significa lo mismo aparezca donde aparezca. Las dos son ciertas, y gracias a ellas una CNN aprende con unos pocos miles de fotos.
+Durante ocho años, desde AlexNet (2012) hasta 2020, todos los clasificadores de imágenes serios fueron redes convolucionales, o CNN. La convolución lleva incorporados dos supuestos sobre las imágenes: que los píxeles vecinos están relacionados entre sí y que un patrón significa lo mismo aparezca donde aparezca. Los dos son ciertos, y gracias a ellos una CNN aprende con unos pocos miles de fotos.
 
-En octubre de 2020 un equipo de Google Brain renunció a las dos. Tomó el codificador de la lección 1, el de BERT casi sin tocar, cortó cada imagen en casillas de 16×16 píxeles y se las dio a leer como si fueran palabras.
+En octubre de 2020 un equipo de Google Brain renunció a los dos. Tomó el codificador de la lección 1, el de BERT casi sin cambios, cortó cada imagen en cuadrados de 16×16 píxeles y se los dio a leer como si fueran palabras.
 
-El título del artículo, *An image is worth 16x16 words*, corrige el refrán de las mil palabras y de paso lo cuenta todo. La idea funcionó, aunque con una condición. Para alcanzar a las CNN y después adelantarlas, el modelo tuvo que ver muchas más imágenes que ellas: 303 millones, los de JFT-300M, una colección interna de Google.
+El título del artículo, *An image is worth 16x16 words*, corrige el refrán de las mil palabras y resume toda la idea. Funcionó, aunque con una condición. Para alcanzar a las CNN y después superarlas, el modelo tuvo que ver muchas más imágenes que ellas: los 303 millones de JFT-300M, una colección interna de Google.
 
-Hoy ese mismo codificador, el *Vision Transformer* o ViT, les presta los ojos a casi todos los modelos que leen imágenes, desde DINOv2 hasta los modelos de visión y lenguaje de la lección 13.
+Hoy ese mismo codificador, el *Vision Transformer* o ViT, es el ojo de casi todos los modelos que leen imágenes, desde DINOv2 hasta los modelos de visión y lenguaje de la lección 13.
 
-Conviene aclarar una cosa antes de empezar, porque eso de las imágenes como palabras se presta al malentendido. De un ViT no sale *texto*. La imagen se convierte en una *secuencia de vectores*, lo mismo que una capa de embeddings saca de una frase, y el Transformer la lee con la maquinaria que usa para las palabras, sin cambiarle nada.
+Conviene aclarar una cosa antes de empezar, porque la comparación con las palabras se presta a malentendidos. Un ViT no produce *texto*. Convierte la imagen en una *secuencia de vectores*, lo mismo que una capa de embeddings obtiene de una frase, y el Transformer lee esa secuencia con la misma maquinaria que usa para las palabras, sin ningún cambio.
 
 Un modelo de visión y lenguaje (lección 13) va un paso más allá y coloca esos vectores junto a los de los tokens de texto, a la entrada de un modelo de lenguaje. Generar imágenes a partir de un texto es el camino contrario y tiene su propia arquitectura, el Transformer de difusión de la lección 15.
 
@@ -47,7 +47,7 @@ Un modelo de visión y lenguaje (lección 13) va un paso más allá y coloca eso
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -134,7 +134,7 @@ plt.show()
 ## 2. De los píxeles a la secuencia, paso a paso
 {: id="2-from-pixels-to-a-sequence-step-by-step"}
 
-En esta sección se apoya el resto de la lección. Tomamos al oso y lo acompañamos hasta el tensor exacto que lee el codificador, con las dimensiones impresas en cada paso. Los números son los de ViT-B/16, el modelo de Google que cargaremos por el camino: parches de 16 píxeles y vectores de 768 números.
+El resto de la lección se apoya en esta sección. Tomamos la foto del oso y la seguimos hasta el tensor exacto que lee el codificador, con las dimensiones impresas en cada paso. Los números son los de ViT-B/16, el modelo de Google que cargaremos por el camino: parches de 16 píxeles y vectores de 768 números.
 
 **Paso 1. Un tamaño fijo y una escala fija.** El modelo se entrenó con imágenes de 224×224, así que toda foto se lleva a ese tamaño, aunque pierda las proporciones.
 
@@ -182,9 +182,9 @@ values from -0.96 to 1.00</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-02.png" alt="La foto original, la misma aplastada hasta 224×224 y los números que recibe el modelo. El histograma de los tres canales después de normalizar va de −1 a 1 y se amontona a la derecha, en los valores claros" loading="lazy">
 
-La foto era más ancha que alta, así que el oso adelgazó un poco. Al modelo no le importa, porque lo entrenaron con imágenes igual de aplastadas. El histograma muestra lo que recibe de verdad, 150 528 números, y la mayoría cae en el extremo claro. Es lo que cabe esperar de una foto en la que manda el agua blanca.
+La foto era más ancha que alta, así que el oso adelgazó un poco. Al modelo no le importa, porque lo entrenaron con imágenes igual de aplastadas. El histograma muestra lo que recibe de verdad, 150 528 números, y la mayoría cae en el extremo claro, porque en la foto predomina el agua blanca.
 
-**Paso 2. Cortar en parches.** En una imagen de 224×224 caben 14 × 14 = 196 cuadrados de 16×16 píxeles. Para cortarla basta con reordenar índices, sin una sola cuenta: el alto se divide en 14 filas de 16, el ancho en 14 columnas de 16, los índices de fila y de columna pasan al principio y cada cuadrado se aplana.
+**Paso 2. Cortar en parches.** En una imagen de 224×224 caben 14 × 14 = 196 cuadrados de 16×16 píxeles. Para cortarla basta con reordenar índices, sin ningún cálculo: el alto se divide en 14 filas de 16, el ancho en 14 columnas de 16, los índices de fila y de columna pasan al principio y cada cuadrado se aplana.
 
 ```python
 def patchify(x, p=PATCH):
@@ -204,7 +204,7 @@ print("numbers in one patch: 3 × 16 × 16 =", 3 * PATCH * PATCH)
 <pre class="tfs-printed" markdown="0"><code>patches: (196, 768)
 numbers in one patch: 3 × 16 × 16 = 768</code></pre>
 
-Los cuadrados van en el orden en que se lee una página, de izquierda a derecha por la fila de arriba y luego la siguiente. Aquí está la cuadrícula sobre la foto y, a su lado, las dos primeras filas puestas en el orden en que las verá el modelo:
+Los cuadrados van en el orden en que se lee una página, de izquierda a derecha por la fila de arriba y luego por la siguiente. Aquí está la cuadrícula sobre la foto y, a su lado, las dos primeras filas puestas en el orden en que las verá el modelo:
 
 ```python
 grid = SIZE // PATCH
@@ -272,18 +272,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-04.png" alt="El parche del ojo del oso y el vector que el modelo ve en su lugar. A la izquierda, el parche 50, de la fila 3 y la columna 8, un cuadrado de 16×16 píxeles; a la derecha, sus 768 números como una tira de barras grises partida en tres, 256 valores del rojo, 256 del verde y 256 del azul" loading="lazy">
 
-**Paso 4. El embedding del parche.** El texto entra en un Transformer por una tabla de embeddings. El token número 1723 saca la fila 1723 de una matriz.
+**Paso 4. El embedding del parche.** El texto entra en un Transformer a través de una tabla de embeddings. El token número 1723 selecciona la fila 1723 de una matriz.
 
 Un parche no tiene número, pero ya *es* un vector, de 768 valores. El ViT lo multiplica por una matriz aprendida $$E$$ y le suma un término de sesgo:
 
 $$z_i = E\,p_i + b, \qquad E \in \mathbb{R}^{D \times 768}.$$
 
-Las dos cosas se parecen más de lo que aparentan. Buscar la fila $$t$$ de una tabla equivale a multiplicar la tabla por un vector one-hot, todo ceros y un solo 1 en el lugar $$t$$. El ViT multiplica una matriz del mismo tipo, solo que por un vector de píxeles.
+Las dos operaciones se parecen más de lo que aparentan. Buscar la fila $$t$$ de una tabla equivale a multiplicar la tabla por un vector one-hot, todo ceros y un solo 1 en el lugar $$t$$. El ViT multiplica una matriz del mismo tipo, solo que por un vector de píxeles.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/11/es/embedding-light.png" width="760" alt="Una palabra y un parche se convierten en vectores de la misma manera. Arriba, el identificador de un token elige una fila de la tabla de embeddings, que es lo mismo que multiplicar la tabla por un vector one-hot. Abajo, un parche de 16 por 16 píxeles en tres canales se aplana en 768 números y se multiplica por una matriz aprendida, a lo que se suma un término de sesgo; sale un vector del mismo ancho que el embedding de una palabra. En los dos casos hay un vector por token, y el Transformer ya no puede saber de dónde vino" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/11/es/embedding-dark.png" width="760" alt="Una palabra y un parche se convierten en vectores de la misma manera. Arriba, el identificador de un token elige una fila de la tabla de embeddings, que es lo mismo que multiplicar la tabla por un vector one-hot. Abajo, un parche de 16 por 16 píxeles en tres canales se aplana en 768 números y se multiplica por una matriz aprendida, a lo que se suma un término de sesgo; sale un vector del mismo ancho que el embedding de una palabra. En los dos casos hay un vector por token, y el Transformer ya no puede saber de dónde vino" loading="lazy">
 
-En el código publicado la matriz está guardada como una convolución de 768 filtros de 16×16 con desplazamiento 16. Deslizar un filtro de 16×16 a saltos de 16 es lo mismo que multiplicar cada parche por el filtro aplanado. Vamos a comprobarlo con los pesos de verdad.
+En el código publicado la matriz está guardada como una convolución de 768 filtros de 16×16 con desplazamiento 16. Deslizar un filtro de 16×16 a saltos de 16 es lo mismo que multiplicar cada parche por el filtro aplanado. Vamos a comprobarlo con los pesos reales.
 
 ```python
 from transformers import ViTConfig, ViTForImageClassification
@@ -328,9 +328,9 @@ La convolución es aquí una manera rápida de escribir el producto de matrices 
 
 **Paso 5. El token de clase y las posiciones.** Con dos añadidos, los dos aprendidos, los 196 vectores se convierten en la secuencia que lee el codificador.
 
-Delante va un *token de clase*, un vector que el modelo aprendió y que es el mismo para todas las imágenes. No lleva ni un píxel. Su trabajo es ir recogiendo con la atención, capa a capa, lo que hay en toda la imagen, como hacía el [CLS] de BERT en la lección 1, y su salida es lo que lee el clasificador.
+Delante va un *token de clase*, un vector que el modelo aprendió y que es el mismo para todas las imágenes. No contiene ningún píxel. Su función es recoger mediante la atención, capa a capa, la información de toda la imagen, como hacía el [CLS] de BERT en la lección 1, y su salida es lo que lee el clasificador.
 
-Después, a cada uno de los 197 vectores se le suma un *embedding de posición*, distinto para cada sitio de la cuadrícula y también aprendido, porque la atención por sí sola no tiene la menor idea del orden.
+Después, a cada uno de los 197 vectores se le suma un *embedding de posición*, distinto para cada sitio de la cuadrícula y también aprendido, porque la atención por sí sola no tiene ninguna noción del orden.
 
 ```python
 cls_token = hf_weights["vit.embeddings.cls_token"]  # (1, 1, 768)
@@ -360,14 +360,14 @@ the sequence the encoder reads: (197, 768)</code></pre>
 
 Ahí termina la conversión. De aquí en adelante un ViT es un codificador Transformer, el de la lección 1: doce bloques de atención y capa feed-forward (MLP), una última normalización de capa y una capa lineal sobre el vector de salida del token de clase.
 
-¿De verdad hacen falta las posiciones? La atención compara cada vector con todos los demás y suma los resultados, así que sin ellas el codificador no puede distinguir un parche de la esquina del mismo parche en el centro.
+¿De verdad hacen falta las posiciones? La atención compara cada vector con todos los demás y suma los resultados, así que sin posiciones el codificador no puede distinguir un parche de la esquina del mismo parche en el centro.
 
 Se puede ver con un experimento. Barajamos los 196 parches, como si recortáramos la foto y echáramos los trozos en una bolsa, y lo hacemos dos veces, con las posiciones que aprendió el modelo y sin ninguna. Para eso necesitamos la función `encode`, que es el propio codificador, así que antes hay que escribirlo.
 
 ## 3. El ViT en PyTorch
 {: id="3-the-vit-in-pytorch"}
 
-En el bloque del codificador la normalización de capa va *antes* de la atención y antes de la capa feed-forward, como en GPT-2 y en casi todos los modelos que vinieron después; en BERT iba detrás. La capa feed-forward se ensancha hasta 3072 con una GELU, igual que en BERT. La atención guarda sus pesos si se le pide, porque nos harán falta para los dibujos de la sección 4.
+En el bloque del codificador la normalización de capa va *antes* de la atención y antes de la capa feed-forward, como en GPT-2 y en casi todos los modelos posteriores; en BERT iba después. La capa feed-forward se ensancha hasta 3072 con una GELU, igual que en BERT. La atención guarda sus pesos si se le pide, porque nos harán falta para los dibujos de la sección 4.
 
 ```python
 class Attention(nn.Module):
@@ -533,11 +533,11 @@ table(pd.DataFrame(rows))
 
 La tabla dice dos cosas. Sin posiciones, los parches ordenados y los barajados dan respuestas *idénticas* hasta la última cifra. Como nada indica dónde va cada parche, para el codificador la imagen es una bolsa de cuadrados, y en una bolsa no hay orden. Ese modelo, además, se equivoca con casi todas las fotos, porque aprendió a apoyarse en unas posiciones que le hemos quitado.
 
-Con posiciones, barajar arruina unas fotos y otras no. El pelaje del oso y el rojo de la lava se reconocen en cualquier orden, mientras que un transbordador hecho pedazos parece un proyectil cualquiera (`projectile`) y la orca barajada acaba en `kite`, que en ImageNet es un milano, el ave rapaz.
+Con posiciones, barajar los parches perjudica a unas fotos y a otras no. El pelaje del oso y el rojo de la lava se reconocen en cualquier orden, mientras que un transbordador cortado en pedazos parece un proyectil cualquiera (`projectile`) y la orca barajada pasa a ser `kite`, que en ImageNet es un milano, el ave rapaz.
 
-Naseer y sus colegas contaron en 2021 que los ViT aguantan sorprendentemente bien que les barajen la imagen. El motivo se ve en la tabla. Buena parte de lo que identifica un objeto cabe dentro de los propios parches.
+Naseer y sus colegas mostraron en 2021 que los ViT funcionan sorprendentemente bien aunque se baraje la imagen. El motivo se ve en la tabla. Buena parte de lo que identifica un objeto cabe dentro de los propios parches.
 
-Y esto es lo que responde el modelo cuando nadie le estropea las fotos, con sus cinco primeras opciones para cada una:
+Y estas son las respuestas del modelo con las fotos intactas, las cinco más probables para cada una:
 
 ```python
 probs = ours.softmax(-1)
@@ -556,14 +556,14 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/es/output-06.png" alt="El modelo acierta las cinco fotos y casi no duda. Oso pardo, transbordador, volcán, orca y colibrí se llevan una probabilidad cercana a uno; las cuatro opciones siguientes, como el oso negro o el misil, se quedan casi en cero" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/es/output-06.png" alt="El modelo acierta las cinco fotos y casi no duda. Oso pardo, transbordador, volcán, orca y colibrí reciben una probabilidad cercana a uno; las cuatro opciones siguientes, como el oso negro o el misil, se quedan casi en cero" loading="lazy">
 
 ## 4. Qué aprendió el modelo
 {: id="4-what-the-model-learned"}
 
 **La primera capa.** Los 768 filtros del embedding de parches son 768 imágenes diminutas, y cada una es un patrón con el que el modelo compara el parche.
 
-Sus componentes principales, es decir, las direcciones en las que más varían los filtros, enseñan qué clase de patrones son. En el artículo del ViT aparece este mismo dibujo, hecho con su modelo grande.
+Sus componentes principales, es decir, las direcciones en las que más varían los filtros, muestran qué clase de patrones son. En el artículo del ViT aparece este mismo dibujo, hecho con su modelo grande.
 
 ```python
 filters = vit.patch_embed.weight.detach().reshape(vit.patch_embed.weight.shape[0], -1)
@@ -584,9 +584,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-07.png" alt="Las 28 direcciones principales de los filtros de parches de ViT-B/16. Hay manchas de color, pares de colores opuestos, como verde y magenta o azul y naranja, bordes y puntos en varias orientaciones y texturas más finas" loading="lazy">
 
-Aparecen manchas de color, pares de colores opuestos, bordes y puntos en todas las orientaciones, y también texturas finas. Es casi el mismo surtido que el de la primera capa de una CNN, que también aprende detectores de bordes y de colores. Nadie los puso ahí. Salen solos, porque son lo que sirve para describir un cuadrado de 16×16 de una imagen natural.
+Aparecen manchas de color, pares de colores opuestos, bordes y puntos en todas las orientaciones, y también texturas finas. Es casi el mismo repertorio que el de la primera capa de una CNN, que también aprende detectores de bordes y de colores. Nadie los puso ahí. Surgen en el entrenamiento, porque son útiles para describir un cuadrado de 16×16 de una imagen natural.
 
-**Las posiciones.** Cada uno de los 196 embeddings de posición es un vector de 768 números que el modelo aprendió sin que nadie le insinuara que los parches forman una cuadrícula. Comparamos cada posición con todas las demás por similitud del coseno y dibujamos el resultado como un mapa pequeño, saltándonos una fila y una columna de cada dos para que se lea:
+**Las posiciones.** Cada uno de los 196 embeddings de posición es un vector de 768 números que el modelo aprendió sin que nadie le insinuara que los parches forman una cuadrícula. Comparamos cada posición con todas las demás por similitud del coseno y dibujamos el resultado como un mapa pequeño, saltándonos una fila y una columna de cada dos para que sea legible:
 
 ```python
 pos = vit.pos[0, 1:].detach()
@@ -612,7 +612,7 @@ plt.show()
 
 Cada mapa es más intenso justo donde está su posición, con un halo alrededor y franjas rosas a lo largo de su fila y de su columna.
 
-El modelo recibió una lista de 196 casillas, en una sola dimensión, y redescubrió la cuadrícula de dos, porque saber qué parches son vecinos y cuáles comparten fila o columna ayuda a clasificar. Los autores del ViT probaron también embeddings de posición pensados para dos dimensiones y no ganaron nada. Este dibujo explica por qué.
+El modelo recibió una lista de 196 casillas, en una sola dimensión, y redescubrió la cuadrícula de dos dimensiones, porque saber qué parches son vecinos y cuáles comparten fila o columna ayuda a clasificar. Los autores del ViT probaron también embeddings de posición pensados para dos dimensiones y no ganaron nada. Este dibujo explica por qué.
 
 **Hasta dónde miran las cabezas.** La *distancia media de atención* de una cabeza es la distancia en píxeles entre un parche y los parches a los que atiende, promediada con los pesos de atención. Si la cabeza mira a sus vecinos, la distancia es pequeña; si abarca la imagen entera, es grande.
 
@@ -652,11 +652,11 @@ plt.show()
 
 En las primeras capas hay de todo. Unas cabezas miran sobre todo a su alrededor, a uno o dos parches de distancia, como una convolución. Otras cruzan ya la imagen de lado a lado, algo que una CNN solo consigue después de muchas capas.
 
-En las últimas, todas miran lejos. El artículo del ViT describe el mismo reparto, que es la señal más clara de que el modelo aprendió por su cuenta la localidad que una CNN trae de fábrica, y de que aprendió también a soltarla donde no ayuda.
+En las últimas, todas miran lejos. El artículo del ViT describe el mismo reparto, que es la señal más clara de que el modelo aprendió por su cuenta la localidad que una CNN lleva incorporada, y de que aprendió también a prescindir de ella donde no ayuda.
 
-**Qué decide la respuesta.** La atención del token de clase a los parches muestra qué fue recogiendo, pero una sola capa dice poco, porque en cada una el token se mezcla con todo lo demás.
+**Qué decide la respuesta.** La atención del token de clase a los parches muestra qué información fue recogiendo, pero una sola capa dice poco, porque en cada una el token se mezcla con todo lo demás.
 
-El *attention rollout* (Abnar y Zuidema, 2020) tiene en cuenta todas las capas. En cada una promedia las matrices de atención de las cabezas y mezcla el resultado a partes iguales con la matriz identidad, que hace las veces de conexión residual. Después multiplica entre sí las matrices de todas las capas y lee en el producto la fila del token de clase.
+El *attention rollout* (Abnar y Zuidema, 2020) tiene en cuenta todas las capas. En cada una promedia las matrices de atención de las cabezas y mezcla el resultado a partes iguales con la matriz identidad, que representa la conexión residual. Después multiplica entre sí las matrices de todas las capas y lee en el producto la fila del token de clase.
 
 ```python
 n = batch.shape[0]
@@ -686,18 +686,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-10.png" alt="La respuesta del modelo se apoya en el objeto de cada foto. Las cinco fotos en gris con el rollout en violeta; las zonas más intensas caen sobre la cabeza del oso y el salmón, el transbordador, el cuerpo de la orca y el colibrí, y en la foto del volcán se reparten más" loading="lazy">
 
-El violeta señala la cabeza del oso y el salmón, el transbordador sin su estela, el cuerpo de la orca, el colibrí. Al modelo nunca le dijeron dónde están los objetos, y aun así su respuesta descansa en ellos.
+El violeta señala la cabeza del oso y el salmón, el transbordador sin su estela, el cuerpo de la orca, el colibrí. Al modelo nunca le dijeron dónde están los objetos, y aun así su respuesta se apoya en ellos.
 
-El rollout es una herramienta tosca, un producto de promedios que no hace caso de las capas feed-forward, pero sale barato y a menudo acierta con el sitio donde hay que mirar.
+El rollout es una herramienta tosca, un producto de promedios que ignora las capas feed-forward, pero cuesta poco y a menudo acierta con el lugar donde hay que mirar.
 
 ## 5. Una imagen más grande y las posiciones estiradas
 {: id="5-a-bigger-image-and-stretched-positions"}
 
-Cuantos más píxeles tiene un objeto, mejor se lo reconoce, así que los autores del ViT hicieron el ajuste fino de sus modelos a 384×384. Con los mismos parches de 16 píxeles la cuadrícula pasa a ser de 24 × 24 y la secuencia, de 577 tokens.
+Cuantos más píxeles tiene un objeto, mejor se reconoce, así que los autores del ViT hicieron el ajuste fino de sus modelos a 384×384. Con los mismos parches de 16 píxeles la cuadrícula pasa a ser de 24 × 24 y la secuencia, de 577 tokens.
 
-Al embedding de parches y al codificador les da igual, porque trabajan con cualquier número de tokens. Lo único que hay que cambiar son los embeddings de posición, que se aprendieron para una cuadrícula de 14 × 14.
+Al embedding de parches y al codificador no les afecta, porque trabajan con cualquier número de tokens. Lo único que hay que cambiar son los embeddings de posición, que se aprendieron para una cuadrícula de 14 × 14.
 
-El artículo hace lo mismo que la lección 9, solo que en dos dimensiones, y los *interpola*. Toma los 196 vectores como si fueran una imagen de 14 × 14 con 768 canales y le cambia el tamaño.
+El artículo los *interpola*, como en la lección 9, solo que en dos dimensiones. Toma los 196 vectores como si fueran una imagen de 14 × 14 con 768 canales y le cambia el tamaño.
 
 ```python
 def stretch_positions(pos, new_grid):
@@ -767,18 +767,18 @@ table(pd.DataFrame(cost), digits=2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">image</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">patch</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">GFLOPs</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">attention&#x27;s share</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">224</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">224</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">197</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">224</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46.09</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.05</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">224</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">785</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">156.06</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.15</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">384</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">145</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25.41</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.03</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">384</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">577</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">110.29</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.11</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">384</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">730</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">143.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">384</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,305</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">587.41</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.33</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46.09</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.05</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">212.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.18</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,297</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">282.33</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.22</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,097</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,314.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td></tr></tbody></table></div>
 
-Con 224 píxeles y parches de 16, la atención es una parte pequeña del trabajo. Con 512 píxeles y parches de 8 se acerca a la mitad, y su proporción sigue subiendo con cada escalón.
+Con 224 píxeles y parches de 16, la atención es una parte pequeña del trabajo. Con 512 píxeles y parches de 8 se acerca a la mitad, y su proporción sigue subiendo con cada aumento.
 
 Por eso los codificadores de visión de los modelos de chat actuales cortan antes la imagen en trozos grandes, y por eso sus parches son de 14 o de 16 píxeles y no bajan de ahí. Cada vez que el lado del parche se reduce a la mitad, la secuencia se cuadruplica.
 
 ## 6. Una atención que encuentra objetos sin etiquetas
 {: id="6-attention-that-finds-objects-without-labels"}
 
-Todo lo que hemos visto hasta aquí se aprendió con etiquetas, las clases de ImageNet. En 2021 Mathilde Caron y sus colegas de Facebook AI entrenaron varios ViT *sin* ninguna, por autodestilación. El modelo alumno mira un recorte pequeño de una foto y aprende a responder lo mismo que responde el maestro ante un recorte grande. Y el maestro es una copia del propio alumno que se va actualizando despacio.
+Todo lo que hemos visto hasta aquí se aprendió con etiquetas, las clases de ImageNet. En 2021 Mathilde Caron y sus colegas de Facebook AI entrenaron varios ViT *sin* ninguna, por autodestilación. El modelo alumno mira un recorte pequeño de una foto y aprende a responder lo mismo que responde el maestro ante un recorte grande. El maestro es una copia del propio alumno que se va actualizando despacio.
 
-Al método lo llamaron DINO, y se encontraron con algo que nadie había pedido. La atención del token de clase en la última capa dibujaba el contorno de los objetos de la foto, es decir, el modelo había aprendido a segmentar sin ver jamás una segmentación.
+Llamaron DINO al método y observaron algo que nadie había buscado. La atención del token de clase en la última capa dibujaba el contorno de los objetos de la foto, es decir, el modelo había aprendido a segmentar sin ver jamás una segmentación.
 
-El ViT pequeño de DINO, con parches de 8 píxeles, tiene la misma arquitectura que el nuestro con otros números, así que sus pesos entran en la clase que ya hemos escrito. Se entrenó con la normalización habitual de ImageNet, que tiene una media y una desviación distintas para cada canal.
+El ViT pequeño de DINO, con parches de 8 píxeles, tiene la misma arquitectura que el nuestro con otras dimensiones, así que sus pesos se cargan en la clase que ya hemos escrito. Se entrenó con la normalización habitual de ImageNet, que tiene una media y una desviación distintas para cada canal.
 
 ```python
 DINO = "facebook/dino-vits8"
@@ -831,18 +831,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-11.png" alt="Las seis cabezas de la última capa de DINO, cada una con su mapa de atención. En las filas, el oso, el transbordador, la orca y el colibrí; en las columnas, las cabezas de la 0 a la 5. Casi todas siguen la silueta del animal o de la nave, y la cabeza 1 se esparce por el fondo" loading="lazy">
 
-La mayoría de las cabezas de la última capa encontró un objeto y lo perfiló en una cuadrícula de celdas de 8 píxeles. Se distinguen el cuerpo y las aletas de la orca contra el mar, el transbordador y el borde de su estela, la cabeza del oso y el salmón.
+La mayoría de las cabezas de la última capa encontró un objeto y trazó su contorno en una cuadrícula de celdas de 8 píxeles. Se distinguen el cuerpo y las aletas de la orca contra el mar, el transbordador y el borde de su estela, la cabeza del oso y el salmón.
 
-Cada cabeza se ocupa de unas partes, y una o dos miran más bien el fondo. Al modelo nunca le enseñaron una etiqueta, un recuadro ni una máscara. Separar una cosa de su fondo le resultó útil para emparejar recortes de la misma foto, y la atención aprendió a hacerlo.
+Cada cabeza se ocupa de partes distintas, y una o dos miran más bien el fondo. Al modelo nunca le enseñaron una etiqueta, un recuadro ni una máscara. Separar una cosa de su fondo le resultó útil para emparejar recortes de la misma foto, y la atención aprendió a hacerlo.
 
-DINOv2, que Meta entrenó en 2023 con 142 millones de imágenes escogidas, es la misma idea a lo grande, y de sus características parten hoy muchos sistemas de visión. En la sección siguiente las pondremos a trabajar.
+DINOv2, que Meta entrenó en 2023 con 142 millones de imágenes escogidas, es la misma idea a gran escala, y hoy muchos sistemas de visión parten de sus características. En la sección siguiente las usaremos.
 
 ## 7. El uso del suelo visto desde la órbita, con pocas etiquetas
 {: id="7-land-use-from-orbit-with-few-labels"}
 
 EuroSAT reúne 27 000 imágenes de los satélites Sentinel-2, que la Agencia Espacial Europea opera para Copernicus, el programa de observación de la Tierra de la Unión Europea. Cada una tiene 64×64 píxeles, abarca un cuadrado de 640 metros de lado y pertenece a una de las diez clases de uso del suelo: cultivos, bosques, pastos, carreteras, industria, viviendas, ríos, lagos y dos más.
 
-Helber y sus colegas publicaron la colección en 2019 con licencia MIT. Es una buena manera de buscarle al ViT el punto débil, con imágenes que no se parecen en nada a las de ImageNet y una cantidad de etiquetas que podemos recortar a voluntad.
+Helber y sus colegas publicaron la colección en 2019 con licencia MIT. Es una buena prueba para el punto débil del ViT, con imágenes que no se parecen en nada a las de ImageNet y una cantidad de etiquetas que podemos reducir a voluntad.
 
 ```python
 EUROSAT = "hf://datasets/timm/eurosat-rgb/data/{}-00000-of-00001.parquet"
@@ -887,11 +887,11 @@ classes: AnnualCrop, Forest, HerbaceousVegetation, Highway, Industrial, Pasture,
 Los concursantes son cuatro, y cada uno se entrena con 10, con 100 y con 1620 imágenes etiquetadas por clase (la mitad de las clases no llega a tantas, y entonces se usan todas las que hay):
 
 1. **ViT-B/16 preentrenado** con los 14 millones de imágenes de ImageNet-21k. Tomamos el checkpoint *anterior* a que aprendiera las 1000 clases de ImageNet y lo ajustamos entero. Las imágenes de 64 píxeles se amplían a 224.
-2. **Un ViT pequeño desde cero**, con seis bloques de ancho 192 y parches de 8 píxeles, que en una imagen de 64 píxeles hacen 64 parches.
-3. **Una CNN pequeña desde cero**, con más o menos los mismos parámetros en cuatro bloques de convoluciones. Conserva el sesgo inductivo al que renunció el ViT, es decir, las dos creencias del principio.
+2. **Un ViT pequeño desde cero**, con seis bloques de ancho 192 y parches de 8 píxeles, de modo que una imagen de 64 píxeles de lado da 64 parches.
+3. **Una CNN pequeña desde cero**, con más o menos los mismos parámetros en cuatro bloques de convoluciones. Conserva el sesgo inductivo al que renunció el ViT, es decir, los dos supuestos del principio.
 4. **Una sonda lineal (linear probe) sobre DINOv2.** El DINOv2 pequeño, congelado, convierte cada imagen en un vector, y encima se entrena solo un clasificador lineal. El entrenamiento no toca los píxeles.
 
-Los tres primeros reciben el mismo aumento de datos, volteos al azar y giros de un cuarto de vuelta, que no cambian nada de lo que hay en la imagen. Visto desde el satélite, un bosque no tiene arriba ni abajo. Para DINOv2 las características se calculan una sola vez, con las imágenes tal cual.
+Los tres primeros reciben el mismo aumento de datos, volteos aleatorios y giros de un cuarto de vuelta, que no cambian nada de lo que hay en la imagen. Visto desde el satélite, un bosque no tiene arriba ni abajo. Para DINOv2 las características se calculan una sola vez, con las imágenes tal cual.
 
 ```python
 def augment(images):
@@ -947,7 +947,7 @@ for name, net in [("small ViT", ViT(SMALL_VIT, 10)), ("small CNN", SmallCNN(10))
 <pre class="tfs-printed" markdown="0"><code>small ViT: 2.7M parameters
 small CNN: 2.3M parameters</code></pre>
 
-A los tres los entrena el mismo bucle. Cuenta pasos en lugar de épocas, de modo que el conjunto más pequeño se ve muchísimas veces y el más grande bastantes menos. En la GPU trabaja con números de 16 bits y con un escalador de la pérdida (loss scaler), que evita que los gradientes pequeños se queden en cero.
+El mismo bucle entrena a los tres. Cuenta pasos en lugar de épocas, de modo que el conjunto más pequeño se ve muchísimas veces y el más grande bastantes menos. En la GPU trabaja con números de 16 bits y con un escalador de la pérdida (loss scaler), que evita que los gradientes pequeños se queden en cero.
 
 ```python
 def train(model, images, labels, size, mean, std, steps, lr, batch_size=64):
@@ -1133,15 +1133,15 @@ ax.legend(frameon=False, fontsize=9)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/es/output-13.png" alt="Con más etiquetas mejoran los cuatro, y el ViT preentrenado va siempre delante. En horizontal, el número de imágenes etiquetadas en escala logarítmica; en vertical, la exactitud en las de prueba. El ViT-B/16 preentrenado sube de 0,92 a 0,99, DINOv2 con la sonda lineal de 0,85 a 0,97, la CNN pequeña de 0,74 a 0,98 y el ViT pequeño, siempre el último, de 0,59 a 0,93" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/es/output-13.png" alt="Con más etiquetas mejoran los cuatro, y el ViT preentrenado va siempre primero. En horizontal, el número de imágenes etiquetadas en escala logarítmica; en vertical, la exactitud en las de prueba. El ViT-B/16 preentrenado sube de 0,92 a 0,99, DINOv2 con la sonda lineal de 0,85 a 0,97, la CNN pequeña de 0,74 a 0,98 y el ViT pequeño, siempre el último, de 0,59 a 0,93" loading="lazy">
 
-Las líneas de los dos que empezaron desde cero cuentan la historia de 2020. Con pocas etiquetas, la CNN le saca mucha ventaja al ViT de su mismo tamaño. Trae puesta la fe en los patrones locales que se repiten, y esa fe vale por miles de ejemplos.
+Las líneas de los dos que empezaron desde cero cuentan la historia de 2020. Con pocas etiquetas, la CNN supera con mucho al ViT de su mismo tamaño. Lleva incorporado el supuesto de que los patrones son locales y se repiten, y eso equivale a miles de ejemplos.
 
-Cuando las etiquetas aumentan, el ViT recorta buena parte de la distancia, pero ni con 15 000 imágenes adelanta a la CNN. Para eso hicieron falta cientos de millones.
+Cuando las etiquetas aumentan, el ViT recorta buena parte de la distancia, pero ni con 15 000 imágenes supera a la CNN. Para eso hicieron falta cientos de millones.
 
-Los dos preentrenados muestran cómo salió del apuro la visión por computadora. El aprendizaje que devora datos se hace una sola vez, con una colección enorme, y después se aprovecha para todo. Un ViT que ya vio ImageNet-21k, o un DINOv2 congelado al que solo se le entrena una capa lineal encima, funciona bien con diez etiquetas por clase.
+Los dos modelos preentrenados muestran la salida que encontró la visión por computadora. El aprendizaje que necesita muchos datos se hace una sola vez, con una colección enorme, y después se aprovecha en otras tareas. Un ViT que ya vio ImageNet-21k, o un DINOv2 congelado al que solo se le entrena una capa lineal encima, funciona bien con diez etiquetas por clase.
 
-Con todas las etiquetas, eso sí, la CNN entrenada desde cero adelanta al DINOv2 congelado. Unas características que nadie adaptó a los colores del satélite tienen un techo. El ViT preentrenado, que en el ajuste fino lo adapta todo, sigue en cabeza.
+Con todas las etiquetas, eso sí, la CNN entrenada desde cero supera al DINOv2 congelado. Unas características que nadie adaptó a los colores del satélite tienen un techo. El ViT preentrenado, que en el ajuste fino lo adapta todo, sigue en primer lugar.
 
 Hasta el mejor modelo se equivoca, y estos son sus errores:
 
@@ -1191,18 +1191,18 @@ for ax in axes.flat[len(wrong) :]:
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/11/es/output-14.png" alt="El ViT ajustado casi nunca confunde dos clases. En las filas, la clase verdadera; en las columnas, la respuesta del modelo. La diagonal va de 0,97 a 1,00, y fuera de ella solo pasan de 0,01 dos casillas, las de los cultivos permanentes tomados por vegetación herbácea (0,02) y por cultivos anuales (0,01)" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/11/es/output-14.png" alt="El ViT ajustado casi nunca confunde dos clases. En las filas, la clase verdadera; en las columnas, la respuesta del modelo. La diagonal va de 0,97 a 1,00, y fuera de ella solo dos casillas llevan número, las de los cultivos permanentes tomados por vegetación herbácea (0,02) y por cultivos anuales (0,01)" loading="lazy">
 
 <img class="tfs-output" src="/assets/posts/arch/11/es/output-15.png" alt="Doce imágenes de prueba en las que el modelo se equivocó. Sobre cada una, la clase verdadera y, tras la flecha, la respuesta del modelo; en seis de las doce la verdadera era vegetación herbácea" loading="lazy">
 
-Los errores son pocos, y en muchos anda por medio la vegetación herbácea, que el modelo toma por pasto, por cultivo o por bosque. A esta escala, el matorral, el prado y los árboles jóvenes tienen la misma textura entre verde y parda.
+Los errores son pocos, y muchos tienen que ver con la vegetación herbácea, que el modelo toma por pasto, por cultivo o por bosque. A esta escala, el matorral, el prado y los árboles jóvenes tienen la misma textura entre verde y parda.
 
-También confunde los cultivos anuales con los permanentes y, de vez en cuando, llama carretera a una imagen que solo tiene una carretera de paso. Mire las doce imágenes y dudará usted también. A 10 metros por píxel, un huerto de frutales y un campo de trigo pueden verse iguales.
+También confunde los cultivos anuales con los permanentes y, de vez en cuando, clasifica como carretera un terreno por el que pasa una. Mire las doce imágenes y usted también dudará. A 10 metros por píxel, un huerto de frutales y un campo de trigo pueden verse iguales.
 
-## 8. Por dónde anda hoy el ViT
+## 8. Dónde está hoy el ViT
 {: id="8-where-the-vit-is-today"}
 
-**DeiT** (Touvron y colegas, Facebook AI, 2020) demostró que, con un aumento de datos y una regularización fuertes, a un ViT le basta con ImageNet. Se entrena en menos de tres días en una sola máquina y alcanza a las CNN. La dependencia de JFT era culpa de la receta tanto como de la arquitectura.
+**DeiT** (Touvron y colegas, Facebook AI, 2020) demostró que, con un aumento de datos y una regularización fuertes, a un ViT le basta con ImageNet. Se entrena en menos de tres días en una sola máquina y alcanza a las CNN. La dependencia de JFT se debía tanto a la receta de entrenamiento como a la arquitectura.
 
 **Los ViT autosupervisados**, DINO y DINOv2, aprenden de imágenes sin etiquetas. Cuando hay pocos ejemplos etiquetados, lo habitual es partir de sus características, como hicimos en la sección 7.
 

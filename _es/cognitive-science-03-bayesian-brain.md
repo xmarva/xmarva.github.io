@@ -4,7 +4,7 @@ lang: es
 permalink: /es/blog/2026/cognitive-science-03-bayesian-brain/
 title: "El cerebro bayesiano, sus ilusiones y sus alucinaciones"
 date: 2026-12-23 09:03:00
-description: "Por qué funcionan las ilusiones ópticas, qué delata el vestido azul o blanco y cómo una red que predice acaba viendo cifras en el ruido. En Python."
+description: "Por qué funcionan las ilusiones ópticas, qué revela el vestido azul o blanco y cómo una red que predice acaba viendo cifras en el ruido. En Python."
 tags: [cognitive-science, bayesian-brain, perception, optical-illusions, predictive-coding, hallucinations, psychophysics, vision-language-models]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/03/es/cover.png
@@ -19,27 +19,27 @@ toc:
 
 El 26 de febrero de 2015 la foto de un vestido a rayas partió internet en dos. Unos lo veían blanco y dorado, otros azul y negro, y ningún bando se explicaba cómo podía el otro ver semejante cosa. Los píxeles eran los mismos para todos.
 
-Rosa Lafer-Sousa, Katherine Hermann y Bevil Conway preguntaron a 1401 personas qué veían. El 57% dijo que azul y negro; el 30%, blanco y dorado; el 11%, azul y marrón<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Lafer-Sousa, R., Hermann, K. L., &amp; Conway, B. R. (2015). Striking individual differences in color perception uncovered by &#x27;the dress&#x27; photograph. Current Biology, 25(13), R545–R546. Data: rlaferso/-TheDress, MIT.">1</a>]</sup>. La foto está [en Wikipedia](https://en.wikipedia.org/wiki/The_dress) y pertenece a Cecilia Bleasdale, así que aquí me limito a enlazarla y trabajo con la encuesta.
+Rosa Lafer-Sousa, Katherine Hermann y Bevil Conway preguntaron a 1401 personas qué veían. El 57% dijo que azul y negro; el 30%, blanco y dorado; el 11%, azul y marrón<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Lafer-Sousa, R., Hermann, K. L., &amp; Conway, B. R. (2015). Striking individual differences in color perception uncovered by &#x27;the dress&#x27; photograph. Current Biology, 25(13), R545–R546. Data: rlaferso/-TheDress, MIT.">1</a>]</sup>. La foto está [en Wikipedia](https://en.wikipedia.org/wiki/The_dress) y pertenece a Cecilia Bleasdale, así que esta lección solo la enlaza y trabaja con la encuesta.
 
-La discordia tiene una explicación sencilla. Una foto recoge la luz que el vestido refleja, y esa luz es el color de la tela multiplicado por el de la luz que le cae encima. Sobre esta última la foto no da casi ninguna pista.
+La discordia tiene una explicación sencilla. El color que recoge una foto es el de la tela multiplicado por el de la luz que cae sobre ella, y esta foto no da casi ninguna pista sobre esa luz.
 
-Para ver la tela, el cerebro tiene que descontar la luz, y antes tiene que adivinar cuál era. Si supone la luz azulada de la sombra en pleno día, el vestido le sale blanco y dorado; si supone la lámpara cálida de una habitación, azul y negro.
+Para ver la tela, el cerebro tiene que descontar la luz, y para eso tiene que adivinar cuál era. Si supone la luz azulada de la sombra en pleno día, ve el vestido blanco y dorado; si supone la lámpara cálida de una habitación, lo ve azul y negro.
 
 Así describió la percepción Hermann von Helmholtz ya en la década de 1860, como *«conclusiones inconscientes»* sobre las causas de lo que llega al ojo. Hoy la idea tiene nombre, el **cerebro bayesiano**, y tiene fórmula. Vemos lo que esperábamos ver, corregido por lo que cuentan los sentidos, y cada una de las dos partes pesa según lo fiable que sea.
 
-Las ilusiones ópticas aparecen cuando unas expectativas buenas tropiezan con una imagen fuera de lo común. Las alucinaciones, según una explicación con buenos apoyos, cuando las expectativas ganan con demasiada facilidad.
+Las ilusiones ópticas aparecen cuando unas expectativas buenas se encuentran con una imagen fuera de lo común. Las alucinaciones aparecen, según una explicación bien respaldada, cuando las expectativas se imponen con demasiada facilidad.
 
-En esta lección ponemos la idea a prueba con seis conjuntos de datos reales de personas, desde la encuesta del vestido hasta los 447 participantes que oyeron tonos que nadie había hecho sonar, y construimos una red que alucina cifras cuando se lo pedimos.
+En esta lección ponemos la idea a prueba con seis conjuntos de datos reales, desde la encuesta del vestido hasta un experimento en el que 447 personas oyeron tonos que nunca habían sonado, y construimos una red que alucina cifras cuando se lo pedimos.
 
 <aside class="tldr" markdown="1">
 <p class="tldr-label">En pocas palabras</p>
 
-Percibir es combinar lo que el cerebro espera con lo que cuentan los sentidos, y cada cosa pesa según su fiabilidad. Con una pista sobre la luz, nueve de cada diez personas ven el vestido en los colores que corresponden a esa luz. Cuando apenas hay tiempo de mirar, los cálculos a ojo se acercan a la media esperada. Y por cómo juzgamos la velocidad se nota que el cerebro da por más probable lo lento.
+Percibir es combinar lo que el cerebro espera con lo que cuentan los sentidos, y cada cosa pesa según su fiabilidad. Con una pista sobre la luz, nueve de cada diez personas ven el vestido en los colores que corresponden a esa luz. Cuando apenas hay tiempo de mirar, las estimaciones se acercan a la media esperada. Y de los juicios de velocidad se deduce que el cerebro espera movimientos lentos.
 
-Con la orientación de las líneas el modelo simple fracasa, y solo se repone cuando la expectativa interviene también en cómo mide el ojo. Quien espera un tono lo oye en pleno silencio, y una red de codificación predictiva escrita desde cero empieza a ver cifras en el ruido cuando sus expectativas se vuelven demasiado fuertes. Un modelo de visión y lenguaje tiene ilusiones propias, que no son las nuestras.
+Con la orientación de las líneas el modelo simple fracasa, y solo acierta cuando la expectativa influye también en cómo mide el ojo. Las personas que esperan un tono llegan a oírlo en silencio, y una red de codificación predictiva escrita desde cero empieza a ver cifras en el ruido cuando sus expectativas se vuelven demasiado fuertes. Un modelo de visión y lenguaje tiene ilusiones propias, distintas de las nuestras.
 
 <div class="stats">
-<div class="stat"><span class="stat-value">88,5%</span><span class="stat-label">ve el vestido blanco y dorado en cuanto la escena muestra una luz fría, frente al 35% con la foto original</span></div>
+<div class="stat"><span class="stat-value">88,5%</span><span class="stat-label">ve el vestido blanco y dorado cuando la escena muestra una luz fría, frente al 35% con la foto original</span></div>
 <div class="stat"><span class="stat-value">+0,92</span><span class="stat-label">de correlación entre los sesgos humanos de orientación y los de un observador bayesiano con codificación eficiente; con el simple, −0,90</span></div>
 <div class="stat"><span class="stat-value">14,6%</span><span class="stat-label">de los ensayos en silencio acabó en un «sí, lo oigo», entre 447 personas que habían aprendido a esperar un tono</span></div>
 </div>
@@ -53,10 +53,10 @@ Con la orientación de las líneas el modelo simple fracasa, y solo se repone cu
 
 1. Analizar de nuevo la encuesta del vestido para ver qué colores eligió la gente, qué luz suponía y cómo cambia lo que ve en cuanto recibe una pista sobre la luz.
 2. Ajustar un observador bayesiano a más de 71 000 estimaciones del número de puntos, y ver dónde acierta y dónde falla.
-3. Deducir de los juicios de velocidad que recogieron Stocker y Simoncelli hasta qué punto el cerebro cuenta con que las cosas se muevan despacio.
+3. Deducir de los juicios de velocidad que recogieron Stocker y Simoncelli hasta qué punto el cerebro espera que las cosas se muevan despacio.
 4. Combinar dos sentidos como los combinaba la gente en el experimento de Ernst y Banks.
 5. Medir en fotografías con qué frecuencia aparece cada orientación, y averiguar por qué el observador bayesiano simple predice los errores humanos justo al revés.
-6. Enseñar las mismas ilusiones ópticas a personas y a un modelo de visión y lenguaje.
+6. Mostrar las mismas ilusiones ópticas a personas y a un modelo de visión y lenguaje.
 7. Contar los tonos que 447 personas oyeron sin que sonara ninguno, y construir una red de codificación predictiva que ve cifras en el ruido en cuanto sus expectativas son lo bastante fuertes.
 
 **Qué hace falta**: una GPU para las dos últimas partes. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*.
@@ -66,7 +66,7 @@ El notebook descarga todos los datos de sus fuentes originales, unos 300 MB, y e
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -163,7 +163,7 @@ La regla de Helmholtz cabe en una frase de su gran tratado de óptica fisiológi
 
 Una de sus demostraciones se hace en dos segundos. Cierre un ojo y apriete con suavidad la comisura externa del otro, a través del párpado. Verá una mancha de luz *«en dirección al puente de la nariz»*, o sea, en el lado contrario al del dedo ([Helmholtz, 1925](https://archive.org/details/helmholtzstreati0003jame), pp. 2–3).
 
-La presión excita los receptores del borde de la retina. En condiciones normales a esos receptores solo les llega luz del lado opuesto del campo visual, y ahí coloca el cerebro la mancha. La ilusión es la respuesta correcta a la pregunta de siempre.
+La presión excita los receptores del borde de la retina. En condiciones normales a esos receptores solo les llega luz del lado opuesto del campo visual, y ahí coloca el cerebro la mancha. La ilusión es la respuesta correcta a la pregunta habitual.
 
 La regla de Bayes convierte la idea en aritmética. Llamemos $$s$$ a lo que hay en el mundo (la altura de una barra, la velocidad de un auto, el color de un vestido) y $$m$$ a lo que entregan los sentidos. El cerebro busca $$p(s \mid m)$$, la probabilidad de cada estado del mundo una vez hecha la medición:
 
@@ -173,7 +173,7 @@ La **verosimilitud** $$p(m \mid s)$$ dice cómo responden los sentidos a cada mu
 
 $$\hat s = w\,m + (1 - w)\,\mu_p, \qquad w = \frac{1/\sigma_m^2}{1/\sigma_m^2 + 1/\sigma_p^2}.$$
 
-Cada fuente cuenta en proporción a su **precisión**, que es uno dividido por la varianza. Los datos nítidos mandan; los borrosos ceden ante lo esperado. Todos los experimentos de esta lección ponen a prueba ese reparto de pesos.
+Cada fuente cuenta en proporción a su **precisión**, que es uno dividido por la varianza. Cuando los datos son nítidos, deciden los datos; cuando son borrosos, pesa más lo esperado. Todos los experimentos de esta lección ponen a prueba ese reparto de pesos.
 
 ```python
 for name, sigma_m in [("weak evidence", 2.4), ("strong evidence", 0.6)]:
@@ -188,11 +188,11 @@ strong evidence  weight on the senses 0.74, percept 2.21</code></pre>
 ## 2. El vestido en números
 {: id="2-the-dress-in-numbers"}
 
-Lafer-Sousa y Conway publicaron su encuesta en bruto con licencia MIT. De ella tomamos a las 1074 personas que reclutaron en línea, a través de Amazon Mechanical Turk.
+Lafer-Sousa y Conway publicaron los datos en bruto de su encuesta con licencia MIT. De ella tomamos a las 1074 personas que reclutaron en línea, a través de Amazon Mechanical Turk.
 
-Cada una describió el vestido con sus propias palabras, buscó en un selector de color, con la foto delante, los colores de cuatro zonas de la imagen y puntuó de 1 (fría) a 5 (cálida) la luz que le caía al vestido.
+Cada una describió el vestido con sus propias palabras, eligió en un selector de color, con la foto delante, los colores de cuatro zonas de la imagen y puntuó de 1 (fría) a 5 (cálida) la luz que caía sobre el vestido.
 
-Todas vieron además dos versiones retocadas de la foto, con el vestido metido en una escena de luz fría y azulada o de luz cálida y amarillenta.
+Todas vieron además dos versiones retocadas de la foto, con el vestido colocado en una escena de luz fría y azulada o de luz cálida y amarillenta.
 
 ```python
 DRESS = "https://raw.githubusercontent.com/rlaferso/-TheDress/master/RAW%20DATA/"
@@ -215,9 +215,9 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">light on the dress, 1 cool to 5 warm</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">people</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.87</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">593</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.79</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">121</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">22</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.33</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">338</td></tr></tbody></table></div>
 
-En esta muestra el 55% vio azul y negro; el 31%, blanco y dorado; el 11%, azul y marrón, más o menos el mismo reparto que en el estudio completo. Y los dos grupos grandes ya se separan en la nota que le pusieron a la luz.
+En esta muestra el 55% vio azul y negro; el 31%, blanco y dorado; el 11%, azul y marrón, más o menos el mismo reparto que en el estudio completo. Los dos grupos grandes ya se distinguen por la puntuación que dieron a la luz.
 
-A quienes vieron blanco y dorado la luz les pareció más fría, 2,33 en la escala de cinco puntos, frente a los 2,87 de quienes vieron azul y negro. En esos dos números cabe la lectura bayesiana. Suponga una luz azulada, descuente el azul, y la tela se vuelve blanca y dorada.
+A quienes vieron blanco y dorado la luz les pareció más fría, 2,33 en la escala de cinco puntos, frente a los 2,87 de quienes vieron azul y negro. Esos dos números contienen ya la lectura bayesiana. Suponga una luz azulada, descuente el azul, y la tela se vuelve blanca y dorada.
 
 Qué bando es mayoría depende de a quién se pregunte. En la encuesta en línea de Pascal Wallisch, con 13 417 respuestas, entre el 56 y el 59% vio blanco y dorado, y lo que mejor predecía el color era si la persona creía que el vestido estaba a la sombra, es decir, bajo la luz azulada del cielo<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Wallisch, P. (2017). Illumination assumptions account for individual differences in the perceptual interpretation of a profoundly ambiguous stimulus in the color domain. Journal of Vision, 17(4), 5.">2</a>]</sup>.
 
@@ -262,11 +262,11 @@ print(f"  body {ratio[:2].mean(0).round(2)}, lace {ratio[2:].mean(0).round(2)}")
 <pre class="tfs-printed" markdown="0"><code>white/gold matches divided by blue/black ones, red green blue:
   body [1.79 1.55 1.1 ], lace [2.2  1.89 1.22]</code></pre>
 
-Ante los mismos píxeles, los dos grupos eligieron colores distintos. Los del azul y negro dieron a la tela un azul saturado y al encaje un marrón oscuro. Los del blanco y dorado, a la tela un blanco pálido, algo lila, y al encaje un ocre.
+Ante los mismos píxeles, los dos grupos eligieron colores distintos. Quienes vieron el vestido azul y negro eligieron un azul saturado para la tela y un marrón oscuro para el encaje. Quienes lo vieron blanco y dorado eligieron un blanco pálido, algo lila, para la tela y un ocre para el encaje.
 
-Si se dividen canal por canal unos colores entre otros, los del blanco y dorado salen más claros en los tres canales, y donde menos, en el azul, como si a la imagen le hubieran quitado un velo azulado.
+Si se dividen, canal por canal, los colores del grupo blanco y dorado entre los del grupo azul y negro, los primeros resultan más claros en los tres canales. Donde menos se nota la diferencia es en el azul, como si a la imagen le hubieran quitado un velo azulado.
 
-Si lo que se ve depende de una conjetura sobre la luz, con una pista sobre la luz debería cambiar. Para eso sirven las dos fotos retocadas. Los investigadores solo clasificaron las descripciones libres de la foto original. Nosotros clasificamos las de las tres fotos con una regla de palabras clave y, antes de fiarnos de ella, la cotejamos con las etiquetas que ellos pusieron.
+Si lo que se ve depende de una conjetura sobre la luz, debería cambiar en cuanto haya una pista sobre ella. Para eso sirven las dos fotos retocadas. Los investigadores solo clasificaron las descripciones libres de la foto original. Nosotros clasificamos las descripciones de las tres fotos con una regla de palabras clave y, antes de fiarnos de la regla, la cotejamos con las etiquetas de los investigadores.
 
 ```python
 def classify(text):
@@ -313,9 +313,9 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">blue/black</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">other</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">white/gold</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">62.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">35.30</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">88.50</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">88.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.40</td></tr></tbody></table></div>
 
-La regla coincide con los investigadores en el 98,6% de las descripciones originales, y con eso basta para usarla en las fotos retocadas. Ahí la luz decide el vestido. Con luz fría en la escena, el 88,5% de esas mismas personas ve blanco y dorado; con luz cálida, el 88,6% ve azul y negro.
+La regla coincide con los investigadores en el 98,6% de las descripciones originales, y con eso basta para usarla en las fotos retocadas. En ellas la luz decide de qué color se ve el vestido. Con luz fría en la escena, el 88,5% de esas mismas personas ve blanco y dorado; con luz cálida, el 88,6% ve azul y negro.
 
-De una versión a otra el vestido es el mismo. Cambia lo que se sabe de la luz, y con ello el trabajo que le queda a la expectativa. La foto original no aclara nada, de modo que cada cual adivina según lo que espera, y la multitud se parte en dos.
+El vestido es el mismo en todas las versiones. Solo cambia lo que se sabe de la luz y, con ello, lo que tiene que aportar la expectativa. La foto original no aclara nada sobre la luz, de modo que cada cual la adivina según lo que espera, y el público se divide en dos.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para psicólogos</p>
@@ -326,13 +326,13 @@ La regla de palabras clave es tosca. Cuenta como blanco y dorado cualquier descr
 ## 3. Con datos débiles manda lo esperado
 {: id="3-weak-evidence-leans-on-the-prior"}
 
-Que lo esperado tira de nuestros juicios se sabe en psicología desde hace tiempo. En 1910 Harry Hollingworth anotó que los juicios *«de tiempo, peso, fuerza, brillo, amplitud del movimiento, longitud, superficie y tamaño de los ángulos han mostrado todos la misma tendencia a gravitar hacia una magnitud media»*<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Hollingworth, H. L. (1910). The central tendency of judgment. Journal of Philosophy, Psychology and Scientific Methods, 7(17), 461–469.">3</a>]</sup>.
+La psicología sabe desde hace tiempo que lo esperado atrae nuestros juicios. En 1910 Harry Hollingworth anotó que los juicios *«de tiempo, peso, fuerza, brillo, amplitud del movimiento, longitud, superficie y tamaño de los ángulos han mostrado todos la misma tendencia a gravitar hacia una magnitud media»*<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Hollingworth, H. L. (1910). The central tendency of judgment. Journal of Philosophy, Psychology and Scientific Methods, 7(17), 461–469.">3</a>]</sup>.
 
-Un siglo después Mehrdad Jazayeri y Michael Shadlen pidieron a la gente que midiera intervalos de tiempo, y un observador bayesiano explicó a la vez ese tirón y la variabilidad de las respuestas<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Jazayeri, M., &amp; Shadlen, M. N. (2010). Temporal context calibrates interval timing. Nature Neuroscience, 13(8), 1020–1026.">4</a>]</sup>.
+Un siglo después Mehrdad Jazayeri y Michael Shadlen pidieron a la gente que midiera intervalos de tiempo, y un observador bayesiano explicó a la vez esa atracción y la variabilidad de las respuestas<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Jazayeri, M., &amp; Shadlen, M. N. (2010). Temporal context calibrates interval timing. Nature Neuroscience, 13(8), 1020–1026.">4</a>]</sup>.
 
-La tesis bayesiana habla de cantidades: cuanto peores sean los datos, más debe pesar la expectativa. Yang Xiang, Thomas Graeber, Benjamin Enke y Samuel Gershman lo pusieron a prueba con 300 personas que calcularon a ojo, 240 veces cada una, cuántos puntos había en una pantalla<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Xiang, Y., Graeber, T., Enke, B., &amp; Gershman, S. J. (2021). Confidence and central tendency in perceptual judgment. Attention, Perception, &amp; Psychophysics, 83(7), 3024–3034.">5</a>]</sup>.
+La tesis bayesiana habla de cantidades: cuanto peores sean los datos, más debe pesar la expectativa. Yang Xiang, Thomas Graeber, Benjamin Enke y Samuel Gershman la pusieron a prueba con 300 personas que calcularon a ojo, 240 veces cada una, cuántos puntos había en una pantalla<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Xiang, Y., Graeber, T., Enke, B., &amp; Gershman, S. J. (2021). Confidence and central tendency in perceptual judgment. Attention, Perception, &amp; Psychophysics, 83(7), 3024–3034.">5</a>]</sup>.
 
-En su experimento la expectativa viene dada. Cada bloque de 40 ensayos tenía su propia media, entre 30 y 50 puntos, y al empezar el bloque se le decía al participante; el número de puntos de cada nube se apartaba de ella en ±15 como mucho.
+En su experimento la expectativa forma parte del diseño. Cada bloque de 40 ensayos tenía su propia media, entre 30 y 50 puntos, que se comunicaba al participante al empezar; el número de puntos de cada nube se apartaba de esa media en ±15 como mucho.
 
 Cada nube duraba en pantalla 100 ms o 2000 ms, y las dos duraciones salían mezcladas al azar. Los datos están en la Confidence Database con licencia CC0<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Rahnev, D., Desender, K., Lee, A. L. F., et al. (2020). The Confidence Database. Nature Human Behaviour, 4, 317–325. Data: OSF s46pr, CC0.">6</a>]</sup>.
 
@@ -373,13 +373,13 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>300 people, 71,384 estimates
 prior spread 8.94 dots</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/03/es/output-02.png" alt="Cuanto más corto el vistazo, más tira la media. Puntos que dijo la gente según los que había, contados unos y otros desde la media del bloque. Con 100 ms en pantalla la recta tiene una pendiente de 0,53 y con 2000 ms, de 0,74; la diagonal discontinua marca las respuestas perfectas. En el centro del gráfico las dos rectas pasan por debajo del cero" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/03/es/output-02.png" alt="Cuanto más corto el vistazo, más pesa la media. El gráfico compara los puntos que dijo la gente con los que había, medidos unos y otros respecto a la media del bloque. Con 100 ms en pantalla la recta tiene una pendiente de 0,53 y con 2000 ms, de 0,74; la diagonal discontinua marca las respuestas perfectas. En el centro del gráfico las dos rectas pasan por debajo del cero" loading="lazy">
 
-Las dos rectas están más tumbadas que la diagonal, así que la media anunciada tira de las respuestas, al menos en promedio. Con 100 ms tira mucho más. La pendiente es entonces de 0,53, frente a 0,74 con dos segundos.
+Las dos rectas tienen menos pendiente que la diagonal, así que, en promedio, las respuestas se acercan a la media anunciada. Con 100 ms se acercan mucho más. La pendiente es entonces de 0,53, frente a 0,74 con dos segundos.
 
-Una pendiente de 0,53 quiere decir que 10 puntos de más en la pantalla suman a la respuesta solo unos 5. En el centro, además, las dos rectas pasan algo por debajo del cero. La gente cuenta de menos, y más si solo ha podido echar un vistazo.
+Una pendiente de 0,53 quiere decir que 10 puntos de más en la pantalla suman a la respuesta solo unos 5. En el centro, además, las dos rectas pasan algo por debajo del cero. La gente dice menos puntos de los que hay, sobre todo cuando solo ha podido echar un vistazo.
 
-Un observador bayesiano predice algo más preciso que «a menos tiempo, más tirón». La pendiente es el peso $$w$$, y de $$w$$ se deduce el ruido de la medición, $$\sigma_m = \sigma_p\sqrt{(1-w)/w}$$.
+Un observador bayesiano predice algo más preciso que «con menos tiempo pesa más la media». La pendiente es el peso $$w$$, y de $$w$$ se deduce el ruido de la medición, $$\sigma_m = \sigma_p\sqrt{(1-w)/w}$$.
 
 De ese ruido se deduce, a su vez, cuánto deben dispersarse las respuestas alrededor de la recta, $$w\,\sigma_m$$. Podemos ajustar $$w$$ para cada persona y cada duración y comparar la dispersión prevista con la que hubo de verdad.
 
@@ -416,26 +416,26 @@ for duration, g in fits.groupby("duration"):
 100 ms: correlation between a person&#x27;s weight and their scatter +0.11
 2000 ms: correlation between a person&#x27;s weight and their scatter +0.19</code></pre>
 
-El sentido del efecto se cumple persona por persona. De las 274 con un ajuste válido en las dos duraciones, el 93% se apoya más en la media cuando ha visto los puntos poco tiempo. La aritmética se cumple peor.
+La dirección del efecto se confirma persona por persona. De las 274 con un ajuste válido en las dos duraciones, el 93% se apoya más en la media cuando ha visto los puntos poco tiempo. Las cantidades encajan peor.
 
-Con 100 ms, un peso mediano de 0,52 implica un ruido de medición de 8,7 puntos y una dispersión de 4,4 alrededor de la recta, pero la dispersión real es de 6,3. Con 2000 ms la teoría dice 4,0 y los datos, 5,6. La gente tiene más ruido del que cabría deducir de su apego a la media, como pasaría si una parte se añadiera después de la inferencia, al teclear el número.
+Con 100 ms, un peso mediano de 0,52 implica un ruido de medición de 8,7 puntos y una dispersión de 4,4 alrededor de la recta, pero la dispersión real es de 6,3. Con 2000 ms la teoría dice 4,0 y los datos, 5,6. Las respuestas tienen más ruido del que cabría deducir de cuánto se acercan a la media, como ocurriría si una parte del ruido se añadiera después de la inferencia, al teclear el número.
 
-Entre individuos la predicción falla. Cuanto más ruidoso es un observador bayesiano, más debe apoyarse en la media. El peso de los sentidos y la dispersión tendrían que ir, por tanto, en direcciones contrarias, por lo menos en quienes se fían más de sus ojos que de lo anunciado, que con dos segundos son la mayoría. Pues van juntos, aunque sin mucho entusiasmo, con correlaciones de +0,11 y +0,19.
+Al comparar unas personas con otras, la predicción falla. Cuanto más ruidoso es un observador bayesiano, más debe apoyarse en la media. El peso de los sentidos y la dispersión deberían tener, por tanto, una correlación negativa, por lo menos entre quienes se fían más de sus ojos que de la media anunciada, que con dos segundos son la mayoría. La correlación es, en cambio, ligeramente positiva, de +0,11 con el vistazo corto y +0,19 con el largo.
 
-El observador describe bien a la persona media y cuenta poco sobre quién se apoya más en la expectativa. Xiang y sus colegas encontraron en los datos una señal individual mejor. En cada ensayo preguntaban a la persona cuánta seguridad tenía en su respuesta, y por esa confianza sí se podía saber con cuánta fuerza tiraba de ella la media.
+El observador describe bien a la persona media y dice poco sobre quién se apoya más en la expectativa. Xiang y sus colegas encontraron en los datos una señal individual mejor. En cada ensayo preguntaban a la persona cuánta seguridad tenía en su respuesta, y esa confianza sí indicaba cuánto se acercaba a la media.
 
 ## 4. El cerebro espera que todo vaya despacio
 {: id="4-a-prior-for-slow-motion"}
 
-Con la velocidad el caso es más limpio. Aquí nadie anuncia lo que hay que esperar, y la expectativa tiene que salir de toda una vida viendo moverse las cosas.
+Con la velocidad el caso es más limpio. Aquí nadie anuncia lo que hay que esperar, así que la expectativa tiene que salir de toda una vida viendo moverse las cosas.
 
-Yair Weiss, Eero Simoncelli y Edward Adelson propusieron en 2002 que el sistema visual cuenta con que *«los movimientos lentos son más probables que los rápidos»*, y mostraron que esa única suposición basta para explicar una larga lista de ilusiones de movimiento<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Weiss, Y., Simoncelli, E. P., &amp; Adelson, E. H. (2002). Motion illusions as optimal percepts. Nature Neuroscience, 5(6), 598–604.">7</a>]</sup>.
+Yair Weiss, Eero Simoncelli y Edward Adelson propusieron en 2002 que el sistema visual supone que *«los movimientos lentos son más probables que los rápidos»*, y mostraron que esa única suposición basta para explicar una larga lista de ilusiones de movimiento<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Weiss, Y., Simoncelli, E. P., &amp; Adelson, E. H. (2002). Motion illusions as optimal percepts. Nature Neuroscience, 5(6), 598–604.">7</a>]</sup>.
 
 La predicción más conocida es que un patrón tenue, de poco contraste, parece más lento que uno nítido que se mueve a la misma velocidad, porque con datos débiles pesa más la expectativa de lentitud. Peter Thompson ya lo había medido en 1982, con movimientos lentos ([Thompson, 1982](https://doi.org/10.1016/0042-6989(82)90153-5)).
 
 Alan Stocker y Eero Simoncelli le dieron la vuelta al argumento y midieron la propia expectativa a partir de la conducta<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Stocker, A. A., &amp; Simoncelli, E. P. (2006). Noise characteristics and prior expectations in human visual speed perception. Nature Neuroscience, 9(4), 578–585.">8</a>]</sup>. Cinco personas miraron, uno al lado del otro, dos patrones en movimiento, el de referencia y el de prueba, con contrastes distintos, y dijeron cuál iba más rápido. Lo hicieron 24 480 veces entre todas.
 
-El laboratorio de Stocker subió los ensayos en bruto a GitHub junto con un artículo posterior<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Zhang, L.-Q., &amp; Stocker, A. A. (2022). Prior expectations in visual speed perception predict encoding characteristics of neurons in area MT. Journal of Neuroscience, 42(14), 2951–2962. Data: cpc-lab-stocker/SpeedPrior2021.">9</a>]</sup>. El repositorio no tiene licencia, así que el notebook descarga los archivos y no se los enseña a nadie.
+El laboratorio de Stocker subió los ensayos en bruto a GitHub junto con un artículo posterior<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Zhang, L.-Q., &amp; Stocker, A. A. (2022). Prior expectations in visual speed perception predict encoding characteristics of neurons in area MT. Journal of Neuroscience, 42(14), 2951–2962. Data: cpc-lab-stocker/SpeedPrior2021.">9</a>]</sup>. El repositorio no tiene licencia, así que el notebook descarga los archivos y no los redistribuye.
 
 ```python
 STOCKER = "https://raw.githubusercontent.com/cpc-lab-stocker/Speed_Prior_2021/main"
@@ -477,13 +477,13 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">share &#x27;test looked faster&#x27;</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.39</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.39</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.44</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.48</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td></tr></tbody></table></div>
 
-El efecto se ve antes de ajustar ningún modelo. Con el patrón de referencia a un contraste de 0,5 y el de prueba más o menos a la misma velocidad, la primera persona dijo que el de prueba iba más rápido el 39% de las veces cuando su contraste era el más bajo y el 51% cuando era el más alto. Lo tenue parece más lento.
+El efecto se ve antes de ajustar ningún modelo. Con el patrón de referencia a un contraste de 0,5 y el de prueba más o menos a la misma velocidad, la primera persona dijo que el de prueba iba más rápido el 39% de las veces cuando su contraste era el más bajo y el 51% cuando era el más alto. El patrón tenue parece más lento.
 
-El modelo del observador trabaja con el logaritmo de la velocidad, porque ahí el ruido del sistema visual es más o menos constante. Un patrón de contraste $$c$$ da una medición con una dispersión $$\sigma(c)$$, que crece cuando el contraste baja. Cerca de una velocidad de referencia, el logaritmo de la distribución a priori se parece a una recta de pendiente $$a$$; si se espera lo lento, $$a < 0$$. En la distribución a posteriori cada estimación se desplaza entonces en $$a\,\sigma(c)^2$$, y el patrón más ruidoso es el que más se corre hacia lo lento. La probabilidad de que el patrón de prueba parezca más rápido es
+El modelo del observador trabaja con el logaritmo de la velocidad, porque ahí el ruido del sistema visual es más o menos constante. Un patrón de contraste $$c$$ da una medición con una dispersión $$\sigma(c)$$, que crece cuando el contraste baja. Cerca de una velocidad de referencia, el logaritmo de la distribución a priori se parece a una recta de pendiente $$a$$; si se espera un movimiento lento, $$a < 0$$. En la distribución a posteriori cada estimación se desplaza entonces en $$a\,\sigma(c)^2$$, y el patrón más ruidoso es el que más se desplaza hacia las velocidades bajas. La probabilidad de que el patrón de prueba parezca más rápido es
 
 $$P(\text{más rápido}) = \Phi\!\left(\frac{\log v_t - \log v_r + a\,(\sigma_t^2 - \sigma_r^2)}{\sqrt{\sigma_t^2 + \sigma_r^2}}\right).$$
 
-Para cada persona ajustamos, por máxima verosimilitud, un nivel de ruido por contraste y una pendiente por velocidad de referencia. Después integramos las pendientes y con eso recuperamos la distribución a priori.
+Para cada persona, salvo la número 3, que solo vio dos contrastes, ajustamos, por máxima verosimilitud, un nivel de ruido por contraste y una pendiente por velocidad de referencia. Después integramos las pendientes y con eso recuperamos la distribución a priori.
 
 ```python
 def fit_speed(t):
@@ -546,13 +546,13 @@ table(
 
 En las cuatro personas el ruido ajustado baja a medida que el contraste sube, con un pequeño repunte al final en una de ellas. Un patrón tenue se mide con menos precisión. Las pendientes son negativas a casi todas las velocidades, así que la distribución recuperada cae a medida que la velocidad crece, y lo que el sistema visual espera es movimiento lento.
 
-En tres de las cuatro personas la caída es más brusca a las velocidades más bajas y luego se suaviza, lo que da una distribución con colas más pesadas que las de una gaussiana, como contaban Stocker y Simoncelli. En la otra, la número 5, se hace cada vez más brusca casi hasta el final.
+En tres de las cuatro personas la caída es más brusca a las velocidades más bajas y luego se suaviza, lo que da una distribución con colas más pesadas que las de una gaussiana, como habían descrito Stocker y Simoncelli. En la otra, la número 5, se hace cada vez más brusca casi hasta el final.
 
 De ahí sale la explicación de manual de por qué la niebla es peligrosa. Con poco contraste todo parece moverse más despacio, y los conductores aceleran sin darse cuenta<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Snowden, R. J., Stimpson, N., &amp; Ruddle, R. A. (1998). Speed perception fogs up as visibility drops. Nature, 392, 450.">10</a>]</sup>. Al volante el asunto resultó más interesante.
 
 Paolo Pretto y sus colegas sentaron a varios conductores en un simulador y solo encontraron el efecto de manual cuando el contraste bajaba por igual a todas las distancias, como a través de un parabrisas empañado. Los conductores iban entonces a 101 km/h, frente a los 85 con tiempo despejado.
 
-Con una niebla realista, en la que el contraste se pierde con la distancia, el mundo parecía ir más rápido, y ellos frenaban hasta 71 km/h<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Pretto, P., Bresciani, J.-P., Rainer, G., &amp; Bülthoff, H. H. (2012). Foggy perception slows us down. eLife, 1, e00031.">11</a>]</sup>. La expectativa era la misma en los dos casos, pero los datos llegaban con otra forma.
+Con una niebla realista, en la que el contraste se pierde con la distancia, el mundo parecía ir más rápido, y ellos frenaban hasta 71 km/h<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Pretto, P., Bresciani, J.-P., Rainer, G., &amp; Bülthoff, H. H. (2012). Foggy perception slows us down. eLife, 1, e00031.">11</a>]</sup>. La expectativa era la misma en los dos casos, y lo que cambió fue la forma de los datos.
 
 ## 5. Dos sentidos y una sola estimación
 {: id="5-two-senses-one-estimate"}
@@ -561,8 +561,8 @@ El mismo reparto de pesos funciona entre un sentido y otro. En 2002 Marc Ernst y
 
 El truco era un conflicto que nadie notó. La barra que veían y la que tocaban diferían en altura hasta en 6 mm. Para variar la fiabilidad de la vista, a la imagen se le añadía ruido de profundidad, desde el 0% hasta el 200% de los 3 cm que sobresalía la barra.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/03/es/cue-light.png" width="760" alt="Dos sentidos dan una sola estimación, más fina que la de cualquiera de los dos. Según Ernst y Banks (2002), la vista informa de la altura de una barra con algo de ruido y el tacto con más, y el cerebro promedia los dos según su precisión. La curva conjunta queda entre ambas, más cerca del sentido más fiable, y es más estrecha que las otras" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/03/es/cue-dark.png" width="760" alt="Dos sentidos dan una sola estimación, más fina que la de cualquiera de los dos. Según Ernst y Banks (2002), la vista informa de la altura de una barra con algo de ruido y el tacto con más, y el cerebro promedia los dos según su precisión. La curva conjunta queda entre ambas, más cerca del sentido más fiable, y es más estrecha que las otras" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/03/es/cue-light.png" width="760" alt="Dos sentidos dan una sola estimación, más precisa que la de cualquiera de los dos. Según Ernst y Banks (2002), la vista informa de la altura de una barra con algo de ruido y el tacto con más, y el cerebro promedia los dos según su precisión. La curva conjunta queda entre ambas, más cerca del sentido más fiable, y es más estrecha que las otras" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/03/es/cue-dark.png" width="760" alt="Dos sentidos dan una sola estimación, más precisa que la de cualquiera de los dos. Según Ernst y Banks (2002), la vista informa de la altura de una barra con algo de ruido y el tacto con más, y el cerebro promedia los dos según su precisión. La curva conjunta queda entre ambas, más cerca del sentido más fiable, y es más estrecha que las otras" loading="lazy">
 
 Los datos en bruto no son públicos, pero los umbrales están en el artículo, y con ellos se puede calcular la predicción que el experimento ponía a prueba. Con el tacto, el umbral de discriminación, la diferencia mínima que se llega a notar, era de unas 0,085 veces la altura de la barra, que medía 55 mm. Con la vista iba de 0,04 veces la altura sin ruido a 0,2 veces con un 200% de ruido. Los umbrales son proporcionales al ruido $$\sigma$$, y de ellos salen directamente los pesos.
 
@@ -587,16 +587,16 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">visual noise, %</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">vision, mm</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">touch, mm</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">weight on vision</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">both senses, mm</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.82</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">67</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.50</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">133</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.30</td></tr></tbody></table></div>
 
-Con la imagen limpia, un observador óptimo le da a la vista el 82% del peso. Con un 200% de ruido le deja el 15%, y manda el tacto.
+Con la imagen limpia, un observador óptimo le da a la vista el 82% del peso. Con un 200% de ruido le da solo el 15%, y pasa a dominar el tacto.
 
-La estimación conjunta siempre es al menos tan fina como la del mejor de los dos sentidos, y donde más se gana es donde los dos valen más o menos lo mismo. Con un 67% de ruido, entre ambos bajan el umbral de unos 5 mm a 3,5. Ernst y Banks midieron justo eso.
+La estimación conjunta siempre es al menos tan precisa como la del mejor de los dos sentidos, y la ganancia es mayor cuando los dos son más o menos igual de fiables. Con un 67% de ruido, los dos juntos bajan el umbral de unos 5 mm a 3,5. Ernst y Banks midieron exactamente ese patrón.
 
-A medida que el ruido crecía, sus participantes daban menos peso a la vista, y con los dos sentidos los umbrales quedaron cerca de estas predicciones. Eran cuatro personas, y ninguna se dio cuenta de que lo que veía y lo que tocaba no coincidían.
+A medida que el ruido crecía, sus participantes daban menos peso a la vista, y con los dos sentidos los umbrales quedaron cerca de estas predicciones. Participaron cuatro personas, y ninguna se dio cuenta de que lo que veía y lo que tocaba no coincidían.
 
 ## 6. El mundo enseña qué esperar
 {: id="6-priors-from-the-world-and-a-twist"}
 
-¿De dónde saca el cerebro sus expectativas? La respuesta obvia es que de la estadística del mundo en que vive. Tomemos la orientación de las líneas.
+¿De dónde saca el cerebro sus expectativas? La respuesta obvia es que las saca de la estadística del mundo en que vive. Tomemos la orientación de las líneas.
 
 En las fotografías, da igual si son de ciudades o de bosques, hay más bordes verticales y horizontales que oblicuos. Ahna Girshick, Michael Landy y Eero Simoncelli mostraron que, cuando la gente juzga una orientación, se guía por una expectativa que coincide con esa estadística<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Girshick, A. R., Landy, M. S., &amp; Simoncelli, E. P. (2011). Cardinal rules: visual orientation perception reflects knowledge of environmental statistics. Nature Neuroscience, 14(7), 926–932.">13</a>]</sup>.
 
@@ -634,7 +634,7 @@ print(
 
 <pre class="tfs-printed" markdown="0"><code>43.3% of edge energy within 10° of vertical or horizontal, against 22.2% if all orientations were equal</code></pre>
 
-Con esta distribución a priori y unas mediciones ruidosas, un observador bayesiano simple debería llevar cada orientación hacia la cardinal más cercana, es decir, la vertical o la horizontal, igual que las respuestas sobre los puntos se iban hacia su media. Los datos humanos dicen otra cosa.
+Con esta distribución a priori y unas mediciones ruidosas, un observador bayesiano simple debería desplazar cada orientación hacia la cardinal más cercana, es decir, la vertical o la horizontal, igual que las respuestas sobre los puntos se acercaban a su media. Los datos humanos dicen otra cosa.
 
 Cuando una persona ve una sola barra y reproduce su orientación, sus errores *se alejan* de la vertical y de la horizontal<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Referencia 14: Taylor, R., &amp; Bays, P. M. (2018). Efficient coding in visual working memory accounts for stimulus-specific variations in recall. Journal of Neuroscience, 38(32), 7132–7142. Data: OSF 2ghms, GPL-3.0.">14</a>]</sup>. Usamos los datos de Bays (2014), que Taylor y Bays compartieron con licencia GPL-3.0. Son ocho personas y unos 1800 ensayos con una sola barra.
 
@@ -723,21 +723,21 @@ measurement noise 10.2° (kappa 8.5), people&#x27;s errors spread 10.2°
 plain observer    correlation with people&#x27;s biases -0.90, people = -1.44 × model
 efficient coding  correlation with people&#x27;s biases +0.92, people = 1.11 × model</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/03/es/output-04.png" alt="Los bordes de las fotos se amontonan en la horizontal y la vertical, y los errores de la gente huyen de ellas. A la izquierda, la densidad de cada orientación en 24 fotografías comparada con un reparto uniforme, con picos en 0, 90 y 180 grados. A la derecha, el error medio según la orientación mostrada. Los puntos de las personas (Bays, 2014) siguen la curva de la codificación eficiente; la del observador bayesiano simple, discontinua, va en sentido contrario" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/03/es/output-04.png" alt="Los bordes de las fotos se concentran en la horizontal y la vertical, y los errores de la gente se alejan de ellas. A la izquierda, la densidad de cada orientación en 24 fotografías comparada con un reparto uniforme, con picos en 0, 90 y 180 grados. A la derecha, el error medio según la orientación mostrada. Los puntos de las personas (Bays, 2014) siguen la curva de la codificación eficiente; la del observador bayesiano simple, discontinua, va en sentido contrario" loading="lazy">
 
-En las fotografías, el 43,3% de la energía de los bordes está a menos de 10° de la vertical o la horizontal; si todas las orientaciones fueran igual de frecuentes, le tocaría el 22%. Los bordes más comunes de todos son los horizontales.
+En las fotografías, el 43,3% de la energía de los bordes está a menos de 10° de la vertical o la horizontal; si todas las orientaciones fueran igual de frecuentes, sería el 22%. Los bordes más comunes de todos son los horizontales.
 
-El observador bayesiano simple hace lo que le dicta su aritmética y lleva cada orientación hacia la cardinal más cercana. Nada más pasar la horizontal sus errores son negativos; poco antes de la vertical, positivos. La gente hace lo contrario.
+El observador bayesiano simple hace lo que le dicta su aritmética y desplaza cada orientación hacia la cardinal más cercana. Nada más pasar la horizontal sus errores son negativos; poco antes de la vertical, positivos. La gente hace lo contrario.
 
-Una barra inclinada 15° respecto a la horizontal se reproduce unos 6° más lejos de ella, y otra a la que le faltan 5° para la vertical se queda, en la respuesta, unos 4° más corta. La correlación entre lo que predice el observador simple y los sesgos humanos es de −0,90.
+Una barra inclinada 15° respecto a la horizontal se reproduce unos 6° más lejos de ella, y otra a la que le faltan 5° para la vertical, unos 4° más lejos de la vertical. La correlación entre lo que predice el observador simple y los sesgos humanos es de −0,90.
 
 Una lectura ingenua daría aquí por refutado el cerebro bayesiano. Xue-Xin Wei y Alan Stocker mostraron en 2015 que sobrevive, siempre que la expectativa dé forma también a las propias mediciones<sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Referencia 15: Wei, X.-X., &amp; Stocker, A. A. (2015). A Bayesian observer model constrained by efficient coding can explain &#x27;anti-Bayesian&#x27; percepts. Nature Neuroscience, 18(10), 1509–1517.">15</a>]</sup>.
 
-Un sistema visual que ve muchos bordes verticales y horizontales dedica más neuronas a esas orientaciones y las mide con más finura. Es el principio de la **codificación eficiente**.
+Un sistema visual que ve muchos bordes verticales y horizontales dedica más neuronas a esas orientaciones y las mide con más precisión. Es el principio de la **codificación eficiente**.
 
-El ruido deja entonces de ser parejo. Cerca de una orientación cardinal, la verosimilitud es estrecha por el lado de la cardinal y ancha por el otro, y eso empuja la distribución a posteriori lejos del pico de la distribución a priori.
+El ruido deja entonces de ser uniforme. Cerca de una orientación cardinal, la verosimilitud es estrecha por el lado de la cardinal y ancha por el otro, y eso empuja la distribución a posteriori lejos del pico de la distribución a priori.
 
-Démosle al observador esa codificación, con la misma distribución a priori sacada de las mismas fotos y un nivel de ruido que solo depende de cuánto se dispersan los errores de la gente. Sus sesgos cambian de signo. La correlación con los humanos es de +0,92, y hasta el tamaño sale casi bien, porque los sesgos de la gente son 1,11 veces los del modelo.
+Démosle al observador esa codificación, con la misma distribución a priori sacada de las mismas fotos y un nivel de ruido que solo depende de cuánto se dispersan los errores de la gente. Sus sesgos cambian de signo. La correlación con los humanos es de +0,92, y también el tamaño de los sesgos es casi el correcto, porque los de la gente son 1,11 veces los del modelo.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para ingenieros</p>
@@ -802,13 +802,13 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">helps most</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">neutral</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">misleads most</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60.40</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">82.30</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">73.20</td></tr></tbody></table></div>
 
-Cuando el contexto ayuda, la gente casi nunca falla. A plena fuerza se equivoca entre el 3 y el 5% de las veces. Cuando engaña, los errores crecen con la fuerza hasta llegar al 60% en los círculos de Ebbinghaus, al 73% en Ponzo y al 82% en Müller-Lyer, en promedio para todas las diferencias reales.
+Cuando el contexto ayuda, la gente casi nunca falla. Con la ilusión a plena fuerza se equivoca entre el 3 y el 5% de las veces. Cuando el contexto engaña, los errores crecen con la fuerza de la ilusión hasta llegar al 60% en los círculos de Ebbinghaus, al 73% en Ponzo y al 82% en Müller-Lyer, en promedio para todas las diferencias reales.
 
-Las buenas expectativas sobre la profundidad y el tamaño nos engañan con método. Cuanto más insiste el contexto, más a menudo le creemos.
+Las buenas expectativas sobre la profundidad y el tamaño nos engañan de manera sistemática. Cuanto más insiste el contexto, más a menudo le creemos.
 
-¿Tiene las mismas expectativas una máquina que ha aprendido de miles de millones de imágenes? Le enseñamos las mismas figuras a Qwen2-VL-7B, un modelo abierto de visión y lenguaje<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Referencia 18: Wang, P., Bai, S., Tan, S., et al. (2024). Qwen2-VL: enhancing vision-language model&#x27;s perception of the world at any resolution. arXiv. Weights: Qwen/Qwen2-VL-7B-Instruct, Apache 2.0.">18</a>]</sup>, comprimido a 4 bits para que quepa en una T4.
+¿Tiene las mismas expectativas una máquina que ha aprendido de miles de millones de imágenes? Le mostramos las mismas figuras a Qwen2-VL-7B, un modelo abierto de visión y lenguaje<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Referencia 18: Wang, P., Bai, S., Tan, S., et al. (2024). Qwen2-VL: enhancing vision-language model&#x27;s perception of the world at any resolution. arXiv. Weights: Qwen/Qwen2-VL-7B-Instruct, Apache 2.0.">18</a>]</sup>, comprimido a 4 bits para que quepa en una T4.
 
-Con cada imagen le hacemos la pregunta que contestaron las personas y medimos hacia qué respuesta se inclina y cuánto, es decir, la diferencia entre los logits de las dos palabras con las que puede empezar. Tomamos las quince fuerzas y las cuatro diferencias reales más grandes, en las que la gente casi siempre acertaba si no había ilusión.
+Con cada imagen le hacemos la pregunta que contestaron las personas y medimos hacia cuál de las dos respuestas se inclina y cuánto, es decir, la diferencia entre los logits de la primera palabra de cada una. Tomamos las quince fuerzas y las cuatro diferencias reales más grandes, en las que la gente casi siempre acertaba si no había ilusión.
 
 ```python
 # the images the people saw: every strength, the four largest differences, both sides
@@ -978,22 +978,22 @@ Ponzo        correlation of the model&#x27;s leaning with the true answer +0.09<
 
 Antes de comparar hay que saber dos cosas. La primera es que el modelo tiene la arraigada costumbre de nombrar la primera opción que se le ofrece. En promedio se inclina hacia «top» (arriba) o «left» (izquierda) entre 1,4 y 2,7 logits, sea cual sea la imagen.
 
-Un psicofísico lo llamaría sesgo de respuesta y lo descontaría antes de poner la nota. Nosotros hacemos lo mismo. Para calificar al modelo miramos si se inclina más o menos que su propia mediana.
+Un psicofísico lo llamaría sesgo de respuesta y lo descontaría antes de evaluar. Nosotros hacemos lo mismo, y para calificar al modelo miramos si se inclina más o menos que su propia mediana.
 
-La segunda es que esa inclinación sí tiene que ver con la respuesta correcta. Mucho en los círculos de Ebbinghaus (correlación de +0,86), menos en Müller-Lyer (+0,53) y casi nada en Ponzo (+0,09).
+La segunda es que esa inclinación sí tiene que ver con la respuesta correcta. La relación es fuerte en los círculos de Ebbinghaus (correlación de +0,86), menor en Müller-Lyer (+0,53) y casi nula en Ponzo (+0,09).
 
 Con las diferencias más grandes, la gente acierta el 97% de las veces si el contexto ayuda y, si engaña, entre el 61% (Müller-Lyer) y el 87% (Ebbinghaus). El modelo, descontado su sesgo, acierta en Ebbinghaus el 93% de las veces cuando el contexto ayuda y el 100% cuando engaña; en Müller-Lyer, el 39% y el 96%; en Ponzo, el 86% y el 11%.
 
-Al modelo también lo engaña el contexto, pero a su manera. A la ilusión de Ebbinghaus es inmune. En la de Müller-Lyer cae al revés, porque elige la línea equivocada sobre todo cuando las puntas están puestas del modo que *ayuda* a las personas.
+Al modelo también lo engaña el contexto, pero a su manera. A la ilusión de Ebbinghaus es inmune. En la de Müller-Lyer cae al revés, porque elige la línea equivocada sobre todo cuando las puntas están orientadas del modo que *ayuda* a las personas.
 
-Y el contexto de Ponzo, que con estas diferencias le cuesta a la gente más o menos una respuesta de cada siete, se adueña casi por completo de las del modelo, que apenas se fija en las líneas. El modelo tiene expectativas propias, distintas de las que usamos las personas.
+El contexto de Ponzo, que con estas diferencias hace fallar a la gente más o menos una vez de cada siete, decide casi por completo las respuestas del modelo, que apenas se fija en las líneas. El modelo tiene expectativas propias, distintas de las que usamos las personas.
 
-Un benchmark reciente encontró la misma brecha desde el otro lado. Los autores retocaron las ilusiones para que la respuesta habitual fuera falsa, y cinco grandes modelos de visión y lenguaje siguieron dando el 78% de las veces la que se sabían del manual<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Referencia 19: Vo, A., Nguyen, K.-N., Taesiri, M. R., et al. (2025). Vision language models are biased. arXiv.">19</a>]</sup>.
+Un benchmark reciente encontró la misma brecha desde el otro lado. Los autores retocaron las ilusiones para que la respuesta habitual fuera falsa, y cinco grandes modelos de visión y lenguaje siguieron dando el 78% de las veces la respuesta que conocían de los manuales<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Referencia 19: Vo, A., Nguyen, K.-N., Taesiri, M. R., et al. (2025). Vision language models are biased. arXiv.">19</a>]</sup>.
 
 ## 8. Oír lo que no suena
 {: id="8-hearing-what-isnt-there"}
 
-En 2001 Harald Merckelbach y Vincent van de Ven pidieron a 44 estudiantes que escucharan ruido blanco y pulsaran un botón si oían *White Christmas* en la voz de Bing Crosby, que, según les dijeron, a lo mejor sonaba muy bajito por debajo. No sonó nunca.
+En 2001 Harald Merckelbach y Vincent van de Ven pidieron a 44 estudiantes que escucharan ruido blanco y pulsaran un botón si oían *White Christmas* en la voz de Bing Crosby, que, según les dijeron, quizá sonaba muy baja de fondo. No sonó nunca.
 
 Catorce estudiantes, el 32%, pulsaron el botón al menos una vez ([Merckelbach & van de Ven, 2001](https://doi.org/10.1016/S0005-7916(01)00029-5)). Según la explicación bayesiana, la receta de una alucinación es justo esa, una expectativa fuerte y unos datos débiles y ruidosos.
 
@@ -1035,9 +1035,9 @@ print(
 &#x27;yes&#x27; on trials without a tone: 14.6%
 confidence (1 to 5) in a &#x27;yes&#x27; without a tone 2.44, with a tone 3.32</code></pre>
 
-Ante los tonos claros la gente dijo «sí» el 86% de las veces y ante los débiles, el 34%. Cuando no sonaba nada, lo dijo de todos modos en el 14,6% de los ensayos. De los tonos fantasma se fiaba menos que de los reales, con una seguridad de 2,44 frente a 3,32 en la escala de cinco puntos, pero aseguraba haberlos oído.
+Ante los tonos claros la gente dijo «sí» el 86% de las veces y ante los débiles, el 34%. Cuando no sonaba nada, lo dijo de todos modos en el 14,6% de los ensayos. La seguridad que declaraba era menor con los tonos fantasma que con los reales, 2,44 frente a 3,32 en la escala de cinco puntos, pero aun así decía haberlos oído.
 
-Según la lectura bayesiana, un tono fantasma debería ser más probable cuando la persona acaba de oír muchos, porque entonces espera otro. Y como hay gente que dice «sí» más que otra sin que las expectativas tengan nada que ver, comparamos a cada persona consigo misma.
+Según la lectura bayesiana, un tono fantasma debería ser más probable cuando la persona acaba de oír muchos tonos, porque entonces espera otro. Para no confundir ese efecto con el simple hecho de que unas personas dicen «sí» más que otras, comparamos a cada una consigo misma.
 
 En cada ensayo sin tono tomamos la proporción de «sí» que esa persona dio en los 15 ensayos anteriores, le restamos su propia media y ordenamos los ensayos por el resultado.
 
@@ -1064,7 +1064,7 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>{&#x27;much less&#x27;: 11.1, &#x27;less&#x27;: 11.9, &#x27;usual&#x27;: 13.4, &#x27;more&#x27;: 15.6, &#x27;much more&#x27;: 21.0}</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/03/es/output-07.png" alt="Los tonos fantasma siguen a la experiencia reciente. Porcentaje de «sí» en los ensayos sin tono según cuántos «sí» dio la persona en los últimos 15 ensayos, comparados con su propia media. Las cinco barras suben desde alrededor del 11%, cuando fueron muchos menos de lo habitual, hasta el 21%, cuando fueron muchos más" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/03/es/output-07.png" alt="Los tonos fantasma dependen de la experiencia reciente. Porcentaje de «sí» en los ensayos sin tono según cuántos «sí» dio la persona en los últimos 15 ensayos, comparados con su propia media. Las cinco barras suben desde alrededor del 11%, cuando fueron muchos menos de lo habitual, hasta el 21%, cuando fueron muchos más" loading="lazy">
 
 Los tonos fantasma dependen de lo que la persona acaba de oír. Tras una racha con muchos menos tonos de lo habitual, dijo haber oído uno en el 11,1% de los ensayos en silencio; tras una racha con muchos más, en el 21,0%. Los tonos recientes hacen esperar otro, y la expectativa llena el silencio.
 
@@ -1076,23 +1076,23 @@ Martin y sus colegas ajustaron a estos datos el filtro gaussiano jerárquico (HG
 
 Las expectativas fuertes intervienen también en un fenómeno común e inofensivo. De las personas de 40 años en adelante que tienen baja visión, alrededor de una de cada cinco tiene el síndrome de Charles Bonnet. Ven cosas que no están ahí, a menudo vívidas y detalladas, y saben que no están<sup class="cite">[<a href="#ref-24" id="cite-24" data-ref="24" aria-label="Referencia 24: Subhi, Y., Nielsen, M. A., Scott, D. A. R., Holm, L. S., &amp; Singh, A. (2022). Prevalence of Charles Bonnet syndrome in low vision: a systematic review and meta-analysis. Annals of Eye Science, 7, 12.">24</a>]</sup>.
 
-La explicación predictiva es que, cuando los ojos mandan poca información, las predicciones del propio sistema visual apenas tienen ante quién rendir cuentas.
+La explicación predictiva es que, cuando los ojos envían poca información, casi nada corrige las predicciones del propio sistema visual.
 
 ## 9. Una red que alucina
 {: id="9-a-network-that-hallucinates"}
 
-Una explicación convence más cuando uno mismo puede mover la perilla. Rajesh Rao y Dana Ballard propusieron en 1999 que la corteza funciona por **codificación predictiva**: *«las conexiones de retroalimentación que van de un área visual de orden superior a otra de orden inferior llevan predicciones de la actividad neuronal del nivel inferior, mientras que las conexiones hacia adelante llevan los errores residuales»*<sup class="cite">[<a href="#ref-25" id="cite-25" data-ref="25" aria-label="Referencia 25: Rao, R. P. N., &amp; Ballard, D. H. (1999). Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects. Nature Neuroscience, 2(1), 79–87.">25</a>]</sup>.
+Una explicación convence más cuando uno mismo puede ajustar sus parámetros. Rajesh Rao y Dana Ballard propusieron en 1999 que la corteza funciona por **codificación predictiva**: *«las conexiones de retroalimentación que van de un área visual de orden superior a otra de orden inferior llevan predicciones de la actividad neuronal del nivel inferior, mientras que las conexiones hacia adelante llevan los errores residuales»*<sup class="cite">[<a href="#ref-25" id="cite-25" data-ref="25" aria-label="Referencia 25: Rao, R. P. N., &amp; Ballard, D. H. (1999). Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects. Nature Neuroscience, 2(1), 79–87.">25</a>]</sup>.
 
 La percepción es el estado en el que las predicciones explican la entrada lo mejor que pueden, y cada error de predicción pesa según su precisión, igual que las dos fuentes de la sección 1.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/03/es/predictive-coding-light.png" width="760" alt="Las predicciones bajan y los errores suben. Una red de codificación predictiva con tres niveles: la cifra arriba, las causas ocultas en medio y los píxeles abajo. Cada nivel manda al de abajo una predicción, y el de abajo devuelve el error, lo que la predicción no supo explicar. El equilibrio lo ponen dos precisiones, cuánto se fía la red de su entrada y cuánto de su propia expectativa. Si la segunda se sube demasiado, la red ve lo que espera, diga lo que diga la entrada" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/03/es/predictive-coding-dark.png" width="760" alt="Las predicciones bajan y los errores suben. Una red de codificación predictiva con tres niveles: la cifra arriba, las causas ocultas en medio y los píxeles abajo. Cada nivel manda al de abajo una predicción, y el de abajo devuelve el error, lo que la predicción no supo explicar. El equilibrio lo ponen dos precisiones, cuánto se fía la red de su entrada y cuánto de su propia expectativa. Si la segunda se sube demasiado, la red ve lo que espera, diga lo que diga la entrada" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/03/es/predictive-coding-light.png" width="760" alt="Las predicciones bajan y los errores suben. Una red de codificación predictiva con tres niveles: la cifra arriba, las causas ocultas en medio y los píxeles abajo. Cada nivel envía al de abajo una predicción, y el de abajo devuelve el error, lo que la predicción no supo explicar. El equilibrio depende de dos precisiones, cuánto se fía la red de su entrada y cuánto de su propia expectativa. Si la segunda se sube demasiado, la red ve lo que espera, diga lo que diga la entrada" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/03/es/predictive-coding-dark.png" width="760" alt="Las predicciones bajan y los errores suben. Una red de codificación predictiva con tres niveles: la cifra arriba, las causas ocultas en medio y los píxeles abajo. Cada nivel envía al de abajo una predicción, y el de abajo devuelve el error, lo que la predicción no supo explicar. El equilibrio depende de dos precisiones, cuánto se fía la red de su entrada y cuánto de su propia expectativa. Si la segunda se sube demasiado, la red ve lo que espera, diga lo que diga la entrada" loading="lazy">
 
 Construimos una desde cero para cifras escritas a mano, con tres niveles: la cifra, 256 causas ocultas y los 784 píxeles. Las causas ocultas predicen los píxeles con los pesos $$W_1$$; la cifra predice las causas ocultas con $$W_2$$. Percibir es minimizar los errores de predicción al cuadrado, ponderados por su precisión,
 
 $$E = \frac{\pi_x}{2}\,\lVert x - W_1 \tanh(z)\rVert^2 + \frac{\pi_z}{2}\,\lVert z - W_2\,y\rVert^2$$
 
-con pasos de gradiente sobre las causas ocultas $$z$$; aprender es retocar los pesos para que se encojan los errores que queden. Cada retoque usa solo el error y la actividad en los dos extremos de una conexión, de modo que la retropropagación no hace falta en ninguna parte. $$\pi_x$$ es la precisión de los sentidos y $$\pi_z$$, la de la expectativa.
+con pasos de gradiente sobre las causas ocultas $$z$$; aprender es ajustar los pesos para reducir los errores que quedan. Cada ajuste usa solo el error y la actividad en los dos extremos de una conexión, de modo que la retropropagación no hace falta en ninguna parte. $$\pi_x$$ es la precisión de los sentidos y $$\pi_z$$, la de la expectativa.
 
 ```python
 def mnist(name, offset):
@@ -1171,9 +1171,9 @@ print(
 <pre class="tfs-printed" markdown="0"><code>trained in 8 s
 digits recognised by explaining them: 73.7%</code></pre>
 
-Después de tres pasadas por las 60 000 cifras de entrenamiento, que en una GPU son unos segundos, la red reconoce el 73,7% de las cifras nuevas, y lo hace buscando la explicación que deja menos error de predicción. Un clasificador entrenado con retropropagación llega mucho más lejos, cerca del 99%. A esta red nadie le pidió nunca que clasificara, solo que explicara.
+Después de tres pasadas por las 60 000 cifras de entrenamiento, que en una GPU son unos segundos, la red reconoce el 73,7% de las cifras nuevas, y lo hace buscando la explicación que deja menos error de predicción. Un clasificador entrenado con retropropagación llega mucho más lejos, cerca del 99%. A esta red nunca se le pidió que clasificara, solo que explicara.
 
-Primero, el lado útil de las expectativas fuertes. Tapamos la mitad inferior de cada cifra, le asignamos precisión cero y dejamos que la red se asiente.
+Primero, el lado útil de las expectativas fuertes. Tapamos la mitad inferior de cada cifra, le asignamos precisión cero y dejamos que la red se estabilice.
 
 ```python
 shown = test_images[:10].clone()
@@ -1263,7 +1263,7 @@ A medida que la expectativa gana precisión, de la entrada queda cada vez menos 
 
 Cada mancha se convierte en una cifra concreta, y manchas distintas dan cifras distintas, aquí un 5, un 7, un 6, un 2 y un 4. En la entrada no ha cambiado nada. Ha cambiado el equilibrio entre lo que la red espera y lo que le cuentan.
 
-Es la aritmética de la sección 1 metida en una red, y se parece a lo que vieron Pang y sus colegas en una red profunda de codificación predictiva. Al subir el peso de la retroalimentación, la red ve los bordes de un cuadrado ilusorio de Kanizsa; al quitarla, el cuadrado desaparece<sup class="cite">[<a href="#ref-26" id="cite-26" data-ref="26" aria-label="Referencia 26: Pang, Z., O&#x27;May, C. B., Choksi, B., &amp; VanRullen, R. (2021). Predictive coding feedback results in perceived illusory contours in a recurrent neural network. Neural Networks, 144, 164–175.">26</a>]</sup>.
+Es la aritmética de la sección 1 llevada a una red, y se parece a lo que vieron Pang y sus colegas en una red profunda de codificación predictiva. Al subir el peso de la retroalimentación, la red ve los bordes de un cuadrado ilusorio de Kanizsa; al quitarla, el cuadrado desaparece<sup class="cite">[<a href="#ref-26" id="cite-26" data-ref="26" aria-label="Referencia 26: Pang, Z., O&#x27;May, C. B., Choksi, B., &amp; VanRullen, R. (2021). Predictive coding feedback results in perceived illusory contours in a recurrent neural network. Neural Networks, 144, 164–175.">26</a>]</sup>.
 
 David Reichert, Peggy Seriès y Amos Storkey propusieron el mismo mecanismo para el síndrome de Charles Bonnet. Un modelo generativo al que se le va apagando la entrada sube su propia ganancia y empieza a producir imágenes<sup class="cite">[<a href="#ref-27" id="cite-27" data-ref="27" aria-label="Referencia 27: Reichert, D. P., Seriès, P., &amp; Storkey, A. J. (2013). Charles Bonnet syndrome: evidence for a generative model in the cortex? PLoS Computational Biology, 9(7), e1003134.">27</a>]</sup>.
 
@@ -1272,22 +1272,22 @@ David Reichert, Peggy Seriès y Amos Storkey propusieron el mismo mecanismo para
 
 La tesis que poníamos a prueba dice que percibir es hacer inferencia bayesiana. El cerebro combina lo que espera con lo que cuentan los sentidos, según lo fiable que sea cada cosa, y en los casos extremos de esa combinación aparecen las ilusiones y las alucinaciones.
 
-Tiene a su favor pruebas de muchas clases. Con una pista sobre la luz, nueve de cada diez personas ven el vestido en los colores que le corresponden. Con datos débiles las estimaciones se apoyan más en lo esperado, y le pasa al 93% de las personas a las que se pudo ajustar el modelo.
+Tiene a su favor pruebas de muchas clases. Con una pista sobre la luz, nueve de cada diez personas ven el vestido en los colores que corresponden a esa luz. Con datos débiles las estimaciones se apoyan más en lo esperado, y así ocurre en el 93% de las personas a las que se pudo ajustar el modelo.
 
-En los juicios de velocidad se lee una expectativa de lentitud, y entre la vista y el tacto el cerebro reparte el peso según su fiabilidad. Los tonos fantasma siguen a lo que la persona acaba de oír, y una red construida con la misma aritmética completa lo que no ve y alucina cuando espera demasiado.
+De los juicios de velocidad se deduce una expectativa de movimiento lento, y entre la vista y el tacto el cerebro reparte el peso según la fiabilidad de cada uno. Los tonos fantasma dependen de lo que la persona acaba de oír, y una red construida con la misma aritmética completa lo que no ve y alucina cuando espera demasiado.
 
-Las pruebas en contra son concretas. El observador que encaja con la persona media dice poco de cada individuo, porque los más ruidosos no se apoyan más en la expectativa. Con la orientación, el observador simple se equivoca de signo, y sin la codificación eficiente no hay quien lo salve.
+Las pruebas en contra son concretas. El observador que encaja con la persona media dice poco de cada individuo, porque los más ruidosos no se apoyan más en la expectativa. Con la orientación, el observador simple se equivoca de signo y necesita la codificación eficiente para acertar.
 
 En cuanto a las alucinaciones, las expectativas fuertes son una explicación con buenos apoyos, y las revisiones encuentran en la psicosis también expectativas débiles. Una historia bayesiana se puede ajustar a casi cualquier resultado una vez que se conoce, y esa es su debilidad tanto como su fuerza.
 
-Las pruebas que cuentan son aquellas en que los números salen antes de ajustar nada, como aquí los sesgos de orientación, predichos a partir de 24 fotografías y de lo que se dispersan los errores de la gente.
+Las pruebas que cuentan son aquellas en que los números salen antes de ajustar nada, como aquí los sesgos de orientación, predichos a partir de 24 fotografías y de la dispersión de los errores de la gente.
 
-La IA de hoy tiene esta capacidad *en parte*. Los modelos generativos completan lo que falta de una manera muy parecida a la de nuestra red, y sus alucinaciones recuerdan a unas expectativas con demasiado peso. Pero el modelo de visión y lenguaje que probamos no pondera la imagen y las expectativas como las personas. A una ilusión fue ciego, en otra cayó al revés y la tercera lo arrolló.
+La IA de hoy tiene esta capacidad *en parte*. Los modelos generativos completan lo que falta de una manera muy parecida a la de nuestra red, y sus alucinaciones recuerdan a unas expectativas con demasiado peso. Pero el modelo de visión y lenguaje que probamos no pondera la imagen y las expectativas como las personas. Una ilusión no le hizo efecto, en otra cayó al revés y la tercera lo dominó casi por completo.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para filósofos</p>
 
-Helmholtz llamó conclusión a la percepción, y la regla de Bayes hace exacta esa conclusión. También la hace incómoda. Si lo que uno ve es en parte lo que esperaba, dos personas pueden mirar la misma foto y ver bien las dos, cada una con sus expectativas. Eso enseñó el vestido, y las versiones de luz fría y cálida enseñaron que basta una sola pista sobre la luz para que vuelvan a ponerse de acuerdo.
+Helmholtz llamó conclusión a la percepción, y la regla de Bayes hace exacta esa conclusión. También la hace incómoda. Si lo que uno ve es en parte lo que esperaba, dos personas pueden mirar la misma foto y ver bien las dos, cada una con sus expectativas. Eso mostró el vestido, y las versiones de luz fría y cálida mostraron que basta una sola pista sobre la luz para que vuelvan a ponerse de acuerdo.
 </div>
 
 La próxima lección sigue la señal visual por el cerebro hasta la vía ventral, que reconoce los objetos, y averigua cuál de los modelos de visión actuales se le parece más.

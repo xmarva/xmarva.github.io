@@ -18,18 +18,18 @@ toc:
 
 <p class="tfs-links"><strong>Transformers desde cero hasta producción</strong> · lección 5 de 10 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-05-what-llama-changed">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/05_llama.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">código en GitHub</a></p>
 
-Llama 3.1, la familia de modelos abiertos de Meta, llega hasta los 405 mil millones de parámetros. Su plano es el del Transformer de 2017, el que usted construyó en la lección 2, con un puñado de detalles cambiados.
+Llama 3.1, la familia de modelos abiertos de Meta, llega hasta los 405 mil millones de parámetros. Su diseño es el del Transformer de 2017, el que usted construyó en la lección 2, con un puñado de detalles cambiados.
 
 Para saber cuáles, no hace falta descargar dieciséis gigabytes de pesos. La configuración y los encabezados de los archivos de pesos lo cuentan todo:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/hero-light.png" width="760" alt="Llama 3.1 8B es mucho más grande que nuestro Transformer, pero en el diseño solo los separan cinco detalles. En Llama las cabezas comparten claves y valores por grupos, RMSNorm va antes de cada subcapa en lugar de LayerNorm después, SwiGLU ocupa el sitio de ReLU, las posiciones se dan con giros en lugar de sinusoides sumadas y no hay términos de sesgo" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/hero-dark.png" width="760" alt="Llama 3.1 8B es mucho más grande que nuestro Transformer, pero en el diseño solo los separan cinco detalles. En Llama las cabezas comparten claves y valores por grupos, RMSNorm va antes de cada subcapa en lugar de LayerNorm después, SwiGLU ocupa el sitio de ReLU, las posiciones se dan con giros en lugar de sinusoides sumadas y no hay términos de sesgo" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/hero-light.png" width="760" alt="Llama 3.1 8B es mucho más grande que nuestro Transformer, pero en el diseño solo los separan cinco detalles. En Llama las cabezas comparten claves y valores por grupos, RMSNorm va antes de cada subcapa en lugar de LayerNorm después, SwiGLU ocupa el sitio de ReLU, las posiciones se codifican con giros en lugar de sinusoides sumadas y no hay términos de sesgo" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/hero-dark.png" width="760" alt="Llama 3.1 8B es mucho más grande que nuestro Transformer, pero en el diseño solo los separan cinco detalles. En Llama las cabezas comparten claves y valores por grupos, RMSNorm va antes de cada subcapa en lugar de LayerNorm después, SwiGLU ocupa el sitio de ReLU, las posiciones se codifican con giros en lugar de sinusoides sumadas y no hay términos de sesgo" loading="lazy">
 
-En tamaño, Llama 3.1 8B nos supera unas ochocientas veces, y eso no sorprende a nadie. Del resto, el artículo de Meta habla con franqueza. Llama 3 «usa una arquitectura Transformer densa y estándar», y lo que mejora se debe «ante todo a que los datos son mejores y más variados y a que se entrena a mayor escala»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Llama Team, AI @ Meta (2024). The Llama 3 Herd of Models.">1</a>]</sup>.
+Llama 3.1 8B es unas ochocientas veces mayor que nuestro modelo, y eso no sorprende a nadie. El artículo de Meta habla del resto con franqueza: Llama 3 «usa una arquitectura Transformer densa y estándar», y lo que mejora se debe «ante todo a que los datos son mejores y más variados y a que se entrena a mayor escala»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Llama Team, AI @ Meta (2024). The Llama 3 Herd of Models.">1</a>]</sup>.
 
-Más interesantes son las cinco filas resaltadas. En cada una hay un cambio que ha sobrevivido a años de intentos de mejorar el Transformer, y son pocos los que pueden decir lo mismo. Un equipo de Google reescribió en un mismo código decenas de modificaciones publicadas, y con la mayoría no se notó ninguna diferencia real<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Narang, S. et al. (2021). Do Transformer Modifications Transfer Across Implementations and Applications?. EMNLP.">2</a>]</sup>.
+Las cinco filas resaltadas son más interesantes. Cada una recoge un cambio que ha sobrevivido a años de intentos de mejorar el Transformer, y la mayoría de esos intentos no sobrevivió. Un equipo de Google reimplementó en un mismo código decenas de modificaciones publicadas, y la mayoría no supuso ninguna diferencia real<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Narang, S. et al. (2021). Do Transformer Modifications Transfer Across Implementations and Applications?. EMNLP.">2</a>]</sup>.
 
-Por eso en esta lección no nos fiaremos de las decisiones de Llama. Las probaremos en nuestro propio traductor, una por una, entrenaremos cada versión con el mismo presupuesto y juzgaremos el resultado con las métricas y el bootstrap de la lección 4.
+Por eso en esta lección no daremos por buenas las decisiones de Llama. Las probaremos en nuestro propio traductor, una por una, entrenaremos cada versión con el mismo presupuesto y juzgaremos el resultado con las métricas y el bootstrap de la lección 4.
 
 Lo que le sirve a un chatbot de 7 mil millones de parámetros no tiene por qué servirle a un traductor de diez millones, y la única manera de saberlo es medir.
 
@@ -37,9 +37,9 @@ Lo que le sirve a un chatbot de 7 mil millones de parámetros no tiene por qué 
 
 1. Leer la configuración de Llama 3.1 y las formas de sus pesos sin descargar los pesos.
 2. Acelerar el entrenamiento con la atención fusionada, lo primero que cambia cualquier implementación moderna.
-3. Escribir pre-norm, RMSNorm, SwiGLU y las posiciones rotatorias (RoPE), cada pieza contrastada con una referencia.
-4. Entrenar una escalera de ablación de cinco modelos, cada uno a un cambio del anterior, y ver qué parte de sus conclusiones se deshace con otra semilla.
-5. Añadir una caché KV, entrenar el modelo final con la receta completa de la lección 3, compararlo con el de entonces y publicarlo.
+3. Escribir pre-norm, RMSNorm, SwiGLU y las posiciones rotatorias (RoPE), y comprobar cada pieza con una referencia.
+4. Entrenar una escalera de ablación, cinco modelos en los que cada uno añade un cambio al anterior, y ver qué parte de sus conclusiones no resiste un cambio de semilla.
+5. Añadir una caché KV, entrenar el modelo final con la receta completa de la lección 3, compararlo con el de aquella lección y publicarlo.
 
 **Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*.
 
@@ -48,7 +48,7 @@ El notebook descarga los datos y el tokenizador de la lección 1, el modelo de l
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -123,7 +123,7 @@ table(pd.DataFrame({"setting": FIELDS, "value": [str(llama[name]) for name in FI
 
 Los pesos se guardan en archivos **safetensors**, como los nuestros desde la lección 3. Cada archivo empieza con un encabezado donde constan el nombre, la forma y el tipo de todos los tensores, y el Hub puede servir solo ese encabezado.
 
-Bastan, pues, unas pocas solicitudes para conocer la forma de cada matriz de pesos. Esta es la primera de las 32 capas de Llama:
+Bastan unas pocas solicitudes para conocer la forma de cada matriz de pesos. Esta es la primera de las 32 capas de Llama:
 
 ```python
 metadata = get_safetensors_metadata(LLAMA)
@@ -148,27 +148,27 @@ bias tensors: 0</code></pre>
 
 Las formas se leen como una ficha técnica. La proyección de las consultas mide 4096 × 4096, o sea, 32 cabezas de 128 números.
 
-Las de las claves y los valores solo tienen 1024 de ancho, 8 cabezas de 128, así que cada cuatro cabezas de consulta comparten una de clave y una de valor. Es la **atención de consultas agrupadas** (GQA)<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Ainslie, J. et al. (2023). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. EMNLP.">3</a>]</sup>, y reduce a la cuarta parte lo que el modelo tiene que recordar de cada token mientras escribe (sección 11).
+Las proyecciones de las claves y los valores solo tienen 1024 de ancho, es decir, 8 cabezas de 128, así que cada cuatro cabezas de consulta comparten una de clave y una de valor. Es la **atención de consultas agrupadas** (GQA)<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Ainslie, J. et al. (2023). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. EMNLP.">3</a>]</sup>, y reduce a la cuarta parte lo que el modelo tiene que recordar de cada token mientras escribe (sección 11).
 
 La capa feed-forward tiene tres matrices, `gate`, `up` y `down`, señal de que es SwiGLU (sección 7). En cada capa hay dos normalizaciones, y cada una es un solo vector, una escala sin desplazamiento, como corresponde a RMSNorm (sección 6).
 
-Una va antes de la atención y la otra antes de la capa feed-forward. Los nombres lo delatan en cuanto se sabe que `post_attention` significa «después de la atención y antes de la feed-forward». Es pre-norm (sección 5). En ocho mil millones de parámetros no hay un solo término de sesgo. Tampoco aparece por ninguna parte una tabla de posiciones, porque RoPE las calcula (sección 8).
+Una va antes de la atención y la otra antes de la capa feed-forward. Los nombres lo dejan claro en cuanto se sabe que `post_attention` significa «después de la atención y antes de la feed-forward». Es pre-norm (sección 5). En ocho mil millones de parámetros no hay un solo término de sesgo. Tampoco hay ninguna tabla de posiciones, porque RoPE las calcula (sección 8).
 
 ## 2. El plan
 {: id="2-the-plan"}
 
 De todo eso adoptaremos cuatro cambios: pre-norm, RMSNorm, SwiGLU y RoPE. La atención de consultas agrupadas ahorra memoria cuando el modelo tiene muchas cabezas y contextos largos; con nuestras cuatro cabezas y frases de una docena de tokens no hay nada que ahorrar.
 
-Llama, además, se queda solo con el decodificador, porque lo suyo es continuar un texto. Un traductor lee primero la frase original entera, y por eso el nuestro conserva el codificador. Cada cambio entra en las dos mitades.
+Llama, además, conserva solo el decodificador, porque su tarea es continuar un texto. Un traductor lee primero la frase original entera, y por eso el nuestro conserva también el codificador. Cada cambio se aplica a las dos mitades.
 
 El método se llama **escalera de ablación**. Partimos del diseño de 2017 y vamos cambiando una sola cosa cada vez. Todos los modelos se entrenan durante el mismo número de pasos, con los mismos datos y desde la misma semilla.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/ladder-light.png" width="760" alt="Una escalera con un cambio en cada peldaño. Al diseño de 2017 se le añaden, uno tras otro, pre-norm, RMSNorm, SwiGLU y RoPE. Todos los modelos se entrenan con los mismos datos y el mismo presupuesto y se miden igual; el de 2017 se entrena dos veces, con dos semillas, para ver cuánto mueve las puntuaciones el puro azar" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/ladder-dark.png" width="760" alt="Una escalera con un cambio en cada peldaño. Al diseño de 2017 se le añaden, uno tras otro, pre-norm, RMSNorm, SwiGLU y RoPE. Todos los modelos se entrenan con los mismos datos y el mismo presupuesto y se miden igual; el de 2017 se entrena dos veces, con dos semillas, para ver cuánto mueve las puntuaciones el puro azar" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/ladder-light.png" width="760" alt="Una escalera con un cambio en cada peldaño. Al diseño de 2017 se le añaden, uno tras otro, pre-norm, RMSNorm, SwiGLU y RoPE. Todos los modelos se entrenan con los mismos datos y el mismo presupuesto y se miden igual; el de 2017 se entrena dos veces, con dos semillas, para ver cuánto varían las puntuaciones solo por azar" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/ladder-dark.png" width="760" alt="Una escalera con un cambio en cada peldaño. Al diseño de 2017 se le añaden, uno tras otro, pre-norm, RMSNorm, SwiGLU y RoPE. Todos los modelos se entrenan con los mismos datos y el mismo presupuesto y se miden igual; el de 2017 se entrena dos veces, con dos semillas, para ver cuánto varían las puntuaciones solo por azar" loading="lazy">
 
 Cada peldaño se distingue del anterior en un solo cambio, de modo que la diferencia entre vecinos se debe a ese cambio. O casi, porque los cambios pueden influir unos en otros y el orden de los peldaños lo hemos elegido nosotros.
 
-RMSNorm va detrás de pre-norm porque Llama lo usa en esa posición. Para probar todas las combinaciones harían falta dieciséis modelos, y una GPU gratuita da para seis entrenamientos.
+RMSNorm va después de pre-norm porque Llama lo usa en esa posición. Para probar todas las combinaciones harían falta dieciséis modelos, y una GPU gratuita da para seis entrenamientos.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -204,7 +204,7 @@ print("train:", len(train), "validation:", len(valid), "test:", len(test))
 
 <pre class="tfs-printed" markdown="0"><code>train: 508093 validation: 10370 test: 36385</code></pre>
 
-El bucle de entrenamiento de la lección 3 vive ahora en el paquete del curso, en `tfs.training`, y no ha cambiado: lotes de unos 6000 tokens con frases de longitud parecida, entropía cruzada con suavizado de etiquetas, Adam, recorte del gradiente y precisión mixta.
+El bucle de entrenamiento de la lección 3 está ahora en el paquete del curso, en `tfs.training`, y no ha cambiado: lotes de unos 6000 tokens con frases de longitud parecida, entropía cruzada con suavizado de etiquetas, Adam, recorte del gradiente y precisión mixta.
 
 ```python
 def encode_all(sentences):
@@ -238,9 +238,9 @@ La atención de la lección 2 da tres pasos, y en cada uno recorre la memoria de
 
 **FlashAttention**<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Dao, T. et al. (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. NeurIPS.">4</a>]</sup> calcula exactamente lo mismo, pero por bloques tan pequeños que caben en la memoria rápida del chip, y así la matriz de $$T \times T$$ no viaja nunca a la memoria lenta. El resultado es exacto; lo único que cambia es el orden de las operaciones.
 
-PyTorch reúne varias implementaciones de este tipo detrás de una sola función, `F.scaled_dot_product_attention`, y elige la más rápida que admita la GPU. FlashAttention pide una GPU más nueva que la T4. A la T4 le toca otra, pensada para gastar poca memoria, que también recorre la matriz por trozos.
+PyTorch reúne varias implementaciones de este tipo detrás de una sola función, `F.scaled_dot_product_attention`, y elige la más rápida que admita la GPU. FlashAttention necesita una GPU más nueva que la T4. En la T4 se usa otra implementación, pensada para gastar poca memoria, que también recorre la matriz por trozos.
 
-Esta es la atención de la lección 2 con un solo cambio. La máscara es ahora booleana, con `True` donde una posición se puede ver, tal como la espera la función fusionada. Detrás va la comprobación de que las dos calculan lo mismo:
+Esta es la atención de la lección 2 con un solo cambio. La máscara es ahora booleana, con `True` donde una posición se puede ver, tal como la espera la función fusionada. Después comprobamos que las dos calculan lo mismo:
 
 ```python
 def attention(q, k, v, mask=None):
@@ -260,7 +260,7 @@ print("largest difference:", (ours - fused).abs().max().item())
 
 <pre class="tfs-printed" markdown="0"><code>largest difference: 5.960464477539062e-07</code></pre>
 
-Iguales, salvo el redondeo. Cuánto más deprisa se entrena así lo mediremos en la sección 9, con el modelo completo.
+Son iguales, salvo por el redondeo. Cuánto acelera esto el entrenamiento lo mediremos en la sección 9, con el modelo completo.
 
 ## 5. Pre-norm
 {: id="5-pre-norm"}
@@ -274,18 +274,18 @@ $$F_l$$ es la subcapa, la de atención o la feed-forward. Si se desarrolla la ve
 
 $$x_L = x_0 + \sum_{l=0}^{L-1} F_l\big(\mathrm{Norm}(x_l)\big).$$
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/blocks-light.png" width="760" alt="En 2017 la normalización estaba en medio del camino; en Llama por ese camino solo hay sumas. A la izquierda, un bloque del codificador de 2017: autoatención, suma, LayerNorm, feed-forward con ReLU, suma y LayerNorm. A la derecha, el mismo bloque al estilo de Llama: RMSNorm, autoatención con giros según la posición, suma, RMSNorm, feed-forward SwiGLU y suma" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/blocks-dark.png" width="760" alt="En 2017 la normalización estaba en medio del camino; en Llama por ese camino solo hay sumas. A la izquierda, un bloque del codificador de 2017: autoatención, suma, LayerNorm, feed-forward con ReLU, suma y LayerNorm. A la derecha, el mismo bloque al estilo de Llama: RMSNorm, autoatención con giros según la posición, suma, RMSNorm, feed-forward SwiGLU y suma" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/blocks-light.png" width="760" alt="En 2017 la normalización estaba en medio del camino principal; en Llama ese camino solo tiene sumas. A la izquierda, un bloque del codificador de 2017: autoatención, suma, LayerNorm, feed-forward con ReLU, suma y LayerNorm. A la derecha, el mismo bloque al estilo de Llama: RMSNorm, autoatención con giros según la posición, suma, RMSNorm, feed-forward SwiGLU y suma" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/blocks-dark.png" width="760" alt="En 2017 la normalización estaba en medio del camino principal; en Llama ese camino solo tiene sumas. A la izquierda, un bloque del codificador de 2017: autoatención, suma, LayerNorm, feed-forward con ReLU, suma y LayerNorm. A la derecha, el mismo bloque al estilo de Llama: RMSNorm, autoatención con giros según la posición, suma, RMSNorm, feed-forward SwiGLU y suma" loading="lazy">
 
 ¿Y qué se gana con eso? El gradiente recorre los mismos caminos en sentido contrario. En pre-norm llega directo a cada capa, por la suma, mientras que en post-norm tiene que atravesar todas las normalizaciones que encuentra al bajar.
 
-[Xiong et al. (2020)](https://arxiv.org/abs/2002.04745) demostraron que, por culpa de esto, al principio del entrenamiento los gradientes de post-norm son mayores cerca de la salida, y que «usar una tasa de aprendizaje grande con esos gradientes vuelve inestable el entrenamiento».
+[Xiong et al. (2020)](https://arxiv.org/abs/2002.04745) demostraron que, por esta razón, al principio del entrenamiento los gradientes de post-norm son mayores cerca de la salida, y que «usar una tasa de aprendizaje grande con esos gradientes vuelve inestable el entrenamiento».
 
 Para eso estaba el calentamiento de la lección 3. Con pre-norm, según ellos, se entrena sin él. En la sección 10 lo comprobaremos.
 
 <p class="flow"><span>post-norm</span><span>los gradientes mayores están cerca de la salida</span><span>una tasa de aprendizaje grande es inestable</span><span>hace falta calentamiento</span></p>
 
-La historia tiene su gracia. Cinco meses después del artículo original, el código de sus propios autores, [tensor2tensor](https://github.com/tensorflow/tensor2tensor), adoptó pre-norm como opción por defecto.
+La historia es curiosa. Cinco meses después del artículo original, el código de sus propios autores, [tensor2tensor](https://github.com/tensorflow/tensor2tensor), adoptó pre-norm como opción por defecto.
 
 En ese código sigue un comentario de Noam Shazeer, uno de los autores, según el cual post-norm es «la versión publicada del Transformer» y pre-norm «parece mejor para los modelos que cuesta más entrenar, así que probablemente debería ser la opción por defecto». En 2019 GPT-2 llevó la normalización «a la entrada de cada subbloque», GPT-3 la dejó ahí y Llama se remite a GPT-3.
 
@@ -311,12 +311,12 @@ $$\mathrm{LayerNorm}(\mathbf{x}) = \mathbf{g} \odot \frac{\mathbf{x} - \mu}{\sqr
 
 $$\mu$$ y $$\sigma^2$$ son la media y la varianza de los $$d$$ números del propio vector, $$\epsilon$$ es una constante pequeña que evita dividir entre cero y $$\odot$$ es la multiplicación elemento a elemento. Un mismo vector con las dos normalizaciones:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/norms-light.png" width="760" alt="LayerNorm centra y escala; RMSNorm solo escala. A la izquierda, ocho números. LayerNorm les resta la media y los divide entre la desviación estándar, y quedan repartidos a los dos lados del cero. RMSNorm solo los divide entre la raíz de la media de los cuadrados, así que el dibujo encoge pero sigue por encima del cero" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/norms-dark.png" width="760" alt="LayerNorm centra y escala; RMSNorm solo escala. A la izquierda, ocho números. LayerNorm les resta la media y los divide entre la desviación estándar, y quedan repartidos a los dos lados del cero. RMSNorm solo los divide entre la raíz de la media de los cuadrados, así que el dibujo encoge pero sigue por encima del cero" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/norms-light.png" width="760" alt="LayerNorm centra y escala; RMSNorm solo escala. A la izquierda, ocho números. LayerNorm les resta la media y los divide entre la desviación estándar, y quedan repartidos a los dos lados del cero. RMSNorm solo los divide entre la raíz de la media de los cuadrados, así que las barras encogen, pero siguen por encima del cero" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/norms-dark.png" width="760" alt="LayerNorm centra y escala; RMSNorm solo escala. A la izquierda, ocho números. LayerNorm les resta la media y los divide entre la desviación estándar, y quedan repartidos a los dos lados del cero. RMSNorm solo los divide entre la raíz de la media de los cuadrados, así que las barras encogen, pero siguen por encima del cero" loading="lazy">
 
 Zhang y Sennrich apostaron a que LayerNorm funciona gracias al reescalado, que mantiene a raya el tamaño de los vectores, y a que el recentrado «es prescindible». Sin él se ahorran una media y una resta por vector.
 
-En un Transformer para traducir, el BLEU les salió a la par del de LayerNorm y el entrenamiento, cerca de un 7% más rápido; el «7%∼64%» de su resumen viene de otros modelos. Un siete por ciento es modesto. Pero en un modelo que se entrena durante meses en miles de GPU, lo modesto es mucho dinero.
+En un Transformer de traducción obtuvieron un BLEU a la par del de LayerNorm y un entrenamiento cerca de un 7% más rápido; el «7%∼64%» de su resumen viene de otros modelos. Un siete por ciento es modesto. Pero en un modelo que se entrena durante meses en miles de GPU, lo modesto es mucho dinero.
 
 Estas cuentas se hacen en float32 aunque lo demás vaya en media precisión, porque una suma de mil cuadrados es justo lo que float16 calcula mal (lección 3, sección 6).
 
@@ -346,13 +346,13 @@ print("RMSNorm agrees with torch.nn.RMSNorm")
 ## 7. SwiGLU
 {: id="7-swiglu"}
 
-La capa feed-forward de 2017 son dos matrices con una ReLU en medio. **SwiGLU**<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Shazeer, N. (2020). GLU Variants Improve Transformer.">6</a>]</sup> usa tres. Lo que sale de una pasa por una activación y se convierte en una **compuerta** que multiplica, elemento a elemento, lo que sale de otra; el producto va a la tercera:
+La capa feed-forward de 2017 son dos matrices con una ReLU en medio. **SwiGLU**<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Shazeer, N. (2020). GLU Variants Improve Transformer.">6</a>]</sup> usa tres. El resultado de la primera pasa por una activación y se convierte en una **compuerta** que multiplica, elemento a elemento, el resultado de la segunda; el producto pasa por la tercera:
 
 $$\mathrm{FFN}_{\text{ReLU}}(x) = \max(0,\, xW_1 + b_1)\, W_2 + b_2, \qquad
 \mathrm{FFN}_{\text{SwiGLU}}(x) = \big(\mathrm{SiLU}(xW_{\text{gate}}) \odot xW_{\text{up}}\big)\, W_{\text{down}}.$$
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/swiglu-light.png" width="760" alt="En SwiGLU una matriz decide cuánto deja pasar de otra. En 2017, x se multiplica por W₁, pasa por ReLU y se multiplica por W₂. En SwiGLU, x va a dos matrices a la vez; el resultado de la primera pasa por SiLU y hace de compuerta, se multiplica elemento a elemento por el de la segunda y el producto pasa por la tercera. Como son tres matrices en lugar de dos, cada una tiene dos tercios del ancho, y el número de pesos no cambia" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/swiglu-dark.png" width="760" alt="En SwiGLU una matriz decide cuánto deja pasar de otra. En 2017, x se multiplica por W₁, pasa por ReLU y se multiplica por W₂. En SwiGLU, x va a dos matrices a la vez; el resultado de la primera pasa por SiLU y hace de compuerta, se multiplica elemento a elemento por el de la segunda y el producto pasa por la tercera. Como son tres matrices en lugar de dos, cada una tiene dos tercios del ancho, y el número de pesos no cambia" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/swiglu-light.png" width="760" alt="En SwiGLU una matriz hace de compuerta de la otra. En 2017, x se multiplica por W₁, pasa por ReLU y se multiplica por W₂. En SwiGLU, x va a dos matrices a la vez; el resultado de la primera pasa por SiLU y se multiplica, elemento a elemento, por el de la segunda, y el producto pasa por la tercera. Como son tres matrices en lugar de dos, cada una tiene dos tercios del ancho, y el número de pesos no cambia" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/swiglu-dark.png" width="760" alt="En SwiGLU una matriz hace de compuerta de la otra. En 2017, x se multiplica por W₁, pasa por ReLU y se multiplica por W₂. En SwiGLU, x va a dos matrices a la vez; el resultado de la primera pasa por SiLU y se multiplica, elemento a elemento, por el de la segunda, y el producto pasa por la tercera. Como son tres matrices en lugar de dos, cada una tiene dos tercios del ancho, y el número de pesos no cambia" loading="lazy">
 
 La activación es **SiLU**, $$\mathrm{SiLU}(z) = z \cdot \sigma(z)$$, donde $$\sigma$$ es la sigmoide logística. En el artículo se llama Swish, y de ahí sale el nombre. Al lado de ReLU se ve así:
 
@@ -369,11 +369,11 @@ plt.show()
 print("smallest value of SiLU:", round(F.silu(z).min().item(), 3))
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/05/es/output-01.png" alt="Donde ReLU tiene una esquina, SiLU tiene una curva. Con z negativa la curva baja un poco de cero; con z positiva se va acercando a la recta de ReLU" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/05/es/output-01.png" alt="Donde ReLU tiene una esquina, SiLU tiene una curva. Con z negativa la curva baja un poco por debajo de cero; con z positiva se va acercando a la recta de ReLU" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>smallest value of SiLU: -0.278</code></pre>
 
-SiLU es una ReLU con la esquina limada: suave en todas partes, algo negativa cuando la entrada es negativa y casi igual a la entrada cuando esta es grande. Pero la activación es lo de menos. En la capa con ReLU, cada unidad oculta se enciende o se apaga según una sola proyección de la entrada. En SwiGLU una proyección decide, de forma gradual, cuánto deja pasar de otra.
+SiLU es una ReLU con la esquina limada: suave en todas partes, algo negativa cuando la entrada es negativa y casi igual a la entrada cuando esta es grande. Pero la activación es lo de menos. En la capa con ReLU, cada unidad oculta se enciende o se apaga según una sola proyección de la entrada. En SwiGLU una proyección decide, de forma gradual, qué parte de otra se deja pasar.
 
 Por qué habría de funcionar mejor no lo sabe nadie con exactitud, ni siquiera el autor, que termina así el artículo:
 
@@ -383,9 +383,9 @@ No ofrecemos ninguna explicación de por qué parecen funcionar estas arquitectu
 <cite>Noam Shazeer, GLU Variants Improve Transformer (2020)</cite>
 </blockquote>
 
-Con explicación o sin ella, fue uno de los pocos cambios que salieron vivos de la prueba de Narang et al., el equipo de Google del que hablé al principio.
+Con explicación o sin ella, fue uno de los pocos cambios que superaron la prueba de Narang et al., el equipo de Google del que hablé al principio.
 
-Tres matrices en lugar de dos serían más pesos. Para que la comparación sea justa, el ancho oculto se reduce a dos tercios del de la capa con ReLU, como en el artículo y en la primera LLaMA, y aquí se redondea a un múltiplo de 8, que es lo que les gusta a las GPU:
+Tres matrices en lugar de dos serían más pesos. Para que la comparación sea justa, el ancho oculto se reduce a dos tercios del de la capa con ReLU, como en el artículo y en la primera LLaMA, y aquí se redondea a un múltiplo de 8, que es lo que prefieren las GPU:
 
 ```python
 class SwiGLU(nn.Module):
@@ -424,7 +424,7 @@ print(f"SwiGLU, d_ff = {swiglu_width(1024)}:", parameters(SwiGLU(256, swiglu_wid
 <pre class="tfs-printed" markdown="0"><code>ReLU, d_ff = 1024: 525568
 SwiGLU, d_ff = 680: 522240</code></pre>
 
-La diferencia no llega al uno por ciento, con dos matrices de ancho completo frente a tres de dos tercios.
+La diferencia entre dos matrices de ancho completo y tres de dos tercios no llega al uno por ciento.
 
 ## 8. Las posiciones rotatorias
 {: id="8-rotary-position-embeddings"}
@@ -433,8 +433,8 @@ En la lección 2 le decíamos al modelo dónde estaba cada token sumándole al e
 
 **RoPE** (rotary position embedding)<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Su, J. et al. (2021). RoFormer: Enhanced Transformer with Rotary Position Embedding.">7</a>]</sup> no suma nada a los embeddings. Actúa dentro de la atención, donde, antes del producto escalar, gira cada consulta y cada clave un ángulo que crece con la posición del token.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/rope-light.png" width="760" alt="RoPE convierte la posición en un ángulo. La consulta del token en la posición m gira m veces θ, y la clave del token en la posición n gira n veces θ, de modo que el ángulo entre las dos depende solo de n − m. En los tres dibujos hay dos posiciones de distancia y el ángulo es el mismo, 107°, esté donde esté la pareja en la frase" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/rope-dark.png" width="760" alt="RoPE convierte la posición en un ángulo. La consulta del token en la posición m gira m veces θ, y la clave del token en la posición n gira n veces θ, de modo que el ángulo entre las dos depende solo de n − m. En los tres dibujos hay dos posiciones de distancia y el ángulo es el mismo, 107°, esté donde esté la pareja en la frase" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/rope-light.png" width="760" alt="RoPE convierte la posición en un ángulo. La consulta del token en la posición m gira m veces θ, y la clave del token en la posición n gira n veces θ, de modo que el ángulo entre las dos depende solo de n − m. En los tres dibujos hay dos posiciones de distancia y el ángulo es el mismo, 107°, estén donde estén los dos tokens en la frase" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/rope-dark.png" width="760" alt="RoPE convierte la posición en un ángulo. La consulta del token en la posición m gira m veces θ, y la clave del token en la posición n gira n veces θ, de modo que el ángulo entre las dos depende solo de n − m. En los tres dibujos hay dos posiciones de distancia y el ángulo es el mismo, 107°, estén donde estén los dos tokens en la frase" loading="lazy">
 
 Los $$d_k$$ números de una consulta o de una clave se reparten en parejas, y la pareja $$i$$ gira, como un punto en un plano, un ángulo $$m\theta_i$$ si el token está en la posición $$m$$:
 
@@ -451,7 +451,7 @@ R\big((n - m)\theta\big)\, k.$$
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-De las posiciones, a la puntuación de atención solo le llega $$n - m$$, la distancia entre los dos tokens. Es una posición **relativa** que la atención recibe ya hecha. Con las sinusoides de 2017 solo cabía esperar que el modelo la dedujera por su cuenta.
+La puntuación de atención depende de las posiciones solo a través de $$n - m$$, la distancia entre los dos tokens. Es una posición **relativa** que la atención recibe ya hecha. Con las sinusoides de 2017 solo cabía esperar que el modelo la dedujera por su cuenta.
 </div>
 
 Cada pareja gira a su velocidad. Con $$b = 10\,000$$, la primera avanza un radián por token y la última necesita decenas de miles de tokens para dar una vuelta. La vuelta completa de la pareja $$i$$ dura $$2\pi / \theta_i$$ tokens:
@@ -484,7 +484,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-02.png" alt="Cada pareja gira más despacio que la anterior. En horizontal, el número de la pareja; en vertical, en escala logarítmica, los tokens que tarda en dar una vuelta. En nuestro modelo van de unos pocos a decenas de miles; Llama 3.1 tiene el doble de parejas y la última tarda millones. La línea discontinua marca nuestra frase de entrenamiento más larga" loading="lazy">
 
-Mientras dura nuestra frase más larga, las parejas rápidas dan muchas vueltas y las lentas apenas arrancan. Entre todas distinguen las posiciones cercanas y también las lejanas, como las manecillas de un reloj. Llama tiene el doble de parejas y una base cincuenta veces mayor, con lo que la más lenta tarda millones de tokens en dar una vuelta. Así, en un contexto de muchos miles de tokens, dos posiciones muy separadas siguen recibiendo ángulos distintos.
+En nuestra frase más larga, las parejas rápidas dan muchas vueltas y las lentas apenas empiezan a girar. Entre todas distinguen las posiciones cercanas y también las lejanas, como las manecillas de un reloj. Llama tiene el doble de parejas y una base cincuenta veces mayor, con lo que la más lenta tarda millones de tokens en dar una vuelta. Así, en un contexto de muchos miles de tokens, dos posiciones muy separadas siguen recibiendo ángulos distintos.
 
 En código se giran todas las parejas a la vez. De cada consulta o clave se toman por un lado los números en posición par y por otro los de posición impar, y a cada pareja se le aplica su ángulo.
 
@@ -520,7 +520,7 @@ print("shift-invariant, and equal to the complex-number version")
 
 ¿Dónde se pone RoPE en un traductor? Llama solo tiene autoatención. En nuestro codificador, la autoatención compara tokens ingleses con tokens ingleses, y en el decodificador, rusos con rusos. Ahí RoPE hace lo mismo que en Llama.
 
-La atención cruzada compara una posición rusa con otra inglesa, en dos frases distintas, y la diferencia entre las dos no significa nada en particular. Por eso se queda sin giros y aprende qué palabra corresponde a cuál solo por el contenido. De eso es muy capaz, como se vio en los mapas de atención de la lección 3.
+La atención cruzada compara una posición rusa con otra inglesa, en dos frases distintas, y la diferencia entre las dos no significa nada en particular. Por eso la dejamos sin giros, para que aprenda qué palabra corresponde a cuál solo por el contenido. Los mapas de atención de la lección 3 mostraron que es capaz de hacerlo.
 
 ## 9. Un modelo con interruptores
 {: id="9-the-model-with-every-change-behind-a-switch"}
@@ -572,7 +572,7 @@ class Attention(nn.Module):
         return self.w_o(out.transpose(1, 2).reshape(batch, length, -1))
 ```
 
-Sigue el bloque, que sirve para el codificador y para el decodificador; el del decodificador lleva en medio la atención cruzada. Todas las subcapas pasan por la función `residual` de la sección 5.
+Después viene el bloque, que sirve para el codificador y para el decodificador; el del decodificador lleva en medio la atención cruzada. Todas las subcapas pasan por la función `residual` de la sección 5.
 
 ```python
 class Block(nn.Module):
@@ -690,7 +690,7 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">parameters</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2017</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9,625,600</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ pre-norm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9,626,624</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ RMSNorm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9,622,272</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ SwiGLU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9,602,304</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ RoPE</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9,602,304</td></tr></tbody></table></div>
 
-Pre-norm añade dos normalizaciones, RMSNorm les quita el desplazamiento, SwiGLU pesa casi lo mismo que ReLU, con menos de un uno por ciento de diferencia, y RoPE no elimina nada aprendido, porque las sinusoides nunca se aprendieron. Los tamaños son casi iguales, de modo que la escalera compara diseños.
+Pre-norm añade dos normalizaciones y RMSNorm les quita el desplazamiento. SwiGLU tiene casi los mismos parámetros que ReLU, con menos de un uno por ciento de diferencia, y RoPE no elimina nada aprendido, porque las sinusoides nunca se aprendieron. Los tamaños son casi iguales, de modo que la escalera compara diseños.
 
 Queda la prueba más exigente. La configuración de 2017 tiene que *ser* el modelo de la lección 3. Le cargamos los pesos que entrenamos allí y comparamos las salidas en un lote de frases de validación.
 
@@ -746,7 +746,7 @@ En nuestras frases, de una docena de tokens, ahorra muy poco, porque las matrice
 ### Primero, el calentamiento
 {: id="first-warm-up"}
 
-Según la sección 5, con pre-norm se entrena sin calentamiento. En la lección 3 vimos lo que le pasa sin él al diseño de 2017: con 1500 pasos a una tasa de aprendizaje alta y constante, la pérdida se atasca. Repitamos aquel experimento con el modelo pre-norm al lado:
+Según la sección 5, con pre-norm se entrena sin calentamiento. En la lección 3 vimos lo que le pasa al diseño de 2017 sin él: con 1500 pasos a una tasa de aprendizaje alta y constante, la pérdida se atasca. Repitamos aquel experimento con el modelo pre-norm al lado:
 
 ```python
 PEAK = 3e-3  # lesson 3's experiment
@@ -780,16 +780,16 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-03.png" alt="Sin calentamiento el modelo de 2017 se atasca y el de pre-norm aprende. Pérdida de entrenamiento suavizada a lo largo de 1500 pasos. La de 2017 sin calentamiento se queda cerca de 7, la de pre-norm baja hasta unos 4,5 y la de 2017 con calentamiento en 1000 pasos llega más abajo que las dos, a cerca de 3,3" loading="lazy">
 
-Sin calentamiento, el modelo de 2017 se queda atascado, como en la lección 3. El de pre-norm no, y su pérdida baja desde los primeros pasos, aunque se den a toda velocidad.
+Sin calentamiento, el modelo de 2017 se queda atascado, como en la lección 3. El de pre-norm no, y su pérdida baja desde los primeros pasos, que ya se dan con la tasa de aprendizaje completa.
 
-Va por detrás, eso sí, del modelo de 2017 *con* calentamiento. Pre-norm hace que calentar deje de ser necesario, pero no que deje de ser bueno.
+Queda, eso sí, por detrás del modelo de 2017 *con* calentamiento. Con pre-norm el calentamiento deja de ser necesario, pero sigue siendo útil.
 
 ### Cinco modelos con el mismo presupuesto
 {: id="five-models-one-budget"}
 
-Ahora cada modelo entrena el mismo número de pasos con los mismos lotes, el mismo calendario y la misma semilla. El calentamiento de la lección 3 dura casi cinco épocas, prácticamente lo que duran estos entrenamientos, y por eso usamos otro más corto. La tasa de aprendizaje llega al mismo pico que en la lección 3, pero en 1000 pasos, y después baja igual, como $$1/\sqrt{t}$$.
+Ahora cada modelo se entrena durante el mismo número de pasos, con los mismos lotes, el mismo calendario y la misma semilla. El calentamiento de la lección 3 dura casi cinco épocas, prácticamente lo que duran estos entrenamientos, y por eso usamos otro más corto. La tasa de aprendizaje llega al mismo pico que en la lección 3, pero en 1000 pasos, y después baja igual, como $$1/\sqrt{t}$$.
 
-Cinco épocas por modelo quedan lejos de las veinte de la lección 3. Es el trato habitual en una ablación. Se entrenan muchos modelos un rato, en lugar de uno a fondo, con la confianza de que lo que ayuda pronto seguirá ayudando después. En la sección 12 veremos si se cumple con el modelo final.
+Cinco épocas por modelo quedan lejos de las veinte de la lección 3. Es el compromiso habitual en una ablación: se entrenan muchos modelos durante poco tiempo, en lugar de uno a fondo, con la confianza de que lo que ayuda al principio seguirá ayudando después. En la sección 12 veremos si se cumple con el modelo final.
 
 ```python
 ABLATION_EPOCHS = 5 if not SMOKE else 1
@@ -861,11 +861,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-04.png" alt="Seis curvas que caen casi juntas. Pérdida de validación en cada una de las cinco épocas. Al final queda por debajo de todas «+ RoPE», el modelo con los cuatro cambios, y por encima, «+ pre-norm» y «+ RMSNorm»" loading="lazy">
 
-Las seis curvas caen a la par, y las diferencias al final son pequeñas. Mire también los minutos en la salida del programa. RMSNorm, SwiGLU y RoPE alargaron un poco el entrenamiento, cada uno por su lado.
+Las seis curvas caen a la par, y las diferencias al final son pequeñas. Mire también los minutos en la salida del programa. Cada uno de los tres últimos cambios, RMSNorm, SwiGLU y RoPE, alargó un poco el entrenamiento.
 
 Nuestros RMSNorm y RoPE constan de varias operaciones pequeñas, y cada una es un viaje aparte por la memoria de la GPU, justo lo que evita la atención fusionada. En producción estas operaciones también se fusionan.
 
-La pérdida de validación no dice cómo son las traducciones. Traduciremos con cada modelo una muestra de 5000 pares de prueba, con decodificación voraz, como al comparar modelos en la lección 4, y puntuaremos el resultado con las métricas de allí: BLEU y chrF, de sacreBLEU, con el que ya contrastamos los nuestros, y COMET, de `tfs.comet`, que es el código que escribimos en aquella lección. Antes comprobamos el paquete con las puntuaciones oficiales de entonces:
+La pérdida de validación no dice cómo son las traducciones. Con cada modelo traduciremos una muestra de 5000 pares de prueba, con decodificación voraz, como en la comparación de la lección 4, y puntuaremos el resultado con las mismas métricas: BLEU y chrF de sacreBLEU, con el que allí contrastamos los nuestros, y COMET de `tfs.comet`, que es el código que escribimos en aquella lección. Antes comprobamos el paquete con las mismas puntuaciones oficiales:
 
 ```python
 comet = Comet(device)
@@ -908,7 +908,7 @@ table(ladder_scores, digits=3)
 
 Lea primero la última fila, el diseño de 2017 entrenado otra vez con otra semilla. No ha cambiado nada más que el azar, y los dos entrenamientos se separan en COMET más o menos lo mismo que dos peldaños vecinos. Ni siquiera coinciden en la dirección, porque el segundo tiene peor pérdida y mejor COMET.
 
-Téngalo presente al leer el resto de la tabla. Pre-norm subió la pérdida y bajó COMET, que es el reparo de Wang et al. sobre los modelos poco profundos. RMSNorm dejó las dos cosas donde estaban, y no prometía más. SwiGLU y RoPE bajaron la pérdida y subieron COMET.
+Téngalo presente al leer el resto de la tabla. Pre-norm subió la pérdida y bajó COMET, justo lo que advertían Wang et al. de los modelos poco profundos. RMSNorm dejó las dos cosas donde estaban, y no prometía más. SwiGLU y RoPE bajaron la pérdida y subieron COMET.
 
 ¿Cuáles de estas diferencias son reales? Recurrimos al bootstrap pareado de la lección 4, y a COMET, que allí resultó la métrica menos ruidosa frase a frase. Cada modelo se compara con el de 2017 en los mismos mil conjuntos de prueba remuestreados.
 
@@ -938,13 +938,13 @@ table(pd.DataFrame(rows), digits=4)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model − 2017</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">COMET difference</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">95% of draws from</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">to</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">better in</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ pre-norm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0070</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0102</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0036</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ RMSNorm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0071</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0103</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0039</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ SwiGLU</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0035</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.0001</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0071</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">97%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">+ RoPE</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0065</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0031</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0098</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2017, another seed</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0069</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0037</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0104</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr></tbody></table></div>
 
-El bootstrap está seguro de casi todas las filas, incluida la que no puede significar nada. Según él, el segundo entrenamiento del diseño de 2017 es mejor que el primero en todos los sorteos, y por un margen parecido al del peldaño de RoPE.
+El bootstrap está seguro de casi todas las filas, incluida la que no puede significar nada. Según él, el segundo entrenamiento del diseño de 2017 es mejor que el primero en todas las muestras, y por un margen parecido al del peldaño de RoPE.
 
-El bootstrap no se equivoca. Lo que sortea son las frases de prueba, mientras los modelos entrenados se quedan fijos, y por eso contesta a una pregunta más modesta: ¿cambiarían de puesto estos mismos modelos con otro conjunto de prueba?
+El bootstrap no se equivoca. Remuestrea las frases de prueba y deja fijos los modelos ya entrenados, y por eso contesta a una pregunta más modesta: ¿cambiarían de puesto estos mismos modelos con otro conjunto de prueba?
 
-Si otro entrenamiento acabaría en el mismo sitio es ya otra cuestión, y basta cambiar la semilla para que cambie la respuesta, porque los pesos iniciales son otros y los lotes llegan en otro orden.
+Si otro entrenamiento llegaría al mismo resultado es ya otra cuestión, y basta cambiar la semilla para que cambie la respuesta, porque los pesos iniciales son otros y los lotes llegan en otro orden.
 
-Eso solo se puede medir entrenando de nuevo. Para el curso entrené otras tres semillas del diseño de 2017 y cuatro del último peldaño, con el código de esta lección (`seed_runs.py`, al lado del notebook), y publiqué las puntuaciones. Sumadas a los entrenamientos de este notebook, dan cinco de cada diseño:
+Eso solo se puede medir entrenando de nuevo. Para el curso entrené tres modelos más del diseño de 2017 y cuatro del último peldaño, cada uno con otra semilla y con el código de esta lección (`seed_runs.py`, al lado del notebook), y publiqué las puntuaciones. Con los entrenamientos de este notebook son cinco de cada diseño:
 
 ```python
 SEED_RUNS = "xmarva/tfs-seed-runs-en-ru"
@@ -998,11 +998,11 @@ table(pd.DataFrame(rows), digits=4)
 
 Con un solo entrenamiento por cambio no se puede ordenar pre-norm, RMSNorm, SwiGLU y RoPE por su COMET en cinco mil frases, por muy seguro que esté el bootstrap.
 
-La pérdida de validación es más estable, y todos los entrenamientos del último peldaño quedan por debajo de todos los del diseño de 2017. En la pérdida, por tanto, la conclusión general de la escalera se sostiene: con los cuatro cambios juntos se llega más abajo en cinco épocas.
+La pérdida de validación es más estable, y todos los entrenamientos del último peldaño quedan por debajo de todos los del diseño de 2017. En esta medida, por tanto, la conclusión general de la escalera se sostiene: con los cuatro cambios juntos se llega a una pérdida menor en cinco épocas.
 
-Los peldaños por separado son menos seguros. Pre-norm y SwiGLU mueven la pérdida más de lo que la dispersan las semillas; RoPE, más o menos lo mismo, y RMSNorm, nada.
+Los peldaños por separado son menos seguros. En la pérdida, el efecto de pre-norm y el de SwiGLU superan la dispersión entre semillas; el de RoPE es más o menos igual a ella, y el de RMSNorm es nulo.
 
-Un entrenamiento por cambio y una tabla que no duda son una manera cómoda de engañarse. Salir de ahí solo cuesta horas de GPU.
+Con un solo entrenamiento por cambio y una tabla muy segura de sí misma es fácil engañarse. El remedio solo cuesta horas de GPU.
 
 ¿Por qué quedarnos con pre-norm, entonces? Porque esta escalera mide la calidad a las cinco épocas, y lo que da pre-norm es estabilidad, un modelo que se entrena sin calentamiento y aguanta tasas de aprendizaje más altas. Eso importa más cuanto más profundo es el modelo. Cuánto vale para nosotros lo mide la lección 6, donde se ajusta la tasa de aprendizaje.
 
@@ -1014,7 +1014,7 @@ Falta un cambio que hacen todos los modelos de verdad, y este tiene que ver con 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/05/es/kv-cache-light.png" width="760" alt="Con la caché, en el quinto paso se calcula un token en lugar de cinco. Sin ella el decodificador recalcula en cada paso las claves y los valores de todas las posiciones; con ella, los de las cuatro primeras se conservan de los pasos anteriores y solo se calculan los del token nuevo" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/05/es/kv-cache-dark.png" width="760" alt="Con la caché, en el quinto paso se calcula un token en lugar de cinco. Sin ella el decodificador recalcula en cada paso las claves y los valores de todas las posiciones; con ella, los de las cuatro primeras se conservan de los pasos anteriores y solo se calculan los del token nuevo" loading="lazy">
 
-La **caché KV** guarda las claves y los valores que cada capa calculó en los pasos anteriores, de modo que a cada paso el decodificador solo recibe el último token. La máscara causal ya no hace falta, porque la única consulta nueva puede mirar todas las claves de la caché, que son de posiciones anteriores.
+La **caché KV** guarda las claves y los valores que cada capa calculó en los pasos anteriores, de modo que en cada paso el decodificador solo recibe el último token. La máscara causal ya no hace falta, porque la única consulta nueva puede mirar todas las claves de la caché, que son de posiciones anteriores.
 
 Las claves y los valores de la atención cruzada vienen de la salida del codificador, que no cambia mientras se traduce una frase, y basta con calcularlos una vez por frase.
 
@@ -1116,7 +1116,7 @@ print(f"without a cache: {plain_seconds:.1f} s, with: {cached_seconds:.1f} s")
 <pre class="tfs-printed" markdown="0"><code>same translation: 4796 of 4796
 without a cache: 9.7 s, with: 2.9 s</code></pre>
 
-Las mismas traducciones, varias veces más deprisa. Y cuanto más larga es la frase, mayor es la ventaja. Sin caché, el paso $$t$$ recalcula $$t$$ posiciones, así que una frase de $$T$$ tokens cuesta unas $$T^2/2$$ posiciones; con caché cuesta $$T$$.
+Las traducciones son las mismas y salen varias veces más deprisa. Cuanto más larga es la frase, mayor es la ventaja. Sin caché, el paso $$t$$ recalcula $$t$$ posiciones, así que una frase de $$T$$ tokens cuesta unas $$T^2/2$$ posiciones; con caché cuesta $$T$$.
 
 ## 12. El modelo final
 {: id="12-the-final-model"}
@@ -1145,7 +1145,7 @@ lesson 3&#x27;s model: 1.063</code></pre>
 
 La pérdida es menor que la del modelo de la lección 3, con los mismos datos, el mismo presupuesto y la misma receta.
 
-Ahora pasamos los dos modelos por todos los datos de prueba, con la búsqueda en haz de la lección 3 (un haz de cuatro), las tres métricas y el bootstrap pareado de las diferencias:
+Ahora evaluamos los dos modelos en todo el conjunto de prueba, con la búsqueda en haz de la lección 3 (un haz de cuatro), las tres métricas y el bootstrap pareado de las diferencias:
 
 ```python
 sentences = list(dict.fromkeys(test.en))
@@ -1186,7 +1186,7 @@ print(f"95% of the draws between {low:+.4f} and {high:+.4f}")
 <pre class="tfs-printed" markdown="0"><code>COMET, this lesson − lesson 3: +0.0073
 95% of the draws between +0.0063 and +0.0083</code></pre>
 
-El modelo nuevo gana en todas las métricas y en todos los sorteos del bootstrap. Pero en la sección 10 vimos lo que el bootstrap no ve. El modelo de la lección 3 es un solo entrenamiento del diseño de 2017, y otro habría acabado en otro sitio. Los resultados con otras semillas incluyen dos entrenamientos más por diseño, también de veinte épocas, hechos con el código de esta lección y puntuados de la misma manera:
+El modelo nuevo gana en todas las métricas y en todas las muestras del bootstrap. Pero en la sección 10 vimos lo que el bootstrap no ve. El modelo de la lección 3 es un solo entrenamiento del diseño de 2017, y otro habría salido distinto. Los resultados con otras semillas incluyen dos entrenamientos más por diseño, también de veinte épocas, hechos con el código de esta lección y puntuados de la misma manera:
 
 ```python
 rows = [{"model": "lesson 3", "design": "2017", "validation loss": lesson3_loss,
@@ -1228,10 +1228,10 @@ A las veinte épocas las semillas coinciden mucho más que a las cinco. Los tres
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-Frente a los modelos de 2017 entrenados con el código de esta lección la ganancia es menor, y sigue ahí. Todos los entrenamientos del diseño nuevo quedan por encima de todos los del antiguo. Esto es, sin adornos, lo que da una arquitectura cuando los datos no cambian: unas milésimas de COMET, una fracción de lo que nos separa de opus-mt-en-ru.
+Frente a los modelos de 2017 entrenados con el código de esta lección la ganancia es menor, pero se mantiene. Todos los entrenamientos del diseño nuevo quedan por encima de todos los del antiguo. Esto es, sin adornos, lo que da una arquitectura cuando los datos no cambian: unas milésimas de COMET, una fracción de lo que nos separa de opus-mt-en-ru.
 </div>
 
-En la lección 4 descubrimos que el modelo de la lección 3 se rompe en las frases largas. ¿Aguanta más el nuevo?
+En la lección 4 descubrimos que el modelo de la lección 3 se derrumba en las frases largas. ¿Aguanta más el nuevo?
 
 ```python
 encoded = tokenizer.encode_batch(list(test.en))
@@ -1260,9 +1260,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/05/es/output-06.png" alt="Cuanto más larga es la frase, más se nota la ventaja del modelo nuevo. En horizontal, la longitud de la frase inglesa en tokens; en vertical, la media de COMET. En las más cortas los dos pasan de 0,9; en las de más de 30 tokens el nuevo se queda en unos 0,45 y el de la lección 3, en 0,41" loading="lazy">
 
-La ganancia no se reparte por igual. En las frases cortas los dos modelos empatan. Cuanto más larga es la frase, más se adelanta el nuevo, y las largas son justo donde se rompía el de la lección 3. El nuevo también se rompe pasados los treinta tokens, solo que más tarde y con menos estropicio.
+La ganancia no se reparte por igual. En las frases cortas los dos modelos empatan. Cuanto más larga es la frase, más se adelanta el nuevo, y las largas son justo donde se derrumbaba el de la lección 3. El nuevo también falla pasados los treinta tokens, solo que más tarde y en menor medida.
 
-Las traducciones de los dos modelos para las frases de la lección 3, una al lado de la otra:
+Estas son las traducciones de los dos modelos para las frases de la lección 3, unas al lado de otras:
 
 ```python
 PROBES = [

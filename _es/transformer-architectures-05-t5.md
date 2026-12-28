@@ -5,7 +5,7 @@ permalink: /es/blog/2026/transformer-architectures-05-t5/
 title: "T5 y BART desde cero, y un T5 que escribe SQL"
 date: 2026-05-15 14:00:00
 last_updated: 2026-11-08
-description: "Escribimos T5 en PyTorch, le cargamos los pesos de Google, lo enseñamos a pasar preguntas a SQL y ejecutamos en SQLite cada consulta que escribe."
+description: "Escribimos T5 en PyTorch, cargamos los pesos de Google, le enseñamos a traducir preguntas a SQL y ejecutamos en SQLite cada consulta que escribe."
 tags: [transformer-architectures, t5, bart, encoder-decoder, text-to-sql, spider, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/05/es/cover.png
@@ -22,15 +22,15 @@ En 1961 cuatro investigadores del Laboratorio Lincoln del MIT le pasaban a una c
 
 Los autores pensaban en grande: «el ejecutivo, el comandante militar y el científico necesitan hacerle preguntas a la computadora en inglés corriente».
 
-Sesenta y cinco años después, preguntarle a una base de datos en inglés es una función de lo más común. En Spider, la prueba con la que se medía todo el mundo, el mejor modelo de 2018 clavaba el 12,4% de las consultas; en 2023, GPT-4 con prompts muy trabajados obtenía el resultado correcto en el 86,6%.
+Sesenta y cinco años después, hacerle preguntas en inglés a una base de datos es algo habitual. En Spider, la prueba de referencia del campo, el mejor modelo de 2018 daba con la consulta exacta el 12,4% de las veces; en 2023, GPT-4 con prompts muy trabajados obtenía el resultado correcto en el 86,6%.
 
 Entonces llegó Spider 2.0, construido con bases de datos de empresas de verdad, «que a menudo tienen más de 1000 columnas», y o1-preview resolvió el 21,3% de sus tareas<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Lei, F., Chen, J., Ye, Y., et al. (2025). Spider 2.0: evaluating language models on real-world enterprise text-to-SQL workflows. ICLR 2025.">2</a>]</sup>.
 
 El inglés de la pregunta y el SQL de la consulta son dos idiomas, y para traducir de un idioma a otro se inventó la arquitectura codificador-decodificador. Su representante más influyente es T5, el modelo de Google que en 2019 redujo todas las tareas a una sola, texto que entra y texto que sale.
 
-Durante un tiempo esta arquitectura mandó en Spider. En 2021 T5-3B, con una decodificación sujeta a las reglas de SQL, alcanzó el 75,1% en el conjunto de prueba. Después se impusieron los modelos de solo decodificador, pero T5 no llegó a irse. Su codificador es el que lee el prompt para Stable Diffusion 3 y FLUX, y en 2025 Google convirtió a Gemma en un codificador-decodificador.
+Durante un tiempo esta arquitectura estuvo a la cabeza en Spider. En 2021 T5-3B, con una decodificación sujeta a las reglas de SQL, alcanzó el 75,1% en el conjunto de prueba. Después se impusieron los modelos de solo decodificador, pero T5 no desapareció. Su codificador es el que lee el prompt en Stable Diffusion 3 y FLUX, y en 2025 Google convirtió a Gemma en un codificador-decodificador.
 
-En esta lección vamos a escribir T5, a cargar en él los pesos de Google, a ver en qué se distingue de BERT y de GPT y a ajustarlo con Spider durante 20 minutos en una GPU gratuita. Al final ejecutaremos todas las consultas que escriba, una por una, para saber cuáles son correctas.
+En esta lección escribiremos T5, le cargaremos los pesos de Google, veremos en qué se distingue de BERT y de GPT y lo ajustaremos con Spider durante 20 minutos en una GPU gratuita. Al final ejecutaremos todas las consultas que escriba, una por una, para saber cuáles son correctas.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/hero-light.png" width="760" alt="Entra una pregunta, sale una consulta y SQLite dice si es correcta. La pregunta y el esquema de la base de datos llegan al codificador de T5, que lo lee todo de una vez. El decodificador escribe la consulta SQL token a token y mira la salida del codificador mediante la atención cruzada. Después la consulta se ejecuta en la base de datos SQLite y su resultado se compara con el de la consulta correcta" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/hero-dark.png" width="760" alt="Entra una pregunta, sale una consulta y SQLite dice si es correcta. La pregunta y el esquema de la base de datos llegan al codificador de T5, que lo lee todo de una vez. El decodificador escribe la consulta SQL token a token y mira la salida del codificador mediante la atención cruzada. Después la consulta se ejecuta en la base de datos SQLite y su resultado se compara con el de la consulta correcta" loading="lazy">
@@ -39,8 +39,8 @@ En esta lección vamos a escribir T5, a cargar en él los pesos de Google, a ver
 
 1. Ver cómo T5 convierte cualquier tarea en texto que entra y texto que sale, y pedirle al más pequeño de la familia, con solo cambiar el prefijo, que traduzca, que juzgue la gramática y que diga cuánto se parecen dos frases.
 2. Desmontar el codificador-decodificador en un codificador que lee toda la entrada, un decodificador que escribe y la atención cruzada que los une.
-3. Escribir T5 en PyTorch con todas sus rarezas (una normalización que no resta la media, una atención sin escalar y unas posiciones que caben en 32 sesgos aprendidos), cargarle los pesos de Google y obtener las mismas salidas que Hugging Face.
-4. Mirar qué aprendieron las cubetas de posiciones y cómo el decodificador encuentra las palabras del original mientras traduce.
+3. Escribir T5 en PyTorch con sus particularidades (una normalización que no resta la media, una atención sin escalar y unas posiciones representadas con 32 sesgos aprendidos), cargarle los pesos de Google y obtener las mismas salidas que Hugging Face.
+4. Ver qué aprendieron las cubetas de posiciones y cómo el decodificador encuentra las palabras del original mientras traduce.
 5. Estropear un texto como se hacía en el preentrenamiento de T5 y de BART, y dejar que los dos modelos lo reparen.
 6. Enseñar a T5 a escribir SQL para bases de datos que nunca ha visto, comprobar cada consulta ejecutándola y dejar que SQLite escoja entre varios intentos.
 
@@ -49,7 +49,7 @@ En esta lección vamos a escribir T5, a cargar en él los pesos de Google, a ver
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -106,19 +106,19 @@ if device == "cuda":
 ## 1. Cualquier tarea es texto
 {: id="1-every-task-as-text"}
 
-En octubre de 2019 un equipo de Google publicó un estudio de 67 páginas levantado sobre una sola idea: «Cada tarea que consideramos, incluidas la traducción, la respuesta a preguntas y la clasificación, se plantea dándole al modelo un texto de entrada y entrenándolo para que genere un texto de salida»<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., &amp; Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Research, 21(140), 1–67.">3</a>]</sup>. Al modelo lo llamaron Text-to-Text Transfer Transformer, T5.
+En octubre de 2019 un equipo de Google publicó un estudio de 67 páginas basado en una sola idea: «Cada tarea que consideramos, incluidas la traducción, la respuesta a preguntas y la clasificación, se plantea dándole al modelo un texto de entrada y entrenándolo para que genere un texto de salida»<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., &amp; Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Research, 21(140), 1–67.">3</a>]</sup>. Al modelo lo llamaron Text-to-Text Transfer Transformer, T5.
 
-La tarea se elige con un prefijo en inglés corriente, `translate English to German:` para traducir o `cola sentence:` para juzgar si una frase es gramatical, y las clases son palabras, *acceptable* o *not acceptable*. Hasta la regresión se volvió texto.
+La tarea se elige con un prefijo en inglés corriente, `translate English to German:` para traducir o `cola sentence:` para juzgar si una frase es gramatical, y las clases son palabras, *acceptable* o *not acceptable*. Incluso la regresión se convirtió en texto.
 
 En STS-B hay que decir cuánto se parecen dos frases en una escala que llega hasta 5. T5 redondeó las notas de 0,2 en 0,2 y las escribió como cadenas de texto, por ejemplo «3.8», con lo que la regresión quedó convertida en «un problema de clasificación con 21 clases».
 
-El artículo se recuerda tanto por la idea como por el método. En unas mismas condiciones comparó casi todo lo que se discutía en 2019, las arquitecturas, los objetivos, los datos, el entrenamiento multitarea y la escala. Y el conjunto de datos que preparó acabó siendo un estándar por su cuenta.
+El artículo se recuerda tanto por el método como por la idea. Con un mismo montaje experimental comparó casi todo lo que se discutía en 2019, las arquitecturas, los objetivos, los datos, el entrenamiento multitarea y la escala. Y el conjunto de datos que prepararon los autores se convirtió también en un estándar.
 
-C4, el Colossal Clean Crawled Corpus, son unos 750 GB de texto en inglés recortados de un mes de Common Crawl, abril de 2019, con reglas sin miramientos. Se conservan solo las líneas que terminan en punto o un signo parecido. Se tiran las páginas con menos de tres frases, las que contienen alguna palabra de una lista de «palabras sucias, groseras, obscenas o malas por cualquier otro motivo», las que dicen «lorem ipsum» y todas las que llevan una llave, porque «la llave “{” aparece en muchos lenguajes de programación […], pero no en el texto natural».
+C4, el Colossal Clean Crawled Corpus, son unos 750 GB de texto en inglés extraídos de un mes de Common Crawl, el de abril de 2019, con reglas muy toscas. Se conservan solo las líneas que terminan en punto o un signo parecido. Se descartan las páginas con menos de tres frases, las que contienen alguna palabra de una lista de «palabras sucias, groseras, obscenas o malas por cualquier otro motivo», las que dicen «lorem ipsum» y todas las que llevan una llave, porque «la llave “{” aparece en muchos lenguajes de programación […], pero no en el texto natural».
 
 C4 no se hizo pensando en el código, y en la sección 8 veremos una de las consecuencias.
 
-Los checkpoints originales de T5 se preentrenaron con una mezcla de C4 y las tareas supervisadas del artículo, entre ellas la traducción y el resumen, y por eso hasta el más pequeño se sabe todavía sus prefijos. Probemos cuatro en cinco prompts, con un solo modelo y sin ninguna capa hecha para una tarea concreta:
+Los checkpoints originales de T5 se preentrenaron con una mezcla de C4 y las tareas supervisadas del artículo, entre ellas la traducción y el resumen, y por eso hasta el más pequeño reconoce todavía los prefijos de esas tareas. Probemos cuatro en cinco prompts, con un solo modelo y sin ninguna capa hecha para una tarea concreta:
 
 ```python
 T5_SMALL = "google-t5/t5-small"
@@ -143,7 +143,7 @@ table(pd.DataFrame({"prompt": prompts, "answer": answers}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">prompt</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">answer</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">translate English to German: The guards arrive at the museum at seven in the morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Die Wachen kommen morgens um sieben Uhr im Museum an.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">translate English to French: The night train to Vienna leaves at eleven.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Le train de nuit à Vienne quitte à 11 heures.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">cola sentence: The guards arrives at the museum at seven.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">acceptable</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">stsb sentence1: The night train leaves at eleven. sentence2: At eleven the night train departs.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">5.0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">stsb sentence1: The night train leaves at eleven. sentence2: The museum opens at nine.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.0</td></tr></tbody></table></div>
 
-La traducción alemana es correcta. La francesa se entiende, aunque de un tren se dice que *part*, y no que *quitte*, y para su destino sería mejor «pour Vienne». Las notas de parecido vuelven como texto, 5.0 para una paráfrasis y 0.0 para dos frases que no tienen nada que ver. El juicio gramatical, en cambio, falla.
+La traducción alemana es correcta. La francesa se entiende, aunque para un tren lo correcto es *part* en lugar de *quitte*, y para el destino iría mejor *pour Vienne*. Las notas de parecido vuelven como texto, 5.0 para una paráfrasis y 0.0 para dos frases que no tienen nada que ver. El juicio gramatical, en cambio, falla.
 
 Al modelo le parece aceptable «The guards arrives at the museum at seven», con los guardias en plural y el verbo en singular. El prefijo pide una tarea, pero no garantiza que el modelo sepa hacerla. Y este es el T5 más pequeño, de 60 millones de parámetros.
 
@@ -157,21 +157,21 @@ El Transformer original, el de 2017, era las dos cosas, porque nació para tradu
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/encdec-light.png" width="760" alt="El codificador lee una sola vez y el decodificador lo consulta en cada capa. A la izquierda, el codificador, una pila de capas con autoatención que ve toda la entrada en las dos direcciones y una red feed-forward; se ejecuta una vez y convierte la entrada en una secuencia de vectores. A la derecha, el decodificador. Cada una de sus capas tiene una autoatención causal sobre lo que ya se ha escrito, una atención cruzada, cuyas consultas vienen del decodificador y cuyas claves y valores vienen de la salida del codificador, y una red feed-forward. Por cada token generado se ejecuta solo el decodificador" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/encdec-dark.png" width="760" alt="El codificador lee una sola vez y el decodificador lo consulta en cada capa. A la izquierda, el codificador, una pila de capas con autoatención que ve toda la entrada en las dos direcciones y una red feed-forward; se ejecuta una vez y convierte la entrada en una secuencia de vectores. A la derecha, el decodificador. Cada una de sus capas tiene una autoatención causal sobre lo que ya se ha escrito, una atención cruzada, cuyas consultas vienen del decodificador y cuyas claves y valores vienen de la salida del codificador, y una red feed-forward. Por cada token generado se ejecuta solo el decodificador" loading="lazy">
 
-El codificador convierte los $$S$$ tokens de entrada en una matriz $$H \in \mathbb{R}^{S \times d}$$, una sola vez. El decodificador tiene en cada capa una pieza que no estaba ni en BERT ni en GPT, la *atención cruzada*. Es la atención de siempre, solo que las consultas salen de los vectores del propio decodificador, $$Y \in \mathbb{R}^{T \times d}$$, y las claves y los valores, de la salida del codificador:
+El codificador convierte los $$S$$ tokens de entrada en una matriz $$H \in \mathbb{R}^{S \times d}$$, una sola vez. El decodificador tiene en cada capa una pieza que no estaba ni en BERT ni en GPT, la *atención cruzada*. Es la atención de siempre, salvo que las consultas salen de los vectores del propio decodificador, $$Y \in \mathbb{R}^{T \times d}$$, y las claves y los valores, de la salida del codificador:
 
 $$\begin{aligned} &\text{CrossAttention}(Y, H) \\ &\quad = \text{softmax}\!\left(\frac{(Y W_Q)(H W_K)^\top}{\sqrt{d_k}}
 \right) H W_V. \end{aligned}$$
 
 La matriz de puntuaciones mide $$T \times S$$. Cada una de las $$T$$ posiciones que se escriben mira las $$S$$ posiciones de la entrada, y no hace falta máscara, porque la entrada está completa antes de que se escriba la primera palabra. La autoatención del decodificador sigue siendo causal, como en GPT.
 
-De aquí salen dos consecuencias que nos acompañarán toda la lección. La primera es que la entrada se lee con todo el contexto, hacia los dos lados, como lee BERT, y se lee de un golpe: para generar $$T$$ tokens el codificador trabaja una vez y el decodificador, $$T$$. La segunda, que los parámetros se reparten entre las dos pilas. t5-small tiene 6 capas de codificador y 6 de decodificador, de modo que un token de la salida atraviesa solo la mitad del modelo.
+De aquí salen dos consecuencias importantes para el resto de la lección. La primera es que la entrada se lee con todo el contexto, en las dos direcciones, como en BERT, y se lee una sola vez. Para generar $$T$$ tokens, el codificador se ejecuta una vez y el decodificador, $$T$$ veces. La segunda es que los parámetros se reparten entre las dos pilas. t5-small tiene 6 capas de codificador y 6 de decodificador, de modo que un token de la salida atraviesa solo la mitad del modelo.
 
 ## 3. T5 en PyTorch
 {: id="3-t5-in-pytorch"}
 
 La capa de T5 tiene la forma conocida, con la normalización delante y una conexión residual alrededor de cada parte, como en GPT-2. Se aparta de GPT-2 en cuatro detalles, y los cuatro son decisiones que los autores tomaron a propósito.
 
-**Una normalización que no resta la media.** LayerNorm resta la media del vector, divide entre la desviación típica, escala y desplaza. La normalización de T5 solo cambia la escala:
+**Una normalización que no resta la media.** LayerNorm resta la media del vector, divide entre la desviación estándar, escala y desplaza. La normalización de T5 solo cambia la escala:
 
 $$\text{RMSNorm}(x) = g \odot \frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2 + \varepsilon}}.$$
 
@@ -199,17 +199,17 @@ print("largest difference from nn.RMSNorm:", (mine(x) - builtin(x)).abs().max().
 
 <pre class="tfs-printed" markdown="0"><code>largest difference from nn.RMSNorm: 0.0</code></pre>
 
-**Una atención sin $$\sqrt{d_k}$$.** T5 no divide las puntuaciones entre $$\sqrt{d_k}$$, y no pierde nada por ello. Google inicializa la matriz de las consultas con una desviación típica $$\sqrt{d_k}$$ veces menor que la de las claves, lo que al empezar el entrenamiento tiene el mismo efecto, y a partir de ahí el propio entrenamiento la va ajustando.
+**Una atención sin $$\sqrt{d_k}$$.** T5 no divide las puntuaciones entre $$\sqrt{d_k}$$, y no pierde nada por ello. Google inicializa la matriz de las consultas con una desviación estándar $$\sqrt{d_k}$$ veces menor que la de las claves. Al empezar el entrenamiento eso tiene el mismo efecto que la división, y a partir de ahí el propio entrenamiento ajusta la escala.
 
-Al trasplantar los pesos hay que respetarlo y no dividir tampoco, o todas las puntuaciones saldrán ocho veces más pequeñas de lo debido.
+Al trasplantar los pesos tampoco hay que dividir. Si se divide, todas las puntuaciones salen ocho veces más pequeñas de lo debido.
 
-**Las posiciones como un sesgo.** T5 no tiene embeddings de posición de ninguna clase. En su lugar, cada cabeza de atención le suma a cada puntuación un número aprendido, un sesgo, que depende solo de lo lejos que esté la clave de la consulta:
+**Las posiciones como un sesgo.** T5 no tiene embeddings de posición de ninguna clase. En su lugar, cada cabeza de atención le suma a cada puntuación un número aprendido, un sesgo, que depende solo de la distancia entre la clave y la consulta:
 
 $$s_{ij} = q_i \cdot k_j + b_h\big(\text{bucket}(j - i)\big).$$
 
 Las distancias se reparten en 32 cubetas (buckets). En el codificador, que mira hacia los dos lados, la mitad de las cubetas son para las claves de la izquierda y la otra mitad para las de la derecha.
 
-Dentro de cada mitad, las 8 primeras distancias tienen cubeta propia y las demás comparten las 8 restantes en una escala logarítmica que llega hasta 128. Lo que quede más lejos cae en la última.
+Dentro de cada mitad, las 8 primeras distancias tienen cubeta propia y las demás comparten las 8 restantes en una escala logarítmica que llega hasta 128. Las distancias mayores caen en la última.
 
 Así, de las palabras cercanas se sabe la posición exacta; de las lejanas, solo que están lejos. El decodificador solo mira hacia atrás y dedica las 32 cubetas a las distancias hacia la izquierda.
 
@@ -221,7 +221,7 @@ donde
 
 $$f(n) = 8 + \left\lfloor 8 \cdot \dfrac{\ln(n/8)}{\ln(128/8)} \right\rfloor,$$
 
-y a las claves que están a la derecha de la consulta les toca $$b(n) + 16$$. El logaritmo reparte las ocho cubetas lejanas de manera que cada una abarca un tramo unas 1,4 veces más ancho que la anterior. Las distancias de 8 a 11 comparten cubeta, luego las de 12 a 15, las de 16 a 22, y la última empieza en 91 y se queda con todo lo que venga detrás.
+y a las claves que están a la derecha de la consulta les corresponde $$b(n) + 16$$. El logaritmo reparte las ocho cubetas lejanas de manera que cada una abarca un tramo unas 1,4 veces más ancho que la anterior. Las distancias de 8 a 11 comparten cubeta, luego las de 12 a 15, las de 16 a 22, y la última empieza en 91 y abarca todas las distancias mayores.
 
 El decodificador sigue la misma regla con 16 distancias exactas y 16 cubetas lejanas, $$16 + \lfloor 16 \cdot \ln(n/16) / \ln(128/16) \rfloor$$, con 31 como tope.
 
@@ -276,7 +276,7 @@ La tabla de sesgos, de 32 cubetas por el número de cabezas, está en la primera
 
 **La capa de salida.** El decodificador de T5 puntúa el vocabulario con la misma matriz de los embeddings de entrada, compartida como en GPT-2, pero antes multiplica el estado oculto por $$d^{-1/2}$$.
 
-El código de Google para Mesh TensorFlow lo hace siempre que los embeddings de entrada y de salida se comparten, y el de Hugging Face lo copia. Si se olvida, en t5-small todos los logits salen $$\sqrt{512} \approx 23$$ veces más grandes de lo debido.
+El código de Google para Mesh TensorFlow lo hace siempre que los embeddings de entrada y de salida se comparten, y el de Hugging Face lo copia. Si se omite esa multiplicación, en t5-small todos los logits salen $$\sqrt{512} \approx 23$$ veces más grandes de lo debido.
 
 La capa de atención que sigue acepta un `source` opcional. Sin él hace autoatención; con él, las claves y los valores vienen del codificador y la atención es cruzada.
 
@@ -433,7 +433,7 @@ class T5(nn.Module):
 ## 4. Los pesos de Google en nuestro código
 {: id="4-googles-weights-in-our-code"}
 
-Los nombres del checkpoint siguen la estructura del código de Google, `block.{i}.layer.{j}`, donde las partes de cada capa van numeradas. En el decodificador, la 0 es la autoatención, la 1 la atención cruzada y la 2 la red feed-forward. Escribimos qué va en cada sitio, y `load_state_dict` protestará si algo falta o sobra.
+Los nombres del checkpoint siguen la estructura del código de Google, `block.{i}.layer.{j}`, donde las partes de cada capa van numeradas. En el decodificador, la 0 es la autoatención, la 1 la atención cruzada y la 2 la red feed-forward. Escribimos qué va en cada sitio, y `load_state_dict` dará un error si algo falta o sobra.
 
 ```python
 def transplant(model, state):
@@ -481,7 +481,7 @@ print(f"t5-small: {sum(p.numel() for p in t5.parameters()) / 1e6:.1f} million pa
 
 <pre class="tfs-printed" markdown="0"><code>t5-small: 60.5 million parameters</code></pre>
 
-Para comprobarlo les damos a los dos modelos la misma entrada y la misma respuesta ya escrita, que es lo que se llama teacher forcing, y así comparamos todas las posiciones de golpe. Lo primero que recibe el decodificador es el token de relleno, que en T5 hace de principio de la respuesta.
+Para comprobarlo les damos a los dos modelos la misma entrada y la misma respuesta ya escrita, que es lo que se llama teacher forcing, y así comparamos todas las posiciones a la vez. Lo primero que recibe el decodificador es el token de relleno, que en T5 marca el principio de la respuesta.
 
 ```python
 batch = tokenizer(prompts, return_tensors="pt", padding=True).to(device)
@@ -568,11 +568,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/es/output-02.png" alt="Cada cabeza de t5-small tiene sus preferencias sobre la distancia. Ocho filas, una por cabeza, y distancias de −20 a 20; el rosa es un sesgo positivo y el verde, negativo. Las cabezas 0, 4 y 5 favorecen los tokens que están justo a la izquierda; las 1, 6 y 7, los que están justo a la derecha; la 2 tiene un valor muy negativo en el cero, y la 3 apenas cambia de color" loading="lazy">
 
-Las cabezas se han repartido el trabajo. Unas prefieren la izquierda y otras la derecha. Hay una que se dispara en el token inmediatamente anterior a la consulta y otra que lo hace en el inmediatamente posterior. Una huye de la posición de la propia consulta y trata casi por igual a todas las demás. Y hay una a la que la distancia apenas le importa y que atiende por el contenido.
+Las cabezas se han repartido el trabajo. Unas prefieren la izquierda y otras, la derecha. En una, el sesgo sube de golpe en el token inmediatamente anterior a la consulta; en otra, en el inmediatamente posterior. Una evita la posición de la propia consulta y trata casi por igual a todas las demás. Y hay una a la que apenas le importa la distancia y que atiende según el contenido.
 
-Un modelo al que del orden solo se le cuentan estos 32 números por cabeza se las arregla para saber qué es la izquierda, qué es la derecha y qué es al lado. Más allá de unos diez tokens los sesgos se aplanan, porque allí las cubetas son anchas y lejos es, sin más, lejos.
+Al modelo no se le dice nada más sobre el orden, y aun así esos 32 números por cabeza le bastan para distinguir la izquierda, la derecha y lo que está al lado. Más allá de unos diez tokens los sesgos se aplanan, porque allí las cubetas son anchas y todo lo lejano cuenta igual.
 
-El codificador-decodificador se gana el nombre en la atención cruzada, que además se deja mirar. Traducimos otra vez con nuestro modelo la frase de la sección 1, guardamos los pesos de la atención cruzada de todas las capas del decodificador y promediamos las ocho cabezas de una de ellas. Cada fila es un token alemán que se está escribiendo; cada columna, un token inglés de la entrada.
+La atención cruzada es la pieza que hace del modelo un codificador-decodificador, y además se puede observar. Traducimos otra vez con nuestro modelo la frase de la sección 1, guardamos los pesos de la atención cruzada de todas las capas del decodificador y promediamos las ocho cabezas de una de ellas. Cada fila es un token alemán que se está escribiendo; cada columna, un token inglés de la entrada.
 
 ```python
 source = tokenizer([prompts[0]], return_tensors="pt").to(device)
@@ -596,33 +596,33 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/output-03.png" alt="Mientras traduce, el decodificador mira las palabras inglesas que le hacen falta. Mapa de calor de la atención cruzada, con los tokens alemanes en las filas y los ingleses en las columnas. Entre las casillas más oscuras están las que unen Wach con guard, kommen con arrive, sieben con seven y Museum con museum; en casi todas las filas hay además color en las columnas de to y de los dos puntos" loading="lazy">
 
-La mayoría de los tokens alemanes encuentra su original inglés. *Wach* mira a *guard*, *kommen* a *arrive*, *sieben* a *seven*, *Museum* a *museum*. El alemán deja la partícula del verbo *ankommen* para el final de la frase, y la última palabra, *an*, vuelve la vista a *arrive*. Nadie le dio al modelo una tabla de correspondencias. La dedujo él, porque sin ella no se puede traducir.
+La mayoría de los tokens alemanes encuentra la palabra inglesa de la que viene. *Wach* mira a *guard*, *kommen* a *arrive*, *sieben* a *seven*, *Museum* a *museum*. El alemán deja la partícula del verbo *ankommen* para el final de la frase, y la última palabra, *an*, vuelve a mirar a *arrive*. Nadie le dio al modelo una tabla de correspondencias. La aprendió solo, porque sin ella no se puede traducir.
 
-Buena parte de la atención, sin embargo, se va en casi todas las filas al prefijo de la tarea, a *to* y a los dos puntos. Una cabeza que no tiene nada útil que leer deja su peso en un token sin contenido, la misma costumbre que encontraremos en los sumideros de atención de la lección 9.
+Sin embargo, en casi todas las filas buena parte de la atención va al prefijo de la tarea, a *to* y a los dos puntos. Una cabeza que no tiene nada útil que leer deja su peso en un token sin contenido, el mismo comportamiento que encontraremos en los sumideros de atención de la lección 9.
 
 ## 6. T5 y BART se preentrenan reparando textos
 {: id="6-pre-training-by-repair-t5-and-bart"}
 
-Un codificador-decodificador necesita una tarea con entrada y salida, y un texto suelto no tiene ni la una ni la otra. T5 y BART se la inventan de la misma manera. Estropean el texto, le dan al codificador la versión estropeada y entrenan al decodificador para que deshaga el destrozo. Lo que cambia es cómo lo estropean.
+Un codificador-decodificador necesita una tarea con entrada y salida, y un texto suelto no tiene ni la una ni la otra. T5 y BART se la inventan de la misma manera. Estropean el texto, le dan al codificador la versión estropeada y entrenan al decodificador para que la repare. La diferencia está en cómo lo estropean.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/objectives-light.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, y por eso su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/objectives-dark.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, y por eso su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/objectives-light.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, así que su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/objectives-dark.png" width="760" alt="T5 y BART aprenden a reparar textos, pero cada uno los estropea a su modo. En T5, unos tramos de la frase se sustituyen por tokens centinela, extra_id_0 y extra_id_1, y el decodificador escribe solo los tramos que faltan, cada uno detrás de su centinela, así que su texto es corto. En BART, cada tramo se sustituye por una sola máscara, que puede ocultar cualquier número de palabras, y el decodificador escribe la frase original entera" loading="lazy">
 
-La versión de T5 se llama *borrado de tramos* (span corruption). Quita el 15% de los tokens en tramos de 3 por término medio y pone en el lugar de cada tramo un token centinela, `<extra_id_0>`, `<extra_id_1>` y así sucesivamente. Al decodificador le pide solo los tramos borrados, cada uno detrás de su centinela, y un centinela más para cerrar.
+La versión de T5 se llama *borrado de tramos* (span corruption). Quita el 15% de los tokens, en tramos que miden 3 en promedio, y pone en el lugar de cada tramo un token centinela, `<extra_id_0>`, `<extra_id_1>` y así sucesivamente. Al decodificador le pide solo los tramos borrados, cada uno detrás de su centinela, y un centinela más para cerrar.
 
-El texto que hay que escribir queda corto, y de eso se trataba, porque la decisión «se tomó para reducir el costo computacional del preentrenamiento». Entre las muchas variantes que probó el artículo, los detalles del destrozo importaban poco. Lo que sí contaba era el tipo de tarea, porque «los objetivos de quitar ruido dieron mejores resultados que los de modelo de lenguaje».
+El texto que hay que escribir es corto, y esa era la intención, porque la decisión «se tomó para reducir el costo computacional del preentrenamiento». Entre las muchas variantes que probó el artículo, los detalles de cómo se estropeaba el texto importaban poco. Lo que sí contaba era el tipo de tarea, porque «los objetivos de quitar ruido superaron al modelado del lenguaje».
 
 BART, que Facebook AI publicó ese mismo mes, es el mismo diseño visto desde el otro lado. Sus autores lo presentan como «un autocodificador que quita ruido, pensado para preentrenar modelos de secuencia a secuencia», con un codificador que lee en ambas direcciones y un decodificador que escribe de izquierda a derecha, y añaden que «puede verse como una generalización de BERT […], de GPT […] y de otros esquemas de preentrenamiento recientes»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Lewis, M., Liu, Y., Goyal, N., Ghazvininejad, M., Mohamed, A., Levy, O., Stoyanov, V., &amp; Zettlemoyer, L. (2020). BART: denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. ACL 2020.">5</a>]</sup>.
 
-El destrozo que mejor le funcionó fue el *completado de huecos* (text infilling). La longitud de cada tramo se saca de una distribución de Poisson de media 3, y cada tramo, aunque mida cero, se convierte en una sola máscara, de modo que el modelo tiene que «predecir cuántos tokens faltan en un tramo».
+De todas las formas de estropear el texto, la que mejor funcionó en BART fue el *completado de huecos* (text infilling). La longitud de cada tramo se saca de una distribución de Poisson de media 3, y cada tramo, aunque mida cero, se convierte en una sola máscara, de modo que el modelo tiene que «predecir cuántos tokens faltan en un tramo».
 
-En el modelo grande, además, se barajaba el orden de las frases. El decodificador de BART reescribe el documento entero, y eso lo convirtió en un generador muy bueno. En XSum, un conjunto de resúmenes que el artículo califica de muy abstractivo, es decir, escritos con palabras nuevas, superó al mejor modelo anterior en «unos 3,5 puntos en todas las métricas ROUGE».
+En el modelo grande, además, se barajaba el orden de las frases. El decodificador de BART reescribe el documento entero, y eso lo convirtió en un generador muy bueno. En XSum, un conjunto de datos de resúmenes que el artículo de BART califica de muy abstractivo (los resúmenes se escriben con palabras nuevas), superó al mejor modelo anterior en «unos 3,5 puntos en todas las métricas ROUGE».
 
 Por dentro, BART es el Transformer de 2017 con la GELU de GPT en lugar de ReLU, y sus capas se parecen más a las de BERT que a las de T5. Tiene embeddings de posición aprendidos para un máximo de 1024 posiciones, una LayerNorm con media y sesgo detrás de cada parte de la capa, términos de sesgo en todas las capas lineales y el vocabulario de bytes de GPT-2, en el que `<` y cualquier otro carácter tienen su token.
 
 El modelo que cargaremos más adelante, bart-base, tiene 6 capas a cada lado y una anchura de 768.
 
-La receta de T5 cabe en dos números. Se borra el 15% de los tokens, en tramos de 3 por término medio y en lugares al azar.
+La receta de T5 se resume en dos números. Se borra el 15% de los tokens, en tramos de 3 en promedio, y los lugares se eligen al azar.
 
 El código de Google decide primero cuántos tokens borrar y en cuántos tramos repartirlos, después corta en ese número de trozos de longitud aleatoria tanto lo que se borra como lo que se queda, y por último los intercala. Así queda la frase de ejemplo del artículo de T5:
 
@@ -663,11 +663,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/es/output-04.png" alt="La frase con huecos que lee el codificador y lo que tiene que escribir el decodificador. Arriba, «Thank you for inviting me», el centinela extra_id_0, «your party last» y el centinela extra_id_1. Abajo, extra_id_0 y «to», extra_id_1 y «week.», y al final extra_id_2" loading="lazy">
 
-El codificador ve la frase agujereada, con un centinela por agujero, esconda los tokens que esconda. El decodificador tiene que dar la lista de lo que falta, por orden, y cerrarla con un centinela más.
+El codificador ve la frase con huecos, y en cada hueco un solo centinela, por muchos tokens que falten. El decodificador tiene que dar la lista de lo que falta, por orden, y cerrarla con un centinela más.
 
-A una frase de 11 tokens T5 le quitaría solo dos, y por eso en esta celda hemos doblado la proporción. En un pasaje de C4 de 512 tokens la receta auténtica abre unas dos docenas de agujeros en los sitios más variados.
+A una frase de 11 tokens T5 le quitaría solo dos, y por eso en esta celda hemos doblado la proporción. En un pasaje de C4 de 512 tokens, la receta auténtica abre unas dos docenas de huecos en toda clase de lugares.
 
-¿Y repara textos un T5 preentrenado? Pidámosle que rellene los tramos que borra el artículo. Aquí usamos t5-base, que también hará falta en la sección 8; el modelo más pequeño los rellena con menos acierto.
+¿Sabe entonces reparar textos un T5 preentrenado? Pidámosle que rellene los tramos que borra el artículo. Aquí usamos t5-base, que también hará falta en la sección 8; el modelo más pequeño los rellena con menos acierto.
 
 ```python
 T5_BASE = "google-t5/t5-base"
@@ -703,9 +703,9 @@ table(pd.DataFrame(rows))
 
 t5-base completa los huecos con sensatez. En la frase del artículo pone *for inviting* y *this*; a los guardias les da un verbo y una hora, y al tren, una ciudad.
 
-En la columna del medio se ve lo que escribe en realidad, y es que después del último hueco no se detiene. En el borrado de tramos la respuesta termina con un centinela más, y el modelo pasa de largo, se inventa otros huecos y se repite. Por eso leemos solo tantos tramos como agujeros haya.
+La columna del medio muestra lo que escribe en realidad. Después del último hueco no se detiene. En el borrado de tramos la respuesta termina con un centinela más, pero este modelo sigue adelante, inventa otros huecos y se repite. Por eso leemos solo tantos tramos como huecos hay.
 
-Lo más probable es que el t5-base publicado, entrenado con pasajes largos de C4 mezclados con tareas supervisadas, no hubiera visto nunca una frase corta y suelta con dos agujeros.
+Lo más probable es que el t5-base publicado, entrenado con pasajes largos de C4 mezclados con tareas supervisadas, no hubiera visto nunca una frase corta y suelta con dos huecos.
 
 La versión de BART se acerca más al modelo de lenguaje enmascarado de BERT y a lo que hace el decodificador de la lección 4. Cada tramo se convierte en un solo `<mask>`, mida lo que mida, y el decodificador reescribe el texto entero, con lo que también tiene que decidir cuántas palabras tapaba cada máscara:
 
@@ -726,22 +726,22 @@ table(pd.DataFrame({"masked": masked, "BART writes": written}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">masked</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">BART writes</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you &lt;mask&gt; me to your party &lt;mask&gt; week.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you for inviting me to your party this week.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards &lt;mask&gt; at the museum at &lt;mask&gt; in the morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards were at the museum at about 2:30 in the morning.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to &lt;mask&gt; leaves at eleven and arrives in &lt;mask&gt; the next morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to the airport leaves at eleven and arrives in New York the next morning.</td></tr></tbody></table></div>
 
-BART devuelve las frases completas y decide por su cuenta cuánto mide cada hueco. Una máscara se vuelve una palabra; otra, dos. Al tren nocturno le inventa la ruta entera.
+BART devuelve las frases completas y decide por su cuenta cuánto mide cada hueco. Una máscara se convierte en una palabra y otra, en dos. Al tren nocturno le inventa la ruta entera.
 
-Las reparaciones suenan bien y son verosímiles, aunque no acierten con el original. A un objetivo de preentrenamiento no se le puede pedir más, porque nada en el texto estropeado dice qué palabras se quitaron. Con millones de conjeturas así, el modelo aprende cómo se sostiene un texto, y de eso vivirá después el ajuste fino.
+Las reparaciones suenan bien y son verosímiles, aunque no acierten con el original. A un objetivo de preentrenamiento no se le puede pedir más, porque nada en el texto estropeado dice qué palabras se quitaron. Con millones de conjeturas así, el modelo aprende cómo se construye un texto coherente, y ese es el conocimiento que aprovecha después el ajuste fino.
 
 ## 7. Spider pregunta por bases de datos nunca vistas
 {: id="7-spider-questions-about-databases-the-model-has-never-seen"}
 
 Spider se hizo en Yale en 2018. Once estudiantes dedicaron «un total de 1000 horas de trabajo» a escribir «10 181 preguntas y 5693 consultas SQL complejas y distintas sobre 200 bases de datos con varias tablas, de 138 ámbitos diferentes»<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Yu, T., Zhang, R., Yang, K., et al. (2018). Spider: a large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task. EMNLP 2018. Data: yale-lily.github.io/spider, CC BY-SA 4.0.">6</a>]</sup>.
 
-Lo que lo volvió difícil fue el reparto. Las bases de datos de la prueba no aparecen nunca en el entrenamiento, y el modelo tiene que leer un esquema que no ha visto jamás.
+La dificultad está en cómo se repartieron los datos. Las bases de datos de la prueba no aparecen nunca en el entrenamiento, y el modelo tiene que leer un esquema que no ha visto jamás.
 
-El mejor modelo del artículo acertó de lleno el 12,4% de las consultas de prueba. En 2021, T5-3B alcanzó en el conjunto de prueba un 75,1% de resultados correctos con ayuda de PICARD, un decodificador que rechaza cualquier token con el que la consulta dejaría de ser válida.
+El mejor modelo del artículo dio con la consulta exacta en el 12,4% de las preguntas de prueba. En 2021, T5-3B alcanzó en el conjunto de prueba un 75,1% de resultados correctos con ayuda de PICARD, un decodificador que rechaza cualquier token con el que la consulta dejaría de ser válida.
 
-Sin él, según sus autores, «el 12% de las consultas SQL que genera el modelo T5-3B en el conjunto de validación de Spider dan un error al ejecutarse»<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Scholak, T., Schucher, N., &amp; Bahdanau, D. (2021). PICARD: parsing incrementally for constrained auto-regressive decoding from language models. EMNLP 2021.">7</a>]</sup>. GPT-4 con prompts muy trabajados subió la marca hasta el 85,3% y luego hasta el 86,6% en 2023, y en febrero de 2024 los autores cerraron la clasificación.
+Sin PICARD, según sus autores, «el 12% de las consultas SQL que genera el modelo T5-3B en el conjunto de validación de Spider dan un error al ejecutarse»<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Scholak, T., Schucher, N., &amp; Bahdanau, D. (2021). PICARD: parsing incrementally for constrained auto-regressive decoding from language models. EMNLP 2021.">7</a>]</sup>. GPT-4 con prompts muy trabajados subió la marca hasta el 85,3% y luego hasta el 86,6% en 2023, y en febrero de 2024 los autores de Spider cerraron la clasificación.
 
-Los autores de Spider distribuyen las bases de datos como archivos de SQLite. La copia de Hugging Face que usamos es el archivo oficial vuelto a subir, fijado en una revisión concreta y con la misma licencia, CC BY-SA 4.0.
+Las bases de datos de Spider se distribuyen como archivos de SQLite. La copia de Hugging Face que usamos es una réplica del archivo oficial, fijada en una revisión concreta y con la misma licencia, CC BY-SA 4.0.
 
 ```python
 SPIDER = "HAL-9001/spider-databases"
@@ -769,7 +769,7 @@ print("databases in both:", len(train_dbs & dev_dbs))
 development: 1,034 questions on 20 databases
 databases in both: 0</code></pre>
 
-Los dos conjuntos no comparten ni una base de datos, como se lee en la última línea. Esta es la primera pregunta de validación (`development`, en la salida), sobre la base `concert_singer`, y la tabla a la que se refiere:
+Los dos conjuntos no comparten ninguna base de datos, como se lee en la última línea. Esta es la primera pregunta de validación (`development`, en la salida), sobre la base `concert_singer`, y la tabla a la que se refiere:
 
 ```python
 example = dev_set[0]
@@ -844,11 +844,11 @@ development inputs longer than 512 tokens: 0
 training schemas shortened to the tables of their query: 323
 training inputs still longer than 512 tokens: 0</code></pre>
 
-Algunas bases de datos de entrenamiento tienen esquemas que no caben en 512 tokens. Si los cortáramos ahí, le enseñaríamos al modelo a escribir sobre tablas que nadie le ha mostrado, justo el error que menos queremos que aprenda. Y si tiráramos sus preguntas, perderíamos algunos de los joins más difíciles del conjunto.
+Algunas bases de datos de entrenamiento tienen esquemas que no caben en 512 tokens. Si los cortáramos ahí, le enseñaríamos al modelo a escribir sobre tablas que nadie le ha mostrado, justo el error que menos queremos que aprenda. Y si descartáramos sus preguntas, perderíamos algunos de los joins más difíciles del conjunto.
 
-Por eso en esas preguntas, y solo en ellas, dejamos del esquema las tablas que usa la consulta de referencia. En validación todos los esquemas caben enteros, así que la evaluación no depende nunca de este arreglo.
+Por eso en esas preguntas, y solo en ellas, el esquema conserva únicamente las tablas que usa la consulta de referencia. En validación todos los esquemas caben enteros, así que la evaluación no depende nunca de este arreglo.
 
-La omisión que sale cara es la de las claves. El `tables.json` de Spider dice qué columna apunta a cuál, justo lo que hace falta para un join. Pero con ellas, cientos de entradas de entrenamiento y decenas de las de validación pasarían de 512 tokens, así que las claves se quedan fuera. En la sección 9 se verá el precio.
+La omisión más costosa es la de las claves. El `tables.json` de Spider dice qué columna apunta a cuál, justo lo que hace falta para un join. Pero si las incluyéramos, cientos de entradas de entrenamiento y decenas de las de validación pasarían de 512 tokens, así que las claves se quedan fuera. En la sección 9 veremos cuánto cuesta.
 
 ## 8. Un T5 que escribe SQL
 {: id="8-a-t5-that-writes-sql"}
@@ -870,7 +870,7 @@ training queries with &#x27;&lt;&#x27;: 320 of 7,000</code></pre>
 
 T5 no sabe escribir «menor que». Su vocabulario se aprendió con prosa y `<` no está en él, de modo que el tokenizador lo convierte en `<unk>`, el token de lo desconocido, y al decodificar se pierde.
 
-La consulta se queda sin comparación y nadie avisa. `Age < 30` pasa a ser `Age 30`. Un modelo ajustado con ejemplos así aprendería a contestar con una consulta imposible de ejecutar a todas las preguntas que pidieran un «menor que».
+La consulta se queda sin comparación y no aparece ningún error. `Age < 30` pasa a ser `Age 30`. Un modelo ajustado con ejemplos así aprendería a escribir consultas imposibles de ejecutar para todas las preguntas que pidieran un «menor que».
 
 El arreglo no cuesta nada. La matriz de embeddings tiene más filas que tokens conoce el tokenizador, porque el tamaño del vocabulario se redondeó hacia arriba hasta un múltiplo de 128, y las últimas filas no se han usado nunca. Añadimos `<` al tokenizador, le toca el primer número libre y el modelo ya tiene una fila para él:
 
@@ -894,9 +894,9 @@ id of the new token &#x27;&lt;&#x27;:      32100
 
 El token nuevo cae en una fila que el modelo nunca entrenó, y al principio es puro ruido. El ajuste fino le dará un significado, porque unos cientos de consultas de entrenamiento lo usan. El tokenizador es el mismo para todos los tamaños de T5, de modo que `sql_tokenizer` sirve también para t5-base.
 
-Vamos con el entrenamiento. Ajustaremos t5-base, que tiene la misma arquitectura que t5-small con 12 capas a cada lado y una anchura de 768. Lo cargamos en nuestra clase `T5`, y el trasplante funciona sin tocar nada.
+Ahora, el entrenamiento. Ajustaremos t5-base, que tiene la misma arquitectura que t5-small, pero con 12 capas a cada lado y una anchura de 768. Lo cargamos en nuestra clase `T5`, y el trasplante funciona sin cambiar nada.
 
-En cada paso se toma un lote de preguntas al azar, el codificador procesa las entradas, el decodificador recibe las consultas desplazadas una posición a la derecha, detrás del token de inicio, y se minimiza la entropía cruzada de cada token de la consulta sin contar el relleno, igual que en la lección 4.
+En cada paso se toma un lote de preguntas elegidas al azar, el codificador procesa las entradas, el decodificador recibe las consultas desplazadas una posición a la derecha, detrás del token de inicio, y se minimiza la entropía cruzada de cada token de la consulta sin contar el relleno, igual que en la lección 4.
 
 ```python
 del base_reference, bart  # the reference models have done their job
@@ -1030,16 +1030,16 @@ plt.show()
 
 La pérdida cae deprisa. En los primeros 200 pasos la de validación se reduce a una pequeña parte de lo que era, y a partir de ahí apenas se mueve, mientras la de entrenamiento sigue bajando. Desde ese momento el modelo mejora más en las preguntas del entrenamiento que en el SQL en general, y así empieza el sobreajuste.
 
-## 9. Comprobamos ejecutando
+## 9. Comprobamos las consultas ejecutándolas
 {: id="9-checking-by-running"}
 
-La pérdida dice lo probable que le parece al modelo la consulta de referencia, token por token, pero no si la que escribe él es correcta. Una consulta redactada de otra manera puede parecerle improbable y devolver las filas que tocaban.
+La pérdida dice lo probable que le parece al modelo la consulta de referencia, token por token, pero no dice si es correcta la consulta que él escribe. Una consulta redactada de otra manera puede parecerle improbable y aun así devolver las filas correctas.
 
 Para el SQL hay un juez mejor que la comparación de textos, la propia ejecución. Las bases de datos de Spider son archivos de SQLite de verdad, así que ejecutamos la consulta del modelo y la correcta en la misma base y comparamos lo que devuelven.
 
-Esta medida se llama *exactitud por ejecución* (execution accuracy). Los dos jueces se equivocan, cada uno hacia su lado. La comparación de textos subestima a los modelos, porque dos consultas correctas pueden escribirse de forma distinta, `AGE > 34` y `AGE >= 35`.
+Esta medida se llama *exactitud por ejecución* (execution accuracy). Los dos jueces se equivocan, cada uno en una dirección. La comparación de textos subestima a los modelos, porque dos consultas correctas pueden escribirse de forma distinta, como `AGE > 34` y `AGE >= 35`.
 
-La ejecución, en cambio, peca de generosa, porque una consulta equivocada puede devolver por casualidad las filas correctas en una base de datos concreta. Por eso la métrica oficial de Spider ejecuta desde 2020 cada consulta en una batería de bases preparadas para distinguir esos casos<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Zhong, R., Yu, T., &amp; Klein, D. (2020). Semantic evaluation for text-to-SQL with distilled test suites. EMNLP 2020.">9</a>]</sup>. Nosotros usamos solo la base de datos que viene con Spider.
+La ejecución, en cambio, es demasiado generosa, porque una consulta equivocada puede devolver por casualidad las filas correctas en una base de datos concreta. Por eso la métrica oficial de Spider ejecuta desde 2020 cada consulta en una batería de bases preparadas para distinguir esos casos<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Zhong, R., Yu, T., &amp; Klein, D. (2020). Semantic evaluation for text-to-SQL with distilled test suites. EMNLP 2020.">9</a>]</sup>. Nosotros usamos solo la base de datos que viene con Spider.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/execmatch-light.png" width="760" alt="Una consulta se puede corregir comparando el texto o ejecutándola. El ejemplo es una tabla con cuatro personas de 41, 29, 35 y 52 años, y la referencia es AGE mayor que 34. La primera consulta, AGE mayor o igual que 35, es una cadena distinta y la comparación de textos la da por mala, pero devuelve las mismas tres personas y es correcta. La segunda, AGE mayor que 30, también devuelve esas tres personas en esta tabla, y la ejecución la da por buena aunque esté mal. Una segunda tabla con alguien de 32 años las distingue, y para eso sirve una batería de pruebas" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/execmatch-dark.png" width="760" alt="Una consulta se puede corregir comparando el texto o ejecutándola. El ejemplo es una tabla con cuatro personas de 41, 29, 35 y 52 años, y la referencia es AGE mayor que 34. La primera consulta, AGE mayor o igual que 35, es una cadena distinta y la comparación de textos la da por mala, pero devuelve las mismas tres personas y es correcta. La segunda, AGE mayor que 30, también devuelve esas tres personas en esta tabla, y la ejecución la da por buena aunque esté mal. Una segunda tabla con alguien de 32 años las distingue, y para eso sirve una batería de pruebas" loading="lazy">
@@ -1084,7 +1084,7 @@ print(same_result("concert_singer", "SELECT count(*) FROM singers",
 (True, &#x27;ran&#x27;)
 (False, &#x27;no such table: singers&#x27;)</code></pre>
 
-Ahora le toca a la validación entera, 1034 preguntas sobre 20 bases de datos que el modelo no ha visto nunca. Las consultas las escribe por lotes nuestro propio `generate`, con la caché KV:
+Evaluamos ahora el conjunto de validación entero, 1034 preguntas sobre 20 bases de datos que el modelo no ha visto nunca. Nuestro propio `generate` escribe las consultas por lotes, con la caché KV:
 
 ```python
 evaluated = dev_set if not SMOKE else dev_set[:24]
@@ -1129,11 +1129,11 @@ right only in that both return no rows: 7</code></pre>
 
 Algo más de dos consultas de cada cinco devuelven las filas correctas, y eso con un modelo de 220 millones de parámetros, 20 minutos de ajuste fino y veinte bases de datos desconocidas.
 
-Las tres maneras de contar cuentan tres historias distintas. Si se compara carácter por carácter, solo coincide con la referencia alrededor de una consulta de cada nueve, y casi toda la diferencia es de formato. El tokenizador de T5 se come el espacio que hay delante de las comas, y quienes anotaron Spider mezclaban las comillas y las mayúsculas a su gusto.
+Las tres maneras de contar cuentan tres historias distintas. Si se comparan las consultas carácter por carácter, solo coincide con la referencia alrededor de una de cada nueve, y casi toda la diferencia es de formato. El tokenizador de T5 elimina el espacio que hay delante de las comas, y quienes anotaron Spider mezclaban las comillas y las mayúsculas.
 
 Una vez igualado todo eso, coincide cerca de un tercio. La ejecución acepta más o menos otra décima parte del total, consultas que están escritas de otra manera y significan lo mismo.
 
-Unas pocas aciertan de pura suerte, porque ninguna de las dos consultas devuelve filas en esta base de datos. Es el falso acierto de la figura anterior. Y casi dos de cada cinco ni siquiera se ejecutan.
+Unas pocas aciertan solo por suerte, porque ni la consulta del modelo ni la de referencia devuelven filas en esta base de datos. Es el falso acierto de la figura anterior. Y casi dos de cada cinco consultas ni siquiera se ejecutan.
 
 ¿Dónde falla? Los scripts de Spider clasifican las consultas en cuatro niveles de dificultad según cuántas piezas tienen. Hay una manera más tosca y más transparente, que es mirar qué contiene la consulta correcta: un join, un `SELECT` anidado, un `GROUP BY`, un `ORDER BY` o nada de esto.
 
@@ -1172,13 +1172,13 @@ ax.set_xlabel("execution accuracy")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/05/es/output-06.png" alt="Los joins son lo que peor se le da al modelo. Exactitud por ejecución según lo que contiene la consulta correcta: con join, 19% de 408; con un select anidado, 28% de 159; con group by, 39% de 277; con order by, 40% de 237; sin nada de esto, 63% de 333" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/05/es/output-06.png" alt="Los joins son lo más difícil para el modelo. Exactitud por ejecución según lo que contiene la consulta correcta: con join, 19% de 408; con un select anidado, 28% de 159; con group by, 39% de 277; con order by, 40% de 237; sin nada de esto, 63% de 333" loading="lazy">
 
-Es justo lo que Spider se propuso sacar a la luz. Las consultas que no llevan ninguna de esas piezas, una sola tabla con un filtro o un recuento, salen bien casi dos veces de cada tres.
+Es justo la dificultad que Spider se propuso mostrar. Las consultas que no llevan ninguna de esas piezas, una sola tabla con un filtro o un recuento, salen bien casi dos veces de cada tres.
 
-Cada cláusula añadida se paga, y los joins son lo más caro. Con ellos acierta menos de una de cada cinco. Para unir dos tablas, el modelo tiene que saber qué columna de la una apunta a qué columna de la otra. Nuestra entrada no lo dice, y él lo adivina por los nombres.
+Cada cláusula añadida reduce los aciertos, y los joins son lo que más los reduce. Cuando hay un join, el modelo acierta menos de una consulta de cada cinco. Para unir dos tablas tiene que saber qué columna de una apunta a qué columna de la otra. Nuestra entrada no lo dice, así que lo adivina por los nombres.
 
-Vale la pena mirar de cerca tres clases de respuestas, las que son correctas aunque no coincidan con la referencia, las que no se ejecutan y las que se ejecutan y devuelven otra cosa.
+Vale la pena mirar de cerca tres clases de respuestas: las que son correctas aunque no coincidan con la referencia, las que no se ejecutan y las que se ejecutan y devuelven otra cosa.
 
 ```python
 right_but_different = results[results["correct"] & ~results["exact"]]  # really different
@@ -1234,13 +1234,13 @@ for title, frame in [("right, but not the reference string", right_but_different
   reference: select max(capacity), average from stadium
   model:     SELECT max(capacity), avg(capacity) FROM stadium </code></pre>
 
-Por el primer grupo existe la exactitud por ejecución. El modelo agrupa por el nombre en vez de por el identificador, une las tablas empezando por la otra o escribe una función de agregación donde la referencia no la necesita, y las filas salen iguales. Algunas de estas consultas son correctas solo en esta base de datos, y una batería de pruebas cazaría unas cuantas.
+El primer grupo explica por qué existe la exactitud por ejecución. El modelo agrupa por el nombre en vez de por el identificador, une las tablas en el orden contrario o escribe una función de agregación donde la referencia no la necesita, y las filas salen iguales. Algunas de estas consultas son correctas solo en esta base de datos, y una batería de pruebas detectaría unas cuantas.
 
-El segundo grupo es el fallo principal del modelo, y el SQL no tiene la culpa. Las consultas están bien formadas, pero piden una columna o una tabla que no existe, a menudo a través de un join que la pregunta no necesitaba.
+El segundo grupo es el fallo principal del modelo, y es ajeno al SQL en sí. Las consultas están bien formadas, pero piden una columna o una tabla que no existe, a menudo a través de un join que la pregunta no necesitaba.
 
-En el tercer grupo asoman los límites de nuestra propia comprobación. A «How many singers are from each country?» el modelo contesta con `SELECT count(*), Country`, y está bien. Son los mismos números con las columnas en otro orden, pero nuestra comparación, que en el orden de las columnas es estricta, lo cuenta como error.
+En el tercer grupo se ven los límites de nuestra propia comprobación. A «How many singers are from each country?» el modelo contesta con `SELECT count(*), Country`, y está bien. Son los mismos números con las columnas en otro orden, pero nuestra comparación es estricta con el orden de las columnas y lo cuenta como error.
 
-El último ejemplo depende de cómo se anotó. La referencia entiende que «the average» es una columna llamada `Average`, el modelo escribe `avg(capacity)`, y una persona podría leer la pregunta de las dos maneras. Ninguna métrica para pasar texto a SQL se libra de casos así, y lo importante es saber hacia qué lado se equivoca cada una.
+El último ejemplo depende de cómo se anotó. La referencia entiende que «the average» es una columna llamada `Average`, el modelo escribe `avg(capacity)`, y una persona podría leer la pregunta de las dos maneras. Ninguna métrica para el paso de texto a SQL está libre de casos así, y lo importante es saber en qué dirección se equivoca cada una.
 
 Estas son las consultas que no se ejecutan, clasificadas por lo que dijo SQLite de ellas:
 
@@ -1259,9 +1259,9 @@ table(pd.DataFrame(kinds.most_common(), columns=["SQLite says", "queries"]))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">SQLite says</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">queries</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no such column</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">343</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no such table</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">syntax error</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ambiguous column</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">other</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td></tr></tbody></table></div>
 
-Cinco de cada seis fallos son del mismo tipo, una consulta que nombra una columna que la tabla no tiene. Los errores de sintaxis son raros. En 20 minutos el modelo ha aprendido a escribir un SQL gramatical, y lo que todavía no hace con seguridad es leer el esquema.
+Cinco de cada seis fallos son del mismo tipo, una consulta que nombra una columna que la tabla no tiene. Los errores de sintaxis son raros. En 20 minutos el modelo ha aprendido a escribir un SQL gramatical, pero todavía no lee el esquema de forma fiable.
 
-Quienes trabajan en pasar texto a SQL llaman a esto *enlazar con el esquema* (schema linking), y por eso los mejores sistemas con T5 en Spider le daban al modelo, además de los nombres, algo del contenido de cada base de datos. Este es uno de los fallos, dibujado junto al esquema de verdad:
+En los artículos sobre el paso de texto a SQL, acertar con las tablas y las columnas se llama *enlazar con el esquema* (schema linking), y por eso los mejores sistemas con T5 en Spider le daban al modelo, además de los nombres, algo del contenido de cada base de datos. Este es uno de los fallos, dibujado junto al esquema de verdad:
 
 ```python
 invented = failed[failed["status"].str.startswith("no such column")]
@@ -1288,20 +1288,20 @@ SQLite:   no such column: T2.singer_id</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/05/es/output-07.png" alt="El modelo pidió una columna que no está en la tabla. Las tablas de la base de datos con sus columnas: stadium, singer, concert y singer_in_concert. Debajo, en color fuerte, lo que escribió el modelo, T2.singer_id. En concert no hay ninguna columna con ese nombre; sí la hay en singer y en singer_in_concert" loading="lazy">
 
-El modelo sabe que los cantantes tienen un identificador y que en los conciertos hay cantantes, así que une `singer` con `concert` por `singer_id`. Pero en `concert` esa columna no existe. Los cantantes y los conciertos se encuentran en una tercera tabla, `singer_in_concert`, y nada en nuestra entrada lo dice.
+El modelo sabe que los cantantes tienen un identificador y que en los conciertos hay cantantes, así que une `singer` con `concert` por `singer_id`. Pero en `concert` esa columna no existe. Los cantantes y los conciertos se relacionan en una tercera tabla, `singer_in_concert`, y nada en nuestra entrada lo dice.
 
 Lo habrían dicho las claves foráneas que dejamos fuera. Y la pregunta ni siquiera necesitaba un join, porque la canción del cantante más joven está en la propia tabla `singer`.
 
 ## 10. Que elija SQLite
 {: id="10-letting-sqlite-choose"}
 
-Una consulta que no se ejecuta es el error más barato de detectar. SQLite lo avisa en un milisegundo y sin conocer la respuesta correcta. PICARD lo aprovechaba dentro del decodificador, donde rechazaba cualquier token que dejara la consulta imposible de analizar.
+Una consulta que no se ejecuta es el error más barato de detectar. SQLite lo avisa en un milisegundo y sin conocer la respuesta correcta. PICARD lo aprovechaba dentro del decodificador, donde rechazaba cualquier token que hiciera inválida la sintaxis de la consulta.
 
 Antes, Wang et al. habían ejecutado consultas a medio escribir durante la búsqueda en haz y descartado los haces que fallaban, y lo llamaron *decodificación guiada por la ejecución* (execution-guided decoding)<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., &amp; Singh, R. (2018). Robust text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.">10</a>]</sup>.
 
-Nosotros haremos la versión más sencilla de la idea. Para cada pregunta sacamos por muestreo cuatro consultas más con temperatura 0,7, ponemos delante la de la decodificación voraz y nos quedamos con la primera que SQLite ejecute sin errores. En la elección se mira solo la base de datos, nunca la respuesta de referencia, así que la prueba es limpia.
+Nosotros haremos la versión más sencilla de la idea. Para cada pregunta generamos por muestreo cuatro consultas más con temperatura 0,7, ponemos delante la de la decodificación voraz y nos quedamos con la primera que SQLite ejecute sin errores. En la elección se mira solo la base de datos, nunca la respuesta de referencia, así que la prueba es justa.
 
-La última línea, *at least one of 5 is right* («al menos una de las cinco es correcta»), no cuenta como método, porque hace trampa y mira la referencia. Sirve para saber cuánto sacaría un juez perfecto de esas mismas cinco candidatas.
+La última línea, *at least one of 5 is right* («al menos una de las cinco es correcta»), no cuenta como método, porque hace trampa y mira la referencia. Sirve para saber cuánto conseguiría un juez perfecto con esas mismas cinco candidatas.
 
 ```python
 SAMPLES = 4
@@ -1373,9 +1373,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/es/output-08.png" alt="SQLite sube la exactitud del 42,6% al 48,8% con solo descartar lo que no se ejecuta. Exactitud por ejecución en 1034 preguntas de validación: decodificación voraz, 42,6%; la primera de cinco que se ejecuta, 48,8%; alguna de las cinco es correcta, 52,8%" loading="lazy">
 
-Con dejar que SQLite rechace las consultas que fallan, la exactitud por ejecución sube unos seis puntos, sin volver a entrenar nada y sin más aval que la palabra de la base de datos de que la consulta se ejecuta.
+Con dejar que SQLite rechace las consultas que fallan, la exactitud por ejecución sube unos seis puntos, sin volver a entrenar nada. La única información nueva es la que da la base de datos, que dice si la consulta se ejecuta.
 
-Más de un tercio de las preguntas que se habían quedado sin una consulta ejecutable la encuentra entre las cuatro muestras. La última barra enseña lo que quedaría para un juez mejor. Una elección perfecta entre las mismas cinco candidatas añadiría solo unos cuatro puntos más.
+Más de un tercio de las preguntas que se habían quedado sin una consulta ejecutable encuentra una entre las cuatro muestras. La última barra muestra el margen que queda para un juez mejor. Una elección perfecta entre las mismas cinco candidatas añadiría solo unos cuatro puntos más.
 
 En casi la mitad de las preguntas ninguna de las cinco es correcta. Eso no se arregla eligiendo mejor. Harían falta un modelo más grande, un entrenamiento más largo o una entrada que incluyera las claves del esquema y algunos de sus valores.
 
@@ -1386,20 +1386,20 @@ En la comparación de los propios autores de T5 quedó primero el codificador-de
 
 La primera es qué se medía. El artículo de T5 medía el aprendizaje por transferencia, es decir, preentrenar y luego hacer un ajuste fino para cada tarea. Los modelos que cambiaron el campo se usaron de otra manera, con un prompt y sin ajuste alguno.
 
-BigScience comparó los dos usos antes de elegir la arquitectura de BLOOM. Entrenó modelos de 5 mil millones de parámetros con 170 mil millones de tokens y encontró que «el mejor objetivo y la mejor arquitectura son los opuestos en estas dos situaciones». Recién preentrenados, ganaba un decodificador causal entrenado como simple modelo de lenguaje; en cuanto se añadía un ajuste fino multitarea, ganaba un codificador-decodificador entrenado para completar texto enmascarado<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Wang, T., Roberts, A., Hesslow, D., Le Scao, T., et al. (2022). What language model architecture and pretraining objective work best for zero-shot generalization? ICML 2022.">11</a>]</sup>.
+BigScience comparó los dos usos antes de elegir la arquitectura de BLOOM. Entrenó modelos de 5 mil millones de parámetros con 170 mil millones de tokens y encontró que «el mejor objetivo y la mejor arquitectura son los opuestos en estas dos situaciones». Entre los modelos recién preentrenados ganaba un decodificador causal entrenado como simple modelo de lenguaje; en cuanto se añadía un ajuste fino multitarea, ganaba un codificador-decodificador entrenado para completar texto enmascarado<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Referencia 11: Wang, T., Roberts, A., Hesslow, D., Le Scao, T., et al. (2022). What language model architecture and pretraining objective work best for zero-shot generalization? ICML 2022.">11</a>]</sup>.
 
 El informe de BLOOM<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Referencia 12: BigScience Workshop (2022). BLOOM: a 176B-parameter open-access multilingual language model. arXiv:2211.05100.">12</a>]</sup> dejó escrito el veredicto del mercado: «todos los modelos de lenguaje punteros de más de 100 mil millones de parámetros son causales y de solo decodificador».
 
-La segunda es la memoria. Cada token atraviesa una sola pila, así que un codificador-decodificador cuesta en cálculo más o menos lo que un modelo de solo decodificador con la mitad de parámetros. Pero tiene «el doble de parámetros que el modelo de solo decodificador y, por tanto, ocupa el doble de memoria», y eso pesa cuando lo que manda es qué cabe en las GPU.
+La segunda es la memoria. Cada token atraviesa una sola pila, así que un codificador-decodificador requiere más o menos el mismo cálculo que un modelo de solo decodificador con la mitad de parámetros. Pero tiene «el doble de parámetros que el modelo de solo decodificador y, por tanto, ocupa el doble de memoria», y eso importa cuando el límite es lo que cabe en las GPU.
 
-La tercera es cuánto enseña el objetivo con cada token. Quien quita ruido aprende solo del 15% de los tokens, los que se ocultan, y quien predice el siguiente, de casi todos. Yi Tay, el primer autor de [UL2](https://arxiv.org/abs/2205.05131), lo llama tener menos «exposición a la pérdida»<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Tay, Y. (2024). What happened to BERT &amp; T5? On Transformer encoders, PrefixLM and denoising objectives.">13</a>]</sup>.
+La tercera es cuánto enseña el objetivo con cada token. Quitar ruido enseña solo con el 15% de los tokens, los que se ocultan; predecir el token siguiente, con casi todos. Yi Tay, el primer autor de [UL2](https://arxiv.org/abs/2205.05131), dice que el primer objetivo tiene menos «exposición a la pérdida»<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Tay, Y. (2024). What happened to BERT &amp; T5? On Transformer encoders, PrefixLM and denoising objectives.">13</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/cost-light.png" width="760" alt="El mismo trabajo por token y el doble de pesos en la memoria. El modelo de solo decodificador es una pila con P parámetros, y por ella pasan todos los tokens, los de la entrada y los de la salida. El codificador-decodificador tiene dos pilas de P parámetros cada una; los tokens de entrada pasan por el codificador y los de salida, por el decodificador. En los dos casos cada token se cruza con P parámetros, de modo que el cálculo es más o menos el mismo, pero el codificador-decodificador tiene que guardar en la memoria el doble de parámetros" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/cost-dark.png" width="760" alt="El mismo trabajo por token y el doble de pesos en la memoria. El modelo de solo decodificador es una pila con P parámetros, y por ella pasan todos los tokens, los de la entrada y los de la salida. El codificador-decodificador tiene dos pilas de P parámetros cada una; los tokens de entrada pasan por el codificador y los de salida, por el decodificador. En los dos casos cada token se cruza con P parámetros, de modo que el cálculo es más o menos el mismo, pero el codificador-decodificador tiene que guardar en la memoria el doble de parámetros" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/es/cost-light.png" width="760" alt="El mismo trabajo por token y el doble de pesos en la memoria. El modelo de solo decodificador es una pila con P parámetros, y por ella pasan todos los tokens, los de la entrada y los de la salida. El codificador-decodificador tiene dos pilas de P parámetros cada una; los tokens de entrada pasan por el codificador y los de salida, por el decodificador. En los dos casos cada token pasa por P parámetros, de modo que el cálculo es más o menos el mismo, pero el codificador-decodificador tiene que guardar en la memoria el doble de parámetros" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/es/cost-dark.png" width="760" alt="El mismo trabajo por token y el doble de pesos en la memoria. El modelo de solo decodificador es una pila con P parámetros, y por ella pasan todos los tokens, los de la entrada y los de la salida. El codificador-decodificador tiene dos pilas de P parámetros cada una; los tokens de entrada pasan por el codificador y los de salida, por el decodificador. En los dos casos cada token pasa por P parámetros, de modo que el cálculo es más o menos el mismo, pero el codificador-decodificador tiene que guardar en la memoria el doble de parámetros" loading="lazy">
 
 Hay además un argumento de ingeniería, que es nuestro y no sale de ningún artículo. Una sola pila es más sencilla. Una conversación es una secuencia que crece, y cada respuesta pasa a formar parte de la entrada siguiente.
 
-Un decodificador la lee con una sola caché KV. Un codificador-decodificador tiene que decidir qué cuenta como entrada y volver a codificarla a medida que la conversación crece. Luego los kernels, los servidores y las herramientas de ajuste fino se construyeron para la forma que había ganado, y eso la abarató todavía más.
+Un decodificador la lee con una sola caché KV. Un codificador-decodificador tiene que decidir qué cuenta como entrada y volver a codificarla a medida que la conversación crece. Luego los kernels, los servidores y las herramientas de ajuste fino se construyeron para el diseño que había ganado, y eso lo abarató todavía más.
 
 El veredicto no es definitivo. En 2025 Google convirtió unos decodificadores Gemma 2 ya preentrenados en codificadores-decodificadores e informó de que, «con un presupuesto de inferencia parecido, los LLM de codificador-decodificador alcanzan un rendimiento comparable (a menudo mejor) tras el preentrenamiento y bastante mejor tras el ajuste fino que sus equivalentes de solo decodificador»<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Referencia 14: Zhang, B., Moiseev, F., Ainslie, J., et al. (2025). Encoder-decoder Gemma: improving the quality-efficiency trade-off via adaptation. arXiv:2504.06225.">14</a>]</sup>.
 
@@ -1410,11 +1410,11 @@ Google añade en su anuncio que un modelo con un codificador de 9B y un decodifi
 
 Conviene cuando la salida es corta y la entrada es larga o de otra naturaleza. En el reconocimiento de voz, por ejemplo, Whisper es un codificador-decodificador, elegido porque «se ha comprobado de sobra que esta arquitectura escala de forma fiable»<sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Referencia 16: Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., &amp; Sutskever, I. (2022). Robust speech recognition via large-scale weak supervision. arXiv:2212.04356.">16</a>]</sup>.
 
-En traducción están [NLLB-200](https://arxiv.org/abs/2207.04672), de Meta, y los modelos MarianMT de Helsinki-NLP. En la generación de imágenes, la mitad codificadora de un T5-XXL, congelada, convierte el prompt en vectores para Imagen, Stable Diffusion 3 y [FLUX.1](https://github.com/black-forest-labs/flux).
+En traducción están [NLLB-200](https://arxiv.org/abs/2207.04672), de Meta, y los modelos MarianMT de Helsinki-NLP. En la generación de imágenes, el codificador de un T5-XXL, con los pesos congelados, convierte el prompt en vectores para Imagen, Stable Diffusion 3 y [FLUX.1](https://github.com/black-forest-labs/flux).
 
 Los autores de Imagen encontraron que «aumentar el tamaño del codificador de texto influye bastante más que aumentar el de la U-Net»<sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Referencia 17: Saharia, C., Chan, W., Saxena, S., et al. (2022). Photorealistic text-to-image diffusion models with deep language understanding. NeurIPS 2022.">17</a>]</sup>, y los de Stable Diffusion 3, que prescindir de T5 cuesta poco, salvo cuando el prompt pide que en la imagen haya texto escrito<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Referencia 18: Esser, P., Kulal, S., Blattmann, A., et al. (2024). Scaling rectified flow transformers for high-resolution image synthesis. ICML 2024.">18</a>]</sup>.
 
-Y están los trabajos con estructura, como el nuestro, donde una pregunta se convierte en SQL, un documento en campos o un aviso de soporte en una categoría con su explicación. Para algo así, un codificador-decodificador pequeño, ajustado con unos miles de ejemplos, es barato de ejecutar y, según nuestra experiencia, difícil de superar con ese tamaño.
+Y están las tareas con una salida estructurada, como la nuestra, en las que una pregunta se convierte en SQL, un documento en campos o un ticket de soporte en una categoría con su explicación. Para algo así, un codificador-decodificador pequeño, ajustado con unos miles de ejemplos, es barato de ejecutar y, según nuestra experiencia, difícil de superar con ese tamaño.
 
 No sirve, en cambio, para la conversación abierta ni para aprender de ejemplos puestos en el prompt. Los modelos con los que la gente conversa son decodificadores, y la lección 6 trata de lo que ha cambiado dentro de ellos desde GPT-2.
 

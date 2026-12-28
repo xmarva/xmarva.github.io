@@ -18,24 +18,24 @@ toc:
 
 <p class="tfs-links"><strong>Transformers desde cero hasta producción</strong> · lección 3 de 10 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-03-training-decoding">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/03_training.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">código en GitHub</a></p>
 
-Hágale dos veces la misma pregunta a un chatbot y puede que le dé dos respuestas distintas. Pídale dos veces la misma traducción a un traductor automático y las dos saldrán iguales. Por dentro las dos redes son parientes cercanas, así que la diferencia no está en el modelo.
+Hágale dos veces la misma pregunta a un chatbot y puede que le dé dos respuestas distintas. Pídale dos veces la misma traducción a un traductor automático y obtendrá dos veces el mismo texto. Las redes que llevan dentro son parientes cercanas, así que la diferencia no está en el modelo.
 
-Está en el paso siguiente. Todos los modelos de esta familia dan probabilidades para el próximo token, y un procedimiento aparte, la **decodificación**, convierte esas probabilidades en texto. Así vienen configurados de fábrica cuatro modelos reales, según sus propios archivos:
+Está en el paso siguiente. Todos los modelos de esta familia dan probabilidades para el próximo token, y un procedimiento aparte, la **decodificación**, convierte esas probabilidades en texto. Así vienen configurados de fábrica cuatro modelos reales, según sus propios archivos de configuración:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/hero-light.png" width="760" alt="Los traductores buscan y los modelos de chat sortean. opus-mt-en-ru y m2m100 traducen con búsqueda en haz, con 4 y 5 candidatas; Llama 3.1 Instruct y Qwen 2.5 Instruct muestrean con temperaturas de 0,6 y 0,7" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/hero-dark.png" width="760" alt="Los traductores buscan y los modelos de chat sortean. opus-mt-en-ru y m2m100 traducen con búsqueda en haz, con 4 y 5 candidatas; Llama 3.1 Instruct y Qwen 2.5 Instruct muestrean con temperaturas de 0,6 y 0,7" loading="lazy">
 
-Los traductores *buscan* la frase más probable. Los modelos de chat *muestrean*, es decir, sortean cada token según su probabilidad. Al final de esta lección habrá programado las dos cosas y sabrá por qué cada bando eligió la suya.
+Los traductores *buscan* la frase más probable. Los modelos de chat *muestrean*, es decir, sortean cada token según su probabilidad. Al final de esta lección habrá programado los dos métodos y sabrá por qué cada grupo eligió el suyo.
 
 Antes hace falta un modelo con probabilidades que valga la pena decodificar. En la lección 2 nuestro Transformer solo sabía repetir como un loro el token que acababa de leer, o recitar dieciséis frases aprendidas de memoria.
 
-Ahora lo entrenaremos con medio millón de pares de frases, en una GPU gratuita y en unos veinte minutos, según la receta del artículo de 2017: lotes medidos en tokens, una pérdida suavizada, Adam con calentamiento y aritmética de media precisión. Cada pieza se explica y se prueba antes de entrar en el bucle.
+Ahora lo entrenaremos con medio millón de pares de frases, en una GPU gratuita y en unos veinte minutos, según la receta del artículo de 2017: lotes medidos en tokens, una pérdida suavizada, Adam con calentamiento y aritmética de media precisión. Cada pieza se explica y se prueba antes de incorporarla al bucle.
 
 **Qué vamos a hacer**
 
-1. Repartir medio millón de pares en lotes que apenas malgasten espacio en relleno.
+1. Repartir medio millón de pares en lotes que apenas desperdicien espacio en relleno.
 2. Armar el paso de entrenamiento: suavizado de etiquetas, Adam con el calendario de la tasa de aprendizaje del
-   artículo, recorte del gradiente, precisión mixta. Y entrenar una vez sin calentamiento, para ver de qué sirve.
+   artículo, recorte del gradiente, precisión mixta. Y entrenar una vez sin calentamiento, para ver qué aporta.
 3. Entrenar el Transformer de la lección 2 y leer sus traducciones época tras época.
 4. Decodificar de tres maneras: voraz, con búsqueda en haz y por muestreo.
 5. Mirar dentro: ¿se fija ya *сказала* en *she*? Y poner nuestro modelo al lado de opus-mt-en-ru.
@@ -47,7 +47,7 @@ El notebook descarga los datos y el tokenizador de la lección 1 e importa el mo
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -94,7 +94,7 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-Los datos y el tokenizador de la lección 1 se descargan del Hugging Face Hub:
+Los datos y el tokenizador de la lección 1 se descargan del Hub de Hugging Face:
 
 ```python
 tokenizer_path = hf_hub_download("xmarva/tfs-bpe-en-ru-16k", "tokenizer.json")
@@ -120,16 +120,16 @@ print("train:", len(train), "validation:", len(valid), "test:", len(test))
 ## 1. Cómo pasan los modelos reales de las probabilidades al texto
 {: id="1-how-real-models-turn-probabilities-into-text"}
 
-Un modelo como el nuestro nunca entrega una frase. En cada paso da una probabilidad para cada token de su vocabulario, a la vista de la frase original y de lo que ya lleva escrito. Así escribe nuestra frase opus-mt-en-ru, el traductor con el que nos mediremos en la lección 4:
+Un modelo como el nuestro nunca entrega una frase. En cada paso da una probabilidad para cada token de su vocabulario, a partir de la frase original y de lo que ya lleva escrito. Así escribe nuestra frase opus-mt-en-ru, el traductor con el que nos mediremos en la lección 4:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/decode-steps-light.png" width="760" alt="Una traducción se escribe token a token. opus-mt-en-ru traduce «The researcher said she was exhausted.»; se ven cuatro de sus pasos, cada uno con los cuatro tokens más probables. En el verbo, «сказал» recibe 0,52, «сказала» 0,20 y el sufijo «ница» 0,03. Si se toma siempre el token más probable, sale «Исследователь сказал, что она устала.»" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/decode-steps-dark.png" width="760" alt="Una traducción se escribe token a token. opus-mt-en-ru traduce «The researcher said she was exhausted.»; se ven cuatro de sus pasos, cada uno con los cuatro tokens más probables. En el verbo, «сказал» recibe 0,52, «сказала» 0,20 y el sufijo «ница» 0,03. Si se toma siempre el token más probable, sale «Исследователь сказал, что она устала.»" loading="lazy">
 
-Hay pasos fáciles. Después de *Ис*, casi toda la probabilidad se la lleva *следователь*. En otros hay que elegir de verdad. Al llegar al verbo («dijo», que en ruso tiene género), el modelo da cerca de la mitad al masculino *сказал* y una quinta parte al femenino *сказала*. Hasta le reserva una pequeña posibilidad a *ница*, el sufijo que convertiría al investigador en investigadora.
+Hay pasos fáciles. Después de *Ис*, casi toda la probabilidad es para *следователь*. En otros hay que elegir de verdad. Al llegar al verbo («dijo», que en ruso tiene género), el modelo da cerca de la mitad de la probabilidad al masculino *сказал* y una quinta parte al femenino *сказала*. Incluso reserva una pequeña parte para *ница*, el sufijo que convertiría al investigador en investigadora.
 
-El modelo no elige, se limita a entregar estos números. Qué token se escribe lo decide aparte la **decodificación**, y la de la figura es la más sencilla de todas: tomar en cada paso el token más probable. De ahí sale la traducción en masculino que nos espera en la sección 8.
+El modelo solo da estos números. Con ellos, un procedimiento aparte, la **decodificación**, elige el token que se escribe. En la figura se usa el más sencillo de todos, que toma en cada paso el token más probable. De ahí sale la traducción en masculino que veremos en la sección 8.
 
-Un modelo del Hugging Face Hub puede traer un `generation_config.json`, donde sus autores dejan la configuración que recomiendan para decodificar. Leamos cuatro, los de dos traductores y los de dos modelos de chat:
+Un modelo del Hub de Hugging Face puede traer un `generation_config.json`, donde sus autores dejan la configuración que recomiendan para decodificar. Leamos cuatro, los de dos traductores y los de dos modelos de chat:
 
 ```python
 GENERATION_CONFIGS = {
@@ -159,7 +159,7 @@ table(pd.DataFrame(rows))
 
 En los dos traductores, la columna *beams* dice 4 y 5. Es el tamaño del **haz**, es decir, cuántas traducciones candidatas se siguen en paralelo para que el modelo pueda elegir la frase entera más probable, en lugar de la palabra siguiente más probable.
 
-Los modelos de chat, en cambio, **muestrean** con una **temperatura** menor que 1 y un recorte **top-p**, dos ajustes que regulan cuánto se arriesga el sorteo. Todo esto lo construiremos en las secciones 8 y 9.
+Los modelos de chat, en cambio, **muestrean** con una **temperatura** menor que 1 y un recorte **top-p**, dos ajustes que regulan cuánto riesgo admite el sorteo. Todo esto lo construiremos en las secciones 8 y 9.
 
 La diferencia viene de lo que se entiende en cada caso por un buen resultado. Una traducción tiene que ser fiel; una respuesta en una conversación, variada y viva.
 
@@ -173,12 +173,12 @@ Entrenar es repetir un mismo paso miles de veces. Cada pieza del bucle tendrá s
 
 Primero el modelo recibe un lote de pares de frases y puntúa, en cada posición, todos los tokens que podrían venir a continuación; esas puntuaciones en bruto se llaman **logits**. Después se mide cuánto se alejan de las respuestas correctas (la **pérdida**), se calcula cómo tendría que cambiar cada peso para reducir esa distancia (los **gradientes**, por retropropagación) y se mueve cada peso un poco en la dirección calculada.
 
-Cuánto se mueve lo decide la **tasa de aprendizaje**, y la manera en que esta cambia a lo largo del entrenamiento es su **calendario**.
+La **tasa de aprendizaje** decide cuánto se mueve cada peso, y la manera en que cambia a lo largo del entrenamiento es su **calendario** (schedule).
 
 ## 3. Los lotes
 {: id="3-batches"}
 
-La GPU lee los datos por lotes, y habrá que decidir qué es un lote. Antes convertimos cada frase en ids de tokens, una sola vez, para que el bucle de entrenamiento no tenga que tocar texto. `encode_batch` pasa muchas frases a la vez por el tokenizador escrito en Rust:
+La GPU lee los datos por lotes, y habrá que decidir qué es un lote. Antes convertimos cada frase en identificadores de tokens, una sola vez, para que el bucle de entrenamiento no tenga que trabajar con texto. `encode_batch` pasa muchas frases a la vez por el tokenizador escrito en Rust:
 
 ```python
 if SMOKE:
@@ -223,7 +223,7 @@ print("longest English:", max(en_lengths), "tokens; longest Russian:", max(ru_le
 
 <pre class="tfs-printed" markdown="0"><code>longest English: 90 tokens; longest Russian: 90</code></pre>
 
-La mayoría de las frases ocupa unos pocos tokens (ojo, la escala es logarítmica), y una cola fina de frases largas se estira hacia la derecha. A la GPU esa cola no le da igual.
+La mayoría de las frases ocupa unos pocos tokens (fíjese en que la escala es logarítmica), y una cola fina de frases largas se extiende hacia la derecha. Para la GPU, esa cola importa.
 
 Dentro de un lote todas las frases se rellenan hasta la longitud de la más larga, y una posición de relleno cuesta tanto como una de verdad. Basta una sola frase larga para que el resto del lote sea casi todo relleno. Por eso dejamos fuera los pocos pares en los que alguno de los dos lados pasa de 64 tokens:
 
@@ -239,9 +239,9 @@ print("training pairs kept:", len(keep), "of", len(train_src))
 
 <pre class="tfs-printed" markdown="0"><code>training pairs kept: 508021 of 508093</code></pre>
 
-Vamos con los lotes. Si todos tuvieran el mismo número de frases, los de frases largas saldrían mucho más caros que los demás, así que el tamaño de un lote se mide en **tokens**. En cada uno caben frases mientras el total no pase de `MAX_TOKENS` posiciones, relleno incluido.
+Ahora, los lotes. Si todos tuvieran el mismo número de frases, los de frases largas saldrían mucho más caros que los demás, así que el tamaño de un lote se mide en **tokens**. A cada lote se le añaden frases mientras el total no pase de `MAX_TOKENS` posiciones, relleno incluido.
 
-Y como el relleno es trabajo perdido, importa *qué* frases comparten lote. Compare uno hecho al azar con otro de frases de longitud parecida. Las celdas violetas son tokens de verdad; las grises, relleno:
+Y como el relleno es trabajo perdido, importa *qué* frases comparten lote. Compare un lote aleatorio con otro de frases de longitud parecida. Las celdas violetas son tokens de verdad; las grises, relleno:
 
 ```python
 def pad_batch(sequences):
@@ -266,13 +266,13 @@ for name, rows_of_batch in examples.items():
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/es/output-02.png" alt="Más de la mitad de un lote al azar es relleno. Doce frases rusas, una por fila; en violeta los tokens, en gris el relleno, que ocupa el 57% de las celdas" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/es/output-02.png" alt="Más de la mitad de un lote aleatorio es relleno. Doce frases rusas, una por fila; en violeta los tokens, en gris el relleno, que ocupa el 57% de las celdas" loading="lazy">
 
 <img class="tfs-output" src="/assets/posts/tfs/03/es/output-03.png" alt="Con frases de la misma longitud no hace falta relleno. Doce filas de siete tokens, con todas las celdas en violeta" loading="lazy">
 
 El remedio habitual es **agrupar por longitud** (bucketing). Se ordenan los pares del más corto al más largo, se corta la lista en lotes y se baraja el orden de los lotes. Así, a lo largo de una época, el modelo sigue viendo una mezcla aleatoria de longitudes, y en cada lote casi no queda relleno.
 
-De eso se encarga `make_batches`, que además construye los tres tensores que necesita un paso de entrenamiento, como en la lección 2: los ids ingleses; los ids rusos precedidos de `<bos>`, que lee el decodificador, y esos mismos ids rusos seguidos de `<eos>`, que es lo que tiene que predecir.
+De eso se encarga `make_batches`, que además construye los tres tensores que necesita un paso de entrenamiento, como en la lección 2: los identificadores ingleses; los rusos precedidos de `<bos>`, que lee el decodificador, y los mismos rusos seguidos de `<eos>`, que es lo que tiene que predecir.
 
 ```python
 def make_batches(src, tgt, rows, max_tokens, sort=True):
@@ -317,7 +317,7 @@ print(f"padding in the bucketed batches: {padding_share(train_batches):.1%}")
 <pre class="tfs-printed" markdown="0"><code>training batches: 814 validation batches: 22
 padding in the bucketed batches: 1.8%</code></pre>
 
-Queda muy poco relleno. Para comparar, el mismo tope de tokens con los pares barajados:
+Queda muy poco relleno. Para comparar, formemos los lotes con el mismo límite de tokens, pero con los pares en orden aleatorio:
 
 ```python
 random_rows = random.sample(keep, len(keep))
@@ -330,9 +330,9 @@ del unsorted  # only needed for the comparison
 <pre class="tfs-printed" markdown="0"><code>padding in random batches: 70.6%
 random batches: 2733 bucketed: 814</code></pre>
 
-<p class="takeaway" markdown="1">Los lotes al azar gastan en relleno el 70,6% de sus posiciones, frente al 1,8% de los agrupados por longitud, y necesitan 2733 pasos en lugar de 814 para recorrer los mismos datos.</p>
+<p class="takeaway" markdown="1">Los lotes aleatorios gastan en relleno el 70,6% de sus posiciones, frente al 1,8% de los agrupados por longitud, y necesitan 2733 pasos en lugar de 814 para recorrer los mismos datos.</p>
 
-Agrupar por longitud tiene su precio. Ahora cada lote contiene frases de una sola longitud, y su gradiente representa al conjunto de los datos un poco peor que el de un lote al azar. En la práctica no hace daño si se baraja el orden de los lotes en cada época, y los autores del artículo de 2017 formaban los suyos de la misma manera.
+Agrupar por longitud tiene su precio. Ahora cada lote contiene frases de una sola longitud, y su gradiente representa al conjunto de los datos un poco peor que el de un lote aleatorio. En la práctica esto no perjudica si se baraja el orden de los lotes en cada época, y los autores del artículo de 2017 formaban los suyos de la misma manera.
 
 ## 4. Una pérdida suavizada
 {: id="4-the-loss-smoothed"}
@@ -354,7 +354,7 @@ Ese objetivo exige certeza absoluta. En datos como los nuestros, donde *He's stu
 
 $$q_j = (1 - \varepsilon)\,[j = y] + \frac{\varepsilon}{\lvert\mathcal{V}\rvert}.$$
 
-Las dos ideas caben en una imagen: lo que cuesta una probabilidad y los dos objetivos, dibujados para un vocabulario de ocho tokens, donde la parte repartida se alcanza a ver (en el nuestro, a cada uno de los dieciséis mil tokens le toca $$\varepsilon / 16\,000$$).
+Las dos ideas caben en una imagen: lo que cuesta una probabilidad y los dos objetivos, dibujados con un vocabulario de ocho tokens para que se vea la parte repartida (en el nuestro, a cada uno de los dieciséis mil tokens le toca $$\varepsilon / 16\,000$$).
 
 ```python
 EPSILON = 0.1
@@ -399,9 +399,9 @@ El entrenamiento empuja cada logit en proporción a la distancia entre la probab
 
 Con el objetivo normal, el empujón al token correcto no cesa hasta que $$p_y = 1$$, y para eso su logit tendría que quedar infinitamente por encima de los otros.
 
-Con el suavizado cesa cuando $$p = q$$, de modo que el modelo sale premiado por estar *casi* seguro. Según el artículo, así empeora la perplejidad (la medida de cuánto duda el modelo, que veremos más adelante), porque el modelo aprende a estar menos seguro, pero las traducciones mejoran.
+Con el objetivo suavizado cesa cuando $$p = q$$, así que se premia al modelo por estar *casi* seguro. Según el artículo, esto empeora la perplejidad (la medida de cuánto duda el modelo, que veremos más adelante), porque el modelo aprende a estar menos seguro, pero mejora las traducciones.
 
-Cotejemos las dos fórmulas, la de la pérdida y la de su gradiente, con lo que calcula PyTorch. Con cinco tokens bastará, y la cuenta se puede seguir a mano:
+Comparemos las dos fórmulas, la de la pérdida y la de su gradiente, con lo que calcula PyTorch. Bastan cinco tokens, y así la cuenta se puede seguir a mano:
 
 ```python
 scores = torch.tensor([[2.0, 0.5, -1.0, 0.0, 1.0]], requires_grad=True)  # one position
@@ -442,7 +442,7 @@ print("lowest possible smoothed loss:", round(floor, 3))
 
 <pre class="tfs-printed" markdown="0"><code>lowest possible smoothed loss: 1.293</code></pre>
 
-Por eso vamos a vigilar dos números. Uno es la pérdida suavizada con la que el modelo entrena, que se estabilizará por encima de ese mínimo. El otro es la entropía cruzada normal sobre los datos de validación, y ese es el que de verdad queremos bajar.
+Por eso vamos a vigilar dos números. Uno es la pérdida suavizada con la que se entrena el modelo, que se estabilizará por encima de ese mínimo. El otro es la entropía cruzada normal sobre los datos de validación, y ese es el que de verdad queremos bajar.
 
 ## 5. El optimizador y la tasa de aprendizaje
 {: id="5-the-optimizer-and-the-learning-rate"}
@@ -450,15 +450,15 @@ Por eso vamos a vigilar dos números. Uno es la pérdida suavizada con la que el
 ### El descenso de gradiente y el tamaño de su paso
 {: id="gradient-descent-and-what-the-learning-rate-does"}
 
-El gradiente $$\nabla \mathcal{L}(\theta)$$ apunta hacia donde la pérdida crece más deprisa. El **descenso de gradiente** da un paso en sentido contrario, tan largo como mande la **tasa de aprendizaje** $$\eta$$:
+El gradiente $$\nabla \mathcal{L}(\theta)$$ apunta hacia donde la pérdida crece más deprisa. El **descenso de gradiente** da un paso en sentido contrario, cuya longitud depende de la **tasa de aprendizaje** $$\eta$$:
 
 $$\theta \leftarrow \theta - \eta\, \nabla \mathcal{L}(\theta).$$
 
-¿Cuánto puede valer $$\eta$$? Para saberlo basta la pérdida más sencilla, con un solo peso y una parábola, $$\mathcal{L}(\theta) = \tfrac{\lambda}{2}\theta^2$$, cuya curvatura $$\lambda$$ dice lo empinada que es. El gradiente es $$\lambda\theta$$, así que después de un paso
+¿Cuánto puede valer $$\eta$$? Para saberlo basta la pérdida más sencilla, una parábola con un solo peso, $$\mathcal{L}(\theta) = \tfrac{\lambda}{2}\theta^2$$, cuya curvatura $$\lambda$$ dice lo empinada que es. El gradiente es $$\lambda\theta$$, así que después de un paso
 
 $$\theta_{t+1} = \theta_t - \eta\lambda\theta_t = (1 - \eta\lambda)\,\theta_t.$$
 
-Cada paso multiplica por $$1 - \eta\lambda$$ la distancia al mínimo. Si $$0 < \eta\lambda < 1$$, el peso se va arrimando al mínimo por un solo lado. Entre 1 y 2 salta de un lado al otro, cada vez más cerca. Con $$\eta\lambda > 2$$ cada salto cae más lejos que el anterior y el entrenamiento diverge. Aquí se ven cuatro tasas de aprendizaje en una parábola con $$\lambda = 1$$:
+Cada paso multiplica por $$1 - \eta\lambda$$ la distancia al mínimo. Si $$0 < \eta\lambda < 1$$, el peso se va acercando al mínimo por un solo lado. Entre 1 y 2 salta de un lado al otro, cada vez más cerca. Con $$\eta\lambda > 2$$ cada salto cae más lejos que el anterior y el entrenamiento diverge. Aquí se ven cuatro tasas de aprendizaje en una parábola con $$\lambda = 1$$:
 
 ```python
 def descend(eta, curvature=1.0, start=3.0, n_steps=8):
@@ -501,14 +501,14 @@ for eta in [0.1, 0.6, 1.6, 2.1]:
 η = 1.6: 0.05 from the minimum after 8 steps, starting from 3
 η = 2.1: 6.43 from the minimum after 8 steps, starting from 3</code></pre>
 
-Una pérdida real tiene millones de direcciones, cada una con su curvatura, y una sola tasa de aprendizaje para todas. El tope lo pone la dirección más empinada, que diverge en cuanto se pasa de $$\eta = 2 / \lambda_{\max}$$.
+Una pérdida real tiene millones de direcciones, cada una con su curvatura, y una sola tasa de aprendizaje para todas. El límite lo pone la dirección más empinada, en la que el descenso diverge en cuanto se pasa de $$\eta = 2 / \lambda_{\max}$$.
 
-Con ese tope, en la dirección más llana la distancia al mínimo se multiplica en cada paso por $$1 - \eta\lambda_{\min}$$, un factor que apenas baja de 1 cuando las dos curvaturas son muy distintas. Tomemos un valle 100 veces más empinado a lo ancho que a lo largo, $$\mathcal{L}(\theta) = \tfrac12(100\,\theta_1^2 + \theta_2^2)$$, donde con cualquier $$\eta$$ mayor que $$2/100 = 0{,}02$$ el descenso diverge.
+Con ese límite, en la dirección más llana la distancia al mínimo se multiplica en cada paso por $$1 - \eta\lambda_{\min}$$, un factor que apenas baja de 1 cuando las dos curvaturas son muy distintas. Tomemos un valle 100 veces más empinado a lo ancho que a lo largo, $$\mathcal{L}(\theta) = \tfrac12(100\,\theta_1^2 + \theta_2^2)$$, donde con cualquier $$\eta$$ mayor que $$2/100 = 0{,}02$$ el descenso diverge.
 
 ### Adam
 {: id="adam"}
 
-El optimizador del artículo de 2017, y de casi todos los Transformers desde entonces, es **Adam**<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Kingma, D. P., Ba, J. (2015). Adam: A Method for Stochastic Optimization. ICLR.">2</a>]</sup>, que ajusta el tamaño del paso peso por peso. De cada uno lleva dos promedios móviles, el del gradiente y el de su cuadrado:
+El optimizador del artículo de 2017, y de casi todos los Transformers desde entonces, es **Adam**<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Kingma, D. P., Ba, J. (2015). Adam: A Method for Stochastic Optimization. ICLR.">2</a>]</sup>, que da a cada peso su propio tamaño de paso. Para cada uno mantiene dos promedios móviles, el del gradiente y el de su cuadrado:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/adam-light.png" width="760" alt="Así actualiza Adam un solo peso. Del gradiente salen dos promedios móviles, m, el del propio gradiente, y v, el de su cuadrado; tras una corrección, porque ambos empiezan en cero, el peso se mueve η por m̂ dividido entre la raíz de v̂" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/adam-dark.png" width="760" alt="Así actualiza Adam un solo peso. Del gradiente salen dos promedios móviles, m, el del propio gradiente, y v, el de su cuadrado; tras una corrección, porque ambos empiezan en cero, el peso se mueve η por m̂ dividido entre la raíz de v̂" loading="lazy">
@@ -602,7 +602,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/03/es/output-06.png" alt="El descenso de gradiente rebota entre las laderas y Adam baja por el valle. A la izquierda, tras 60 pasos en zigzag, el descenso sigue lejos del mínimo, con una pérdida de 0,801. A la derecha, Adam baja trazando una onda que se va apagando y termina junto al mínimo, con 0,027" loading="lazy">
 
-El descenso de gradiente lleva la mayor tasa de aprendizaje que tolera la dirección empinada. Va en zigzag de ladera a ladera y a lo largo del valle casi no avanza; a los sesenta pasos aún le queda un buen trecho. Los pasos de Adam miden más o menos lo mismo en las dos direcciones, y por eso baja por el valle. La inercia lo lleva más allá del mínimo y lo trae de vuelta, en vaivenes cada vez más cortos.
+El descenso de gradiente usa la mayor tasa de aprendizaje que tolera la dirección empinada. Va en zigzag de ladera a ladera y a lo largo del valle casi no avanza; después de sesenta pasos sigue lejos del mínimo. Los pasos de Adam miden más o menos lo mismo en las dos direcciones, y por eso baja por el valle. La inercia lo lleva más allá del mínimo y lo trae de vuelta, en vaivenes cada vez más cortos.
 
 La diferencia depende de la forma del valle. Hagámoslo 25, 100 y 400 veces más empinado a lo ancho que a lo largo, demos al descenso de gradiente la mejor tasa de aprendizaje en cada caso, justo por debajo de $$2/\lambda_{\max}$$, y dejemos fija la $$\eta$$ de Adam:
 
@@ -649,9 +649,9 @@ print("Adam ends at the same point in all three valleys:", same_path)
 
 <pre class="tfs-printed" markdown="0"><code>Adam ends at the same point in all three valleys: True</code></pre>
 
-En un valle poco desigual, un descenso de gradiente bien ajustado incluso gana. Pero en cuanto la desigualdad crece se queda muy atrás, mientras que Adam termina exactamente en el mismo punto en los tres valles.
+En un valle poco desigual, un descenso de gradiente bien ajustado incluso va por delante. Pero en cuanto la desigualdad crece se queda muy atrás, mientras que Adam termina exactamente en el mismo punto en los tres valles.
 
-Como divide el gradiente de cada coordenada entre su tamaño habitual, a Adam le da lo mismo que el paisaje se estire en una dirección. En la pérdida de un Transformer hay millones de direcciones cuyas curvaturas difieren en órdenes de magnitud. Por eso se entrena con Adam y no con el descenso de gradiente a secas.
+Adam divide el gradiente de cada coordenada entre su tamaño habitual, y por eso no le afecta que el paisaje se estire en una dirección. En la pérdida de un Transformer hay millones de direcciones cuyas curvaturas difieren en varios órdenes de magnitud. De ahí que se entrene con Adam y no con el descenso de gradiente corriente.
 
 ### El calendario de la tasa de aprendizaje
 {: id="the-learning-rate-schedule"}
@@ -660,7 +660,7 @@ La tasa de aprendizaje $$\eta_t$$ tampoco es constante. El artículo la cambia e
 
 $$\eta_t = d_{\text{model}}^{-0{,}5} \cdot \min\!\big(t^{-0{,}5},\ t \cdot t_{\text{cal}}^{-1{,}5}\big).$$
 
-Durante los primeros $$t_{\text{cal}}$$ pasos el menor de los dos términos es el segundo, y la tasa crece en línea recta desde cero. Es el **calentamiento** (warm-up). Después manda el primero y la tasa cae como $$1/\sqrt{t}$$, de modo que los pasos se acortan a medida que el modelo se acerca a una buena solución.
+Durante los primeros $$t_{\text{cal}}$$ pasos el menor de los dos términos es el segundo, y la tasa crece en línea recta desde cero. Es el **calentamiento** (warm-up). Después el menor es el primero y la tasa decae como $$1/\sqrt{t}$$, de modo que los pasos se acortan a medida que el modelo se acerca a una buena solución.
 
 Los dos términos se igualan en $$t = t_{\text{cal}}$$, el pico, y el factor $$d_{\text{model}}^{-0{,}5}$$ hace que los modelos más anchos den pasos más pequeños. Nuestro entrenamiento dura `EPOCHS` pasadas por los datos, y cada época tiene `len(train_batches)` pasos:
 
@@ -697,11 +697,11 @@ print("warm-up lasts", round(WARMUP / len(train_batches), 1), "epochs of", EPOCH
 <pre class="tfs-printed" markdown="0"><code>peak learning rate: 9.88e-04 at step 4000
 warm-up lasts 4.9 epochs of 20</code></pre>
 
-¿Por qué empezar despacio? Al principio, el promedio $$v$$ de Adam ha visto muy pocos gradientes, estima mal su tamaño y algunos pasos salen desmesurados<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Liu, L. et al. (2020). On the Variance of the Adaptive Learning Rate and Beyond. ICLR. Why Adam needs a warm-up.">3</a>]</sup>.
+¿Por qué empezar despacio? Al principio, el promedio $$v$$ de Adam ha visto muy pocos gradientes, estima mal su tamaño y algunos pasos salen demasiado grandes<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Liu, L. et al. (2020). On the Variance of the Adaptive Learning Rate and Beyond. ICLR. Why Adam needs a warm-up.">3</a>]</sup>.
 
 Además, un Transformer que normaliza después de la suma residual, como el nuestro, arranca con gradientes especialmente grandes cerca de la salida<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Xiong, R. et al. (2020). On Layer Normalization in the Transformer Architecture. ICML. Why post-norm Transformers do.">4</a>]</sup>. Unos primeros pasos demasiado largos pueden lanzar los pesos a un lugar del que el entrenamiento ya no sale.
 
-No hace falta creérselo, se puede probar. Entrenaremos dos copias del modelo durante 1500 pasos, con el mismo pico de la tasa de aprendizaje, una con calentamiento y otra sin él. Antes escribimos las piezas del paso de entrenamiento, que volveremos a usar en la sección 7:
+No hace falta creerlo sin más, porque se puede comprobar. Entrenaremos dos copias del modelo durante 1500 pasos, con el mismo pico de la tasa de aprendizaje, una con calentamiento y otra sin él. Antes escribimos las piezas del paso de entrenamiento, que volveremos a usar en la sección 7:
 
 ```python
 CONFIG = {  # the model of lesson 2
@@ -768,7 +768,7 @@ def train_steps(model, optimizer, schedule, n_steps, first_step=1, use_amp=True,
 
 En `train_steps` están todas las cajas de aquella figura. Las líneas de `autocast` y `scaler` se explican en la sección 6.
 
-Para leer el experimento hace falta una referencia. Imagine un modelo que no hace caso de la frase y predice siempre lo mismo, la frecuencia de cada token ruso en los datos de entrenamiento. El que no haya aprendido nada más se queda en esta pérdida:
+Para leer el experimento hace falta una referencia. Imagine un modelo que ignora la frase y predice siempre la misma distribución, la frecuencia de cada token ruso en los datos de entrenamiento. Un modelo que no haya aprendido nada más se queda en esta pérdida:
 
 ```python
 counts = torch.zeros(VOCAB_SIZE)
@@ -788,7 +788,7 @@ print("smoothed loss of predicting only the token frequencies:", round(frequency
 
 <pre class="tfs-printed" markdown="0"><code>smoothed loss of predicting only the token frequencies: 6.96</code></pre>
 
-En el experimento ponemos el pico alto, para que el efecto salte a la vista:
+En el experimento usamos un pico alto, para que el efecto se vea con claridad:
 
 ```python
 PEAK = 3e-3
@@ -819,17 +819,17 @@ ax.legend()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/es/output-08.png" alt="Sin calentamiento la pérdida se atasca. Con el mismo pico de la tasa de aprendizaje, el modelo sin calentamiento se queda junto a la línea discontinua, la del que solo conoce la frecuencia de los tokens; con calentamiento baja hasta cerca de 3 en 1500 pasos" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/es/output-08.png" alt="Sin calentamiento la pérdida se estanca. Con el mismo pico de la tasa de aprendizaje, el modelo sin calentamiento se queda junto a la línea discontinua, la de un modelo que solo conoce la frecuencia de los tokens; con calentamiento baja hasta cerca de 3 en 1500 pasos" loading="lazy">
 
-<p class="takeaway" markdown="1">Con calentamiento, la pérdida baja sin parar. Sin él se queda pegada a la línea discontinua de 6,96, la de un modelo que sabe qué tokens son frecuentes y poco más.</p>
+<p class="takeaway" markdown="1">Con calentamiento, la pérdida baja de forma constante. Sin él se queda junto a la línea discontinua de 6,96, la de un modelo que sabe qué tokens son frecuentes y poco más.</p>
 
-El modelo, los datos y el pico de la tasa son los mismos; solo cambian los primeros mil pasos. Sin calentamiento, el arranque a toda velocidad manda los pesos tan lejos que el modelo no se repone. En el entrenamiento de verdad el calentamiento durará más y el pico será más bajo, pero la razón es la que acaba de ver.
+El modelo, los datos y el pico de la tasa son los mismos; solo cambian los primeros mil pasos. Sin calentamiento, los primeros pasos, a toda velocidad, llevan los pesos a un lugar del que el modelo no se recupera. En el entrenamiento de verdad el calentamiento durará más y el pico será más bajo, pero la razón es la que acaba de ver.
 
-La última protección es el **recorte del gradiente**, la línea de `clip_grad_norm_`. Si la longitud del vector gradiente completo, con todos los pesos del modelo, pasa de un límite $$c$$, el vector se encoge hasta esa longitud,
+La última protección es el **recorte del gradiente**, la línea de `clip_grad_norm_`. Si la longitud del vector gradiente completo, con todos los pesos del modelo, pasa de un límite $$c$$, el vector se reduce hasta esa longitud,
 
 $$g \leftarrow g \cdot \min\!\left(1, \frac{c}{\lVert g \rVert}\right).$$
 
-La dirección no cambia; solo se acorta algún que otro paso enorme<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Pascanu, R., Mikolov, T., Bengio, Y. (2013). On the difficulty of training recurrent neural networks. ICML. Gradient clipping.">5</a>]</sup>. El artículo de 2017 no lo menciona, pero desde entonces forma parte de casi cualquier receta de entrenamiento, y $$c = 1$$ es un valor habitual.
+La dirección no cambia; solo se acorta, de vez en cuando, un paso enorme<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Pascanu, R., Mikolov, T., Bengio, Y. (2013). On the difficulty of training recurrent neural networks. ICML. Gradient clipping.">5</a>]</sup>. El artículo de 2017 no lo menciona, pero desde entonces forma parte de casi cualquier receta de entrenamiento, y $$c = 1$$ es un valor habitual.
 
 ## 6. Media precisión
 {: id="6-half-precision"}
@@ -839,7 +839,7 @@ Una GPU calcula mucho más deprisa con números de 16 bits que con los habituale
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/formats-light.png" width="760" alt="Tres maneras de guardar un número. Reparto de los bits en float32, bfloat16 y float16, con el número más grande de cada formato y el menor número normal, es decir, el menor que guarda con toda su precisión; float16 solo tiene 5 bits de exponente y abarca un rango mucho menor" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/formats-dark.png" width="760" alt="Tres maneras de guardar un número. Reparto de los bits en float32, bfloat16 y float16, con el número más grande de cada formato y el menor número normal, es decir, el menor que guarda con toda su precisión; float16 solo tiene 5 bits de exponente y abarca un rango mucho menor" loading="lazy">
 
-float16 guarda 10 bits de precisión, de sobra para las activaciones y los pesos de un producto de matrices, pero solo 5 bits de exponente. Por encima de 65 504 no hay nada. Por debajo de $$2^{-14} \approx 6 \cdot 10^{-5}$$ la precisión se va perdiendo, y por debajo de $$2^{-24} \approx 6 \cdot 10^{-8}$$ ya no queda más número que el cero. Y de un gradiente redondeado a cero no se aprende nada:
+float16 guarda 10 bits de precisión, de sobra para las activaciones y los pesos de un producto de matrices, pero solo 5 bits de exponente. Por encima de 65 504 no puede guardar nada. Por debajo de $$2^{-14} \approx 6 \cdot 10^{-5}$$ la precisión se va perdiendo, y por debajo de $$2^{-24} \approx 6 \cdot 10^{-8}$$ solo queda el cero. Y de un gradiente redondeado a cero no se aprende nada:
 
 ```python
 tiny_gradient = torch.tensor(1e-8)
@@ -850,7 +850,7 @@ print("times 65 536, in float16:", (tiny_gradient * 65_536).half().item())
 <pre class="tfs-printed" markdown="0"><code>in float16: 0.0
 times 65 536, in float16: 0.0006551742553710938</code></pre>
 
-¿Llegan a ser tan pequeños los gradientes de verdad? Tomemos el modelo del experimento anterior, ya con sus 1500 pasos hechos, calculemos con toda la precisión de float32 los gradientes de todos sus pesos en un lote y miremos dónde caen en la escala de float16:
+¿Son tan pequeños los gradientes reales? Tomemos el modelo del experimento anterior, después de sus 1500 pasos, calculemos con toda la precisión de float32 los gradientes de todos sus pesos en un lote y miremos dónde caen en la escala de float16:
 
 ```python
 model.train()
@@ -900,11 +900,11 @@ print(f"rounded to 0 after scaling by 65 536:  {after_scaling:.4%}")
 gradients where float16 loses precision: 74.2%
 rounded to 0 after scaling by 65 536:  0.0016%</code></pre>
 
-<p class="takeaway" markdown="1">En float16 perdería precisión el 74,2% de los gradientes, y el 4,23% del total, ya incluido en esa cuenta, cae por debajo del menor número que el formato sabe escribir.</p>
+<p class="takeaway" markdown="1">En float16, el 4,23% de los gradientes se convertiría en cero. En total, contando esos, perdería precisión el 74,2%.</p>
 
 Si la pérdida se multiplica por $$2^{16}$$, todos los gradientes se multiplican por ese mismo factor (la regla de la cadena es lineal), el histograma entero se desplaza hacia la derecha y casi todos entran en el rango.
 
-La receta completa se llama **precisión mixta**<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Micikevicius, P. et al. (2018). Mixed Precision Training. ICLR.">6</a>]</sup>. Los productos de matrices van en float16 bajo `torch.autocast`, mientras que los pesos y las operaciones delicadas (softmax, la pérdida) se quedan en float32. A eso se añade el **escalado de la pérdida**, que consiste en multiplicarla por un factor grande antes de la retropropagación y dividir luego los gradientes entre ese factor, antes de que los use el optimizador.
+La receta completa se llama **precisión mixta**<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Micikevicius, P. et al. (2018). Mixed Precision Training. ICLR.">6</a>]</sup>. Los productos de matrices se calculan en float16 bajo `torch.autocast`, mientras que los pesos y las operaciones delicadas (softmax, la pérdida) se quedan en float32. A eso se añade el **escalado de la pérdida**, que consiste en multiplicarla por un factor grande antes de la retropropagación y dividir luego los gradientes entre ese factor, antes de que los use el optimizador.
 
 `GradScaler` hace las dos cuentas y además elige el factor. Lo sube mientras todo va bien y, en cuanto un gradiente se desborda, se salta ese paso y lo baja. En `train_steps`, la precisión mixta son las líneas con `autocast` y `scaler`.
 
@@ -976,7 +976,7 @@ EN_EXAMPLE = "The researcher said she was exhausted."
 PROBES = [EN_EXAMPLE, "Tom forgot to lock the door.", "I can't believe you did that."]
 ```
 
-Y a entrenar, `EPOCHS` pasadas por los datos. Por cada época el bucle imprime una línea con las dos pérdidas, la de entrenamiento y la de validación, y los minutos que lleva. Es la celda larga de la lección.
+Ahora sí, a entrenar, `EPOCHS` pasadas por los datos. En cada época el bucle imprime una línea con las dos pérdidas, la de entrenamiento y la de validación, y los minutos transcurridos. Es la celda que más tarda en toda la lección.
 
 ```python
 CHECKPOINT = WORK_DIR / "transformer.pt"
@@ -1040,7 +1040,7 @@ epoch 18  training 2.013  validation 1.084  17.0 min
 epoch 19  training 1.998  validation 1.067  18.0 min
 epoch 20  training 1.984  validation 1.063  18.9 min</code></pre>
 
-La pérdida de validación es una entropía cruzada, y su exponencial, la **perplejidad**, se entiende sin fórmulas. El modelo duda sobre el próximo token, en promedio, como si tuviera que elegir a ciegas entre esa cantidad de opciones.
+La pérdida de validación es una entropía cruzada, y su exponencial, la **perplejidad**, se entiende sin fórmulas. El modelo duda sobre el próximo token, en promedio, como si tuviera que elegir entre esa cantidad de opciones igual de probables.
 
 ```python
 print("best validation loss:", round(best, 3))
@@ -1072,14 +1072,14 @@ plt.show()
 
 La pérdida de validación cae deprisa durante unas cuantas épocas y después se aplana. Casi todo lo que este modelo puede aprender de Tatoeba lo aprende pronto.
 
-La curva de entrenamiento va *por encima* de la de validación. Parece el mundo al revés, pero tiene su explicación. Al medirla están puestos el suavizado de etiquetas, que no la deja bajar de la línea discontinua, y el dropout, que en cada paso apaga una décima parte del modelo.
+La curva de entrenamiento va *por encima* de la de validación. Parece un error, pero no lo es. La pérdida de entrenamiento se mide con el suavizado de etiquetas, que no la deja bajar de la línea discontinua, y con el dropout, que en cada paso apaga una décima parte del modelo.
 
-La de validación es entropía cruzada normal, para la que ese mínimo no cuenta, y desde la séptima época va por debajo de la línea.
+La de validación es entropía cruzada normal, que no tiene ese mínimo, y desde la séptima época va por debajo de la línea.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-La pérdida con la que se entrena y el número con el que se juzga son cosas distintas. Compare solo lo comparable.
+La pérdida con la que se entrena un modelo y el número con el que se lo juzga son cosas distintas. Compare solo lo comparable.
 </div>
 
 Las frases testigo en varios momentos del entrenamiento:
@@ -1092,21 +1092,21 @@ table(progress[["epoch", *PROBES]])
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">epoch</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">The researcher said she was exhausted.</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Tom forgot to lock the door.</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">I can&#x27;t believe you did that.</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">С С очень очень очень</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том хотел дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я не могу это это это.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Корррр, что она сказала.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл, чтобы я забыл дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я не могу, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Старрр сказала, что она измер.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Не могу поверить, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мерник сказал, что она изможён.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я не могу поверить, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследование сказал, что она измощена.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Не могу поверить, что ты это сделал.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она измотанная.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том забыл запереть дверь.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Поверить не могу, что ты это сделал.</td></tr></tbody></table></div>
 
-En la primera época el modelo ensarta palabras frecuentes y se repite. A las pocas épocas las frases cotidianas ya salen bien, y así se quedan.
+En la primera época el modelo encadena palabras frecuentes y se repite. A las pocas épocas las frases cotidianas ya salen bien, y así se quedan.
 
-Nuestra frase también mejora, del disparate a un ruso casi correcto, pero la traducción buena no llega nunca, porque el investigador jamás resulta ser una mujer. En la sección 10 averiguaremos por qué.
+Nuestra frase también mejora y pasa del disparate a un ruso casi correcto, pero nunca llega a la traducción buena, porque el investigador jamás resulta ser una mujer. En la sección 10 averiguaremos por qué.
 
 ## 8. Decodificar por búsqueda
 {: id="8-decoding-by-search"}
 
-Para cualquier frase inglesa y cualquier comienzo en ruso, el modelo entrenado da la probabilidad de cada token que podría seguir. Una traducción es una frase entera, y pasar de los tokens a la frase es menos inocente de lo que parece.
+Para cualquier frase inglesa y cualquier comienzo en ruso, el modelo entrenado da la probabilidad de cada token que podría seguir. Una traducción es una frase entera, y pasar de los tokens a la frase es más delicado de lo que parece.
 
-Durante el entrenamiento, el decodificador siempre leía un comienzo correcto en ruso. Cuando traduce, lee lo que él mismo ha escrito, y con un error temprano cargan todas las palabras siguientes. Este es un caso real, del traductor con el que nos mediremos:
+Durante el entrenamiento, el decodificador siempre leía un comienzo correcto en ruso. Cuando traduce, lee lo que él mismo ha escrito, y un error temprano condiciona todas las palabras siguientes. Este es un caso real, del traductor con el que nos mediremos:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/exposure-light.png" width="760" alt="Al entrenar, el decodificador lee la respuesta; al traducir, sus propias conjeturas. opus-mt-en-ru escribe «Исследователь сказал, что она устала»; la primera palabra sale en masculino y el verbo concuerda con el error" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/exposure-dark.png" width="760" alt="Al entrenar, el decodificador lee la respuesta; al traducir, sus propias conjeturas. opus-mt-en-ru escribe «Исследователь сказал, что она устала»; la primera palabra sale en masculino y el verbo concuerda con el error" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/exposure-light.png" width="760" alt="Al entrenar, el decodificador lee la respuesta; al traducir, su propio texto. opus-mt-en-ru escribe «Исследователь сказал, что она устала»; la primera palabra sale en masculino y el verbo concuerda con el error" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/exposure-dark.png" width="760" alt="Al entrenar, el decodificador lee la respuesta; al traducir, su propio texto. opus-mt-en-ru escribe «Исследователь сказал, что она устала»; la primera palabra sale en masculino y el verbo concuerda con el error" loading="lazy">
 
-La primera palabra salió en masculino, y el verbo, escrito después, concuerda con ella. La frase rusa está bien construida y dice otra cosa: que un hombre contó que cierta mujer estaba cansada. En inglés lo natural es entender que se habla de una sola persona. En ruso tienen que ser dos, igual que en español cuando se dice «el investigador dijo que estaba agotada».
+La primera palabra salió en masculino, y el verbo, escrito después, concuerda con ella. La frase rusa está bien construida, pero dice otra cosa: un hombre contó que cierta mujer estaba cansada. En inglés lo natural es entender que se habla de una sola persona. En ruso tienen que ser dos, igual que en español cuando se dice «el investigador dijo que estaba agotada».
 
 Partimos del mejor modelo del entrenamiento y de la decodificación voraz, la más sencilla, que en cada paso toma el token más probable. Junto a cada traducción imprimimos su **puntuación**, el logaritmo de la probabilidad que el modelo da a la frase entera, $$\log P(\mathbf{y} \mid \mathbf{x}) = \sum_t \log p(y_t \mid y_{<t}, \mathbf{x})$$. Es la suma de los logaritmos de las probabilidades de sus tokens, y cuanto más probable es la frase, más cerca está de 0.
 
@@ -1148,14 +1148,14 @@ table(pd.DataFrame(rows))
 
 El pronombre y lo que viene detrás siguen al inglés: *она* y una forma femenina para *she*, *он* o un masculino *занят* para *he* (ahí el ruso suele omitir el pronombre). La primera mitad nunca cambia con el pronombre. Quien habla es un hombre, o varias personas, diga lo que diga el inglés.
 
-Las frases del profesor y del vecino, sencillas y frecuentes en los datos, sacan puntuaciones mucho más cercanas a 0 que las del investigador, que es palabra rara. Las dos observaciones nos harán falta en la sección 10.
+Las frases del profesor y del vecino, sencillas y frecuentes en los datos, obtienen puntuaciones mucho más cercanas a 0 que las del investigador, donde *researcher* es una palabra rara. Estas dos observaciones nos harán falta en la sección 10.
 
-La decodificación voraz nunca se desdice de un token, y eso se paga, porque el más probable en un paso no siempre es el comienzo de la frase más probable:
+La decodificación voraz nunca corrige un token ya escrito, y eso tiene un costo, porque el más probable en un paso no siempre es el comienzo de la frase más probable:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/beam-toy-light.png" width="760" alt="La decodificación voraz se lleva el mejor primer token y se pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/beam-toy-dark.png" width="760" alt="La decodificación voraz se lleva el mejor primer token y se pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/03/es/beam-toy-light.png" width="760" alt="La decodificación voraz elige el mejor primer token y pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/03/es/beam-toy-dark.png" width="760" alt="La decodificación voraz elige el mejor primer token y pierde la mejor frase. En este modelo de juguete toma A, el primer token más probable, y luego su mejor continuación, x, con probabilidad 0,20; la búsqueda en haz conserva los dos mejores comienzos y encuentra B seguido de z, con probabilidad 0,36" loading="lazy">
 
-La **búsqueda en haz** (beam search) conserva las $$k$$ traducciones parciales más probables, el haz, en vez de una sola. En cada paso prolonga cada una con todos los tokens posibles, puntúa las $$k \cdot \lvert\mathcal{V}\rvert$$ candidatas por el logaritmo de su probabilidad total y se queda con las $$k$$ mejores. La candidata que acaba en `<eos>` está terminada y se aparta. Con $$k = 1$$ tenemos la decodificación voraz; con una $$k$$ tan grande como el número de frases posibles encontraríamos sin falta la traducción más probable, a un costo imposible. Entre los dos extremos, un puñado de candidatas ya salva la mayoría de los casos en que la voraz se equivoca.
+La **búsqueda en haz** (beam search) conserva las $$k$$ traducciones parciales más probables, el haz, en vez de una sola. En cada paso prolonga cada una con todos los tokens posibles, puntúa las $$k \cdot \lvert\mathcal{V}\rvert$$ candidatas por el logaritmo de su probabilidad total y se queda con las $$k$$ mejores. La candidata que acaba en `<eos>` está terminada y se aparta. Con $$k = 1$$ tenemos la decodificación voraz; con una $$k$$ tan grande como el número de frases posibles encontraríamos siempre la traducción más probable, pero el costo sería prohibitivo. Entre los dos extremos, un puñado de candidatas ya resuelve la mayoría de los casos en que la voraz se equivoca.
 
 Hace falta una corrección.
 
@@ -1176,7 +1176,7 @@ def length_penalty(length, alpha=0.6):
     return ((5 + length) / 6) ** alpha
 ```
 
-La búsqueda lleva dos listas, la de las candidatas vivas (*beams* en el código), cada una con sus tokens y el logaritmo de su probabilidad, y la de las traducciones terminadas. En cada paso, todas las candidatas vivas entran en el decodificador como un solo lote:
+La búsqueda mantiene dos listas, la de las candidatas vivas (*beams* en el código), cada una con sus tokens y el logaritmo de su probabilidad, y la de las traducciones terminadas. En cada paso, todas las candidatas vivas entran en el decodificador como un solo lote:
 
 ```python
 @torch.no_grad()
@@ -1241,7 +1241,7 @@ token_chips(rows, ids=totals, labels=labels, strong=is_leader, mark_spaces=False
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/es/output-11.png" alt="Las cuatro candidatas del haz en los siete primeros pasos. En el quinto se pone en cabeza el plural «Исследователи», que ya no cede el puesto, y el singular «Исследователь» le va detrás" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/es/output-11.png" alt="Las cuatro candidatas del haz en los siete primeros pasos. En el quinto, el plural «Исследователи» pasa al primer lugar y ya no lo pierde; el singular «Исследователь» queda detrás" loading="lazy">
 
 ```python
 print("greedy:     ", translate_greedy(model, EN_EXAMPLE))
@@ -1251,11 +1251,11 @@ print("beam search:", beam)
 <pre class="tfs-printed" markdown="0"><code>greedy:      Исследователи сказали, что она измотанная.
 beam search: Исследователи сказали, что она измотанная.</code></pre>
 
-En cada paso quedan cuatro traducciones parciales, ordenadas por su puntuación, que con cada token solo baja. Las que van detrás son las alternativas que la búsqueda sopesa: un sujeto en plural, otra forma del verbo, a veces una palabra inexistente que se va rezagando y acaba descartada.
+En cada paso quedan cuatro traducciones parciales, ordenadas por su puntuación, que con cada token solo baja. Las que van detrás son las alternativas que la búsqueda considera: un sujeto en plural, otra forma del verbo, a veces una palabra inexistente que pierde puestos y acaba descartada.
 
-El plural *Исследователи* toma pronto la delantera y no la suelta, así que en esta frase la búsqueda en haz acaba donde la voraz; el singular *Исследователь* sigue en el haz, por detrás. En otras frases alguna alternativa adelanta a la que iba primera, como se ve en la comparación de abajo.
+El plural *Исследователи* pasa pronto al primer lugar y ahí se queda, así que en esta frase la búsqueda en haz da el mismo resultado que la decodificación voraz; el singular *Исследователь* sigue en el haz, por detrás. En otras frases alguna alternativa adelanta a la que iba primera, como se ve en la comparación de abajo.
 
-Comparemos las dos maneras de decodificar en frases de validación. Queremos saber cuántas veces cambia la traducción con la búsqueda en haz, y si las que elige son más probables según el modelo, que es lo único que ella persigue.
+Comparemos las dos maneras de decodificar en frases de validación. Queremos saber cuántas veces cambia la traducción con la búsqueda en haz, y si las traducciones que elige son de verdad más probables según el modelo.
 
 ```python
 n_sample = 150 if not SMOKE else 5
@@ -1294,18 +1294,18 @@ average score, beam:   -2.551</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">reference</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">greedy</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">beam</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">But father, what if something happens to you?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Но, отец, а если с тобой что-то случится?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">А отец, что с тобой происходит?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Но отец, что с тобой происходит?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom sang and Mary danced.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том пел, а Мария танцевала.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том пел, а Мэри танцевала.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том пел и Мэри танцевали.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Do you have a Twitter account?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У тебя есть аккаунт в Твиттере?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У тебя есть аккаунт в Твитте?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У тебя есть аккаунт в Твиттере?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom is only bluffing.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том всего лишь блефует.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том всего лишь блефует.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том лишь блефует.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">He took off his coat and put it on again.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Он снял своё пальто и снова надел его.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Он снял пальто и снова его надел.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Он снял пальто и снова надел его.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We do need you.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты нам очень нужен.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты нам действительно нужен.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Вы нам действительно нужны.</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">La búsqueda en haz cambia 35 de 150 traducciones y sube la puntuación media que les da el modelo de −2,965 a −2,551, que es lo que tenía que hacer.</p>
+<p class="takeaway" markdown="1">La búsqueda en haz cambia 35 de 150 traducciones y sube la puntuación media que les da el modelo de −2,965 a −2,551, que es justo su objetivo.</p>
 
 Si además son *mejores* traducciones es otra pregunta, que se decide frase por frase. La responde la lección 4, con métricas que comparan lo que escribe el modelo con las traducciones de referencia.
 
 ## 9. Decodificar por muestreo
 {: id="9-decoding-by-sampling"}
 
-La búsqueda persigue la salida más probable de todas, y para una traducción es justo lo que nos interesa. Para un modelo de chat, o para cualquier texto abierto, ya no. La continuación más probable de una conversación es insulsa, y la búsqueda en haz tiene fama de acabar repitiéndose en los textos abiertos y largos<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Holtzman, A., Buys, J., Du, L., Forbes, M., Choi, Y. (2020). The Curious Case of Neural Text Degeneration. ICLR. Top-p sampling.">8</a>]</sup>.
+La búsqueda intenta encontrar la salida más probable de todas, y para una traducción eso es lo que nos interesa. Para un modelo de chat, o para cualquier texto abierto, no sirve. La continuación más probable de una conversación es insulsa, y la búsqueda en haz tiene fama de acabar repitiéndose en los textos abiertos y largos<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Holtzman, A., Buys, J., Du, L., Forbes, M., Choi, Y. (2020). The Curious Case of Neural Text Degeneration. ICLR. Top-p sampling.">8</a>]</sup>.
 
 Por eso los modelos de chat **muestrean**. En cada paso sortean el próximo token con las probabilidades que han calculado.
 
-El sorteo se regula con dos mandos. La **temperatura** $$\tau$$ divide los logits antes del softmax,
+El sorteo se regula con dos ajustes. La **temperatura** $$\tau$$ divide los logits antes del softmax,
 
 $$p_j = \frac{e^{z_j / \tau}}{\sum_k e^{z_k / \tau}}:$$
 
@@ -1334,13 +1334,13 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/03/es/output-12.png" alt="Cuanto más alta es la temperatura, más probabilidad se escapa a la cola. Con 0,5 casi todo se lo lleva «она»; con 1,0 asoma una barra gris, la de los demás tokens, que son 15 992; con 1,5 esa barra ya pasa de 0,7" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/03/es/output-12.png" alt="Cuanto más alta es la temperatura, más probabilidad pasa a la cola. Con 0,5 casi toda es para «она»; con 1,0 asoma una barra gris, la de los demás tokens, que son 15 992; con 1,5 esa barra ya pasa de 0,7" loading="lazy">
 
-Una temperatura baja se lo entrega casi todo al token más probable. Con temperatura 1, que deja la distribución del modelo tal cual, se ve una cola larga, la barra gris donde se juntan todos los tokens que no están entre los ocho primeros. Con 1,5 la cola se queda con la mayor parte de la probabilidad, y lo normal será que el token sorteado salga de ahí.
+Una temperatura baja da casi toda la probabilidad al token más probable. Con temperatura 1, que deja la distribución del modelo tal cual, se ve una cola larga, la barra gris donde se juntan todos los tokens que no están entre los ocho primeros. Con 1,5 la cola se queda con la mayor parte de la probabilidad, y lo normal será que el token sorteado salga de ahí.
 
-El segundo mando, **top-p** o muestreo de núcleo (nucleus sampling), recorta esa cola. Se ordenan los tokens por probabilidad, se conserva el conjunto más pequeño cuyas probabilidades suman al menos $$p$$ y se sortea solo dentro de él, con las probabilidades reajustadas para que vuelvan a sumar 1.
+El segundo ajuste, **top-p** o muestreo de núcleo (nucleus sampling), recorta esa cola. Se ordenan los tokens por probabilidad, se conserva el conjunto más pequeño cuyas probabilidades suman al menos $$p$$ y se sortea solo dentro de él, con las probabilidades reajustadas para que vuelvan a sumar 1.
 
-En la cola hay miles de tokens que uno por uno son improbables, pero juntos suman una parte sorprendente de la probabilidad, y basta con que el sorteo caiga ahí una vez para que la frase pueda descarrilar.
+En la cola hay miles de tokens que uno por uno son improbables, pero juntos suman una parte sorprendentemente grande de la probabilidad, y basta con que el sorteo caiga ahí una vez para que la frase pueda descarrilar.
 
 ```python
 @torch.no_grad()
@@ -1369,7 +1369,7 @@ def translate_sampling(model, sentence, temperature=1.0, top_p=1.0, max_tokens=6
     return tokenizer.decode(written[1:])
 ```
 
-Probemos tres ajustes, con tres sorteos cada uno: la distribución del modelo tal cual, el ajuste de los modelos de chat de la sección 1 y uno bien caliente.
+Probemos tres configuraciones, con tres sorteos cada una: la distribución del modelo tal cual, la configuración de los modelos de chat de la sección 1 y otra con la temperatura muy alta.
 
 ```python
 torch.manual_seed(SEED)
@@ -1387,22 +1387,22 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">settings</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">translation</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователь сказал, что она изможённа.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Утрои Прис попробуем Откуда-то измо нарушён.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследованная тяжалась передо приезжающаясь have.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 0.6, top-p 0.9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она изможена.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 0.6, top-p 0.9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она измота.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 0.6, top-p 0.9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследователи сказали, что она изможена.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ижарselvestestairs лекарства атkingthплее просить. psy.ением вегетариа stateинys согласна. неё какаяхи запас присобе носит.ерк ногтиucleри ктостьghediansсси piecesсер Р brought rescued бо but diamonduteченвидноck написано гряставили carr тупой наружу. handwrit относительно</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Искатка зарпла nature попросишь fish Ваши бercвания пусты studied mat.врознаваются.сь пара contain кровьжный begin узнает маме учё умный удостожденияologistбой Дождь improve странныйationоружении шкаф diary Two</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">temperature 1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ваешьсяпет ЖальТы встрече cup cupранцмучен hope ровно привет попросилапечаткли напуга mu юмораум фанановый билеты заплачет сом chat шутишьейчас visitingegялась instead менееamidubeдерж great ху breadнтересоваться процерик Ещёшка подтвержд great поте M Кто asked</td></tr></tbody></table></div>
 
-Con temperatura 1 las muestras divagan. De cuando en cuando el sorteo cae en la larga cola de dieciséis mil tokens, donde también los hay ingleses, porque en la lección 1 construimos un solo vocabulario para las dos lenguas.
+Con temperatura 1 las muestras divagan. De cuando en cuando el sorteo cae en la larga cola de dieciséis mil tokens, donde también hay tokens ingleses, porque en la lección 1 construimos un solo vocabulario para los dos idiomas.
 
-Con 1,5 el texto se deshace. Una temperatura baja con un recorte top-p, como en los modelos de chat de la sección 1, no se aleja mucho de la traducción voraz y varía un poco de un sorteo a otro.
+Con 1,5 el texto deja de tener sentido. Una temperatura baja con un recorte top-p, como en los modelos de chat de la sección 1, no se aleja mucho de la traducción voraz y varía un poco de un sorteo a otro.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-En una traducción esa variedad no es ninguna virtud. Queremos una sola lectura, la mejor, y por eso los traductores buscan.
+En una traducción esa variedad no es ninguna virtud. Queremos una sola versión, la mejor, y por eso los traductores buscan.
 </div>
 
 ## 10. Dentro del modelo entrenado
 {: id="10-inside-the-trained-model"}
 
-La lección 2 terminaba con un mapa plano. El modelo había memorizado dieciséis pares, y la atención cruzada de la última capa del decodificador se repartía por igual sobre toda la frase inglesa. Aquí están los mismos mapas en el modelo ya entrenado, uno por cada capa del decodificador, promediados sobre las cuatro cabezas.
+La lección 2 terminaba con un mapa de atención plano. El modelo había memorizado dieciséis pares, y la atención cruzada de la última capa del decodificador se repartía por igual sobre toda la frase inglesa. Aquí están los mismos mapas en el modelo ya entrenado, uno por cada capa del decodificador, promediados sobre las cuatro cabezas.
 
-El modelo lee la traducción de referencia de nuestra frase, y cada fila es el paso en el que escribe un token ruso. En la fila *▁сказала*, por ejemplo, está decidiendo escribir *сказала* («dijo», en femenino), y las celdas muestran en qué tokens ingleses se fija mientras tanto.
+El modelo lee la traducción de referencia de nuestra frase, y cada fila es el paso en el que escribe un token ruso. En la fila *▁сказала*, por ejemplo, el modelo decide escribir *сказала* («dijo», en femenino), y las celdas muestran en qué tokens ingleses se fija al hacerlo.
 
 ```python
 RU_EXAMPLE = "Исследовательница сказала, что вымоталась."
@@ -1445,7 +1445,7 @@ table(pd.DataFrame(rows))
 
 El decodificador ha aprendido a emparejar las palabras de las dos frases, lo que se llama alineación. Con la raíz *Исследо-ватель* mira los trozos de *researcher*; con *сказала*, *said*; con *-мот-*, *exhausted*, y con *что*, donde empieza la parte que habla de ella, *she*.
 
-Nadie le dijo al modelo qué palabra traduce a cuál. Mirar la palabra inglesa adecuada facilitaba la predicción del token siguiente, y el entrenamiento lo descubrió por su cuenta. La capa que apunta con más precisión es la de en medio; las otras dos reparten más la atención.
+Nadie le dijo al modelo qué palabra traduce a cuál. Mirar la palabra inglesa adecuada facilitaba la predicción del token siguiente, y el entrenamiento lo descubrió por su cuenta. La capa que apunta con más precisión es la segunda; las otras dos reparten más la atención.
 
 Con esto se responde la pregunta que dejó abierta la lección 2. No, *сказала* no mira a *she*. Tampoco le hace falta, como verá enseguida.
 
@@ -1468,9 +1468,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/03/output-14.png" alt="Qué probabilidad da el modelo a cada token de la traducción de referencia. Con fondo oscuro, los tres que menos se esperaba: «ница», con 0,01; «▁вы», con 0,00, y el punto final, con 0,03" loading="lazy">
 
-El modelo está seguro de *Исследо-*, bastante menos de *-ватель*, y al sufijo femenino *ница* no le da casi nada. En cuanto *ница* está puesto (lo pusimos nosotros), *сказала* se vuelve probable. La concordancia dentro del ruso, entre una palabra y la siguiente, sí la ha aprendido.
+El modelo está seguro de *Исследо-*, bastante menos de *-ватель*, y al sufijo femenino *ница* no le da casi nada. Una vez escrito *ница* (lo pusimos nosotros), *сказала* se vuelve probable. La concordancia dentro del ruso, entre una palabra y la siguiente, sí la ha aprendido.
 
-Lo que no ha aprendido es a poner el sustantivo en femenino por un *she* que en inglés llega dos palabras después. (De los otros tokens con fondo oscuro la gramática no tiene la culpa. El modelo habría seguido con *что она* antes que con *что вы-*, y detrás del raro *вымоталась* no espera que la frase se acabe.)
+Lo que no ha aprendido es a poner el sustantivo en femenino por un *she* que en inglés llega dos palabras después. (Los otros dos tokens con fondo oscuro no son un problema de gramática. El modelo habría preferido seguir con *что она* y no con *что вы-*, y después de *вымоталась*, una palabra rara, no espera que la frase termine.)
 
 ¿Y mira siquiera a *she* mientras escribe ese sufijo? Estas son todas las cabezas de todas las capas en ese único paso:
 
@@ -1497,7 +1497,7 @@ print("the most any head gives to ▁she here:", round(at_suffix[:, she].max().i
 
 La mayoría de las cabezas mira a *said* y al final de *researcher*. Pero hay una en la primera capa que dedica a *she* la mayor parte de su atención, así que la información sí llega al paso donde se decide el sufijo. Y aun así el modelo le da a *ница* una probabilidad cercana a cero.
 
-No basta con mirar la palabra adecuada. Las capas de encima tendrían que haber aprendido además qué le hace *she* a un sustantivo, y para eso necesitan ejemplos.
+No basta con mirar la palabra adecuada. Las capas superiores tendrían que haber aprendido además qué efecto tiene *she* sobre un sustantivo, y para eso necesitan ejemplos.
 
 ¿Cuántos han visto? Vamos a los datos de entrenamiento. Tomamos unos cuantos sustantivos ingleses de persona, contamos los pares donde aparecen y vemos cómo pasan al ruso, en masculino o en femenino.
 
@@ -1532,7 +1532,7 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">pairs</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">masculine</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">feminine</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">with she/her</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">of them feminine</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">teacher</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,269</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">989</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">104</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">74</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">student</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">900</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">549</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">21</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">neighbour</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">476</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">373</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">researcher</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr></tbody></table></div>
 
-Las formas femeninas son una pequeña minoría, y *researcher*, en los pocos pares en que aparece, ni una sola vez se traduce en femenino. Tampoco al lado de *she* está asegurado el femenino, ni mucho menos, y hay una buena razón. Vea algunos de esos pares:
+Las formas femeninas son una pequeña minoría, y *researcher*, en los pocos pares en que aparece, ni una sola vez se traduce en femenino. Tampoco la presencia de *she* garantiza el femenino, ni mucho menos, y hay una buena razón. Vea algunos de esos pares:
 
 ```python
 teacher_and_she = train.en.str.contains(r"\bteacher", case=False) & mentions_she
@@ -1543,7 +1543,7 @@ table(train[teacher_and_she & masculine_noun].head(5))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The woman speaks as if she were a teacher.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Женщина говорит так, словно она учитель.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ann apologized to her teacher for coming to school late.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Анна извинилась перед учителем за то, что опоздала в школу.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">She&#x27;s our teacher.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Она наш учитель.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">My sister has made up her mind to be a teacher.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Моя сестра решила стать учителем.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">She always writes down every word her teacher says.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Она всегда записывает каждое слово за своим учителем.</td></tr></tbody></table></div>
 
-Muchas veces *she* es otra persona (*Ann apologized to her teacher…*). Y cuando la profesora es ella, el ruso sigue usando el masculino, *Она наш учитель*, *Моя сестра решила стать учителем*, como si en español dijéramos «ella es nuestro profesor». Es ruso de lo más corriente, donde los nombres de oficio en masculino sirven también para las mujeres.
+Muchas veces *she* es otra persona (*Ann apologized to her teacher…*). Y cuando la profesora es ella, el ruso sigue usando el masculino, *Она наш учитель*, *Моя сестра решила стать учителем*, como si en español dijéramos «ella es nuestro profesor». Es ruso corriente, porque en ruso los nombres de oficio en masculino sirven también para las mujeres.
 
 De modo que los datos le enseñan al modelo, y con razón, que lo normal es *учитель*, y rara vez le muestran una frase en la que *she* obligue a escribir *учительница* y un verbo en femenino. Con *исследовательница* no le muestran ninguna.
 
@@ -1558,7 +1558,7 @@ Y no le pasa solo a nuestro modelo pequeño, como se ve en la sección siguiente
 ## 11. Al lado de un traductor de verdad
 {: id="11-next-to-a-real-translator"}
 
-opus-mt-en-ru, el rival de la lección 4, está en el Hub con sus pesos, y con la biblioteca `transformers` se pone a traducir en pocas líneas, con su propia configuración, un haz de cuatro. Enfrentaremos los dos modelos en las frases de antes, las que solo se distinguen por el pronombre, y en unas cuantas de los datos de prueba. Estas últimas nuestro modelo no las vio al entrenar; opus-mt-en-ru quizá sí, y en la lección 4 lo comprobaremos.
+opus-mt-en-ru, el rival de la lección 4, está en el Hub con sus pesos, y la biblioteca `transformers` lo ejecuta en pocas líneas, con su propia configuración para decodificar, un haz de cuatro. Compararemos los dos modelos en las frases de antes, las que solo se distinguen por el pronombre, y en unas cuantas de los datos de prueba. Estas últimas nuestro modelo no las vio al entrenar; opus-mt-en-ru quizá sí, y en la lección 4 lo comprobaremos.
 
 ```python
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
@@ -1589,12 +1589,12 @@ opus-mt-en-ru acierta con la profesora y con la vecina, en el sustantivo y en el
 
 Con la investigadora también falla, *Исследователь сказал*; ni siquiera tantos datos le enseñaron esa palabra. La arquitectura de los dos es la misma, como vimos en la lección 2, aunque opus-mt-en-ru es casi ocho veces más grande. Lo que los separa es, sobre todo, lo que ha visto cada uno.
 
-En las frases de prueba el nuestro es irregular, como cabe esperar de veinte minutos de entrenamiento. Unas traducciones coinciden palabra por palabra con las de opus-mt-en-ru y otras se desmoronan. Hasta aquí, la impresión que deja una docena de frases. La lección 4 la cambiará por mediciones sobre todos los datos de prueba, con BLEU, chrF y COMET, y por un análisis de dónde se equivoca cada modelo.
+En las frases de prueba el nuestro es irregular, como cabe esperar de veinte minutos de entrenamiento. Unas traducciones coinciden palabra por palabra con las de opus-mt-en-ru y otras no tienen sentido. Es solo la impresión que deja una docena de frases. La lección 4 la sustituirá por mediciones sobre todos los datos de prueba, con BLEU, chrF y COMET, y por un análisis de dónde se equivoca cada modelo.
 
 ## 12. Guardar y publicar
 {: id="12-save-and-publish"}
 
-La lección 4 evalúa este modelo con todos los datos de prueba y necesita sus pesos. Los guardamos en el formato `safetensors`, que contiene tensores y nada más, así que al cargar el archivo no puede ejecutarse código, junto con un `config.json` donde consta cómo reconstruir el modelo.
+La lección 4 evalúa este modelo con todos los datos de prueba y necesita sus pesos. Los guardamos en el formato `safetensors`, que contiene tensores y nada más, de modo que cargar el archivo no puede ejecutar código. Al lado va un `config.json` donde consta cómo reconstruir el modelo.
 
 ```python
 from safetensors.torch import load_file, save_file

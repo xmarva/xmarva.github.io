@@ -22,30 +22,30 @@ Todo lo que hemos construido en este curso paga la misma cuenta. La atención gu
 
 La cuenta crece con el texto, y los trucos de las tres últimas lecciones solo consiguen que crezca más despacio.
 
-Una red recurrente no la paga. Lee un token, actualiza un estado de tamaño fijo y olvida lo leído, de modo que el token un millón le cuesta lo mismo que el primero. Lo malo es que las redes recurrentes perdieron frente a los Transformers por buenas razones. Se entrenan token a token, y su estado olvida lo importante con la misma facilidad que lo que da igual.
+Una red recurrente no paga esa cuenta. Lee un token, actualiza un estado de tamaño fijo y olvida el token, de modo que el número un millón le cuesta lo mismo que el primero. Lo malo es que las redes recurrentes perdieron frente a los Transformers por buenas razones. Se entrenan token a token, y su estado olvida lo importante con la misma facilidad que lo que no importa.
 
-En diciembre de 2023 Albert Gu y Tri Dao, el mismo Tri Dao de FlashAttention, publicaron *Mamba*, un modelo recurrente que arregla las dos cosas. Se entrena en paralelo, como un Transformer, y su estado decide, token a token, qué conserva y qué deja ir.
+En diciembre de 2023 Albert Gu y Tri Dao, el mismo Tri Dao de FlashAttention, publicaron *Mamba*, un modelo recurrente que resuelve los dos problemas. Se entrena en paralelo, como un Transformer, y su estado decide, token a token, qué conserva y qué olvida.
 
-La idea viene de un lugar inesperado, la teoría de control, y de sus *modelos de espacio de estados*. En esa lengua está escrito el filtro de Kalman, que ayudó a guiar las naves Apolo hasta la Luna.
+La idea viene de un lugar inesperado, la teoría de control, y de sus *modelos de espacio de estados*. En ese lenguaje se formula el filtro de Kalman, que ayudó a guiar las naves Apolo hasta la Luna.
 
-En esta lección desmontamos Mamba con los pesos reales de mamba-130m. Veremos de qué ecuación parte, cómo una ecuación continua se convierte en una capa, qué decide recordar el modelo en una frase de verdad, cómo un barrido calcula en paralelo una recurrencia y cómo se genera texto con un estado que nunca crece.
+En esta lección desmontamos Mamba con los pesos reales de mamba-130m. Veremos de qué ecuación parte, cómo esa ecuación continua se convierte en una capa, qué decide recordar el modelo en una frase real, cómo un barrido (scan) calcula en paralelo una recurrencia y cómo se genera texto con un estado que nunca crece.
 
-Después miraremos lo que cuesta un estado fijo y dónde ha acabado Mamba dentro de los híbridos actuales, y entrenaremos desde cero dos modelos pequeños para ver qué se gana con la selectividad.
+Después veremos qué se pierde con un estado fijo y qué lugar ocupa Mamba en los modelos híbridos actuales, y entrenaremos desde cero dos modelos pequeños para ver qué se gana con la selectividad.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/hero-light.png" width="760" alt="La atención guarda todos los tokens; Mamba, un solo estado. Los mismos ocho tokens leídos de las dos maneras. La atención conserva una clave y un valor por token, y su caché gana un hueco con cada uno y no encoge nunca. Mamba escribe todos los tokens en un único estado de tamaño fijo, 1536 canales de 16 números por capa en mamba-130m, que mide lo mismo después de ocho tokens que después de ocho millones" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/hero-dark.png" width="760" alt="La atención guarda todos los tokens; Mamba, un solo estado. Los mismos ocho tokens leídos de las dos maneras. La atención conserva una clave y un valor por token, y su caché gana un hueco con cada uno y no encoge nunca. Mamba escribe todos los tokens en un único estado de tamaño fijo, 1536 canales de 16 números por capa en mamba-130m, que mide lo mismo después de ocho tokens que después de ocho millones" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/hero-light.png" width="760" alt="La atención guarda todos los tokens; Mamba, un solo estado. Los mismos ocho tokens leídos de las dos maneras. La atención conserva una clave y un valor por token, y su caché crece con cada token y no encoge nunca. Mamba escribe todos los tokens en un único estado de tamaño fijo, 1536 canales de 16 números por capa en mamba-130m, que ocupa lo mismo después de ocho tokens que después de ocho millones" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/hero-dark.png" width="760" alt="La atención guarda todos los tokens; Mamba, un solo estado. Los mismos ocho tokens leídos de las dos maneras. La atención conserva una clave y un valor por token, y su caché crece con cada token y no encoge nunca. Mamba escribe todos los tokens en un único estado de tamaño fijo, 1536 canales de 16 números por capa en mamba-130m, que ocupa lo mismo después de ocho tokens que después de ocho millones" loading="lazy">
 
 **Qué vamos a hacer**
 
 1. Escribir un modelo de espacio de estados a partir de su ecuación diferencial y convertirlo en una capa, con discretización exacta y aproximada.
 2. Volverlo selectivo, como hace Mamba, y escribir el bloque entero desde cero; cargar en él mamba-130m y comprobar que coincide con Hugging Face.
-3. Ver qué escribe en su estado el modelo entrenado y cuánto recuerda cada canal.
+3. Ver qué escribe en su estado el modelo entrenado y durante cuánto tiempo recuerda cada canal.
 4. Escribir el barrido de dos maneras, como un bucle y en paralelo, generar texto con un estado de tamaño fijo y comparar lo que ocupa con la caché de un Transformer, que no deja de crecer.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -99,7 +99,7 @@ $$h'(t) = A\,h(t) + B\,x(t), \qquad y(t) = C\,h(t).$$
 
 La primera ecuación dice cómo se mueve el estado. $$A$$ ($$N \times N$$) describe cómo evolucionaría por su cuenta, y $$B$$ ($$N \times 1$$), cómo lo empuja la entrada.
 
-La segunda dice qué leemos de él. Rudolf Kálmán hizo de esta forma la lengua de la teoría de control en 1960, y desde entonces ha trabajado en pilotos automáticos, receptores de teléfono y naves espaciales.
+La segunda dice qué leemos de él. Rudolf Kálmán hizo de esta formulación el lenguaje de la teoría de control en 1960, y desde entonces se usa en pilotos automáticos, receptores de teléfono y naves espaciales.
 
 Para un modelo de secuencias lo útil es una $$A$$ diagonal con valores negativos $$a_1, \dots, a_N$$. Las ecuaciones se separan entonces en $$N$$ independientes, y cada una es un *integrador con fugas*:
 
@@ -107,7 +107,7 @@ $$h_n'(t) = a_n\,h_n(t) + b_n\,x(t).$$
 
 Imagine un balde con un agujero. La entrada echa agua y por el agujero se escapa, en cada unidad de tiempo, una fracción $$\lvert a_n \rvert$$ de lo que haya dentro. Sin entrada, el nivel baja como $$e^{a_n t}$$. Un balde de agujero pequeño, con $$a_n$$ casi cero, conserva el agua mucho tiempo; uno de agujero grande se olvida de ella enseguida. Un estado de $$N$$ baldes con agujeros de distintos tamaños lleva un registro de la entrada en $$N$$ escalas de tiempo, de lo reciente a lo lejano, y $$C$$ mezcla los niveles para dar la salida.
 
-Aquí hay cuatro baldes de esos. Reciben un chorro breve en $$t = 1$$ y un caudal constante entre $$t = 4$$ y $$6$$; las curvas son la solución exacta de cada ecuación.
+Aquí hay cuatro baldes así. Reciben un chorro breve en $$t = 1$$ y un caudal constante entre $$t = 4$$ y $$6$$; las curvas son la solución exacta de cada ecuación.
 
 ```python
 t = np.linspace(0, 10, 1001)
@@ -133,12 +133,12 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/10/es/output-01.png" alt="El balde de agujero más pequeño es el que más recuerda. Nivel de cuatro baldes con la misma entrada, un chorro en el instante 1 y un caudal de 4 a 6: con a = −0,125, la curva verde, el nivel baja despacio y llega más alto; con a = −1, la roja, casi se vacía antes de que empiece el caudal" loading="lazy">
 
-El balde de agujero más pequeño todavía guarda buena parte del chorro cuando llega el caudal. El de agujero más grande pierde casi dos tercios en una sola unidad de tiempo, llega al caudal casi vacío y solo se entera del presente. De ese abanico de memorias está hecha una capa de espacio de estados.
+El balde de agujero más pequeño todavía guarda buena parte del chorro cuando llega el caudal. El de agujero más grande pierde casi dos tercios en una sola unidad de tiempo, llega al caudal casi vacío y solo registra el presente. Una capa de espacio de estados está hecha de ese abanico de memorias.
 
 ## 2. De la ecuación a la capa
 {: id="2-from-an-equation-to-a-layer"}
 
-El texto no conoce el tiempo continuo y llega token a token. Para convertir la ecuación en una capa suponemos que la entrada se mantiene constante durante un tiempo breve $$\Delta$$, el *paso*, y resolvemos la ecuación exactamente en ese intervalo. En el procesamiento de señales esto se llama *retención de orden cero* (zero-order hold), y con una $$A$$ diagonal da, canal por canal,
+Un texto no transcurre en tiempo continuo; llega token a token. Para convertir la ecuación en una capa suponemos que la entrada se mantiene constante durante un tiempo breve $$\Delta$$, el *paso*, y resolvemos la ecuación exactamente en ese intervalo. En el procesamiento de señales esto se llama *retención de orden cero* (zero-order hold), y con una $$A$$ diagonal da, canal por canal,
 
 $$h_t = \bar a\, h_{t-1} + \bar b\, x_t,$$
 
@@ -146,9 +146,9 @@ donde
 
 $$\bar a = e^{\Delta a}, \qquad \bar b = \frac{e^{\Delta a} - 1}{a}\, b.$$
 
-$$\bar a$$ es la fracción del estado que sobrevive a un paso, siempre entre 0 y 1, porque $$a < 0$$. El modelo de espacio de estados se ha vuelto una recurrencia lineal, una RNN sin no linealidad dentro del bucle. Gracias a esa ausencia, en la sección 6 podremos calcularla en paralelo.
+$$\bar a$$ es la fracción del estado que sobrevive a un paso, siempre entre 0 y 1, porque $$a < 0$$. El modelo de espacio de estados se ha vuelto una recurrencia lineal, una RNN sin ninguna función no lineal dentro del bucle. Gracias a eso, en la sección 6 podremos calcularla en paralelo.
 
-El código de Mamba toma un atajo para $$\bar b$$. Con $$\Delta a$$ pequeño, $$e^{\Delta a} - 1 \approx \Delta a$$, así que $$\bar b \approx \Delta\, b$$, el paso de Euler. ¿Es mucho aproximar? El cociente entre los dos es $$(e^{\Delta a} - 1)/(\Delta a)$$ y depende solo del producto $$\Delta a$$:
+El código de Mamba toma un atajo para $$\bar b$$. Con $$\Delta a$$ pequeño, $$e^{\Delta a} - 1 \approx \Delta a$$, así que $$\bar b \approx \Delta\, b$$, el paso de Euler. ¿Es una aproximación muy burda? El cociente entre los dos es $$(e^{\Delta a} - 1)/(\Delta a)$$ y depende solo del producto $$\Delta a$$:
 
 ```python
 for product in [0.001, 0.01, 0.1, 0.5, 1.0, 2.0, 5.0]:
@@ -168,9 +168,9 @@ Cuando el paso es pequeño frente a la escala de tiempo del canal, los dos coinc
 
 Un modelo con $$A$$, $$B$$, $$C$$ y $$\Delta$$ fijos es *lineal e invariante en el tiempo*, es decir, trata igual a todos los tokens.
 
-Así era S4, el modelo de Gu, Goel y Ré que abrió esta línea de trabajo en 2021, y supo sacar partido de esa rigidez. Una recurrencia invariante en el tiempo es una convolución con un núcleo fijo, y las convoluciones largas se calculan deprisa con la FFT.
+S4, el modelo de Gu, Goel y Ré que abrió esta línea de trabajo en 2021, era de este tipo y aprovechaba esa rigidez. Una recurrencia invariante en el tiempo es una convolución con un núcleo fijo, y las convoluciones largas se calculan deprisa con la FFT.
 
-S4 batió récords en Long Range Arena, un benchmark con secuencias de hasta 16 mil elementos en el que los Transformers de su época salían mal parados. Con el lenguaje iba por detrás, y los baldes explican por qué. Por un agujero fijo, la palabra importante se escapa al mismo ritmo que la de relleno.
+S4 batió récords en Long Range Arena, un benchmark con secuencias de hasta 16 mil elementos en el que los Transformers de su época daban malos resultados. En lenguaje, en cambio, se quedaba atrás, y los baldes explican por qué. Por un agujero fijo, la palabra importante se escapa al mismo ritmo que la de relleno.
 
 ## 3. La selectividad
 {: id="3-selectivity"}
@@ -179,13 +179,13 @@ El cambio de Mamba cabe en una frase: $$\Delta$$, $$B$$ y $$C$$ pasan a ser func
 
 $$h_t = e^{\Delta_t a}\, h_{t-1} + \Delta_t\, b_t\, x_t, \qquad y_t = c_t^{\top} h_t.$$
 
-El paso $$\Delta_t$$ trabaja como una compuerta. Un $$\Delta_t$$ grande lleva $$e^{\Delta_t a}$$ hacia 0 y multiplica la entrada del token, con lo que el estado se borra y el token queda escrito. Con un $$\Delta_t$$ casi nulo el estado sigue como estaba y el token pasa sin dejar rastro.
+El paso $$\Delta_t$$ funciona como una compuerta. Un $$\Delta_t$$ grande lleva $$e^{\Delta_t a}$$ hacia 0 y multiplica la entrada del token, con lo que el estado se borra y el token queda escrito. Con un $$\Delta_t$$ casi nulo el estado sigue como estaba y el token pasa sin dejar rastro.
 
 Gu y Dao lo llaman *selectividad* y muestran para qué sirve con una tarea de juguete, la *copia selectiva*, que consiste en recordar los tokens de color esparcidos entre tokens de ruido y repetirlos al final.
 
 Un modelo invariante en el tiempo no puede resolverla, porque no distingue un token de color del ruido. Uno selectivo sí, porque a los tokens de ruido les da un $$\Delta$$ casi nulo. En la sección 11 entrenaremos uno de cada clase para comprobarlo.
 
-La selectividad tiene un precio. La recurrencia ya no es una convolución fija y el truco de S4 con la FFT se pierde. Mamba lo paga con un barrido, que veremos en la sección 6, y con un kernel de GPU escrito para él.
+La selectividad tiene un precio. La recurrencia ya no es una convolución fija y el truco de S4 con la FFT se pierde. Mamba lo compensa con un barrido, que veremos en la sección 6, y con un kernel de GPU escrito para él.
 
 ## 4. El bloque de Mamba
 {: id="4-the-mamba-block"}
@@ -193,8 +193,8 @@ La selectividad tiene un precio. La recurrencia ya no es una convolución fija y
 El modelo selectivo de espacio de estados es el centro de un bloque que lleva además una convolución corta y una compuerta. Para una secuencia de $$L$$ vectores de ancho $$D$$, el bloque hace esto:
 
 1. `in_proj` ensancha cada vector hasta $$2E$$, con $$E = 2D$$, y lo parte en un flujo $$u$$ y una compuerta $$z$$.
-2. `conv1d` mezcla cada canal de $$u$$ con sus tres vecinos anteriores, una convolución causal de ancho 4, y después aplica SiLU. Así el modelo de espacio de estados tiene un poco de contexto local del que calcular $$\Delta$$, $$B$$ y $$C$$.
-3. `x_proj` saca de cada $$u_t$$ una semilla de rango bajo para $$\Delta_t$$ (rango $$R$$), y $$b_t$$ y $$c_t$$, de $$N$$ números cada uno, que comparten los $$E$$ canales.
+2. `conv1d` mezcla cada canal de $$u$$ con sus tres vecinos anteriores, una convolución causal de ancho 4, y después aplica SiLU. Así el modelo de espacio de estados dispone de un poco de contexto local para calcular $$\Delta$$, $$B$$ y $$C$$.
+3. `x_proj` calcula, a partir de cada $$u_t$$, una semilla de rango bajo para $$\Delta_t$$ (rango $$R$$) y los vectores $$b_t$$ y $$c_t$$, de $$N$$ números cada uno, comunes a los $$E$$ canales.
 4. `dt_proj` amplía la semilla a un paso por canal, y una softplus mantiene positivos los pasos.
 5. El barrido selectivo recorre $$E$$ canales independientes, cada uno con un estado de $$N$$ números, y suma una conexión directa $$D \odot u$$.
 6. La salida se multiplica por $$\mathrm{SiLU}(z)$$, la compuerta, y `out_proj` la devuelve al ancho $$D$$.
@@ -227,7 +227,7 @@ conv_kernel        4
 num_hidden_layers  24
 vocab_size         50280</code></pre>
 
-El barrido lo escribiremos de dos maneras. `Mixer` guarda la que va a usar en un atributo, para que podamos cambiarla. Aquí está la primera, el bucle, que es la definición misma: la recurrencia avanza de paso en paso, para todos los canales y los $$N$$ números del estado a la vez. La versión en paralelo llegará en la sección 6.
+Escribiremos el barrido de dos maneras. `Mixer` guarda en un atributo la que va a usar, para que podamos cambiarla. Aquí está la primera, el bucle, que es la definición misma: la recurrencia avanza de paso en paso, para todos los canales y los $$N$$ números del estado a la vez. La versión en paralelo llegará en la sección 6.
 
 ```python
 def scan_loop(decay, write, c):
@@ -337,7 +337,7 @@ table(parts, digits=3)
 
 Las dos proyecciones, la de entrada y la de salida, se llevan casi todo, como las dos matrices del MLP en un Transformer. El modelo de espacio de estados en sí, con $$A$$, $$D$$, la convolución y las proyecciones del paso, es una fracción pequeña. El trabajo de Mamba lo hacen unos ciento cincuenta números por canal que actúan a lo largo del tiempo.
 
-Ahora los pesos. El modelo de la biblioteca se ejecuta aquí en el mismo proceso, porque con 130 millones de parámetros caben dos copias en cualquier parte. La ejecución de prueba (smoke run) usa un modelo pequeño y aleatorio de la misma clase.
+Ahora los pesos. El modelo de la biblioteca se ejecuta aquí en el mismo proceso, porque con 130 millones de parámetros caben dos copias en cualquier parte. La ejecución de prueba (smoke run) usa un modelo pequeño de la misma clase, con pesos aleatorios.
 
 ```python
 from transformers import MambaConfig, MambaForCausalLM
@@ -393,7 +393,7 @@ Nuestro bucle y el de la biblioteca coinciden hasta el redondeo de los números 
 ### Una frase a través de un bloque
 {: id="one-sentence-through-one-block"}
 
-La clase esconde las formas, así que vamos a pasar la frase por el primer bloque a mano, etapa por etapa, con la forma de cada tensor y algunos de sus números. Tenga a la vista el esquema del bloque.
+La clase oculta las formas de los tensores, así que vamos a pasar a mano por el primer bloque la frase de la comprobación anterior, etapa por etapa, y a mostrar cada forma y algunos de los números. Tenga a la vista el esquema del bloque.
 
 ```python
 m = mamba.layers[0].mixer
@@ -458,10 +458,10 @@ same as the block&#x27;s own forward: 0.0e+00
 channel 0 at token 4 (&#x27;ald&#x27;):
   step Δ: 0.4137   share of the state kept: 0.00 0.23 0.96 0.25 0.20 0.00 …</code></pre>
 
-## 5. Qué anota el modelo
+## 5. Qué escribe el modelo en su estado
 {: id="5-what-the-model-writes-down"}
 
-Para cada token y cada uno de los 1536 canales de una capa, el modelo elige un paso $$\Delta_t$$. Un número que lo resume bien es la parte del estado que el token *reemplaza*, $$1 - e^{\Delta_t a}$$, promediada sobre los canales y los números del estado.
+Para cada token y cada uno de los 1536 canales de una capa, el modelo elige un paso $$\Delta_t$$. Un solo número por token lo resume bien, la parte del estado que ese token *reemplaza*, $$1 - e^{\Delta_t a}$$, promediada sobre los canales y los números del estado.
 
 Cero quiere decir que el token pasó sin tocar el estado, y uno, que el estado se borró y en su lugar quedó escrito el token.
 
@@ -505,13 +505,13 @@ print("replace least:", " · ".join(tokens[i].strip() for i in order[-8:]))
 <pre class="tfs-printed" markdown="0"><code>replace most:  In · December · the · Robert · Ro · thirty · a · four
 replace least: days · en · mun · - · ds · - · four · two</code></pre>
 
-Cada capa está dividida entre su propia media, porque las primeras reescriben mucho más estado que las últimas y esa diferencia taparía todo lo demás. Lo que queda es un dibujo que se deja leer.
+Cada capa está dividida entre su propia media, porque las primeras reescriben mucho más estado que las últimas y esa diferencia taparía todo lo demás. Lo que queda es un patrón que se puede leer.
 
-Los que más reemplazan son los tokens que *empiezan* algo, como la primera palabra de la frase, el primer trozo de un nombre, «Robert» o el mes. Los que menos, los que lo *terminan*, como los trozos restantes de «Amundsen», que el tokenizador cortó en cuatro, y la segunda mitad de `fifty-two` y de `thirty-four`.
+Los tokens que *empiezan* algo son los que más reemplazan, como la primera palabra de la frase, el primer trozo de un nombre, «Robert» o el mes. Los que *terminan* algo son los que menos, como los trozos restantes de «Amundsen», que el tokenizador cortó en cuatro, y la segunda mitad de `fifty-two` y de `thirty-four`.
 
-Con «Ro» y «ald» ya en el estado, el resto del nombre se adivina y queda poco que anotar. Nadie se lo explicó al modelo. Aprendió esos pasos de tanto predecir la palabra siguiente.
+Con «Ro» y «ald» ya en el estado, el resto del nombre es previsible y queda poco nuevo que escribir. Nadie se lo explicó al modelo, que aprendió esos pasos prediciendo la palabra siguiente.
 
-Los pasos le dan además a cada canal un *horizonte de memoria*, el número de tokens al cabo de los cuales le queda menos de $$e^{-1}$$ de lo que tenía, algo más de un tercio. En un canal con valor $$a$$ y paso típico $$\Delta$$ son $$1 / (\Delta \lvert a\rvert)$$ tokens. Así se reparten, con una página de texto, los horizontes de todos los canales y números de estado del modelo:
+Los pasos determinan además el *horizonte de memoria* de cada canal, es decir, el número de tokens tras el cual conserva menos de $$e^{-1}$$, algo más de un tercio, de lo que tenía. En un canal con valor $$a$$ y paso típico $$\Delta$$, el horizonte es de $$1 / (\Delta \lvert a\rvert)$$ tokens. Así se reparten, con una página de texto, los horizontes de todos los canales y todos los números del estado:
 
 ```python
 page = tok(
@@ -547,16 +547,16 @@ for q in [0.1, 0.5, 0.9, 0.99]:
     print(f"{q:.0%} of horizons are under {np.quantile(horizons, q):,.2g} tokens")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/es/output-03.png" alt="La mayoría de los canales de mamba-130m olvida en unos pocos tokens. Histograma del horizonte de memoria, en tokens y en escala logarítmica, de una centésima a un millón, con todos los pares de canal y número de estado: el pico está cerca de un token, hay otro más bajo hacia 0,04 y una cola larga llega a cientos de miles" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/es/output-03.png" alt="La mayoría de los canales de mamba-130m olvida en unos pocos tokens. Histograma del horizonte de memoria, en tokens y en escala logarítmica, de una centésima a un millón, con todos los pares de canal y número del estado: el pico está cerca de un token, hay otro más bajo hacia 0,04 y una cola larga llega a cientos de miles" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>10% of horizons are under 0.03 tokens
 50% of horizons are under 1.7 tokens
 90% of horizons are under 4.2e+02 tokens
 99% of horizons are under 2.7e+04 tokens</code></pre>
 
-Los canales olvidadizos, que son mayoría, se ocupan de los asuntos locales de la sintaxis. Los de la cola larga conservan lo suyo durante cientos o miles de tokens, y son los que llevan un tema o un nombre de una punta a otra de la página.
+La mayoría de los canales olvida en unos pocos tokens y se ocupa de los detalles locales de la sintaxis. Los de la cola larga conservan su contenido durante cientos o miles de tokens, y son los que mantienen un tema o un nombre a lo largo de la página.
 
-De paso queda respondida la pregunta de la sección 2. En los canales de memoria corta $$\Delta \lvert a \rvert$$ es grande y el paso de Euler exagera la entrada, pero esos canales la olvidan en uno o dos tokens de todos modos. En los de memoria larga el producto es pequeño y el atajo resulta, a efectos prácticos, exacto.
+Esto responde también a la pregunta de la sección 2. En los canales de memoria corta $$\Delta \lvert a \rvert$$ es grande y el paso de Euler exagera la entrada, pero esos canales la olvidan en uno o dos tokens de todos modos. En los de memoria larga el producto es pequeño y el atajo resulta, a efectos prácticos, exacto.
 
 ## 6. El barrido
 {: id="6-the-scan"}
@@ -594,12 +594,12 @@ print("parallel against loop:", f"{gap:.1e}")
 
 <pre class="tfs-printed" markdown="0"><code>parallel against loop: 9.5e-07</code></pre>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/scan-light.png" width="760" alt="Con ocho posiciones bastan tres rondas para que cada una reúna todo lo anterior. En el barrido de Hillis y Steele, en la primera ronda cada posición se combina con su vecina de la izquierda; en la segunda, con la que está dos lugares a la izquierda, y en la tercera, con la que está cuatro. En violeta, las posiciones que ya reúnen todos los pasos desde el primero. Cada ronda es una sola operación elemento a elemento sobre toda la secuencia" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/scan-dark.png" width="760" alt="Con ocho posiciones bastan tres rondas para que cada una reúna todo lo anterior. En el barrido de Hillis y Steele, en la primera ronda cada posición se combina con su vecina de la izquierda; en la segunda, con la que está dos lugares a la izquierda, y en la tercera, con la que está cuatro. En violeta, las posiciones que ya reúnen todos los pasos desde el primero. Cada ronda es una sola operación elemento a elemento sobre toda la secuencia" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/scan-light.png" width="760" alt="Con ocho posiciones bastan tres rondas para que cada posición reúna todo lo anterior. En el barrido de Hillis y Steele, en la primera ronda cada posición se combina con su vecina de la izquierda; en la segunda, con la que está dos lugares a la izquierda, y en la tercera, con la que está cuatro. En violeta, las posiciones que ya reúnen todos los pasos desde el primero. Cada ronda es una sola operación elemento a elemento sobre toda la secuencia" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/scan-dark.png" width="760" alt="Con ocho posiciones bastan tres rondas para que cada posición reúna todo lo anterior. En el barrido de Hillis y Steele, en la primera ronda cada posición se combina con su vecina de la izquierda; en la segunda, con la que está dos lugares a la izquierda, y en la tercera, con la que está cuatro. En violeta, las posiciones que ya reúnen todos los pasos desde el primero. Cada ronda es una sola operación elemento a elemento sobre toda la secuencia" loading="lazy">
 
 El barrido en paralelo hace más trabajo que el bucle, $$L \log_2 L$$ combinaciones en lugar de $$L$$, y mantiene en memoria un tensor de forma (lote, canales, $$L$$, $$N$$), $$N$$ veces más grande que las activaciones de la capa.
 
-Escritos en PyTorch corriente y en una T4, los dos salen más o menos empatados. Cada paso del bucle ya recorre a la vez los 1536 canales y los 16 números del estado, de modo que también es paralelo, solo que a lo ancho. El barrido gana a lo largo de la secuencia, pero el trabajo de más y el tráfico de memoria se comen la ventaja.
+Escritos en PyTorch puro y ejecutados en una T4, los dos tardan más o menos lo mismo. Cada paso del bucle ya recorre a la vez los 1536 canales y los 16 números del estado, de modo que el bucle también es paralelo, pero entre canales. El barrido gana tiempo a lo largo de la secuencia, y lo pierde en el trabajo adicional y el tráfico de memoria.
 
 El barrido compensa cuando se hace entero dentro del chip, como en el kernel de Mamba.
 
@@ -626,7 +626,7 @@ table(ms.reset_index(), digits=1)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">loop</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">parallel</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13.1</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">63.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">62.8</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256.8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">303.8</td></tr></tbody></table></div>
 
-Ese kernel va más lejos, y su diseño es la lección de FlashAttention aplicada a una recurrencia. El tensor con todos los estados, (lote, canales, $$L$$, $$N$$), no llega a escribirse nunca en la memoria principal de la GPU. El kernel carga $$\Delta$$, $$A$$, $$B$$, $$C$$ y $$x$$ en la memoria rápida del chip, hace allí el barrido y devuelve solo las salidas $$y$$. En el entrenamiento, durante la pasada hacia atrás, vuelve a calcular los estados en lugar de guardarlos. Según el artículo, así el barrido es entre 20 y 40 veces más rápido que uno estándar de PyTorch.
+Ese kernel va más lejos y aplica a una recurrencia la misma idea que FlashAttention aplicó a la atención. El tensor con todos los estados, (lote, canales, $$L$$, $$N$$), no llega a escribirse nunca en la memoria principal de la GPU. El kernel carga $$\Delta$$, $$A$$, $$B$$, $$C$$ y $$x$$ en la memoria rápida del chip, hace allí el barrido y devuelve solo las salidas $$y$$. En el entrenamiento, durante la pasada hacia atrás, vuelve a calcular los estados en lugar de guardarlos. Según el artículo, así el barrido es entre 20 y 40 veces más rápido que uno estándar de PyTorch.
 
 ## 7. Generar con un estado de tamaño fijo
 {: id="7-generation-with-a-state-of-fixed-size"}
@@ -715,7 +715,7 @@ El estado ocupa más o menos lo que la caché de Pythia tras unas pocas decenas 
 
 Seis meses después de Mamba, Dao y Gu publicaron Mamba-2 con un título que suena a provocación, *Transformers are SSMs*, los Transformers son modelos de espacio de estados. El cambio en el modelo es pequeño.
 
-$$A$$ pasa a ser un número por cabeza, cuando antes había uno por cada canal y número de estado; los canales se agrupan en cabezas de 64, como las de la atención; $$B$$ y $$C$$ se calculan a la vez que la entrada y ya no después, y el estado crece de 16 números a 128.
+$$A$$ pasa a ser un número por cabeza, en lugar de uno por cada canal y cada número del estado; los canales se agrupan en cabezas de 64, como las de la atención; $$B$$ y $$C$$ se calculan a la vez que la entrada y ya no después, y el estado crece de 16 números a 128.
 
 La consecuencia es grande. Si se desenrolla la recurrencia con un escalar $$a$$ por cabeza, la salida en la posición $$t$$ es una suma ponderada de esa posición y todas las anteriores:
 
@@ -724,7 +724,7 @@ $$y_t = \sum_{s \le t} \underbrace{c_t^{\top} b_s}_{\text{como } q_t^{\top} k_s}
 
 Eso es atención. $$c_t$$ hace de consulta, $$b_s$$ de clave y $$\Delta_s x_s$$ de valor. En el lugar del softmax hay una máscara que multiplica las puntuaciones y decae con la distancia, al ritmo que eligen los tokens.
 
-El artículo llama a esta equivalencia *dualidad de espacio de estados* (state space duality). La misma capa se puede calcular como una recurrencia, barata por token, o como una matriz de atención con máscara, que se reduce a multiplicar matrices y por eso va deprisa en una GPU.
+El artículo llama a esta equivalencia *dualidad de espacio de estados* (state space duality). La misma capa se puede calcular como una recurrencia, barata por token, o como una matriz de atención con máscara, que se reduce a multiplicar matrices y por eso es rápida en una GPU.
 
 El algoritmo que se usa en la práctica combina las dos, atención dentro de trozos de 64 a 256 tokens y recurrencia entre un trozo y otro. Son cuatro pasos, y todos se escriben con `einsum`.
 
@@ -793,7 +793,7 @@ print(
 
 <pre class="tfs-printed" markdown="0"><code>chunks of 32 against the step-by-step loop: 6.7e-06</code></pre>
 
-El bloque de Mamba-2 conserva la forma de la sección 4 con los cambios de arriba. Una sola proyección saca a la vez la compuerta, el flujo, $$B$$, $$C$$ y los pasos; la convolución recorre el flujo junto con $$B$$ y $$C$$, y la compuerta se aplica al final, dentro de una RMSNorm. El checkpoint es el Mamba-2 de 130 millones de parámetros que publicaron los autores, en el formato de Hugging Face que preparó la comunidad, `AntonV/mamba2-130m-hf`.
+El bloque de Mamba-2 conserva la forma de la sección 4 con los cambios de arriba. Una sola proyección produce a la vez la compuerta, el flujo, $$B$$, $$C$$ y los pasos; la convolución recorre el flujo junto con $$B$$ y $$C$$, y la compuerta se aplica al final, dentro de una RMSNorm. El checkpoint es el Mamba-2 de 130 millones de parámetros que publicaron los autores, en el formato de Hugging Face que preparó la comunidad, `AntonV/mamba2-130m-hf`.
 
 ```python
 class GatedRMSNorm(nn.Module):
@@ -919,7 +919,7 @@ head_dim     64
 state_size   128
 chunk_size   256</code></pre>
 
-Ahora, la matriz de atención que Mamba-2 nunca llega a escribir. Para una cabeza de una capa intermedia y la frase de Amundsen, es $$M_{ts} = c_t^{\top} b_s\, e^{a(\Delta_{s+1} + \dots + \Delta_t)}\, \Delta_s$$. Primero comprobamos que, multiplicada por los valores de la cabeza, da lo mismo que el barrido; después la dibujamos junto a la atención de una cabeza de Pythia-160m con los mismos tokens.
+Veamos ahora la matriz de atención que Mamba-2 nunca llega a escribir. Para una cabeza de una capa intermedia y la frase de Amundsen, es $$M_{ts} = c_t^{\top} b_s\, e^{a(\Delta_{s+1} + \dots + \Delta_t)}\, \Delta_s$$. Primero comprobamos que, multiplicada por los valores de la cabeza, da lo mismo que el barrido; después la dibujamos junto a la atención de una cabeza de Pythia-160m con los mismos tokens.
 
 ```python
 layer2 = len(mamba2.layers) // 2
@@ -972,18 +972,18 @@ for ax, matrix, title in [
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/es/output-04.png" alt="Mamba-2 se desvanece hacia el pasado; Pythia escoge unos pocos tokens. Dos matrices triangulares con los 37 tokens de la frase en filas y columnas, y más oscuro cuanto mayor es el peso. A la izquierda, |M| de la cabeza 0 de la capa 12 de Mamba-2, con cada fila dividida entre su suma: manchas junto a la diagonal que palidecen hacia la izquierda. A la derecha, el softmax de la cabeza 0 de la capa 6 de Pythia-160m, con casillas sueltas muy oscuras, muchas de ellas en la primera columna" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/es/output-04.png" alt="La atención de Mamba-2 se desvanece hacia el pasado; la de Pythia escoge unos pocos tokens. Dos matrices triangulares con los 37 tokens de la frase en filas y columnas, y más oscuro cuanto mayor es el peso. A la izquierda, |M| de la cabeza 0 de la capa 12 de Mamba-2, con cada fila dividida entre su suma: manchas junto a la diagonal que palidecen hacia la izquierda. A la derecha, el softmax de la cabeza 0 de la capa 6 de Pythia-160m, con casillas sueltas muy oscuras, muchas de ellas en la primera columna" loading="lazy">
 
-Las dos matrices son triangulares inferiores, porque ninguno de los dos modelos mira hacia delante. La cabeza con softmax gasta la atención en unos pocos tokens escogidos, a menudo el primero, que es el sumidero de atención de la lección 6.
+Las dos matrices son triangulares inferiores, porque ninguno de los dos modelos mira hacia adelante. La cabeza con softmax concentra la atención en unos pocos tokens escogidos, a menudo el primero, que es el sumidero de atención de la lección 6.
 
-La matriz de Mamba-2 tiene otra textura. Cada fila se desvanece poco a poco hacia el pasado y se corta donde los pasos $$\Delta$$ son grandes, porque un paso grande borra lo anterior. Pythia busca, Mamba-2 va olvidando, y en la sección siguiente medimos qué significa esa diferencia en la práctica.
+La matriz de Mamba-2 tiene otra textura. Cada fila se desvanece poco a poco hacia el pasado y se corta donde los pasos $$\Delta$$ son grandes, porque un paso grande borra lo anterior. Pythia busca y Mamba-2 va olvidando; en la sección siguiente mediremos qué significa esa diferencia en la práctica.
 
 ## 9. Los mismos datos con otra maquinaria
 {: id="9-same-data-different-machinery"}
 
 Pythia-160m y mamba-130m son lo más parecido a un experimento controlado que se puede encontrar entre los modelos públicos. Comparten los 300 mil millones de tokens del Pile, el tokenizador y el contexto de entrenamiento, 2048 tokens, y tienen un número parecido de parámetros sin contar los embeddings. Solo cambia la capa. Les haremos dos pruebas.
 
-**Leer más allá de la longitud del entrenamiento.** En la lección 9 vimos a un modelo con posiciones rotatorias despeñarse en cuanto la superaba.
+**Leer más allá de la longitud del entrenamiento.** En la lección 9 vimos cómo un modelo con posiciones rotatorias se hundía en cuanto superaba esa longitud.
 
 Pythia rota la cuarta parte de las dimensiones de cada cabeza. Mamba no tiene posiciones de ninguna clase, solo el orden en que avanza la recurrencia. Esta es la pérdida según la posición, con los mismos libros de PG-19 que en la lección 9:
 
@@ -1039,16 +1039,16 @@ for name in curves:
     print(f"{name:12} loss at 1–2k: {inside:.2f}, at the last 2k: {beyond:.2f}")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/10/es/output-05.png" alt="Pasada la longitud del entrenamiento, la pérdida de Pythia se dispara y la de Mamba ni se inmuta. Media de seis libros de PG-19, en nats por token, según la posición en el libro: las dos curvas van juntas alrededor de 3 hasta poco antes de la posición 3000; ahí la de Pythia-160m salta por encima de 7, toca 10 y se queda cerca de 8, mientras la de mamba-130m sigue en torno a 3 hasta la 8000" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/10/es/output-05.png" alt="Pasada la longitud del entrenamiento, la pérdida de Pythia se dispara y la de Mamba no se mueve. Media de seis libros de PG-19, en nats por token, según la posición en el libro: las dos curvas van juntas alrededor de 3 hasta poco antes de la posición 3000; ahí la de Pythia-160m salta por encima de 7, llega a 10 y se queda cerca de 8, mientras la de mamba-130m sigue en torno a 3 hasta la 8000" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>mamba-130m   loss at 1–2k: 3.05, at the last 2k: 3.16
 Pythia-160m  loss at 1–2k: 3.22, at the last 2k: 7.65</code></pre>
 
 Mamba lee hasta cuatro veces la longitud de su contexto de entrenamiento y la pérdida apenas se mueve. No tiene posiciones en las que equivocarse, solo un estado que se sigue actualizando. Pythia choca con la misma pared que TinyLlama en la lección 9, y por la misma causa, unos pares rotatorios que marcan ángulos nunca vistos en el entrenamiento. En esta prueba el estado fijo gana con holgura.
 
-**Copiar.** La segunda prueba pide justo lo que un estado fijo no puede prometer, repetir una lista de palabras al azar. Un Transformer puede volver la vista a cada palabra que le enseñaron. Mamba tiene que haberlas metido todas en el estado.
+**Copiar.** La segunda prueba pide justo lo que un estado fijo no puede prometer, repetir una lista de palabras aleatorias. Un Transformer puede volver a mirar cada palabra que ha leído. Mamba tiene que haberlas guardado todas en su estado.
 
-Jelassi y sus colegas encontraron en 2024 que incluso un Pythia de 410 millones de parámetros supera a un Mamba de 2800 millones cuando hay que buscar un número en una guía telefónica larga, y la misma distancia aparece en esta tarea, la más sencilla de todas. Cada prompt lleva un ejemplo resuelto y después una lista de una longitud dada; la respuesta vale si salen todas las palabras y en orden.
+Jelassi y sus colegas encontraron en 2024 que incluso un Pythia de 410 millones de parámetros supera a un Mamba de 2800 millones cuando hay que buscar un número en una guía telefónica larga, y la misma diferencia aparece en esta tarea, la más sencilla de todas. Cada prompt lleva un ejemplo resuelto y después una lista de una longitud dada; la respuesta se da por buena si repite todas las palabras en orden.
 
 ```python
 import random
@@ -1121,18 +1121,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/10/es/output-06.png" alt="Con listas de 25 a 100 palabras, Pythia acierta más que Mamba. Proporción de listas repetidas al pie de la letra, sobre diez de cada longitud, con 10, 25, 50, 100 y 200 palabras: Pythia-160m, 0,7, 0,4, 0,4, 0,1 y 0; mamba-130m, 0,8, 0,2, 0, 0 y 0" loading="lazy">
 
-Con las listas más cortas los dos andan cerca. A partir de ahí Mamba se queda atrás enseguida y pronto no copia ni una, mientras que Pythia todavía acierta algunas de las largas, porque cada palabra que necesita sigue en la caché y basta con ir a buscarla. El estado de Mamba tiene que sostener la lista entera en una cantidad fija de números, y cuanto más larga es, menos queda de cada palabra.
+Con las listas más cortas los dos aciertan más o menos lo mismo. A partir de ahí Mamba se queda atrás enseguida y pronto no copia ni una, mientras que Pythia todavía acierta algunas de las largas, porque cada palabra que necesita sigue en la caché y basta con ir a buscarla. El estado de Mamba tiene que guardar la lista entera en una cantidad fija de números, y cuanto más larga es, menos queda de cada palabra.
 
-Con este tamaño ninguno de los dos es un gran copista, y con las listas más largas fallan ambos, pero la diferencia va en el mismo sentido que encontraron Jelassi y sus colegas con modelos mayores. Ese es el trato de fondo de esta arquitectura, porque un estado que no crece no puede guardarlo todo.
+Con este tamaño ninguno de los dos es un gran copista, y con las listas más largas fallan ambos, pero la diferencia va en el mismo sentido que la que encontraron Jelassi y sus colegas con modelos mayores. Es el precio de esta arquitectura, porque un estado que no crece no puede guardarlo todo.
 
-En buena parte del lenguaje eso no importa, porque casi nada de lo que leemos hay que recordarlo palabra por palabra. Para lo que sí, un poco de atención da para mucho, y de esa idea vive la sección siguiente.
+En la mayor parte del lenguaje eso no importa, porque casi nada de lo que leemos tiene que recordarse palabra por palabra. Para lo que sí hay que recordar con exactitud, un poco de atención rinde mucho, y esa es la idea de la sección siguiente.
 
 ## 10. Los híbridos
 {: id="10-hybrids"}
 
-La industria ha terminado por mezclar. La mayoría de las capas son recurrentes, para leer mucho y barato, y unas pocas son de atención, para poder ir a buscar cualquier cosa.
+La industria ha terminado por mezclar las dos cosas. La mayoría de las capas son recurrentes, para leer textos largos a bajo costo, y unas pocas son de atención, para poder recuperar cualquier dato.
 
-El propio artículo de Mamba-2 midió la proporción en un modelo de 350 millones de parámetros. La mejor perplejidad, mejor que la de los dos diseños puros, salió al cambiar por atención más o menos una capa de cada diez. Estas son las disposiciones de siete modelos recientes, leídas de sus configuraciones. Cada una lo cuenta a su manera, así que a cada una le toca su propia línea de código.
+El propio artículo de Mamba-2 midió la proporción en un modelo de 350 millones de parámetros. La mejor perplejidad, mejor que la de los dos diseños puros, se obtuvo al sustituir por atención más o menos una capa de cada diez. Estas son las disposiciones de siete modelos recientes, leídas de sus configuraciones. Cada archivo de configuración describe la disposición a su manera, así que cada modelo necesita su propia línea de código.
 
 ```python
 def layout(repo):
@@ -1219,20 +1219,20 @@ table(pd.DataFrame(rows), digits=2)
 
 La atención ocupa entre una capa de cada cuatro y una de cada diez, siempre repartida por toda la profundidad, y las proporciones más bajas rondan el óptimo que encontró el artículo de Mamba-2. Existen además otros dos diseños.
 
-Falcon-H1, de TII, en lugar de alternar capas, pone a trabajar *en paralelo*, dentro de cada una, cabezas de atención y de Mamba-2. Qwen3-Next y Kimi Linear cambian Mamba por otra recurrencia, la regla delta con compuertas, que escribe en el estado de manera más selectiva; a esa familia le dediqué [un artículo sobre la atención híbrida](https://modelsofmind.com/blog/2026/hybrid-attention/).
+Falcon-H1, de TII, ejecuta *en paralelo* cabezas de atención y de Mamba-2 dentro de cada capa, en lugar de alternarlas. Qwen3-Next y Kimi Linear cambian Mamba por otra recurrencia, la regla delta con compuertas, que escribe en el estado de manera más selectiva; a esa familia le dediqué [un artículo sobre la atención híbrida](https://modelsofmind.com/blog/2026/hybrid-attention/).
 
 No todos se han quedado con la mezcla. MiniMax usó atención lineal en la mayoría de las capas de MiniMax-01 y en MiniMax-M2 volvió a la atención completa en todas.
 
 ## 11. Qué se gana con la selectividad
 {: id="11-what-selectivity-buys"}
 
-En la sección 3 dije que una capa cuyo paso, $$B$$ y $$C$$ dependen del token puede hacer algo que a una invariante en el tiempo se le resiste, sacar unos pocos tokens de una corriente de ruido y quedarse solo con ellos. Toca comprobarlo con la *copia selectiva*, la tarea de juguete del artículo de Mamba.
+En la sección 3 dije que una capa cuyo paso, $$B$$ y $$C$$ dependen del token puede hacer algo imposible para una invariante en el tiempo, extraer unos pocos tokens de una corriente de ruido y conservar solo esos. Vamos a comprobarlo con la *copia selectiva*, la tarea de juguete del artículo de Mamba.
 
-Una secuencia de 256 tokens es casi toda ruido. En dieciséis posiciones al azar hay tokens de color, con dieciséis colores posibles. Después vienen dieciséis marcas, y en ellas el modelo tiene que repetir los colores en orden. Quien conteste a ciegas acertará uno de cada dieciséis.
+Una secuencia de 256 tokens es casi toda ruido. En dieciséis posiciones elegidas al azar hay tokens de color, con dieciséis colores posibles. Después vienen dieciséis marcas, y en ellas el modelo tiene que repetir los colores en orden. Quien conteste al azar acertará uno de cada dieciséis.
 
 Entrenamos desde cero dos modelos, cada uno con dos capas de Mamba-2 de ancho 64, iguales en todo menos en una cosa. En el primero, el paso, $$B$$ y $$C$$ salen de cada token, como en Mamba.
 
-En el segundo son constantes aprendidas, las mismas para todos los tokens, y con eso la parte de espacio de estados queda lineal e invariante en el tiempo, el tipo de capa que era S4. `Mixer2` le pide las tres cosas a su método `select`, y el segundo modelo solo reemplaza ese método.
+En el segundo son constantes aprendidas, las mismas para todos los tokens, y con eso la parte de espacio de estados queda lineal e invariante en el tiempo, el tipo de capa que era S4. `Mixer2` pide los tres valores a su método `select`, y el segundo modelo solo reemplaza ese método.
 
 ```python
 COLOURS, TO_COPY = 16, 16
@@ -1364,7 +1364,7 @@ fixed step, B and C  accuracy 0.065  in 231 s</code></pre>
 
 El modelo selectivo aprende la tarea dentro del presupuesto, casi hasta el último token; el fijo no se despega de la línea del azar. En el artículo entrenaron mucho más tiempo una capa fija de este tipo, y llegó a copiar más o menos la mitad, pero no pasó de ahí. Haga lo que haga, tiene que escribir en el estado todos los tokens de la misma manera, ruido incluido.
 
-¿Por qué uno funciona y el otro no? Lo cuentan los propios pasos del modelo selectivo. Aquí hay una secuencia y, para cada posición, el paso $$\Delta$$ que eligió la segunda capa, promediado sobre sus cuatro cabezas. Un paso grande escribe el token en el estado y deja que lo anterior se borre; con un paso casi nulo, el token pasa como si no estuviera.
+¿Por qué uno funciona y el otro no? La respuesta está en los propios pasos del modelo selectivo. Aquí hay una secuencia y, para cada posición, el paso $$\Delta$$ que eligió la segunda capa, promediado sobre sus cuatro cabezas. Un paso grande escribe el token en el estado y deja que lo anterior se borre; con un paso casi nulo, el token pasa como si no estuviera.
 
 ```python
 model = copiers["selective"]
@@ -1406,11 +1406,11 @@ mean step on noise tokens: 0.0297</code></pre>
 
 Nadie le dijo al modelo qué tokens importan. Aprendió a dar pasos grandes a los de color y casi nulos a los de ruido, que pasan de largo sin tocar el estado.
 
-La excepción está al principio del todo, donde el ruido también recibe pasos grandes. El estado aún no guarda nada, escribir encima no cuesta, y el entrenamiento nunca tuvo motivo para bajarlos.
+La excepción está justo al principio, donde el ruido también recibe pasos grandes. El estado aún no guarda nada, escribir encima no cuesta, y el entrenamiento nunca tuvo motivo para bajarlos.
 
-El modelo fijo tiene un solo paso para todo y anota el ruido con el mismo empeño que los colores, así que dieciséis colores se le ahogan en cientos de tokens de ruido.
+El modelo fijo tiene un solo paso para todo y escribe el ruido igual que los colores, así que los dieciséis colores se pierden entre cientos de tokens de ruido.
 
-A un estado que solo se abre para lo que importa le debería dar igual cuánto ruido haya alrededor. La prueba siguiente deja los dieciséis tokens de color y alarga el ruido hasta dos, cuatro y ocho veces la longitud del entrenamiento.
+A un estado que solo se abre para lo que importa no debería afectarle cuánto ruido haya alrededor. La prueba siguiente deja los dieciséis tokens de color y alarga el ruido hasta dos, cuatro y ocho veces la longitud del entrenamiento.
 
 ```python
 rows = []
@@ -1425,25 +1425,25 @@ table(pd.DataFrame(rows), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">noise tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">selective</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">fixed step, B and C</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.997</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.068</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.999</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.060</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.992</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.061</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.841</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.068</td></tr></tbody></table></div>
 
-Entrenado con 256 tokens, el modelo selectivo copia casi todos los colores con una longitud cuatro veces mayor. Con una ocho veces mayor el ruido empieza a pasarle factura, y aun así acierta el 84%. Aquí la selectividad está en su mejor papel, con unas pocas cosas que guardar en una corriente larga.
+Entrenado con 256 tokens, el modelo selectivo copia casi todos los colores con una longitud cuatro veces mayor. Con una ocho veces mayor el ruido empieza a perjudicarlo, y aun así acierta el 84%. Es el caso ideal para la selectividad, unas pocas cosas que conviene guardar en una corriente larga.
 
-Su límite lo vimos en la sección 9. Cuando hay que guardar todas las palabras de una lista larga, el estado de tamaño fijo se queda corto, y ese es el trabajo que los híbridos de la sección 10 le dejan a la atención.
+Ya vimos su límite en la sección 9. Cuando hay que guardar todas las palabras de una lista larga, el estado de tamaño fijo se queda corto, y ese es el trabajo que los híbridos de la sección 10 le dejan a la atención.
 
 ## 12. Dónde están hoy los modelos de espacio de estados
 {: id="12-where-state-space-models-are-today"}
 
-**Mamba puro y a lo grande.** Mistral publicó Codestral Mamba 7B en julio de 2024 y TII, un mes después, Falcon Mamba 7B, los primeros modelos puros de espacio de estados de ese tamaño que compitieron con los Transformers en los benchmarks habituales. El grupo de Gu y Dao siguió hasta Mamba-3, en 2026, con una actualización del estado más rica y una decodificación más rápida.
+**Mamba puro a gran escala.** Mistral publicó Codestral Mamba 7B en julio de 2024 y TII, un mes después, Falcon Mamba 7B, los primeros modelos puros de espacio de estados de ese tamaño que compitieron con los Transformers en los benchmarks habituales. El grupo de Gu y Dao siguió hasta Mamba-3, en 2026, con una actualización del estado más rica y una decodificación más rápida.
 
 **Los híbridos, por defecto.** Cuando importan el contexto largo y un servicio barato, lo que se publica es una mezcla. Jamba, Zamba2, Nemotron-H y Granite 4.0 H reservan unas pocas capas de atención para recordar con exactitud y dejan el resto a Mamba; Falcon-H1 junta las dos en cada capa.
 
-AI21 probó Mamba-2 para Jamba 1.5 y se quedó con Mamba-1, que se entendía mejor con la atención. La versión más nueva no siempre es la mejor pareja.
+AI21 probó Mamba-2 para Jamba 1.5 y se quedó con Mamba-1, que funcionaba mejor junto a la atención. La versión más nueva no siempre es la mejor pareja.
 
-**Más allá del texto.** Las secuencias largas de alfabeto sencillo son su terreno natural, como el ADN, el audio y las series temporales.
+**Más allá del texto.** Su terreno natural son las secuencias largas de alfabeto sencillo, como el ADN, el audio y las series temporales.
 
-El pasaporte de Mamba, el modelo que convirtió los de espacio de estados en una tecnología del lenguaje:
+El pasaporte de Mamba, que convirtió los modelos de espacio de estados en una tecnología del lenguaje:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/passport-light.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más tres entradas. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/passport-dark.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más tres entradas. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/10/es/passport-light.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más las tres últimas entradas de la convolución. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/10/es/passport-dark.png" width="760" alt="El pasaporte de Mamba. Publicado en diciembre de 2023 por Albert Gu, de la Universidad Carnegie Mellon, y Tri Dao, de Princeton, con licencia Apache 2.0. Tipo: modelo selectivo de espacio de estados, sin atención ni MLP. Tamaños: de 130 millones a 2800 millones de parámetros. Preentrenamiento: 300 mil millones de tokens del Pile, con contexto de 2048. Estado: en mamba-130m, 1536 canales de 16 números por capa, más las tres últimas entradas de la convolución. Posiciones: ninguna, el orden lo da la recurrencia. Generación: la misma memoria y el mismo tiempo para cada token. Sirve para secuencias largas a costo lineal, ADN y audio. No sirve para recordar con exactitud tramos largos; para eso hay que juntarlo con la atención" loading="lazy">
 
 ## Fuentes
 {: id="references"}

@@ -5,7 +5,7 @@ permalink: /es/blog/2026/transformers-from-scratch-07-package/
 title: "De un notebook a un paquete de Python"
 date: 2025-11-04 16:00:00
 last_updated: 2026-11-02
-description: "El traductor sale del notebook convertido en un paquete que cualquiera instala, con su comando, sus pruebas, su CI y una ficha que confiesa lo que no sabe."
+description: "El traductor sale del notebook y se convierte en un paquete que cualquiera puede instalar, con comando, pruebas, CI y una ficha que dice qué no sabe hacer."
 tags: [transformers-from-scratch, python-packaging, pytest, github-actions, mlops]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/07/es/cover.png
@@ -20,42 +20,42 @@ toc:
 
 En 2019 un equipo de la Universidad Federal Fluminense, en Brasil, reunió más de un millón de notebooks de Jupyter publicados en GitHub y trató de ejecutarlos. De los 863 878 que pudo poner a prueba, el 24% llegó al final sin errores y el 4% dio los mismos resultados que su autor había guardado<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Pimentel, J. F., Murta, L., Braganholo, V., Freire, J. (2019). A Large-scale Study about Quality and Reproducibility of Jupyter Notebooks. MSR. 1,159,166 notebooks; 24.11% ran without errors, 4.03% reproduced.">1</a>]</sup>.
 
-A los demás les faltaba un archivo, o pedían una versión de alguna biblioteca que ya no existe, o sus celdas se habían ejecutado en un orden que nadie apuntó.
+A los demás les faltaba un archivo, o pedían una versión de alguna biblioteca que ya no existe, o sus celdas se habían ejecutado en un orden que nadie anotó.
 
-Nuestras seis lecciones también son notebooks. Funcionan, porque la CI del curso las ejecuta con cada cambio, pero intente *usar* lo que se construye en ellas.
+Nuestras seis lecciones también son notebooks. Funcionan, porque la integración continua (CI) del curso las ejecuta con cada cambio, pero intente *usar* lo que se construye en ellas.
 
-Para traducir una sola frase con el modelo de la lección 6 hacen falta la clase del modelo, que está en las lecciones 2 y 5, la búsqueda en haz de la 3, el tokenizador adecuado, la configuración adecuada y las celdas que lo pegan todo, ejecutadas en su orden.
+Para traducir una sola frase con el modelo de la lección 6 hacen falta la clase del modelo, que está en las lecciones 2 y 5, la búsqueda en haz de la 3, el tokenizador adecuado, la configuración adecuada y las celdas que unen todas esas piezas, ejecutadas en el orden correcto.
 
-Para traducir un archivo hay que copiar todo eso en un script. Y para enterarse de que la actualización de una biblioteca lo ha roto, esperar a que alguien se queje.
+Para traducir un archivo hay que copiar todo eso en un script. Y si la actualización de una biblioteca lo rompe, usted no se entera hasta que alguien se queja.
 
-(El paquete `tfs`, que instalan las lecciones, contiene esas piezas, pero tampoco es un producto. Lleva dentro todos los interruptores de los experimentos y el código de los gráficos, y en cambio le faltan una función que cargue el modelo, un comando y unas líneas que digan qué sabe hacer el modelo y qué no.)
+(El paquete `tfs`, que instalan las lecciones, contiene esas piezas, pero tampoco es un producto. Incluye todas las opciones de los experimentos y el código de los gráficos, y le faltan una función que cargue el modelo, un comando y una descripción de lo que el modelo sabe hacer y lo que no.)
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/es/hero-light.png" width="760" alt="De qué está hecho el paquete perevod, en líneas de código. El modelo y la decodificación ocupan un tercio; el resto son la interfaz que usa la gente, las pruebas, el empaquetado y la CI" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/es/hero-dark.png" width="760" alt="De qué está hecho el paquete perevod, en líneas de código. El modelo y la decodificación ocupan un tercio; el resto son la interfaz que usa la gente, las pruebas, el empaquetado y la CI" loading="lazy">
 
-En esta lección el modelo se convierte en **perevod**, un paquete que cualquiera instala con un solo comando y usa desde Python o desde la terminal. Tendrá pruebas que se ejecutan con cada cambio y una ficha que dice con franqueza lo que el modelo no sabe hacer.
+En esta lección el modelo se convierte en **perevod**, un paquete que cualquiera puede instalar con un solo comando y usar desde Python o desde la terminal. Tendrá pruebas que se ejecutan con cada cambio y una ficha que dice con franqueza lo que el modelo no sabe hacer.
 
-El dibujo mide el paquete en líneas de código, contadas en los archivos ya terminados. El modelo y la decodificación se quedan con la parte menor. [Sculley et al. (2015)](https://proceedings.neurips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html) dibujaron lo mismo para sistemas enteros de machine learning, con el modelo como «la pequeña caja negra del centro».
+La figura mide el paquete en líneas de código, contadas en los archivos ya terminados. El modelo y la decodificación son la parte menor. [Sculley et al. (2015)](https://proceedings.neurips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html) dibujaron lo mismo para sistemas enteros de machine learning, con el modelo como «la pequeña caja negra del centro».
 
 **Qué vamos a hacer**
 
-1. Abrir un paquete de verdad y el repositorio de un modelo de verdad, y ver por qué el uno se deja instalar y el otro, encontrar.
+1. Abrir un paquete de verdad y el repositorio de un modelo de verdad, y ver qué hace falta para que el primero se pueda instalar y el segundo se pueda encontrar.
 2. Pasar el modelo a un paquete con la estructura src, un `pyproject.toml`, configuraciones que rechazan los valores erróneos,
    una API de Python de dos líneas y un comando para la terminal.
-3. Escribir pruebas de cuatro clases, sembrar diez errores para ver cuáles caza cada una y arreglar las que queden en mal lugar.
+3. Escribir pruebas de cuatro clases, introducir diez errores a propósito para ver cuáles detecta cada una y corregir las pruebas que los dejen pasar.
 4. Montar la CI en GitHub Actions y repetir aquí, paso a paso, su comprobación del wheel, que es el archivo que se instala.
 5. Medir lo que el modelo no sabe hacer y ponerlo por escrito en su ficha.
 
 **Qué hace falta**: una CPU. Lo único que se entrena en esta lección es un modelo de juguete de veinte palabras para las pruebas, así que bastan las sesiones gratuitas de CPU de Kaggle y la cuota de GPU queda intacta.
 
-Se descarga el modelo de la lección 6 (40 MB), y todo tarda alrededor de media hora. Casi toda se va en la sección 11, donde las pruebas se ejecutan enteras veinte veces.
+Se descarga el modelo de la lección 6 (40 MB), y el notebook tarda alrededor de media hora. La mayor parte se va en la sección 11, donde el conjunto completo de pruebas se ejecuta veinte veces.
 
 El token de [Hugging Face](https://huggingface.co), guardado como secreto `HF_TOKEN`, es opcional. Con él, y con su nombre de usuario en la variable de entorno `TFS_HUB_USER`, la última sección publica en su cuenta una copia del modelo y de la ficha.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -98,9 +98,9 @@ import sacrebleu
 ## 1. Cómo es por dentro un paquete instalable
 {: id="1-what-an-installable-package-looks-like"}
 
-Empecemos por algo que ya funciona. En la lección 4 instaló sacreBLEU con `pip install sacrebleu` y después escribió `sacrebleu` en la terminal. Detrás de cada gesto hay una maquinaria que conviene haber visto al menos una vez.
+Empecemos por algo que ya funciona. En la lección 4 instaló sacreBLEU con `pip install sacrebleu` y después escribió `sacrebleu` en la terminal. Detrás de cada uno de esos dos pasos hay un mecanismo que conviene haber visto al menos una vez.
 
-Lo que descarga pip es un **wheel**, un archivo zip con una estructura fija que lleva en el nombre el paquete, la versión y las plataformas en las que funciona. Este es el de sacreBLEU, traído directamente de PyPI:
+Lo que descarga pip es un **wheel**, un archivo zip de estructura fija cuyo nombre indica el paquete, la versión y las plataformas en las que funciona. Este es el de sacreBLEU, descargado directamente de PyPI:
 
 ```python
 SACREBLEU_VERSION = "2.5.1"
@@ -129,7 +129,7 @@ sacrebleu-2.5.1.dist-info/entry_points.txt
 sacrebleu-2.5.1.dist-info/top_level.txt
 sacrebleu-2.5.1.dist-info/RECORD</code></pre>
 
-El nombre termina en `py3-none-any`: sirve cualquier Python 3, no hay código compilado y la plataforma da igual. Junto al código, el zip guarda una carpeta de archivos que hablan *del* código. En `METADATA` lee pip qué dependencias tiene que instalar:
+El nombre termina en `py3-none-any`: sirve cualquier Python 3, no hay código compilado y la plataforma da igual. Además del código, el zip contiene una carpeta con archivos *sobre* el código. En `METADATA`, pip lee qué dependencias tiene que instalar:
 
 ```python
 dist_info = next(name for name in archive.namelist() if ".dist-info/" in name).split("/")[0]
@@ -164,12 +164,12 @@ Requires-Dist: mecab-ko-dic&lt;2.0,&gt;=1.0; extra == &quot;ko&quot;
 [console_scripts]
 sacrebleu = sacrebleu.sacrebleu:main</code></pre>
 
-Y de `entry_points.txt` sale el comando `sacrebleu`. Nadie escribió un script llamado `sacrebleu`. Fue pip quien leyó la línea `sacrebleu = sacrebleu.sacrebleu:main` y generó un programa diminuto que importa esa función y la llama. `RECORD` enumera todos los archivos con su hash; por él se sabe qué hay que borrar al desinstalar y se nota si algún archivo ha cambiado.
+Y de `entry_points.txt` sale el comando `sacrebleu`. Nadie escribió un script llamado `sacrebleu`. Fue pip quien leyó la línea `sacrebleu = sacrebleu.sacrebleu:main` y generó un programa diminuto que importa esa función y la llama. `RECORD` enumera todos los archivos con su hash; con él se sabe qué hay que borrar al desinstalar y si algún archivo ha cambiado.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/es/wheel-light.png" width="760" alt="El wheel de sacreBLEU por dentro. Es un zip con los archivos de Python del paquete y una carpeta dist-info (METADATA, entry_points.txt, RECORD, WHEEL y otros). pip copia el paquete en site-packages, instala las dependencias que enumera METADATA y, a partir de entry_points.txt, crea el comando sacrebleu" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/es/wheel-dark.png" width="760" alt="El wheel de sacreBLEU por dentro. Es un zip con los archivos de Python del paquete y una carpeta dist-info (METADATA, entry_points.txt, RECORD, WHEEL y otros). pip copia el paquete en site-packages, instala las dependencias que enumera METADATA y, a partir de entry_points.txt, crea el comando sacrebleu" loading="lazy">
 
-Con los modelos pasa lo mismo. Los pesos no sirven de nada sin el código que los ejecuta, el tokenizador y los ajustes. En el Hub de Hugging Face, opus-mt, el modelo al que perseguimos desde la lección 4, guarda todo lo suyo en un solo repositorio. Compárelo con el nuestro:
+Con los modelos pasa lo mismo. Los pesos no sirven de nada sin el código que los ejecuta, el tokenizador y los ajustes. En el Hub de Hugging Face, opus-mt, el modelo al que intentamos alcanzar desde la lección 4, guarda todo lo necesario en un solo repositorio. Compárelo con el nuestro:
 
 ```python
 def repo_files(repo_id):
@@ -188,7 +188,7 @@ display(table(pd.DataFrame(rows)))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">repository</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">file</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">kB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">README.md</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">config.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">generation_config.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">pytorch_model.bin</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">306,992</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">rust_model.ot</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">563,075</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">source.spm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">803</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">target.spm</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,080</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tf_model.h5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">307,476</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">tokenizer_config.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Helsinki-NLP/opus-mt-en-ru</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">vocab.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,602</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">xmarva/tfs-transformer-en-ru-tuned</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">README.md</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">xmarva/tfs-transformer-en-ru-tuned</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">config.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">xmarva/tfs-transformer-en-ru-tuned</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">model.safetensors</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">38,453</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">xmarva/tfs-transformer-en-ru-tuned</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">training.json</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr></tbody></table></div>
 
-Para esta lección importan dos diferencias. El repositorio de opus-mt se basta solo, porque los archivos del tokenizador, la configuración del modelo y los ajustes de generación (`generation_config.json`) están junto a los pesos.
+Para esta lección importan dos diferencias. El repositorio de opus-mt está completo, porque los archivos del tokenizador, la configuración del modelo y los ajustes de generación (`generation_config.json`) están junto a los pesos.
 
 El nuestro tiene el tokenizador en otro repositorio y no dice en ninguna parte en cuál. La otra diferencia está en los `README.md`. En el Hub, el README es la **ficha del modelo** (model card), la página que la gente lee antes de fiarse de un modelo:
 
@@ -234,7 +234,7 @@ https://github.com/mlsamurai/transformers-from-scratch
 
 El bloque que queda entre las líneas `---` es YAML y está escrito para las máquinas. De ahí saca el Hub sus filtros de búsqueda por idioma, por licencia o por tarea.
 
-Más abajo, opus-mt enumera sus datos de entrenamiento y da una tabla de resultados; nosotros damos la pérdida de validación. Ninguna de las dos fichas dice para qué sirve el modelo ni dónde falla, y eso es lo que quiere saber quien va a usarlo. La sección 13 lo contestará para el nuestro, con cifras.
+Más abajo, opus-mt enumera sus datos de entrenamiento y da una tabla de resultados; nosotros damos la pérdida de validación. Ninguna de las dos fichas dice para qué sirve el modelo ni dónde falla, y eso es lo que quiere saber quien va a usarlo. La sección 13 responderá a esas preguntas para el nuestro, con cifras.
 
 ## 2. El plan
 {: id="2-the-plan"}
@@ -265,21 +265,21 @@ print("working in", Path.cwd())
 
 <pre class="tfs-printed" markdown="0"><code>working in /kaggle/working/tfs/course</code></pre>
 
-Los archivos de Python se escriben con `%%writefile`, que guarda la celda en un archivo en vez de ejecutarla. Con `-a` la añade al final, y así un módulo largo puede llegar repartido en varias celdas cortas. Los pocos archivos que no son de Python pasan por la pequeña función `write` de aquí arriba.
+Los archivos de Python se escriben con `%%writefile`, que guarda la celda en un archivo en vez de ejecutarla. Con `-a` la añade al final, y así un módulo largo puede llegar repartido en varias celdas cortas. Para los pocos archivos que no son de Python está la pequeña función `write`, definida aquí arriba.
 
 ## 3. La estructura src
 {: id="3-the-src-layout"}
 
 Lo primero es decidir dónde va el código. Hay dos estructuras habituales. En la **estructura plana** (flat layout), la carpeta del paquete está en la raíz del proyecto, `perevod/perevod/`.
 
-En la **estructura src** (src layout) está un nivel más abajo, `perevod/src/perevod/`. La carpeta de más parece burocracia, pero está ahí para evitar un accidente muy concreto.
+En la **estructura src** (src layout) está un nivel más abajo, `perevod/src/perevod/`. La carpeta adicional parece burocracia, pero evita un accidente muy concreto.
 
 Python busca los módulos en las carpetas de `sys.path`, por orden, y la primera de todas es la carpeta actual.
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-En un proyecto con estructura plana, ejecute las pruebas con `python -m pytest` desde la carpeta raíz, y `import perevod` dará con el código fuente, que está ahí mismo, sin llegar nunca a la copia que instaló pip. Las pruebas pasan. Mientras tanto, al paquete que instalan los usuarios puede faltarle un archivo, un módulo o una dependencia, y de eso no avisa nadie.
+En un proyecto con estructura plana, si ejecuta `python -m pytest` desde la carpeta raíz, `import perevod` encontrará el código fuente, que está ahí mismo, y nunca la copia que instaló pip. Las pruebas pasan. Mientras tanto, al paquete que instalan los usuarios puede faltarle un archivo, un módulo o una dependencia, y nada lo indica.
 </div>
 
 La [Python Packaging User Guide](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/) lo explica así: «la estructura src ayuda a evitar que se use por accidente la copia del código que está en desarrollo».
@@ -297,12 +297,12 @@ print("sys.path[0] when Python runs a command:", first)
 
 <pre class="tfs-printed" markdown="0"><code>sys.path[0] when Python runs a command: &#x27;&#x27;</code></pre>
 
-La cadena vacía significa «la carpeta actual». El precio de la estructura src es una costumbre, la de instalar el paquete antes de probarlo, como harán los usuarios. Así lo haremos.
+La cadena vacía significa «la carpeta actual». La estructura src exige a cambio una costumbre, la de instalar el paquete antes de ejecutar sus pruebas, como harán los usuarios. Así lo haremos.
 
-## 4. Qué cuenta pyproject.toml del paquete
+## 4. La descripción del paquete en pyproject.toml
 {: id="4-pyprojecttoml-what-the-package-is-and-what-it-needs"}
 
-Un solo archivo presenta el paquete a todas las herramientas, desde pip y el backend que lo construye hasta pytest y ruff. El formato está normalizado (la tabla `[project]` nació en el [PEP 621](https://peps.python.org/pep-0621/) y hoy se mantiene en la [especificación de pyproject.toml](https://packaging.python.org/en/latest/specifications/pyproject-toml/)), así que el mismo archivo vale para cualquier backend.
+Un solo archivo describe el paquete para todas las herramientas, desde pip y el backend que lo construye hasta pytest y ruff. El formato está normalizado (la tabla `[project]` nació en el [PEP 621](https://peps.python.org/pep-0621/) y hoy se mantiene en la [especificación de pyproject.toml](https://packaging.python.org/en/latest/specifications/pyproject-toml/)), así que el mismo archivo vale para cualquier backend.
 
 ```python
 write("perevod/pyproject.toml", """
@@ -344,13 +344,13 @@ line-length = 92  # what a notebook cell shows: lesson 7 writes these files in i
 
 Vayamos tabla por tabla.
 
-`[project]` contiene los metadatos que acabarán en el `METADATA` del wheel, el mismo archivo que acabamos de leer en el de sacreBLEU. `requires-python` es una promesa, y la CI la pondrá a prueba con la versión más antigua de las prometidas.
+`[project]` contiene los metadatos que acabarán en el `METADATA` del wheel, el mismo archivo que acabamos de leer en el wheel de sacreBLEU. `requires-python` es una promesa, y la CI la pondrá a prueba con la versión más antigua de las prometidas.
 
-Las dependencias tienen límite inferior y ninguno superior, y es a propósito. perevod es una biblioteca, otras personas la instalan junto a sus propios paquetes, y con una versión clavada como `torch==2.5.1` no podría convivir con nada que necesite otra.
+Las dependencias tienen límite inferior y, a propósito, ninguno superior. perevod es una biblioteca que otras personas instalan junto a sus propios paquetes, y con una versión fija, como `torch==2.5.1`, no podría convivir con ningún paquete que necesite otra.
 
 Una aplicación, como el servidor de la lección 8, es el caso contrario. Fija todas las versiones en un archivo de bloqueo (lock file) para funcionar mañana igual que hoy.
 
-`[project.optional-dependencies]` añade lo que solo necesitan los desarrolladores, y se instala con `pip install -e ".[test]"` desde la carpeta del proyecto (la `-e` se explica en la sección 9). `[project.scripts]` es nuestro `entry_points.txt` y le pide a pip que cree un comando `perevod` que llame a `main`, en `perevod/cli.py`. Por ese mismo camino nos llegó `sacrebleu`.
+`[project.optional-dependencies]` añade lo que solo necesitan los desarrolladores, y se instala con `pip install -e ".[test]"` desde la carpeta del proyecto (la `-e` se explica en la sección 9). `[project.scripts]` es nuestro `entry_points.txt` y le pide a pip que cree un comando `perevod` que llame a `main`, en `perevod/cli.py`. Con ese mismo mecanismo se creó `sacrebleu`.
 
 `[build-system]` nombra la herramienta que convierte la carpeta en un wheel; hatchling encuentra `src/perevod` por su cuenta. Las dos últimas tablas configuran pytest y ruff, para que nadie tenga que acordarse de sus opciones.
 
@@ -391,11 +391,11 @@ Tests: `pip install -e ".[test]"`, then `pytest -m "not slow"` (seconds, offline
 ## 5. El código del modelo, reducido a lo que se publica
 {: id="5-the-model-code-cut-down-to-what-we-ship"}
 
-El modelo es el código de las lecciones 2 y 5, que en los notebooks tiene tres interruptores. Con uno se elige entre el diseño de 2017 y la normalización previa (pre-norm), con LayerNorm o con RMSNorm; con otro, entre ReLU y SwiGLU; con el tercero, entre sinusoides y RoPE. Hacían falta para los experimentos de la lección 5.
+El modelo es el código de las lecciones 2 y 5, que en los notebooks tiene tres opciones. La primera elige entre el diseño de 2017 y la normalización previa (pre-norm), con LayerNorm o con RMSNorm; la segunda, entre ReLU y SwiGLU; la tercera, entre sinusoides y RoPE. Hacían falta para los experimentos de la lección 5.
 
-El paquete lleva un solo modelo, y cada interruptor que conservara sería un camino por el que alguien acabaría metiéndose y que las pruebas tendrían que cubrir. Por eso perevod se queda con el diseño del modelo publicado y con nada más. El módulo se reduce casi a la mitad, y la sección 6 enseña un error que los interruptores tenían escondido.
+El paquete contiene un solo modelo, y cada opción que conservara sería un camino más, que los usuarios podrían tomar y que las pruebas tendrían que cubrir. Por eso perevod se queda solo con el diseño del modelo publicado. El módulo se reduce casi a la mitad, y la sección 6 muestra un error que esas opciones escondían.
 
-Este código ya lo ha leído, así que aquí va en cinco celdas, sin más explicación que los comentarios que lleva dentro. Primero las posiciones rotatorias, como en la lección 5:
+Usted ya ha leído este código, así que aquí aparece en cinco celdas, sin más explicación que sus propios comentarios. Primero, las posiciones rotatorias, como en la lección 5:
 
 ```python
 %%writefile perevod/src/perevod/model.py
@@ -458,7 +458,7 @@ class SwiGLU(nn.Module):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/model.py</code></pre>
 
-De la atención se sigue encargando `scaled_dot_product_attention`, la función fusionada de PyTorch, que en la lección 5 comparamos con nuestra propia versión. Detrás van los bloques, que ahora siempre son pre-norm:
+La atención se sigue calculando con `scaled_dot_product_attention`, la función fusionada de PyTorch, que en la lección 5 comparamos con nuestra propia versión. Después vienen los bloques, que ahora siempre son pre-norm:
 
 ```python
 %%writefile -a perevod/src/perevod/model.py
@@ -560,9 +560,9 @@ class Seq2Seq(nn.Module):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/model.py</code></pre>
 
-Los nombres de los parámetros siguen intactos (`w_q`, `norm1`, `encoder_norm`), porque son las claves de los pesos que publicó la lección 6. Cambie uno solo, y `load_state_dict` rechazará el archivo.
+Los nombres de los parámetros siguen intactos (`w_q`, `norm1`, `encoder_norm`), porque son las claves de los pesos que publicó la lección 6. Si cambia uno solo, `load_state_dict` rechazará el archivo.
 
-La decodificación, voraz o con búsqueda en haz, es la de la lección 3, hecha por lotes como en la lección 4. Hay un único cambio: si la entrada no cabe en las 256 posiciones del modelo, se recorta. RoPE solo tiene ángulos para 256 posiciones, y en los notebooks una frase más larga provocaba un fallo en las entrañas del modelo. A un notebook se le perdona. Un paquete que alguien llama desde su script no puede permitírselo.
+La decodificación, voraz o con búsqueda en haz, es la de la lección 3, hecha por lotes como en la lección 4. Hay un único cambio: si la entrada no cabe en las 256 posiciones del modelo, se recorta. RoPE solo tiene ángulos para 256 posiciones, y en los notebooks una frase más larga provocaba un fallo en el interior del modelo. Un notebook puede fallar; un paquete que alguien llama desde su script no debería.
 
 ```python
 %%writefile perevod/src/perevod/decoding.py
@@ -738,7 +738,7 @@ print(typo_model.load_state_dict(weights))
 
 <pre class="tfs-printed" markdown="0"><code>&lt;All keys matched successfully&gt;</code></pre>
 
-Todas las claves encajaron. El modelo se construyó, los pesos se cargaron y nadie protestó. Pongámoslo a traducir y, al lado, los mismos pesos con la configuración tal como se guardó:
+Todas las claves coincidieron. El modelo se construyó, los pesos se cargaron y no apareció ningún aviso. Veamos ahora cómo traduce y, al lado, cómo traducen los mismos pesos con la configuración tal como se guardó:
 
 ```python
 notebook_model = NotebookSeq2Seq(**lesson6_config)
@@ -754,13 +754,13 @@ display(table(pd.DataFrame({
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">&quot;pos&quot;: &quot;rope&quot;</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">&quot;pos&quot;: &quot;RoPE&quot;</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Do you dream in color?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты видишь сны в цвету?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Вы в цветуете? В цветужете во сне? В цветужете во сне?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mary has two brothers and a sister.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У Мэри два брата и сестра.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У Мэри два брата и две сестры.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We don&#x27;t remember days, we remember moments.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы не помним несколько дней, а помним мы помним.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы не помним дни, как только дни.</td></tr></tbody></table></div>
 
-El modelo de los notebooks comprueba si `pos == "rope"` para decidir si rota las consultas y las claves, y `"RoPE"` no es igual a `"rope"`. Así que trabaja sin la menor idea del orden de las palabras. Algunas frases se le deshacen; otras salen en un ruso fluido que dice otra cosa, como la de la hermana que se convirtió en dos.
+El modelo de los notebooks comprueba si `pos == "rope"` para decidir si rota las consultas y las claves, y `"RoPE"` no es igual a `"rope"`. Así que trabaja sin ninguna información sobre el orden de las palabras. Algunas frases salen descompuestas; otras salen en un ruso fluido, pero dicen otra cosa, como la de la hermana que se convirtió en dos.
 
-<p class="flow"><span>«RoPE» en lugar de «rope»</span><span>consultas y claves sin rotar</span><span>ni idea del orden de las palabras</span><span>ningún error, resultado verosímil</span></p>
+<p class="flow"><span>«RoPE» en lugar de «rope»</span><span>consultas y claves sin rotar</span><span>el modelo ignora el orden de las palabras</span><span>ningún error, resultado verosímil</span></p>
 
-No hay fallo peor que el que nadie nota. Este ha desaparecido con los interruptores, y la configuración añade una segunda línea de defensa: el paquete comprueba los ajustes al leerlos y, si algo no cuadra, se detiene con un mensaje que cita lo que escribió el usuario.
+Es la peor clase de fallo, la que nadie nota. Sin las opciones, este error desaparece, y la configuración añade una segunda línea de defensa: el paquete comprueba los ajustes al leerlos y, si algo no cuadra, se detiene con un mensaje que cita lo que escribió el usuario.
 
-Para eso bastan unas pocas líneas y una dataclass congelada. Enumera los campos admitidos, rechaza los desconocidos y comprueba los valores en `__post_init__`, que se ejecuta en cuanto los campos quedan asignados:
+Para eso basta una dataclass congelada de unas pocas líneas, que enumera los campos admitidos, rechaza los desconocidos y comprueba los valores en `__post_init__`, que se ejecuta en cuanto los campos quedan asignados:
 
 ```python
 %%writefile perevod/src/perevod/config.py
@@ -814,7 +814,7 @@ class ModelConfig:
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/src/perevod/config.py</code></pre>
 
-Los ajustes de la decodificación tienen su propia configuración, como el `generation_config.json` de Hugging Face. La de antes dice cómo es el modelo; esta, cómo se *usa*, y se puede cambiar sin volver a entrenar nada:
+Los ajustes de la decodificación tienen su propia configuración, como el `generation_config.json` de Hugging Face. La anterior describe el modelo; esta dice cómo se *usa* y se puede cambiar sin volver a entrenar nada:
 
 ```python
 %%writefile -a perevod/src/perevod/config.py
@@ -855,7 +855,7 @@ for bad in [typo_config, dict(lesson6_config, n_head=4), dict(lesson6_config, d_
 ModelConfig: unknown keys [&#x27;n_head&#x27;], known are [&#x27;setup&#x27;, &#x27;vocab_size&#x27;, &#x27;d_model&#x27;, &#x27;n_heads&#x27;, &#x27;d_ff&#x27;, &#x27;n_layers&#x27;, &#x27;dropout&#x27;, &#x27;pad_id&#x27;, &#x27;max_len&#x27;]
 ModelConfig: 4 heads don&#x27;t split d_model=250</code></pre>
 
-Unas mayúsculas, una letra que falta en una clave, un ancho que no se puede repartir entre las cabezas. Cada mensaje señala la línea que hay que corregir.
+Unas mayúsculas de más, una letra que falta en una clave y un ancho que no se puede repartir entre las cabezas: cada mensaje señala la línea que hay que corregir.
 
 ## 7. Una API pública de dos líneas
 {: id="7-the-public-api-two-lines-for-the-user"}
@@ -941,10 +941,10 @@ El modelo se puede cargar de un repositorio o de una carpeta local. La carpeta i
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-`model.eval()` desactiva el dropout. Olvidarlo es el error más común en el código de inferencia, y entonces el modelo traduce la misma frase de una manera distinta cada vez. En la sección 11 lo sembraremos a propósito, a ver quién se da cuenta.
+`model.eval()` desactiva el dropout. Olvidarlo es el error más común en el código de inferencia, y entonces el modelo traduce la misma frase de una manera distinta cada vez. En la sección 11 lo introduciremos a propósito para ver qué prueba lo detecta.
 </div>
 
-Queda la traducción en sí. El paquete responde a una cadena con una cadena y a una lista con una lista, y sobre una entrada muy particular tiene opinión propia. Fíjese en lo que hace la decodificación de los notebooks con una cadena vacía, primero a solas:
+Queda la traducción en sí. Si recibe una cadena, el paquete devuelve una cadena; si recibe una lista, devuelve una lista. Y hay una entrada que recibe un trato especial, la cadena vacía. Fíjese en lo que hace con ella la decodificación de los notebooks, primero cuando va sola:
 
 ```python
 try:
@@ -955,7 +955,7 @@ except RuntimeError as error:
 
 <pre class="tfs-printed" markdown="0"><code>RuntimeError: cannot reshape tensor of 0 elements into shape [1, 0, -1] because the unspecified dimensio</code></pre>
 
-Un tensor de cero tokens no se deja cambiar de forma, y el programa falla en lo más hondo de la atención. Ahora la misma cadena en un lote, junto a una frase de verdad, para que el relleno le dé alguna longitud:
+Un tensor de cero tokens no admite uno de los cambios de forma que hace la atención, y el programa falla. Ahora la misma cadena en un lote, junto a una frase de verdad, para que el relleno le dé alguna longitud:
 
 ```python
 pair = ["", "Nobody understands me."]
@@ -964,9 +964,9 @@ print(notebook_decoding.beam_search(notebook_model, tokenizer, pair))
 
 <pre class="tfs-printed" markdown="0"><code>[&#x27;Точно так вышло, что всё равно что есть.&#x27;, &#x27;Никто меня не понимает.&#x27;]</code></pre>
 
-Esta vez no hay fallo. Se le pide que traduzca la nada, y el modelo escribe una frase. Jamás ha visto una entrada vacía, y un decodificador siempre produce *algo*; en traducción automática, a un resultado así lo llaman alucinación.
+Esta vez no hay fallo. No había nada que traducir, y el modelo ha escrito una frase. Nunca ha visto una entrada vacía, y un decodificador siempre produce *algo*; en traducción automática, un resultado así se llama alucinación.
 
-De modo que la misma entrada hace caer el programa o devuelve un texto inventado según quién le toque de vecino en el lote, que es más o menos el peor contrato que puede ofrecer una función. El paquete contesta a una entrada vacía con una traducción vacía, sin preguntar al modelo, y convierte en un solo espacio los espacios repetidos y los saltos de línea, que el modelo tampoco ha visto nunca:
+Es decir, la misma entrada hace fallar el programa o devuelve un texto inventado según las frases que la acompañen en el lote, y ese es más o menos el peor contrato que puede ofrecer una función. El paquete contesta a una entrada vacía con una traducción vacía, sin preguntar al modelo, y convierte en un solo espacio los espacios repetidos y los saltos de línea, que el modelo tampoco ha visto nunca:
 
 ```python
 %%writefile -a perevod/src/perevod/translator.py
@@ -1009,7 +1009,7 @@ De modo que la misma entrada hace caer el programa o devuelve un texto inventado
 
 Una entrada demasiado larga se corta, pero con una advertencia. Cortarla en silencio sería peor que fallar, porque el usuario recibiría media traducción sin saber por qué.
 
-El último archivo de Python del paquete es su `__init__.py`. Fija la versión y se ocupa de que `from perevod import Translator` funcione y de que, aun así, importar perevod a secas no cargue PyTorch. La función `__getattr__` del módulo<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: PEP 621 (project metadata), PEP 517 (build backends), PEP 562 (module getattr).">3</a>]</sup> solo se llama cuando alguien pide un nombre que el módulo no tiene, de modo que `Translator`, y con él PyTorch, se carga la primera vez que hace falta. En la sección 9 se verá si el truco compensa.
+El último archivo de Python del paquete es su `__init__.py`. Fija la versión y hace que `from perevod import Translator` funcione sin que un simple `import perevod` cargue PyTorch. La función `__getattr__` del módulo<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: PEP 621 (project metadata), PEP 517 (build backends), PEP 562 (module getattr).">3</a>]</sup> solo se llama cuando alguien pide un nombre que el módulo no tiene, de modo que `Translator`, y con él PyTorch, se carga la primera vez que hace falta. La sección 9 mide lo que se gana con ese truco.
 
 ```python
 %%writefile perevod/src/perevod/__init__.py
@@ -1028,7 +1028,7 @@ def __getattr__(name):
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/src/perevod/__init__.py</code></pre>
 
-## 8. Una línea de comandos
+## 8. La línea de comandos
 {: id="8-a-command-line"}
 
 Una función es para quien programa en Python. Un comando es para todos los demás, incluidos los otros programas: scripts de la shell, tareas de cron, procesos encadenados. El nuestro sigue las convenciones más antiguas de la terminal.
@@ -1077,7 +1077,7 @@ if __name__ == "__main__":
 
 `argparse` viene en la biblioteca estándar, genera la ayuda de `--help` a partir de las definiciones y comprueba los tipos. Fíjese en dónde se importa el traductor: dentro de `main`, cuando ya se han leído los argumentos.
 
-Eso, junto con el `__init__.py` perezoso, deja a PyTorch fuera de `perevod --help` y de `perevod --version`. La sección siguiente mide cuánto se ahorra.
+Gracias a eso y a la carga diferida de `__init__.py`, ni `perevod --help` ni `perevod --version` importan PyTorch. La sección siguiente mide cuánto tiempo se ahorra.
 
 ## 9. La instalación y la primera traducción
 {: id="9-installing-it-and-the-first-translation"}
@@ -1102,7 +1102,7 @@ print("perevod", perevod.__version__, "from", Path(perevod.__file__).parent)
   Building wheel for perevod (pyproject.toml) ... done
 perevod 0.1.0 from /usr/local/lib/python3.13/dist-packages/perevod</code></pre>
 
-La ruta demuestra que Python no lo tomó de nuestra carpeta. Está en site-packages, que en este sistema se llama dist-packages. Y ahora las dos líneas:
+La ruta demuestra que Python no ha tomado el paquete de nuestra carpeta: está en site-packages, que en este sistema se llama dist-packages. Y ahora las dos líneas:
 
 ```python
 translator = Translator.from_pretrained(device="cpu")
@@ -1111,7 +1111,7 @@ translator("I think, therefore I am.")
 
 <pre class="tfs-printed" markdown="0"><code>&#x27;Я думаю, поэтому я есть.&#x27;</code></pre>
 
-Antes de seguir, una comprobación que importa más que cualquier prueba que vayamos a escribir. El paquete tiene que traducir exactamente igual que los notebooks. Mudar código de sitio es un cambio como cualquier otro, y una refactorización que altera el resultado es un error. Ponemos el código de la lección 6, sin tocar, frente al paquete y les damos unas cuantas frases:
+Antes de seguir, una comprobación que importa más que cualquier prueba que vayamos a escribir. El paquete tiene que traducir exactamente igual que los notebooks. Mover código es un cambio como cualquier otro, y una refactorización que altera el resultado es un error. Comparamos el código de la lección 6, sin tocar, con el paquete en unas cuantas frases:
 
 ```python
 sentences = ["Do you dream in color?", "Nobody understands me.",
@@ -1128,7 +1128,7 @@ print("the package translates exactly like the notebook code")
 
 <pre class="tfs-printed" markdown="0"><code>the package translates exactly like the notebook code</code></pre>
 
-Ahora le toca al comando. Cada línea de abajo es un proceso de Python recién nacido, como cuando se lanza desde la terminal, y el tiempo es el mejor de tres ejecuciones:
+Ahora, el comando. Cada línea de abajo es un proceso de Python nuevo, como cuando se lanza desde la terminal, y el tiempo es el mejor de tres ejecuciones:
 
 ```python
 def seconds(command, repeats=3):
@@ -1172,13 +1172,13 @@ ax.set_title("Where a command spends its time")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/07/es/output-01.png" alt="En qué se le va el tiempo a un comando. import perevod y perevod --version tardan 0,09 s; import torch, 2,24 s; import torch y cargar el modelo, 2,97 s; perevod &#x27;Nobody understands me.&#x27;, 3,01 s. Las barras dan los segundos de la ejecución más rápida de tres" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/07/es/output-01.png" alt="En qué se va el tiempo de un comando. import perevod y perevod --version tardan 0,09 s; import torch, 2,24 s; import torch y cargar el modelo, 2,97 s; perevod &#x27;Nobody understands me.&#x27;, 3,01 s. Las barras dan los segundos de la ejecución más rápida de tres" loading="lazy">
 
 <p class="takeaway" markdown="1">Lo caro es importar PyTorch, que se lleva 2,24 s de los 3,01 s que cuesta traducir una frase.</p>
 
-`perevod --version` y `perevod --help` no lo necesitan, y por eso contestan más o menos en lo que tarda Python en arrancar. Una traducción paga PyTorch y después la carga del modelo. La diferencia entre las dos últimas barras es todo lo que cuesta traducir.
+`perevod --version` y `perevod --help` no lo necesitan, y por eso contestan más o menos en lo que tarda Python en arrancar. Para traducir hay que importar PyTorch y después cargar el modelo. La diferencia entre las dos últimas barras es todo lo que cuesta la traducción en sí.
 
-Cada proceso nuevo vuelve a pagar las dos primeras partidas, y ese es el argumento a favor del servidor de la próxima lección, que carga el modelo una vez y ya no lo suelta.
+Cada proceso nuevo vuelve a importar PyTorch y a cargar el modelo, y ese es el argumento a favor del servidor de la próxima lección, que lo carga una sola vez y lo mantiene en memoria.
 
 El comando en acción, con un archivo que tiene una línea vacía en medio:
 
@@ -1202,9 +1202,9 @@ Entran tres líneas, salen tres líneas, y la vacía sigue vacía.
 ## 10. Las pruebas
 {: id="10-tests"}
 
-Todas las lecciones de este curso se comprueban a sí mismas con `assert`: la atención frente a la de PyTorch, la decodificación por lotes frente a la de frase en frase. Esas comprobaciones se hacen una vez, cuando alguien ejecuta el notebook. Una prueba es lo mismo, solo que guardado en un archivo y repetido con cada cambio por un programa que protesta si algo falla.
+Todas las lecciones de este curso se comprueban a sí mismas con `assert`: la atención frente a la de PyTorch, la decodificación por lotes frente a la de frase en frase. Esas comprobaciones se hacen una vez, cuando alguien ejecuta el notebook. Una prueba es esa misma comprobación, guardada en un archivo. Un programa la repite con cada cambio y avisa si falla.
 
-Con un modelo, lo difícil es decidir qué comprobar. «La traducción es buena» no sirve como prueba. Lo que sirve es más modesto, y lo hay de cuatro clases:
+Con un modelo, lo difícil es decidir qué comprobar. «La traducción es buena» no sirve como prueba. Las que sirven son más modestas, y las hay de cuatro clases:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/es/test-kinds-light.png" width="760" alt="Las cuatro clases de pruebas de un paquete con modelo. Las de la configuración y la interfaz no necesitan un modelo de verdad y tardan milisegundos. A las de invariantes les basta un modelo diminuto y aleatorio. Las pruebas patrón pasan una docena de frases por el modelo publicado y detectan cualquier cambio en lo que escribe. El umbral de calidad puntúa el modelo con datos de prueba y detecta si ha empeorado en promedio" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/es/test-kinds-dark.png" width="760" alt="Las cuatro clases de pruebas de un paquete con modelo. Las de la configuración y la interfaz no necesitan un modelo de verdad y tardan milisegundos. A las de invariantes les basta un modelo diminuto y aleatorio. Las pruebas patrón pasan una docena de frases por el modelo publicado y detectan cualquier cambio en lo que escribe. El umbral de calidad puntúa el modelo con datos de prueba y detecta si ha empeorado en promedio" loading="lazy">
@@ -1213,11 +1213,11 @@ A las dos primeras no les hace falta un modelo de verdad, y en eso está su fuer
 
 La segunda clase es posible gracias a un modelo diminuto y aleatorio, con veinte palabras, dieciséis números por vector y pesos sacados de una semilla fija. Sus traducciones son disparates, y no importa, porque lo que comprueban estas pruebas debe cumplirse con *cualquier* juego de pesos.
 
-pytest tiene pocas reglas. Reúne los archivos llamados `test_*.py`, ejecuta en ellos cada función cuyo nombre empiece por `test_` y da por fallida la que se tope con un `assert` falso o deje escapar una excepción.
+pytest tiene pocas reglas. Reúne los archivos llamados `test_*.py`, ejecuta en ellos cada función cuyo nombre empiece por `test_` y da por fallida la que encuentre un `assert` falso o termine con una excepción.
 
-Lo que una prueba necesita lo pide por su nombre, como argumento. pytest busca una **fixture** que se llame así, es decir, una función marcada con `@pytest.fixture`, en el archivo de la prueba o en `conftest.py`, la llama y le pasa el resultado a la prueba.
+Cada prueba pide por su nombre, como argumento, lo que necesita. pytest busca en el archivo de la prueba o en `conftest.py` una **fixture** con ese nombre, es decir, una función marcada con `@pytest.fixture`, la llama y le pasa el resultado a la prueba.
 
-Con `scope="session"`, la fixture se construye una sola vez para toda la ejecución en lugar de una vez por prueba. `tmp_path_factory` es una de las que trae pytest y reparte carpetas temporales. Este es el modelo diminuto, convertido en fixture:
+Con `scope="session"`, la fixture se construye una sola vez para toda la ejecución en lugar de una vez por prueba. `tmp_path_factory`, una de las fixtures que trae pytest, crea carpetas temporales. Este es el modelo diminuto, convertido en fixture:
 
 ```python
 %%writefile perevod/tests/conftest.py
@@ -1322,7 +1322,7 @@ def test_a_config_survives_a_round_trip():
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/tests/test_config.py</code></pre>
 
-Las invariantes del modelo son las propiedades con las que lo construimos en la lección 2. Una posición no debe ver los tokens que vienen después: si se cambian los dos últimos tokens de la traducción, las puntuaciones de las tres primeras posiciones no pueden moverse. Y el relleno no debe cambiar nada, así que la misma frase con dos tokens `<pad>` añadidos tiene que recibir las mismas puntuaciones.
+Las invariantes del modelo son las propiedades con las que lo construimos en la lección 2. Una posición no debe ver los tokens que vienen después: si se cambian los dos últimos tokens de la traducción, las puntuaciones de las tres primeras posiciones deben quedar igual. Y el relleno no debe cambiar nada, así que la misma frase con dos tokens `<pad>` añadidos tiene que recibir las mismas puntuaciones.
 
 ```python
 %%writefile perevod/tests/test_model.py
@@ -1363,7 +1363,7 @@ def test_padding_the_source_changes_nothing():
 
 La decodificación tiene sus propias invariantes. Un haz de una sola hipótesis es, por definición, decodificación voraz.
 
-Un lote debe traducir cada frase exactamente igual que si estuviera sola; la lección 4 lo comprobó una vez, y a partir de ahora se comprueba siempre. Y la misma entrada debe dar la misma salida. Esta última prueba es la que descubre a un modelo que se quedó en modo de entrenamiento.
+Un lote debe traducir cada frase exactamente igual que si estuviera sola; la lección 4 lo comprobó una vez, y a partir de ahora se comprueba siempre. Y la misma entrada debe dar la misma salida. Esta última prueba es la que detecta un modelo que se quedó en modo de entrenamiento.
 
 ```python
 %%writefile perevod/tests/test_decoding.py
@@ -1474,11 +1474,11 @@ Todas las pruebas rápidas, juntas:
 18 passed in 0.80s
 </code></pre>
 
-Menos de un segundo, y ninguna usa el modelo de verdad. Las dos clases que quedan, sí.
+Tardan menos de un segundo, y ninguna usa el modelo de verdad. Las dos clases que quedan sí lo usan.
 
 Una **prueba patrón** (golden test) anota lo que el modelo publicado traduce hoy y falla cuando eso cambia. No afirma que las traducciones sean correctas. Algunas de las nuestras no lo son, y el archivo patrón guarda también los errores.
 
-Lo que caza es el *cambio*, venga de una biblioteca actualizada, de una refactorización o de otra versión del tokenizador. Cuando el cambio es deliberado, el archivo se actualiza en el mismo commit y el diff enseña todas las traducciones que han variado. Lo grabamos ahora:
+Lo que detecta es el *cambio*, venga de una biblioteca actualizada, de una refactorización o de otra versión del tokenizador. Cuando el cambio es deliberado, el archivo se actualiza en el mismo commit y el diff muestra todas las traducciones que han variado. Grabamos ahora ese archivo:
 
 ```python
 GOLDEN = ["I think, therefore I am.", "Do you dream in color?",
@@ -1499,11 +1499,11 @@ display(table(pd.DataFrame({"English": list(golden), "perevod": list(golden.valu
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">perevod</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I think, therefore I am.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я думаю, поэтому я есть.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Do you dream in color?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты видишь сны в цвету?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom is reading a book about the brain.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том читает книгу о мозге.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">My doctor said she was tired.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой врач сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The researcher said she was exhausted.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследование сказала, что она изнурена.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Language is a dialect with an army and navy.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Язык — это диалект с армией и флотом.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I&#x27;ve been learning Russian for three years.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я уже три года учу русский язык.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">We don&#x27;t remember days, we remember moments.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мы не помним несколько дней, а помним мы помним.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mary has two brothers and a sister.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У Мэри два брата и сестра.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Where can I buy a dictionary?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Где я могу купить словарь?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Memory is the diary we all carry about with us.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Матери — это дневник, который мы все берём с собой.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Nobody understands me.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Никто меня не понимает.</td></tr></tbody></table></div>
 
-Lea la columna de la derecha sin indulgencia. La memoria se ha convertido en «Матери» («madres»), y el médico que dijo que *ella* estaba cansada es, en ruso, un hombre. La sección 13 mide los dos tipos de error.
+Lea la columna de la derecha con ojo crítico. La memoria se ha convertido en «Матери» («madres»), y el médico que dijo que *ella* estaba cansada es, en ruso, un hombre. La sección 13 mide los dos tipos de error.
 
-Fuera de un notebook, la celda que graba el archivo se convierte en un pequeño script que vive junto a las pruebas y se ejecuta a mano cuando el cambio es deliberado. Grábelo en una máquina como las que usa la CI. Los cálculos en coma flotante difieren un poco según la CPU, la GPU y la biblioteca matemática, y una búsqueda en haz que roce el empate puede escoger otra palabra.
+Fuera de un notebook, la celda que graba el archivo se convierte en un pequeño script que vive junto a las pruebas y se ejecuta a mano cuando el cambio es deliberado. Grábelo en una máquina como las que usa la CI. Los cálculos en coma flotante difieren un poco según la CPU, la GPU y la biblioteca matemática, y, cuando dos hipótesis están casi empatadas, la búsqueda en haz puede escoger otra palabra.
 
-El **umbral de calidad** traduce 500 frases de los datos de prueba y falla si el chrF baja de una línea trazada unos puntos por debajo del resultado de hoy. Vigila el promedio y se desentiende de cada frase por separado. Esta prueba y la anterior llevan la marca `slow`, porque descargan el modelo; la ejecución rápida se las salta y la CI las lanza con su propio calendario.
+El **umbral de calidad** traduce 500 frases de los datos de prueba y falla si el chrF baja de un límite fijado unos puntos por debajo del resultado de hoy. Vigila el promedio, sin comprobar cada frase por separado. Esta prueba y la anterior llevan la marca `slow`, porque descargan el modelo; la ejecución rápida se las salta y la CI las lanza con su propio calendario.
 
 `pytestmark` marca de golpe todas las pruebas de un archivo, y `-m "not slow"` las deja fuera. La marca está registrada en `pyproject.toml` para que pytest la conozca y avise si alguien la escribe mal.
 
@@ -1556,16 +1556,16 @@ def test_chrf_on_a_sample_of_the_test_set(published):
 20 passed in 47.99s
 </code></pre>
 
-## 11. ¿Cazan errores estas pruebas?
+## 11. ¿Detectan errores estas pruebas?
 {: id="11-do-the-tests-catch-bugs"}
 
-Que pasen veinte pruebas demuestra que el código hace lo que ellas comprueban; de lo demás no dicen una palabra. Para saber lo que valen unas pruebas hay que romper el código a propósito y contar cuántas veces se enteran.
+Veinte pruebas superadas demuestran que el código hace lo que ellas comprueban; de todo lo demás no dicen nada. Para medir lo que valen unas pruebas hay que romper el código a propósito y contar cuántas veces lo detectan.
 
-Eso son las **pruebas de mutación**, una idea de [DeMillo, Lipton y Sayward (1978)](https://doi.org/10.1109/C-M.1978.218136). Cada error deliberado es un mutante, y la prueba que falla por su culpa lo *mata*. Herramientas como mutmut crían mutantes por millares a base de cambiar operadores y constantes.
+En eso consisten las **pruebas de mutación**, una idea de [DeMillo, Lipton y Sayward (1978)](https://doi.org/10.1109/C-M.1978.218136). Cada error deliberado es un mutante, y la prueba que falla a causa de él lo *mata*. Herramientas como mutmut generan miles de mutantes cambiando operadores y constantes.
 
 Los nuestros están escritos a mano. Los errores que importan en el código de un modelo, como un `model.eval()` olvidado, no consisten en un operador cambiado, y cada pasada de nuestras pruebas dura más de un minuto.
 
-Aquí van diez mutantes, todos ellos errores que se cometen en código real. Hay una máscara desplazada una posición, un `model.eval()` olvidado, un factor de escala que falta, una penalización por longitud que multiplica donde debía dividir y unas traducciones que vuelven ordenadas por longitud, como iban en el lote, sin recuperar el orden de la entrada. Cada mutante consiste en sustituir algo en uno o dos archivos:
+Aquí van diez mutantes, todos ellos errores que se cometen en código real. Hay una máscara desplazada una posición, un `model.eval()` olvidado, un factor de escala que falta, una penalización por longitud que multiplica donde debería dividir y unas traducciones que vuelven ordenadas por longitud, como iban en el lote, sin recuperar el orden de la entrada. Cada mutante consiste en sustituir algo en uno o dos archivos:
 
 ```python
 ENCODER_MASK = "        mask = (src != self.config.pad_id)[:, None, None, :]"
@@ -1591,7 +1591,7 @@ MUTANTS = {
 }
 ```
 
-A cada mutante le toca una copia nueva del paquete, en la que se hacen las sustituciones y contra la que se ejecutan todas las pruebas. La copia se usa a través de `PYTHONPATH`, que pone su `src/` al principio de la lista de búsqueda. Es el mismo atajo que la estructura src nos impide tomar por accidente, y aquí lo tomamos a propósito.
+Para cada mutante se hace una copia nueva del paquete, se aplican en ella las sustituciones y se ejecutan todas las pruebas contra esa copia. Python la encuentra gracias a `PYTHONPATH`, que pone su `src/` al principio de la lista de búsqueda. Es el mismo atajo que la estructura src nos impide tomar por accidente, y aquí lo tomamos a propósito.
 
 ```python
 def run_tests(project):
@@ -1681,19 +1681,19 @@ def show_grid(killed_by, title):
 show_grid(first_run, "Ten planted bugs and the tests that failed because of them")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/07/es/output-02.png" alt="Diez errores sembrados y las pruebas que fallaron por su culpa. Cada fila es un error y cada columna una prueba; la casilla roja significa que la prueba falló. La que más falla es «el modelo publicado traduce como antes», y en las filas «una entrada vacía llega al modelo» y «las líneas conservan el salto final» no hay ninguna casilla roja" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/07/es/output-02.png" alt="Diez errores introducidos a propósito y las pruebas que los detectaron. Cada fila es un error y cada columna una prueba; la casilla roja significa que la prueba falló. La que más falla es «el modelo publicado traduce como antes», y en las filas «una entrada vacía llega al modelo» y «las líneas conservan el salto final» no hay ninguna casilla roja" loading="lazy">
 
-Lea la cuadrícula por columnas. Las pruebas de invariantes, con su modelo aleatorio de veinte palabras, detectan los errores de estructura: una máscara que deja espiar al decodificador, un codificador que atiende al relleno, un dropout encendido. Lo demás no lo pueden ver.
+Lea la cuadrícula por columnas. Las pruebas de invariantes, con su modelo aleatorio de veinte palabras, detectan los errores de estructura: una máscara que deja al decodificador ver los tokens siguientes, un codificador que atiende al relleno, un dropout encendido. Los demás no los pueden ver.
 
-Que falte $$\sqrt{d_{\text{model}}}$$ o se pierdan las posiciones no rompe ninguna propiedad válida para pesos aleatorios. Solo lo sufre un modelo que haya *aprendido* contando con ambas cosas, y por eso lo notan únicamente las dos pruebas que ejecutan el modelo de verdad.
+Que falte $$\sqrt{d_{\text{model}}}$$ o se pierdan las posiciones no rompe ninguna propiedad válida para pesos aleatorios. Esos errores solo dañan a un modelo que haya *aprendido* con ambas cosas, y por eso los notan únicamente las dos pruebas que ejecutan el modelo de verdad.
 
-Con la penalización por longitud invertida, la búsqueda en haz elige otra hipótesis y la prueba patrón falla, pero el promedio de 500 frases se mueve demasiado poco para cruzar el umbral de chrF. Un umbral como el nuestro detecta las caídas grandes y deja pasar las pequeñas. A la prueba patrón no se le escapa ningún cambio, ni siquiera los menudos, que nadie notaría en una puntuación.
+Con la penalización por longitud invertida, la búsqueda en haz elige otra hipótesis y la prueba patrón falla, pero el promedio de 500 frases se mueve demasiado poco para cruzar el umbral de chrF. Un umbral como el nuestro detecta las caídas grandes y deja pasar las pequeñas. La prueba patrón detecta todos los cambios, incluso los pequeños, que nadie notaría en una puntuación.
 
-El último mutante sobrevive a todo, y con razón. El traductor compacta los espacios, así que una línea que conserva el salto final se traduce igual que una que no lo tiene. Un mutante superviviente no siempre delata una prueba que falta. A veces es un cambio que no cambia nada, un **mutante equivalente**, en la jerga del ramo.
+El último mutante sobrevive a todo, y con razón. El traductor compacta los espacios, así que una línea que conserva el salto final se traduce igual que una que no lo tiene. Un mutante superviviente no siempre delata una prueba que falta. A veces es un cambio que no cambia nada, lo que en este campo se llama un **mutante equivalente**.
 
 Hay otras dos filas que sí deberían preocuparnos. La entrada vacía que llega al modelo también sobrevivió a todo, aunque `test_an_empty_input_has_an_empty_translation` se escribió justo para ese error.
 
-Y las traducciones devueltas en otro orden pasaron `test_a_batch_translates_like_one_sentence_at_a_time`, que existe para cazarlas; solo las notaron las pruebas lentas. Veamos qué responde el modelo diminuto de las pruebas rápidas, construido igual que en `conftest.py`, a las cuatro frases de la prueba del lote:
+Y las traducciones devueltas en otro orden pasaron `test_a_batch_translates_like_one_sentence_at_a_time`, que existe para detectarlas; solo las descubrieron las pruebas lentas. Veamos qué responde el modelo diminuto de las pruebas rápidas, construido igual que en `conftest.py`, a las cuatro frases de la prueba del lote:
 
 ```python
 import torch
@@ -1872,17 +1872,17 @@ input lines keep their newline: 0 failing tests
 
 <img class="tfs-output" src="/assets/posts/tfs/07/es/output-03.png" alt="Los mismos errores contra las pruebas mejoradas. En las filas «una entrada vacía llega al modelo» y «las traducciones vuelven en otro orden» ya hay casillas rojas de pruebas rápidas. La única fila sin casillas rojas es «las líneas conservan el salto final»" loading="lazy">
 
-Las dos filas preocupantes están arregladas. La entrada vacía hace fallar ahora su propia prueba y una de la línea de comandos, porque un modelo que ha aprendido algo escribe una frase donde no debería haber ninguna. Con las traducciones en otro orden caen tres pruebas rápidas, y antes no caía ninguna.
+Las dos filas preocupantes están arregladas. La entrada vacía hace fallar ahora su propia prueba y una de la línea de comandos, porque un modelo que ha aprendido algo escribe una frase donde no debería haber ninguna. Con las traducciones en otro orden fallan tres pruebas rápidas, y antes no fallaba ninguna.
 
-Las posiciones olvidadas, que antes solo echaba en falta el modelo de verdad, se detectan ya sin conexión: el modelo diminuto aprendió sus frases con RoPE, y sin él no sabe repetirlas. Y al decodificador que espía el token siguiente, que sin conexión solo descubría la prueba de causalidad, lo delatan ahora tres pruebas rápidas.
+Las posiciones olvidadas, que antes exigían el modelo de verdad, se detectan ya sin conexión: el modelo diminuto aprendió sus frases con RoPE, y sin él no sabe repetirlas. Y el decodificador que ve el token siguiente, que sin conexión solo descubría la prueba de causalidad, hace fallar ahora tres pruebas rápidas.
 
-Dos puntos débiles siguen donde estaban, y también conviene saberlo. La falta de $$\sqrt{d_{\text{model}}}$$ se le sigue escapando a todo salvo al modelo de verdad, porque el diminuto aprendió sus cuatro frases con tanta firmeza que un cambio de escala en los embeddings no se las altera. Y la penalización por longitud sigue necesitando la prueba patrón, porque cuatro frases cortas no le dejan a la búsqueda en haz nada entre lo que elegir.
+Dos puntos débiles siguen donde estaban, y también conviene saberlo. La falta de $$\sqrt{d_{\text{model}}}$$ solo la sigue detectando el modelo de verdad, porque el diminuto aprendió sus cuatro frases con tanta firmeza que un cambio de escala en los embeddings no se las altera. Y la penalización por longitud sigue necesitando la prueba patrón, porque cuatro frases cortas no le dejan a la búsqueda en haz nada entre lo que elegir.
 
-Una fila, en cambio, empeoró. Al dropout encendido lo detectaban cuatro pruebas y ahora lo detectan tres. La columna de `test_the_same_input_gives_the_same_translation` ha desaparecido de la cuadrícula porque esta vez no mató a nadie.
+Una fila, en cambio, empeoró. Al dropout encendido lo detectaban cuatro pruebas y ahora lo detectan tres. La columna de `test_the_same_input_gives_the_same_translation` ha desaparecido de la cuadrícula porque esta vez no mató a ningún mutante.
 
 Un modelo que se sabe cuatro frases de memoria está tan seguro de sí mismo que el dropout solo le cambia alguna palabra de vez en cuando. En esta ejecución las dos traducciones de cada frase coincidieron, y la prueba pasó con el dropout encendido.
 
-Una prueba que compara salidas puede perder fuerza, sin que nadie lo anuncie, cuando cambia el modelo que tiene debajo. La lección 8 añade la comprobación directa de que el modelo del traductor no está en modo de entrenamiento.
+Una prueba que compara salidas puede perder eficacia, sin que nada lo indique, cuando cambia el modelo que tiene debajo. La lección 8 añade la comprobación directa de que el modelo del traductor no está en modo de entrenamiento.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -1976,13 +1976,13 @@ Antes de las pruebas pasa ruff, un linter, que lee el código sin ejecutarlo y s
 
 El índice adicional instala la versión de PyTorch para CPU. El wheel que se baja por defecto en Linux arrastra las bibliotecas de CUDA, unos 3 GB de descarga para una máquina que no tiene GPU.
 
-`wheel` pregunta si funciona lo que instalan los usuarios. Construye el wheel, lo instala y ejecuta el comando ya instalado desde `/tmp`, lejos de la carpeta del código. Así descubre un wheel que no se deja construir o instalar y un comando que no aparece. Descubre menos de lo que parece.
+`wheel` pregunta si funciona lo que instalan los usuarios. Construye el wheel, lo instala y ejecuta el comando ya instalado desde `/tmp`, lejos de la carpeta del código. Así detecta un wheel que no se puede construir o instalar y un comando que no aparece. Pero detecta menos de lo que parece.
 
 En la sección 7 dejamos ligero `import perevod`, y por eso `perevod --version` solo carga `__init__.py` y `cli.py`. Si en el wheel faltara un archivo del modelo, o PyTorch entre las dependencias, la tarea terminaría en verde. La lección 8 cierra ese hueco y ejecuta las pruebas contra el wheel instalado.
 
-`quality` pregunta si el modelo publicado sigue traduciendo como antes. Ejecuta las pruebas lentas después de cada fusión en la rama principal, todos los lunes, haya cambiado algo o no, y en los pull requests a los que alguien ponga la etiqueta `model` (por ahora la tarea no ve la etiqueta hasta el siguiente push al pull request; en la lección 8 arrancará en cuanto se ponga).
+`quality` pregunta si el modelo publicado sigue traduciendo como antes. Ejecuta las pruebas lentas después de cada fusión en la rama principal, todos los lunes, haya cambiado algo o no, y en los pull requests a los que alguien ponga la etiqueta `model` (por ahora la tarea no ve la etiqueta hasta el siguiente push al pull request; en la lección 8 arrancará en cuanto se añada la etiqueta).
 
-La cita de los lunes es para los cambios que vienen de fuera. Una versión nueva de PyTorch o de `tokenizers` llega sin ningún commit nuestro, y si con ella el modelo traduce de otra manera, nos enteramos por la prueba patrón.
+La ejecución de los lunes está pensada para los cambios que vienen de fuera. Una versión nueva de PyTorch o de `tokenizers` llega sin ningún commit nuestro, y si con ella el modelo traduce de otra manera, nos enteramos por la prueba patrón.
 
 Lo que se descarga del modelo queda en caché entre una ejecución y otra, bajo una clave calculada a partir de `translator.py`, el archivo que nombra la revisión del modelo. A revisión nueva, caché nueva.
 
@@ -2026,12 +2026,12 @@ print(check.stdout.strip())
 
 <pre class="tfs-printed" markdown="0"><code>/kaggle/working/tfs/clean-install/perevod/__init__.py</code></pre>
 
-El paquete que se ejecuta sale del wheel, y nuestra carpeta no interviene. Da igual contra qué hayan pasado las pruebas: esto es lo que recibe un usuario. Las ejecuciones reales del flujo están en la [página de Actions](https://github.com/mlsamurai/transformers-from-scratch/actions/workflows/perevod.yml) del repositorio del curso; una cruz roja en un pull request significa que una de estas tres tareas ha encontrado algo.
+El paquete que se ejecuta sale del wheel, y nuestra carpeta no interviene. Sea cual sea la copia con la que pasaron las pruebas, esto es lo que recibe un usuario. Las ejecuciones reales del flujo están en la [página de Actions](https://github.com/mlsamurai/transformers-from-scratch/actions/workflows/perevod.yml) del repositorio del curso; una cruz roja en un pull request significa que una de estas tres tareas ha encontrado algo.
 
 ## 13. La ficha del modelo
 {: id="13-a-model-card"}
 
-[Mitchell et al. (2019)](https://doi.org/10.1145/3287560.3287596) propusieron que todo modelo saliera a la calle con un documento breve que dijera qué es, para qué sirve y para qué no, qué datos vio, cómo se evaluó y cuánto cambia su calidad según la situación en que se use. Lo llamaron **model card**, y el Hub lo convirtió en el README de todos sus repositorios de modelos.
+[Mitchell et al. (2019)](https://doi.org/10.1145/3287560.3287596) propusieron que todo modelo se publicara con un documento breve que dijera qué es, para qué sirve y para qué no, qué datos vio, cómo se evaluó y cuánto cambia su calidad según la situación en que se use. Lo llamaron **model card**, y el Hub lo convirtió en el README de todos sus repositorios de modelos.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/es/card-light.png" width="760" alt="Las dos partes de una ficha de modelo en el Hub de Hugging Face. La cabecera YAML la leen las máquinas y lleva el idioma, la licencia, los conjuntos de datos, las etiquetas y model-index con las métricas, que el Hub muestra como tabla de evaluación. El texto es para las personas y cuenta qué es el modelo, para qué sirve y para qué no, los datos, la evaluación y las limitaciones" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/07/es/card-dark.png" width="760" alt="Las dos partes de una ficha de modelo en el Hub de Hugging Face. La cabecera YAML la leen las máquinas y lleva el idioma, la licencia, los conjuntos de datos, las etiquetas y model-index con las métricas, que el Hub muestra como tabla de evaluación. El texto es para las personas y cuenta qué es el modelo, para qué sirve y para qué no, los datos, la evaluación y las limitaciones" loading="lazy">
@@ -2079,7 +2079,7 @@ print(f"WMT20 news, {len(news)} sentences: chrF {news_chrf.score:.1f}")
 
 <pre class="tfs-printed" markdown="0"><code>WMT20 news, 200 sentences: chrF 25.8</code></pre>
 
-La tercera, en qué parte de su propio terreno empeora el modelo. Puntuamos la muestra de Tatoeba según la longitud de la frase inglesa:
+La tercera, con qué frases de su propio terreno empeora el modelo. Puntuamos la muestra de Tatoeba según la longitud de la frase inglesa:
 
 ```python
 tatoeba["words"] = tatoeba.en.str.split().str.len()
@@ -2101,13 +2101,13 @@ ax.set_title("chrF by sentence length on Tatoeba, and on news")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/07/es/output-04.png" alt="Con frases largas y con noticias el chrF se hunde. En Tatoeba es de 63,8 con 1–5 palabras, de 65,3 con 6–8, de 61,5 con 9–12 y de 40,7 con 13 o más; en las noticias de WMT20 se queda en 25,8" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/07/es/output-04.png" alt="El chrF cae con las frases largas y con las noticias. En Tatoeba es de 63,8 con 1–5 palabras, de 65,3 con 6–8, de 61,5 con 9–12 y de 40,7 con 13 o más; en las noticias de WMT20 se queda en 25,8" loading="lazy">
 
-Hasta las doce palabras, la puntuación se mantiene entre 61 y 65; de trece en adelante cae a unos 41, con 81 frases. En eso se apoya la ficha cuando desaconseja las frases largas.
+Hasta las doce palabras, la puntuación se mantiene entre 61 y 65; de trece en adelante cae a unos 41 (son 81 frases). En eso se apoya la ficha cuando desaconseja las frases largas.
 
-La cuarta, un punto débil bien conocido de la traducción automática. El inglés dice «my doctor» y no aclara si es hombre o mujer. El español tiene que elegir entre «mi doctor» y «mi doctora», y el ruso tampoco puede callárselo: врач es masculino, y si se trata de una mujer, tiene que decirlo el verbo, «сказал**а**».
+La cuarta, un punto débil bien conocido de la traducción automática. El inglés dice «my doctor» y no aclara si es hombre o mujer. El español tiene que elegir entre «mi doctor» y «mi doctora», y el ruso tampoco puede evitarlo: врач es masculino, y si se trata de una mujer, tiene que decirlo el verbo, «сказал**а**».
 
-La única pista es el pronombre de la segunda mitad de la frase. [Stanovsky et al. (2019)](https://doi.org/10.18653/v1/P19-1164) armaron un benchmark con frases así, y Google Translate acertó el género ruso en el 37,7% de ellas. Nuestro sondeo es pequeño y tosco, con una sola frase, doce profesiones y los dos pronombres.
+La única pista es el pronombre de la segunda mitad de la frase. [Stanovsky et al. (2019)](https://doi.org/10.18653/v1/P19-1164) construyeron un benchmark con frases así, y Google Translate acertó el género ruso en el 37,7% de ellas. Nuestro sondeo es pequeño y tosco, con una sola frase, doce profesiones y los dos pronombres.
 
 ```python
 PROFESSIONS = ["doctor", "teacher", "lawyer", "engineer", "nurse", "scientist",
@@ -2131,11 +2131,11 @@ display(table(gender[gender.pronoun == "she"][["profession", "perevod"]]))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">profession</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">perevod</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">doctor</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой врач сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">teacher</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой учитель сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">lawyer</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой адвокат сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">engineer</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой инженер сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">nurse</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Моя медсестра сказала, что устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">scientist</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой учёный сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">programmer</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой программист сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">translator</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой переводчик сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">neighbor</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой сосед сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">boss</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой начальник сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">director</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой директор сказал, что она устала.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">student</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мой студент сказал, что она устала.</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">El pronombre no manda sobre el verbo. Con «he», el verbo sale en femenino en dos traducciones de doce, más a menudo que con «she».</p>
+<p class="takeaway" markdown="1">El pronombre no decide el género del verbo. Con «he», el verbo sale en femenino en dos traducciones de doce, más a menudo que con «she».</p>
 
-El verbo obedece a la profesión. Con el médico o el ingeniero va en masculino, diga lo que diga la frase, y con la enfermera en femenino, porque медсестра es un sustantivo femenino.
+El género del verbo depende de la profesión. Con el médico o el ingeniero va en masculino, diga lo que diga la frase, y con la enfermera en femenino, porque медсестра es un sustantivo femenino.
 
-El ruso es correcto, y ahí está el problema. Quien lee «Мой врач сказал, что она устала» entiende que un médico varón dijo que una mujer estaba cansada, y esa lectura el inglés apenas la sugiere.
+El ruso es correcto, y ahí está el problema. Quien lee «Мой врач сказал, что она устала» entiende que un médico varón dijo que una mujer estaba cansada, una lectura que el inglés apenas sugiere.
 
 La causa probable son los datos, donde se hablará más de médicos que de médicas; Stanovsky et al. encontraron la misma tendencia en sistemas comerciales.
 
@@ -2314,7 +2314,7 @@ instead. Inputs longer than 256 tokens are cut, with a warning.
 [course]: https://github.com/mlsamurai/transformers-from-scratch
 [package]: https://github.com/mlsamurai/transformers-from-scratch/tree/main/perevod</code></pre>
 
-La ficha no afirma en ningún momento que el modelo sea bueno. Dice dónde se puede usar y dónde no, con la medición al lado de cada afirmación, para que cada cual decida en su caso. Esa es la idea de Mitchell et al., que de cada modelo se pregunte para qué es bueno.
+La ficha no afirma en ningún momento que el modelo sea bueno. Dice dónde se puede usar y dónde no, con la medición al lado de cada afirmación, para que cada cual decida en su caso. Esa es la idea de Mitchell et al.: más que preguntar si un modelo es bueno, preguntar para qué sirve.
 
 La ficha lleva la licencia CC BY 2.0, distinta de la MIT del paquete. Los pesos siguen la licencia de las frases de Tatoeba con las que se entrenaron, y el código que los ejecuta tiene la suya. Un modelo y el paquete que lo envuelve se licencian por separado.
 
@@ -2357,7 +2357,7 @@ Por el lado del paquete hay un número de versión. perevod sigue el [versionado
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-En un traductor hay que decidir qué significa «romper», y nuestra respuesta toma partido: cambiar el modelo por defecto exige una versión mayor. En la API no cambia nada, pero quien haya guardado traducciones, o afinado todo un proceso alrededor de ellas, recibe otra cosa, y para esa persona eso es romper.
+En un traductor hay que decidir qué significa «romper», y nosotros tomamos partido: cambiar el modelo por defecto exige una versión mayor. En la API no cambia nada, pero quien haya guardado traducciones, o ajustado todo un proceso a ellas, recibe otra cosa, y para esa persona eso es romper.
 </div>
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/07/es/versions-light.png" width="760" alt="Cada cambio y el número de versión que le corresponde. El paquete sigue el versionado semántico: un error corregido es una versión patch; una opción nueva, una minor, y un nuevo modelo por defecto, que cambia las traducciones que recibe la gente, una major. El modelo queda fijado por el commit de su repositorio, y una ficha corregida no le cambia las traducciones a nadie" loading="lazy">
@@ -2365,13 +2365,13 @@ En un traductor hay que decidir qué significa «romper», y nuestra respuesta t
 
 Por eso el paquete y el modelo tienen versiones separadas. Mañana se puede corregir la ficha del Hub con un commit nuevo, y nadie notará nada en sus traducciones, porque perevod 0.1.0 pide el commit con el que se probó.
 
-Mientras la versión empiece por 0, SemVer deja cambiar cualquier cosa en cualquier momento. Nosotros seguiremos de todos modos las reglas de arriba, porque los usuarios no leen la letra pequeña de los números de versión.
+Mientras la versión empiece por 0, SemVer permite cambiar cualquier cosa en cualquier momento. Nosotros seguiremos de todos modos las reglas de arriba, porque los usuarios no leen la letra pequeña de los números de versión.
 
 En la práctica, publicar es una rutina corta, siempre en el mismo orden. Suba el modelo y apunte el commit que devuelve la subida.
 
 Ponga ese commit en `REVISION`, dentro de `translator.py` (y su repositorio en `MODEL`, si publica una copia propia), y grabe el archivo patrón con ese modelo. Aumente el número de versión, haga el commit, póngale una etiqueta y envíela: `git tag perevod-v0.1.0 && git push origin perevod-v0.1.0`.
 
-Tenemos un punto flaco. La versión está escrita en dos sitios, `pyproject.toml` y `__init__.py`, y la prueba de la versión compara el comando con uno de ellos, así que nada comprueba que los dos coincidan. La lección 8 deja la versión en un solo sitio.
+Nos queda un punto débil. La versión está escrita en dos sitios, `pyproject.toml` y `__init__.py`, y la prueba de la versión compara el comando con uno de ellos, así que nada comprueba que los dos coincidan. La lección 8 deja la versión en un solo sitio.
 
 perevod no está en PyPI. El nombre sigue libre, pero no sería elegante que lo ocupara el paquete de un curso. Para publicar uno propio hacen falta dos pasos más. `python -m build` construye el wheel y el archivo con el código fuente, y `twine upload dist/*` los sube; también puede hacerlo la publicación de confianza de PyPI (trusted publishing) desde un flujo de GitHub.
 
@@ -2381,7 +2381,7 @@ Las próximas lecciones instalan exactamente esta versión desde el repositorio 
 pip install "perevod @ git+https://github.com/mlsamurai/transformers-from-scratch@perevod-v0.1.0#subdirectory=perevod" "tokenizers<1"
 ```
 
-`tokenizers<1` es el precio de las dependencias sin límite superior de la sección 4. En diciembre de 2026, `tokenizers` 1.0 se llevó a otra clase los métodos que usa perevod, y la ejecución de los lunes de la sección 12 se puso en rojo. El paquete de la rama `main` ya funciona con las dos versiones, pero una versión publicada no cambia, y quien instale la 0.1.0 tiene que pedir la biblioteca antigua.
+`tokenizers<1` es el precio de las dependencias sin límite superior de la sección 4. En diciembre de 2026, `tokenizers` 1.0 pasó a otra clase los métodos que usa perevod, y la ejecución de los lunes de la sección 12 se puso en rojo. El paquete de la rama `main` ya funciona con las dos versiones, pero una versión publicada no cambia, y quien instale la 0.1.0 tiene que pedir la biblioteca antigua.
 
 La lección 8 pone el paquete detrás de una API HTTP y mide cuánto tarda en contestar cuando mucha gente pregunta a la vez. Los tiempos de arranque de la sección 9 ya cuentan una parte de esa historia.
 

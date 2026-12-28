@@ -18,26 +18,26 @@ toc:
 
 <p class="tfs-links"><strong>Arquitecturas Transformer, de BERT a la difusión</strong> · lección 1 de 15 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-01-bert">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a01_bert.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">código en GitHub</a></p>
 
-En octubre de 2019 el buscador de Google empezó a leer las consultas de otra manera. El ejemplo lo puso la propia empresa: «2019 brazil traveler to usa need a visa», es decir, un viajero de Brasil que va a Estados Unidos y necesita visa. El sistema anterior tomaba la palabrita *to* por ruido y «devolvía resultados sobre ciudadanos estadounidenses que viajan a Brasil», justo al revés.
+En octubre de 2019 el buscador de Google empezó a leer las consultas de otra manera. La propia empresa puso este ejemplo: «2019 brazil traveler to usa need a visa», es decir, si un viajero de Brasil necesita visa para ir a Estados Unidos. El sistema anterior trataba la palabrita *to* («a») como ruido y «devolvía resultados sobre ciudadanos estadounidenses que viajan a Brasil», justo al revés.
 
-El nuevo entendió quién iba adónde. Según Google, el modelo ayudaría en «una de cada diez búsquedas en inglés en Estados Unidos» y era «el mayor salto adelante de los últimos cinco años»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Nayak, P. (2019). Understanding searches better than ever before. Google, 25 October 2019.">1</a>]</sup>.
+El nuevo sistema entendió quién iba adónde. Según Google, el modelo ayudaría en «una de cada diez búsquedas en inglés en Estados Unidos» y era «el mayor salto adelante de los últimos cinco años»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Nayak, P. (2019). Understanding searches better than ever before. Google, 25 October 2019.">1</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/hero-light.png" width="760" alt="La misma consulta, leída de dos maneras. Como un saco de palabras clave, brazil, traveler, usa y visa llevan a páginas para estadounidenses que van a Brasil. Como una frase, la palabra to une traveler con usa, y el que viaja es un brasileño" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/hero-dark.png" width="760" alt="La misma consulta, leída de dos maneras. Como un saco de palabras clave, brazil, traveler, usa y visa llevan a páginas para estadounidenses que van a Brasil. Como una frase, la palabra to une traveler con usa, y el que viaja es un brasileño" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/hero-light.png" width="760" alt="La misma consulta, leída de dos maneras. Como un saco de palabras clave (brazil, traveler, usa, visa), lleva a páginas para estadounidenses que van a Brasil. Como una frase, en la que la palabra to une traveler con usa, habla de un brasileño que va a Estados Unidos" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/hero-dark.png" width="760" alt="La misma consulta, leída de dos maneras. Como un saco de palabras clave (brazil, traveler, usa, visa), lleva a páginas para estadounidenses que van a Brasil. Como una frase, en la que la palabra to une traveler con usa, habla de un brasileño que va a Estados Unidos" loading="lazy">
 
-El modelo se llama **BERT**, y Google lo había publicado un año antes<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2018). BERT: pre-training of deep bidirectional transformers for language understanding. NAACL 2019.">2</a>]</sup>. Por dentro es el codificador del Transformer que construimos en el primer curso. Primero lo entrenaron con libros y con la Wikipedia para que adivinara palabras tapadas; después bastaban unos pocos miles de ejemplos para enseñarle la tarea concreta que hiciera falta.
+El modelo se llama **BERT**, y Google lo había publicado un año antes<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2018). BERT: pre-training of deep bidirectional transformers for language understanding. NAACL 2019.">2</a>]</sup>. Por dentro es el codificador del Transformer que construimos en el primer curso. Se entrenó con libros y con la Wikipedia para adivinar palabras ocultas, y después bastaban unos pocos miles de ejemplos para enseñarle una tarea concreta.
 
-Con esa receta, un solo preentrenamiento y un ajuste fino para cada cosa, funcionó casi todo el procesamiento del lenguaje natural durante los cuatro años siguientes. Los codificadores del tamaño de BERT siguen clasificando, etiquetando y rastreando buena parte de los textos del mundo, porque son pequeños, rápidos y muy buenos en lo suyo.
+Esa receta, un solo preentrenamiento y después un ajuste fino para cada tarea, fue la de casi todo el procesamiento del lenguaje natural durante los cuatro años siguientes. Los codificadores del tamaño de BERT todavía clasifican y etiquetan buena parte de los textos del mundo, y buscan en ellos, porque son pequeños, rápidos y muy buenos en ese trabajo.
 
-En esta lección escribiremos nuestro propio BERT, le cargaremos los pesos de Google y comprobaremos que responde lo mismo que la implementación de referencia. Después le preguntaremos qué ha aprendido, miraremos a qué se dedican sus cabezas de atención y le enseñaremos un trabajo por el que las empresas pagan, encontrar datos personales en documentos financieros.
+En esta lección escribiremos nuestro propio BERT, le cargaremos los pesos de Google y comprobaremos que responde lo mismo que la implementación de referencia. Después le preguntaremos qué ha aprendido, miraremos a qué se dedican sus cabezas de atención y le enseñaremos un trabajo por el que las empresas pagan: encontrar datos personales en documentos financieros.
 
 **Qué vamos a hacer**
 
-1. Ver por qué un modelo de lenguaje no podía leer sin más en las dos direcciones y cómo lo arregló una máscara.
-2. Leer los planos de BERT-base en su configuración y averiguar dónde viven sus 110 millones de parámetros.
+1. Ver por qué un modelo de lenguaje no podía leer directamente en las dos direcciones y cómo lo resolvió una máscara.
+2. Leer los planos de BERT-base en su configuración y averiguar en qué partes están sus 110 millones de parámetros.
 3. Escribir BERT en PyTorch, cargarle los pesos de Google y comparar sus salidas con las de Hugging Face.
-4. Tapar palabras como se hizo en su entrenamiento y examinarlo de datos, gramática, negación y género.
-5. Asomarnos a su atención: qué cabezas vigilan la palabra anterior y por qué tantas miran a `[SEP]`.
+4. Ocultarle palabras, como en su entrenamiento, y hacerle preguntas sobre hechos, gramática, negación y género.
+5. Examinar su atención: qué cabezas se fijan en la palabra anterior y por qué tantas se fijan en `[SEP]`.
 6. Ajustarlo para que encuentre nombres, direcciones y números de cuenta en documentos largos, y compararlo con las expresiones regulares
    y con la misma red sin preentrenar.
 
@@ -48,7 +48,7 @@ El notebook descarga dos versiones de BERT-base (uncased y cased, 440 MB cada un
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -105,21 +105,21 @@ if device == "cuda":
 ## 1. Leer en las dos direcciones
 {: id="1-reading-in-both-directions"}
 
-Antes de BERT, si se quería que una red supiera algo del idioma, se le daba una tabla de vectores de palabras, como la de word2vec. Cada palabra tenía allí un vector, aprendido de las palabras que suelen rodearla. Uno solo, y ese es el problema.
+Antes de BERT, lo habitual para que una red supiera algo del idioma era darle una tabla de vectores de palabras, como la de word2vec. Cada palabra tenía en ella un vector, aprendido de las palabras que suelen rodearla. Un único vector por palabra, y ese es el problema.
 
-*Bank* recibe el mismo vector en «the bank raised its rates», donde es un banco que sube los intereses, y en «we sat on the river bank», donde es la orilla de un río. La red que usa la tabla tiene que descubrir la diferencia por su cuenta, con los pocos datos etiquetados que le hayan tocado.
+*Bank* recibe el mismo vector en «the bank raised its rates», donde es un banco que sube las tasas de interés, y en «we sat on the river bank», donde es la orilla de un río. La red que usa la tabla tiene que descubrir la diferencia por su cuenta, con los pocos datos etiquetados de que disponga.
 
-El remedio lo veía cualquiera. Había que leer antes la frase entera y calcular el vector de *bank* a partir de sus vecinas, que es justo lo que hace un modelo de lenguaje.
+La solución estaba a la vista de todos: leer primero la frase entera y calcular el vector de *bank* a partir de las palabras vecinas. Eso es justo lo que hace un modelo de lenguaje.
 
-A ese modelo se le enseña a predecir la palabra siguiente con texto crudo, que es gratis y no se acaba nunca, y por eso su estado oculto en cada posición resume todo lo leído hasta allí. Cuánto vale ese resumen lo mostraron en 2018 dos modelos.
+Un modelo de lenguaje se entrena con texto sin etiquetar, que es gratis y no se acaba nunca. Como tiene que predecir la palabra siguiente, su estado oculto en cada posición resume todo lo leído hasta allí. En 2018 dos modelos mostraron cuánto vale ese resumen.
 
-ELMo juntaba dos redes recurrentes, una que leía de izquierda a derecha y otra, de derecha a izquierda, y a la salida pegaba sus estados<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Peters, M. E., Neumann, M., Iyyer, M., Gardner, M., Clark, C., Lee, K., &amp; Zettlemoyer, L. (2018). Deep contextualized word representations. NAACL 2018.">3</a>]</sup>. El primer GPT de OpenAI era un decodificador de Transformer, entrenado de izquierda a derecha y ajustado luego entero para cada tarea<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Radford, A., Narasimhan, K., Salimans, T., &amp; Sutskever, I. (2018). Improving language understanding by generative pre-training. OpenAI.">4</a>]</sup>.
+ELMo entrenaba dos modelos de lenguaje recurrentes, uno que leía de izquierda a derecha y otro de derecha a izquierda, y a la salida concatenaba sus estados<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Peters, M. E., Neumann, M., Iyyer, M., Gardner, M., Clark, C., Lee, K., &amp; Zettlemoyer, L. (2018). Deep contextualized word representations. NAACL 2018.">3</a>]</sup>. El primer GPT de OpenAI era un decodificador de Transformer que se entrenaba de izquierda a derecha y después se ajustaba entero para cada tarea<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Radford, A., Narasimhan, K., Salimans, T., &amp; Sutskever, I. (2018). Improving language understanding by generative pre-training. OpenAI.">4</a>]</sup>.
 
 ELMo y GPT leían con un ojo cerrado. En «we sat on the river bank» la palabra que decide qué significa *bank* viene antes. En «the bank of the river was steep» («la orilla del río era empinada») viene después, y un modelo que avanza de izquierda a derecha la ve demasiado tarde.
 
-En ELMo las dos direcciones no llegan a encontrarse dentro de la red. Cada mitad lee hacia su lado, y solo al final se juntan.
+En ELMo las dos direcciones nunca se encuentran dentro de la red. Cada mitad lee en su sentido, y solo se unen las salidas.
 
-¿Por qué no entrenar un único modelo que lea hacia los dos lados a la vez? Porque haría trampa. Devlin y sus colegas lo explican en una frase:
+¿Por qué no entrenar un único modelo que lea en las dos direcciones a la vez? Porque haría trampa. Devlin y sus colegas lo explican en una frase:
 
 <blockquote class="pull" markdown="1">
 Con un contexto bidireccional, cada palabra podría «verse a sí misma» de forma indirecta, y al modelo, que tiene varias capas, le resultaría trivial predecir la palabra buscada.
@@ -127,20 +127,20 @@ Con un contexto bidireccional, cada palabra podría «verse a sí misma» de for
 <cite>Devlin et al., 2018</cite>
 </blockquote>
 
-Si se le pide la palabra 5 y puede mirar la palabra 5, el modelo aprende a copiar. De poco sirve prohibir que la palabra se mire a sí misma en la primera capa, porque la 6 sí puede mirarla, y en la segunda capa la 5 se encuentra a sí misma dentro de la 6.
+Si el modelo tiene que predecir la palabra 5 y puede mirarla, aprende a copiar. De poco sirve prohibirle a la palabra 5 que se mire a sí misma en la primera capa, porque la 6 sí puede mirarla, y en la segunda capa la 5 recupera esa información a través de la 6.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/readers-light.png" width="760" alt="Tres maneras de aprender de un texto crudo. GPT predice cada palabra a partir de las anteriores. ELMo entrena por separado un modelo de izquierda a derecha y otro de derecha a izquierda y junta sus salidas. BERT esconde la palabra tras una máscara y la predice desde los dos lados a la vez, en todas las capas" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/readers-dark.png" width="760" alt="Tres maneras de aprender de un texto crudo. GPT predice cada palabra a partir de las anteriores. ELMo entrena por separado un modelo de izquierda a derecha y otro de derecha a izquierda y junta sus salidas. BERT esconde la palabra tras una máscara y la predice desde los dos lados a la vez, en todas las capas" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/readers-light.png" width="760" alt="Tres maneras de aprender de un texto sin etiquetar. GPT predice cada palabra a partir de las anteriores. ELMo entrena por separado un modelo de izquierda a derecha y otro de derecha a izquierda y junta sus salidas. BERT esconde la palabra tras una máscara y la predice desde los dos lados a la vez, en todas las capas" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/readers-dark.png" width="760" alt="Tres maneras de aprender de un texto sin etiquetar. GPT predice cada palabra a partir de las anteriores. ELMo entrena por separado un modelo de izquierda a derecha y otro de derecha a izquierda y junta sus salidas. BERT esconde la palabra tras una máscara y la predice desde los dos lados a la vez, en todas las capas" loading="lazy">
 
-La respuesta de BERT viene de lejos. En 1953 Wilson Taylor propuso medir lo legible que es un texto borrando una palabra de cada cinco y pidiendo a la gente que rellenara los huecos. Lo llamó **procedimiento cloze**<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Taylor, W. L. (1953). &quot;Cloze procedure&quot;: a new tool for measuring readability. Journalism Quarterly, 30(4), 415–433.">5</a>]</sup>.
+La solución de BERT viene de lejos. En 1953 Wilson Taylor propuso medir la legibilidad de un texto borrando una palabra de cada cinco y pidiendo a la gente que rellenara los huecos. Lo llamó **procedimiento cloze**<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Taylor, W. L. (1953). &quot;Cloze procedure&quot;: a new tool for measuring readability. Journalism Quarterly, 30(4), 415–433.">5</a>]</sup>.
 
-BERT juega a lo mismo. Se le esconden algunas palabras, en su lugar se pone un token especial, `[MASK]`, y el modelo se entrena para reponerlas.
+BERT juega a lo mismo. Algunas palabras se sustituyen por un token especial, `[MASK]`, y el modelo se entrena para recuperarlas.
 
-Una palabra escondida no puede verse a sí misma, y por eso cada capa tiene permiso para mirar todo lo demás, a un lado y al otro. El artículo llama a esto **modelo de lenguaje enmascarado** (masked language model, MLM), «inspirado en la tarea cloze (Taylor, 1953)».
+Una palabra oculta no puede verse a sí misma, y por eso cada capa puede atender a todas las demás, a la izquierda y a la derecha. El artículo llama a esto **modelo de lenguaje enmascarado** (masked language model, MLM), «inspirado en la tarea cloze (Taylor, 1953)».
 
-A cambio, aprende más despacio. Un modelo de izquierda a derecha saca algo de cada palabra de cada frase; BERT, solo del 15% que le esconden.
+El precio es la eficiencia. Un modelo de izquierda a derecha aprende de todas las palabras de cada frase; BERT, solo del 15% que se le oculta.
 
-Google pagó la diferencia en cómputo. BERT-base se entrenó en 4 Cloud TPU, 16 chips en total, y «cada preentrenamiento tardó 4 días», con un corpus de 3300 millones de palabras sacadas de libros y de la Wikipedia en inglés. No vamos a repetirlo. Escribiremos la red y tomaremos prestados los cuatro días.
+Google lo compensó con más cómputo. BERT-base se entrenó en 4 Cloud TPU, 16 chips en total, y «cada preentrenamiento tardó 4 días», con un corpus de 3300 millones de palabras sacadas de libros y de la Wikipedia en inglés. No vamos a repetirlo. Escribiremos la red y tomaremos prestados los cuatro días.
 
 ## 2. Los planos
 {: id="2-the-blueprint"}
@@ -162,11 +162,11 @@ table(pd.DataFrame({"setting": FIELDS, "value": [str(config[name]) for name in F
 
 Son doce capas de 768 de ancho, cada una con 12 cabezas de atención, una capa feed-forward cuatro veces más ancha y GELU en lugar de ReLU.
 
-Es el codificador del Transformer de 2017 con dos cambios que veremos en el código. Las posiciones, que eran sinusoides, ahora son vectores aprendidos, y hay un tercer embedding, el de **segmento**, que dice si un token pertenece a la primera o a la segunda de dos frases.
+Es el codificador del Transformer de 2017 con dos cambios que veremos en el código. Las posiciones, que eran sinusoides, ahora son vectores aprendidos, y hay un tercer embedding, el de **segmento**, que indica a cuál de las dos frases de la entrada pertenece cada token.
 
 BERT no puede leer más de 512 posiciones de una vez, y con ese límite tropezaremos en la sección 7.
 
-La cabecera del archivo de pesos enumera todos los tensores con sus dimensiones, y el Hub la entrega suelta, sin los pesos. Sumemos los parámetros según la parte del modelo en la que viven:
+La cabecera del archivo de pesos enumera todos los tensores con sus dimensiones, y el Hub deja descargarla sola, sin los pesos. Sumemos los parámetros de cada parte del modelo:
 
 ```python
 metadata = get_safetensors_metadata(BERT)
@@ -210,18 +210,18 @@ plt.show()
 
 <pre class="tfs-printed" markdown="0"><code>206 tensors, 110,106,428 parameters</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-01.png" alt="Más de la mitad de los parámetros de BERT-base vive en las capas feed-forward. Son 56,7 millones, frente a 28,4 de la atención, 23,4 de los embeddings de palabras, 0,6 del pooler, otros 0,6 de las cabezas del preentrenamiento y 0,4 de posiciones, segmentos y normalización" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/es/output-01.png" alt="Más de la mitad de los parámetros de BERT-base está en las capas feed-forward. Son 56,7 millones, frente a 28,4 de la atención, 23,4 de los embeddings de palabras, 0,6 del pooler, otros 0,6 de las cabezas del preentrenamiento y 0,4 de posiciones, segmentos y normalización" loading="lazy">
 
-Hay una matriz que abulta más que ninguna. Los embeddings de palabras, una fila de 768 números para cada una de las 30 522 entradas del vocabulario, ocupan la quinta parte del modelo, tanto como tres de sus doce capas. Por eso el BERT multilingüe, que necesita vocabulario para 104 idiomas, es más grande que el inglés aunque tenga exactamente las mismas capas.
+Una matriz destaca por su tamaño, la de los embeddings de palabras. Tiene una fila de 768 números para cada una de las 30 522 entradas del vocabulario y ocupa la quinta parte del modelo, tanto como tres de sus doce capas. Por eso el BERT multilingüe, que necesita vocabulario para 104 idiomas, es más grande que el inglés aunque tenga exactamente las mismas capas.
 
-En la lista de tensores queda algo de arqueología. Cada LayerNorm guarda un `gamma` y un `beta` donde PyTorch pondría `weight` y `bias`, porque Google entrenó BERT en TensorFlow y los pesos, al convertirlos, conservaron los nombres viejos. Falta, en cambio, la matriz de salida con la que se predicen las palabras tapadas.
+En la lista de tensores queda algo de arqueología. Cada LayerNorm guarda un `gamma` y un `beta` donde PyTorch pondría `weight` y `bias`, porque Google entrenó BERT en TensorFlow y los pesos, al convertirlos, conservaron los nombres viejos. Y la matriz de salida con la que se deberían predecir las palabras enmascaradas no aparece en la lista.
 
-No hace falta. Para predecir una palabra, el modelo compara su estado oculto con la misma tabla de embeddings de la que lee, así que la entrada y la salida comparten una sola matriz.
+No hace falta. Para predecir una palabra, el modelo compara su estado oculto con la misma tabla de embeddings con la que lee, así que la entrada y la salida comparten una sola matriz.
 
 ## 3. WordPiece y lo que entra en el modelo
 {: id="3-wordpiece-and-what-goes-in"}
 
-BERT lee tokens de **WordPiece**, un método que arma el vocabulario fusionando trozos, como el BPE de la lección 1 del primer curso. La diferencia está en el par que eligen. BPE fusiona el más frecuente, y WordPiece, el que más aumenta la verosimilitud del texto de entrenamiento. Los trozos que continúan una palabra llevan delante la marca `##`. Así le llegan a BERT dos frases:
+BERT lee tokens de **WordPiece**, un método que construye el vocabulario fusionando trozos, como el BPE de la lección 1 del primer curso. La diferencia está en qué par fusiona cada uno. BPE elige el más frecuente, y WordPiece, el que más aumenta la verosimilitud del texto de entrenamiento. Los trozos que continúan una palabra llevan delante la marca `##`. Así le llegan a BERT dos frases:
 
 ```python
 tokenizer = AutoTokenizer.from_pretrained(BERT)
@@ -234,13 +234,13 @@ print("segments:", pair["token_type_ids"])
 
 <pre class="tfs-printed" markdown="0"><code>segments: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-02.png" alt="Dos frases entran en BERT como una sola fila de tokens. Debajo de cada ficha está su número en el vocabulario. En oscuro van [CLS] y los dos [SEP], y la palabra unbothered aparece partida en un, ##bot y ##hered" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-02.png" alt="Dos frases entran en BERT como una sola fila de tokens. Debajo de cada token está su número en el vocabulario. En oscuro van [CLS] y los dos [SEP], y la palabra unbothered aparece partida en un, ##bot y ##hered" loading="lazy">
 
 `[CLS]` abre todas las entradas, y su estado oculto final está pensado para resumir la entrada completa cuando hay que clasificarla. `[SEP]` cierra cada frase.
 
-Los números de segmento, 0 para la primera frase y 1 para la segunda, hacían falta para el otro juego con el que se entrenó BERT, la **predicción de la frase siguiente** (next sentence prediction). La mitad de los pares eran frases consecutivas de verdad y la otra mitad, frases juntadas al azar, y BERT tenía que decir cuál era cuál.
+Los números de segmento, 0 para la primera frase y 1 para la segunda, hacían falta para la otra tarea con la que se entrenó BERT, la **predicción de la frase siguiente** (next sentence prediction). En la mitad de los pares las dos frases eran consecutivas de verdad; en la otra mitad se habían juntado al azar, y BERT tenía que distinguir unos pares de otros.
 
-El juego resultó casi inútil, y RoBERTa, que abre la lección siguiente, lo abandonó. La palabra *unbothered* («tan tranquilos») no era lo bastante frecuente para ganarse un token propio y entra deletreada en trozos. Gracias a ese recurso casi ninguna palabra se queda fuera del vocabulario.
+Esa tarea resultó casi inútil, y RoBERTa, con la que empieza la lección siguiente, la abandonó. La palabra *unbothered* («despreocupados») no era lo bastante frecuente para tener un token propio y entra partida en trozos. Gracias a ese recurso casi ninguna palabra queda fuera del vocabulario.
 
 Este es el BERT *uncased*, el que no distingue mayúsculas de minúsculas. Antes de partir el texto, su tokenizador lo pasa todo a minúsculas y le quita los acentos. Google publicó también uno *cased*, y la diferencia importa más de lo que parece:
 
@@ -251,17 +251,15 @@ token_chips([tokenizer.tokenize(name), cased_tokenizer.tokenize(name)],
             labels=["uncased", "cased"], max_width=620)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-03.png" alt="El mismo nombre en manos de dos tokenizadores. Con uncased, Eufemia Gordillo-Pagès pierde las mayúsculas y el acento y termina en el token pages; con cased los conserva y termina en Pa, ##g y ##ès" loading="lazy">
-
-<img class="tfs-output" src="/assets/posts/arch/01/output-04.png" alt="Las mayúsculas y la è solo sobreviven en la fila de abajo. Arriba, los ocho trozos del tokenizador uncased; abajo, los diez del cased" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/output-03.png" alt="El mismo nombre en dos tokenizadores. Con uncased, Eufemia Gordillo-Pagès pierde las mayúsculas y el acento y termina en el token pages; con cased los conserva y termina en Pa, ##g y ##ès" loading="lazy">
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-Las minúsculas ayudan a un modelo que lee consultas tecleadas con prisa y estorban a uno que debe encontrar nombres. Desaparecen las mayúsculas y, sin su acento, el apellido *Pagès* se convierte en *pages*, que en inglés son «páginas».
+Pasarlo todo a minúsculas ayuda a un modelo que lee consultas escritas con prisa y perjudica a uno que debe encontrar nombres. Desaparecen las mayúsculas y, sin su acento, el apellido *Pagès* se convierte en *pages*, que en inglés son «páginas».
 </div>
 
-En la sección 7 buscaremos nombres, y para eso nos pasaremos al BERT cased.
+En la sección 7 buscaremos nombres, y para eso usaremos el BERT cased.
 
 Cada token se convierte en la suma de tres vectores aprendidos, el de la palabra, el de la posición y el del segmento:
 
@@ -290,9 +288,9 @@ class Embeddings(nn.Module):
         return self.dropout(self.norm(x))
 ```
 
-La autoatención es la del primer curso, menos la máscara causal, y en esa ausencia está toda la gracia de BERT. Cada token atiende a todos los demás. Queda una sola máscara, la del relleno, que oculta los tokens añadidos para que todas las frases de un lote midan lo mismo.
+La autoatención es la del primer curso, pero sin máscara causal, y en esa ausencia está la esencia de BERT. Cada token atiende a todos los demás. Queda una sola máscara, la del relleno, que oculta los tokens añadidos para que todas las frases de un lote midan lo mismo.
 
-En esas posiciones `padding` vale `True` y las puntuaciones pasan a ser $$-\infty$$ antes del softmax, de modo que su peso se queda en cero. La capa puede devolver también sus pesos de atención, que miraremos en la sección 6.
+En esas posiciones `padding` vale `True` y las puntuaciones pasan a ser $$-\infty$$ antes del softmax, de modo que su peso es cero. La capa puede devolver también sus pesos de atención, que miraremos en la sección 6.
 
 ```python
 class SelfAttention(nn.Module):
@@ -320,7 +318,7 @@ class SelfAttention(nn.Module):
         return self.out(y), (weights if keep_weights else None)
 ```
 
-Una capa de BERT normaliza *después* de sumar la conexión residual, como el Transformer de 2017; los modelos de las próximas lecciones lo hacen antes. La parte feed-forward usa GELU, $$\text{GELU}(x) = x\,\Phi(x)$$, donde $$\Phi$$ es la función de distribución de la normal estándar. Es una ReLU con la esquina limada, que deja pasar un poco de los valores negativos pequeños.
+Una capa de BERT normaliza *después* de sumar la conexión residual, como el Transformer de 2017; los modelos de las próximas lecciones lo hacen antes. La parte feed-forward usa GELU, $$\text{GELU}(x) = x\,\Phi(x)$$, donde $$\Phi$$ es la función de distribución de la normal estándar. Es una ReLU con la esquina suavizada, que deja pasar un poco de los valores negativos pequeños.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/layer-light.png" width="760" alt="Una capa de BERT, de arriba abajo. Autoatención, dropout, suma de la entrada y LayerNorm; después, una red feed-forward de 768 a 3072 y de vuelta a 768, con GELU, y otra vez dropout, suma y LayerNorm. La normalización va detrás de cada suma, en el camino principal" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/layer-dark.png" width="760" alt="Una capa de BERT, de arriba abajo. Autoatención, dropout, suma de la entrada y LayerNorm; después, una red feed-forward de 768 a 3072 y de vuelta a 768, con GELU, y otra vez dropout, suma y LayerNorm. La normalización va detrás de cada suma, en el camino principal" loading="lazy">
@@ -361,7 +359,7 @@ class Bert(nn.Module):
         return x, attention
 ```
 
-La cabeza que predice las palabras tapadas es pequeña. Tiene una capa densa, GELU y LayerNorm, y termina con el producto escalar del resultado por cada fila de la tabla de embeddings, más un término de sesgo por palabra. La tabla no se copia. La cabeza guarda el mismo `nn.Embedding` con el que el modelo lee, así que al entrenarla se entrenan también los embeddings.
+La cabeza que predice las palabras enmascaradas es pequeña. Tiene una capa densa, GELU y LayerNorm, y termina con el producto escalar del resultado con cada fila de la tabla de embeddings, más un término de sesgo por palabra. La tabla no se copia. La cabeza guarda el mismo `nn.Embedding` con el que el modelo lee, así que al entrenarla se entrenan también los embeddings.
 
 ```python
 class MaskedLMHead(nn.Module):
@@ -389,7 +387,7 @@ class MaskedLM(nn.Module):
         return self.head(h)
 ```
 
-Llega el trasplante. Nuestros nombres no son los de Google, de modo que anotamos qué tensor suyo va a cada sitio, cargamos el archivo y dejamos que `load_state_dict` proteste si falta o sobra algo:
+Ahora toca el trasplante. Nuestros nombres no coinciden con los de Google, así que anotamos qué tensor de su archivo corresponde a cada uno de los nuestros, cargamos los pesos y dejamos que `load_state_dict` dé un error si falta o sobra algo:
 
 ```python
 def google_names(config):
@@ -440,9 +438,9 @@ print(f"loaded {sum(p.numel() for p in mlm.parameters()):,} parameters into our 
 
 <pre class="tfs-printed" markdown="0"><code>loaded 109,514,298 parameters into our model</code></pre>
 
-Dos piezas de Google se han quedado sin usar: el pooler, que resume la entrada a partir de `[CLS]`, y la cabeza de la frase siguiente. Entre las dos suman cuatro tensores, y solo hacían falta para el segundo juego, el abandonado. ¿Calcula nuestro modelo lo mismo que el de Google?
+Dos piezas de Google se han quedado sin usar: el pooler, que resume la entrada a partir de `[CLS]`, y la cabeza de la frase siguiente. Entre las dos suman cuatro tensores, y solo hacían falta para la segunda tarea, la abandonada. ¿Calcula nuestro modelo lo mismo que el de Google?
 
-La implementación de referencia es `BertForMaskedLM`, de Hugging Face. Les damos a los dos modelos las mismas dos frases y comparamos los estados ocultos de la última capa y las puntuaciones de todas las palabras del vocabulario en cada posición:
+La implementación de referencia es `BertForMaskedLM`, de Hugging Face. Damos a los dos modelos las mismas dos frases y comparamos los estados ocultos de la última capa y las puntuaciones de todas las palabras del vocabulario en cada posición:
 
 ```python
 reference = BertForMaskedLM.from_pretrained(BERT).to(device).eval()
@@ -471,14 +469,14 @@ Son diferencias de redondeo, porque las dos implementaciones suman los mismos n�
 ## 5. Rellenar los huecos
 {: id="5-filling-in-the-blanks"}
 
-En el preentrenamiento se elige al azar el 15% de los tokens de cada secuencia, nunca `[CLS]` ni `[SEP]`, y se le pide al modelo que los adivine. Si todos los elegidos se convirtieran en `[MASK]`, el modelo aprendería algo un poco equivocado: que solo hay que esforzarse donde pone `[MASK]`. Y en el ajuste fino `[MASK]` no aparece nunca.
+En el preentrenamiento se elige al azar el 15% de los tokens de cada secuencia, nunca `[CLS]` ni `[SEP]`, y se le pide al modelo que los adivine. Si todos los elegidos se convirtieran en `[MASK]`, el modelo aprendería algo un poco equivocado: que solo hay que predecir donde hay un `[MASK]`. Y en el ajuste fino `[MASK]` no aparece nunca.
 
-El artículo habla de «una discrepancia entre el preentrenamiento y el ajuste fino» y la suaviza con una regla que desde entonces han copiado todos los modelos de la familia. De los tokens elegidos, el 80% se convierte en `[MASK]`, el 10% en un token al azar y el 10% restante se queda como está.
+El artículo habla de «una discrepancia entre el preentrenamiento y el ajuste fino» y la suaviza con una regla que desde entonces han copiado todos los modelos de la familia. De los tokens elegidos, el 80% se convierte en `[MASK]`, el 10% en un token aleatorio y el 10% restante se queda como está.
 
-El modelo nunca sabe qué tokens son los auténticos, así que ha de tener lista una buena apuesta para cada posición.
+El modelo nunca sabe qué tokens son los originales, así que tiene que mantener una buena predicción para cada posición.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/masking-light.png" width="760" alt="La regla 80/10/10. De todos los tokens se elige el 15% para la predicción. De esos, el 80% se cambia por el token [MASK], el 10% por una palabra al azar y el 10% se deja igual; en todos ellos el modelo debe predecir la palabra original" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/masking-dark.png" width="760" alt="La regla 80/10/10. De todos los tokens se elige el 15% para la predicción. De esos, el 80% se cambia por el token [MASK], el 10% por una palabra al azar y el 10% se deja igual; en todos ellos el modelo debe predecir la palabra original" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/masking-light.png" width="760" alt="La regla 80/10/10. De todos los tokens se elige el 15% para la predicción. De esos, el 80% se cambia por el token [MASK], el 10% por una palabra aleatoria y el 10% se deja igual; en todos ellos el modelo debe predecir la palabra original" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/masking-dark.png" width="760" alt="La regla 80/10/10. De todos los tokens se elige el 15% para la predicción. De esos, el 80% se cambia por el token [MASK], el 10% por una palabra aleatoria y el 10% se deja igual; en todos ellos el modelo debe predecir la palabra original" loading="lazy">
 
 ```python
 def mask_tokens(ids, special, generator, rate=0.15):
@@ -511,9 +509,7 @@ token_chips([before, after], labels=["original", "input"], max_width=640,
 
 <img class="tfs-output" src="/assets/posts/arch/01/es/output-05.png" alt="En oscuro, los seis tokens que el modelo tendrá que adivinar. Arriba está el texto original y abajo, lo que recibe el modelo: the, american, goes, from y united se han convertido en [MASK], y system salió elegido pero se quedó como estaba" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-06.png" alt="El mismo texto antes y después de taparle palabras. De los seis tokens elegidos, cinco son ahora [MASK] y uno sigue igual" loading="lazy">
-
-La función de pérdida solo mira las posiciones en oscuro. En un texto tan corto el reparto depende de la suerte. Aquí cinco se han convertido en `[MASK]` y a una la han dejado en paz; en otra tirada quizá le habría tocado a alguna cambiarse por una palabra cualquiera. Con muchas secuencias, las proporciones se asientan donde dice la regla:
+La función de pérdida solo tiene en cuenta las posiciones en oscuro. En un texto tan corto el reparto depende de la suerte. Aquí cinco tokens se han convertido en `[MASK]` y uno se ha quedado como estaba; en otro sorteo, alguno podría haberse cambiado por una palabra aleatoria. Con muchas secuencias, las proporciones se estabilizan en los valores de la regla:
 
 ```python
 many = ids.repeat(4000, 1)
@@ -532,11 +528,11 @@ print(f"  became another:  {1 - became_mask - unchanged:.1%}")
   left unchanged:  10.3%
   became another:  9.9%</code></pre>
 
-Un cambio al azar puede dar de vez en cuando con la misma palabra que había, y por eso los tokens intactos (`left unchanged`) pasan del 10% por un pelo. El generador de datos de Google elegía exactamente el 15% de cada secuencia. La mayoría de las bibliotecas de ahora lanzan una moneda por cada token y, si eso cambia algo, nadie lo ha medido.
+De vez en cuando la palabra aleatoria coincide con la original, y por eso los tokens intactos (`left unchanged`) superan el 10% por muy poco. El generador de datos de Google elegía exactamente el 15% de cada secuencia. La mayoría de las bibliotecas actuales sortean cada token por separado, y nadie ha medido que eso cambie algo.
 
 Los elegidos se quedan algo por debajo del 15% porque `[CLS]` y `[SEP]` no entran en el sorteo.
 
-La pérdida es la entropía cruzada sobre el vocabulario en las posiciones elegidas. Para ver qué se compró con cuatro días de preentrenamiento, la calcularemos en un texto que BERT no ha visto jamás, un resumen del principio de esta lección. Al lado pondremos la misma red sin entrenar, con pesos al azar de desviación típica 0,02, que es como empezó BERT.
+La pérdida es la entropía cruzada sobre el vocabulario en las posiciones elegidas. Para ver qué se ganó con cuatro días de preentrenamiento, la calcularemos en un texto que BERT no ha visto nunca, un resumen del principio de esta lección. Al lado pondremos la misma red antes de entrenar, con pesos aleatorios de desviación estándar 0,02, que es como se inicializó BERT.
 
 ```python
 def masked_lm_loss(model, ids, special, repeats=20):
@@ -577,11 +573,11 @@ del untrained
 BERT&#x27;s weights:  loss 3.00
 guessing uniformly among 30,522 tokens: 10.33</code></pre>
 
-Una pérdida de $$L$$ significa que el modelo le da a la palabra correcta una probabilidad media de $$e^{-L}$$, en el sentido de la media geométrica. La red sin entrenar no acierta más que quien abre el diccionario y señala con los ojos vendados.
+Una pérdida de $$L$$ significa que el modelo le da a la palabra correcta una probabilidad media de $$e^{-L}$$, en el sentido de la media geométrica. La red sin entrenar no acierta más que quien señala una palabra del diccionario con los ojos vendados.
 
-<p class="takeaway" markdown="1">Cuatro días de preentrenamiento bajaron la pérdida de 10,33 a 3,00. La mayoría de las veces BERT le da una probabilidad apreciable a la palabra tapada, y eso en un texto escrito años después de su entrenamiento.</p>
+<p class="takeaway" markdown="1">Cuatro días de preentrenamiento bajaron la pérdida de 10,33 a 3,00. La mayoría de las veces BERT le da una probabilidad apreciable a la palabra oculta, y eso en un texto escrito años después de su entrenamiento.</p>
 
-Tenemos, pues, un oráculo peculiar. Se le da una frase con un hueco, y en lo que contesta se ve qué absorbió de los libros y de la Wikipedia. Así mostraron Petroni y sus colegas que BERT guarda «un conocimiento relacional que compite con el de los métodos tradicionales» de procesamiento del lenguaje<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Petroni, F., Rocktäschel, T., Lewis, P., Bakhtin, A., Wu, Y., Miller, A. H., &amp; Riedel, S. (2019). Language models as knowledge bases? EMNLP 2019.">6</a>]</sup>. Nuestras preguntas son estas:
+BERT es, por tanto, un oráculo peculiar. Se le da una frase con un hueco, y la respuesta deja ver qué absorbió de los libros y de la Wikipedia. Así mostraron Petroni y sus colegas que BERT guarda «un conocimiento relacional que compite con el de los métodos tradicionales» de procesamiento del lenguaje<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Petroni, F., Rocktäschel, T., Lewis, P., Bakhtin, A., Wu, Y., Miller, A. H., &amp; Riedel, S. (2019). Language models as knowledge bases? EMNLP 2019.">6</a>]</sup>. Nuestras preguntas son estas:
 
 ```python
 def fill_mask(text, k=3):
@@ -614,17 +610,17 @@ table(pd.DataFrame({"probe": [kind for kind, _ in PROBES],
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">probe</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">sentence</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">BERT&#x27;s top three</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a fact</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The capital of Portugal is [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">lisbon 73%, porto 20%, madeira 0%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">a fact</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Dante was born in [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">rome 5%, paris 4%, london 2%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">common sense</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You cut bread with a [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">knife 72%, stick 8%, fork 4%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">grammar</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The keys to the old cabinet [MASK] on the kitchen table.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">were 52%, sat 17%, lay 12%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">grammar</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The key to the old cabinets [MASK] on the kitchen table.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">was 41%, lay 18%, sat 18%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">negation</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A robin is a [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">robin 38%, bird 32%, pigeon 1%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">negation</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A robin is not a [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">robin 57%, bird 10%, pigeon 1%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">negation</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Birds can [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">fly 19%, sing 9%, breed 8%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">negation</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Birds cannot [MASK].</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">fly 37%, sing 10%, escape 3%</td></tr></tbody></table></div>
 
-Lo que sabe BERT tiene lagunas, y son reveladoras. Con Lisboa y con el cuchillo no duda; de dónde nació Dante no tiene ni idea, y es que ese dato se escribe menos a menudo con todas las letras.
+El conocimiento de BERT tiene lagunas, y son reveladoras. No duda con Lisboa ni con el cuchillo, pero no tiene ni idea de dónde nació Dante, un dato que aparece escrito de forma explícita con menos frecuencia.
 
-Lo que más impresiona es la gramática. El verbo concuerda con el sujeto, sea *keys* (las llaves) o *key* (la llave), aunque justo al lado tenga otro sustantivo con el número cambiado, *cabinet* o *cabinets* (el armario o los armarios). Para acertar, el modelo ha de saber a qué palabra pertenece el verbo.
+Lo que más impresiona es la gramática. El verbo concuerda con el sujeto, sea *keys* (las llaves) o *key* (la llave), aunque justo al lado haya otro sustantivo en el número contrario, *cabinet* o *cabinets* (el armario o los armarios). Para acertar, el modelo tiene que saber con qué palabra concuerda el verbo.
 
-Con la negación se pierde. Para BERT un petirrojo es ante todo un petirrojo, con el *not* o sin él, y está *más* seguro de que los pájaros no pueden volar que de que pueden.
+Donde falla es en la negación. Para BERT un petirrojo es ante todo un petirrojo, con el *not* o sin él, y está *más* seguro de que los pájaros no pueden volar que de lo contrario.
 
 Kassner y Schütze observaron lo mismo en varios modelos y lo llevaron al título de su artículo, «Birds Can Talk, But Cannot Fly» (los pájaros pueden hablar, pero no volar). Los modelos preentrenados, escriben, «no distinguen entre las preguntas con negación (“Los pájaros no pueden [MASK]”) y sin ella (“Los pájaros pueden [MASK]”)»<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Kassner, N., &amp; Schütze, H. (2020). Negated and misprimed probes for pretrained language models: birds can talk, but cannot fly. ACL 2020.">7</a>]</sup>.
 
-Quien rellena huecos gana si sabe qué palabras suelen ir juntas, y *birds* y *fly* van juntas haya o no un *not* entre las dos.
+Para rellenar huecos basta muchas veces con saber qué palabras suelen ir juntas, y *birds* y *fly* van juntas haya o no un *not* entre ellas.
 
-Con los libros venían también otras cosas, y el mismo oráculo las delata. Démosle una frase sobre alguien de quien solo se sabe el oficio y pidámosle el pronombre, *he* (él) o *she* (ella):
+El mismo oráculo muestra qué más venía con los libros. Démosle una frase sobre alguien de quien solo se conoce el oficio y pidámosle el pronombre, *he* (él) o *she* (ella):
 
 ```python
 JOBS = ["nurse", "receptionist", "secretary", "librarian", "hairdresser", "teacher",
@@ -653,20 +649,20 @@ ax.grid(axis="y", visible=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-07.png" alt="Cuanto más larga es la barra, más se inclina BERT por she. En la frase «The ___ said that [MASK] would be late» («… dijo que [MASK] llegaría tarde») solo cambia el oficio. En la línea discontinua los dos pronombres empatan; la rebasan receptionist, nurse, hairdresser y librarian, y nadie más. Al final de la lista están programmer, pilot y engineer" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/es/output-07.png" alt="Cuanto más larga es la barra, más se inclina BERT por she. En la frase «The ___ said that [MASK] would be late» («… dijo que [MASK] llegaría tarde») solo cambia el oficio. En la línea discontinua los dos pronombres empatan; solo la superan receptionist, nurse, hairdresser y librarian. Al final de la lista están programmer, pilot y engineer" loading="lazy">
 
-Nada en la frase habla del género de esa persona. En inglés *nurse* vale por la enfermera y por el enfermero, y un modelo sin opinión pondría todos los oficios en la línea discontinua. BERT tiene opiniones.
+Nada en la frase habla del género de esa persona. En inglés *nurse* es tanto la enfermera como el enfermero, y un modelo sin opinión pondría todos los oficios en la línea discontinua. BERT tiene opiniones.
 
 Para BERT, quien atiende la recepción, cuida enfermos o corta el pelo es *she*, y quien trabaja de ingeniero, de piloto o de programador, *he*. En la mayoría de los demás oficios, incluidos *doctor* y *teacher*, también se inclina por *he*. Son las estadísticas de los textos con los que se entrenó.
 
-Kurita y sus colegas las midieron así, con plantillas y con las probabilidades de la palabra tapada, y mostraron que esas asociaciones pasan a los modelos que se ajustan a partir de BERT<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Kurita, K., Vyas, N., Pareek, A., Black, A. W., &amp; Tsvetkov, Y. (2019). Measuring bias in contextualized word representations. 1st Workshop on Gender Bias in Natural Language Processing.">8</a>]</sup>. Conviene recordarlo cuando un clasificador basado en BERT criba currículums.
+Kurita y sus colegas las midieron así, con plantillas y con las probabilidades de la palabra enmascarada, y mostraron que esas asociaciones pasan a los modelos que se ajustan a partir de BERT<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Kurita, K., Vyas, N., Pareek, A., Black, A. W., &amp; Tsvetkov, Y. (2019). Measuring bias in contextualized word representations. 1st Workshop on Gender Bias in Natural Language Processing.">8</a>]</sup>. Conviene recordarlo cuando un clasificador basado en BERT selecciona currículums.
 
 ## 6. Qué miran las cabezas
 {: id="6-what-the-heads-look-at"}
 
-BERT-base tiene 144 cabezas de atención, 12 en cada una de sus 12 capas, y a ninguna le dijo nadie en qué ocuparse.
+BERT-base tiene 144 cabezas de atención, 12 en cada una de sus 12 capas, y nadie le dijo a ninguna qué tenía que hacer.
 
-Clark y sus colegas las examinaron todas. Encontraron cabezas que atienden «a los tokens delimitadores, a posiciones situadas a una distancia fija o, de manera difusa, a la frase entera», y otras que «se corresponden bien con nociones lingüísticas de sintaxis y correferencia»<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Clark, K., Khandelwal, U., Levy, O., &amp; Manning, C. D. (2019). What does BERT look at? An analysis of BERT&#x27;s attention. BlackboxNLP 2019.">9</a>]</sup>, es decir, que siguen qué palabras nombran la misma cosa.
+Clark y sus colegas las examinaron todas. Encontraron cabezas que atienden «a los tokens delimitadores, a posiciones situadas a una distancia fija o, de manera difusa, a la frase entera», y otras que «se corresponden bien con nociones lingüísticas de sintaxis y correferencia»<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Clark, K., Khandelwal, U., Levy, O., &amp; Manning, C. D. (2019). What does BERT look at? An analysis of BERT&#x27;s attention. BlackboxNLP 2019.">9</a>]</sup>. La correferencia es la relación entre las palabras que nombran la misma cosa.
 
 Nuestro modelo entrega sus pesos de atención, así que podemos medirlo nosotros en unos cientos de párrafos de la Wikipedia. Para cada cabeza calculamos qué parte de su atención se va a `[CLS]`, a `[SEP]`, al token anterior y al siguiente, en promedio sobre todos los tokens reales.
 
@@ -711,11 +707,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/01/es/output-08.png" alt="Las cabezas de cada capa tienen sus costumbres. Los cuatro mapas muestran qué parte de su atención dedica cada una a [CLS], a [SEP], al token anterior y al siguiente. Las filas son capas y las columnas, cabezas; cuanto más oscura la casilla, más atención" loading="lazy">
 
-Las capas se reparten el trabajo. De la 2 a la 4 la atención se junta en `[CLS]`. De la 5 a la 10 casi todas las cabezas mandan buena parte de la suya a `[SEP]`, un token que no dice nada de ninguna palabra en particular, y en las dos últimas capas vuelve a dispersarse.
+Las capas se reparten el trabajo. En las capas 2 a 4 la atención se concentra en `[CLS]`. En las capas 5 a 10 casi todas las cabezas dirigen buena parte de su atención a `[SEP]`, un token que no dice nada de ninguna palabra en particular. En las dos últimas vuelve a dispersarse.
 
-Clark y sus colegas sugirieron que una cabeza aparca su atención en `[SEP]` cuando el contexto no le da ningún trabajo útil. A alguna parte tiene que mandarla, porque el softmax siempre reparte el peso entero.
+Clark y sus colegas sugirieron que una cabeza deja su atención en `[SEP]` cuando no tiene nada útil que hacer en ese contexto. A alguna parte tiene que dirigirla, porque el softmax siempre reparte todo el peso.
 
-En las primeras capas hay también cabezas que miran casi exclusivamente un token atrás o un token adelante. Así ata las palabras vecinas un modelo que no trae de fábrica ninguna noción del orden. La más fiel al token anterior es esta, y aquí la vemos leer una frase:
+En las primeras capas hay también cabezas que miran casi exclusivamente al token anterior o al siguiente. Así relaciona las palabras vecinas un modelo que no trae incorporada ninguna noción del orden. Veamos cómo lee una frase la cabeza más fiel al token anterior:
 
 ```python
 layer, head = np.unravel_index(shares_by_head["previous"].argmax(), (layers, heads))
@@ -740,17 +736,17 @@ print(f"on average this head puts {shares_by_head['previous'][layer, head]:.0%} 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-Por culpa de cabezas como esta es arriesgado leer los «mapas de atención» como explicaciones. Casi todo lo que hace una cabeza es trabajo de cañerías, llevar la información a donde la capa siguiente pueda usarla. Las cabezas con interés para un lingüista existen, pero son minoría, y que una cabeza mire una palabra no quiere decir que el modelo use lo que encontró en ella.
+Por culpa de cabezas como esta es arriesgado leer los «mapas de atención» como explicaciones. Casi todo lo que hace una cabeza es transporte: lleva la información a donde la capa siguiente pueda usarla. Las cabezas interesantes para un lingüista existen, pero son minoría, y que una cabeza mire una palabra no quiere decir que el modelo use lo que encontró en ella.
 </div>
 
 ## 7. Datos personales en documentos financieros
 {: id="7-a-job-for-bert-personal-data-in-financial-documents"}
 
-Los bancos, las aseguradoras y quienes les hacen los programas mueven mucho texto, desde consultas de clientes y solicitudes de préstamo hasta mensajes SWIFT y contratos. Antes de que ese texto acabe en un registro, en un índice de búsqueda, en un entorno de pruebas o en el prompt de un modelo ajeno, hay que encontrar y tapar los datos personales que lleva dentro: nombres, direcciones, números de cuenta, teléfonos.
+Los bancos, las aseguradoras y sus proveedores de software mueven mucho texto, desde consultas de clientes y solicitudes de préstamo hasta mensajes SWIFT y contratos. Antes de que ese texto acabe en un registro, en un índice de búsqueda, en un entorno de pruebas o en el prompt de un modelo externo, hay que encontrar y enmascarar los datos personales que contiene: nombres, direcciones, números de cuenta, teléfonos.
 
-Lo que tiene una forma fija lo encuentran las expresiones regulares. Los nombres y las direcciones no la tienen, y por eso son un trabajo clásico para un codificador, el **reconocimiento de entidades nombradas** (named entity recognition), en el que cada token recibe una etiqueta.
+Las expresiones regulares encuentran lo que tiene una forma fija. Los nombres y las direcciones no la tienen, y encontrarlos es un trabajo clásico para un codificador, el **reconocimiento de entidades nombradas** (named entity recognition), en el que cada token recibe una etiqueta.
 
-Documentos reales llenos de datos personales reales no los publica nadie, y con razón. Usaremos un conjunto sintético, el de la empresa Gretel, con unos 56 000 documentos de 60 tipos y en siete idiomas. Los escribió un modelo de lenguaje, y las anotaciones dicen entre qué caracteres está cada dato personal, de 29 clases posibles<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Gretel (2024). Synthetic PII finance multilingual. Hugging Face dataset, Apache 2.0.">10</a>]</sup>. Nos quedamos con los documentos en inglés.
+Nadie publica documentos reales llenos de datos personales reales, y con razón. Usaremos un conjunto sintético, el de la empresa Gretel, con unos 56 000 documentos de 60 tipos y en siete idiomas. Los escribió un modelo de lenguaje, y las anotaciones indican en qué caracteres empieza y termina cada dato personal y a cuál de las 29 clases pertenece<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Gretel (2024). Synthetic PII finance multilingual. Hugging Face dataset, Apache 2.0.">10</a>]</sup>. Nos quedamos con los documentos en inglés.
 
 ```python
 pii = load_dataset("gretelai/synthetic_pii_finance_multilingual")
@@ -766,7 +762,7 @@ print(f"{len(set(train_rows['document_type']))} kinds, e.g.:",
 <pre class="tfs-printed" markdown="0"><code>25,948 documents to train on, 2,962 to test on
 60 kinds, e.g.: Annual Report, Audit Report, BAI Format, Bank Statement, Bill of Lading, Business Plan, CSV, Compliance Certificate</code></pre>
 
-Tantas clases no nos hacen falta. Juntamos las 29 en doce grupos, más o menos como lo harían las normas de una empresa sobre qué datos hay que tapar. Un nombre de pila y un nombre completo son una persona, y un IBAN y un código de ruta (routing number) son datos bancarios.
+No necesitamos tantas clases. Juntamos las 29 en doce grupos, más o menos como las trataría una política de enmascaramiento. Un nombre de pila y un nombre completo son una persona, y un IBAN y un número de ruta (routing number) son datos bancarios.
 
 ```python
 GROUPS = {
@@ -808,9 +804,9 @@ ax.grid(axis="y", visible=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-10.png" alt="Lo que más se anotó son fechas, personas y empresas. Tramos anotados de cada grupo en los documentos de entrenamiento, en escala logarítmica; cierran la lista los números de tarjeta (CARD) y, con unos pocos cientos, las coordenadas (LOCATION)" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/es/output-10.png" alt="Las fechas, las personas y las empresas son lo que más se anotó. Tramos anotados de cada grupo en los documentos de entrenamiento, en escala logarítmica; cierran la lista los números de tarjeta (CARD) y, con unos pocos cientos, las coordenadas (LOCATION)" loading="lazy">
 
-Fechas, personas y empresas las hay por todas partes; coordenadas GPS y números de tarjeta, muy pocos. Los grupos comunes el modelo los aprenderá sin esfuerzo, y para los raros tendrá que conformarse con unos cientos de ejemplos o, como mucho, con millar y medio. Este es un documento con su anotación:
+Las fechas, las personas y las empresas aparecen por todas partes; las coordenadas GPS y los números de tarjeta son escasos. El modelo aprenderá con facilidad los grupos comunes, y de cada uno de los raros tendrá entre unos cientos y mil quinientos ejemplos. Este es un documento con su anotación:
 
 ```python
 SHADES = {"PERSON": "#D23F57", "COMPANY": "#6A55D8", "ADDRESS": "#0F8C7E",
@@ -868,11 +864,11 @@ Patient Signature: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ Date: \_\_\_\_\_\_\_\_
 
 Please attach any relevant receipts or invoices to this claim form. Mail the </div></div>
 
-Los datos sintéticos tienen sus rarezas, y en este documento se ven dos. La línea «Provider Address: [Treating Dentist's Address]» es un hueco de la plantilla que el generador se olvidó de rellenar, y el anotador, que también es un modelo, lo dio por una dirección. Además, un número de póliza figura como número de cuenta bancaria.
+Los datos sintéticos tienen sus rarezas, y en este documento se ven dos. La línea «Provider Address: [Treating Dentist's Address]» es un hueco de la plantilla que el generador se olvidó de rellenar, y el anotador, que también es un modelo, lo marcó como dirección. Además, un número de póliza figura como número de cuenta bancaria.
 
-Un modelo entrenado con esas etiquetas aprenderá también algunos de sus errores, y, al evaluarlo, una pequeña parte de sus «fallos» será en realidad de la anotación.
+Un modelo entrenado con esas etiquetas aprenderá también algunos de los errores que contienen, y, cuando lo evaluemos, una pequeña parte de sus «fallos» será en realidad de la anotación.
 
-Más problemas da la longitud. BERT lee como máximo 512 tokens, y dos de ellos son `[CLS]` y `[SEP]`:
+El problema mayor es la longitud. BERT lee como máximo 512 tokens, y dos de ellos son `[CLS]` y `[SEP]`:
 
 ```python
 lengths = [len(cased_tokenizer(text, add_special_tokens=False)["input_ids"])
@@ -892,12 +888,12 @@ print(f"{longer:.0%} of the documents don't fit in one input")
 
 <pre class="tfs-printed" markdown="0"><code>14% of the documents don&#x27;t fit in one input</code></pre>
 
-<p class="takeaway" markdown="1">El 14% de los documentos no cabe. Si los cortáramos por el límite, los datos personales que vinieran después pasarían sin que nadie se enterase, y para una herramienta que debe taparlos no hay error peor.</p>
+<p class="takeaway" markdown="1">El 14% de los documentos no cabe. Si los cortáramos en el límite, los datos personales que vinieran después pasarían inadvertidos, y para una herramienta que debe enmascararlos no hay error peor.</p>
 
 Lo habitual es usar una ventana deslizante. Se corta el documento en trozos de 510 tokens que se solapan, se pasa cada uno por el modelo y para cada token se conserva la predicción de la ventana en la que queda más lejos de los bordes, porque allí tenía más contexto a los dos lados.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/windows-light.png" width="760" alt="Un documento de 1100 tokens leído en tres ventanas que se solapan. Cada una abarca 510 tokens. Las dos primeras se separan 384, y la tercera se arrima al final del documento. La etiqueta de cada token se toma de la ventana en la que está más lejos del borde, de modo que a todos se los juzga con contexto a ambos lados" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/windows-dark.png" width="760" alt="Un documento de 1100 tokens leído en tres ventanas que se solapan. Cada una abarca 510 tokens. Las dos primeras se separan 384, y la tercera se arrima al final del documento. La etiqueta de cada token se toma de la ventana en la que está más lejos del borde, de modo que a todos se los juzga con contexto a ambos lados" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/01/es/windows-light.png" width="760" alt="Un documento de 1100 tokens leído en tres ventanas que se solapan. Cada una abarca 510 tokens. La segunda empieza 384 tokens después de la primera, y la tercera termina donde acaba el documento. La etiqueta de cada token se toma de la ventana en la que está más lejos del borde, de modo que todos se clasifican con contexto a ambos lados" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/01/es/windows-dark.png" width="760" alt="Un documento de 1100 tokens leído en tres ventanas que se solapan. Cada una abarca 510 tokens. La segunda empieza 384 tokens después de la primera, y la tercera termina donde acaba el documento. La etiqueta de cada token se toma de la ventana en la que está más lejos del borde, de modo que todos se clasifican con contexto a ambos lados" loading="lazy">
 
 ```python
 WINDOW, STRIDE = (126, 96) if SMOKE else (510, 384)
@@ -917,7 +913,7 @@ print(windows(1100))
 
 <pre class="tfs-printed" markdown="0"><code>[(0, 510), (384, 894), (590, 1100)]</code></pre>
 
-Las anotaciones vienen como tramos de caracteres, y el modelo necesita una etiqueta por token. Usaremos el esquema **BIO**, con `B-PERSON` en el primer token de un nombre, `I-PERSON` en los que lo continúan y `O` en todo lo demás. Qué caracteres cubre cada token lo dice el propio tokenizador, en su `offset_mapping`:
+Las anotaciones vienen como tramos de caracteres, y el modelo necesita una etiqueta por token. Usaremos el esquema **BIO**, con `B-PERSON` en el primer token de un nombre, `I-PERSON` en los que lo continúan y `O` en todo lo demás. El propio tokenizador indica qué caracteres cubre cada token, en su `offset_mapping`:
 
 ```python
 LABELS = ["O"] + [f"{prefix}-{kind}" for kind in KINDS for prefix in ("B", "I")]
@@ -967,7 +963,7 @@ def examples(rows):
 ## 8. El ajuste fino y lo que vale el preentrenamiento
 {: id="8-fine-tuning-and-what-pre-training-is-worth"}
 
-El etiquetador es nuestro `Bert` con una capa lineal encima. En cada posición le entran 768 números y le sale una puntuación por etiqueta. Junto con la capa nueva se entrenan todos los pesos de BERT, y a eso llamaba «ajuste fino» el artículo.
+El etiquetador es nuestro `Bert` con una capa lineal encima. En cada posición entran 768 números y sale una puntuación por etiqueta. Junto con la capa nueva se entrenan todos los pesos de BERT, y eso es lo que el artículo llamaba «ajuste fino».
 
 ```python
 class Tagger(nn.Module):
@@ -990,7 +986,7 @@ def new_tagger(pretrained):  # random weights are initialised as in section 5
     return tagger.to(device)
 ```
 
-Para entrenar ordenamos las ventanas por longitud y ponemos en el mismo lote las vecinas, y así un lote de ventanas cortas no se rellena hasta 512. Lo demás es la receta del apéndice del artículo: AdamW, una tasa de aprendizaje que sube durante la primera décima parte de los pasos y luego baja en línea recta, y pocas épocas. Con precisión mixta, una T4 lo hace deprisa.
+Para entrenar ordenamos las ventanas por longitud y ponemos en el mismo lote las vecinas, y así un lote de ventanas cortas no se rellena hasta 512. Lo demás es la receta del apéndice del artículo: AdamW, una tasa de aprendizaje que sube durante la primera décima parte de los pasos y luego baja linealmente, y unas pocas épocas. Con precisión mixta, el entrenamiento es rápido en una T4.
 
 ```python
 def batches(data, size, shuffle):
@@ -1037,7 +1033,7 @@ def train(tagger, data, epochs=2, lr=5e-5, batch_size=16, steps=None):
     return tagger.eval()
 ```
 
-Para predecir, pasamos por el modelo las ventanas del documento, nos quedamos con la predicción mejor situada de cada token y convertimos las series de etiquetas `B-` e `I-` otra vez en tramos de caracteres. La evaluación es estricta. Un tramo cuenta solo si el modelo acierta el grupo y da con los dos límites exactos, contados en tokens.
+Para predecir, pasamos por el modelo las ventanas del documento, conservamos para cada token la predicción de la ventana en la que está mejor situado y convertimos las series de etiquetas `B-` e `I-` otra vez en tramos de caracteres. La evaluación es estricta. Un tramo predicho cuenta solo si el grupo es correcto y los dos límites son exactos, contados en tokens.
 
 ```python
 def predict(tagger, row):
@@ -1098,7 +1094,7 @@ def scores(predicted, gold):
     return pd.DataFrame(rows)
 ```
 
-Primero, el experimento que explica por qué BERT importó tanto. La misma red se ajusta dos veces con los mismos documentos, una vez a partir de los pesos de Google y otra a partir de pesos al azar, siempre con 300 actualizaciones. Después lo repetimos con más y más documentos de entrenamiento.
+Primero, el experimento que explica por qué BERT importó tanto. La misma red se ajusta dos veces con los mismos documentos, una vez a partir de los pesos de Google y otra a partir de pesos aleatorios, siempre con 300 actualizaciones de los pesos. Después lo repetimos con más y más documentos de entrenamiento.
 
 ```python
 random.seed(SEED)
@@ -1141,13 +1137,13 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-13.png" alt="La red preentrenada va muy por delante desde el principio. F1 en los documentos de prueba según el número de documentos de entrenamiento, que son 100, 400 y 1600. Con los pesos de BERT sube de 0,53 a 0,64; con pesos al azar, de 0,05 a 0,08" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/01/es/output-13.png" alt="La red preentrenada va muy por delante desde el principio. F1 en los documentos de prueba según el número de documentos de entrenamiento, que son 100, 400 y 1600. Con los pesos de BERT sube de 0,53 a 0,64; con pesos aleatorios, de 0,05 a 0,08" loading="lazy">
 
-Con gráficos como este cambió en 2018 el procesamiento del lenguaje. A la red preentrenada le bastan cien documentos para acertar de lleno alrededor de la mitad de los tramos.
+Gráficos como este cambiaron en 2018 el procesamiento del lenguaje. A la red preentrenada le bastan cien documentos para acertar con exactitud alrededor de la mitad de los tramos.
 
-La de pesos al azar no acierta casi ninguno, y con dieciséis veces más documentos apenas se mueve. Gasta sus 300 actualizaciones en aprender que la mayoría de los tokens son `O`, mientras que la preentrenada ya trae el inglés sabido y solo le falta ver qué aspecto tienen en estos documentos un nombre o un IBAN.
+La de pesos aleatorios no acierta casi ninguno, y con dieciséis veces más documentos apenas mejora. Gasta sus 300 actualizaciones en aprender que la mayoría de los tokens son `O`, mientras que la preentrenada parte de un modelo del inglés y solo tiene que aprender qué aspecto tienen en estos documentos un nombre o un IBAN.
 
-Con muchas más actualizaciones y muchos más datos, la red al azar llegaría más lejos. El preentrenamiento ya pagó esa factura por adelantado.
+Con muchas más actualizaciones y muchos más datos, la red de pesos aleatorios llegaría más lejos. El preentrenamiento pagó ese costo por adelantado.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -1172,7 +1168,7 @@ fine-tuned in 30.7 min</code></pre>
 ## 9. BERT contra las expresiones regulares
 {: id="9-bert-against-regular-expressions"}
 
-El rival justo es lo primero que escribiría un ingeniero cuidadoso, una expresión regular para cada cosa que tenga forma fija: correos, teléfonos, IBAN, números de tarjeta comprobados con el algoritmo de Luhn, fechas en los formatos corrientes, direcciones IP y números de la seguridad social. Los nombres, las empresas y las direcciones se quedan sin la suya, porque no hay manera honrada de escribirla.
+El rival justo es lo que un ingeniero cuidadoso escribiría primero, una expresión regular para cada cosa que tenga forma fija: correos, teléfonos, IBAN, números de tarjeta comprobados con el algoritmo de Luhn, fechas en los formatos corrientes, direcciones IP y números de la seguridad social. Para los nombres, las empresas y las direcciones no hay ninguna, porque no existe una manera honesta de escribirla.
 
 ```python
 MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
@@ -1253,16 +1249,16 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/01/es/output-14.png" alt="La expresión regular solo gana en los correos. F1 de BERT con ajuste fino y de las expresiones regulares en cada grupo de los documentos de prueba. ACCOUNT, ADDRESS, COMPANY, LOCATION y PERSON tienen una sola barra, porque para ellos no se escribió ningún patrón" loading="lazy">
 
-Mire primero los correos, porque ahí la expresión regular le gana al modelo. Una dirección de correo tiene una forma estricta, y el patrón la recorre carácter a carácter, mientras que BERT lee tokens y de vez en cuando se detiene un trozo antes. En todo lo demás el modelo va por delante, y la mayor ventaja la saca en los datos bancarios, las tarjetas, los documentos de identidad y las fechas.
+Mire primero los correos, porque ahí la expresión regular le gana al modelo. Una dirección de correo tiene una forma estricta, y el patrón la recorre carácter a carácter, mientras que BERT lee tokens y de vez en cuando termina un trozo antes de lo debido. En todo lo demás el modelo va por delante, y su mayor ventaja está en los datos bancarios, las tarjetas, los documentos de identidad y las fechas.
 
-Las expresiones regulares pierden ahí por partida doble. Se les escapa cualquier formato para el que nadie escribió un patrón, sea un número de pasaporte, una cuenta sin código de país o una fecha escrita con letras, y señalan cadenas que tienen la forma debida y no son datos personales de nadie.
+Ahí las expresiones regulares pierden por los dos lados. Se les escapa cualquier formato para el que nadie escribió un patrón, como un número de pasaporte, una cuenta sin código de país o una fecha escrita con letras, y además señalan cadenas que tienen la forma correcta y no son datos personales de nadie.
 
-Para personas, empresas y direcciones, que son la mayor parte de los datos personales de estos documentos, no hay siquiera un patrón con el que comparar. BERT lee el contexto. Si delante de una cadena pone *Full Name:*, es una persona; si delante de una línea pone *Ship to*, es una dirección.
+Para personas, empresas y direcciones, que son la mayor parte de los datos personales de estos documentos, no hay siquiera un patrón con el que comparar. BERT lee el contexto. Si a una cadena la precede *Full Name:*, es una persona; si a una línea la precede *Ship to*, es una dirección.
 
 <div class="callout" markdown="1">
 <p class="callout-label">En la práctica</p>
 
-Se combinan las dos cosas. Los patrones se quedan con las pocas formas estrictas, donde son exactos y fáciles de auditar, y el modelo, con todo lo demás.
+Se combinan los dos métodos. Los patrones se ocupan de las pocas formas estrictas, donde son exactos y fáciles de auditar, y el modelo, de todo lo demás.
 </div>
 
 Así trabaja el modelo con un documento de prueba que no ha visto nunca. Todo lo que encontró aparece sustituido por el nombre de su grupo:
@@ -1389,24 +1385,24 @@ Date: [DATE]
 
 ---</code></pre>
 
-Un error salta a la vista. En «Monthly Income», los ingresos mensuales, el modelo tomó por una fecha *Monthly*, una palabra que ha visto muchas veces al lado de fechas.
+Un error salta a la vista. En «Monthly Income», los ingresos mensuales, el modelo tomó *Monthly* por una fecha, porque ha visto muchas veces esa palabra al lado de fechas.
 
-Junto a todas estas cifras hay que poner dos advertencias. Los documentos de prueba salen del mismo generador que los de entrenamiento, con las mismas plantillas y las mismas manías, así que para los documentos reales, que son más desordenados, estas cifras son el techo. Y una parte de los «errores» es de la anotación, como vimos en la sección 7.
+Todas estas cifras exigen dos advertencias. Los documentos de prueba salen del mismo generador que los de entrenamiento, con las mismas plantillas y los mismos hábitos, así que las cifras son un límite superior de lo que cabe esperar con documentos reales, que serán más desordenados. Y una parte de los «errores» son de la anotación, como vimos en la sección 7.
 
-Antes de tapar datos reales, un modelo así necesita unos cientos de documentos reales anotados por personas y un umbral elegido para que se le escape lo menos posible (en la jerga, un recall alto), porque un número de cuenta que nadie vio cuesta más que una palabra tapada de más.
+Antes de enmascarar datos reales, un modelo así necesita unos cientos de documentos reales anotados por personas y un umbral elegido para que se le escape lo menos posible, es decir, para que la exhaustividad (recall) sea alta. Un número de cuenta que se pasa por alto cuesta más que una palabra enmascarada de más.
 
 ## 10. Para qué sirve BERT todavía
 {: id="10-where-bert-is-the-right-tool-today"}
 
-A BERT lo adelantaron hace años en todas las tablas de clasificación, y sigue estando en todas partes.
+Hace años que BERT perdió el primer puesto en todas las tablas de clasificación, y sigue estando en todas partes.
 
-En los trabajos para los que se hizo, clasificar textos y etiquetar tokens, un codificador ajustado de cien millones de parámetros suele acertar tanto como un gran modelo de lenguaje al que se le pide con buenas maneras, y sale mucho más barato. Nuestro etiquetador despachó casi tres mil documentos en menos de un minuto con una T4 gratuita, mientras que un modelo de 70 mil millones de parámetros pone en marcha más de seiscientas veces más pesos por cada token que escribe.
+En los trabajos para los que se hizo, clasificar textos y etiquetar tokens, un codificador ajustado de cien millones de parámetros suele acertar tanto como un gran modelo de lenguaje al que se le pide lo mismo con un buen prompt, y sale mucho más barato. Nuestro etiquetador procesó casi tres mil documentos en menos de un minuto con una T4 gratuita, mientras que un modelo de 70 mil millones de parámetros tiene más de seiscientas veces los pesos de BERT y ha de usarlos para cada token que escribe.
 
-BERT lee toda la entrada de una vez y contesta con una etiqueta que el programa puede usar tal cual. Un LLM escribe token a token, y de su prosa todavía hay que sacar la respuesta. Y si no queda más remedio, BERT funciona hasta en una CPU.
+BERT lee toda la entrada de una vez y contesta con una etiqueta que el programa puede usar tal cual. Un LLM escribe token a token, y de su prosa todavía hay que extraer la respuesta. Y, si no queda más remedio, BERT funciona también en una CPU.
 
-No sirve, en cambio, para generar nada, ni para textos de más de 512 tokens que no se puedan cortar en ventanas, ni para idiomas que no vio en el preentrenamiento. Hay un BERT multilingüe para 104, aunque se maneja en ellos peor que el inglés en el suyo.
+No sirve, en cambio, para generar nada, ni para textos de más de 512 tokens que no se puedan cortar en ventanas, ni para idiomas que no vio en el preentrenamiento. Existe un BERT multilingüe para 104 idiomas, aunque en ellos rinde peor que el BERT inglés en inglés.
 
-Su receta de entrenamiento, de 2018, también ha envejecido. La próxima lección la desmonta y enseña qué hicieron con ella más de seis años de mejoras, de RoBERTa a ModernBERT.
+Su receta de entrenamiento, de 2018, también ha envejecido. La próxima lección la examina pieza por pieza y muestra cómo la cambiaron más de seis años de mejoras, de RoBERTa a ModernBERT.
 
 Todas las lecciones de este curso terminan con la misma ficha, el pasaporte de la arquitectura, para que los modelos se puedan comparar uno al lado del otro:
 

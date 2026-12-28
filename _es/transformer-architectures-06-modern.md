@@ -5,7 +5,7 @@ permalink: /es/blog/2026/transformer-architectures-06-modern/
 title: "Un LLM moderno por dentro, con Qwen3 como ejemplo"
 date: 2026-08-06 15:00:00
 last_updated: 2026-11-08
-description: "Qué cambiaron Mistral, Gemma y Qwen después de Llama, Qwen3 en PyTorch con sus pesos oficiales y LoRA para convertir órdenes de voz en JSON."
+description: "Qué cambiaron Mistral, Gemma y Qwen después de Llama, cómo escribir Qwen3 en PyTorch con sus pesos oficiales y convertir órdenes de voz en JSON con LoRA."
 tags: [transformer-architectures, qwen3, gqa, sliding-window-attention, qk-norm, lora, llm, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/06/es/cover.png
@@ -20,34 +20,34 @@ toc:
 
 Entréguele a Llama 3.1 8B un contrato largo, de 128 000 tokens. Antes de escribir la primera palabra de la respuesta tendrá que guardar el contrato entero en la memoria de la GPU, con una clave y un valor por cada token, en cada cabeza de cada una de sus 32 capas.
 
-Esa memoria, la caché KV, acaba ocupando más que los propios pesos del modelo. Y antes era peor. En Llama 2 7B, su antecesor, igual de ancho, cada una de las 32 cabezas guardaba su clave y su valor, cuatro veces más por token.
+Esa memoria, la caché KV, acaba ocupando más que los propios pesos del modelo. Y antes era peor. Llama 2 7B, el antecesor de este modelo, de la misma anchura, guardaba una clave y un valor para cada una de sus 32 cabezas, cuatro veces más por token.
 
-Llama 3 guarda un solo par para cada cuatro cabezas de consulta. El cambio se llama atención de consultas agrupadas (grouped-query attention, GQA), y ya casi nadie entrena un modelo sin ella.
+Llama 3 guarda un solo par de clave y valor por cada cuatro cabezas de consulta. El cambio se llama atención de consultas agrupadas (grouped-query attention, GQA), y ya casi nadie entrena un modelo sin ella.
 
 La lección 5 del primer curso contaba lo que Llama cambió en el Transformer original: RMSNorm, posiciones rotatorias, SwiGLU. Esta sigue con lo que vino después de Llama, que también tiene su lógica.
 
-Abra el archivo de configuración de cualquier modelo abierto publicado desde 2023. Casi todos los ajustes que no coinciden con los de Llama responden a uno de estos dos problemas, la memoria mientras el modelo genera y la estabilidad mientras se entrena.
+Abra el archivo de configuración de cualquier modelo abierto publicado desde 2023. Casi todos los ajustes que no coinciden con los de Llama responden a uno de dos problemas: la memoria, mientras el modelo genera, y la estabilidad, mientras se entrena.
 
 Al primero le debemos las consultas agrupadas, las ventanas deslizantes y los modelos que mezclan capas locales y globales. Al segundo, QK-norm y el techo suave (soft-capping), dos cambios pequeños que impiden que la atención eche a perder un entrenamiento.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/hero-light.png" width="760" alt="Dos de los cambios posteriores a Llama ahorran memoria y otros dos dan estabilidad al entrenamiento. La atención de un LLM moderno, paso a paso, con cada cambio señalado en el punto donde actúa. Las consultas agrupadas dan una cabeza de clave y valor a varias cabezas de consulta y encogen la caché KV. QK-norm normaliza las consultas y las claves antes de multiplicarlas, y el techo suave comprime las puntuaciones con una tanh. La ventana deslizante limita hasta dónde puede mirar atrás una capa local. En la mayoría de los modelos el resto del bloque es el de Llama, con RMSNorm delante de cada parte, posiciones rotatorias y una red feed-forward SwiGLU" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/hero-dark.png" width="760" alt="Dos de los cambios posteriores a Llama ahorran memoria y otros dos dan estabilidad al entrenamiento. La atención de un LLM moderno, paso a paso, con cada cambio señalado en el punto donde actúa. Las consultas agrupadas dan una cabeza de clave y valor a varias cabezas de consulta y encogen la caché KV. QK-norm normaliza las consultas y las claves antes de multiplicarlas, y el techo suave comprime las puntuaciones con una tanh. La ventana deslizante limita hasta dónde puede mirar atrás una capa local. En la mayoría de los modelos el resto del bloque es el de Llama, con RMSNorm delante de cada parte, posiciones rotatorias y una red feed-forward SwiGLU" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/hero-light.png" width="760" alt="Dos de los cambios posteriores a Llama ahorran memoria y otros dos dan estabilidad al entrenamiento. La atención de un LLM moderno, paso a paso, con cada cambio señalado en el punto donde actúa. Las consultas agrupadas reparten una cabeza de clave y valor entre varias cabezas de consulta y reducen la caché KV. QK-norm normaliza las consultas y las claves antes de multiplicarlas, y el techo suave comprime las puntuaciones con una tanh. La ventana deslizante limita hasta dónde puede mirar atrás una capa local. En la mayoría de los modelos el resto del bloque es el de Llama, con RMSNorm delante de cada parte, posiciones rotatorias y una red feed-forward SwiGLU" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/hero-dark.png" width="760" alt="Dos de los cambios posteriores a Llama ahorran memoria y otros dos dan estabilidad al entrenamiento. La atención de un LLM moderno, paso a paso, con cada cambio señalado en el punto donde actúa. Las consultas agrupadas reparten una cabeza de clave y valor entre varias cabezas de consulta y reducen la caché KV. QK-norm normaliza las consultas y las claves antes de multiplicarlas, y el techo suave comprime las puntuaciones con una tanh. La ventana deslizante limita hasta dónde puede mirar atrás una capa local. En la mayoría de los modelos el resto del bloque es el de Llama, con RMSNorm delante de cada parte, posiciones rotatorias y una red feed-forward SwiGLU" loading="lazy">
 
 **Qué vamos a hacer**
 
-1. Leer las configuraciones de catorce modelos, de Mistral 7B a gpt-oss, y encontrar lo que ha cambiado.
+1. Leer las configuraciones de catorce modelos, de Mistral 7B a gpt-oss, y ver qué ha cambiado.
 2. Escribir la atención de consultas agrupadas, ver qué le pasa a un GPT-2 ya entrenado cuando se lo obliga a compartir claves y valores, y calcular la caché KV de todos los modelos de la tabla.
-3. Hacer descarrilar a propósito unos Transformers pequeños y mantenerlos luego en la vía con QK-norm y con el techo suave.
-4. Escribir Qwen3 en PyTorch, cargar los pesos oficiales de Qwen3-0.6B, comprobar que coincide con el de Hugging Face y hacerle dos veces la misma pregunta, una para que conteste sin pensar y otra para que piense en voz alta.
+3. Provocar a propósito la divergencia de unos Transformers pequeños y estabilizarlos después con QK-norm y con el techo suave.
+4. Escribir Qwen3 en PyTorch, cargar los pesos oficiales de Qwen3-0.6B, comprobar que sus salidas coinciden con las de Hugging Face y hacerle dos veces la misma pregunta, una para que conteste de inmediato y otra para que piense en voz alta.
 5. Ponerle a Qwen3 una ventana deslizante con la que nunca se entrenó, hecha como las de Mistral y Gemma, y ver qué conserva y qué pierde.
-6. Escribir LoRA desde cero y enseñar al modelo de 0.6B a convertir órdenes de voz en JSON, en inglés y en ruso, en competencia con un modelo siete veces mayor.
+6. Escribir LoRA desde cero y enseñar al modelo de 0.6B a convertir órdenes de voz en JSON, en inglés y en ruso, y compararlo con un modelo siete veces mayor.
 
 **Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*. El notebook descarga Qwen3-0.6B (1,5 GB), Qwen3-4B (8 GB), GPT-2 (550 MB) y el conjunto de datos MASSIVE (40 MB), y entrena unos cuantos modelos pequeños y dos adaptadores LoRA. En una T4 tarda unos 70 minutos.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -106,7 +106,7 @@ Todos los modelos de Hugging Face vienen con un `config.json`, unas pocas decena
 
 No hay manera más rápida de leer una arquitectura. El código que hay detrás suele ser el mismo para una docena de modelos, y lo que distingue a cada uno es la configuración. Descargamos las de catorce modelos publicados entre septiembre de 2023 y agosto de 2025.
 
-Los repositorios oficiales de Llama y Gemma piden aceptar una licencia hasta para bajarse la configuración, así que esos archivos los leemos en las copias públicas de Unsloth.
+Los repositorios oficiales de Llama y Gemma exigen aceptar una licencia incluso para descargar la configuración, así que leemos esos archivos en las copias públicas de Unsloth.
 
 ```python
 MODELS = [  # repository, name, released; Llama and Gemma from Unsloth's public copies
@@ -145,11 +145,11 @@ print(len(configs), "configs")
 
 <pre class="tfs-printed" markdown="0"><code>14 configs</code></pre>
 
-Antes de la tabla hay que explicar tres ajustes. El primero es hasta dónde ve cada capa. La atención *global* llega a todo lo anterior y la *local*, solo a una ventana con los últimos tokens, que en estos modelos son entre 128 y 4096. Para qué sirven las capas locales lo veremos en la sección 7; las configuraciones las anotan de tres maneras distintas.
+Antes de la tabla hay que explicar tres ajustes. El primero es hasta dónde ve cada capa. La atención *global* abarca todos los tokens anteriores; la *local*, solo una ventana con los últimos, que en estos modelos son entre 128 y 4096. En la sección 7 veremos para qué sirven las capas locales; las configuraciones las indican de tres maneras distintas.
 
-El segundo son los remedios de la sección 4. El techo suave tiene su propio ajuste, `attn_logit_softcapping`. QK-norm, en cambio, no aparece en ninguna configuración, porque está escrito en el código del modelo, de modo que apuntamos nosotros qué tipos de modelo lo llevan.
+El segundo corresponde a los dos remedios de la sección 4. El techo suave tiene su propio ajuste, `attn_logit_softcapping`. QK-norm, en cambio, no aparece en ninguna configuración, porque está escrito en el código del modelo, así que anotamos nosotros qué tipos de modelo lo llevan.
 
-El tercero son los embeddings de entrada y de salida, que pueden compartir matriz. Las configuraciones de Gemma no dicen si lo hacen, porque su código los comparte mientras no se le ordene otra cosa.
+El tercero son los embeddings de entrada y de salida, que pueden usar una misma matriz. Las configuraciones de Gemma no dicen si la comparten, porque su código lo hace siempre que no se le indique otra cosa.
 
 ```python
 # model types whose attention normalises queries and keys
@@ -209,19 +209,19 @@ table(pd.DataFrame(rows))
 
 Lea la tabla columna por columna y tendrá la historia de dos años.
 
-*KV heads*, las cabezas de clave y valor, es la primera columna que distingue a unos modelos de otros. Solo OLMo 2 sigue teniendo tantas como cabezas de consulta. En los demás, cada una sirve a entre dos y ocho, y Gemma 3 1B llega al extremo de tener una sola para sus cuatro cabezas de consulta. Esa es la atención de consultas agrupadas, de la que trata la sección 3.
+*KV heads*, las cabezas de clave y valor, es la primera columna que distingue a unos modelos de otros. Solo OLMo 2 sigue teniendo tantas como cabezas de consulta. En los demás, entre dos y ocho cabezas de consulta comparten una misma cabeza de clave y valor, y Gemma 3 1B llega al extremo de tener una sola para sus cuatro cabezas de consulta. Esa es la atención de consultas agrupadas, de la que trata la sección 3.
 
 *Head size*, el tamaño de la cabeza, solía ser la anchura del modelo dividida entre el número de cabezas. En Qwen3 0.6B ya no lo es. Con dieciséis cabezas de 128, las consultas ocupan 2048 números en un modelo que solo tiene 1024 de ancho. La anchura de la atención se ha vuelto un ajuste independiente, que se elige pensando en los kernels de atención y en la caché KV.
 
-*Attention* muestra la segunda manera de ahorrar memoria, las capas locales. Mistral 7B las hizo locales todas, con una ventana de 4096 tokens. A partir de su versión 0.2, y también en Mistral Small, volvió la atención global a todas las capas, y Ministral 8B hizo otra vez locales tres de cada cuatro.
+*Attention* muestra la segunda manera de ahorrar memoria, las capas locales. En Mistral 7B eran locales todas, con una ventana de 4096 tokens. Desde su versión 0.2 volvieron a ser todas globales, igual que en Mistral Small, y en Ministral 8B tres de cada cuatro son otra vez locales.
 
-Gemma 2 alterna, Gemma 3 deja una global de cada seis y gpt-oss vuelve a alternar, con una ventana de solo 128.
+Gemma 2 alterna capas locales y globales, Gemma 3 deja una global de cada seis y gpt-oss vuelve a alternarlas, con una ventana de solo 128 tokens.
 
 *QK-norm* y *soft-cap* son los trucos de estabilidad de la sección 4. Gemma 2 comprimía las puntuaciones; Gemma 3, OLMo 2 y Qwen3 prefieren normalizar las consultas y las claves.
 
 *Vocabulary*, el vocabulario, creció de los 32 000 tokens de Mistral a los más de 262 000 de Gemma 3. Así caben más idiomas y cada frase ocupa menos tokens, pero en un modelo pequeño los embeddings se llevan una parte grande de todos los parámetros. Por eso los pequeños suelen usar la misma matriz a la entrada y a la salida, que es lo que señala la columna *tied*. Gemma lo hace en todos los tamaños.
 
-Algunos ajustes no cupieron en la tabla. SmolLM3 prescinde de las posiciones rotatorias en una de cada cuatro capas, que ve los tokens sin posición alguna. Gemma 3 27B escala las puntuaciones con 168, la anchura del modelo dividida entre las cabezas, aunque cada cabeza mida 128. Y la base de RoPE, el número que fija la rotación más lenta de las posiciones rotatorias, ha pasado de 10 000 en Mistral 7B a 100 millones en Mistral Small. Ese número importa en los contextos largos, el tema de la lección 9.
+Algunos ajustes no cupieron en la tabla. SmolLM3 prescinde de las posiciones rotatorias en una de cada cuatro capas, que ve los tokens sin posición alguna. Gemma 3 27B escala las puntuaciones con 168, la anchura del modelo dividida entre el número de cabezas, aunque cada cabeza mida 128. Y la base de RoPE, el número que fija la rotación más lenta de las posiciones rotatorias, ha pasado de 10 000 en Mistral 7B a 100 millones en Mistral Small. Ese número importa en los contextos largos, el tema de la lección 9.
 
 ```python
 print("SmolLM3 layers with rotary positions (1) and without (0):")
@@ -244,23 +244,23 @@ Qwen3 8B: RoPE base 1,000,000</code></pre>
 ## 2. El bloque decodificador que todos comparten
 {: id="2-the-decoder-block-they-share"}
 
-Debajo de los ajustes, los catorce modelos son variantes de una sola máquina, la que montamos paso a paso en la [lección 5 del primer curso](https://modelsofmind.com/blog/2026/transformers-from-scratch-05-llama/). Es una pila de bloques decodificadores con una conexión residual alrededor de la atención y otra alrededor de la red feed-forward, RMSNorm, posiciones rotatorias en las consultas y las claves, una red feed-forward con compuerta y, en la mayoría de ellos, ningún término de sesgo.
+Ajustes aparte, los catorce modelos son variantes de un mismo diseño, el que montamos paso a paso en la [lección 5 del primer curso](https://modelsofmind.com/blog/2026/transformers-from-scratch-05-llama/). Es una pila de bloques decodificadores con una conexión residual alrededor de la atención y otra alrededor de la red feed-forward, RMSNorm, posiciones rotatorias en las consultas y las claves, una red feed-forward con compuerta y, en la mayoría de ellos, ningún término de sesgo.
 
-La mayoría normaliza antes de la atención y antes de la red feed-forward, y usa SiLU en la compuerta, igual que Llama. OLMo 2 normaliza lo que sale de las dos partes en lugar de lo que entra; Gemma 2 y 3 normalizan lo uno y lo otro, con GELU en la compuerta; y gpt-oss sustituye la red feed-forward por una mezcla de expertos, que es el tema de la lección 7.
+La mayoría normaliza antes de la atención y antes de la red feed-forward, y usa SiLU en la compuerta, igual que Llama. OLMo 2 normaliza la salida de las dos partes en lugar de la entrada; Gemma 2 y 3 normalizan la entrada y la salida, y usan GELU en la compuerta; gpt-oss sustituye la red feed-forward por una mezcla de expertos, que es el tema de la lección 7.
 
 El GPT-2 de la lección 4 tenía LayerNorm, posiciones aprendidas y GELU. De su bloque solo sobrevivieron el flujo residual, la máscara causal y, en la mayoría de los modelos, la normalización delante de cada parte.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/skeleton-light.png" width="760" alt="Entre el bloque de GPT-2 y el de un modelo de 2025 ha cambiado casi todo lo de dentro. A la izquierda, GPT-2, de la lección 4: posiciones aprendidas que se suman a los tokens, LayerNorm, atención con una clave y un valor por cabeza, LayerNorm, red feed-forward con GELU y dos matrices, y términos de sesgo en todas las capas. A la derecha, Qwen3: tokens sin vectores de posición, RMSNorm, atención con RoPE, consultas agrupadas y QK-norm, RMSNorm, red feed-forward SwiGLU con tres matrices y ningún término de sesgo" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/skeleton-dark.png" width="760" alt="Entre el bloque de GPT-2 y el de un modelo de 2025 ha cambiado casi todo lo de dentro. A la izquierda, GPT-2, de la lección 4: posiciones aprendidas que se suman a los tokens, LayerNorm, atención con una clave y un valor por cabeza, LayerNorm, red feed-forward con GELU y dos matrices, y términos de sesgo en todas las capas. A la derecha, Qwen3: tokens sin vectores de posición, RMSNorm, atención con RoPE, consultas agrupadas y QK-norm, RMSNorm, red feed-forward SwiGLU con tres matrices y ningún término de sesgo" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/skeleton-light.png" width="760" alt="Del bloque de GPT-2 al de un modelo de 2025 ha cambiado casi todo por dentro. A la izquierda, GPT-2, de la lección 4: posiciones aprendidas que se suman a los tokens, LayerNorm, atención con una clave y un valor por cabeza, LayerNorm, red feed-forward con GELU y dos matrices, y términos de sesgo en todas las capas. A la derecha, Qwen3: tokens sin vectores de posición, RMSNorm, atención con RoPE, consultas agrupadas y QK-norm, RMSNorm, red feed-forward SwiGLU con tres matrices y ningún término de sesgo" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/skeleton-dark.png" width="760" alt="Del bloque de GPT-2 al de un modelo de 2025 ha cambiado casi todo por dentro. A la izquierda, GPT-2, de la lección 4: posiciones aprendidas que se suman a los tokens, LayerNorm, atención con una clave y un valor por cabeza, LayerNorm, red feed-forward con GELU y dos matrices, y términos de sesgo en todas las capas. A la derecha, Qwen3: tokens sin vectores de posición, RMSNorm, atención con RoPE, consultas agrupadas y QK-norm, RMSNorm, red feed-forward SwiGLU con tres matrices y ningún término de sesgo" loading="lazy">
 
-Quedan los detalles de la atención, y ahí es donde aprietan los dos problemas. En el resto de la lección los tomamos en el orden en que se los encuentra quien trabaja con un modelo. Primero la generación, donde falta memoria; después el entrenamiento, donde falta estabilidad.
+Quedan los detalles de la atención, y es ahí donde se notan los dos problemas. El resto de la lección los trata en el orden en que aparecen cuando se trabaja con un modelo. Primero, la generación, donde falta memoria; después, el entrenamiento, donde falta estabilidad.
 
 ## 3. Atención de consultas agrupadas
 {: id="3-grouped-query-attention"}
 
 Generar texto es un trabajo raro para una GPU. Para escribir un solo token, el modelo multiplica un único vector por todas las matrices de pesos que tiene y atiende a todos los tokens anteriores.
 
-Las multiplicaciones son una minucia; lo caro es mover los números. Cada token nuevo obliga a leer de la memoria todos los pesos, y ese gasto se lo reparte el lote entero. También obliga a leer la caché KV de su propia secuencia, y ese no lo comparte con nadie.
+Las multiplicaciones cuestan muy poco; lo caro es mover los números. Cada token nuevo obliga a leer de la memoria todos los pesos, un gasto que se reparten todas las secuencias del lote. También obliga a leer la caché KV de su propia secuencia, y ese gasto no lo comparte con nadie.
 
 Noam Shazeer lo dijo sin rodeos en 2019: la inferencia token a token «suele ser lenta, por el costo en ancho de banda de memoria de cargar una y otra vez los grandes tensores de “claves” y “valores”»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Shazeer, N. (2019). Fast Transformer decoding: one write-head is all you need. arXiv:1911.02150.">1</a>]</sup>.
 
@@ -300,9 +300,9 @@ print("max difference from PyTorch's GQA:", (ours - reference).abs().max().item(
 <pre class="tfs-printed" markdown="0"><code>output (1, 8, 5, 16)
 max difference from PyTorch&#x27;s GQA: 2.384185791015625e-07</code></pre>
 
-Aquí la repetición hace una copia, para que se vea lo que ocurre. Los kernels de atención como FlashAttention leen la cabeza compartida allí donde está, y esa es la gracia, porque en un grupo de $$g$$ cabezas cada clave y cada valor que se leen de la memoria sirven a $$g$$ consultas en lugar de a una. La caché es $$g$$ veces más pequeña *y* cada uno de sus bytes trabaja $$g$$ veces más.
+Aquí la repetición hace una copia, para que se vea lo que ocurre. Los kernels de atención fusionada, como FlashAttention, leen la cabeza compartida directamente donde está, y esa es la ventaja. En un grupo de $$g$$ cabezas, cada clave y cada valor que se leen de la memoria sirven a $$g$$ cabezas de consulta en lugar de a una. La caché es $$g$$ veces más pequeña *y* cada uno de sus bytes trabaja $$g$$ veces más.
 
-¿Y por qué no tomar un modelo ya hecho y ponerlo a compartir? Eso hicieron Ainslie et al., solo que después siguieron entrenando el modelo convertido, con un 5% del cómputo que había costado preentrenarlo. Tenían un motivo.
+¿Y por qué no tomar un modelo ya entrenado y hacer que sus cabezas compartan claves y valores? Eso hicieron Ainslie et al., solo que después siguieron entrenando el modelo convertido, con un 5% del cómputo que había costado preentrenarlo. Tenían un motivo.
 
 Tomamos GPT-2 small, con doce cabezas en cada una de sus doce capas, y lo obligamos a compartir. Dentro de cada grupo, las proyecciones de clave y valor de todas las cabezas se sustituyen por su promedio, la conversión que mejor funcionó en el artículo de GQA. Sin más entrenamiento, medimos la pérdida con texto de Wikipedia que el modelo no ha visto nunca.
 
@@ -348,9 +348,9 @@ table(pd.DataFrame(shared))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">key-value heads</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">query heads per group</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">loss</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">perplexity</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.49</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32.65</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">728.08</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,025.99</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,238.80</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.02</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,113.92</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,342.50</td></tr></tbody></table></div>
 
-Compartir destroza el modelo. Mientras cada cabeza conserva lo suyo, GPT-2 lee Wikipedia tan bien como siempre.
+Compartir arruina el modelo. Mientras cada cabeza conserva sus propias claves y valores, GPT-2 lee Wikipedia tan bien como siempre.
 
-Con la mitad de cabezas de clave y valor, la perplejidad crece más de un orden de magnitud, y con menos aún sigue más o menos igual de mal. Cada cabeza de un modelo entrenado aprendió sus propias claves y sus propios valores, y el promedio de varias no le sirve a ninguna.
+Con la mitad de las cabezas de clave y valor, la perplejidad crece más de un orden de magnitud, y con menos cabezas se queda más o menos igual de alta. Cada cabeza de un modelo entrenado aprendió sus propias claves y sus propios valores, y el promedio de varias no le sirve a ninguna.
 
 Así que un modelo o se entrena con consultas agrupadas desde el principio, como Llama 3 y la mayoría de los que vinieron después, o se convierte y se vuelve a entrenar.
 
@@ -393,7 +393,7 @@ ax.grid(axis="y", visible=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/06/es/output-01.png" alt="Las consultas agrupadas y las capas locales encogen la caché KV en trece de los catorce modelos. Barras horizontales con la caché de una secuencia de 32 768 tokens. En gris, la que haría falta con una cabeza de clave y valor por cada cabeza de consulta y todas las capas globales; en color, la que resulta de la configuración real. OLMo 2 7B no ahorra nada y necesita 17,2 GB; Gemma 3 27B baja de más de 30 GB a 3,1, y Gemma 3 1B se queda en 0,1 GB" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/06/es/output-01.png" alt="Las consultas agrupadas y las capas locales reducen la caché KV en trece de los catorce modelos. Barras horizontales con la caché de una secuencia de 32 768 tokens. En gris, la que haría falta con una cabeza de clave y valor por cada cabeza de consulta y todas las capas globales; en color, la que resulta de la configuración real. OLMo 2 7B no ahorra nada y necesita 17,2 GB; Gemma 3 27B baja de más de 30 GB a 3,1, y Gemma 3 1B se queda en 0,1 GB" loading="lazy">
 
 Las barras grises son lo que necesitarían estos modelos sin ninguno de los dos trucos. Las consultas agrupadas por sí solas reducen la caché tantas veces como cabezas hay en un grupo, de dos a ocho. Las capas locales la recortan todavía más, y en Gemma 3 y gpt-oss casi toda la caché que queda es de las capas globales.
 
@@ -418,7 +418,7 @@ the same with a key-value head per query head: 68.7 GB</code></pre>
 ## 4. Un entrenamiento estable, con QK-norm y techo suave
 {: id="4-training-stability-qk-norm-and-soft-capping"}
 
-El segundo problema se presenta durante el entrenamiento, y sale caro porque suele presentarse tarde. En 2023 un equipo de Google estaba agrandando un Vision Transformer hasta los 22 mil millones de parámetros cuando vio que la versión de 8 mil millones divergía al cabo de unos miles de pasos.
+El segundo problema surge durante el entrenamiento, y sale caro porque suele manifestarse tarde. En 2023 un equipo de Google estaba ampliando un Vision Transformer hasta los 22 mil millones de parámetros cuando vio que la versión de 8 mil millones divergía al cabo de unos miles de pasos.
 
 La culpa la tenían las puntuaciones de atención. Crecían sin límite, el softmax las convertía en un uno rodeado de ceros, cada cabeza miraba un único token, con una entropía casi nula, y la pérdida subía<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Dehghani, M., Djolonga, J., Mustafa, B., et al. (2023). Scaling vision Transformers to 22 billion parameters. ICML 2023.">3</a>]</sup>.
 
@@ -426,7 +426,7 @@ El mecanismo se ve bien en la fórmula. La puntuación de la consulta $$i$$ con 
 
 $$s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_h}}, \qquad q_i = W_Q x_i, \quad k_j = W_K x_j.$$
 
-La consulta $$q$$ y la clave $$k$$ crecen con sus matrices de pesos, y si el entrenamiento multiplica $$W_Q$$ y $$W_K$$ por un factor $$c$$, las puntuaciones se multiplican por $$c^2$$. Al softmax la escala no le da igual. Multiplique por 30 las puntuaciones 1, 2 y 3 y verá que casi todo el peso cae en la mayor. Pasado ese punto, el gradiente que atraviesa el softmax se anula para las demás claves, y una cabeza que se ha volcado en un solo token ya no tiene camino de vuelta.
+La consulta $$q$$ y la clave $$k$$ crecen con sus matrices de pesos, y si el entrenamiento multiplica $$W_Q$$ y $$W_K$$ por un factor $$c$$, las puntuaciones se multiplican por $$c^2$$. El softmax es sensible a la escala. Multiplique por 30 las puntuaciones 1, 2 y 3 y verá que casi todo el peso se lo lleva la mayor. A partir de ahí, el gradiente que atraviesa el softmax se anula para las demás claves, y una cabeza que se ha concentrado en un solo token ya no tiene vuelta atrás.
 
 En la tabla de la sección 1 hay dos remedios. *QK-norm* normaliza cada consulta y cada clave antes del producto escalar, con la misma RMSNorm que se usa en el resto del modelo y con una escala aprendida propia, $$g$$.
 
@@ -436,11 +436,11 @@ $$\hat q = g_q \odot \frac{q}{\text{rms}(q)}, \qquad \hat k = g_k \odot \frac{k}
 
 $$s_{ij} = \frac{\hat q_i \cdot \hat k_j}{\sqrt{d_h}}.$$
 
-Así, antes de aplicar la escala, $$\lVert \hat q \rVert = \sqrt{d_h}$$, y la puntuación solo puede crecer si el entrenamiento hace crecer $$g_q$$ y $$g_k$$, despacio y a la vista de todos. El *techo suave*, el remedio de Gemma 2, deja las puntuaciones en paz hasta que se hacen grandes y entonces las va doblando hacia un techo $$c$$:
+Así, antes de aplicar la escala, $$\lVert \hat q \rVert = \sqrt{d_h}$$, y la puntuación solo puede crecer si el entrenamiento hace crecer $$g_q$$ y $$g_k$$, despacio y a la vista de todos. El *techo suave*, el remedio de Gemma 2, no toca las puntuaciones hasta que se hacen grandes, y entonces las comprime con suavidad para que no pasen de un techo $$c$$:
 
 $$s \;\leftarrow\; c \cdot \tanh\!\left(\frac{s}{c}\right).$$
 
-Gemma 2 usaba $$c = 50$$ en la atención y $$c = 30$$ en los logits finales, que son las puntuaciones del vocabulario<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Gemma Team (2024). Gemma 2: improving open language models at a practical size. arXiv:2408.00118.">4</a>]</sup>.
+Gemma 2 usaba $$c = 50$$ en la atención y $$c = 30$$ en los logits finales, las puntuaciones de los tokens del vocabulario<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Gemma Team (2024). Gemma 2: improving open language models at a practical size. arXiv:2408.00118.">4</a>]</sup>.
 
 ```python
 s = np.linspace(-150, 150, 601)
@@ -458,11 +458,11 @@ ax.legend(frameon=False, loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/06/es/output-02.png" alt="El techo suave dobla las puntuaciones grandes y las deja por debajo de un límite. Puntuación de salida según la de entrada, entre −150 y 150. Sin techo sale una recta discontinua; con 50 · tanh(s / 50), el techo de la atención de Gemma 2, una curva que se aplana en 50; con 30 · tanh(s / 30), el de sus logits finales, otra que se aplana en 30" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/06/es/output-02.png" alt="El techo suave comprime las puntuaciones grandes y las deja por debajo de un límite. Puntuación de salida según la de entrada, entre −150 y 150. Sin techo sale una recta discontinua; con 50 · tanh(s / 50), el techo de la atención de Gemma 2, una curva que se aplana en 50; con 30 · tanh(s / 30), el de sus logits finales, otra que se aplana en 30" loading="lazy">
 
-Gemma 3 cambió de remedio: «sustituimos el soft-capping de Gemma 2 por QK-norm»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Gemma Team (2025). Gemma 3 technical report. arXiv:2503.19786.">5</a>]</sup>. No son equivalentes. El techo limita solo la puntuación, mientras que QK-norm limita los vectores de los que sale y le deja al modelo una escala aprendida para decidir cuánto se puede afilar la atención.
+Gemma 3 cambió de remedio: «sustituimos el soft-capping de Gemma 2 por QK-norm»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Gemma Team (2025). Gemma 3 technical report. arXiv:2503.19786.">5</a>]</sup>. No son equivalentes. El techo limita solo la puntuación, mientras que QK-norm limita los vectores con los que se calcula y le deja al modelo una escala aprendida para decidir cuánto se puede concentrar la atención.
 
-Para ver el desastre con los propios ojos no hacen falta 8 mil millones de parámetros. Wortsman et al. mostraron que las mismas inestabilidades «aparecen también en modelos pequeños cuando se entrenan con tasas de aprendizaje altas»<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Wortsman, M., Liu, P. J., Xiao, L., et al. (2023). Small-scale proxies for large-scale Transformer training instabilities. ICLR 2024.">6</a>]</sup>, y lo que costaba millones pasó a ser un experimento de unos minutos.
+Para ver cómo se desestabiliza un entrenamiento no hacen falta 8 mil millones de parámetros. Wortsman et al. mostraron que las mismas inestabilidades «aparecen también en modelos pequeños cuando se entrenan con tasas de aprendizaje altas»<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Wortsman, M., Liu, P. J., Xiao, L., et al. (2023). Small-scale proxies for large-scale Transformer training instabilities. ICLR 2024.">6</a>]</sup>, y así un desastre que cuesta millones se convierte en un experimento que cuesta minutos.
 
 El nuestro es un Transformer pequeño y moderno, de seis capas y anchura 384, que lee Wikipedia byte a byte. Su atención tiene un interruptor con tres posiciones: normal, con QK-norm y con un techo suave en 50. Las puntuaciones las calculamos nosotros, sin el kernel de PyTorch, para poder anotar la mayor de cada capa mientras el modelo se entrena.
 
@@ -548,7 +548,7 @@ class TinyLM(nn.Module):
         return self.head(self.norm(h))
 ```
 
-El bucle de entrenamiento es el de la lección 4, con AdamW, calentamiento, un descenso en forma de coseno y el gradiente recortado en 1. Lo único que movemos es la tasa de aprendizaje máxima.
+El bucle de entrenamiento es el de la lección 4, con AdamW, calentamiento, una tasa de aprendizaje que baja siguiendo un coseno y el gradiente recortado a 1. Lo único que cambiamos es el valor máximo de esa tasa.
 
 ```python
 def wiki_bytes(split):
@@ -641,9 +641,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/06/es/output-03.png" alt="La pérdida del modelo con QK-norm es la que menos sube al aumentar la tasa de aprendizaje. A la izquierda, la pérdida de validación final con tasas de 0,001, 0,01 y 0,1. La de la atención normal pasa de 1,43 a 2,69; la del techo suave, de 1,43 a 2,45; la de QK-norm, de 1,38 a 1,62. A la derecha, la mayor puntuación de atención a lo largo de 600 pasos con una tasa de 0,01. En la atención normal se acerca a 10 000, con el techo suave pasa de 1000 y con QK-norm no llega a 20" loading="lazy">
 
-Con la tasa más baja los tres modelos acaban muy juntos, y al subirla se separan. La pérdida que más crece es la del modelo normal. El techo suave la contiene con la tasa intermedia, pero con la más alta ya no puede. El modelo con QK-norm, en cambio, apenas se inmuta, y hasta con la tasa más baja queda un poco mejor.
+Con la tasa más baja los tres modelos acaban muy juntos, y al subirla se separan. La pérdida que más crece es la del modelo normal. El techo suave la contiene con la tasa intermedia, pero con la más alta ya no lo consigue. El modelo con QK-norm, en cambio, apenas lo nota, y hasta con la tasa más baja queda un poco mejor.
 
-El gráfico de la derecha explica por qué. En el modelo normal la puntuación mayor crece varios órdenes de magnitud en unos doscientos pasos y ahí se queda, con un softmax que lo apuesta casi todo a un solo token. Con QK-norm se mantiene en las decenas.
+El gráfico de la derecha explica por qué. En el modelo normal la puntuación mayor crece varios órdenes de magnitud en unos doscientos pasos y ahí se queda, de modo que el softmax pone casi todo el peso en un solo token. Con QK-norm se mantiene en el orden de las decenas.
 
 En el modelo con techo suave las puntuaciones brutas también crecen muy por encima de 50, aunque menos que en el normal. El techo solo las comprime a la entrada del softmax, y más allá de ese techo la tanh es plana y casi no deja pasar gradiente.
 
@@ -652,9 +652,9 @@ En el modelo con techo suave las puntuaciones brutas también crecen muy por enc
 
 Qwen3 es una familia de ocho modelos que el equipo Qwen, de Alibaba, publicó en abril de 2025, con tamaños que van de 600 millones a 235 mil millones de parámetros. Seis son densos y dos, mezclas de expertos. Todos llevan licencia Apache 2.0 y se entrenaron con «36 billones de tokens» en «119 idiomas y dialectos»<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Qwen Team (2025). Qwen3 technical report. arXiv:2505.09388.">7</a>]</sup>.
 
-El informe despacha los modelos densos en dos frases. Igual que Qwen2.5, usan consultas agrupadas, SwiGLU, posiciones rotatorias y RMSNorm antes de cada parte, y luego «eliminamos el término de sesgo de QKV que usaba Qwen2 […] e introducimos QK-Norm […] en el mecanismo de atención para garantizar un entrenamiento estable de Qwen3». Esa es toda la diferencia con el esqueleto de la sección 2, y ya tenemos todas las piezas.
+El informe describe los modelos densos en dos frases. Igual que Qwen2.5, usan consultas agrupadas, SwiGLU, posiciones rotatorias y RMSNorm antes de cada parte; además, «eliminamos el término de sesgo de QKV que usaba Qwen2 […] e introducimos QK-Norm […] en el mecanismo de atención para garantizar un entrenamiento estable de Qwen3». Esa es toda la diferencia con el esqueleto de la sección 2, y ya tenemos todas las piezas.
 
-El más pequeño, Qwen3-0.6B, cabe en un teléfono y en una T4 va sobrado. Esta es su configuración:
+El más pequeño, Qwen3-0.6B, cabe en un teléfono y funciona con holgura en una T4. Esta es su configuración:
 
 ```python
 REPO = "Qwen/Qwen3-0.6B"
@@ -710,9 +710,9 @@ def rotate(x, cos, sin):
     return x * cos.to(x.dtype) + rotated * sin.to(x.dtype)
 ```
 
-La atención reúne las secciones 3 y 4. Las consultas tienen 16 cabezas de 128 y las claves y los valores, 8, así que los grupos son de dos. QK-norm va después de la proyección y antes de la rotación, con una normalización común para todas las cabezas de consulta y otra para todas las de clave.
+La atención reúne las secciones 3 y 4. Hay 16 cabezas de consulta, de 128 números cada una, y 8 de clave y valor, así que los grupos son de dos. QK-norm va después de la proyección y antes de la rotación, con una normalización común para todas las cabezas de consulta y otra para todas las de clave.
 
-La caché guarda las claves y los valores con 8 cabezas, antes de repetirlos, y ahí es donde las consultas agrupadas ahorran memoria. La repetición se hace justo antes de entrar en el kernel de atención. Del cálculo se encarga `scaled_dot_product_attention`, de PyTorch, que en una GPU suele resolverlo sin escribir nunca la matriz de puntuaciones.
+La caché guarda las claves y los valores con 8 cabezas, antes de repetirlos, y ahí es donde las consultas agrupadas ahorran memoria. La repetición se hace justo antes de entrar en el kernel de atención. Del cálculo se encarga `scaled_dot_product_attention`, de PyTorch, que en una GPU suele recurrir a un kernel fusionado y nunca llega a escribir la matriz de puntuaciones.
 
 ```python
 class Cache:
@@ -824,7 +824,7 @@ class Qwen3(nn.Module):
 ## 6. Los pesos oficiales en nuestro código
 {: id="6-the-official-weights-in-our-code"}
 
-Nuestros módulos llevan los mismos nombres que los tensores del checkpoint de Qwen, así que el trasplante se reduce a quitar el prefijo `model.`. Cuando la entrada y la salida comparten matriz, el checkpoint guarda además `lm_head.weight`, una copia exacta de los embeddings que el modelo no necesita para nada, y la saltamos. Si falta o sobra cualquier otra cosa, `load_state_dict` se niega a cargar.
+Nuestros módulos llevan los mismos nombres que los tensores del checkpoint de Qwen, así que el trasplante se reduce a quitar el prefijo `model.`. Cuando la entrada y la salida comparten matriz, el checkpoint guarda además `lm_head.weight`, una copia exacta de los embeddings que el modelo no necesita para nada, y la omitimos. Si falta o sobra cualquier otra cosa, `load_state_dict` se niega a cargar.
 
 ```python
 def load_qwen3(repo, dtype):
@@ -1085,7 +1085,7 @@ Las consultas agrupadas reducen lo que ocupa cada token en la caché; la ventana
 
 $$\text{el token } i \text{ ve el token } j \quad \Longleftrightarrow \quad i - W < j \le i.$$
 
-En septiembre de 2023 Mistral 7B puso en todas las capas una ventana de 4096 tokens, y sus autores advirtieron que el modelo ve más allá de ella. La capa 2 lee las salidas de la capa 1, cada una de las cuales ya resume una ventana, de manera que con cada capa la información llega de unos $$W$$ tokens más atrás ($$W - 1$$ con nuestra máscara; en el artículo de Mistral cada posición ve los $$W$$ tokens anteriores a ella). «En la última capa, con una ventana de W=4096, tenemos un alcance teórico de la atención de unos 131K tokens»<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Jiang, A. Q., Sablayrolles, A., Mensch, A., et al. (2023). Mistral 7B. arXiv:2310.06825.">8</a>]</sup>. La caché de Mistral nunca contiene más de $$W$$ tokens. Un *búfer circular* (rolling buffer) escribe el token $$i$$ en la casilla $$i \bmod W$$, encima del que acaba de salir de la ventana, y en una secuencia de 32k tokens «esto divide por 8 la memoria de la caché, sin afectar a la calidad del modelo».
+En septiembre de 2023 Mistral 7B puso en todas las capas una ventana de 4096 tokens, y sus autores señalaron que el modelo ve más allá de ella. La capa 2 lee las salidas de la capa 1, cada una de las cuales ya resume una ventana, de manera que con cada capa la información llega de unos $$W$$ tokens más atrás ($$W - 1$$ con nuestra máscara; en el artículo de Mistral cada posición ve los $$W$$ tokens anteriores a ella). «En la última capa, con una ventana de W=4096, tenemos un alcance teórico de la atención de unos 131K tokens»<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Jiang, A. Q., Sablayrolles, A., Mensch, A., et al. (2023). Mistral 7B. arXiv:2310.06825.">8</a>]</sup>. La caché de Mistral nunca contiene más de $$W$$ tokens. Un *búfer circular* (rolling buffer) escribe el token $$i$$ en la casilla $$i \bmod W$$, encima del que acaba de salir de la ventana, y en una secuencia de 32k tokens «esto divide por 8 la memoria de la caché, sin afectar a la calidad del modelo».
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/window-light.png" width="760" alt="Con una ventana de cuatro tokens, cada capa alcanza tres tokens más atrás que la anterior. Arriba a la izquierda, dos máscaras: la causal de la atención global, un triángulo lleno, y la de una capa local, una banda pegada a la diagonal. Arriba a la derecha, lo que el token 11 puede aprovechar a través de una, dos y tres capas locales, que son cuatro, siete y diez tokens, él incluido, porque cada capa lee los resúmenes de la anterior. Abajo, el búfer circular de cuatro casillas, donde el token i se escribe en la casilla i mod 4, encima del que salió de la ventana" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/window-dark.png" width="760" alt="Con una ventana de cuatro tokens, cada capa alcanza tres tokens más atrás que la anterior. Arriba a la izquierda, dos máscaras: la causal de la atención global, un triángulo lleno, y la de una capa local, una banda pegada a la diagonal. Arriba a la derecha, lo que el token 11 puede aprovechar a través de una, dos y tres capas locales, que son cuatro, siete y diez tokens, él incluido, porque cada capa lee los resúmenes de la anterior. Abajo, el búfer circular de cuatro casillas, donde el token i se escribe en la casilla i mod 4, encima del que salió de la ventana" loading="lazy">
@@ -1116,7 +1116,7 @@ class RollingCache:
         return self.k, self.v
 ```
 
-Dos maneras de calcular lo mismo tienen que dar lo mismo. Qwen3 lee un texto con una ventana de 16 en todas las capas, primero de una sola pasada, con una máscara en forma de banda, y después token a token, con un búfer circular de 16 casillas y sin máscara ninguna. A Qwen3 no lo entrenaron con ventana, pero las cuentas no lo saben.
+Dos maneras de calcular lo mismo tienen que dar lo mismo. Qwen3 lee un texto con una ventana de 16 en todas las capas, primero de una sola pasada, con una máscara en forma de banda, y después token a token, con un búfer circular de 16 casillas y sin ninguna máscara. A Qwen3 no lo entrenaron con ventana, pero eso a la aritmética no le importa.
 
 ```python
 W = 16
@@ -1142,7 +1142,7 @@ max difference: 1.01e-04</code></pre>
 
 Coinciden hasta el error de redondeo, y el búfer nunca pasa de sus 16 casillas. La caché circular es otra forma de guardar lo que la máscara en banda le deja ver a cada token.
 
-Gemma 2 volvió a poner de moda la atención local, con una capa local y una global por turnos.
+Gemma 2, que alternaba una capa local y una global, volvió a poner de moda la atención local.
 
 Gemma 3 pasó a cinco locales por cada global, con una ventana de 1024 (512 en el modelo de 1B, según su configuración). Ministral 8B puso tres por cada global, con una ventana de 32 768, y gpt-oss volvió a alternarlas, con una ventana de solo 128 tokens.
 
@@ -1173,9 +1173,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/06/es/output-04.png" alt="Mistral 7B solo tiene capas locales; los otros cuatro modelos intercalan globales. Una fila por modelo y una casilla por capa, oscura si la atención es global y clara si es local. Gemma 2 9B y gpt-oss 20B alternan una y una, con ventanas de 4096 y 128 tokens; Gemma 3 1B y Gemma 3 27B tienen una global cada seis capas, con ventanas de 512 y 1024; la ventana de Mistral 7B es de 4096" loading="lazy">
 
-¿Cuánto pierde un modelo cuando la mayoría de sus capas deja de ver lejos? Los autores de Gemma responden por los modelos entrenados así: «Observamos un efecto mínimo en la perplejidad al cambiar esta proporción», y «la ventana deslizante se puede reducir considerablemente sin que la perplejidad se resienta».
+¿Cuánto pierde un modelo cuando la mayoría de sus capas deja de ver lejos? Los autores de Gemma dan la respuesta para los modelos entrenados así: «Observamos un efecto mínimo en la perplejidad al cambiar esta proporción», y «la ventana deslizante se puede reducir considerablemente sin que la perplejidad se resienta».
 
-Nosotros podemos hacerle otra pregunta a un modelo que se entrenó sin ventana ninguna. ¿Qué le pasa a Qwen3 si se la imponemos?
+Nosotros podemos hacerle otra pregunta a un modelo que se entrenó sin ninguna ventana. ¿Qué le pasa a Qwen3 si se la imponemos?
 
 Tomamos doce artículos de Wikipedia de al menos 4096 tokens y medimos la pérdida al predecir cada token, promediada por posición, con cinco máscaras. La primera es la atención global en todas las capas, como en el entrenamiento. La segunda, una ventana de 512 en todas. La tercera, el patrón de Gemma 3, cinco capas locales de 512 y luego una global. La cuarta y la quinta repiten la segunda y la tercera, pero con los cuatro primeros tokens del texto siempre a la vista de todas las capas, por un motivo que se entenderá al ver los resultados.
 
@@ -1271,18 +1271,18 @@ Hasta el token 512 todas las máscaras equivalen a la atención global, y la pé
 
 Una capa global de cada seis ayuda muy poco. La sorpresa está en las dos últimas filas. Si todas las capas siguen viendo los cuatro primeros tokens del texto, el modelo con ventana va muy cerca del global hasta el token 4096.
 
-Lo que digan esos primeros tokens es lo de menos. Xiao et al. descubrieron que los modelos de lenguaje ponen una gran parte de la atención en los primeros tokens del texto, sean cuales sean. El softmax está obligado a repartir todo su peso, y los primeros tokens, que cualquiera de los siguientes puede ver, se convierten en el sitio donde dejar el que sobra.
+Lo que digan esos primeros tokens es lo de menos. Xiao et al. descubrieron que los modelos de lenguaje ponen una gran parte de la atención en los primeros tokens del texto, sean cuales sean. El softmax está obligado a repartir todo su peso, y los primeros tokens, que cualquiera de los siguientes puede ver, se convierten en el lugar donde poner el peso que sobra.
 
 Los llamaron *sumideros de atención* (attention sinks), y según ellos «conservar las KV de los tokens iniciales recupera en gran medida el rendimiento de la atención con ventana»<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Xiao, G., Tian, Y., Chen, B., Han, S., &amp; Lewis, M. (2023). Efficient streaming language models with attention sinks. ICLR 2024.">9</a>]</sup>. Cuando la ventana deja fuera los sumideros, las cabezas que los usaban ya no tienen dónde poner la atención.
 
 La distancia que queda entre las filas con sumideros y la atención global es lo que el modelo pierde de verdad por no ver lejos. Crece con la posición, a medida que la atención global dispone de más contexto.
 
-Los modelos entrenados con ventana desde el principio aprenden a vivir con ella, y gpt-oss lleva el sumidero incorporado en todas las cabezas: «Cada cabeza de atención tiene un término de sesgo aprendido en el denominador del softmax»<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: OpenAI (2025). gpt-oss-120b &amp; gpt-oss-20b model card. arXiv:2508.10925.">10</a>]</sup>.
+Los modelos entrenados con ventana desde el principio aprenden a trabajar con ella, y gpt-oss lleva el sumidero incorporado en todas las cabezas: «Cada cabeza de atención tiene un término de sesgo aprendido en el denominador del softmax»<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: OpenAI (2025). gpt-oss-120b &amp; gpt-oss-20b model card. arXiv:2508.10925.">10</a>]</sup>.
 
 ## 8. Un oficio para el modelo pequeño, con LoRA
 {: id="8-teaching-the-small-model-a-job-with-lora"}
 
-Un modelo de 600 millones de parámetros no le va a escribir la novela, pero puede hacer un trabajo concreto deprisa y barato, en una computadora portátil o en un teléfono. El nuestro será el de cualquier asistente de voz, que es convertir una orden hablada en una solicitud estructurada. «Wake me up at five am this week», o sea, «despiértame a las cinco esta semana», tiene que convertirse en
+Un modelo de 600 millones de parámetros no le va a escribir una novela, pero puede hacer un trabajo concreto con rapidez y a bajo costo, en una portátil o en un teléfono. Aquí hará lo mismo que cualquier asistente de voz, convertir una orden hablada en una solicitud estructurada. «Wake me up at five am this week», o sea, «despiértame a las cinco esta semana», tiene que convertirse en
 
 ```json
 {"intent": "alarm_set", "slots": [["time", "five am"], ["date", "this week"]]}
@@ -1349,7 +1349,7 @@ table(pd.DataFrame({"English": [row["utt"] for row in shown],
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Russian</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English JSON</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Russian JSON</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">convert current time from g. m. t. to e. s. t.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">конвертировть текущее время со среднего времени по гринвичу в североамериканское восточное время</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;datetime_convert&quot;, &quot;slots&quot;: [[&quot;time_zone&quot;, &quot;g. m. t.&quot;], [&quot;time_zone&quot;, &quot;e. s. t.&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;datetime_convert&quot;, &quot;slots&quot;: [[&quot;time_zone&quot;, &quot;среднего времени по гринвичу&quot;], [&quot;time_zone&quot;, &quot;североамериканское восточное время&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">play lady by kenny roger</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">включи покинула чат клавы коки</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;play_music&quot;, &quot;slots&quot;: [[&quot;song_name&quot;, &quot;lady&quot;], [&quot;artist_name&quot;, &quot;kenny roger&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;play_music&quot;, &quot;slots&quot;: [[&quot;song_name&quot;, &quot;покинула чат&quot;], [&quot;artist_name&quot;, &quot;клавы коки&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">add a lunch with mike</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">добавь обед с михаилом</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;meal_type&quot;, &quot;lunch&quot;], [&quot;person&quot;, &quot;mike&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;meal_type&quot;, &quot;обед&quot;], [&quot;person&quot;, &quot;михаилом&quot;]]}</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">block one hour from ten tomorrow morning</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">выдели один час с десяти завтрашним утром</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;time&quot;, &quot;one hour&quot;], [&quot;time&quot;, &quot;ten&quot;], [&quot;date&quot;, &quot;tomorrow&quot;], [&quot;timeofday&quot;, &quot;morning&quot;]]}</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">{&quot;intent&quot;: &quot;calendar_set&quot;, &quot;slots&quot;: [[&quot;time&quot;, &quot;один час&quot;], [&quot;time&quot;, &quot;десяти&quot;], [&quot;date&quot;, &quot;завтрашним&quot;], [&quot;timeofday&quot;, &quot;утром&quot;]]}</td></tr></tbody></table></div>
 
-La adaptación se nota en la tabla. La canción de Kenny Rogers se ha convertido en una de la cantante rusa Klava Koka, y el campo conserva su nombre en el genitivo que le pone la frase, *клавы коки*. Mike se ha vuelto Mijaíl, y va en instrumental, *михаилом*.
+La adaptación se nota en la tabla. La canción de Kenny Rogers se ha convertido en una de la cantante rusa Klava Koka, y el campo conserva su nombre en genitivo, el caso que pide la frase, *клавы коки*. Mike se ha vuelto Mijaíl, y va en instrumental, *михаилом*.
 
 De modo que el valor de un campo ruso no siempre está en la forma que da el diccionario, y el modelo tiene que copiarlo tal como aparece en la orden. Las órdenes, además, las escribieron personas, erratas incluidas. A *конвертировть* («convertir») le falta una letra.
 
@@ -1409,7 +1409,7 @@ print(score(shown, ['{"intent": "alarm_set", "slots": []}'] * 4))
 
 **El punto de partida, pedirlo con educación.** A un modelo de chat se le puede explicar la tarea en el prompt de sistema, sin entrenarlo: el formato, las 60 intenciones, los 55 tipos de campo y tres ejemplos. Ese prompt ocupa unos cientos de tokens (la cifra exacta sale impresa dos celdas más abajo) y es el mismo para todas las órdenes.
 
-Volver a calcular sus claves y sus valores con cada solicitud sería tirar el trabajo. Los calculamos una vez y cada lote empieza con una copia. Eso es la *caché de prefijos*, que los motores de inferencia como vLLM aplican por su cuenta, por bloques de tokens, siempre que varios prompts empiezan igual. Nuestro `generate` ya acepta un prefijo; así se prepara uno.
+Volver a calcular sus claves y sus valores con cada solicitud sería un desperdicio. Los calculamos una vez y cada lote empieza con una copia. Eso es la *caché de prefijos*, que los motores de inferencia como vLLM aplican por su cuenta, por bloques de tokens, siempre que varios prompts empiezan igual. Nuestro `generate` ya acepta un prefijo; así se prepara uno.
 
 ```python
 def schema_prompt(train_rows):
@@ -1503,7 +1503,7 @@ table(pd.DataFrame(scores), digits=3)
 
 Solo con instrucciones, ninguno de los dos llega a asistente de voz. Los dos escriben JSON válido casi siempre, así que el formato no les da problemas; lo que falla es el contenido. El de 0.6B acierta la intención en menos de la mitad de las órdenes, y los campos, muy pocas veces.
 
-El de 4B acierta muchas más intenciones, pero ni una orden de cada cinco le sale bien del todo, y tarda unas dos veces y media lo que el pequeño. En ruso los dos lo hacen peor.
+El de 4B acierta muchas más intenciones, pero no llega a resolver del todo bien ni una orden de cada cinco, y tarda unas dos veces y media lo que tarda el pequeño. En ruso los dos lo hacen peor.
 
 **LoRA.** Ajustar los 596 millones de parámetros funcionaría, pero AdamW guarda dos números por parámetro, además del parámetro y su gradiente, y un modelo por tarea son muchos modelos. En 2021 un equipo de Microsoft planteó la hipótesis de que el cambio que el ajuste fino le hace a una matriz de pesos tiene un «rango intrínseco» bajo, y propuso aprender solo ese cambio, como producto de dos matrices delgadas<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Referencia 12: Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., &amp; Chen, W. (2021). LoRA: low-rank adaptation of large language models. ICLR 2022.">12</a>]</sup>. Un peso congelado $$W \in \mathbb{R}^{d_{out} \times d_{in}}$$ se convierte en
 
@@ -1515,8 +1515,8 @@ con un rango $$r$$ de 8 o 16, mientras que $$d_{in}$$ y $$d_{out}$$ se cuentan p
 
 Con GPT-3, según el artículo, LoRA «puede dividir por 10 000 el número de parámetros entrenables y por 3 la memoria de GPU necesaria». Y como $$BA$$ se puede sumar a $$W$$ después del entrenamiento, el modelo ajustado va exactamente igual de rápido que el original.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/lora-light.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa partido por r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/lora-dark.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa partido por r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/06/es/lora-light.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa dividido entre r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/06/es/lora-dark.png" width="760" alt="LoRA añade a una matriz congelada un desvío delgado, que es lo único que se entrena. La entrada x pasa por la matriz congelada W, de d_out por d_in, y en paralelo por dos matrices pequeñas que sí se entrenan, A, que la reduce a r números, y B, que la devuelve a d_out. Las dos salidas se suman, la del desvío multiplicada por alfa dividido entre r. B empieza en cero, y por eso al principio el modelo no cambia. Después del entrenamiento, B por A se suma a W y el desvío desaparece" loading="lazy">
 
 ```python
 class LoRA(nn.Module):
@@ -1550,7 +1550,7 @@ def add_lora(model):
 
 Los ejemplos de entrenamiento son turnos de chat sin prompt de sistema. La orden es el mensaje del usuario y el JSON, la respuesta del asistente, seguida de `<|im_end|>` para que el modelo aprenda a callarse. En la pérdida solo cuentan los tokens de la respuesta.
 
-El modelo congelado sigue en números de 16 bits. Las matrices de LoRA, sus gradientes y el estado de AdamW van en 32, y un escalador de gradientes evita que los números de la pasada hacia atrás, que es de 16 bits, se queden en cero de puro pequeños. Damos una sola pasada por las 11 514 órdenes inglesas de entrenamiento, a 32 por paso.
+El modelo congelado sigue en números de 16 bits. Las matrices de LoRA, sus gradientes y el estado de AdamW van en 32, y un escalador de gradientes evita que los números más pequeños de la pasada hacia atrás, que se calcula en 16 bits, se redondeen a cero. Damos una sola pasada por las 11 514 órdenes inglesas de entrenamiento, a 32 por paso.
 
 Esas 32 atraviesan el modelo de ocho en ocho, y sus gradientes se suman antes de dar el paso. El resultado es el mismo, y las órdenes largas no dejan sin memoria a una T4.
 
@@ -1705,9 +1705,9 @@ print("max difference after merging:", f"{difference:.3f}")
 largest logit: 35.3
 max difference after merging: 0.080</code></pre>
 
-Después de la fusión el modelo tiene exactamente tantos parámetros como antes de entrenarlo, y sus logits solo se mueven lo poco que añade redondear a 16 bits los pesos fusionados. El adaptador ya forma parte de ellos y no cuesta ni una multiplicación más.
+Después de la fusión el modelo tiene exactamente tantos parámetros como antes de entrenarlo, y sus logits solo cambian lo poco que introduce el redondeo a 16 bits de los pesos fusionados. El adaptador ya forma parte de ellos y no cuesta ni una multiplicación más.
 
-Repetimos la receta con las órdenes rusas de entrenamiento añadidas, 23 028 en total, y también en una sola pasada.
+Repetimos la receta y añadimos las órdenes rusas de entrenamiento. Son 23 028 entre los dos idiomas, y las recorremos también en una sola pasada.
 
 ```python
 del model
@@ -1750,7 +1750,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/06/es/output-07.png" alt="Con LoRA, el modelo pequeño resuelve muchas más órdenes que el grande con instrucciones. Proporción de órdenes resueltas sin ningún fallo, de las mismas 500 en inglés y en ruso. El modelo de 0.6B con instrucciones llega al 5 y al 1%; el de 4B con instrucciones, al 18 y al 13%; el de 0.6B con LoRA entrenada en inglés, al 64 y al 37%; con LoRA entrenada en los dos idiomas, al 69 y al 61%" loading="lazy">
 
-Las órdenes rusas llevan la nota del ruso casi hasta la del inglés, y el inglés no pierde nada; si acaso, gana un poco. Con unos minutos de entrenamiento en una GPU gratuita, el modelo de 0.6B se acerca así a los del artículo entrenados con los 51 idiomas, que en ruso logran entre un 66,2 y un 69,2% de coincidencias exactas.
+Las órdenes rusas suben la nota del ruso casi hasta la del inglés, y el inglés no pierde nada; si acaso, gana un poco. Con unos minutos de entrenamiento en una GPU gratuita, el modelo de 0.6B se acerca así a los del artículo entrenados con los 51 idiomas, que en ruso logran entre un 66,2 y un 69,2% de coincidencias exactas.
 
 Vale la pena leer los errores que quedan, sobre todo en ruso, donde el valor de un campo es una palabra declinada y hay que copiarla justo en ese caso.
 
@@ -1767,16 +1767,16 @@ table(pd.DataFrame(mistakes[:8]))
 
 Ninguno de estos errores es de gramática. El modelo copia todos los valores en la forma que tienen en la orden, *колбасками*, *москве*, *владивостокскому*. Donde se equivoca es en las etiquetas.
 
-Algunos son errores sin discusión. Король и Шут es un grupo de música, y el modelo lo tomó por una canción; *магазины* («tiendas») tendría que estar marcado como tipo de negocio. Otros son problemas de fronteras. ¿Se pide *пиццу с колбасками*, «una pizza con salchichas», o una pizza y, aparte, un ingrediente?
+Algunos son errores sin discusión. Король и Шут es un grupo de música, y el modelo lo tomó por una canción; *магазины* («tiendas») tendría que estar marcado como tipo de negocio. Otros son dudas sobre dónde termina un campo. ¿Se pide *пиццу с колбасками*, «una pizza con salchichas», o una pizza y, aparte, un ingrediente?
 
-Y en otros la propia referencia es discutible. ¿«У меня встреча в полдень сегодня», «hoy tengo una reunión a mediodía», añade una reunión o pregunta por ella? Y querer saber dónde les compra la ropa a sus hijos la cantante Alla Pugachova, ¿es una ocurrencia o una pregunta sobre un hecho?
+Y en otros la propia referencia es discutible. La frase «У меня встреча в полдень сегодня», «hoy tengo una reunión a mediodía», ¿añade una reunión o pregunta por ella? Y la pregunta de dónde compra la cantante Alla Pugachova la ropa de sus hijos, ¿es una ocurrencia o busca un dato?
 
-Una parte de la distancia entre acertar dos tercios y acertarlo todo es desacuerdo de esta clase, y eso no lo arregla ningún modelo.
+Una parte de la distancia entre acertar dos tercios y acertarlo todo se debe a desacuerdos de esta clase, que ningún modelo va a eliminar.
 
 ## 9. Cuándo conviene uno de estos modelos
 {: id="9-where-these-models-are-the-right-tool"}
 
-Todos los modelos de esta lección son decodificadores, y lo que a estas alturas los distingue es sobre todo cómo gastan la memoria. Por eso, cuando haya que elegir uno, lo primero es leer la configuración.
+Todos los modelos de esta lección son decodificadores, y hoy se distinguen sobre todo por la manera de gastar la memoria. Por eso, cuando haya que elegir uno, lo primero es leer la configuración.
 
 Dos modelos con el mismo número de parámetros pueden necesitar cantidades muy distintas de memoria por conversación. Cuente las cabezas de clave y valor, el tamaño de la cabeza y las capas locales, como hicimos en la sección 3, y sabrá cuántos usuarios y cuánto contexto caben en su GPU antes de descargar un solo peso.
 
@@ -1784,13 +1784,13 @@ La lección 8 hace esa cuenta para una T4 y añade la atención latente de DeepS
 
 Para un trabajo concreto con un formato fijo, como extraer datos, dirigir solicitudes, clasificar con una explicación o convertir un texto en una llamada a su propia API, lo más barato que funciona es un modelo pequeño con LoRA.
 
-Aquí le ganó a un modelo siete veces mayor al que solo le habíamos explicado la tarea con palabras, y la versión rusa del trabajo la aprendió con unos minutos de ejemplos.
+Aquí superó a un modelo siete veces mayor, al que solo le habíamos explicado la tarea con palabras, y aprendió la versión rusa del trabajo con unos minutos de ejemplos.
 
 El adaptador ocupa unas decenas de megabytes. Con un solo modelo base en memoria se pueden atender muchos trabajos cambiando de adaptador, y una vez fusionado va tan rápido como el modelo base.
 
 En todo lo que pida conocimientos o razonamiento abierto, el tamaño importa más que cualquier truco de esta lección. Un modelo de 0.6B sabe lo que cabe en 600 millones de números, y el modo de pensamiento compra aciertos con tokens, que en un problema largo se cuentan por miles.
 
-Los trucos ya vienen puestos, y pocas veces le tocará elegirlos. Casi todos los modelos nuevos comparten claves y valores entre las cabezas de consulta, con grupos o, en los de DeepSeek, comprimiéndolos. QK-norm es frecuente, y las capas locales van ganando terreno.
+Estos trucos ya vienen incorporados, y pocas veces tendrá que elegirlos. Casi todos los modelos nuevos comparten claves y valores entre las cabezas de consulta, por grupos o, en los de DeepSeek, con una versión comprimida. QK-norm es frecuente, y las capas locales van ganando terreno.
 
 Dos asuntos han quedado para más adelante. gpt-oss y dos de los Qwen3, 30B-A3B y 235B-A22B, son mezclas de expertos, que con cada token gastan solo una fracción de sus parámetros, y de eso trata la lección 7. El contexto largo, y con él las bases de RoPE de cien millones que vimos debajo de la tabla de la sección 1, es el tema de la lección 9.
 

@@ -5,7 +5,7 @@ permalink: /es/blog/2026/transformers-from-scratch-02-transformer/
 title: "Un Transformer desde cero en PyTorch"
 date: 2025-07-03 11:00:00
 last_updated: 2026-11-02
-description: "Escribimos línea por línea el modelo de 2017, de la atención y las máscaras al codificador y el decodificador, y lo comparamos con modelos de verdad."
+description: "Escribimos línea por línea el modelo de 2017, de la atención y las máscaras al codificador y el decodificador, y lo comparamos con modelos reales."
 tags: [transformers-from-scratch, attention, pytorch, nlp, deep-learning]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/02/es/cover.png
@@ -18,39 +18,39 @@ toc:
 
 <p class="tfs-links"><strong>Transformers desde cero hasta producción</strong> · lección 2 de 10 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-02-the-transformer">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/02_transformer.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">código en GitHub</a></p>
 
-GPT-4o, Llama 3 y DeepSeek-V3 son obra de empresas distintas, se entrenaron con datos distintos y en tamaño se llevan órdenes de magnitud. Los que se dejan abrir son por dentro lo mismo, un solo bloque apilado muchas veces. Estos son cuatro modelos reales dibujados a escala, junto al que vamos a construir en esta lección:
+GPT-4o, Llama 3 y DeepSeek-V3 son obra de empresas distintas, se entrenaron con datos distintos y sus tamaños difieren en varios órdenes de magnitud. Por dentro, los que se han publicado son iguales, un mismo bloque apilado muchas veces. Estos son cuatro modelos reales dibujados a escala, junto al que vamos a construir en esta lección:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/hero-light.png" width="760" alt="Cinco Transformers a la misma escala; el nuestro es el diminuto de la izquierda. El ancho es d_model y el alto, el número de capas. Al lado del nuestro están opus-mt-en-ru, GPT-2, Llama 3.1 8B y DeepSeek-V3" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/hero-dark.png" width="760" alt="Cinco Transformers a la misma escala; el nuestro es el diminuto de la izquierda. El ancho es d_model y el alto, el número de capas. Al lado del nuestro están opus-mt-en-ru, GPT-2, Llama 3.1 8B y DeepSeek-V3" loading="lazy">
 
-El bloque viene de un artículo de 2017 con un título famoso, [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) (Vaswani et al.). De chatbots no decía una palabra. Hablaba de traducir del inglés al alemán y al francés, y su modelo, el **Transformer**, superó a todos los sistemas de traducción publicados hasta entonces.
+El bloque viene de un artículo de 2017 con un título famoso, [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) (Vaswani et al.). No decía una palabra de chatbots. Hablaba de traducir del inglés al alemán y al francés, y su modelo, el **Transformer**, superó a todos los sistemas de traducción publicados hasta entonces.
 
-Del inglés al alemán le bastó con la menor de sus dos versiones, entrenada doce horas en ocho GPU.
+En la traducción del inglés al alemán lo consiguió incluso la menor de sus dos versiones, tras doce horas de entrenamiento en ocho GPU.
 
-La traducción es además el mejor sitio para entender por qué el bloque está hecho como está. Esta es la frase que nos acompañará todo el curso:
+La traducción es además el mejor ejemplo para entender por qué el bloque está hecho como está. Esta es la frase que nos acompañará todo el curso:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/agreement-light.png" width="540" alt="Un solo «she» decide tres formas femeninas. Al traducir al ruso «The researcher said she was exhausted.», tres palabras van en femenino por culpa de «she»: Исследовательница, сказала, вымоталась" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/agreement-dark.png" width="540" alt="Un solo «she» decide tres formas femeninas. Al traducir al ruso «The researcher said she was exhausted.», tres palabras van en femenino por culpa de «she»: Исследовательница, сказала, вымоталась" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/agreement-light.png" width="540" alt="Un solo «she» decide tres formas femeninas. Al traducir al ruso «The researcher said she was exhausted.», tres palabras van en femenino a causa de «she»: Исследовательница, сказала, вымоталась" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/agreement-dark.png" width="540" alt="Un solo «she» decide tres formas femeninas. Al traducir al ruso «The researcher said she was exhausted.», tres palabras van en femenino a causa de «she»: Исследовательница, сказала, вымоталась" loading="lazy">
 
 El inglés no marca el género ni en *researcher*, ni en *said*, ni en *exhausted*. El ruso lo marca en las tres palabras, y el español en dos, «investigadora» y «agotada», porque «dijo» vale igual para él que para ella. Para escribir la primera palabra, *Исследовательница* («investigadora»), el traductor ya necesita ese *she* que en la frase inglesa viene más adelante, y del mismo *she* dependen las terminaciones de *сказала* («dijo») y *вымоталась* («quedó agotada»).
 
-Los primeros traductores neuronales leían la frase palabra por palabra y apretujaban en un solo vector de tamaño fijo todo lo que pudieran necesitar más tarde.
+Los primeros traductores neuronales leían la frase palabra por palabra y comprimían en un solo vector de tamaño fijo todo lo que pudieran necesitar más tarde.
 
-En el Transformer cada palabra mira directamente a cualquier otra, por lejos que esté. El mecanismo se llama **atención**, y en esta lección vamos a construirlo línea por línea, junto con el Transformer que lo rodea.
+En el Transformer cada palabra puede mirar directamente a cualquier otra, por lejos que esté. El mecanismo se llama **atención**, y en esta lección vamos a construirlo línea por línea, junto con el Transformer que lo rodea.
 
 **Qué vamos a hacer**
 
 1. Leer los planos de modelos reales: GPT-2, Llama 3, DeepSeek-V3 y opus-mt-en-ru, el traductor con el que competiremos en la lección 4.
 2. Construir la atención a partir de su fórmula, entender por qué se divide entre $$\sqrt{d_k}$$ y compararla con la de PyTorch.
 3. Añadir lo que convierte la atención en un Transformer: máscaras, varias cabezas, el orden de las palabras, capas feed-forward, conexiones residuales y normalización.
-4. Montar el modelo del artículo de 2017, con su codificador y su decodificador, y ponerlo a prueba. Antes de entrenarlo, su pérdida coincide con una fórmula (en cuanto se entiende qué está haciendo), y con un poco de entrenamiento el modelo se aprende de memoria un lote de frases.
+4. Montar el modelo del artículo de 2017, con su codificador y su decodificador, y ponerlo a prueba. Antes de entrenarlo, su pérdida coincide con una fórmula (una vez que se entiende qué hace el modelo), y con un poco de entrenamiento se aprende de memoria un lote de frases.
 
 **Qué hace falta**: el tokenizador y los datos de la lección 1, que el notebook descarga solo. Ayuda saber algo de PyTorch (tensores, `nn.Module`), aunque cada paso se explica. Basta con una CPU, y el notebook termina en unos minutos.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -93,7 +93,7 @@ print("device:", device)
 
 <pre class="tfs-printed" markdown="0"><code>device: cpu</code></pre>
 
-En la lección 1 dejamos en el Hub de Hugging Face el tokenizador y los datos ya repartidos. Ahora necesitamos el tokenizador y, para algunos experimentos, las frases de validación:
+En la lección 1 publicamos en el Hub de Hugging Face el tokenizador y los datos, ya repartidos en entrenamiento, validación y prueba. Ahora necesitamos el tokenizador y, para algunos experimentos, las frases de validación:
 
 ```python
 tokenizer_path = hf_hub_download("xmarva/tfs-bpe-en-ru-16k", "tokenizer.json")
@@ -142,7 +142,7 @@ n_head = 12
 vocab_size = 50257
 n_positions = 1024</code></pre>
 
-Cada laboratorio bautiza las cosas a su manera. Lo que en GPT-2 se llama `n_embd` es `hidden_size` en Llama y `d_model` en Marian. (Marian es el programa de traducción con el que se hizo opus-mt-en-ru.) Dos funciones cortas lo reúnen todo en una tabla con la notación del curso: `row` compone una fila y `blueprint` busca cada número en la configuración, se llame allí como se llame.
+Cada laboratorio nombra las cosas a su manera. Lo que en GPT-2 se llama `n_embd` es `hidden_size` en Llama y `d_model` en Marian. (Marian es el programa de traducción con el que se hizo opus-mt-en-ru.) Dos funciones cortas lo reúnen todo en una tabla con la notación del curso: `row` compone una fila y `blueprint` busca cada número en la configuración, sea cual sea el nombre que tenga allí.
 
 ```python
 def row(model, layers, d_model, heads, d_ff, vocabulary, note=""):
@@ -185,7 +185,7 @@ def blueprint(name, config):
     return row(name, layers, d_model, heads, d_ff, config["vocab_size"], note)
 ```
 
-El nuestro también tiene su fila, y sus dimensiones se fijan aquí, junto a la tabla que lo compara con los demás. `D_MODEL` es la anchura con la que en la lección 1 calculamos cuánto cuesta la tabla de embeddings. La primera fila es el modelo base del artículo de 2017, copiado de su tabla 3.
+Nuestro modelo también tiene su fila, y sus dimensiones se fijan aquí, junto a la tabla que lo compara con los demás. `D_MODEL` es la anchura con la que en la lección 1 calculamos cuánto cuesta la tabla de embeddings. La primera fila es el modelo base del artículo de 2017, copiado de su tabla 3.
 
 ```python
 D_MODEL = 256
@@ -210,9 +210,9 @@ Leamos la tabla columna por columna.
 - **layers**, las capas: cuántos bloques hay apilados. Los traductores (el modelo de 2017, opus-mt-en-ru y el nuestro) tienen dos pilas, un **codificador** que lee la frase original y un **decodificador** que escribe la traducción. GPT-2, Llama y DeepSeek se quedan solo con el decodificador, porque su trabajo es continuar un texto.
 - **d_model**: la longitud del vector que representa a cada token en su camino por el modelo.
 - **heads** y **d_ff**: el número de cabezas de atención y la anchura de la capa feed-forward; las dos cosas se explican más abajo.
-- **note**, la nota: DeepSeek-V3 sustituye la mayoría de las capas feed-forward por una *mezcla de expertos*, muchas capas de ese tipo de las que cada token usa solo unas pocas. De cambios así trata la lección 5, y ninguno toca el esqueleto.
+- **note**, la nota: DeepSeek-V3 sustituye la mayoría de las capas feed-forward por una *mezcla de expertos*, muchas capas de ese tipo de las que cada token usa solo unas pocas. La lección 5 trata de cambios como este; el esqueleto sigue siendo el mismo.
 
-Compare las filas de los otros dos traductores. opus-mt-en-ru, el modelo al que intentaremos ganar, tiene exactamente la forma del modelo base de 2017. En tres años de progreso cambiaron los datos y la manera de entrenar, y los planos se quedaron como estaban. Nuestro modelo los copia con todas las medidas a la mitad, y así queda lo bastante pequeño para entrenarlo en la lección 3 con una GPU gratuita.
+Compare las filas de los otros dos traductores. opus-mt-en-ru, el modelo que intentaremos superar, tiene exactamente la forma del modelo base de 2017. En tres años de progreso cambiaron los datos y la manera de entrenar, pero los planos quedaron como estaban. Nuestro modelo sigue esos planos con todas las dimensiones a la mitad, y así es lo bastante pequeño para entrenarlo en la lección 3 con una GPU gratuita.
 
 ## 2. El modelo entero, de un vistazo
 {: id="2-the-plan"}
@@ -226,14 +226,14 @@ El **codificador** (en verde azulado) lee la frase inglesa. Cada token se convie
 
 El **decodificador** (en rosa) escribe la frase rusa token a token. Sus capas tienen una parte más, la *atención cruzada*, con la que lee la salida del codificador, llamada **memoria**.
 
-Arriba del todo, la misma matriz de embeddings que convirtió los tokens en vectores hace el camino inverso y le da una puntuación a cada token del vocabulario. La más alta es la apuesta del modelo para el token siguiente.
+Arriba del todo, la misma matriz de embeddings que convirtió los tokens en vectores hace el camino inverso y le da una puntuación a cada token del vocabulario. La puntuación más alta señala el token que, según el modelo, viene a continuación.
 
 ## 3. De los tokens a los vectores
 {: id="3-from-tokens-to-vectors"}
 
-Con los identificadores de los tokens (los *ids* del código) no se puede hacer aritmética. El 5000 no es «mayor» que el 50 en ningún sentido útil, y dos números vecinos no son parientes. Por eso a cada token se le asigna un vector de `D_MODEL` números, una fila de la **matriz de embeddings** $$E \in \mathbb{R}^{\lvert\mathcal{V}\rvert \times d_{\text{model}}}$$, que es la tabla de la lección anterior y tiene tantas filas como tokens hay en el vocabulario.
+Con los identificadores de los tokens (los *ids* del código) no se puede hacer aritmética. El 5000 no es «mayor» que el 50 en ningún sentido útil, y que dos números sean vecinos no significa que sus tokens se parezcan. Por eso a cada token se le asigna un vector de `D_MODEL` números, una fila de la **matriz de embeddings** $$E \in \mathbb{R}^{\lvert\mathcal{V}\rvert \times d_{\text{model}}}$$, que es la tabla de la lección anterior y tiene tantas filas como tokens hay en el vocabulario.
 
-Al principio las filas son aleatorias. El entrenamiento las va moviendo, y los tokens que se usan de forma parecida acaban con vectores parecidos. Así puede llegar un modelo a tratar como parientes *сказал* («dijo», de un hombre) y *сказала* («dijo», de una mujer), aunque de entrada no vea en ellos más que dos números cualesquiera.
+Al principio las filas son aleatorias. El entrenamiento las va moviendo, y los tokens que se usan de forma parecida acaban con vectores parecidos. Así puede llegar un modelo a relacionar *сказал* («dijo», de un hombre) con *сказала* («dijo», de una mujer), aunque para él no sean más que dos números distintos.
 
 Nuestra frase convertida en identificadores, es decir, en números de fila de $$E$$:
 
@@ -266,15 +266,15 @@ print("looking up rows = multiplying by one-hot vectors")
 <pre class="tfs-printed" markdown="0"><code>vectors: (1, 9, 256)
 looking up rows = multiplying by one-hot vectors</code></pre>
 
-Fíjese en la inicialización, con números aleatorios de desviación típica $$d_{\text{model}}^{-1/2}$$ en lugar de los que PyTorch pone por defecto. La razón está en lo más alto de la arquitectura.
+Fíjese en la inicialización, con números aleatorios de desviación estándar $$d_{\text{model}}^{-1/2}$$ en lugar de los que PyTorch usa por defecto. La razón está en el extremo superior de la arquitectura.
 
 El artículo usa dos veces la misma matriz $$E$$, abajo como embedding y arriba como capa de salida, donde la puntuación del token $$j$$ es el producto escalar del vector final del decodificador, $$\mathbf{h}$$, por la fila $$\mathbf{e}_j$$:
 
 $$z_j = \mathbf{h} \cdot \mathbf{e}_j = \sum_{i=1}^{d_{\text{model}}} h_i\, e_{ji}.$$
 
-El vector final tiene $$d_{\text{model}}$$ componentes de tamaño cercano a 1. Si se suman $$d_{\text{model}}$$ términos aleatorios, cada uno con varianza $$1/d_{\text{model}}$$, la varianza de la suma queda cerca de 1, así que las puntuaciones empiezan siendo pequeñas y parecidas. Es lo que conviene, porque un modelo que no sabe nada debería dudar de todo. En la sección 11 pondremos a prueba esta predicción, y habrá sorpresa.
+El vector final tiene $$d_{\text{model}}$$ componentes de tamaño cercano a 1. Si se suman $$d_{\text{model}}$$ términos aleatorios, cada uno con varianza $$1/d_{\text{model}}$$, la varianza de la suma queda cerca de 1, así que las puntuaciones empiezan siendo pequeñas y parecidas. Es lo que conviene, porque un modelo que no sabe nada debería dudar de todo. En la sección 11 pondremos a prueba esta predicción y nos llevaremos una sorpresa.
 
-Abajo, esas mismas filas de números pequeños se juntan con las señales de posición de la sección 8, cuyos valores llegan hasta 1. La posición taparía el significado, y para evitarlo el artículo multiplica los embeddings por $$\sqrt{d_{\text{model}}}$$:
+Abajo, a esas mismas filas de números pequeños se les suman las señales de posición de la sección 8, cuyos valores llegan hasta 1. La posición taparía el significado, y para evitarlo el artículo multiplica los embeddings por $$\sqrt{d_{\text{model}}}$$:
 
 ```python
 entries = vectors.flatten().detach()  # every number of the sentence's 9 vectors
@@ -295,7 +295,7 @@ print("std of the entries:", round(entries.std().item(), 3))
 print("after scaling:     ", round(scaled.std().item(), 3))
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/es/output-02.png" alt="Los valores de los embeddings antes y después de multiplicarlos. Arriba, las filas de E recién inicializadas, apretadas en torno a cero; abajo, multiplicadas por √d_model, se reparten casi todas entre −3 y 3, y una franja violeta entre −1 y 1 marca el tamaño de las señales de posición" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/es/output-02.png" alt="Los valores de los embeddings antes y después de multiplicarlos. Arriba, las filas de E recién inicializadas, concentradas en torno a cero; abajo, multiplicadas por √d_model, se reparten casi todas entre −3 y 3, y una franja violeta entre −1 y 1 marca el tamaño de las señales de posición" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>std of the entries: 0.064
 after scaling:      1.024</code></pre>
@@ -303,12 +303,12 @@ after scaling:      1.024</code></pre>
 ## 4. La atención
 {: id="4-attention"}
 
-La atención es una manera de buscar que no se queda con una sola respuesta. Un diccionario de Python compara la consulta con sus claves, da con la que coincide exactamente y devuelve su valor. La atención compara la consulta con *todas* las claves, le pone a cada una un peso según lo bien que encaje y devuelve una mezcla ponderada de todos los valores:
+La atención es una manera de buscar que no se queda con una sola respuesta. Un diccionario de Python compara la consulta con sus claves, encuentra la que coincide exactamente y devuelve su valor. La atención compara la consulta con *todas* las claves, asigna a cada una un peso según lo bien que encaje y devuelve una mezcla ponderada de todos los valores:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/lookup-light.png" width="760" alt="Cómo busca un diccionario y cómo busca la atención. El diccionario de Python devuelve el valor de la única clave que coincide con la consulta; la atención compara el vector de la consulta con el de cada clave, convierte las puntuaciones en los pesos 0,14, 0,28 y 0,58 y devuelve los valores mezclados en esa proporción" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/lookup-dark.png" width="760" alt="Cómo busca un diccionario y cómo busca la atención. El diccionario de Python devuelve el valor de la única clave que coincide con la consulta; la atención compara el vector de la consulta con el de cada clave, convierte las puntuaciones en los pesos 0,14, 0,28 y 0,58 y devuelve los valores mezclados en esa proporción" loading="lazy">
 
-Una mezcla así se puede aprender. El diccionario encuentra la clave o no la encuentra, y entre una cosa y otra no hay nada que ajustar. Los pesos de la atención, en cambio, varían poco cuando los vectores varían poco, y el entrenamiento puede ir empujando cada consulta, cada clave y cada valor hacia donde la traducción mejora.
+Una mezcla así se puede aprender. El diccionario encuentra la clave o no la encuentra, y entre una cosa y otra no hay nada que ajustar. Los pesos de la atención, en cambio, cambian de forma gradual cuando los vectores cambian un poco, y así el entrenamiento puede ajustar cada consulta, cada clave y cada valor en la dirección que mejora la traducción.
 
 En un Transformer cada token hace los tres papeles a la vez. Su vector se multiplica por tres matrices aprendidas, y de ahí salen una **consulta** (qué busca), una **clave** (cómo se lo puede encontrar) y un **valor** (qué entrega a quien lo encuentra):
 
@@ -317,7 +317,7 @@ En un Transformer cada token hace los tres papeles a la vez. Su vector se multip
 
 ¿Por qué tres vectores, si el token es uno? Porque una cosa es lo que *сказала* necesita (el sujeto, su género), otra lo que ofrece a los demás (un verbo en pasado) y otra lo que les entrega.
 
-Con una matriz para cada papel, el modelo puede darles forma por separado.
+Con una matriz para cada papel, el modelo puede ajustar los tres por separado.
 
 El cálculo entero cabe en un dibujo:
 
@@ -333,7 +333,7 @@ $$\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^\t
 - $$Q K^\top$$, de forma $$(T_q, T_k)$$: el producto escalar de cada consulta con cada clave, todos de una vez. Si sale grande, los dos vectores apuntan hacia el mismo lado, o sea, encajan bien.
 - $$\sqrt{d_k}$$ mantiene las puntuaciones en un rango donde el softmax todavía funciona bien; la sección 5 explica por qué.
 - $$M$$, la **máscara**, vale $$0$$ donde está permitido mirar y $$-\infty$$ donde no lo está (sección 6).
-- $$\operatorname{softmax}$$, aplicado a cada fila, convierte las puntuaciones en pesos. Primero calcula la exponencial de cada una, con lo que todas quedan positivas y las diferencias se estiran, y luego divide entre la suma para que cada fila sume 1:
+- $$\operatorname{softmax}$$, aplicado a cada fila, convierte las puntuaciones en pesos. Primero calcula la exponencial de cada una, con lo que todas quedan positivas y las diferencias se amplían, y luego divide entre la suma para que cada fila sume 1:
   $$\operatorname{softmax}(\mathbf{s})_i = e^{s_i} / \sum_j e^{s_j}$$.
 - El resultado, de forma $$(T_q, d_v)$$: para cada consulta, una media ponderada de los valores.
 
@@ -360,7 +360,7 @@ Los productos escalares son $$1$$, $$2$$ y $$3$$; divididos entre $$\sqrt 2$$ da
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-La atención mezcla. Hasta la clave que peor encaja pone algo de su valor en el resultado.
+La atención mezcla. Hasta la clave que peor encaja aporta al resultado algo de su valor.
 </div>
 
 La función general es la fórmula escrita línea por línea. Las entradas pueden llevar delante cualquier número de dimensiones (un lote de frases, varias cabezas); las dos últimas son siempre las posiciones y los componentes del vector, y por eso la transposición intercambia justo esas dos, `-2` y `-1`.
@@ -375,7 +375,7 @@ def attention(q, k, v, mask=None):
     return weights @ v, weights  # (..., T_q, d_v), and the weights for plotting
 ```
 
-PyTorch trae su propia versión, `F.scaled_dot_product_attention`, que es más rápida y gasta menos memoria (en la lección 5 nos pasaremos a ella). El resultado es el mismo. Para comprobarlo, comparamos las dos con tensores aleatorios de un tamaño realista y una máscara que oculta algunas posiciones:
+PyTorch trae su propia versión, `F.scaled_dot_product_attention`, que es más rápida y gasta menos memoria (la usaremos a partir de la lección 5). El resultado es el mismo. Para comprobarlo, comparamos las dos con tensores aleatorios de un tamaño realista y una máscara que oculta algunas posiciones:
 
 ```python
 q = torch.randn(2, 4, 7, 64)  # (batch, heads, positions, d_k)
@@ -404,18 +404,18 @@ En la **atención cruzada** las consultas vienen del lado ruso, y las claves y l
 ## 5. Por qué se divide entre $$\sqrt{d_k}$$
 {: id="5-why-divide-by-sqrtd_k"}
 
-Supongamos que los componentes de una consulta $$\mathbf{q}$$ y de una clave $$\mathbf{k}$$ son independientes, con media 0 y varianza 1. (En un modelo de verdad lo son solo a grandes rasgos, pero lo que nos interesa es cómo crecen las cosas con $$d_k$$.) El producto escalar de las dos es una suma de $$d_k$$ términos independientes, y las varianzas de términos independientes se suman:
+Supongamos que los componentes de una consulta $$\mathbf{q}$$ y de una clave $$\mathbf{k}$$ son independientes, con media 0 y varianza 1. (En un modelo de verdad lo son solo a grandes rasgos, pero lo que nos interesa es cómo crecen los valores con $$d_k$$.) El producto escalar de los dos vectores es una suma de $$d_k$$ términos independientes, y las varianzas de términos independientes se suman:
 
 $$\operatorname{Var}(\mathbf{q} \cdot \mathbf{k}) = \sum_{i=1}^{d_k} \operatorname{Var}(q_i k_i)
 = \sum_{i=1}^{d_k} \mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = d_k.$$
 
-Las puntuaciones, por tanto, se dispersan como $$\sqrt{d_k}$$, y cuanto más ancha es la cabeza, más grandes salen. El softmax las pasa por una exponencial, que agranda todavía más las diferencias, y casi todo el peso acaba en una sola clave. Entonces el aprendizaje se atasca, porque la derivada de la salida $$p_i$$ del softmax respecto a una puntuación $$s_j$$ es
+Las puntuaciones, por tanto, tienen una dispersión que crece como $$\sqrt{d_k}$$, y son más grandes cuanto más ancha es la cabeza. El softmax las pasa por una exponencial, que agranda todavía más las diferencias, y casi todo el peso acaba en una sola clave. Entonces el aprendizaje se atasca, porque la derivada de la salida $$p_i$$ del softmax respecto a una puntuación $$s_j$$ es
 
 $$\frac{\partial p_i}{\partial s_j} = p_i\,(\delta_{ij} - p_j),$$
 
-donde $$\delta_{ij}$$ vale 1 cuando $$i = j$$ y 0 en los demás casos. Si una $$p$$ ronda el 1 y las demás el 0, todas estas derivadas quedan cerca de 0. A las puntuaciones deja de llegarles gradiente, y las consultas y las claves dejan de aprender. Al dividir entre $$\sqrt{d_k}$$, la varianza vuelve a ser 1, tenga la cabeza la anchura que tenga.
+donde $$\delta_{ij}$$ vale 1 cuando $$i = j$$ y 0 en los demás casos. Si una $$p$$ está cerca de 1 y las demás cerca de 0, todas estas derivadas quedan cerca de 0. El gradiente deja de llegar a las puntuaciones, y las consultas y las claves dejan de aprender. Al dividir entre $$\sqrt{d_k}$$, la varianza vuelve a ser 1, sea cual sea la anchura de la cabeza.
 
-Comprobemos las dos afirmaciones. Para cinco anchuras de cabeza tomamos 2000 consultas aleatorias con 16 claves aleatorias cada una, medimos la varianza de las puntuaciones y miramos cómo reparte el softmax el peso entre las claves, con la división y sin ella. Para ver la forma típica, ordenamos de mayor a menor los 16 pesos de cada consulta y sacamos la media de todas las consultas:
+Comprobemos las dos afirmaciones. Para cinco anchuras de cabeza tomamos 2000 consultas aleatorias con 16 claves aleatorias cada una, medimos la varianza de las puntuaciones y miramos cómo reparte el softmax el peso entre las claves, con la división y sin ella. Para ver la forma típica, ordenamos de mayor a menor los 16 pesos de cada consulta y calculamos la media de todas las consultas:
 
 ```python
 def sorted_weights(scores):
@@ -451,7 +451,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/02/es/output-03.png" alt="Los pesos de la atención, con la división y sin ella. Arriba, sin dividir: con d_k = 4 el peso mayor pasa un poco de 0,4, con 64 supera 0,8 y con 1024 se lo lleva casi todo. Abajo, divididos entre √d_k: la misma bajada suave en las tres anchuras" loading="lazy">
 
-Sin la división (arriba), cuanto más ancha es la cabeza, más se lleva la puntuación mayor, hasta que la atención deja de mezclar y se queda con una sola clave. Con ella (abajo), los pesos conservan la misma forma en todas las anchuras. En números:
+Sin la división (arriba), cuanto más ancha es la cabeza, más peso se lleva la puntuación mayor, hasta que la atención deja de mezclar y se queda con una sola clave. Con ella (abajo), los pesos conservan la misma forma en todas las anchuras. En números:
 
 ```python
 rows = []
@@ -469,18 +469,18 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">d_k</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">variance of q·k</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">top weight, raw</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">top weight, ÷ √d_k</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.23</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16.35</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">63.05</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">253.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.92</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">998.28</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.24</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Cuando $$d_k$$ pasa de 4 a 1024, la varianza de las puntuaciones crece al mismo paso, como decía la cuenta. El peso mayor, si no se divide, sube de 0,43 a 0,96; si se divide, se queda entre 0,23 y 0,25.</p>
+<p class="takeaway" markdown="1">Cuando $$d_k$$ pasa de 4 a 1024, la varianza de las puntuaciones crece en la misma proporción, como predecía el cálculo. El peso mayor, si no se divide, sube de 0,43 a 0,96; si se divide, se queda entre 0,23 y 0,25.</p>
 
 Nuestras cabezas tienen $$d_k = 64$$, igual que las del artículo de 2017.
 
 ## 6. Las máscaras
 {: id="6-masks"}
 
-La atención deja que cada posición mire a todas las demás. Dos de esas miradas hay que prohibirlas.
+La atención deja que cada posición mire a todas las demás. Hay dos tipos de miradas que debemos prohibir.
 
 **El relleno.** Las frases de un lote tienen longitudes distintas y un tensor tiene que ser rectangular, así que las más cortas se completan con el token `<pad>`.
 
-Ese relleno no es texto, y nadie debería prestarle atención. Formemos un lote con tres frases, una corta, una larga y la nuestra:
+Ese relleno no es texto, y ninguna posición debería prestarle atención. Formemos un lote con tres frases, una corta, una larga y la nuestra:
 
 ```python
 def pad_batch(sequences):
@@ -509,7 +509,7 @@ for ids in src.tolist():
 
 Por eso, durante el entrenamiento, la posición $$t$$ solo puede mirar las posiciones hasta $$t$$. Si viera más allá, el modelo aprendería a copiar la palabra siguiente en lugar de predecirla.
 
-Las dos reglas se escriben en la máscara $$M$$ de la fórmula, que se suma a las puntuaciones antes del softmax. Donde está permitido mirar, $$M$$ vale $$0$$ y no cambia nada. Donde está prohibido, $$M$$ vale $$-\infty$$, y como $$e^{-\infty} = 0$$, el softmax le da a esa posición un peso de cero exacto y lo reparte todo entre las demás:
+Las dos reglas se escriben en la máscara $$M$$ de la fórmula, que se suma a las puntuaciones antes del softmax. Donde está permitido mirar, $$M$$ vale $$0$$ y no cambia nada. Donde está prohibido, $$M$$ vale $$-\infty$$, y como $$e^{-\infty} = 0$$, el softmax le da a esa posición un peso exactamente igual a cero y reparte todo el peso entre las demás:
 
 ```python
 scores = torch.tensor([2.0, 0.5, 1.0, 1.0])
@@ -537,7 +537,7 @@ def causal_mask(length, device=None):
     return upper[None, None, :, :]  # (1, 1, T, T): row t may look at columns 0..t
 ```
 
-Esta es la máscara de relleno de nuestro lote. Cualquier consulta puede mirar las claves en violeta intenso, y ninguna las pálidas, que son `<pad>`.
+Esta es la máscara de relleno de nuestro lote. Cualquier consulta puede mirar las claves en violeta intenso, y ninguna puede mirar las pálidas, que son `<pad>`.
 
 ```python
 batch_tokens = []
@@ -577,7 +577,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/02/es/output-05.png" alt="La máscara causal prohíbe mirar adelante. Una escalera violeta: cada token ruso, en su fila, ve los tokens anteriores y se ve a sí mismo; los que vienen después están en gris" loading="lazy">
 
-Para saber si las máscaras cumplen, hacemos dos comprobaciones con una atención que todavía no tiene proyecciones ni cabezas. Las consultas, las claves y los valores son los propios embeddings escalados, y a las máscaras les quitamos la dimensión de las cabezas. Con la máscara de relleno, la frase corta da exactamente la misma salida dentro del lote, con todo su relleno, que a solas y sin él:
+Para saber si las máscaras cumplen su función, hacemos dos comprobaciones con una atención que todavía no tiene proyecciones ni cabezas. Las consultas, las claves y los valores son los propios embeddings escalados, y a las máscaras les quitamos la dimensión de las cabezas. Con la máscara de relleno, la frase corta da exactamente la misma salida dentro del lote, con todo su relleno, que a solas y sin él:
 
 ```python
 x = embedding(src) * math.sqrt(D_MODEL)  # (3, T, d_model)
@@ -618,7 +618,7 @@ print("earlier positions can't see the change; the last one can")
 ## 7. Varias cabezas
 {: id="7-several-heads"}
 
-Una atención le da a cada posición una sola media ponderada, es decir, una sola manera de repartir la mirada. Pero una palabra suele necesitar varias cosas a la vez. A *сказала* le hacen falta el sujeto y su género, el tiempo verbal de *said* y la palabra que está traduciendo, y todo eso puede encontrarse en sitios distintos de la frase.
+Con una sola atención, cada posición recibe una sola media ponderada, es decir, reparte su atención de una sola manera. Pero una palabra suele necesitar varias cosas a la vez. El verbo *сказала* necesita el sujeto y su género, el tiempo verbal de *said* y la palabra que está traduciendo, y todo eso puede encontrarse en sitios distintos de la frase.
 
 El artículo lo resuelve con la **atención multicabeza**, $$h$$ atenciones en paralelo, cada una con proyecciones propias para que pueda aprender su manera de mirar:
 
@@ -632,7 +632,7 @@ $$\operatorname{head}_i = \operatorname{Attention}(X W_i^Q,\ X W_i^K,\ X W_i^V),
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-Cada cabeza trabaja en un espacio más pequeño, de $$d_k = d_{\text{model}} / h$$ componentes, y todas juntas cuestan más o menos lo mismo que una sola atención a todo lo ancho. El modelo se lleva varios patrones al precio de uno.
+Cada cabeza trabaja en un espacio más pequeño, de $$d_k = d_{\text{model}} / h$$ componentes, y todas juntas cuestan más o menos lo mismo que una sola atención con la anchura completa. El modelo obtiene varios patrones por el precio de uno.
 </div>
 
 En el código nadie guarda $$h$$ matrices pequeñas por separado. Una sola proyección grande calcula las consultas de todas las cabezas a la vez, y el resultado se corta en $$h$$ rebanadas de $$d_k$$ componentes:
@@ -640,7 +640,7 @@ En el código nadie guarda $$h$$ matrices pequeñas por separado. Una sola proye
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/heads-light.png" width="760" alt="Atención con cuatro cabezas. Los 256 números de cada posición se reparten entre 4 cabezas de 64; cada cabeza calcula la atención sobre su rebanada, y los resultados se concatenan y se mezclan con W^O" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/heads-dark.png" width="760" alt="Atención con cuatro cabezas. Los 256 números de cada posición se reparten entre 4 cabezas de 64; cada cabeza calcula la atención sobre su rebanada, y los resultados se concatenan y se mezclan con W^O" loading="lazy">
 
-El corte solo cambia la forma del tensor, y aun así es la línea menos intuitiva de todo el modelo. Conviene verlo con números que se puedan seguir. Tomamos dos tokens de ocho componentes cada uno, numerados del 0 al 15, y los repartimos entre dos cabezas de cuatro.
+El corte solo cambia la forma del tensor, pero es la línea menos intuitiva de todo el modelo. Conviene verlo con números que se puedan seguir. Tomamos dos tokens de ocho componentes cada uno, numerados del 0 al 15, y los repartimos entre dos cabezas de cuatro.
 
 ```python
 tiny = torch.arange(16.0).reshape(1, 2, 8)  # (B=1, T=2, d_model=8)
@@ -661,7 +661,7 @@ tensor([[[[ 0.,  1.,  2.,  3.],
 
 La cabeza 0 se queda con los cuatro primeros componentes de cada token (0–3 y 8–11), y la cabeza 1, con los cuatro últimos.
 
-Después de `transpose`, las cabezas son una dimensión más del lote, y `attention` trabaja con todas a la vez sin enterarse de que existen. Para volver a pegarlas se hace lo mismo al revés, `transpose` y luego `reshape`. La clase queda así:
+Después de `transpose`, las cabezas pasan a ser una dimensión más del lote, y `attention` trabaja con todas a la vez sin saber que existen. Para volver a unirlas se hace lo mismo al revés, `transpose` y luego `reshape`. La clase queda así:
 
 ```python
 class MultiHeadAttention(nn.Module):
@@ -692,7 +692,7 @@ class MultiHeadAttention(nn.Module):
 
 Las consultas salen de `x_query`, y las claves y los valores, de `x_key_value`. En la autoatención los dos argumentos son la misma secuencia; en la atención cruzada, el lado ruso y la memoria del codificador.
 
-PyTorch también trae hecha la suya, `nn.MultiheadAttention`, que guarda las tres proyecciones de entrada en una sola matriz. Copiamos en ella nuestros pesos y comparamos las salidas:
+PyTorch también trae una clase ya hecha, `nn.MultiheadAttention`, que guarda las tres proyecciones de entrada en una sola matriz. Copiamos en ella nuestros pesos y comparamos las salidas:
 
 ```python
 ours = MultiHeadAttention(D_MODEL, N_HEADS)
@@ -721,7 +721,7 @@ print("same output as nn.MultiheadAttention;", n_params, "parameters = 4 × (d²
 ## 8. El orden de las palabras
 {: id="8-word-order"}
 
-La atención tiene un punto ciego, y es que no sabe dónde está cada cosa. Cada salida es una media ponderada de todas las posiciones, y una media no depende del orden de los sumandos. Si barajamos las palabras de la frase, las salidas se barajan igual y no cambia nada más:
+La atención tiene un punto ciego. No sabe en qué lugar está cada palabra. Cada salida es una media ponderada de todas las posiciones, y una media no depende del orden de los sumandos. Si barajamos las palabras de la frase, las salidas se barajan igual y no cambia nada más:
 
 ```python
 x = embedding(src_ids) * math.sqrt(D_MODEL)  # (1, T, d_model)
@@ -736,16 +736,16 @@ token_chips([encoding.tokens, shuffled_tokens], labels=["sentence", "shuffled"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/es/output-06.png" alt="La frase en su orden y barajada. Arriba, los nueve tokens tal como venían; abajo, los mismos, revueltos, desde ▁said hasta ▁The" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/es/output-06.png" alt="La frase en su orden y barajada. Arriba, los nueve tokens tal como venían; abajo, los mismos en otro orden, desde ▁said hasta ▁The" loading="lazy">
 
-Para la atención sola, estas dos filas son la misma frase. Un traductor así no sirve, porque *she said the researcher was exhausted* y *the researcher said she was exhausted* no dicen lo mismo ni se traducen igual. La posición hay que escribirla en el propio vector, y el artículo lo hace sumándole una **codificación posicional**. Para la posición $$pos$$ y el par de componentes $$2i$$ y $$2i+1$$,
+Para la atención por sí sola, estas dos filas son la misma frase. Un traductor así no sirve, porque *she said the researcher was exhausted* y *the researcher said she was exhausted* no dicen lo mismo ni se traducen igual. Hay que escribir la posición en el propio vector, y el artículo lo hace sumándole una **codificación posicional**. Para la posición $$pos$$ y el par de componentes $$2i$$ y $$2i+1$$,
 
 $$PE_{(pos,\,2i)} = \sin\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right), \qquad
 PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).$$
 
 - $$pos$$ es la posición, $$0, 1, 2, \dots$$
-- Cada par de componentes son el seno y el coseno de una misma frecuencia $$\omega_i = 10000^{-2i/d_{\text{model}}}$$. Las frecuencias bajan en progresión geométrica desde 1 hasta $$1/10000$$. Los primeros pares giran deprisa de una posición a la siguiente, como el segundero de un reloj; los últimos apenas se mueven en toda una frase, como la aguja de las horas. Juntos le dan a cada posición un dibujo propio, igual que las agujas distinguen cada minuto de los demás a lo largo de doce horas.
-- Los valores quedan entre $$-1$$ y $$1$$, a la medida de los embeddings escalados a los que se suman (sección 3).
+- Cada par de componentes son el seno y el coseno de una misma frecuencia $$\omega_i = 10000^{-2i/d_{\text{model}}}$$. Las frecuencias bajan en progresión geométrica desde 1 hasta $$1/10000$$. Los primeros pares giran deprisa de una posición a la siguiente, como el segundero de un reloj; los últimos apenas se mueven en toda una frase, como la aguja de las horas. Juntos le dan a cada posición un patrón propio, igual que las agujas de un reloj distinguen entre sí todos los minutos de sus doce horas.
+- Los valores quedan entre $$-1$$ y $$1$$, un tamaño parecido al de los embeddings escalados a los que se suman (sección 3).
 
 ```python
 def positional_encoding(max_len, d_model):
@@ -795,14 +795,14 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/02/es/output-07.png" alt="La codificación posicional y el parecido entre posiciones. A la izquierda, un mapa de 64 posiciones por 256 componentes, con bandas que arriba alternan deprisa y abajo casi no cambian. A la derecha, el producto escalar de dos posiciones según la distancia: las tres curvas, medidas desde las posiciones 0, 20 y 100, coinciden y bajan de casi 130 a poco más de 60" loading="lazy">
 
-A la izquierda, cada columna es el vector de una posición; las filas de arriba alternan deprisa y las de abajo apenas cambian. A la derecha, las tres curvas caen una encima de otra, y el parecido disminuye según se alejan las posiciones.
+A la izquierda, cada columna es el vector de una posición; las filas de arriba alternan deprisa y las de abajo apenas cambian. A la derecha, las tres curvas se superponen, y el parecido disminuye según se alejan las posiciones.
 
 Llama y DeepSeek usan una descendiente de esta idea, la codificación posicional rotatoria (RoPE), que aplica el giro dentro de la propia atención; la construiremos en la lección 5.
 
 ## 9. El resto de la capa
 {: id="9-the-rest-of-a-layer"}
 
-La atención es una de las dos subcapas que forman una capa del Transformer; la otra es una red feed-forward. Las dos van metidas en el mismo envoltorio:
+La atención es una de las dos subcapas que forman una capa del Transformer; la otra es una red feed-forward. Las dos llevan el mismo envoltorio:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/add-norm-light.png" width="760" alt="El envoltorio de cada subcapa en el Transformer de 2017. La entrada x pasa por la subcapa y el dropout, la conexión residual vuelve a sumarle x y el resultado se normaliza: LayerNorm(x + Dropout(Sublayer(x)))" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/add-norm-dark.png" width="760" alt="El envoltorio de cada subcapa en el Transformer de 2017. La entrada x pasa por la subcapa y el dropout, la conexión residual vuelve a sumarle x y el resultado se normaliza: LayerNorm(x + Dropout(Sublayer(x)))" loading="lazy">
@@ -836,7 +836,7 @@ attention:    263168 parameters</code></pre>
 
 <p class="takeaway" markdown="1">Dos de cada tres parámetros de una capa del codificador están en la red feed-forward, el doble de los que tiene la atención.</p>
 
-**La conexión residual.** La salida de cada subcapa *se suma* a su entrada, $$\mathbf{x} + \operatorname{Sublayer}(\mathbf{x})$$<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR.">2</a>]</sup>. Así la subcapa solo tiene que aprender una corrección de lo que ya hay, en vez de rehacer el vector entero. Además, durante el entrenamiento el gradiente cruza cada «+» de vuelta sin perder nada, por muchas capas que haya apiladas. El resultado se puede imaginar como un **flujo residual**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Elhage, N. et al. (2021). A Mathematical Framework for Transformer Circuits. Where the &quot;residual stream&quot; comes from.">3</a>]</sup>, un vector por token que corre desde el embedding hasta la salida; cada subcapa lee de él y le suma lo suyo. Entre otras cosas, el flujo lleva el embedding de entrada hasta lo más alto, y en la sección 11 veremos que eso importa más de lo que parece.
+**La conexión residual.** La salida de cada subcapa *se suma* a su entrada, $$\mathbf{x} + \operatorname{Sublayer}(\mathbf{x})$$<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR.">2</a>]</sup>. Así la subcapa solo tiene que aprender una corrección de lo que ya hay, en vez de rehacer el vector entero. Además, durante el entrenamiento, el gradiente que se propaga hacia atrás atraviesa cada «+» sin perder nada, por muchas capas que haya apiladas. El resultado se puede imaginar como un **flujo residual**<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Elhage, N. et al. (2021). A Mathematical Framework for Transformer Circuits. Where the &quot;residual stream&quot; comes from.">3</a>]</sup>, un vector por token que va desde el embedding hasta la salida; cada subcapa lee de él y le suma su aportación. Entre otras cosas, el flujo lleva el embedding de entrada hasta la última capa, y en la sección 11 veremos que eso importa más de lo que parece.
 
 **La normalización de capa**<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Ba, J. L., Kiros, J. R., Hinton, G. E. (2016). Layer Normalization.">4</a>]</sup> (LayerNorm) mantiene los números del flujo en un rango estable, sumen lo que sumen las subcapas. Lleva cada vector a media 0 y varianza 1 y luego deja que el modelo elija su propia escala y su propio desplazamiento:
 
@@ -868,7 +868,7 @@ print("same as nn.LayerNorm; from here on we use PyTorch's")
 after:  mean 0.0 std 1.0
 same as nn.LayerNorm; from here on we use PyTorch&#x27;s</code></pre>
 
-El artículo de 2017 normaliza después de sumar, $$\operatorname{LayerNorm}(\mathbf{x} + \operatorname{Sublayer}(\mathbf{x}))$$; son las cajas «suma y norma» del esquema. Desde entonces, la mayoría de los modelos normaliza antes de la subcapa, y en la lección 5 mediremos la diferencia.
+El artículo de 2017 normaliza después de sumar, $$\operatorname{LayerNorm}(\mathbf{x} + \operatorname{Sublayer}(\mathbf{x}))$$; son las cajas «suma y normalización» del esquema. Desde entonces, la mayoría de los modelos normaliza antes de la subcapa, y en la lección 5 mediremos la diferencia.
 
 Queda el **dropout**, con probabilidad $$0{,}1$$, en la salida de cada subcapa y en los embeddings. Durante el entrenamiento pone a cero algunos componentes al azar (y aumenta los demás para compensar), y así el modelo no puede acostumbrarse a depender de ninguno en particular.
 
@@ -894,7 +894,7 @@ class EncoderLayer(nn.Module):
         return x
 ```
 
-La capa del decodificador lleva entre las dos una subcapa más, la atención cruzada, que toma las consultas del lado ruso, y las claves y los valores, de la memoria del codificador. Aquí la autoatención recibe la máscara causal, y la atención cruzada, la máscara de relleno de la frase inglesa, para que ningún token ruso mire donde no hay nada.
+La capa del decodificador lleva entre las dos una subcapa más, la atención cruzada, que toma las consultas del lado ruso, y las claves y los valores, de la memoria del codificador. Aquí la autoatención recibe la máscara causal, y la atención cruzada, la máscara de relleno de la frase inglesa, para que ningún token ruso preste atención al relleno.
 
 ```python
 class DecoderLayer(nn.Module):
@@ -920,7 +920,7 @@ El decodificador se entrena con **teacher forcing**, es decir, leyendo siempre l
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/02/es/shift-right-light.png" width="760" alt="El decodificador lee la traducción desplazada a la derecha. Recibe &lt;bos&gt; y los tokens rusos, y en cada posición aprende a predecir el token siguiente, hasta llegar a &lt;eos&gt;" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/02/es/shift-right-dark.png" width="760" alt="El decodificador lee la traducción desplazada a la derecha. Recibe &lt;bos&gt; y los tokens rusos, y en cada posición aprende a predecir el token siguiente, hasta llegar a &lt;eos&gt;" loading="lazy">
 
-El modelo completo lo junta todo. La misma matriz $$E$$ trabaja en tres sitios, como embedding del original, como embedding de la traducción (en la lección 1 construimos un solo vocabulario para los dos idiomas) y como capa de salida. Que la salida y el embedding compartan matriz ahorra parámetros y además suele mejorar los modelos de lenguaje<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Press, O., Wolf, L. (2017). Using the Output Embedding to Improve Language Models. EACL.">5</a>]</sup>.
+El modelo completo lo junta todo. La misma matriz $$E$$ cumple tres funciones, como embedding del original, como embedding de la traducción (en la lección 1 construimos un solo vocabulario para los dos idiomas) y como capa de salida. Que la salida y el embedding compartan matriz ahorra parámetros y además suele mejorar los modelos de lenguaje<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Press, O., Wolf, L. (2017). Using the Output Embedding to Improve Language Models. EACL.">5</a>]</sup>.
 
 Aparte de `forward`, la clase tiene tres métodos. `embed` convierte los identificadores en vectores con su posición, `encode` ejecuta el codificador, y `decode` ejecuta el decodificador y devuelve las puntuaciones. Van separados para que, al traducir, podamos llamar una vez al codificador y muchas al decodificador.
 
@@ -1035,15 +1035,15 @@ bars(dict(parts), colors=colors, title="Where the parameters live")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/02/es/output-08.png" alt="Dónde viven los parámetros. El embedding compartido E tiene 4 096 000; en el codificador, la autoatención tiene 789 504 y la red feed-forward, 1 576 704; en el decodificador, la autoatención y la atención cruzada tienen 789 504 cada una, y la red feed-forward, 1 576 704; a las normas les tocan 7680" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/02/es/output-08.png" alt="Dónde están los parámetros. El embedding compartido E tiene 4 096 000; en el codificador, la autoatención tiene 789 504 y la red feed-forward, 1 576 704; en el decodificador, la autoatención y la atención cruzada tienen 789 504 cada una, y la red feed-forward, 1 576 704; las normalizaciones suman 7680" loading="lazy">
 
-La pieza más grande es el embedding compartido, y por eso en la lección 1 nos preguntábamos si cada token de más valía lo que cuesta su fila. Todos estos números salen de las formas de las matrices, así que el total es una fórmula, con $$d = d_{\text{model}}$$:
+La pieza más grande es el embedding compartido, y por eso en la lección 1 comparamos lo que ahorra cada token de más con lo que cuesta su fila. Todos estos números dependen solo de la forma de las matrices, así que el total es una fórmula, con $$d = d_{\text{model}}$$:
 
 $$\underbrace{\lvert\mathcal{V}\rvert\, d}_{\text{embedding}}
-+ N\big(\underbrace{4(d^2 + d)}_{\text{atención}} + \underbrace{2 d d_{\text{ff}} + d_{\text{ff}} + d}_{\text{feed-forward}} + \underbrace{2 \cdot 2d}_{\text{normas}}\big)
++ N\big(\underbrace{4(d^2 + d)}_{\text{atención}} + \underbrace{2 d d_{\text{ff}} + d_{\text{ff}} + d}_{\text{feed-forward}} + \underbrace{2 \cdot 2d}_{\text{normalizaciones}}\big)
 + N\big(2 \cdot 4(d^2 + d) + 2 d d_{\text{ff}} + d_{\text{ff}} + d + 3 \cdot 2d\big):$$
 
-el embedding, $$N$$ capas de codificador y $$N$$ capas de decodificador con sus dos atenciones y sus tres normas. Una atención tiene cuatro matrices de $$d \times d$$ con términos de sesgo; una red feed-forward, dos matrices de $$d \times d_{\text{ff}}$$, también con términos de sesgo; una norma, $$\boldsymbol{\gamma}$$ y $$\boldsymbol{\beta}$$.
+el embedding, $$N$$ capas de codificador y $$N$$ capas de decodificador con sus dos atenciones y sus tres normalizaciones. Cada atención tiene cuatro matrices de $$d \times d$$ con términos de sesgo; cada red feed-forward, dos matrices de $$d \times d_{\text{ff}}$$, también con términos de sesgo; cada normalización, los vectores $$\boldsymbol{\gamma}$$ y $$\boldsymbol{\beta}$$.
 
 ```python
 def count_parameters(vocab_size, d, d_ff, n_layers):
@@ -1095,13 +1095,13 @@ $$\mathcal{L}(\theta) = -\frac{1}{m} \sum_{t=1}^{m} \log p_\theta(y_t \mid y_{<t
 
 donde las probabilidades salen de las puntuaciones mediante el softmax. Escrita con las puntuaciones $$z_j$$ de una posición, la pérdida en ella es $$\log \sum_j e^{z_j} - z_{\text{objetivo}}$$.
 
-Lo que valdrá la pérdida antes de entrenar se puede predecir. En la sección 3 dispusimos las puntuaciones para que fueran más o menos independientes, con media 0 y una varianza $$\sigma^2$$ de alrededor de 1.
+Podemos predecir cuánto valdrá la pérdida antes de entrenar. En la sección 3 preparamos las puntuaciones para que fueran más o menos independientes, con media 0 y una varianza $$\sigma^2$$ de alrededor de 1.
 
 La puntuación del objetivo, el token correcto, es entonces 0 en promedio, y una suma sobre dieciséis mil tokens queda cerca de su valor esperado, $$\lvert\mathcal{V}\rvert\,\mathbb{E}[e^{z}] = \lvert\mathcal{V}\rvert\, e^{\sigma^2/2}$$ (la media de $$e^z$$ cuando $$z$$ es normal). De ahí sale que
 
 $$\mathcal{L}_{\text{inicial}} \approx \log\lvert\mathcal{V}\rvert + \frac{\sigma^2}{2}.$$
 
-El término $$\log\lvert\mathcal{V}\rvert$$ es la pérdida de un modelo que da a todos los tokens la misma probabilidad, lo más honrado que puede hacer quien todavía no ha aprendido nada. Midamos la pérdida del nuestro:
+El término $$\log\lvert\mathcal{V}\rvert$$ es la pérdida de un modelo que da a todos los tokens la misma probabilidad, lo más honesto que puede hacer un modelo que todavía no ha aprendido nada. Midamos la pérdida del nuestro:
 
 ```python
 real = tgt_out != PAD  # positions that hold real target tokens
@@ -1115,7 +1115,7 @@ print("log|V| + sigma²/2: ", round(math.log(VOCAB_SIZE) + sigma2 / 2, 3))
 <pre class="tfs-printed" markdown="0"><code>measured loss:      11.603
 log|V| + sigma²/2:  10.186</code></pre>
 
-Más de una unidad entera por encima. Una diferencia como esa suele delatar un error en el código, de modo que miremos qué predice el modelo. Debajo de cada token leído aparecerá el que considera más probable.
+La pérdida supera la predicción en más de una unidad. Una diferencia como esa suele delatar un error en el código, así que veamos qué predice el modelo. Debajo de cada token leído aparecerá el que considera más probable.
 
 ```python
 predicted = logits.argmax(dim=-1)
@@ -1196,9 +1196,9 @@ assert abs(log_sum - expected) < 0.02
 log(|V| - 1) + sigma²/2:     10.1818
 score of the right token:    -0.204</code></pre>
 
-Ahora la fórmula se cumple hasta el segundo decimal. La puntuación del token correcto queda cerca de 0, aunque no clavada. Con otra inicialización aleatoria sube o baja un poco, y la pérdida con ella.
+Ahora la fórmula se cumple hasta el segundo decimal. La puntuación del token correcto queda cerca de 0, aunque no es exactamente 0. Con otra inicialización aleatoria sube o baja un poco, y la pérdida con ella.
 
-El efecto grande es el del loro. Los primeros pasos del entrenamiento le quitan la costumbre, porque con ella se equivoca casi siempre: una traducción rara vez repite un token dos veces seguidas.
+El efecto grande es el del loro. Los primeros pasos del entrenamiento le quitan la costumbre de repetir, porque con ella se equivoca casi siempre: una traducción rara vez repite un token dos veces seguidas.
 
 ## 12. ¿Es capaz de aprender?
 {: id="12-can-it-learn"}
@@ -1255,7 +1255,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/02/es/output-11.png" alt="Dieciséis pares aprendidos de memoria. La pérdida empieza por encima de 11, cruza en los primeros pasos la línea discontinua de log|V| y hacia el paso 30 ya está casi en cero, donde sigue hasta el paso 200" loading="lazy">
 
-Para traducir, el modelo escribe token a token. Codificamos una vez la frase inglesa; luego le damos al decodificador todo lo escrito hasta el momento, añadimos el token que le parece más probable y repetimos hasta que prediga `<eos>`. Esto se llama **decodificación voraz**. En la lección 3 veremos por qué no es la mejor manera de decodificar, y daremos con otra mejor.
+Para traducir, el modelo escribe token a token. Codificamos una vez la frase inglesa; luego le damos al decodificador todo lo escrito hasta el momento, añadimos el token que le parece más probable y repetimos hasta que prediga `<eos>`. Esto se llama **decodificación voraz**. En la lección 3 veremos por qué no es la mejor manera de decodificar y usaremos otra mejor.
 
 ```python
 def translate_greedy(model, sentence, max_tokens=60):
@@ -1288,7 +1288,7 @@ table(memorized.head(6))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model&#x27;s Russian</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">exact</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The researcher said she was exhausted.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Исследовательница сказала, что вымоталась.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You are not old enough to go swimming by yourself.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты недостаточно большая, чтобы идти плавать одной.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You are made to be a poet.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты прирождённый поэт.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You are the next in line for promotion.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Вы — следующий в очереди на повышение.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You are the master of your own destiny.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Ты хозяин своей собственной судьбы.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You are wearing your socks inside out.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">У тебя носки наизнанку.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">True</td></tr></tbody></table></div>
 
-Todos los pares salen exactos, incluida nuestra frase con sus tres formas femeninas. Pero el modelo se los sabe de memoria, y lo que no ha visto sigue sin saber traducirlo. Se le nota en la atención.
+Todos los pares salen exactos, incluida nuestra frase con sus tres formas femeninas. Pero el modelo los ha memorizado, y todavía no sabe traducir nada que no haya visto. Se nota en su atención.
 
 Esta es la atención cruzada de la última capa del decodificador mientras escribe nuestra frase, promediada sobre las cuatro cabezas. Cada fila es un token ruso, y en sus celdas se ve cuánto tomó de cada token inglés.
 
@@ -1350,7 +1350,7 @@ print(round(opus_sized_params / by_formula, 1), "times the size of our model")
 <pre class="tfs-printed" markdown="0"><code>our class at opus-mt-en-ru&#x27;s size: 76147712 parameters
 7.9 times the size of our model</code></pre>
 
-Los pesos del modelo real ocupan un archivo de unos 300 MB. El Hub nos dice cuánto mide sin que haya que descargarlo, y a cuatro bytes por número podemos averiguar en qué se va casi todo el archivo.
+Los pesos del modelo real ocupan un archivo de unos 300 MB. El Hub nos dice su tamaño sin necesidad de descargarlo, y a cuatro bytes por número podemos explicar casi todos los bytes del archivo.
 
 Dos diferencias con nuestro modelo se conocen de antemano. Marian guarda en el archivo las tablas sinusoidales de posiciones (una para el codificador y otra para el decodificador), que nosotros calculamos, y suma un término de sesgo a las puntuaciones de salida.
 
@@ -1372,7 +1372,7 @@ print(f"left over: {left_over} bytes, {left_over / file_size:.3%} of the file")
 our parameters and extras:  306938072 bytes
 left over: 53821 bytes, 0.018% of the file</code></pre>
 
-El resto se lo lleva el propio formato del archivo, con los nombres y los encabezados de los tensores.
+El resto es el propio formato del archivo, con los nombres y los encabezados de los tensores.
 
 <p class="takeaway" markdown="1">El traductor con el que vamos a competir es, número por número, el modelo que acaba de escribir, solo que 7,9 veces mayor que el nuestro.</p>
 

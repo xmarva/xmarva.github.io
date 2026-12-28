@@ -18,31 +18,31 @@ toc:
 
 <p class="tfs-links"><strong>Arquitecturas Transformer, de BERT a la difusión</strong> · lección 3 de 15 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-03-embeddings-search">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a03_search.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">código en GitHub</a></p>
 
-En 2019 ningún modelo leía inglés mejor que BERT, y pocos buscaban peor. Para encontrar las dos frases más parecidas entre 10 000 tenía que leerlas por parejas, todas con todas. Eran unos 50 millones de pasadas y unas 65 horas de trabajo.
+En 2019 ningún modelo leía inglés mejor que BERT, y pocos buscaban peor. Para encontrar las dos frases más parecidas entre 10 000 tenía que leer todas las parejas posibles, unos 50 millones de pasadas y unas 65 horas de cómputo.
 
-Nils Reimers e Iryna Gurevych, de la Universidad Técnica de Darmstadt, cambiaron una sola cosa. Hicieron que BERT leyera cada frase una vez y la dejara resumida en un vector, con lo que comparar dos textos se redujo a un producto escalar. La misma búsqueda pasó a tardar unos 5 segundos<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP-IJCNLP 2019.">1</a>]</sup>.
+Nils Reimers e Iryna Gurevych, de la Universidad Técnica de Darmstadt, cambiaron una sola cosa. Hicieron que BERT leyera cada frase una vez y la resumiera en un vector, con lo que comparar dos textos se redujo a un producto escalar. La misma búsqueda pasó a tardar unos 5 segundos<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP-IJCNLP 2019.">1</a>]</sup>.
 
-Hoy Sentence-BERT está, con un nombre o con otro, detrás de la mayoría de los buscadores con los que uno tropieza. Le busca los documentos a un sistema RAG antes de que conteste, propone los «artículos relacionados», detecta duplicados y atiende la caja de búsqueda de los sitios de documentación. Rivales no le faltan, con virtudes y precios muy distintos, y ninguno puede permitirse ignorar una fórmula de hace treinta años.
+Hoy Sentence-BERT está, con un nombre o con otro, detrás de la mayoría de los buscadores que usamos. Encuentra los documentos con los que responde un sistema RAG, propone los «artículos relacionados», detecta duplicados y responde en el cuadro de búsqueda de los sitios de documentación. También tiene rivales, con ventajas y costos muy distintos, y hay una fórmula de hace treinta años que ninguno de ellos puede permitirse ignorar.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/hero-light.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esos parecidos" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/hero-dark.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esos parecidos" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/hero-light.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esas similitudes" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/hero-dark.png" width="760" alt="Tres maneras de comparar una consulta con un documento. El codificador cruzado lee los dos textos unidos en una sola entrada y devuelve una puntuación de relevancia, a costa de una pasada completa del codificador por cada par. El bicodificador, Sentence-BERT, convierte cada texto por separado en un vector y compara los vectores por el coseno, así que los documentos se pueden codificar antes de que llegue ninguna consulta. La interacción tardía, ColBERT, también los codifica por separado, pero guarda un vector por token; cada token de la consulta busca su mejor pareja en el documento, y la puntuación es la suma de esas similitudes" loading="lazy">
 
-En esta lección construiremos los tres buscadores de la figura, comprobaremos cada uno con los pesos reales y los enfrentaremos en una tarea donde enseguida se ve quién busca bien y quién busca mal. Tendrán que encontrar artículos de machine learning a partir de las preguntas que de verdad hacen los investigadores.
+En esta lección construiremos los tres buscadores de la figura, comprobaremos cada uno con los pesos reales y los enfrentaremos en una tarea en la que es fácil distinguir una búsqueda buena de una mala: encontrar artículos de machine learning a partir de las preguntas que de verdad hacen los investigadores.
 
 **Qué vamos a hacer**
 
-1. Escribir BM25, la fórmula que todo buscador neuronal tiene todavía que superar, y ver hasta dónde se llega contando palabras.
+1. Escribir BM25, la fórmula que todo buscador neuronal todavía tiene que superar, y ver hasta dónde se llega contando palabras.
 2. Entender por qué los vectores de un codificador, tal como salen, no sirven para buscar, y arreglarlo como lo hace Sentence-BERT. Entrenaremos un bicodificador (bi-encoder) con negativos del mismo lote y sin más datos que los títulos y los resúmenes de los propios artículos.
-3. Cargar en el mismo código el modelo más descargado del Hub de Hugging Face, averiguar cuánto dan de sí mil millones de pares de entrenamiento y adaptarlo a nuestro corpus en diez minutos.
+3. Cargar en el mismo código el modelo más descargado del Hub de Hugging Face, averiguar qué se gana con mil millones de pares de entrenamiento y adaptarlo a nuestro corpus en diez minutos.
 4. Escribir un reordenador, que es un codificador cruzado (cross-encoder), y la interacción tardía de ColBERT, y comprobar los dos con los pesos reales.
 5. Montar un buscador con esas piezas y medir qué aporta cada una en calidad y qué cuesta en tiempo y en memoria.
 
-**Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*. El notebook descarga cinco codificadores pequeños y los títulos y resúmenes de 64 000 artículos, y entrena dos codificadores durante diez minutos cada uno. En una T4 todo junto lleva unos 45 minutos.
+**Qué hace falta**: una GPU. En Kaggle, *Settings → Accelerator → GPU*; en Colab, *Runtime → Change runtime type → T4 GPU*. El notebook descarga cinco codificadores pequeños y los títulos y resúmenes de 64 000 artículos, y entrena dos codificadores durante diez minutos cada uno. En una T4 tarda unos 45 minutos.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -98,11 +98,11 @@ half = torch.float16 if device == "cuda" else torch.float32  # what indexes are 
 ## 1. Las 597 preguntas y los 64 183 artículos
 {: id="1-the-task-597-questions-64183-papers"}
 
-LitSearch es un benchmark que hicieron en Princeton fijándose en cómo buscan artículos los investigadores<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Ajith, A., Xia, M., Chevalier, A., Goyal, T., Chen, D., &amp; Gao, T. (2024). LitSearch: a retrieval benchmark for scientific literature search. EMNLP 2024.">2</a>]</sup>. De sus 597 preguntas, unas las redactó GPT-4 a partir de párrafos de artículos reales donde se cita un trabajo ajeno, y lo que hay que encontrar es ese trabajo. Las otras las escribieron, sobre sus propios artículos, autores que habían publicado en ACL 2023 y en ICLR 2024.
+LitSearch es un benchmark creado en Princeton a partir de la manera en que los investigadores buscan artículos<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Ajith, A., Xia, M., Chevalier, A., Goyal, T., Chen, D., &amp; Gao, T. (2024). LitSearch: a retrieval benchmark for scientific literature search. EMNLP 2024.">2</a>]</sup>. Tiene 597 preguntas. Una parte las redactó GPT-4 con párrafos de artículos reales que citan otro trabajo, y lo que hay que encontrar es el trabajo citado. Las demás las escribieron autores de artículos de ACL 2023 y de ICLR 2024 sobre sus propios artículos.
 
-Los creadores del benchmark revisaron a mano todas las preguntas. El corpus lo forman 64 183 artículos de la ACL Anthology y de ICLR, y cada pregunta busca uno de ellos, o unos pocos.
+Los creadores del benchmark revisaron a mano todas las preguntas. El corpus reúne 64 183 artículos de la ACL Anthology y de ICLR, y cada pregunta busca uno de ellos, o unos pocos.
 
-La prueba no se hizo para halagar a nadie. En el artículo que la presenta, Google y las herramientas para investigadores se quedan hasta 32 puntos de recall por detrás del mejor buscador neuronal. Qué es el recall lo veremos enseguida.
+La prueba no se hizo para halagar a nadie. En el artículo que la presenta, el buscador de Google y las herramientas para investigadores quedan hasta 32 puntos de recall por detrás del mejor buscador neuronal. Enseguida veremos qué es el recall.
 
 Los archivos del corpus traen además el texto completo de los artículos, más de un gigabyte. A nosotros nos bastan los títulos y los resúmenes, y como Parquet guarda cada columna aparte, leemos solo esas dos y la del identificador, directamente del Hub de Hugging Face. Son unos 35 MB en lugar de 1,2 GB.
 
@@ -150,13 +150,13 @@ table(pd.DataFrame({"question": examples["query"],
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">the paper it wants</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">set</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are there any research papers on methods to compress large-scale language models using task-agnostic knowledge distillation techniques?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">TinyBERT: Distilling BERT for Natural Language Understanding</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">inline_acl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">*Could you suggest a dataset with legally or ethically contentious content, and labels for acceptable and non-acceptable questions.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SQUARE: A Large-Scale Dataset of Sensitive Questions and Acceptable Responses Created Through Human-Machine Collaboration</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">inline_nonacl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are there any examples of using dense phrase retrieval systems in the automatic curation of entity dictionaries?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Automatic Creation of Named Entity Recognition Datasets by Querying Phrase Representations</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">manual_acl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can we reduce visual tokens in vision transformers right from the beginning?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SparseFormer: Sparse Visual Recognition via Limited Latent Tokens</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">manual_iclr</td></tr></tbody></table></div>
 
-Suenan a colega que nos para en el pasillo. Las hay muy concretas, como «¿hay algún artículo que aplique grandes modelos de lenguaje a las matrices progresivas visuales de Raven?», y las hay tan amplias que tienen varias respuestas buenas. Estas últimas LitSearch las marca con `specificity = 0`.
+Suenan como las de un colega que nos detiene en el pasillo. Unas son muy concretas, como «¿hay algún artículo que aplique grandes modelos de lenguaje a las matrices progresivas visuales de Raven?», y otras, tan amplias que tienen varias respuestas correctas. LitSearch marca estas últimas con `specificity = 0`.
 
-Los títulos están en el corpus tal como salieron de los PDF, unos en mayúsculas, otros con el encabezado de la conferencia por delante. Los corpus de verdad son así.
+Los títulos están en el corpus tal como salieron de los PDF, unos en mayúsculas, otros con el encabezado de la conferencia por delante. Así son los corpus reales.
 
-LitSearch califica los buscadores por su **recall@k** (en español, exhaustividad). De los artículos que pide una pregunta, dice qué proporción aparece entre los *k* primeros resultados.
+LitSearch evalúa los buscadores por su **recall@k** (en español, exhaustividad). De los artículos que busca una pregunta, mide qué proporción aparece entre los *k* primeros resultados.
 
-La mayoría de las preguntas busca un único artículo, así que el recall@5 viene a decir con qué frecuencia sale el artículo bueno en la primera pantalla. A su lado apuntaremos lo que cuesta cada método, en milisegundos por pregunta y en tamaño del índice.
+La mayoría de las preguntas busca un único artículo, así que el recall@5 dice, más o menos, con qué frecuencia sale el artículo correcto en la primera pantalla. Junto a él anotaremos lo que cuesta cada método, en milisegundos por pregunta y en tamaño del índice.
 
 ```python
 results = []
@@ -180,7 +180,7 @@ def evaluate(name, scores, seconds, index_bytes):
 
 Antes de las redes neuronales, los buscadores puntuaban un documento por las palabras que compartía con la consulta, y la mayoría acabó adoptando la misma fórmula, **BM25**. Nació en los años noventa en el sistema Okapi, de Stephen Robertson, en la City University de Londres. El informe para la conferencia TREC-3 la presenta sin ninguna ceremonia: «en la práctica, combinamos BM11 y BM15 en una sola función, BM25»<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., &amp; Gatford, M. (1995). Okapi at TREC-3. The Third Text REtrieval Conference (TREC-3), NIST SP 500-226.">3</a>]</sup>.
 
-Treinta años después es la que traen de fábrica Lucene, Elasticsearch y OpenSearch, y el primer rival con el que se mide cualquier artículo sobre búsqueda. Para una consulta $$q$$ y un documento $$d$$:
+Treinta años después es la que usan por defecto Lucene, Elasticsearch y OpenSearch, y el primer modelo de referencia de cualquier artículo sobre búsqueda. Para una consulta $$q$$ y un documento $$d$$:
 
 $$\text{BM25}(q, d) = \sum_{w \in q} \text{IDF}(w) \cdot
 \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1 \left(1 - b + b\,\frac{|d|}{\text{avgdl}}\right)},
@@ -193,7 +193,7 @@ donde $$f(w, d)$$ es cuántas veces aparece la palabra en el documento; $$|d|$$,
 
 Los tres factores son sentido común puesto por escrito. Una palabra rara dice más que una corriente. Si se repite, la segunda vez cuenta; la vigésima ya casi no añade nada.
 
-Un resumen largo menciona más palabras solo por ser largo, de modo que para sacar la misma nota tiene que repetirlas más. Por dentro, BM25 es un **índice invertido**, una lista que para cada palabra guarda en qué documentos está y cuántas veces. Así una consulta solo toca los documentos con los que comparte al menos una palabra.
+Un resumen largo menciona más palabras solo por ser largo, de modo que tiene que repetirlas más para obtener la misma puntuación. BM25 se implementa con un **índice invertido**, una lista que para cada palabra guarda en qué documentos está y cuántas veces. Así una consulta solo toca los documentos con los que comparte al menos una palabra.
 
 ```python
 STOP = set("""a an and are as at be been by can for from has have in into is it its
@@ -243,7 +243,7 @@ print(f"index: {len(bm25.index):,} words, {postings:,} postings, "
 
 <pre class="tfs-printed" markdown="0"><code>index: 107,892 words, 4,346,702 postings, built in 9 s</code></pre>
 
-Esto es lo que BM25 considera importante en la primera pregunta. Palabras como *models* o *methods* aparecen en miles de resúmenes y pesan poco; *distillation* y *agnostic* son raras y cargan con la consulta.
+Esto es lo que BM25 considera importante en la primera pregunta. Palabras como *models* o *methods* aparecen en miles de resúmenes y pesan poco; *distillation* y *agnostic* son raras y llevan el peso de la consulta.
 
 ```python
 query = questions[0]
@@ -267,9 +267,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/es/output-01.png" alt="Cuanto más rara es la palabra, más pesa. IDF de cada palabra de la primera pregunta: compress encabeza la lista con 6,3; la siguen distillation, agnostic y papers; al final están models, con 1,2, y language, con 1,0" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-02.png" alt="Cada repetición de una palabra vale menos que la anterior. Multiplicador del IDF según cuántas veces aparece la palabra en el documento: las tres curvas suben deprisa y luego se aplanan sin llegar a 2,2; la de un documento el doble de largo que la media va siempre por debajo, y la de uno la mitad de largo, por encima" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-02.png" alt="Cada repetición de una palabra vale menos que la anterior. Multiplicador del IDF según cuántas veces aparece la palabra en el documento: las tres curvas suben deprisa y luego se aplanan sin llegar a 2,2; la de un documento el doble de largo que la media va siempre por debajo, y la de uno que mide la mitad, por encima" loading="lazy">
 
-El multiplicador nunca pasa de $$k_1 + 1 = 2{,}2$$, por mucho que se repita la palabra, y un documento el doble de largo que la media necesita casi el doble de apariciones para sacar la misma nota. Ya podemos buscar:
+El multiplicador nunca pasa de $$k_1 + 1 = 2{,}2$$, por mucho que se repita la palabra, y un documento el doble de largo que la media necesita 1,75 veces el número de apariciones para obtener la misma puntuación. Ya podemos buscar:
 
 ```python
 start = time.time()
@@ -279,7 +279,7 @@ evaluate("BM25", bm25_scores, time.time() - start, postings * 8)  # int32 id + f
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.77</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Sin entrenamiento, sin GPU y con dos parámetros, BM25 pone el artículo bueno entre los cinco primeros en casi la mitad de las preguntas, un recall@5 de 0,45.</p>
+<p class="takeaway" markdown="1">Sin entrenamiento, sin GPU y con dos parámetros, BM25 pone el artículo correcto entre los cinco primeros en casi la mitad de las preguntas, un recall@5 de 0,45.</p>
 
 Es el número que tendrán que superar los modelos que siguen, y la respuesta para quien dé por muerta la búsqueda por palabras.
 
@@ -288,7 +288,7 @@ Es el número que tendrán que superar los modelos que siguen, y la respuesta pa
 
 La manera obvia de convertir un codificador en buscador es promediar los vectores que calcula para los tokens de un texto y comparar los promedios por el coseno.
 
-Reimers y Gurevych lo probaron con BERT y encontraron que «da embeddings de frase bastante malos, a menudo peores que el promedio de los embeddings GloVe». En sus pruebas de similitud semántica, el promedio de los vectores de BERT sacó un 54,8 y el vector `[CLS]` se quedó en 29,2, mientras que el promedio de los vectores de palabras GloVe, que son de 2014, llegaba a 61,3. Vamos a buscar la causa.
+Reimers y Gurevych lo probaron con BERT y encontraron que «da embeddings de frase bastante malos, a menudo peores que el promedio de los embeddings GloVe». En sus pruebas de similitud semántica, el promedio de los vectores de BERT obtuvo 54,8 puntos y el vector `[CLS]` se quedó en 29,2, mientras que el promedio de los vectores de palabras GloVe, que son de 2014, llegaba a 61,3. Veamos por qué.
 
 Tomemos **MiniLM-L6**, un codificador pequeño con la arquitectura de BERT. Microsoft destiló de un modelo mayor un MiniLM de 12 capas y 384 de ancho<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Wang, W., Wei, F., Dong, L., Bao, H., Yang, N., &amp; Zhou, M. (2020). MiniLM: deep self-attention distillation for task-agnostic compression of pre-trained transformers. NeurIPS 2020.">4</a>]</sup>, y Nils Reimers, el mismo de antes, le quitó una capa de cada dos y lo dejó en seis.
 
@@ -353,7 +353,7 @@ class Encoder(nn.Module):
         return x
 ```
 
-Todos los modelos de esta lección llevan un BERT dentro y guardan sus tensores con los mismos nombres, con `bert.` por delante o sin él, así que un solo cargador sirve para todos. Lo que el checkpoint traiga además del codificador, sea un pooler, un clasificador o la proyección de ColBERT, lo devuelve aparte.
+Todos los modelos de esta lección llevan un BERT dentro y guardan sus tensores con los mismos nombres, con `bert.` por delante o sin él, así que un solo cargador sirve para todos. Devuelve aparte lo que el checkpoint traiga además del codificador, sea un pooler, un clasificador o la proyección de ColBERT.
 
 ```python
 PARTS = {"q": "attention.self.query", "k": "attention.self.key",
@@ -401,7 +401,7 @@ print(f"{sum(p.numel() for p in base.parameters()) / 1e6:.1f}M parameters")
 
 <pre class="tfs-printed" markdown="0"><code>22.6M parameters</code></pre>
 
-El **embedding** de un texto es un solo vector. Lo obtenemos por **mean pooling**, o sea, promediando los vectores de los tokens sin contar el relleno, y lo normalizamos a longitud uno para que el producto escalar de dos embeddings sea su coseno.
+El **embedding** de un texto es un solo vector. Lo obtenemos por **mean pooling**, es decir, promediamos los vectores de los tokens sin contar el relleno, y lo normalizamos a longitud uno para que el producto escalar de dos embeddings sea su coseno.
 
 Antes de formar los lotes ordenamos los artículos por longitud. Así en cada lote caen textos de tamaño parecido, casi no hay relleno y la codificación va más o menos el doble de rápido.
 
@@ -450,7 +450,7 @@ print(f"{len(texts):,} papers encoded in {time.time() - start:.0f} s")
 
 <pre class="tfs-printed" markdown="0"><code>57,986 papers encoded in 105 s</code></pre>
 
-El recall@5 es de 0,00. El recall@20, también. El porqué se ve en el histograma, que pone los cosenos de parejas de artículos al azar junto a los de cada pregunta con el artículo que busca.
+El recall, redondeado, es de 0,00 incluso entre los veinte primeros. El histograma muestra por qué. Compara los cosenos de parejas de artículos elegidos al azar con los de cada pregunta y el artículo que busca.
 
 ```python
 def cosines(docs, found, n=4000):
@@ -479,13 +479,13 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-03.png" alt="Para MiniLM-L6, tal como viene, todos los textos se parecen. Los cosenos de dos artículos al azar se apiñan alrededor de 0,95; los de una pregunta con su artículo, alrededor de 0,85" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-03.png" alt="Para MiniLM-L6, tal como viene, todos los textos se parecen. Los cosenos de dos artículos elegidos al azar se apiñan alrededor de 0,95; los de una pregunta con su artículo, alrededor de 0,85" loading="lazy">
 
-Dos resúmenes al azar tienen un coseno de alrededor de 0,95; una pregunta y el artículo que busca, de solo 0,85, más o menos.
+Dos resúmenes elegidos al azar tienen un coseno de alrededor de 0,95; una pregunta y el artículo que busca, de solo 0,85, más o menos.
 
-Según este modelo, una pregunta suele estar más lejos de su propia respuesta que un resumen de otro cualquiera. En los vectores, «soy un resumen» o «soy una pregunta» suena mucho más fuerte que el asunto del texto.
+Según este modelo, una pregunta suele estar más lejos de su propia respuesta que un resumen de otro elegido al azar. Los vectores dicen «esto es un resumen» o «esto es una pregunta» con mucha más fuerza que de qué trata el texto.
 
-Y todos se amontonan. [Ethayarajh (2019)](https://arxiv.org/abs/1909.00512) encontró lo mismo en casi todas las capas de BERT, ELMo y GPT-2. Las representaciones de los tres son **anisótropas**, es decir, en lugar de repartirse en todas las direcciones «ocupan un cono estrecho del espacio vectorial».
+Y todos los vectores se amontonan. [Ethayarajh (2019)](https://arxiv.org/abs/1909.00512) encontró lo mismo en casi todas las capas de BERT, ELMo y GPT-2. Las representaciones de los tres son **anisótropas**, es decir, en lugar de repartirse en todas las direcciones «ocupan un cono estrecho del espacio vectorial».
 
 ¿Qué devuelve entonces este buscador? Estos son los artículos que más a menudo coloca entre los cinco primeros:
 
@@ -503,7 +503,7 @@ for paper, count in Counter(top5.flatten().tolist()).most_common(3):
   79 questions get: (no title) We detail methods for entity span identification and entity c
   70 questions get: Can language models capture syntactic associations without surface cues?</code></pre>
 
-Los cinco primeros suelen cambiar de una pregunta a otra, pero hay unos cuantos artículos que se cuelan en todas partes. *Why Neural Translations are the Right Length* está entre las cinco mejores respuestas a 82 de las 593 preguntas, traten de lo que traten. Los puntos así caen hacia el centro del montón y quedan cerca de todo; en el oficio los llaman **hubs**.
+Los cinco primeros suelen cambiar de una pregunta a otra, pero unos cuantos artículos aparecen en todas partes. *Why Neural Translations are the Right Length* está entre las cinco mejores respuestas a 82 de las 593 preguntas, traten de lo que traten. Esos puntos están cerca del centro del montón y, por eso, cerca de todos los demás; los especialistas en búsqueda los llaman **hubs**.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -514,28 +514,28 @@ El preentrenamiento con máscaras nunca le pidió al modelo que juntara los text
 ## 4. Sentence-BERT aprende a comparar
 {: id="4-sentence-bert-teaching-an-encoder-to-compare"}
 
-Por su arquitectura, Sentence-BERT es un único codificador que se aplica a cada texto por separado, un **bicodificador** (el artículo lo llama siamés), con mean pooling encima. Toda la novedad está en el entrenamiento. En 2019 aprendió de SNLI y MultiNLI, dos conjuntos de pares de frases en los que unas personas habían anotado si la segunda se sigue de la primera, la contradice o ninguna de las dos cosas.
+Por su arquitectura, Sentence-BERT es un único codificador que se aplica a cada texto por separado, un **bicodificador** (el artículo lo llama siamés), con mean pooling encima. Toda la novedad está en el entrenamiento. En 2019 aprendió de SNLI y MultiNLI, dos conjuntos de pares de frases en los que unas personas habían anotado si la segunda se deduce de la primera, la contradice o ninguna de las dos cosas.
 
 Hoy lo habitual es el **entrenamiento contrastivo con negativos del mismo lote**, que no necesita etiquetas. Le bastan pares de textos que van juntos, una pregunta con su respuesta o un título con su resumen.
 
-El equipo de Smart Reply, de Google, lo contó en una frase: «usamos las respuestas de otros ejemplos del lote de entrenamiento […] como respuestas negativas»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Henderson, M., Al-Rfou, R., Strope, B., Sung, Y., Lukács, L., Guo, R., Kumar, S., Miklos, B., &amp; Kurzweil, R. (2017). Efficient natural language response suggestion for Smart Reply. arXiv:1705.00652.">5</a>]</sup>. Dense Passage Retrieval convirtió el truco en norma para los buscadores<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W. (2020). Dense passage retrieval for open-domain question answering. EMNLP 2020.">6</a>]</sup>.
+El equipo de Smart Reply, de Google, lo contó en una frase: «usamos las respuestas de otros ejemplos del lote de entrenamiento […] como respuestas negativas»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Henderson, M., Al-Rfou, R., Strope, B., Sung, Y., Lukács, L., Guo, R., Kumar, S., Miklos, B., &amp; Kurzweil, R. (2017). Efficient natural language response suggestion for Smart Reply. arXiv:1705.00652.">5</a>]</sup>. Dense Passage Retrieval convirtió el truco en la práctica habitual de la búsqueda<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W. (2020). Dense passage retrieval for open-domain question answering. EMNLP 2020.">6</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/inbatch-light.png" width="760" alt="Las respuestas equivocadas las ponen los vecinos de lote. Un lote con los títulos y los resúmenes de cuatro artículos: cada título se compara con todos los resúmenes, el suyo es la respuesta correcta y los demás son las equivocadas, así que la pérdida es la entropía cruzada de cada fila de la matriz de similitud" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/inbatch-dark.png" width="760" alt="Las respuestas equivocadas las ponen los vecinos de lote. Un lote con los títulos y los resúmenes de cuatro artículos: cada título se compara con todos los resúmenes, el suyo es la respuesta correcta y los demás son las equivocadas, así que la pérdida es la entropía cruzada de cada fila de la matriz de similitud" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/inbatch-light.png" width="760" alt="Los demás resúmenes del lote sirven de respuestas incorrectas. Un lote con los títulos y los resúmenes de cuatro artículos: cada título se compara con todos los resúmenes, el suyo es la respuesta correcta y los demás son las incorrectas, así que la pérdida es la entropía cruzada de cada fila de la matriz de similitud" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/inbatch-dark.png" width="760" alt="Los demás resúmenes del lote sirven de respuestas incorrectas. Un lote con los títulos y los resúmenes de cuatro artículos: cada título se compara con todos los resúmenes, el suyo es la respuesta correcta y los demás son las incorrectas, así que la pérdida es la entropía cruzada de cada fila de la matriz de similitud" loading="lazy">
 
 En un lote hay $$B$$ pares $$(t_i, a_i)$$, un título y su resumen. Cada título se compara con todos los resúmenes, y la pérdida le pide que reconozca el suyo entre los $$B$$, como en una clasificación con $$B$$ clases:
 
 $$\mathcal{L} = -\frac{1}{B} \sum_{i=1}^{B} \log
 \frac{\exp\left(s \cdot \cos(t_i, a_i)\right)}{\sum_{j=1}^{B} \exp\left(s \cdot \cos(t_i, a_j)\right)}$$
 
-Esta pérdida tiene muchos nombres: InfoNCE<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.">7</a>]</sup>, multiple negatives ranking loss, NT-Xent. La escala $$s = 20$$, que equivale a una temperatura de 0,05, es la que la biblioteca sentence-transformers usa por defecto. Los cosenos viven en $$[-1, 1]$$, y sin la escala su softmax saldría casi plano.
+Esta pérdida tiene muchos nombres: InfoNCE<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.">7</a>]</sup>, multiple negatives ranking loss, NT-Xent. La escala $$s = 20$$, que equivale a una temperatura de 0,05, es la que la biblioteca sentence-transformers usa por defecto. Los cosenos están en $$[-1, 1]$$, y sin la escala su softmax sería casi plano.
 
 Nuestros pares son los títulos y los resúmenes del propio corpus, y ahí está el interés práctico. Para entrenar no usamos ni una pregunta de LitSearch, solo los artículos en los que vamos a buscar.
 
 <div class="callout" markdown="1">
 <p class="callout-label">En la práctica</p>
 
-Una empresa que quiere un buscador para sus documentos rara vez tiene miles de consultas etiquetadas. Documentos, en cambio, tiene siempre, y los documentos tienen estructura: el título y el texto, la pregunta del cliente y la respuesta de soporte, el docstring de una función y su código.
+Una empresa que quiere un buscador para sus documentos rara vez tiene miles de consultas etiquetadas. Lo que siempre tiene son documentos, y los documentos tienen estructura: el título y el texto, la pregunta del cliente y la respuesta de soporte, el docstring de una función y su código.
 </div>
 
 ```python
@@ -608,7 +608,7 @@ trained in 529 s</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/03/es/output-04.png" alt="El modelo aprende en unos cientos de pasos. A la izquierda, la pérdida baja de 4,6 a unos 0,4; a la derecha, la proporción de títulos que encuentran su resumen entre 128 sube hasta alrededor de 0,9" loading="lazy">
 
-En unos cientos de pasos un título encuentra ya su resumen entre 128 nueve veces de cada diez. Pero esa es la tarea de entrenamiento. Si lo aprendido sirve para preguntas que el modelo no ha visto nunca, lo dirá la evaluación.
+En unos cientos de pasos, un título ya encuentra su resumen entre 128 nueve veces de cada diez. Pero esa es la tarea de entrenamiento. La evaluación dirá si lo aprendido sirve para preguntas que el modelo no ha visto nunca.
 
 ```python
 student_docs, student_scores = dense_search("MiniLM-L6, trained here", student)
@@ -616,11 +616,11 @@ student_docs, student_scores = dense_search("MiniLM-L6, trained here", student)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-De cero a un tercio de las preguntas en diez minutos, y sin una sola pregunta en los datos de entrenamiento. El modelo sigue muy por debajo de BM25, y se entiende. Un título no es una pregunta, y 55 000 pares no son muchos.
+En diez minutos el modelo ha pasado de no acertar nada a resolver un tercio de las preguntas, sin haber visto ni una sola en el entrenamiento. Sigue muy por debajo de BM25, y se entiende por qué. Un título no es una pregunta, y 55 000 pares no son muchos.
 
-Así queda, después de entrenar, la matriz de similitud de ocho de los artículos con los que aprendió. Seis de los ocho títulos encuentran su resumen, en la diagonal. De los fallos también se aprende. SPREADING VECTORS FOR SIMILARITY SEARCH apenas comparte una palabra con su resumen, que habla de cuantizadores para indexar.
+Así queda, después de entrenar, la matriz de similitud de ocho de los artículos con los que aprendió. Seis de los ocho títulos encuentran su resumen, en la diagonal. De los fallos también se aprende. SPREADING VECTORS FOR SIMILARITY SEARCH apenas comparte palabras con su resumen, que habla de cuantizadores para indexar.
 
-Y las casillas oscuras de fuera de la diagonal no son ruido. Los dos artículos sobre aprendizaje federado, en las filas 3 y 5, quedan cada uno cerca del resumen del otro, justo lo que se le pide a un buscador.
+Y las casillas oscuras de fuera de la diagonal no son ruido. Los dos artículos sobre aprendizaje federado, en las filas 3 y 5, quedan cada uno cerca del resumen del otro, que es justo lo que se le pide a un buscador.
 
 ```python
 sample = both[:8]
@@ -642,16 +642,16 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/es/output-05.png" alt="Seis de los ocho títulos eligen su propio resumen. Similitud de ocho títulos, en las filas, con sus ocho resúmenes, en las columnas, después del entrenamiento: los seis aciertos están en la diagonal, entre 0,54 y 0,67; el cuarto título no se parece a ningún resumen y el séptimo prefiere el del sexto" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-06.png" alt="Con el entrenamiento, los cosenos se despegan unos de otros. A la izquierda, antes: los pares de artículos al azar y los de una pregunta con su artículo se apiñan casi todos por encima de 0,75. A la derecha, después: los pares al azar rodean el cero y las preguntas con su artículo quedan alrededor de 0,5" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-06.png" alt="Con el entrenamiento, los cosenos se separan. A la izquierda, antes: los pares aleatorios de artículos y los de una pregunta con su artículo se apiñan casi todos por encima de 0,75. A la derecha, después: los pares aleatorios rodean el cero y las preguntas con su artículo quedan alrededor de 0,5" loading="lazy">
 
-El cono se ha abierto. Los pares de artículos al azar se reparten ahora alrededor de cero, y las preguntas, que el modelo no vio durante el entrenamiento, quedan a su derecha, alrededor de 0,5. El modelo ha aprendido cuándo dos textos de este corpus dicen lo mismo, y se lo ha enseñado el propio corpus.
+El cono se ha abierto. Los pares aleatorios de artículos se reparten ahora alrededor de cero, y las preguntas, que el modelo no vio durante el entrenamiento, quedan a su derecha, alrededor de 0,5. El modelo ha aprendido cuándo dos textos de este corpus dicen lo mismo, y se lo ha enseñado el propio corpus.
 
-## 5. Lo que dan de sí mil millones de pares
+## 5. Qué se gana con mil millones de pares
 {: id="5-what-a-billion-pairs-buy"}
 
-Decir que **all-MiniLM-L6-v2** es el modelo de embeddings más popular es quedarse corta. Con 184 millones de descargas en el mes anterior a esta lección, es el modelo más descargado, de cualquier clase, de todo el Hub de Hugging Face.
+Decir que **all-MiniLM-L6-v2** es el modelo de embeddings más popular es decir poco. Con 184 millones de descargas en el mes anterior a esta lección, es el modelo más descargado, de cualquier clase, de todo el Hub de Hugging Face.
 
-Según su ficha, partió del mismo `nreimers/MiniLM-L6-H384-uncased` que nosotros y se entrenó con la misma pérdida y 1 170 060 424 pares de 290 fuentes, entre ellas Reddit, Stack Exchange, WikiAnswers y PAQ. Hay también 41 769 185 títulos con su resumen, del corpus de artículos científicos S2ORC, que son nuestra tarea a una escala 750 veces mayor. El entrenamiento duró 100 000 pasos de 1024 pares en una TPU v3-8.
+Según su ficha, partió del mismo `nreimers/MiniLM-L6-H384-uncased` que nosotros y se entrenó con la misma pérdida y con 1 170 060 424 pares de 290 fuentes, entre ellas Reddit, Stack Exchange, WikiAnswers y PAQ. De esos pares, 41 769 185 son títulos con su resumen, del corpus de artículos científicos S2ORC, es decir, nuestra tarea a una escala 750 veces mayor. El entrenamiento duró 100 000 pasos de 1024 pares en una TPU v3-8.
 
 La arquitectura, el punto de partida y la pérdida son los nuestros; solo cambian los datos, así que la comparación con nuestro modelo dirá cuánto valen. Cargamos los pesos en nuestro código y comprobamos el resultado con el `BertModel` de Hugging Face:
 
@@ -676,7 +676,7 @@ minilm_docs, minilm_scores = dense_search("all-MiniLM-L6-v2", minilm)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-Diez puntos por encima de nuestro modelo de diez minutos, y todavía tres por debajo de BM25. Para ganar esos diez hicieron falta 750 veces más títulos con resumen y otros mil millones de pares de todo tipo. Antes de seguir, una comprobación que no cuesta nada. El modelo se entrenó con mean pooling; vamos a leerlo por el vector `[CLS]`, la otra opción habitual:
+El modelo queda diez puntos por encima del nuestro, entrenado diez minutos, y todavía tres por debajo de BM25. Para ganar esos diez puntos hicieron falta 750 veces más títulos con resumen y otros mil millones de pares de todo tipo. Antes de seguir, hagamos una comprobación que no cuesta nada. El modelo se entrenó con mean pooling; vamos a leerlo con el vector `[CLS]`, la otra opción habitual:
 
 ```python
 _ = dense_search("all-MiniLM-L6-v2, [CLS] instead of the mean", minilm, "cls")
@@ -687,7 +687,7 @@ _ = dense_search("all-MiniLM-L6-v2, [CLS] instead of the mean", minilm, "cls")
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-Doce puntos perdidos, sin un error y sin una advertencia. Los vectores parecen vectores y la búsqueda sigue funcionando, solo que peor. Un modelo son sus pesos y su pooling, y en la ficha dice cuál le corresponde.
+Doce puntos perdidos, sin un error y sin una advertencia. Los vectores parecen vectores y la búsqueda sigue funcionando, solo que peor. Un modelo son sus pesos y su pooling, y la ficha dice qué pooling le corresponde.
 </div>
 
 Ahora la pregunta más práctica de la sección. Tenemos un modelo general, entrenado con mil millones de pares, y un corpus con 55 000 pares propios. Si partimos de all-MiniLM-L6-v2, en vez del MiniLM-L6 original, y le damos unos minutos del mismo entrenamiento con nuestros títulos y resúmenes, ¿se adaptará a este corpus?
@@ -706,11 +706,11 @@ adapted_docs, adapted_scores = dense_search("all-MiniLM-L6-v2, adapted here", ad
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Con diez minutos del mismo entrenamiento, all-MiniLM-L6-v2 pasó de 0,42 a 0,51 y dejó atrás a BM25.</p>
+<p class="takeaway" markdown="1">Con diez minutos del mismo entrenamiento, all-MiniLM-L6-v2 pasó de 0,42 a 0,51 y superó a BM25.</p>
 
-El modelo general puso lo que mil millones de pares enseñan sobre la lengua, y nuestros pares le mostraron cómo son los títulos y los resúmenes de este corpus. Pocas mejoras de la lección salen tan baratas, y esta la tiene a mano cualquiera con un corpus propio. No pide etiquetas ni preguntas, y le basta una T4.
+El modelo general aportó lo que mil millones de pares enseñan sobre la lengua, y nuestros pares le mostraron cómo son los títulos y los resúmenes de este corpus. Es la mejora más barata de la lección, y está al alcance de cualquiera que tenga un corpus. No pide etiquetas ni preguntas, y le basta una T4.
 
-Los modelos **BGE**, de la Academia de Inteligencia Artificial de Pekín, son una generación más nueva de la misma idea<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. La arquitectura vuelve a ser la de BERT; lo nuevo es un preentrenamiento orientado a la búsqueda, un entrenamiento contrastivo con una colección más grande y más limpia, y una última vuelta con datos etiquetados.
+Los modelos **BGE**, de la Academia de Inteligencia Artificial de Pekín, son una versión más reciente de la misma idea<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. La arquitectura vuelve a ser la de BERT; lo nuevo es un preentrenamiento orientado a la búsqueda, un entrenamiento contrastivo con una colección más grande y más limpia, y una última fase con datos etiquetados.
 
 El de tamaño base tiene 12 capas y 768 dimensiones. Su ficha dice dos cosas que es fácil pasar por alto. Una, que el embedding es el vector de `[CLS]` en lugar de la media. Otra, que la consulta, a diferencia del documento, debe empezar con una instrucción; si falta, avisa la ficha, habrá «una ligera degradación».
 
@@ -729,9 +729,9 @@ _ = dense_search("bge-base-en-v1.5, mean pooling, no instruction", bge,
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bge-base-en-v1.5, mean pooling, no instruction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">89.07</td></tr></tbody></table></div>
 
-bge-base-en-v1.5, con el doble de capas y el doble de ancho, saca 0,50, prácticamente lo mismo que el modelo pequeño adaptado a nuestro corpus, con un índice el doble de grande y el triple de tiempo por pregunta. La segunda línea trae una sorpresa.
+bge-base-en-v1.5, con el doble de capas y el doble de ancho, obtiene 0,50, prácticamente lo mismo que el modelo pequeño adaptado a nuestro corpus, con un índice el doble de grande y el triple de tiempo por pregunta. La segunda línea trae una sorpresa.
 
-Usado en contra de lo que aconseja su ficha, con mean pooling y sin instrucción, bge no rinde peor. La ligera degradación que anunciaba para quien se olvidara de la instrucción se pierde aquí en el ruido, mientras que all-MiniLM-L6-v2 leído por `[CLS]` perdió doce puntos. A un modelo el pooling le importa y a otro no, y sin probarlo no hay forma de saber cuál es cuál.
+Usado en contra de lo que aconseja su ficha, con mean pooling y sin instrucción, bge no rinde peor. La ligera degradación que la ficha anuncia cuando falta la instrucción se pierde aquí en el ruido, mientras que all-MiniLM-L6-v2 leído con `[CLS]` perdió doce puntos. El pooling importa en unos modelos y en otros no, y la única forma de saberlo es probarlo.
 
 ```python
 table(pd.DataFrame(results))
@@ -742,15 +742,15 @@ table(pd.DataFrame(results))
 ## 6. El codificador cruzado lee la pregunta y el artículo juntos
 {: id="6-the-cross-encoder-reading-the-question-and-the-paper-together"}
 
-Un bicodificador nunca ve la consulta y el documento a la vez. Compara dos apuntes tomados por separado.
+Un bicodificador nunca ve la consulta y el documento a la vez. Compara dos resúmenes hechos por separado.
 
 Un **codificador cruzado** es un BERT corriente que lee un par de textos en el formato de entrada de la lección 1. La consulta y el documento entran como una sola secuencia, `[CLS] query [SEP] document [SEP]`, cada parte con su identificador de segmento, y en todas las capas cada token de la consulta atiende a cada token del documento.
 
 Encima lleva un clasificador que convierte el vector `[CLS]` en un número, la puntuación de relevancia.
 
-Como segunda etapa, después de BM25, consiguió BERT uno de sus primeros triunfos en la búsqueda<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>. De las tres arquitecturas, el codificador cruzado es la más precisa y también la más cara, porque hasta que no llega la consulta no se puede calcular nada.
+BERT consiguió uno de sus primeros éxitos en la búsqueda justo así, como segunda etapa después de BM25<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>. De las tres arquitecturas, el codificador cruzado es la más precisa y también la más cara, porque hasta que no llega la consulta no se puede calcular nada.
 
-Puntuar los 58 000 artículos para una sola pregunta serían 58 000 pasadas del codificador. Por eso el codificador cruzado se usa como **reordenador** (reranker). Un buscador rápido propone unas decenas de candidatos y el reordenador los pone en orden.
+Puntuar los 58 000 artículos para una sola pregunta exigiría 58 000 pasadas del codificador. Por eso el codificador cruzado se usa como **reordenador** (reranker). Un buscador rápido propone unas decenas de candidatos y el reordenador los pone en orden.
 
 Tomamos `cross-encoder/ms-marco-MiniLM-L6-v2`, el mismo MiniLM de seis capas entrenado con MS MARCO, una colección de consultas reales de Bing con los pasajes en los que unos editores humanos encontraron la respuesta. Además del codificador tiene el **pooler** de BERT, una capa densa con tanh sobre el vector `[CLS]`, y el clasificador, con una sola salida.
 
@@ -793,7 +793,7 @@ print(reranker_tokenizer.convert_ids_to_tokens(pair["input_ids"][0])[:24])
 <pre class="tfs-printed" markdown="0"><code>Hugging Face: [ 1.074 -9.094]  ours: [ 1.074 -9.094]
 [&#x27;[CLS]&#x27;, &#x27;are&#x27;, &#x27;there&#x27;, &#x27;any&#x27;, &#x27;research&#x27;, &#x27;papers&#x27;, &#x27;on&#x27;, &#x27;methods&#x27;, &#x27;to&#x27;, &#x27;com&#x27;, &#x27;##press&#x27;, &#x27;large&#x27;, &#x27;-&#x27;, &#x27;scale&#x27;, &#x27;language&#x27;, &#x27;models&#x27;, &#x27;using&#x27;, &#x27;task&#x27;, &#x27;-&#x27;, &#x27;ag&#x27;, &#x27;##nostic&#x27;, &#x27;knowledge&#x27;, &#x27;di&#x27;, &#x27;##sti&#x27;]</code></pre>
 
-El primer par es la primera pregunta con el artículo que busca; el segundo, la misma pregunta con un artículo cualquiera. Las puntuaciones son logits, y de ellas solo importa el orden. El reordenador toma los 50 primeros artículos de una búsqueda previa y les cambia la puntuación por la suya; lo que quedó por debajo del puesto 50 ahí se queda.
+El primer par es la primera pregunta con el artículo que busca; el segundo, la misma pregunta con un artículo cualquiera. Las puntuaciones son logits, y de ellas solo importa el orden. El reordenador toma los 50 primeros artículos de una búsqueda previa y sustituye sus puntuaciones por otras nuevas; los que estaban por debajo del puesto 50 siguen por debajo.
 
 ```python
 @torch.no_grad()
@@ -820,18 +820,18 @@ reranked_minilm = rerank("all-MiniLM-L6-v2 → reranker", minilm_scores.to(devic
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2 → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">El reordenador lleva a all-MiniLM-L6-v2 de 0,42 a 0,54. Como lee cada uno de los 50 candidatos junto con la pregunta, coloca el artículo bueno entre los cinco primeros en unas 70 preguntas más.</p>
+<p class="takeaway" markdown="1">El reordenador lleva a all-MiniLM-L6-v2 de 0,42 a 0,54. Como lee cada uno de los 50 candidatos junto con la pregunta, coloca el artículo correcto entre los cinco primeros en unas 70 preguntas más.</p>
 
-También gasta 131 ms por pregunta, quinientas veces lo que tardó la búsqueda que encontró los candidatos. Ese es el trato que ofrece siempre un reordenador.
+A cambio, tarda 131 ms por pregunta, quinientas veces lo que tardó la búsqueda que encontró los candidatos. Un reordenador siempre ofrece ese intercambio, más calidad por más tiempo.
 
 ## 7. ColBERT guarda un vector por token
 {: id="7-colbert-a-vector-for-every-token"}
 
 Entre los dos extremos está la **interacción tardía**, de Omar Khattab y Matei Zaharia, de Stanford<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Referencia 10: Khattab, O., &amp; Zaharia, M. (2020). ColBERT: efficient and effective passage search via contextualized late interaction over BERT. SIGIR 2020.">10</a>]</sup>. Como un bicodificador, ColBERT codifica la consulta y el documento por separado, de modo que los documentos se pueden indexar de antemano.
 
-Pero en lugar de resumir el texto en un solo vector, conserva uno por token. Una capa lineal lo encoge de 768 dimensiones a 128, y después se normaliza.
+Pero en lugar de resumir el texto en un solo vector, conserva uno por token. Una capa lineal reduce cada vector de 768 dimensiones a 128, y después se normaliza.
 
-La consulta y el documento se encuentran solo al final, en **MaxSim**. Cada token de la consulta busca en el documento el token que más se le parece, y la puntuación del documento es la suma de esas mejores parejas. Comparada con un reordenador hecho con BERT, la búsqueda es, según los autores, «dos órdenes de magnitud más rápida y requiere cuatro órdenes de magnitud menos de FLOP por consulta».
+La consulta y el documento se encuentran solo al final, en **MaxSim**. Cada token de la consulta busca en el documento el token que más se le parece, y la puntuación del documento es la suma de esas similitudes máximas. Comparada con un reordenador hecho con BERT, la búsqueda es, según los autores, «dos órdenes de magnitud más rápida y requiere cuatro órdenes de magnitud menos de FLOP por consulta».
 
 $$\text{puntuación}(q, d) = \sum_{i \in q} \max_{j \in d} \cos(q_i, d_j)$$
 
@@ -842,7 +842,7 @@ Para cargar el modelo real, ColBERTv2<sup class="cite">[<a href="#ref-11" id="ci
 
 Una consulta mide siempre 32 tokens. Lo que la pregunta no ocupa se llena con `[MASK]`. El modelo no atiende a esas máscaras, pero sus vectores de salida sí entran en MaxSim.
 
-El artículo lo llama **query augmentation**, ampliación de la consulta. Las máscaras hacen de palabras de búsqueda añadidas, un poco borrosas, que el modelo rellena con lo que la pregunta da a entender. Los signos de puntuación del documento no entran en el índice.
+El artículo lo llama **query augmentation**, ampliación de la consulta. Las máscaras funcionan como términos de búsqueda adicionales, algo difusos, que el modelo rellena con lo que la pregunta da a entender. Los signos de puntuación del documento no entran en el índice.
 
 ```python
 class ColBERT(nn.Module):
@@ -919,16 +919,16 @@ print(", ".join(f"{q}→{d_tokens[shown[j]]}" for q, j in zip(q_tokens[2:n_words
                                                           similarity.argmax(1)[2:-1])))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/es/output-07.png" alt="Las parejas más firmes son las de tokens iguales. La primera pregunta, en las filas, frente a los primeros tokens del artículo, en las columnas: las casillas más oscuras unen language con language, models con model y con models, di con di y ##sti con ##sti" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/es/output-07.png" alt="Las similitudes más altas son las de tokens iguales. La primera pregunta, en las filas, frente a los primeros tokens del artículo, en las columnas: las casillas más oscuras unen language con language, models con model y con models, di con di y ##sti con ##sti" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>best match of each question token:
 are→the, there→are, any→the, research→natural, papers→[unused1], on→of, methods→of, to→of, com→pre, ##press→##sti, large→tiny, -→of, scale→models, language→language, models→models, using→of, task→tasks, -→[CLS], ag→natural, ##nostic→bert, knowledge→understanding, di→di, ##sti→##sti, ##llation→##lling, techniques→of, ?→models</code></pre>
 
-La palabra *distillation* se reconoce pedazo a pedazo. Sus trozos *di*, *##sti* y *##llation* dan con *di*, *##sti* y *##lling*, de *TinyBERT: Distilling BERT*, y *language* y *models* se encuentran a sí mismas.
+La palabra *distillation* encuentra a su pariente trozo a trozo. Los trozos *di*, *##sti* y *##llation* se emparejan con *di*, *##sti* y *##lling*, de *TinyBERT: Distilling BERT*, y *language* y *models* se encuentran a sí mismas.
 
-En otras parejas pesa más el significado que las letras, y *large* encuentra *tiny*. Las palabras vacías de la pregunta, *are*, *there*, *on*, *to*, se conforman con la palabra vacía que tengan más cerca. Le suman un poco a cada artículo y no deciden nada.
+En otras parejas pesa más el significado que las letras, y *large* encuentra *tiny*. Las palabras vacías de la pregunta (stop words), *are*, *there*, *on*, *to*, se conforman con la palabra vacía que tengan más cerca. Suman un poco a la puntuación de todos los artículos y no deciden nada.
 
-Ahora, el corpus entero. El índice guarda hasta 180 vectores de 128 números por artículo. En una GPU podemos permitirnos recorrerlo de punta a punta y calcular, para cada pregunta, el MaxSim con todos los artículos, por bloques.
+Ahora, el corpus entero. El índice guarda hasta 180 vectores de 128 números por artículo. En una GPU podemos permitirnos recorrerlo entero y calcular, para cada pregunta, el MaxSim con todos los artículos, por bloques.
 
 ```python
 start = time.time()
@@ -966,16 +966,16 @@ evaluate("ColBERTv2", colbert_scores, time.time() - start, n_vectors * 128 * 2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ColBERTv2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,043.55</td></tr></tbody></table></div>
 
-ColBERTv2 se queda a media tabla, con 0,47, por encima de BM25 y de all-MiniLM-L6-v2 y por debajo de bge y del MiniLM adaptado. Lo caro es el índice, ocho millones de vectores y 2 GB en float16, más de veinte veces el de bge. Y cada pregunta lleva 14 ms incluso en una GPU.
+ColBERTv2 queda a media tabla, con 0,47, por encima de BM25 y de all-MiniLM-L6-v2 y por debajo de bge y del MiniLM adaptado. Lo caro es el índice, con ocho millones de vectores y 2 GB en float16, más de veinte veces el de bge. Además, cada pregunta tarda 14 ms, incluso en una GPU.
 
-Como el reordenador, ColBERTv2 aprendió qué es relevante con las consultas web de MS MARCO; preguntas sobre artículos no ha visto ninguna.
+Como el reordenador, ColBERTv2 aprendió qué es relevante con las consultas web de MS MARCO; nunca ha visto preguntas sobre artículos.
 
 ## 8. Un buscador completo
 {: id="8-a-search-engine"}
 
-Cada método ha visto las preguntas a su manera, y cada uno se equivoca en cosas distintas. BM25 no tiene cómo saber que *comprimir un modelo* y *destilación* son parientes; a un embedding se le puede escapar que la pregunta nombra un conjunto de datos concreto.
+Cada método ve las preguntas a su manera, y cada uno comete errores distintos. BM25 no puede saber que *comprimir un modelo* y *destilación* están relacionados; a un embedding se le puede escapar que la pregunta nombra un conjunto de datos concreto.
 
-La forma más sencilla de juntar varias listas de resultados es la **fusión por rango recíproco** (reciprocal rank fusion, RRF)<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Referencia 12: Cormack, G. V., Clarke, C. L. A., &amp; Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.">12</a>]</sup>. Cada artículo recibe $$\sum_r 1 / (60 + \text{puesto}_r)$$, una suma sobre las listas $$r$$ en las que aparece. No hay que entrenar nada ni calibrar puntuaciones, y ese es su mérito. Las de BM25 y los cosenos van en escalas que no tienen nada que ver entre sí, mientras que un tercer puesto es un tercer puesto en cualquier lista.
+La forma más sencilla de juntar varias listas de resultados es la **fusión por rango recíproco** (reciprocal rank fusion, RRF)<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Referencia 12: Cormack, G. V., Clarke, C. L. A., &amp; Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.">12</a>]</sup>. Cada artículo recibe $$\sum_r 1 / (60 + \text{puesto}_r)$$, una suma sobre las listas $$r$$ en las que aparece. No hay que entrenar nada ni calibrar puntuaciones, y ese es su mérito. Las puntuaciones de BM25 y los cosenos están en escalas que no tienen nada que ver entre sí, mientras que un tercer puesto es un tercer puesto en cualquier lista.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/03/es/pipeline-light.png" width="760" alt="Un buscador en tres etapas. Todos los artículos pasan por dos buscadores, BM25, que se fija en las palabras, y un bicodificador, que se fija en el significado, y cada uno devuelve sus 100 mejores; la fusión por rango recíproco une las dos listas; un codificador cruzado lee la consulta con cada uno de los 50 mejores candidatos y devuelve los cinco finales" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/es/pipeline-dark.png" width="760" alt="Un buscador en tres etapas. Todos los artículos pasan por dos buscadores, BM25, que se fija en las palabras, y un bicodificador, que se fija en el significado, y cada uno devuelve sus 100 mejores; la fusión por rango recíproco une las dos listas; un codificador cruzado lee la consulta con cada uno de los 50 mejores candidatos y devuelve los cinco finales" loading="lazy">
@@ -1007,13 +1007,13 @@ table(pd.DataFrame(results).drop(columns=["ms per question", "index, MB"]))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, as pre-trained</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, [CLS] instead of the mean</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bge-base-en-v1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bge-base-en-v1.5, mean pooling, no instruction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.66</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2 → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.64</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ColBERTv2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.63</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.53</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.68</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + bge-base-en-v1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM adapted → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM adapted + reranker, fused</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.73</td></tr></tbody></table></div>
 
-En toda la tabla no hay nada más rentable que la fusión. BM25 + all-MiniLM-L6-v2 llega a 0,53, once puntos más que el modelo solo y ocho más que BM25, porque cada lista encuentra lo que a la otra se le escapa. Hasta nuestro modelo de diez minutos, que por su cuenta saca 0,32, le suma dos puntos a BM25.
+En toda la tabla no hay nada más rentable que la fusión. BM25 + all-MiniLM-L6-v2 llega a 0,53, once puntos más que el modelo solo y ocho más que BM25, porque cada lista encuentra lo que a la otra se le escapa. Hasta nuestro modelo de diez minutos, que por sí solo obtiene 0,32, le suma dos puntos a BM25.
 
-Con el MiniLM adaptado, la fusión llega a 0,56, prácticamente lo mismo que la de bge con BM25. Ponerle encima el reordenador no mejora los cinco primeros, porque entre candidatos tan buenos un criterio aprendido de las consultas de Bing ya no aporta ventaja.
+Con el MiniLM adaptado, la fusión llega a 0,56, prácticamente lo mismo que la de bge con BM25. Añadirle el reordenador no mejora los cinco primeros, porque entre candidatos tan buenos su criterio, aprendido de las consultas de Bing, no supera al de la fusión.
 
-<p class="takeaway" markdown="1">Pero si el orden del reordenador se funde con el que ya había, los dos criterios juntos dan el mejor resultado de la lección, 0,59 entre los cinco primeros y 0,73 entre los veinte.</p>
+<p class="takeaway" markdown="1">Pero si el orden del reordenador se fusiona con el que ya había, los dos criterios juntos dan el mejor resultado de la lección, 0,59 entre los cinco primeros y 0,73 entre los veinte.</p>
 
-Ni la fusión ni el reordenador añaden un índice propio, así que el buscador cuesta lo que suman sus partes. Aquí está el cuadro completo, la calidad frente al tiempo que lleva una pregunta y a la memoria que ocupa el índice:
+Ni la fusión ni el reordenador añaden un índice propio, así que el buscador cuesta lo que suman sus partes. Aquí está el cuadro completo, la calidad frente al tiempo que tarda una pregunta y a la memoria que ocupa el índice:
 
 ```python
 frame = pd.DataFrame(results).set_index("method")
@@ -1085,7 +1085,7 @@ La última pregunta de la tabla trata de esta lección. Quiere saber qué estudi
 ## 9. Su propio buscador
 {: id="9-your-own-search-engine"}
 
-Ya está todo a punto para el resultado práctico de la lección, una función que recibe una pregunta en lenguaje corriente y devuelve artículos. Preguntémosle por los artículos en los que se apoya este curso.
+Ya lo tenemos todo para el resultado práctico de la lección, una función que recibe una pregunta en lenguaje corriente y devuelve artículos. Preguntémosle por los artículos en los que se apoya este curso.
 
 ```python
 @torch.no_grad()
@@ -1151,18 +1151,18 @@ late interaction retrieval with compressed token vectors
 
 Tres de los cinco que buscábamos salen en primer lugar. ELECTRA aparece dos veces porque en el corpus está dos veces, un duplicado que estos mismos embeddings descubrirían en una limpieza.
 
-La pregunta por DeBERTa devuelve un artículo anterior sobre posiciones relativas, el de Shaw et al., y otras maneras de codificar las posiciones, pero de DeBERTa ni rastro. La del cono estrecho no da con el artículo de Ethayarajh, que sí está en el corpus. El buscador prefiere otros sobre la semántica de BERT, que comparten más palabras con la pregunta.
+La pregunta por DeBERTa devuelve un artículo anterior sobre posiciones relativas, el de Shaw et al., y otras maneras de codificar las posiciones, pero no el de DeBERTa. La pregunta por el cono estrecho no encuentra el artículo de Ethayarajh, que sí está en el corpus. El buscador prefiere otros sobre la semántica de BERT, que comparten más palabras con la pregunta.
 
-## 10. Con cuál quedarse
+## 10. Cuál elegir hoy
 {: id="10-which-one-to-use-today"}
 
-La tabla de esta lección repite en pequeño lo que los benchmarks de búsqueda encuentran una y otra vez. BM25 es un punto de partida que se niega a perder por mucho, y nunca conviene tirarlo, porque da con los nombres, números, códigos y términos raros que un embedding emborrona con los de alrededor.
+La tabla de esta lección repite en pequeño lo que los benchmarks de búsqueda encuentran una y otra vez. BM25 es un punto de partida que, cuando pierde, pierde por poco, y nunca conviene descartarlo, porque encuentra los nombres, números, códigos y términos raros que un embedding confunde con otros cercanos.
 
-Un bicodificador capta las paráfrasis y el significado, y cuesta un vector por documento. Fundir su lista con la de BM25 sale casi gratis y suele dar mejor resultado que cualquiera de las dos por separado.
+Un bicodificador capta las paráfrasis y el significado, y cuesta un vector por documento. Fusionar su lista con la de BM25 sale casi gratis y suele dar mejor resultado que cualquiera de las dos por separado.
 
-Un codificador cruzado sobre las primeras decenas de candidatos sube todavía más la calidad, y lo cobra en latencia con cada consulta. Aquí le dio doce puntos a un buscador flojo; a la fusión, que ya era buena, solo la mejoró al fundirse con ella.
+Un codificador cruzado sobre las primeras decenas de candidatos mejora todavía más la calidad, a cambio de latencia en cada consulta. Aquí le dio doce puntos a un buscador débil; la fusión, que ya era buena, solo mejoró cuando su orden se combinó con el del reordenador.
 
-ColBERT lleva la comparación token a token a la primera etapa, y la paga en memoria. La compresión residual de ColBERTv2 reduce ese índice «entre 6 y 10 veces», y el motor PLAID busca en él hasta «7 veces más rápido en una GPU y 45 veces en una CPU» que el ColBERTv2 corriente<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
+ColBERT lleva la comparación token a token a la primera etapa, y la paga en memoria. La compresión residual de ColBERTv2 reduce ese índice «entre 6 y 10 veces», y el motor PLAID busca en él hasta «7 veces más rápido en una GPU y 45 veces en una CPU» que el ColBERTv2 original<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Referencia 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
 
 Hoy, para elegir un modelo de embeddings, se consulta una clasificación como la de MTEB<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Referencia 14: Muennighoff, N., Tazi, N., Magne, L., &amp; Reimers, N. (2022). MTEB: massive text embedding benchmark. EACL 2023.">14</a>]</sup> y después se prueba con los datos propios, porque las tareas de la clasificación son las de otros.
 
@@ -1170,9 +1170,9 @@ Desde 2024 los primeros puestos son casi siempre de los decodificadores, grandes
 
 En el propio LitSearch, el mejor modelo de embeddings del artículo era uno de ellos, GritLM, de 7 mil millones de parámetros, con un recall@5 del 74,8% en las preguntas específicas. De los decodificadores se ocupan las lecciones siguientes.
 
-De esta lección conviene llevarse dos resultados a los proyectos propios. Diez minutos de entrenamiento con los títulos y los resúmenes del corpus, sin etiquetas y sin consultas, le dieron nueve puntos a un modelo general. Si sus documentos tienen esa clase de estructura, aprovéchela antes de comprar un modelo más grande.
+Dos resultados de esta lección sirven para los proyectos propios. El primero es que diez minutos de entrenamiento con los títulos y los resúmenes del corpus, sin etiquetas y sin consultas, le dieron nueve puntos a un modelo general. Si sus documentos tienen esa clase de estructura, aprovéchela antes de comprar un modelo más grande.
 
-El otro es que la ficha forma parte del modelo. Los mismos pesos, leídos con el pooling equivocado, perdieron doce puntos sin decir una palabra.
+El segundo es que la ficha forma parte del modelo. Los mismos pesos, leídos con el pooling equivocado, perdieron doce puntos sin una sola advertencia.
 
 El pasaporte de Sentence-BERT:
 

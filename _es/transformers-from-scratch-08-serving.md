@@ -22,33 +22,33 @@ En noviembre de 2006 Greg Linden, el creador de las recomendaciones de Amazon, d
 
 Desde entonces las dos líneas se citan sin descanso y casi siempre sin la letra pequeña. La página lenta de Google traía además treinta resultados en lugar de diez, así que el experimento midió también el efecto de una página más pesada.
 
-Tres años después Google hizo el experimento en limpio. Retrasó las búsquedas entre 100 y 400 ms, y la gente buscó entre un 0,2 y un 0,6% menos<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Brutlag, J. (2009). Speed Matters for Google Web Search. Google.">2</a>]</sup>. El efecto es menor que en la leyenda, pero existe.
+Tres años después Google hizo un experimento bien controlado. Retrasó las búsquedas entre 100 y 400 ms, y la gente buscó entre un 0,2 y un 0,6% menos<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Brutlag, J. (2009). Speed Matters for Google Web Search. Google.">2</a>]</sup>. El efecto es menor que en la leyenda, pero existe.
 
-Falta contar lo que pasa cuando preguntan muchos a la vez. Una solicitud que a solas se resuelve enseguida puede quedarse atascada detrás de otras, y al usuario tanto le da si el tiempo se fue en la cola o en el cálculo. Además, las solicitudes lentas pesan más de lo que haría pensar su número.
+Falta la otra mitad de la historia, lo que pasa cuando mucha gente pregunta a la vez. Una solicitud que por sí sola se resuelve enseguida puede quedarse esperando detrás de otras, y al usuario le da igual si el tiempo se fue en la cola o en el cálculo. Además, las solicitudes lentas pesan más de lo que su número haría pensar.
 
-Dean y Barroso echaron la cuenta en su artículo sobre los servidores de Google. Si para contestar a un usuario hay que preguntar a cien servidores y cada uno es lento una vez de cada cien, el 63% de los usuarios tendrá que esperar a alguno lento<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Dean, J., Barroso, L. A. (2013). The Tail at Scale. Communications of the ACM 56(2).">3</a>]</sup>. Por eso aquí, además de la media, mediremos las solicitudes más lentas.
+Dean y Barroso hicieron la cuenta en su artículo sobre los servidores de Google. Si para contestar a un usuario hay que preguntar a cien servidores y cada uno es lento una vez de cada cien, el 63% de los usuarios tendrá que esperar a alguno lento<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Dean, J., Barroso, L. A. (2013). The Tail at Scale. Communications of the ACM 56(2).">3</a>]</sup>. Por eso aquí, además de la media, mediremos las solicitudes más lentas.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/hero-light.png" width="760" alt="Cuantos más servidores intervienen en una respuesta, más a menudo toca esperar a uno lento. Proporción de solicitudes lentas según el número de servidores, cuando cada uno es lento una vez de cada cien: 1% con un servidor, alrededor del 10% con diez, 63% con cien" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/hero-dark.png" width="760" alt="Cuantos más servidores intervienen en una respuesta, más a menudo toca esperar a uno lento. Proporción de solicitudes lentas según el número de servidores, cuando cada uno es lento una vez de cada cien: 1% con un servidor, alrededor del 10% con diez, 63% con cien" loading="lazy">
 
-Vamos a poner perevod, nuestro traductor, detrás de una API HTTP y a medirlo como lo encontrará la gente que lo use, es decir, bajo carga. Por el camino lo haremos varias veces más rápido sin cambiar ni una traducción, probaremos un truco famoso que aquí no compensa y averiguaremos por qué la latencia depende mucho más de la cola que del modelo.
+Vamos a poner perevod, nuestro traductor, detrás de una API HTTP y a medirlo en las condiciones en que lo usará la gente, es decir, bajo carga. Por el camino lo haremos varias veces más rápido sin cambiar ni una traducción, probaremos un truco famoso que aquí no compensa y averiguaremos por qué la latencia depende mucho más de la cola que del modelo.
 
 **Qué vamos a hacer**
 
-1. Cronometrar un traductor de verdad y el nuestro, y ver en qué se les va el tiempo.
+1. Cronometrar un traductor de verdad y el nuestro, y ver en qué se va el tiempo de una traducción.
 2. Llevar la caché KV de la lección 5 a la búsqueda en haz de perevod y comprobar que no cambia ninguna traducción.
-3. Probar la cuantización int8, ver con el reloj en la mano que a este modelo no le sirve y entender por qué.
-4. Montar un servicio con FastAPI, cargarlo como lo cargarían los usuarios de verdad y comparar las curvas con la teoría de colas.
+3. Probar la cuantización int8, comprobar con mediciones que a este modelo no le sirve y entender por qué.
+4. Montar un servicio con FastAPI, enviarle solicitudes como lo harían los usuarios de verdad y comparar las curvas con la teoría de colas.
 5. Añadir lotes dinámicos y una página de Gradio, y publicar perevod 0.2.0.
 
-**Qué hace falta**: una CPU, como en la lección 7; bastan las sesiones gratuitas de CPU de Kaggle. Se descargan opus-mt (300 MB), para comparar, y el modelo de la lección 7 (40 MB). Todo tarda alrededor de un cuarto de hora, y dos tercios se van en las pruebas de carga, que transcurren en tiempo real y no se dejan acelerar.
+**Qué hace falta**: una CPU, como en la lección 7; bastan las sesiones gratuitas de CPU de Kaggle. Se descargan opus-mt (300 MB), para comparar, y el modelo de la lección 7 (40 MB). Todo tarda alrededor de un cuarto de hora, y dos tercios se van en las pruebas de carga, que transcurren en tiempo real y no se pueden acelerar.
 
-En su propia máquina podrá abrir además el servicio en el navegador; en Kaggle y en Colab quien habla con él es el notebook, desde Python.
+En su propia máquina podrá abrir además el servicio en el navegador; en Kaggle y en Colab es el notebook el que le envía las solicitudes, desde Python.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -100,7 +100,7 @@ threads PyTorch uses: 2</code></pre>
 ## 1. Cuánto tarda una traducción
 {: id="1-how-long-a-translation-takes"}
 
-Empecemos por un modelo serio en esta misma máquina. opus-mt-en-ru, la referencia del curso, es un Transformer de la familia Marian con seis capas de codificador y seis de decodificador, entrenado con millones de pares de frases. Traducirá las frases de una en una, como le irían llegando a un servicio, con la búsqueda en haz que trae de fábrica:
+Empecemos por un modelo serio en esta misma máquina. opus-mt-en-ru, la referencia del curso, es un Transformer de la familia Marian con seis capas de codificador y seis de decodificador, entrenado con millones de pares de frases. Traducirá las frases de una en una, como le irían llegando a un servicio, con la búsqueda en haz que trae por defecto:
 
 ```python
 from transformers import MarianMTModel, MarianTokenizer
@@ -177,18 +177,18 @@ print(f"perevod {perevod.__version__}: {n_ours / 1e6:.1f}M parameters, "
   Building wheel for perevod (pyproject.toml) ... done
 perevod 0.1.0: 9.6M parameters, median 73 ms</code></pre>
 
-El nuestro es ocho veces más pequeño y tres veces y media más rápido. ¿Por qué no ocho? Porque el `generate` de opus-mt lleva una caché KV, el truco de la lección 5, y perevod 0.1.0 todavía no. Se la pondremos en la sección 3.
+El nuestro es ocho veces más pequeño y tres veces y media más rápido. ¿Por qué no ocho? Porque el `generate` de opus-mt lleva una caché KV, el truco de la lección 5, y perevod 0.1.0 todavía no. Se la añadiremos en la sección 3.
 
-Una frase en menos de una décima de segundo suena a final feliz, pero hay dos problemas.
+Una frase en menos de una décima de segundo parece un buen resultado, pero hay dos problemas.
 
-El tiempo depende de la longitud de la frase, y en la sección siguiente se verá hasta qué punto. Y un servicio no puede elegir: le llega lo que le llega y cuando le llega. De las consecuencias se ocupa la sección 7.
+El primero es que el tiempo depende de la longitud de la frase, y la sección siguiente muestra hasta qué punto. El segundo es que un servicio no traduce una sola frase: tiene que atender todo lo que recibe, y en el momento en que lo recibe. De las consecuencias se ocupa la sección 7.
 
 ## 2. En qué se va el tiempo de una traducción
 {: id="2-where-a-translation-spends-its-time"}
 
 Una traducción son dos cálculos muy distintos. El codificador lee la frase inglesa una sola vez, con todas las posiciones en paralelo.
 
-El decodificador escribe la rusa token a token, y cada token exige otra pasada. Cronometremos los dos con una frase larga, paso a paso:
+El decodificador escribe la frase rusa token a token, y cada token exige otra pasada. Cronometremos los dos con una frase larga, paso a paso:
 
 ```python
 from perevod import decoding
@@ -217,32 +217,32 @@ print(f"decoder step 1: {plain_steps[0]:.1f} ms, step 100: {plain_steps[99]:.1f}
 <pre class="tfs-printed" markdown="0"><code>encoder: 6.6 ms for 39 tokens
 decoder step 1: 5.4 ms, step 100: 16.5 ms</code></pre>
 
-El codificador lee todos los tokens ingleses más o menos en lo que el decodificador tarda en dar un paso, y cada token ruso cuesta un paso, de modo que casi todo el tiempo se lo lleva el decodificador. Además, los pasos se alargan a medida que crece la traducción.
+El codificador lee todos los tokens ingleses más o menos en el tiempo de un solo paso del decodificador. Cada token ruso cuesta un paso, de modo que casi todo el tiempo se va en el decodificador. Además, los pasos se alargan a medida que crece la traducción.
 
 Al decodificador se le entrega cada vez todo lo escrito hasta el momento, y por eso en cada paso vuelve a calcular las posiciones anteriores para puntuar la siguiente. El paso $$t$$ procesa $$t$$ posiciones, y una traducción de $$T$$ tokens procesa
 
 $$1 + 2 + \dots + T = \frac{T(T+1)}{2}$$
 
-posiciones en total. Si la frase es el doble de larga, las posiciones se multiplican por cuatro. El reloj, de momento, es más benévolo. El paso 100 maneja cien veces más posiciones que el paso 1 y solo tarda el triple, porque una única secuencia corta deja la CPU casi ociosa y lo que pesa es el costo fijo de cada llamada.
+posiciones en total. Si la frase es el doble de larga, las posiciones se multiplican por cuatro. Aquí el tiempo crece menos que eso. El paso 100 procesa cien veces más posiciones que el paso 1 y solo tarda el triple, porque una única secuencia corta deja la CPU casi ociosa y lo que más pesa es el costo fijo de cada llamada.
 
-La búsqueda en haz lleva a la vez cuatro hipótesis de cada frase del lote, y ahí sí mandan las posiciones, como comprobaremos en la sección siguiente.
+La búsqueda en haz procesa a la vez cuatro hipótesis de cada frase del lote, y ahí lo que más pesa es el número de posiciones, como mediremos en la sección siguiente.
 
-Con esto ya nos topamos en la lección 5, y para la decodificación voraz lo resolvimos con una **caché KV**. perevod 0.1.0 salió sin ella porque en la lección 7 metimos en el paquete la decodificación más sencilla. La búsqueda en haz, que es la que usa el paquete si no se le pide otra, nunca ha tenido caché.
+Este problema ya apareció en la lección 5, donde lo resolvimos para la decodificación voraz con una **caché KV**. perevod 0.1.0 salió sin ella porque en la lección 7 pasamos al paquete la decodificación más sencilla. La búsqueda en haz, que es la que el paquete usa por defecto, nunca ha tenido caché.
 
 ## 3. La caché KV entra en el paquete
 {: id="3-the-kv-cache-in-the-package"}
 
-Un repaso rápido de la lección 5. En el paso $$t$$ la consulta del token nuevo necesita las claves y los valores de todas las posiciones anteriores, y como ya no cambian una vez calculados, los guardamos capa por capa y calculamos solo los del token nuevo. Las claves y los valores de la atención cruzada salen únicamente del texto original y se calculan una vez por frase.
+Un repaso rápido de la lección 5. En el paso $$t$$ la consulta del token nuevo necesita las claves y los valores de todas las posiciones anteriores. Una vez calculados ya no cambian, así que los guardamos capa por capa y calculamos solo los del token nuevo. Las claves y los valores de la atención cruzada salen únicamente del texto original y se calculan una vez por frase.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/kv-step-light.png" width="760" alt="Con caché, el quinto paso trabaja sobre un solo token. Sin ella, el decodificador recorre los cinco y vuelve a calcular las claves y los valores de los cuatro primeros. Con ella, procesa solo el quinto, añade su clave y su valor a la caché y atiende a los cinco" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/kv-step-dark.png" width="760" alt="Con caché, el quinto paso trabaja sobre un solo token. Sin ella, el decodificador recorre los cinco y vuelve a calcular las claves y los valores de los cuatro primeros. Con ella, procesa solo el quinto, añade su clave y su valor a la caché y atiende a los cinco" loading="lazy">
 
 La búsqueda en haz trae una complicación que en la lección 5 no existía. Después de cada paso el haz se elige de nuevo, y una hipótesis puede dejar dos descendientes y otra, ninguno.
 
-Cada hipótesis que sobrevive continúa la historia de su madre, de modo que en la caché le corresponde la fila de la madre. Antes del paso siguiente, la caché se reordena según ese parentesco:
+Cada hipótesis que sobrevive prolonga una del paso anterior, su madre, de modo que en la caché le corresponde la fila de esa madre. Antes del paso siguiente, la caché se reordena según ese parentesco:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/beam-reorder-light.png" width="760" alt="La caché sigue a las hipótesis que sobreviven. Búsqueda en haz con un haz de tres: después de un paso, las tres mejores continuaciones salen de las filas 0, 0 y 2 de la caché, porque la hipótesis de la fila 1 murió y la de la fila 0 tuvo dos hijas. La caché se recompone con el índice [0, 0, 2], y así la fila de cada hipótesis nueva contiene las claves y los valores de su madre" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/beam-reorder-dark.png" width="760" alt="La caché sigue a las hipótesis que sobreviven. Búsqueda en haz con un haz de tres: después de un paso, las tres mejores continuaciones salen de las filas 0, 0 y 2 de la caché, porque la hipótesis de la fila 1 murió y la de la fila 0 tuvo dos hijas. La caché se recompone con el índice [0, 0, 2], y así la fila de cada hipótesis nueva contiene las claves y los valores de su madre" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/beam-reorder-light.png" width="760" alt="La caché sigue a las hipótesis que sobreviven. Búsqueda en haz con un haz de tres: después de un paso, las tres mejores continuaciones salen de las filas 0, 0 y 2 de la caché, porque la hipótesis de la fila 1 quedó fuera del haz y la de la fila 0 tuvo dos hijas. La caché se recompone con el índice [0, 0, 2], y así la fila de cada hipótesis nueva contiene las claves y los valores de su madre" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/beam-reorder-dark.png" width="760" alt="La caché sigue a las hipótesis que sobreviven. Búsqueda en haz con un haz de tres: después de un paso, las tres mejores continuaciones salen de las filas 0, 0 y 2 de la caché, porque la hipótesis de la fila 1 quedó fuera del haz y la de la fila 0 tuvo dos hijas. La caché se recompone con el índice [0, 0, 2], y así la fila de cada hipótesis nueva contiene las claves y los valores de su madre" loading="lazy">
 
 Este es el nuevo `decoding.py` de perevod. Las funciones auxiliares del principio son las de la lección 7:
 
@@ -288,9 +288,9 @@ def length_penalty(length, alpha=0.6):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/src/perevod/decoding.py</code></pre>
 
-`attend` es una subcapa de atención para el último token. Trabaja con los módulos `Attention` del propio modelo, o sea, con los pesos de siempre, y lo único nuevo es el orden de las operaciones.
+`attend` es una subcapa de atención para el último token. Trabaja con los módulos `Attention` del propio modelo, así que los pesos son los mismos y lo único nuevo es el orden de las operaciones.
 
-En la autoatención gira con RoPE la consulta y la clave recién calculadas y añade la clave y el valor a la caché. No necesita máscara causal, porque la única consulta es la del último token y todo lo que hay en la caché es su pasado.
+En la autoatención aplica la rotación de RoPE a la consulta y a la clave recién calculadas y añade la clave y el valor a la caché. No necesita máscara causal, porque la única consulta es la del último token y todo lo que hay en la caché es su pasado.
 
 En la atención cruzada la caché se calcula una sola vez, a partir del texto original, y lleva la marca `"fixed"` para que no se le añada nada:
 
@@ -319,7 +319,7 @@ def attend(attention, x, cache, mask, angles):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-`decode_step` hace pasar un token por el decodificador de `model.py`, en el mismo orden: normalización previa, autoatención, atención cruzada, feed-forward. Repite la aritmética del modelo fuera del modelo, y eso es una deuda. Cuando cambie `model.py` habrá que cambiar también esto, y si alguien se olvida, fallará la prueba patrón (golden test) de la lección 7, la que compara las traducciones con otras guardadas.
+`decode_step` hace pasar un token por el decodificador de `model.py`, en el mismo orden: normalización previa, autoatención, atención cruzada, feed-forward. Repite la aritmética del modelo fuera del modelo, y eso es deuda técnica. Cuando cambie `model.py` habrá que cambiar también esta función, y si alguien se olvida, fallará la prueba patrón (golden test) de la lección 7, la que compara las traducciones con otras guardadas.
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -447,7 +447,7 @@ def beam_search(model, tokenizer, sentences, beam_size=4, alpha=0.6, max_tokens=
 
 En cada paso ocurren tres cosas. Primero se reúnen las filas de las hipótesis vivas de todas las frases que aún se están traduciendo, y las cachés se reordenan según esas filas.
 
-Después del primer paso, la única fila de cada frase se convierte así en una fila por hipótesis; más adelante, las frases terminadas se retiran y se llevan las suyas. A continuación el decodificador da un paso con todas las hipótesis a la vez y propone para cada una los `beam_size` mejores tokens siguientes.
+Después del primer paso, la única fila de cada frase se convierte así en una fila por hipótesis; más adelante, las frases terminadas se retiran junto con sus filas. A continuación el decodificador da un paso con todas las hipótesis a la vez y propone para cada una los `beam_size` mejores tokens siguientes.
 
 Por último, frase por frase, cada hipótesis se prolonga con los tokens propuestos y se ordenan las candidatas. Las que acaban en `<eos>` se apartan como terminadas, y de las demás sobreviven las `beam_size` mejores. La frase está lista cuando reúne `beam_size` hipótesis terminadas.
 
@@ -513,7 +513,7 @@ Al final cada frase se queda con su mejor hipótesis según la puntuación norma
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-El archivo ya tiene el código nuevo y el paquete instalado conserva el viejo, cosa que por un momento nos viene bien. El módulo viejo está importado como `decoding`, y el archivo nuevo se puede cargar a su lado con otro nombre.
+El archivo ya tiene el código nuevo y el paquete instalado conserva el viejo, y por un momento eso nos conviene. El módulo viejo está importado como `decoding`, y el archivo nuevo se puede cargar a su lado con otro nombre.
 
 ```python
 def load_module(name, path):
@@ -532,7 +532,7 @@ print("new:", new.__file__)
 <pre class="tfs-printed" markdown="0"><code>old: /usr/local/lib/python3.13/dist-packages/perevod/decoding.py
 new: /kaggle/working/tfs/course/perevod/src/perevod/decoding.py</code></pre>
 
-La caché no debe cambiar ni una traducción. Enfrentemos el código viejo con el nuevo, los dos con búsqueda en haz, en 500 frases del conjunto de prueba y 30 del conjunto de noticias de la lección 7:
+La caché no debe cambiar ni una traducción. Comparemos el código viejo con el nuevo, los dos con búsqueda en haz, en 500 frases de los datos de prueba y 30 de los datos de noticias de la lección 7:
 
 ```python
 from sacrebleu.utils import get_source_file
@@ -560,7 +560,7 @@ display(table(speed))
 
 <p class="takeaway" markdown="1">Las mismas traducciones, palabra por palabra, 4,54 veces más rápido en Tatoeba y 18,16 veces más rápido en las noticias.</p>
 
-Ahí se nota el $$T^2$$. Las frases de Tatoeba son cortas, y repetir los cálculos de unos pocos pasos sale barato; una frase de noticias dura decenas de pasos, y los cálculos repetidos se lo comen todo. Se ve a simple vista si a los tiempos por paso de la sección 2 les ponemos al lado los de la caché:
+Ahí se nota el $$T^2$$. Las frases de Tatoeba son cortas, y repetir los cálculos de unos pocos pasos sale barato; una frase de noticias necesita decenas de pasos, y los cálculos repetidos se llevan casi todo el tiempo. Se ve a simple vista al poner los tiempos por paso de la sección 2 junto a los que se obtienen con la caché:
 
 ```python
 with torch.inference_mode():
@@ -588,14 +588,14 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/08/es/output-01.png" alt="Con la caché KV, el último paso cuesta casi lo mismo que el primero. Milisegundos por paso de decodificación en una CPU: si se vuelve a calcular todo, la línea sube desde algo más de 5 ms hasta 16 o 17; con la caché se queda entre 3 y 4" loading="lazy">
 
-Sin caché, los pasos se encarecen conforme crece la traducción; con ella, el precio apenas se mueve.
+Sin caché, los pasos tardan más conforme crece la traducción; con ella, todos cuestan más o menos lo mismo.
 
 ## 4. ¿Compensa la cuantización int8?
 {: id="4-int8-quantization-measured"}
 
-Cuando un modelo va lento, lo siguiente en lo que piensa todo el mundo es la **cuantización**. Los pesos se guardan como enteros de 8 bits, en lugar de números de coma flotante de 32, y se multiplica con enteros. Cada matriz de pesos recibe una escala $$s$$ tal que $$w \approx s \cdot q$$, donde $$q$$ es un entero entre −128 y 127.
+El siguiente recurso al que acude todo el mundo para acelerar un modelo es la **cuantización**. Los pesos se guardan como enteros de 8 bits, en lugar de números de coma flotante de 32, y se multiplica con enteros. Cada matriz de pesos recibe una escala $$s$$ tal que $$w \approx s \cdot q$$, donde $$q$$ es un entero entre −128 y 127.
 
-En PyTorch, la cuantización dinámica se pide con una sola función. Los pesos de cada `nn.Linear` pasan a int8 de una vez por todas; después, cada vez que la capa recibe una entrada, la mide y la escala del mismo modo, multiplica con enteros y devuelve el resultado a su escala<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
+En PyTorch, la cuantización dinámica se pide con una sola función. Los pesos de cada `nn.Linear` pasan a int8 de una vez por todas; después, cada vez que la capa recibe una entrada, mide su rango, la pasa a int8 del mismo modo, multiplica con enteros y devuelve el resultado a la escala original<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
 
 ```python
 from torch.ao.quantization import quantize_dynamic
@@ -622,7 +622,7 @@ print(f"int8:    {int8_seconds:.1f} s, chrF {int8_chrf:.1f}, {changed} of {len(s
 <pre class="tfs-printed" markdown="0"><code>float32: 4.9 s, chrF 61.0
 int8:    4.8 s, chrF 59.9, 178 of 500 translations changed</code></pre>
 
-Va casi igual de rápido que antes y traduce peor. La ganancia que promete int8 viene de las matrices grandes, donde mover números de 8 bits en vez de 32 alivia el tráfico con la memoria. Contemos, capa por capa, en qué se va el trabajo de un paso de nuestro modelo:
+Va casi igual de rápido que antes y traduce peor. La ganancia que promete int8 viene de las matrices grandes, donde mover números de 8 bits en vez de 32 reduce el tráfico con la memoria. Contemos, capa por capa, en qué se va el trabajo de un paso de nuestro modelo:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/step-flops-light.png" width="760" alt="Más de la mitad del trabajo de un paso se va en proyectar sobre el vocabulario. Multiplicaciones de un paso de decodificación del modelo publicado: la proyección de salida sobre 16 000 tokens es la parte más grande, mayor que todas las proyecciones de la atención juntas. La cuantización dinámica convierte solo las capas nn.Linear y deja en float32 la proyección de salida, que reutiliza la matriz de embeddings" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/step-flops-dark.png" width="760" alt="Más de la mitad del trabajo de un paso se va en proyectar sobre el vocabulario. Multiplicaciones de un paso de decodificación del modelo publicado: la proyección de salida sobre 16 000 tokens es la parte más grande, mayor que todas las proyecciones de la atención juntas. La cuantización dinámica convierte solo las capas nn.Linear y deja en float32 la proyección de salida, que reutiliza la matriz de embeddings" loading="lazy">
@@ -630,12 +630,12 @@ Va casi igual de rápido que antes y traduce peor. La ganancia que promete int8 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-El 59% de las multiplicaciones de un paso se hace en la proyección de salida, sobre los 16 000 tokens del vocabulario. Ahí el modelo aprovecha la matriz de embeddings, sin ningún `nn.Linear` de por medio, y la cuantización pasa de largo.
+El 59% de las multiplicaciones de un paso se hace en la proyección de salida, sobre los 16 000 tokens del vocabulario. Ahí el modelo reutiliza la matriz de embeddings en lugar de un `nn.Linear`, y por eso la cuantización no la toca.
 </div>
 
-Aunque con int8 los `nn.Linear` salieran gratis, más de la mitad del trabajo seguiría en float32. Y las capas que la cuantización sí toca tienen 256 de ancho, demasiado poco para que los enteros compensen lo que cuesta medir y escalar la entrada una y otra vez.
+Aunque con int8 los `nn.Linear` salieran gratis, más de la mitad del trabajo seguiría en float32. Y las capas que la cuantización sí toca tienen 256 de ancho, demasiado poco para que los enteros compensen lo que cuesta medir y escalar la entrada en cada llamada.
 
-Con un modelo de este tamaño y en esta CPU, la cuantización quita calidad y no da nada a cambio, así que perevod 0.2.0 no la usa. (PyTorch está mudando la cuantización a su biblioteca `torchao`, y de eso avisa la advertencia que imprime la celda. La mudanza no cambiará la cuenta.)
+Con un modelo de este tamaño y en esta CPU, la cuantización quita calidad y no da nada a cambio, así que perevod 0.2.0 no la usa. (PyTorch está trasladando la cuantización a su biblioteca `torchao`, y de eso avisa la advertencia que imprime la celda. Con la API nueva, las cuentas serán las mismas.)
 
 ## 5. Lotes e hilos
 {: id="5-batches-and-threads"}
@@ -661,7 +661,7 @@ display(table(by_batch, digits=1))
 
 <p class="takeaway" markdown="1">Al pasar de una frase suelta a lotes de dieciséis, el caudal se multiplica por cuatro, de 18 frases por segundo a 72. El lote entero tarda solo cuatro veces lo que una frase.</p>
 
-En ese dato se apoya la segunda mitad de la lección. Dieciséis frases traducidas de una vez cuestan más o menos lo mismo que cuatro por separado. Más allá de dieciséis la mejora se va apagando.
+En ese dato se apoya la segunda mitad de la lección. Dieciséis frases traducidas de una vez cuestan más o menos lo mismo que cuatro por separado. Más allá de dieciséis la mejora es cada vez menor.
 
 Con lotes de 64 el caudal sube de 72 frases por segundo a 83, pero cada lote tarda tres cuartos de segundo, y esa espera la pagan todas las frases que van dentro. Los lotes del servidor no pasarán de dieciséis.
 
@@ -681,29 +681,29 @@ display(table(pd.DataFrame(rows)))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">threads</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">seconds</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.34</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.08</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.15</td></tr></tbody></table></div>
 
-En la sesión gratuita de Kaggle, Python ve cuatro núcleos, pero son dos físicos con dos hilos de hardware cada uno, y dos hilos que comparten núcleo pasan casi todo el rato turnándose. PyTorch pone en marcha un hilo por núcleo físico, aquí dos, y con cuatro no se gana nada.
+En la sesión gratuita de Kaggle, Python ve cuatro núcleos, pero son dos físicos con dos hilos de hardware cada uno, y dos hilos que comparten núcleo se turnan casi todo el tiempo. PyTorch pone en marcha un hilo por núcleo físico, aquí dos, y con cuatro no se gana nada.
 
-El valor por defecto acierta en esta máquina y puede equivocarse en otra. Un contenedor lanzado con `--cpus=2` le sigue enseñando al proceso todos los núcleos del anfitrión, y PyTorch crea un hilo por cada núcleo físico que ve.
+El valor por defecto acierta en esta máquina y puede equivocarse en otra. Un contenedor lanzado con `--cpus=2` sigue mostrando al proceso todos los núcleos de la máquina anfitriona, y PyTorch crea un hilo por cada núcleo físico que ve.
 
-Compruebe el número en la máquina donde vaya a desplegar y, si no es el que debe, fíjelo a mano, con `torch.set_num_threads(n)` en el código o con la variable de entorno `OMP_NUM_THREADS` antes de que arranque el proceso<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
+Compruebe el número en la máquina donde vaya a desplegar y, si no es el adecuado, fíjelo a mano, con `torch.set_num_threads(n)` en el código o con la variable de entorno `OMP_NUM_THREADS` antes de que arranque el proceso<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Referencia 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
 
 ## 6. Un servicio con FastAPI
 {: id="6-a-fastapi-service"}
 
 La línea de comandos carga el modelo en cada llamada, y en la lección 7 ya medimos que cargarlo cuesta más que traducir una frase. Un **servicio** lo carga una vez y contesta solicitudes por HTTP mientras siga encendido.
 
-En Python se arma con dos programas. El servidor, que aquí es [uvicorn](https://www.uvicorn.org), escucha en un puerto, habla HTTP y le pasa cada solicitud a la aplicación. La aplicación, escrita con [FastAPI](https://fastapi.tiangolo.com), decide qué contestar.
+En Python se construye con dos programas. El servidor, que aquí es [uvicorn](https://www.uvicorn.org), escucha en un puerto, habla HTTP y le pasa cada solicitud a la aplicación. La aplicación, escrita con [FastAPI](https://fastapi.tiangolo.com), decide qué contestar.
 
-(La interfaz entre los dos se llama ASGI; el nombre le saldrá en los mensajes de error.) Dentro de la aplicación, un **manejador** (handler) es la función que atiende una dirección.
+(La interfaz entre los dos se llama ASGI; verá ese nombre en los mensajes de error.) Dentro de la aplicación, un **manejador** (handler) es la función que atiende una dirección.
 
-Tendremos dos, un POST a `/translate`, con un cuerpo JSON del tipo `{"text": "..."}`, y un GET a `/health`, que le confirma a quien pregunte que el servicio está en pie.
+Tendremos dos, un POST a `/translate`, con un cuerpo JSON del tipo `{"text": "..."}`, y un GET a `/health`, que confirma a quien pregunte que el servicio está en funcionamiento.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/service-light.png" width="760" alt="El camino de una solicitud por el servicio de perevod. La solicitud HTTP llega a uvicorn y a FastAPI, que la valida y la pone en una cola; un agrupador recoge las que han llegado con pocos milisegundos de diferencia, las traduce como un solo lote en un hilo aparte y le devuelve a cada una su traducción" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/service-dark.png" width="760" alt="El camino de una solicitud por el servicio de perevod. La solicitud HTTP llega a uvicorn y a FastAPI, que la valida y la pone en una cola; un agrupador recoge las que han llegado con pocos milisegundos de diferencia, las traduce como un solo lote en un hilo aparte y le devuelve a cada una su traducción" loading="lazy">
 
 FastAPI se apoya en pydantic, que convierte una clase con campos tipados en un validador. Si el cuerpo de la solicitud no encaja, se rechaza con una explicación antes de que se ejecute nuestro código.
 
-El modelo lee como mucho 256 tokens, unos mil caracteres de inglés, y la API prefiere rechazar los textos más largos a cortarlos sin decir nada. Un servicio de verdad partiría el texto en frases y las traduciría una por una.
+El modelo lee como mucho 256 tokens, unos mil caracteres de inglés, y por eso la API rechaza los textos más largos en lugar de cortarlos sin avisar. Un servicio de verdad partiría el texto en frases y las traduciría una por una.
 
 ```python
 %%writefile perevod/src/perevod/server.py
@@ -732,13 +732,13 @@ class TranslateResponse(BaseModel):
 
 Puede haber muchas solicitudes abiertas al mismo tiempo, y al modelo hay que dárselas lote a lote. En medio va una cola, y de la cola se encarga asyncio, la parte de Python sobre la que funciona uvicorn. Conviene dedicarle un par de párrafos.
 
-uvicorn ejecuta la aplicación en un **bucle de eventos**, un único hilo que hace malabares con todas las solicitudes abiertas. Una función definida con `async def` es una **corrutina**. En cada `await`, cuando le toca esperar a la red, a una cola o a un temporizador, se detiene y deja que el bucle se ocupe de otra cosa. Así un solo proceso sostiene cientos de solicitudes sin necesidad de cientos de hilos.
+uvicorn ejecuta la aplicación en un **bucle de eventos**, un único hilo que atiende por turnos todas las solicitudes abiertas. Una función definida con `async def` es una **corrutina**. En cada `await`, cuando le toca esperar a la red, a una cola o a un temporizador, se detiene y deja que el bucle se ocupe de otra cosa. Así un solo proceso mantiene cientos de solicitudes sin necesidad de cientos de hilos.
 
-A cambio, el código que calcula sin esperar a nadie acapara el bucle entero. Una traducción de 60 ms dejaría congeladas durante 60 ms a todas las demás solicitudes. Por eso el modelo trabaja en otro hilo, con `asyncio.to_thread`, y el bucle lo espera como espera a la red.
+El inconveniente es que el código que calcula sin ningún `await` acapara el bucle entero. Una traducción de 60 ms dejaría congeladas durante 60 ms a todas las demás solicitudes. Por eso el modelo trabaja en otro hilo, con `asyncio.to_thread`, y el bucle lo espera como espera a la red.
 
 Falta el **future**, una caja para un resultado que todavía no existe. `await answer` se detiene hasta que alguien llama a `answer.set_result(...)`, y entonces devuelve ese valor.
 
-Con esas piezas se construye el **agrupador** (batcher). Cada solicitud deja en la cola su texto y un future, y espera a que la caja se llene. El agrupador saca de la cola la primera, llegue cuando llegue, y luego todas las que aparezcan en los `max_wait` segundos siguientes, hasta un máximo de `max_batch` (`wait_for` se rinde cuando se agota el tiempo que quedaba).
+Con esas piezas se construye el **agrupador** (batcher). Cada solicitud deja en la cola su texto y un future, y espera a que la caja se llene. El agrupador saca de la cola la primera, llegue cuando llegue, y luego todas las que aparezcan en los `max_wait` segundos siguientes, hasta un máximo de `max_batch` (`wait_for` deja de esperar cuando se agota el tiempo que quedaba).
 
 Con `max_batch=1` es una cola corriente, que atiende las solicitudes de una en una. Triton, el servidor de inferencia de NVIDIA, agrupa con estos mismos dos ajustes<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Referencia 5: NVIDIA Triton: dynamic batcher.">5</a>]</sup>.
 
@@ -787,7 +787,7 @@ class Batcher:
 
 El agrupador traduce cada lote en un hilo aparte y le entrega a cada solicitud su traducción. Si la traducción falla, todas las solicitudes del lote reciben el error, en vez de quedarse esperando para siempre.
 
-Las comprobaciones con `done()` cubren un caso más silencioso. Quien se cansa de esperar, por ejemplo porque se le agotó el tiempo, deja tras de sí un future cancelado. Al ponerle un resultado salta un error, y sin la comprobación ese error acabaría con `run()`. Desde ese momento todas las solicitudes esperarían para siempre, mientras `/health` seguiría contestando «ok» con toda tranquilidad.
+Las comprobaciones con `done()` cubren un caso más silencioso. Un cliente que deja de esperar, por ejemplo porque se agotó su tiempo límite, deja tras de sí un future cancelado. Asignarle un resultado provoca un error, y sin la comprobación ese error acabaría con `run()`. Desde ese momento todas las solicitudes esperarían para siempre, mientras `/health` seguiría contestando «ok».
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -813,7 +813,7 @@ Las comprobaciones con `done()` cubren un caso más silencioso. Quien se cansa d
 
 Queda la aplicación. `lifespan` se ejecuta cuando el servidor arranca y cuando se detiene. Al arrancar carga el modelo, una sola vez, y pone en marcha el agrupador como tarea de fondo, al lado de los manejadores (`create_task`); al final la cancela.
 
-Los manejadores encuentran el agrupador en `app.state`. El interruptor `demo` monta la página de Gradio de la sección 9.
+Los manejadores encuentran el agrupador en `app.state`. La opción `demo` añade la página de Gradio de la sección 9.
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -882,7 +882,7 @@ if __name__ == "__main__":
 
 El paquete gana una dependencia opcional, la del servidor. `pip install "perevod[serve]"` instala FastAPI y uvicorn, y `pip install perevod`, sin más, sigue siendo tan ligero como antes. El servidor lleva su propio comando, `perevod-server`.
 
-La versión pasa a ser la 0.2.0, y desde ahora se escribe en un solo sitio. En la lección 7 estaba en dos, en `pyproject.toml` y en `__init__.py`, y la prueba de la versión comparaba la salida del comando con la segunda copia, así que con la primera versión nueva las dos podían dejar de coincidir sin que ninguna prueba se enterara.
+La versión pasa a ser la 0.2.0, y desde ahora se escribe en un solo sitio. En la lección 7 estaba en dos, en `pyproject.toml` y en `__init__.py`, y la prueba de la versión comparaba la salida del comando con la segunda copia, así que con la primera versión nueva las dos podían dejar de coincidir sin que ninguna prueba lo detectara.
 
 Ahora `pyproject.toml` declara la versión como `dynamic`, y hatchling la lee de `__init__.py` cuando construye el wheel:
 
@@ -948,9 +948,9 @@ def __getattr__(name):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/src/perevod/__init__.py</code></pre>
 
-De aquí en adelante iremos cambiando el paquete sobre la marcha, y por eso lo instalamos en modo **editable**. En lugar de una copia, pip deja en site-packages una nota que apunta a `perevod/src`, y cualquier proceso que importe perevod recibe los archivos tal como están en ese momento.
+De aquí en adelante iremos cambiando el paquete sobre la marcha, y por eso lo instalamos en modo **editable**. En lugar de una copia, pip deja en site-packages un puntero a `perevod/src`, y cualquier proceso que importe perevod recibe los archivos tal como están en ese momento.
 
-Es la instalación que conviene a quien trabaja en un paquete. De comprobar la copia que recibirán los usuarios se encarga la tarea de CI que instala el wheel ya construido, y en la sección 10 le daremos más trabajo.
+Es la instalación que conviene a quien trabaja en un paquete. De comprobar la copia que recibirán los usuarios se encarga la tarea de CI que instala el wheel ya construido, y en la sección 10 haremos que compruebe más cosas.
 
 ```python
 !{sys.executable} -m pip install -q -e "./perevod[serve]"
@@ -964,7 +964,7 @@ Es la instalación que conviene a quien trabaja en un paquete. De comprobar la c
   Building editable for perevod (pyproject.toml) ... done
 </code></pre>
 
-Un servicio se ejecuta en su propio proceso. `start_server` arranca uno, guarda en un archivo de registro lo que imprime y espera a que conteste `/health`; si el proceso termina antes, el error muestra el final del registro. Después mandamos una frase, por ahora con los lotes desactivados:
+Un servicio se ejecuta en su propio proceso. `start_server` arranca uno, guarda en un archivo de registro lo que imprime y espera a que conteste `/health`; si el proceso termina antes, el error muestra el final del registro. Después enviamos una frase, por ahora con los lotes desactivados:
 
 ```python
 def start_server(port, max_batch, max_wait_ms=5, demo=False):
@@ -999,7 +999,7 @@ print(refused.status_code, refused.json()["detail"][0]["msg"])
 <pre class="tfs-printed" markdown="0"><code>200 {&#x27;translation&#x27;: &#x27;Никто меня не понимает.&#x27;}
 422 String should have at most 1000 characters</code></pre>
 
-Llega una traducción y, para el texto demasiado largo, un 422, que es como HTTP dice «he entendido la solicitud, pero su contenido no es válido», con un motivo que se entiende. Esa solicitud no llegó hasta nuestro código, porque a FastAPI le bastó la declaración de `TranslateRequest` para rechazarla.
+Llega una traducción y, para el texto demasiado largo, un 422, que es como HTTP dice «he entendido la solicitud, pero su contenido no es válido», con una explicación comprensible. Esa solicitud no llegó hasta nuestro código, porque a FastAPI le bastó la declaración de `TranslateRequest` para rechazarla.
 
 De las mismas declaraciones salen `/docs`, una página interactiva donde cualquiera puede probar la API (en su propia máquina, abra http://127.0.0.1:8001/docs en el navegador), y `/openapi.json`, una descripción para programas con la que se pueden generar clientes en otros lenguajes:
 
@@ -1018,10 +1018,10 @@ GET /health - Health</code></pre>
 
 Llegamos a la pregunta de esta lección: ¿con qué rapidez contesta el servicio cuando lo usa mucha gente? La manera obvia de averiguarlo es un bucle que envía una solicitud, espera la respuesta, apunta el tiempo y envía la siguiente. Para simular a más gente se ponen unos cuantos bucles en paralelo.
 
-Así trabajan las herramientas de «usuarios virtuales» que esperan la respuesta, como Locust o los grupos de hilos habituales de JMeter. Gil Tene le puso nombre a lo que falla en ese método, **omisión coordinada**<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>.
+Así trabajan las herramientas de «usuarios virtuales» que esperan la respuesta, como Locust o los grupos de hilos habituales de JMeter. Gil Tene le puso nombre a lo que falla en ese método: **omisión coordinada**<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/omission-light.png" width="760" alt="Quien espera cada respuesta apenas se entera de la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes sale lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y da por bueno un servicio que casi nunca es lento" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/omission-dark.png" width="760" alt="Quien espera cada respuesta apenas se entera de la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes sale lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y da por bueno un servicio que casi nunca es lento" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/omission-light.png" width="760" alt="Quien espera cada respuesta apenas nota la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes resulta lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y concluye que el servicio casi nunca es lento" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/omission-dark.png" width="760" alt="Quien espera cada respuesta apenas nota la parada. Un servidor se detiene durante un segundo. Los usuarios que llegan a su propio ritmo siguen enviando mientras tanto, y una cuarta parte de sus solicitudes resulta lenta. El programa de lazo cerrado, el que espera cada respuesta, no envía nada durante la parada, así que apunta una solicitud lenta de treinta y dos y concluye que el servicio casi nunca es lento" loading="lazy">
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
@@ -1031,7 +1031,7 @@ Cuando el servidor se detiene, el programa que espera cada respuesta se detiene 
 
 El remedio es la prueba de **lazo abierto**. Se decide de antemano cuándo sale cada solicitud, sin mirar las respuestas, y la latencia se mide desde el momento en que la solicitud *debía* salir.
 
-Así funcionan [wrk2](https://github.com/giltene/wrk2), que Tene escribió justo para esto, y los modos de [k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/) que fijan la tasa de llegada. Cuando los usuarios llegan cada uno por su cuenta, a una tasa media $$\lambda$$, los describe bien un **proceso de Poisson**, en el que los intervalos entre llegadas siguen una distribución exponencial de media $$1/\lambda$$:
+Así funcionan [wrk2](https://github.com/giltene/wrk2), que Tene escribió justo para esto, y los modos de [k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/) que fijan la tasa de llegada. Los usuarios que llegan cada uno por su cuenta, a una tasa media $$\lambda$$, se describen bien con un **proceso de Poisson**, en el que los intervalos entre llegadas siguen una distribución exponencial de media $$1/\lambda$$:
 
 ```python
 def arrival_times(rate, seconds, seed):
@@ -1067,11 +1067,11 @@ Cada solicitud es una corrutina que duerme hasta que le toca y entonces envía s
 
 `gather` las ejecuta todas juntas y devuelve los resultados en orden. (En un notebook se puede escribir `await` en el nivel superior; en un script haría falta `asyncio.run(load_test(...))`.)
 
-Hay dos atajos que se le perdonan a la prueba de una lección y no a la de un lanzamiento. Aquí el generador de carga comparte los dos núcleos con el servidor, cuando debería estar en otra máquina. Y `raise_for_status` detiene la prueba al primer error, mientras que una prueba seria cuenta los errores junto a las latencias. Un servidor que contesta «500» a toda velocidad tiene una latencia excelente.
+Esta prueba toma dos atajos que se admiten en una lección, pero no antes de un lanzamiento. Aquí el generador de carga comparte los dos núcleos con el servidor, cuando debería estar en otra máquina. Y `raise_for_status` detiene la prueba al primer error, mientras que una prueba seria cuenta los errores junto a las latencias. Un servidor que contesta «500» a toda velocidad tiene una latencia excelente.
 
 Lo primero es el **tiempo de servicio**, lo que tarda el servidor en una solicitud cuando no hay otra esperando. Para esta medición, y solo para esta, el lazo cerrado es la herramienta adecuada: se envía una solicitud, se espera la respuesta y se envía la siguiente.
 
-Como así nunca se forma cola, lo que se apunta es siempre tiempo de servicio. Usaremos las primeras quinientas frases del tráfico que enviará la prueba de carga, en el mismo orden:
+Así nunca se forma cola, y lo que se mide es siempre el tiempo de servicio. Usaremos las primeras quinientas frases del tráfico que enviará la prueba de carga, en el mismo orden:
 
 ```python
 traffic = list(test.sample(2_000, random_state=SEED + 2).en)
@@ -1104,9 +1104,9 @@ I have not read it, but someone who has read the book &quot;On the origin of spe
 
 La mitad de las solicitudes se resuelve en 50 ms o menos, la media es de 60, y una de cada cien pasa del cuarto de segundo.
 
-La más lenta tardó 777 ms, quince veces la mediana, y la traducción explica por qué. Ante una frase larga el modelo entró en bucle, «он утверждает, что он утверждает…» («él afirma que él afirma…»), y siguió escribiendo hasta chocar con el límite de 128 tokens, cada uno con su paso de decodificador. Aquí las solicitudes más lentas son los fracasos del modelo.
+La más lenta tardó 777 ms, quince veces la mediana, y la traducción explica por qué. Ante una frase larga el modelo entró en bucle, «он утверждает, что он утверждает…» («él afirma que él afirma…»), y siguió escribiendo hasta llegar al límite de 128 tokens, cada uno con su paso de decodificador. Aquí las solicitudes más lentas son los fallos del modelo.
 
-Un servidor puede ponerles tope si limita la salida a unas cuantas veces la longitud de la entrada. perevod no lo hace, porque el tope cambiaría traducciones y esta versión promete no cambiar ninguna.
+Un servidor puede acotar esos casos si limita la salida a unas cuantas veces la longitud de la entrada. perevod no lo hace, porque ese límite cambiaría algunas traducciones y esta versión promete no cambiar ninguna.
 
 Un servicio que contesta las solicitudes de una en una tiene una capacidad de $$\mu = 1/S$$ solicitudes por segundo, donde $$S$$ es el tiempo de servicio medio. En las pruebas de carga le pediremos distintas fracciones de esa capacidad, desde un quinto hasta casi toda, durante treinta segundos cada vez.
 
@@ -1133,13 +1133,13 @@ for load in LOADS:
  15.0 requests/s, 90% of capacity: p50    192 ms, p90    719 ms
  15.8 requests/s, 95% of capacity: p50    366 ms, p90    874 ms</code></pre>
 
-A un quinto de su capacidad el servidor contesta más o menos en su tiempo de servicio, con una mediana de 59 ms. Las primeras en resentirse son las solicitudes lentas. Al 60% de carga la mediana ha crecido un 40%, y el percentil 90 se ha duplicado.
+A un quinto de su capacidad el servidor contesta más o menos en su tiempo de servicio, con una mediana de 59 ms. Las primeras en empeorar son las solicitudes más lentas. Al 60% de carga la mediana ha crecido un 40%, y el percentil 90 se ha duplicado.
 
 <p class="takeaway" markdown="1">Al 95% la mediana es siete veces el tiempo de servicio mediano, y una solicitud de cada diez espera casi un segundo, aunque el modelo trabaja exactamente igual de rápido que antes. El tiempo se va en la cola.</p>
 
-Hay un punto que desentona. Con una carga del 80% la prueba salió peor que con una del 90%, con la mediana en un cuarto de segundo y una solicitud de cada diez esperando segundo y medio. Téngalo presente, que enseguida volveremos a él.
+Hay un punto que no encaja. Con una carga del 80% la prueba salió peor que con una del 90%, con la mediana en un cuarto de segundo y una solicitud de cada diez esperando segundo y medio. Téngalo presente; enseguida volveremos a él.
 
-Antes de la teoría, una comprobación. Esta máquina es compartida, y una CPU en la nube puede volverse más lenta o más rápida mientras uno mide, según empiecen o acaben de trabajar los vecinos.
+Antes de la teoría, una comprobación. Esta máquina es compartida, y una CPU en la nube puede volverse más lenta o más rápida mientras uno mide, cuando otros usuarios de la misma máquina empiezan o terminan un trabajo.
 
 Si hubiera ocurrido aquí, el tiempo de servicio que medimos sería, a efectos prácticos, el de otra máquina, y nada de lo que sigue cuadraría. Repitamos las cien primeras frases, de una en una:
 
@@ -1171,7 +1171,7 @@ $$\mathbb{E}[T] = \frac{1}{\mu - \lambda} = \frac{S}{1 - \rho}.$$
 
 Todo depende del factor $$1/(1 - \rho)$$. Con $$\rho = 0{,}5$$ una solicitud tarda, en promedio, el doble de su tiempo de servicio; con $$0{,}9$$, diez veces ese tiempo; con $$0{,}99$$, cien. El último 10% de la capacidad cuesta más latencia que todo el 90% anterior.
 
-Por eso los servicios se dimensionan para quedar bastante lejos del límite incluso en su hora de más tráfico, a menudo con una ocupación del 60 al 70%. Ahí la espera añade entre 1,5 y 2,3 tiempos de servicio, y una ráfaga de solicitudes no los empuja al precipicio.
+Por eso los servicios se dimensionan para quedar bastante lejos del límite incluso en su hora de más tráfico, a menudo con una ocupación del 60 al 70%. Ahí la espera añade entre 1,5 y 2,3 tiempos de servicio, y una ráfaga de solicitudes no los desborda.
 
 Los tiempos de servicio reales rara vez son exponenciales. La aproximación de Kingman conserva el factor y lo corrige según lo dispersos que estén esos tiempos<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Referencia 7: Kingman, J. F. C. (1961). The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4).">7</a>]</sup>:
 
@@ -1198,15 +1198,15 @@ display(table(theory, digits=0))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">load, %</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">measured mean, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">M/M/1, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Kingman, ms</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">75</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">74</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">96</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">122</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">150</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">142</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">189</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">188</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">532</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">279</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">311</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">601</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">552</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">439</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,201</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,098</td></tr></tbody></table></div>
 
-Las dos fórmulas describen una cola en **régimen estacionario**, cuando ya lleva funcionando lo suficiente para olvidar cómo empezó. Nuestras pruebas arrancan con la cola vacía, y cerca de la capacidad una cola olvida despacio.
+Las dos fórmulas describen una cola en **régimen estacionario**, cuando ya lleva funcionando lo suficiente para olvidar cómo empezó. Nuestras pruebas arrancan con la cola vacía, y cerca del límite de capacidad una cola olvida despacio.
 
 En M/M/1, lo que tarda en olvidar, el tiempo de relajación, es $$S/(1 - \sqrt{\rho})^2$$, que crece como $$1/(1 - \rho)^2$$<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: Morse, P. M. (1955). Stochastic Properties of Waiting Lines. Operations Research 3(3). The relaxation time of a queue.">8</a>]</sup>. Son unos 90 tiempos de servicio con una carga del 80%, 380 con el 90% y 1560 con el 95%. Una prueba que arranca en vacío y termina antes de que la cola se asiente da latencias más bajas que las del régimen estacionario.
 
-Además, una prueba de treinta segundos es una sola tirada de un proceso aleatorio. Si llega una ráfaga al principio, un servidor con poca capacidad de sobra tarda en despachar el atasco, y la media de toda la prueba sube con él.
+Además, una prueba de treinta segundos es una sola realización de un proceso aleatorio. Si llega una ráfaga al principio, un servidor con poca capacidad de sobra tarda en vaciar la cola acumulada, y la media de toda la prueba sube.
 
 ¿Cuánto varían esas pruebas de una vez a otra? Se puede calcular. Un solo servidor que contesta por orden de llegada sigue la **recursión de Lindley**<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Lindley, D. V. (1952). The theory of queues with a single server. Proceedings of the Cambridge Philosophical Society 48(2).">9</a>]</sup>, según la cual una solicitud empieza a atenderse cuando llega o cuando termina la anterior, lo que ocurra más tarde.
 
-La aplicaremos de dos maneras. Primero rehacemos sobre el papel cada una de nuestras pruebas, con los tiempos de llegada que tuvo y, para la solicitud $$k$$, el tiempo de servicio que medimos con la frase $$k$$, que es la que envió.
+La aplicaremos de dos maneras. Primero reproducimos por cálculo cada una de nuestras pruebas, con los tiempos de llegada que tuvo y, para la solicitud $$k$$, el tiempo de servicio que medimos con la frase $$k$$, que es la que envió.
 
 Después simulamos, para cada carga, doscientas pruebas con llegadas nuevas y tiempos de servicio sacados al azar de los quinientos. Así se ve cuánto puede variar una prueba de treinta segundos:
 
@@ -1268,33 +1268,33 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/08/es/output-02.png" alt="Cerca de la capacidad, la latencia se dispara y las pruebas se dispersan. Latencia media según la utilización, con las solicitudes de una en una. La curva de Kingman y la línea discontinua de M/M/1 casi coinciden, y las medias medidas las siguen hasta 0,7. Las bandas pálidas muestran dónde caen 8 de cada 10 pruebas simuladas; el punto de 0,8 queda por encima de la suya, y las cruces, que son las mismas pruebas rehechas por cálculo, casi tapan los puntos medidos" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/08/es/output-02.png" alt="Cerca del límite de capacidad, la latencia se dispara y los resultados de las pruebas se dispersan. Latencia media según la utilización, con las solicitudes de una en una. La curva de Kingman y la línea discontinua de M/M/1 casi coinciden, y las medias medidas las siguen hasta 0,7. Las bandas pálidas muestran dónde caen 8 de cada 10 pruebas simuladas; el punto de 0,8 queda por encima de la suya, y las cruces, que son las mismas pruebas reproducidas por cálculo, casi tapan los puntos medidos" loading="lazy">
 
-Nuestros tiempos de servicio están casi tan dispersos como los de una distribución exponencial, $$c_s = 0{,}91$$, por culpa de las pocas frases en las que el modelo entra en bucle, y por eso la curva de Kingman casi coincide con la de M/M/1. Las medias medidas siguen a las dos hasta el 70% de la capacidad. Más arriba las pruebas se dispersan mucho, como muestran las bandas, y el punto del 80% se sale hasta de la suya.
+Nuestros tiempos de servicio están casi tan dispersos como los de una distribución exponencial, $$c_s = 0{,}91$$, a causa de las pocas frases en las que el modelo entra en bucle, y por eso la curva de Kingman casi coincide con la de M/M/1. Las medias medidas siguen a las dos curvas hasta el 70% de la capacidad. Más arriba los resultados se dispersan mucho, como muestran las bandas, y el punto del 80% queda incluso fuera de su banda.
 
-Las pruebas rehechas sobre el papel zanjan el asunto. Una docena de líneas de aritmética, sin ningún servidor dentro, toma los tiempos de llegada de cada prueba y el tiempo de servicio de cada frase enviada y reproduce todas las medias medidas, incluida la del 80%, con un error máximo del 7%.
+Las pruebas reproducidas por cálculo resuelven la duda. Una docena de líneas de aritmética, sin ningún servidor, toma los tiempos de llegada de cada prueba y el tiempo de servicio de cada frase enviada y reproduce todas las medias medidas, incluida la del 80%, con un error máximo del 7%.
 
-En esa prueba, entre el segundo 18 y el 21, cayó una ráfaga que superaba en una cuarta parte lo que el servidor podía atender, y con ella dos de las frases más lentas del tráfico, una de ellas la de Darwin, la que acabó en bucle. La cola que formaron tardó en despacharse casi todo lo que quedaba de prueba.
+En esa prueba, entre el segundo 18 y el 21, cayó una ráfaga que superaba en una cuarta parte lo que el servidor podía atender, y con ella dos de las frases más lentas del tráfico, una de ellas la de Darwin, la que acabó en bucle. La cola que se formó tardó en vaciarse casi todo lo que quedaba de prueba.
 
-En la prueba del 90% esas dos frases llegaron justo antes de un rato más tranquilo, y a los tres segundos su cola había desaparecido. Este servidor, por lo tanto, es una cola y nada más, y cada prueba de treinta segundos, una tirada de dados.
+En la prueba del 90% esas dos frases llegaron justo antes de un rato más tranquilo, y a los tres segundos su cola había desaparecido. Por lo tanto, este servidor se comporta como una cola y nada más, y cada prueba de treinta segundos es una tirada de dados.
 
-De aquí salen dos reglas prácticas. Por debajo del 70% de la capacidad, más o menos, basta una prueba corta. Cerca del límite, una sola prueba puede caer casi en cualquier parte. Al 95%, la media de ocho de cada diez pruebas de treinta segundos cae entre la cuarta parte de la que calcula Kingman para el régimen estacionario y un poco por encima de ella.
+De aquí salen dos reglas prácticas. Por debajo del 70% de la capacidad, más o menos, basta una prueba corta. Cerca del límite, una sola prueba puede dar casi cualquier resultado. Al 95%, la media de ocho de cada diez pruebas de treinta segundos queda entre la cuarta parte y algo más del valor que da la fórmula de Kingman para el régimen estacionario.
 
-Eso explica que el punto medido al 95% esté tan por debajo de la curva. Con esa carga el tiempo de relajación es de 94 segundos, y en treinta, que son un tercio, una cola que empieza vacía no llega a asentarse. Cerca de la capacidad, haga pruebas largas, o muchas, antes de creerse un número.
+Eso explica que el punto medido al 95% esté tan por debajo de la curva. Con esa carga el tiempo de relajación es de 94 segundos, y en treinta, un tercio de ese tiempo, una cola que empieza vacía no llega al régimen estacionario. Cerca del límite, haga pruebas largas, o muchas, antes de fiarse de un número.
 
 ## 8. Lotes dinámicos
 {: id="8-dynamic-batching"}
 
 En la sección 5 vimos que un lote de dieciséis cuesta lo que unas pocas frases sueltas. Las solicitudes que esperan en una cola ya son un lote, y al agrupador de la sección 6 le basta con tomarlas juntas. La primera y todo lo que llegue en los milisegundos siguientes se traduce de una vez.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/batching-light.png" width="760" alt="Por lotes, la cola se vacía con la mitad de traducciones. Las mismas solicitudes, que llegan a lo largo del tiempo, atendidas de dos maneras. De una en una, cada solicitud espera a todas las anteriores. Con lotes dinámicos, las que llegan mientras se traduce un lote pasan juntas al siguiente" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/batching-dark.png" width="760" alt="Por lotes, la cola se vacía con la mitad de traducciones. Las mismas solicitudes, que llegan a lo largo del tiempo, atendidas de dos maneras. De una en una, cada solicitud espera a todas las anteriores. Con lotes dinámicos, las que llegan mientras se traduce un lote pasan juntas al siguiente" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/es/batching-light.png" width="760" alt="Por lotes, la cola se vacía con la mitad de llamadas al modelo. Las mismas solicitudes, que llegan a lo largo del tiempo, atendidas de dos maneras. De una en una, cada solicitud espera a todas las anteriores. Con lotes dinámicos, las que llegan mientras se traduce un lote pasan juntas al siguiente" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/es/batching-dark.png" width="760" alt="Por lotes, la cola se vacía con la mitad de llamadas al modelo. Las mismas solicitudes, que llegan a lo largo del tiempo, atendidas de dos maneras. De una en una, cada solicitud espera a todas las anteriores. Con lotes dinámicos, las que llegan mientras se traduce un lote pasan juntas al siguiente" loading="lazy">
 
-Se paga con una espera, de `max_wait` como mucho, para la primera solicitud de cada lote cuando el servidor está ocioso. A cambio, bajo carga se traducen muchas solicitudes por lo que cuestan unas pocas.
+El precio es una espera, de `max_wait` como mucho, para la primera solicitud de cada lote cuando el servidor está ocioso. A cambio, bajo carga se traducen muchas solicitudes por lo que cuestan unas pocas.
 
-Con la sección 5 se puede hacer además un pronóstico. Allí los lotes de dieciséis daban unas cuatro veces el caudal de las frases sueltas.
+Con los datos de la sección 5 se puede hacer además un pronóstico. Allí los lotes de dieciséis daban unas cuatro veces el caudal de las frases sueltas.
 
-Al servidor le irá peor, porque agrupa lo que llega, frases cortas y largas revueltas, y cada solicitud espera a la más larga de su lote. Entre dos y cuatro veces la capacidad de antes parece una apuesta razonable.
+El servidor rendirá menos, porque agrupa lo que llega, frases cortas y largas mezcladas, y cada solicitud espera a la más larga de su lote. Entre dos y cuatro veces la capacidad de antes parece una estimación razonable.
 
 Probemos el mismo servidor con lotes de hasta dieciséis, primero con las mismas cargas y las mismas llegadas, y después con cargas que antes no podía aguantar:
 
@@ -1348,9 +1348,9 @@ plt.show()
 
 Con las cargas que el servidor ya aguantaba, los lotes apenas se notan en las más bajas y se notan mucho cerca del límite.
 
-Al 20% de la capacidad antigua los dos servidores contestan casi a la par, y el de los lotes tarda un par de milisegundos más, que es lo que cuesta `max_wait`. Al 95% la mediana baja de 366 ms a 104, y el percentil 90, de 874 ms a 228.
+Al 20% de la capacidad antigua los dos servidores contestan casi igual de rápido, y el de los lotes tarda un par de milisegundos más, que es lo que cuesta `max_wait`. Al 95% la mediana baja de 366 ms a 104, y el percentil 90, de 874 ms a 228.
 
-Además, el servidor aguanta ahora cargas con las que antes no podía. Con vez y media la capacidad antigua la mediana es de 162 ms, y con el doble, de 265 ms. Con dos veces y media la latencia se empina, y con el triple la cola crece mientras dure la prueba.
+Además, el servidor aguanta ahora cargas con las que antes no podía. Con una vez y media la capacidad antigua la mediana es de 162 ms, y con el doble, de 265 ms. Con dos veces y media la latencia sube mucho, y con el triple la cola no deja de crecer mientras dura la prueba.
 
 <p class="takeaway" markdown="1">La capacidad se multiplicó más o menos por dos y medio. Cae dentro del pronóstico, y no llega al cuádruple de la sección 5 porque cada lote espera a su frase más larga.</p>
 
@@ -1366,7 +1366,7 @@ A este servidor le falta una cosa, un límite para la cola. Por encima de la cap
 
 Los servidores de grandes modelos de lenguaje llevan la idea más lejos. Para una sola solicitud un LLM genera cientos de tokens, y si hubiera que esperar a que terminara el lote entero, las respuestas cortas quedarían retenidas detrás de las largas. Por eso vLLM y sus predecesores agrupan paso a paso. La secuencia terminada sale del lote después de su último token, y en el paso siguiente entra otra<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Yu, G.-I. et al. (2022). Orca: A Distributed Serving System for Transformer-Based Generative Models. OSDI. Iteration-level scheduling.">10</a>, <a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Kwon, W. et al. (2023). Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP. vLLM.">11</a>]</sup>.
 
-Nuestras frases son lo bastante cortas para que agrupar solicitudes enteras salga a cuenta.
+Nuestras frases son lo bastante cortas para que compense agrupar solicitudes enteras.
 
 ## 9. Una página con Gradio
 {: id="9-a-gradio-page"}
@@ -1408,9 +1408,9 @@ def build_demo(app):
 
 La página traduce por medio de `app.state.batcher`. Las personas que la usan y los programas que llaman a la API esperan en la misma cola y llenan los mismos lotes.
 
-Para que sea así hace falta un argumento. Gradio pasa los clics por una cola propia, por defecto de uno en uno, y con `concurrency_limit=None` los deja llegar todos a la nuestra.
+Para conseguirlo hace falta un parámetro. Gradio pasa los clics por una cola propia, por defecto de uno en uno, y con `concurrency_limit=None` los deja llegar todos a la nuestra.
 
-Gradio es una dependencia pesada, por eso va en un extra aparte, `demo`, y la página solo aparece con `--demo`. Este es su aspecto:
+Gradio es una dependencia pesada, y por eso va en un extra aparte, `demo`, y la página solo aparece con `--demo`. Este es su aspecto:
 
 <img class="tfs-figure" src="/assets/posts/tfs/08/gradio.png" width="700" alt="La página de perevod hecha con Gradio. Una descripción breve con enlaces al curso y a la ficha del modelo, un cuadro para el texto inglés con «My brother lives in a small town by the sea.», debajo el del ruso con «Мой брат живёт в маленьком городке у моря.», un botón Translate y cuatro frases de ejemplo" loading="lazy">
 
@@ -1436,14 +1436,14 @@ ERROR: pip&#x27;s dependency resolver does not currently take into account all t
 dopamine-rl 4.1.2 requires gym&lt;=0.25.2, but you have gym 0.26.2 which is incompatible.
 the page: 200 | the API: {&#x27;translation&#x27;: &#x27;Ты видишь сны?&#x27;}</code></pre>
 
-La página y la API contestan. En Kaggle, pip imprime además un error sobre `dopamine-rl` y `gym`, dos paquetes del entorno de Kaggle que no se llevan bien entre sí. Con los nuestros no tiene nada que ver.
+La página y la API contestan. En Kaggle, pip imprime además un error sobre `dopamine-rl` y `gym`, dos paquetes del entorno de Kaggle que son incompatibles entre sí. Con los nuestros no tiene nada que ver.
 
 ## 10. Las pruebas del paquete y la versión 0.2.0
 {: id="10-tests-and-the-release-of-020"}
 
-El servidor estrena pruebas propias, con el modelo diminuto de la lección 7. pytest ejecuta la aplicación dentro de su mismo proceso. El `TestClient` de FastAPI la llama sin pasar por la red y pone en marcha su lifespan, así que el agrupador es el de verdad.
+El servidor tiene sus propias pruebas, con el modelo diminuto de la lección 7. pytest ejecuta la aplicación dentro de su mismo proceso. El `TestClient` de FastAPI la llama sin pasar por la red y pone en marcha su lifespan, así que el agrupador es el de verdad.
 
-La última prueba es la que más importa. Comprueba que cada solicitud de un lote reciba su propia traducción. El fallo que busca es el de la lección 7, «las traducciones vuelven en otro orden», un piso más arriba, donde la solicitud A se llevaría la traducción de la B.
+La última prueba es la que más importa. Comprueba que cada solicitud de un lote reciba su propia traducción. El fallo que busca es el de la lección 7, «las traducciones vuelven en otro orden», un nivel más arriba, donde la solicitud A recibiría la traducción de la B.
 
 `TestClient` envía una solicitud y espera la respuesta, y así nunca puede meter dos en un lote. Por eso esa prueba envía sus cuatro a la vez, con un cliente asíncrono de HTTPX.
 
@@ -1502,13 +1502,13 @@ def test_requests_in_one_batch_get_their_own_translations(tiny_dir, pairs):
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/tests/test_server.py</code></pre>
 
-Al releer la lección 7 para preparar esta versión encontré dos huecos en sus pruebas, y la 0.2.0 los tapa.
+Al releer la lección 7 para preparar esta versión encontré dos huecos en sus pruebas, y la 0.2.0 los cierra.
 
-En la lección 7 sembramos, entre otros errores, un dropout que se queda encendido, para ver qué pruebas lo notaban. Una de las que lo notaron fue la que exige que la misma entrada dé la misma traducción.
+En la lección 7 introdujimos a propósito, entre otros errores, un dropout que se queda encendido, para ver qué pruebas lo detectaban. Una de las que lo detectaron fue la que exige que la misma entrada dé la misma traducción.
 
-Luego, en la sección 11 de esa lección, hicimos que el modelo diminuto se aprendiera de memoria sus cuatro pares, y quedó tan seguro de sí mismo que el dropout ya solo le cambia alguna palabra de vez en cuando. Desde entonces la prueba caza el error si tiene suerte, y en la segunda cuadrícula de la lección 7 no la tuvo.
+Luego, en la sección 11 de esa lección, hicimos que el modelo diminuto se aprendiera de memoria sus cuatro pares, y quedó tan seguro de sí mismo que el dropout ya solo le cambia alguna palabra de vez en cuando. Desde entonces la prueba solo detecta el error si hay suerte, y en la segunda cuadrícula de la lección 7 no la hubo.
 
-Una prueba que compara salidas puede perder así su fuerza cuando cambia el modelo; una comprobación directa, no. Este es el archivo, con una prueba más al final:
+Una prueba que compara salidas puede perder así su eficacia cuando cambia el modelo; una comprobación directa, no. Este es el archivo, con una prueba más al final:
 
 ```python
 %%writefile perevod/tests/test_translator.py
@@ -1542,9 +1542,9 @@ def test_the_translator_switches_dropout_off(translator):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/tests/test_translator.py</code></pre>
 
-El segundo hueco está en la CI. La tarea del wheel solo ejecutaba `perevod --version`, y gracias al `import perevod` ligero de la lección 7 ese comando no carga ni PyTorch ni el código del modelo. Un wheel sin `decoding.py` habría pasado sin que nadie se enterara.
+El segundo hueco está en la CI. La tarea del wheel solo ejecutaba `perevod --version`, y gracias al `import perevod` ligero de la lección 7 ese comando no carga ni PyTorch ni el código del modelo. Un wheel sin `decoding.py` habría pasado la prueba.
 
-Ahora esa tarea instala el wheel con las dependencias de prueba y ejecuta contra él las pruebas rápidas, desde una carpeta ajena al código fuente. Y la tarea de calidad empieza en cuanto alguien le pone a un pull request la etiqueta `model`, sin esperar al siguiente push:
+Ahora esa tarea instala el wheel con las dependencias de prueba y ejecuta contra él las pruebas rápidas, desde una carpeta que está fuera del código fuente. Y la tarea de calidad empieza en cuanto alguien le pone a un pull request la etiqueta `model`, sin esperar al siguiente push:
 
 ```python
 write(".github/workflows/perevod.yml", """
@@ -1646,7 +1646,7 @@ pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-
 perevod-server --port 8000 --demo
 ```
 
-El `tokenizers<1` está ahí porque la 0.2.0 salió antes que `tokenizers` 1.0, donde los métodos que llama perevod se mudaron a otra clase. Sin ese límite, pip toma el `tokenizers` más reciente, y el servidor arranca, pero responde a todas las traducciones con un error 500.
+El `tokenizers<1` está ahí porque la 0.2.0 salió antes que `tokenizers` 1.0, donde los métodos que llama perevod pasaron a otra clase. Sin ese límite, pip toma el `tokenizers` más reciente, y el servidor arranca, pero responde a todas las traducciones con un error 500.
 
 Después abra http://127.0.0.1:8000 para ver la página y http://127.0.0.1:8000/docs para la API, o pregunte desde una terminal:
 
@@ -1661,7 +1661,7 @@ El método no depende de perevod. Mida primero el tiempo de servicio, con las so
 
 Luego haga pruebas de lazo abierto con distintas cargas, desde un quinto de $$\mu$$ hasta casi el total; `arrival_times` y `load_test`, las funciones de arriba, sirven para cualquier servicio HTTP.
 
-Cerca de la capacidad, mantenga cada carga durante muchos tiempos de relajación de la cola, es decir, minutos en vez de segundos. Descarte el primer tramo, mientras la cola se llena, y cuente los errores junto con las latencias. Mire la mediana y el percentil 90; el 99, solo si tiene miles de solicitudes.
+Cerca del límite de capacidad, mantenga cada carga durante muchos tiempos de relajación de la cola, es decir, minutos en vez de segundos. Descarte el primer tramo, mientras la cola se llena, y cuente los errores junto con las latencias. Mire la mediana y el percentil 90; el 99, solo si tiene miles de solicitudes.
 
 Después ponga las medias al lado de la curva de Kingman. Si la siguen, ya entiende su servidor y puede predecir qué pasará cuando crezca el tráfico.
 

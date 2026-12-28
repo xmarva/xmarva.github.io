@@ -19,44 +19,44 @@ toc:
 
 En mayo de 2023 un laboratorio de la Universidad de Texas en Austin presentó un decodificador que, a partir de registros de fMRI, reconstruía los relatos que la gente había estado escuchando. Una de esas personas oyó *«todavía no tengo licencia de conducir y me bajé de un salto justo cuando tenía que hacerlo»*.
 
-El decodificador, que de aquel cerebro solo veía el flujo de la sangre, escribió *«todavía no está lista ni ha empezado siquiera a aprender a conducir y tuve que sacarla del auto a empujones»*<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Tang, J., LeBel, A., Jain, S., &amp; Huth, A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. Nature Neuroscience, 26, 858–866.">1</a>]</sup>. La prensa lo llamó leer la mente.
+El decodificador, que solo veía el flujo de la sangre en el cerebro de esa persona, escribió *«todavía no está lista ni ha empezado siquiera a aprender a conducir y tuve que sacarla del auto a empujones»*<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Tang, J., LeBel, A., Jain, S., &amp; Huth, A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. Nature Neuroscience, 26, 858–866.">1</a>]</sup>. La prensa lo llamó leer la mente.
 
-El sentido lo captó, pero perdió casi todas las palabras. Había aprendido con unas dieciséis horas de registros de esa misma persona, y con cerebros ajenos apenas superaba el azar. Si el oyente se desentendía del relato y nombraba animales en silencio, del texto no quedaba casi nada.
+Captó el sentido general, aunque perdió la mayoría de las palabras. Había aprendido con unas dieciséis horas de registros de esa misma persona, y con cerebros ajenos apenas superaba el azar. Si el oyente, en lugar de seguir el relato, nombraba animales en silencio, no se podía recuperar casi nada.
 
-Aun así, para sacar el significado de relatos que no conocía le bastó una señal que llega con varios segundos de retraso y se mide una vez cada dos.
+Aun así, el decodificador logró extraer el significado de relatos que no conocía a partir de una señal que va varios segundos por detrás de las palabras y se mide una sola vez cada dos segundos.
 
-Detrás de la hazaña hay un **modelo de codificación** (encoding model), que recorre el camino contrario, de las palabras que una persona oye a la actividad de cada cubito de su cerebro, de cada **vóxel**.
+Lo hizo posible un **modelo de codificación** (encoding model), que recorre el camino contrario. A partir de las palabras que oye una persona, predice la actividad de cada **vóxel**, es decir, de cada uno de los pequeños cubos en que el escáner divide su cerebro.
 
-El decodificador proponía palabras con un modelo de lenguaje, le preguntaba al modelo de codificación qué respuesta provocaría en el cerebro cada propuesta y se quedaba con las que mejor cuadraban con lo medido.
+El decodificador proponía palabras con un modelo de lenguaje, le preguntaba al modelo de codificación qué respuesta provocaría en el cerebro cada propuesta y se quedaba con aquellas cuya predicción se parecía más a la respuesta medida.
 
 En esta lección construimos ese modelo de codificación desde cero con los registros públicos del laboratorio: un solo oyente, unas dieciséis horas de relatos, 81 126 vóxeles y las activaciones de GPT-2 para cada palabra que oyó.
 
-Por el camino zanjaremos con nuestros propios números cuatro discusiones del campo: qué capa de un modelo de lenguaje se parece más al cerebro, si el parecido aumenta cuando el modelo es más grande, cuánto hay de puro ritmo del habla en un *brain score*, la nota que mide ese parecido, y cuánto delata de una persona su cerebro cuando ya se tienen dieciséis horas de registros.
+Por el camino zanjaremos con nuestros propios números cuatro discusiones del campo: qué capa de un modelo de lenguaje se parece más al cerebro; si el parecido aumenta cuando el modelo es más grande; qué parte de un *brain score*, la puntuación que mide ese parecido, se debe solo al ritmo del habla; y cuánto revela de una persona su cerebro cuando ya se tienen dieciséis horas de registros.
 
 <aside class="tldr" markdown="1">
 <p class="tldr-label">En pocas palabras</p>
 
-Un modelo de codificación predice la respuesta de cada vóxel de la fMRI a partir de lo que oye la persona. Ajustadas a dieciséis horas de un solo oyente, las capas intermedias de GPT-2 predicen buena parte de la corteza que un relato pone en marcha, mucho más de lo que consiguen el ritmo de palabras o un embedding clásico, y aciertan qué veinte segundos de un relato nuevo oyó la persona.
+Un modelo de codificación predice la respuesta de cada vóxel de la fMRI a partir de lo que oye la persona. Con un modelo ajustado a dieciséis horas de un solo oyente, las capas intermedias de GPT-2 predicen buena parte de la corteza que responde a un relato, mucho más de lo que consiguen el ritmo de palabras o un embedding clásico, y permiten reconocer qué veinte segundos de un relato nuevo oyó la persona.
 
-Un modelo doce veces más grande mejora el resultado en un pequeño porcentaje. Con más horas del mismo cerebro se gana muchísimo más.
+Un modelo doce veces más grande mejora el resultado en un pequeño porcentaje. Con más horas de registros del mismo cerebro se gana mucho más.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">16,5 h</span><span class="stat-label">de fMRI de una sola persona mientras escuchaba 84 relatos</span></div>
 <div class="stat"><span class="stat-value">27%</span><span class="stat-label">de la varianza explicable de los vóxeles fiables la explica una sola capa de GPT-2</span></div>
-<div class="stat"><span class="stat-value">97%</span><span class="stat-label">de los fragmentos de 20 segundos de un relato nuevo, reconocidos tras una sola escucha; al azar se acierta el 3,4%</span></div>
+<div class="stat"><span class="stat-value">97%</span><span class="stat-label">de los fragmentos de 20 segundos de un relato nuevo, reconocidos tras una sola escucha; al azar se acertaría el 3,4%</span></div>
 </div>
 </aside>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/hero-light.png" width="760" alt="De las palabras de un relato a la respuesta del cerebro. Una persona escucha un relato dentro del escáner, y de cada palabra se sabe en qué momento sonó. GPT-2 convierte cada palabra, junto con las anteriores, en un vector. Los vectores se pasan al reloj del escáner, que toma un volumen cada 2 segundos, y se copian con retardos de 2 a 8 segundos, porque la sangre contesta tarde a las neuronas. Para cada uno de los 81 126 vóxeles, una regresión ridge aparte aprende los pesos que llevan de esos rasgos a la respuesta medida, y se la juzga por lo bien que predice la respuesta a un relato que no ha visto" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/hero-dark.png" width="760" alt="De las palabras de un relato a la respuesta del cerebro. Una persona escucha un relato dentro del escáner, y de cada palabra se sabe en qué momento sonó. GPT-2 convierte cada palabra, junto con las anteriores, en un vector. Los vectores se pasan al reloj del escáner, que toma un volumen cada 2 segundos, y se copian con retardos de 2 a 8 segundos, porque la sangre contesta tarde a las neuronas. Para cada uno de los 81 126 vóxeles, una regresión ridge aparte aprende los pesos que llevan de esos rasgos a la respuesta medida, y se la juzga por lo bien que predice la respuesta a un relato que no ha visto" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/hero-light.png" width="760" alt="De las palabras de un relato a la respuesta del cerebro. Una persona escucha un relato dentro del escáner, y de cada palabra se sabe en qué momento sonó. GPT-2 convierte cada palabra, junto con las anteriores, en un vector. Los vectores se pasan al reloj del escáner, que toma un volumen cada 2 segundos, y se copian con retardos de 2 a 8 segundos, porque el flujo de la sangre responde a las neuronas con segundos de retraso. Para cada uno de los 81 126 vóxeles, una regresión ridge aparte aprende los pesos que convierten esos rasgos en la respuesta medida, y se evalúa por lo bien que predice la respuesta a un relato que no ha visto" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/hero-dark.png" width="760" alt="De las palabras de un relato a la respuesta del cerebro. Una persona escucha un relato dentro del escáner, y de cada palabra se sabe en qué momento sonó. GPT-2 convierte cada palabra, junto con las anteriores, en un vector. Los vectores se pasan al reloj del escáner, que toma un volumen cada 2 segundos, y se copian con retardos de 2 a 8 segundos, porque el flujo de la sangre responde a las neuronas con segundos de retraso. Para cada uno de los 81 126 vóxeles, una regresión ridge aparte aprende los pesos que convierten esos rasgos en la respuesta medida, y se evalúa por lo bien que predice la respuesta a un relato que no ha visto" loading="lazy">
 
 **Qué vamos a hacer**
 
 1. Descargar dieciséis horas de fMRI de una persona, registradas mientras escuchaba 84 relatos, y el momento exacto de cada palabra que oyó.
 2. Medir, con diez escuchas del mismo relato, qué parte de la señal de cada vóxel se repite, y dibujarla en un mapa plano de la corteza.
-3. Pasar las palabras al reloj del escáner con un filtro de Lanczos y cotejarlo con el código del laboratorio.
-4. Programar una regresión ridge para 81 126 vóxeles a la vez, con una penalización elegida para cada uno, y dejar que aprenda la forma de la respuesta hemodinámica solo con el ritmo de palabras.
-5. Predecir el cerebro desde cada capa de GPT-2, desde un GPT-2 con pesos al azar y desde un embedding clásico, y ver dónde funciona cada uno.
+3. Pasar las palabras al reloj del escáner con un filtro de Lanczos y cotejar el resultado con el del código del laboratorio.
+4. Programar una regresión ridge para 81 126 vóxeles a la vez, con una penalización elegida para cada uno, y dejar que aprenda la forma de la respuesta hemodinámica a partir del ritmo de palabras, sin ningún otro dato.
+5. Predecir la actividad del cerebro con cada capa de GPT-2, con un GPT-2 de pesos aleatorios y con un embedding clásico, y ver en qué zonas funciona cada uno.
 6. Variar el contexto que ve GPT-2, el tamaño del modelo y las horas de datos de entrenamiento.
 7. Averiguar, solo por la actividad del cerebro, qué veinte segundos de un relato nuevo estaba oyendo la persona.
 
@@ -67,7 +67,7 @@ El notebook descarga de OpenNeuro unos 20 GB de respuestas de fMRI y las lee rel
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -128,27 +128,27 @@ S3 = "https://s3.amazonaws.com/openneuro.org/ds003020"
 ## 1. Codificar y decodificar en fMRI
 {: id="1-encoding-and-decoding-in-fmri"}
 
-Un modelo de codificación y uno de decodificación responden a preguntas opuestas. Una revisión del laboratorio de Gallant los define así: los de codificación, cuando se basan en vóxeles, *«predicen la actividad que distintas condiciones sensoriales, cognitivas o de la tarea provocan en cada vóxel»*, y los de decodificación *«usan la actividad de los vóxeles para predecir información sensorial, cognitiva o motora»*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Naselaris, T., Kay, K. N., Nishimoto, S., &amp; Gallant, J. L. (2011). Encoding and decoding in fMRI. NeuroImage, 56(2), 400–410.">2</a>]</sup>.
+Un modelo de codificación y uno de decodificación responden a preguntas opuestas. Según las definiciones de una revisión del laboratorio de Gallant, los modelos de codificación basados en vóxeles *«predicen la actividad que distintas condiciones sensoriales, cognitivas o de la tarea provocan en cada vóxel»*, y los de decodificación *«usan la actividad de los vóxeles para predecir información sensorial, cognitiva o motora»*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Naselaris, T., Kay, K. N., Nishimoto, S., &amp; Gallant, J. L. (2011). Encoding and decoding in fMRI. NeuroImage, 56(2), 400–410.">2</a>]</sup>.
 
-La misma revisión explica por qué en este campo se empieza por el modelo de codificación. De uno bueno se deduce un decodificador óptimo, mientras que el camino inverso es mucho más difícil. El primer resultado famoso fue un decodificador hecho justo así.
+La misma revisión explica por qué en este campo se empieza por la codificación. De un buen modelo de codificación se deduce un decodificador óptimo, mientras que el camino inverso es mucho más difícil. El primer resultado famoso fue un decodificador construido justo de esta manera.
 
 Kay y sus colegas ajustaron modelos de codificación de la corteza visual con 1750 fotografías, y después los usaron para averiguar cuál de 120 fotos nuevas estaba mirando una persona.
 
-Con una de las dos personas que pasaron por el escáner acertaron el 92% de las imágenes, cuando al azar habría salido el 0,8%<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Kay, K. N., Naselaris, T., Prenger, R. J., &amp; Gallant, J. L. (2008). Identifying natural images from human brain activity. Nature, 452, 352–355.">3</a>]</sup>. Las dos figuran entre los autores del artículo.
+Con una de las dos personas que pasaron por el escáner acertaron el 92% de las imágenes; al azar se habría acertado el 0,8%<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Kay, K. N., Naselaris, T., Prenger, R. J., &amp; Gallant, J. L. (2008). Identifying natural images from human brain activity. Nature, 452, 352–355.">3</a>]</sup>. Las dos figuran entre los autores del artículo.
 
-El decodificador de Tang hace lo mismo con el lenguaje y necesita una pieza más. De 120 fotos se puede hacer una lista; de todas las frases posibles, no, y por eso un modelo de lenguaje propone las palabras candidatas. Lo que vamos a construir es la fila de arriba de este esquema.
+El decodificador de Tang hace lo mismo con el lenguaje y necesita una pieza más. Se puede hacer una lista de 120 fotos, pero no de todas las frases posibles, y por eso un modelo de lenguaje propone las palabras candidatas. Lo que vamos a construir es la fila de arriba de este esquema.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/encode-decode-light.png" width="760" alt="Decodificar es buscar palabras y examinarlas con un modelo de codificación. La codificación va del estímulo al cerebro: las palabras se convierten en rasgos, y unos pesos aprendidos predicen la respuesta de cada vóxel. La decodificación va en sentido contrario. El decodificador semántico de Tang y sus colegas (2023) mete un modelo de codificación dentro de una búsqueda: un modelo de lenguaje propone cómo continuar el texto ya descifrado, el modelo de codificación predice qué respuesta causaría en el cerebro cada continuación, y quedan las candidatas cuya predicción se acerca más a la respuesta medida" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/encode-decode-dark.png" width="760" alt="Decodificar es buscar palabras y examinarlas con un modelo de codificación. La codificación va del estímulo al cerebro: las palabras se convierten en rasgos, y unos pesos aprendidos predicen la respuesta de cada vóxel. La decodificación va en sentido contrario. El decodificador semántico de Tang y sus colegas (2023) mete un modelo de codificación dentro de una búsqueda: un modelo de lenguaje propone cómo continuar el texto ya descifrado, el modelo de codificación predice qué respuesta causaría en el cerebro cada continuación, y quedan las candidatas cuya predicción se acerca más a la respuesta medida" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/encode-decode-light.png" width="760" alt="Decodificar es buscar palabras y evaluarlas con un modelo de codificación. La codificación va del estímulo al cerebro: las palabras se convierten en rasgos, y los pesos aprendidos predicen la respuesta de cada vóxel. La decodificación va en sentido contrario. El decodificador semántico de Tang y sus colegas (2023) usa un modelo de codificación dentro de una búsqueda: un modelo de lenguaje propone cómo continuar el texto ya descifrado, el modelo de codificación predice qué respuesta causaría en el cerebro cada continuación, y se conservan las candidatas cuya predicción se acerca más a la respuesta medida" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/encode-decode-dark.png" width="760" alt="Decodificar es buscar palabras y evaluarlas con un modelo de codificación. La codificación va del estímulo al cerebro: las palabras se convierten en rasgos, y los pesos aprendidos predicen la respuesta de cada vóxel. La decodificación va en sentido contrario. El decodificador semántico de Tang y sus colegas (2023) usa un modelo de codificación dentro de una búsqueda: un modelo de lenguaje propone cómo continuar el texto ya descifrado, el modelo de codificación predice qué respuesta causaría en el cerebro cada continuación, y se conservan las candidatas cuya predicción se acerca más a la respuesta medida" loading="lazy">
 
 ## 2. Dieciséis horas de relatos dentro de un escáner
 {: id="2-sixteen-hours-of-stories-heard-in-a-scanner"}
 
-Los registros proceden del conjunto público del laboratorio de Huth, que está en OpenNeuro con licencia CC0<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Las personas, tumbadas en un escáner de 3 T, escuchaban relatos autobiográficos de *The Moth Radio Hour* y *Modern Love*, de cinco a quince minutos cada uno, sin otra cosa que hacer.
+Los registros proceden del conjunto público del laboratorio de Huth, que está en OpenNeuro con licencia CC0<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Las personas, tumbadas en un escáner de 3 T, escuchaban relatos autobiográficos de *The Moth Radio Hour* y *Modern Love*, de cinco a quince minutos cada uno, y no tenían más tarea que escuchar.
 
-Ocho de ellas oyeron 27 relatos, unas seis horas por cabeza. Tres volvieron hasta completar quince sesiones y oyeron 82 relatos, cerca de dieciséis horas, que es con lo que se entrenó el decodificador de Tang. Desde entonces el conjunto ha crecido hasta diez participantes.
+Ocho de ellas oyeron 27 relatos, unas seis horas cada una. Tres volvieron hasta completar quince sesiones y oyeron 82 relatos, cerca de dieciséis horas, la misma cantidad con la que se entrenó el decodificador de Tang. Desde entonces el conjunto ha crecido hasta diez participantes.
 
-Nos quedamos con una de esas tres, UTS01. El escáner registraba el cerebro entero una vez cada 2 segundos, en vóxeles de 2,6 mm de lado. A cada una de esas tomas se la llama volumen.
+Trabajaremos con una de esas tres personas, UTS01. El escáner registraba el cerebro entero una vez cada 2 segundos, en vóxeles de 2,6 mm de lado. Cada una de esas tomas se llama volumen.
 
 Un relato, que en los datos figura como `wheretheressmoke`, sonó diez veces a lo largo de las sesiones. Será nuestro relato de prueba. Con él no ajustaremos nada, y sus diez escuchas nos dirán qué parte de la señal se repite.
 
@@ -186,7 +186,7 @@ print(f"scanner time with the stories: {hours:.1f} hours")
 <pre class="tfs-printed" markdown="0"><code>stories: 84
 scanner time with the stories: 16.5 hours</code></pre>
 
-Cada relato viene con una transcripción alineada con el audio, en el formato TextGrid de Praat, el programa de los fonetistas. Allí constan el principio y el final de cada palabra y de cada fonema, y gracias a eso las palabras y los volúmenes podrán compartir un reloj.
+Cada relato viene con una transcripción alineada con el audio, en el formato TextGrid de Praat, un programa de análisis fonético. La transcripción indica el principio y el final de cada palabra y de cada fonema, y gracias a eso podremos poner las palabras y los volúmenes en un mismo reloj.
 
 ```python
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -210,7 +210,7 @@ print("transcripts by format:", formats)
 
 Casi todas las transcripciones usan el formato de texto largo de Praat, con una línea `xmin = …` para cada número.
 
-Las demás se guardaron en otros dos formatos que Praat sabe escribir, el corto y el «cronológico», y un programa que solo entienda el largo no saca nada de ellas y tampoco avisa. El nuestro lee los tres. Los silencios, las respiraciones y las marcas del alineador se descartan, igual que en el código del laboratorio.
+Las demás se guardaron en otros dos formatos que Praat sabe escribir, el corto y el «cronológico», y un programa que solo entienda el largo no extrae nada de ellas y tampoco avisa. El nuestro lee los tres formatos. Los silencios, las respiraciones y las marcas del alineador se descartan, igual que en el código del laboratorio.
 
 ```python
 LONG = re.compile(r'xmin = ([\d.]+)\s*\n\s*xmax = ([\d.]+)\s*\n\s*text = "(.*)"')
@@ -283,7 +283,7 @@ table(first.round(2))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">start, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">end, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">word</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">i</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">reached</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">over</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">and</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">secretly</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">undid</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">my</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">seatbelt</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">and</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">when</td></tr></tbody></table></div>
 
-Las respuestas vienen ya preprocesadas. En cada registro se corrigió el movimiento de la cabeza, se alineó la imagen con las demás, se quitó la deriva lenta con un filtro de Savitzky–Golay de dos minutos, se recortaron 10 volúmenes por cada extremo y se pasó cada vóxel a puntuaciones z, es decir, a desviaciones estándar respecto de su media<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Referencia 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Cada relato ocupa un archivo HDF5 con una matriz de volúmenes por vóxeles; el del relato de prueba guarda además las diez escuchas por separado.
+Las respuestas vienen ya preprocesadas. En cada registro se corrigió el movimiento de la cabeza, se alineó la imagen con las demás, se quitó la deriva lenta con un filtro de Savitzky–Golay de dos minutos, se recortaron 10 volúmenes en cada extremo y se pasó cada vóxel a puntuaciones z, es decir, a desviaciones estándar respecto de su media<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Referencia 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Cada relato ocupa un archivo HDF5 con una matriz de volúmenes por vóxeles; el del relato de prueba guarda además las diez escuchas por separado.
 
 Veinte gigabytes son demasiados para el disco de un notebook gratuito, así que el cargador lee cada archivo, lo conserva en memoria en números de 16 bits y lo borra. En puntuaciones z, la precisión que se pierde es de unas milésimas de desviación estándar.
 
@@ -336,22 +336,22 @@ voxels with missing values in some story, set to zero: 10</code></pre>
 
 La fMRI mide sangre. Cuando las neuronas de un trozo de corteza trabajan más, el flujo de sangre hacia ese trozo crece más que su consumo de oxígeno, y allí la sangre queda más oxigenada.
 
-La hemoglobina que lleva oxígeno y la que ya lo ha soltado deforman de manera distinta el campo magnético del escáner, y por eso la señal sube en ese lugar, un pequeño porcentaje como mucho. Esa es la señal **BOLD**, *blood-oxygen-level dependent*, «dependiente del nivel de oxígeno en la sangre».
+La hemoglobina que lleva oxígeno y la que ya lo ha cedido deforman de manera distinta el campo magnético del escáner, y por eso la señal sube en ese lugar, como mucho en un pequeño porcentaje. Esa es la señal **BOLD**, *blood-oxygen-level dependent*, «dependiente del nivel de oxígeno en la sangre».
 
-Se demostró por primera vez en 1990, con ratas anestesiadas y a 7 T<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Referencia 5: Ogawa, S., Lee, T. M., Kay, A. R., &amp; Tank, D. W. (1990). Brain magnetic resonance imaging with contrast dependent on blood oxygenation. PNAS, 87(24), 9868–9872.">5</a>]</sup>, y en 1992 tres grupos publicaron con ella los primeros mapas del cerebro humano en plena tarea<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Kwong, K. K., Belliveau, J. W., Chesler, D. A., et al. (1992). Dynamic magnetic resonance imaging of human brain activity during primary sensory stimulation. PNAS, 89(12), 5675–5679.">6</a>, <a href="#ref-7" id="cite-8" data-ref="7" aria-label="Referencia 7: Ogawa, S., Tank, D. W., Menon, R., et al. (1992). Intrinsic signal changes accompanying sensory stimulation: functional brain mapping with magnetic resonance imaging. PNAS, 89(13), 5951–5955.">7</a>, <a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: Bandettini, P. A., Wong, E. C., Hinks, R. S., Tikofsky, R. S., &amp; Hyde, J. S. (1992). Time course EPI of human brain function during task activation. Magnetic Resonance in Medicine, 25(2), 390–397.">8</a>]</sup>.
+Se demostró por primera vez en 1990, con ratas anestesiadas y a 7 T<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Referencia 5: Ogawa, S., Lee, T. M., Kay, A. R., &amp; Tank, D. W. (1990). Brain magnetic resonance imaging with contrast dependent on blood oxygenation. PNAS, 87(24), 9868–9872.">5</a>]</sup>, y en 1992 tres grupos publicaron con ella los primeros mapas del cerebro humano en actividad<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: Kwong, K. K., Belliveau, J. W., Chesler, D. A., et al. (1992). Dynamic magnetic resonance imaging of human brain activity during primary sensory stimulation. PNAS, 89(12), 5675–5679.">6</a>, <a href="#ref-7" id="cite-8" data-ref="7" aria-label="Referencia 7: Ogawa, S., Tank, D. W., Menon, R., et al. (1992). Intrinsic signal changes accompanying sensory stimulation: functional brain mapping with magnetic resonance imaging. PNAS, 89(13), 5951–5955.">7</a>, <a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: Bandettini, P. A., Wong, E. C., Hinks, R. S., Tikofsky, R. S., &amp; Hyde, J. S. (1992). Time course EPI of human brain function during task activation. Magnetic Resonance in Medicine, 25(2), 390–397.">8</a>]</sup>.
 
-La señal es lenta. Después de una breve ráfaga de actividad tarda entre 4 y 6 segundos en llegar al máximo, y luego pasa un rato por debajo del nivel de partida<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Polimeni, J. R., &amp; Lewis, L. D. (2021). Imaging faster neural dynamics with fast fMRI: a need for updated models of the hemodynamic response. Progress in Neurobiology, 207, 102174.">9</a>, <a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Buxton, R. B. (2013). The physics of functional magnetic resonance imaging (fMRI). Reports on Progress in Physics, 76, 096601.">10</a>]</sup>.
+La señal es lenta. Después de una breve ráfaga de actividad tarda entre 4 y 6 segundos en llegar al máximo, y luego queda un rato por debajo de la línea de base<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: Polimeni, J. R., &amp; Lewis, L. D. (2021). Imaging faster neural dynamics with fast fMRI: a need for updated models of the hemodynamic response. Progress in Neurobiology, 207, 102174.">9</a>, <a href="#ref-10" id="cite-11" data-ref="10" aria-label="Referencia 10: Buxton, R. B. (2013). The physics of functional magnetic resonance imaging (fMRI). Reports on Progress in Physics, 76, 096601.">10</a>]</sup>.
 
-La forma de esa respuesta se llama **función de respuesta hemodinámica**. Un relato trae dos o tres palabras por segundo, así que en cada momento la señal de un vóxel suma las respuestas a la última docena de palabras, si no a más.
+La forma de esa respuesta se llama **función de respuesta hemodinámica**. En un relato se oyen dos o tres palabras por segundo, así que en cada momento la señal de un vóxel suma las respuestas a la última docena de palabras, o a más.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/bold-light.png" width="760" alt="La señal BOLD contesta segundos después que las neuronas. A la izquierda, una breve ráfaga de actividad en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia el 16 y vuelve al nivel de partida. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/bold-dark.png" width="760" alt="La señal BOLD contesta segundos después que las neuronas. A la izquierda, una breve ráfaga de actividad en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia el 16 y vuelve al nivel de partida. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/bold-light.png" width="760" alt="La señal BOLD responde con segundos de retraso. A la izquierda, una breve ráfaga de actividad de las neuronas en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia los 16 y vuelve a la línea de base. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/bold-dark.png" width="760" alt="La señal BOLD responde con segundos de retraso. A la izquierda, una breve ráfaga de actividad de las neuronas en el segundo cero y la respuesta que la sigue: a ese lugar llega sangre oxigenada, la respuesta hemodinámica canónica alcanza el máximo a los 5 segundos, cae a su punto más bajo hacia los 16 y vuelve a la línea de base. Los puntos marcan las tomas del escáner, una cada 2 segundos. A la derecha, los primeros 12 segundos de un relato: cada una de las 31 palabras provoca una respuesta así, y la señal es la suma de todas" loading="lazy">
 
-Los vóxeles, además, son gruesos. Logothetis calculó que *«un vóxel típico de fMRI sin filtrar, de 55 μl, contiene 5,5 millones de neuronas, 2,2–5,5 × 10^10 sinapsis, 22 km de dendritas y 220 km de axones»*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">11</a>]</sup>.
+Los vóxeles, además, son gruesos. Logothetis calculó que *«un vóxel típico de fMRI sin filtrar, de 55 μl, contiene 5,5 millones de neuronas, 2,2–5,5 × 10¹⁰ sinapsis, 22 km de dendritas y 220 km de axones»*<sup class="cite">[<a href="#ref-11" id="cite-12" data-ref="11" aria-label="Referencia 11: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">11</a>]</sup>.
 
-Los nuestros tienen la tercera parte de ese volumen. Encuentre lo que encuentre un modelo de codificación, lo encontrará en el riego sanguíneo de una multitud.
+Los nuestros tienen la tercera parte de ese volumen. Todo lo que encuentre un modelo de codificación lo encontrará en el riego sanguíneo de una multitud de neuronas.
 
-Quien quiera modelar la fMRI durante un relato carga, pues, con dos problemas de más. El cerebro contesta con segundos de retraso, y cada respuesta se desparrama por los diez segundos siguientes.
+Modelar la fMRI durante un relato presenta, pues, dos dificultades más. El cerebro responde con segundos de retraso, y cada respuesta se extiende por los diez segundos siguientes.
 
 Pero antes hay una pregunta más sencilla. De todo lo que registra el escáner, ¿cuánto se debe al relato?
 
@@ -396,22 +396,22 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-01.png" alt="Un vóxel, diez escuchas del mismo relato. Diez líneas pálidas, una por escucha, suben y bajan casi a la vez durante los diez minutos del relato; la línea oscura es su media" loading="lazy">
 
-Las líneas pálidas son las diez escuchas; la oscura, su media. El vóxel responde al relato siempre igual, y siempre con un temblor distinto encima.
+Las líneas pálidas son las diez escuchas; la oscura, su media. El vóxel responde al relato de la misma manera todas las veces, y cada vez se le superpone una fluctuación distinta.
 
-Lo que se repite es la respuesta del cerebro al relato. El temblor, para cualquier modelo del relato, es ruido.
+Lo que se repite es la respuesta del cerebro al relato. La fluctuación, para cualquier modelo del relato, es ruido.
 
 ## 4. Qué parte de la señal es ruido
 {: id="4-how-much-of-the-signal-is-noise"}
 
-Como ningún modelo del relato puede predecir el temblor, hay una correlación de la que ninguno podrá pasar en el relato de prueba. Ese tope es el **techo de ruido** (noise ceiling), y cambia de un vóxel a otro. Sin él, una r de 0,3 no dice nada, porque es excelente en un vóxel con el techo en 0,35 y floja en uno que lo tiene en 0,9.
+Ningún modelo del relato puede predecir esa fluctuación, y por eso la correlación que puede alcanzar en el relato de prueba tiene un límite. Ese límite es el **techo de ruido** (noise ceiling), y cambia de un vóxel a otro. Sin él, una r de 0,3 no dice nada, porque es excelente en un vóxel con un techo de 0,35 y pobre en uno con un techo de 0,9.
 
-Lo estimamos de la manera habitual. Repartimos las diez escuchas en dos mitades de cinco, calculamos la correlación entre las medias de las mitades y promediamos 50 repartos al azar.
+Lo estimamos de la manera habitual. Repartimos las diez escuchas en dos mitades de cinco, calculamos la correlación entre las medias de las dos mitades y promediamos el resultado de 50 repartos al azar.
 
-Eso da la fiabilidad de una media de cinco escuchas, pero en la prueba usaremos la media de las diez, que es más fiable. La corrección es la fórmula de Spearman–Brown, que sale de dos artículos de 1910 sobre cómo medir las capacidades mentales<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 3(3), 271–295.">12</a>, <a href="#ref-13" id="cite-14" data-ref="13" aria-label="Referencia 13: Brown, W. (1910). Some experimental results in the correlation of mental abilities. British Journal of Psychology, 3(3), 296–322.">13</a>]</sup>:
+Así se obtiene la fiabilidad de una media de cinco escuchas, pero en la prueba usaremos la media de las diez, que es más fiable. La corrección se hace con la fórmula de Spearman–Brown, que procede de dos artículos de 1910 sobre cómo medir las capacidades mentales<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Referencia 12: Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 3(3), 271–295.">12</a>, <a href="#ref-13" id="cite-14" data-ref="13" aria-label="Referencia 13: Brown, W. (1910). Some experimental results in the correlation of mental abilities. British Journal of Psychology, 3(3), 296–322.">13</a>]</sup>:
 
 $$\rho_{k} = \frac{k\,r}{1 + (k - 1)\,r}$$
 
-Aquí $$r$$ es la fiabilidad de una parte, o sea, la correlación entre las dos mitades; $$k$$ es cuántas de esas partes reúne la media final, en nuestro caso dos mitades, y $$\rho_k$$ es la fiabilidad de la media completa. Con $$k = 2$$ la fórmula se queda en $$2r / (1 + r)$$.
+Aquí $$r$$ es la fiabilidad de una parte, o sea, la correlación entre las dos mitades; $$k$$ es el número de esas partes que reúne la media final, en nuestro caso dos mitades, y $$\rho_k$$ es la fiabilidad de la media completa. Con $$k = 2$$ la fórmula se queda en $$2r / (1 + r)$$.
 
 El techo es la raíz cuadrada de esa fiabilidad. En el mejor de los casos, un modelo predice exactamente la parte de la respuesta que se repite, y la correlación de esa parte con la media medida es $$\sqrt{\rho_k}$$<sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Referencia 14: Schoppe, O., Harper, N. S., Willmore, B. D. B., King, A. J., &amp; Schnupp, J. W. H. (2016). Measuring the performance of neural models. Frontiers in Computational Neuroscience, 10.">14</a>, <a href="#ref-15" id="cite-16" data-ref="15" aria-label="Referencia 15: van Bree, S., Styrnal, M., &amp; Hebart, M. N. (2026). How much variance does your model explain? A clarifying note on the use of split-half reliability for computing noise ceilings. PLOS Computational Biology, 22(12), e1014999.">15</a>]</sup>.
 
@@ -433,7 +433,7 @@ print(f"the same, measured against the true signal: {truth:.3f}")
 reliability of the mean of ten, predicted: 0.725
 the same, measured against the true signal: 0.735</code></pre>
 
-La fiabilidad que se deduce de las dos mitades y la que se mide contra la señal verdadera coinciden, salvo el ruido propio de 300 muestras. Ahora hacemos lo mismo con 81 126 vóxeles de verdad.
+La fiabilidad que se deduce de las dos mitades y la que se mide contra la señal verdadera coinciden, salvo por el ruido que cabe esperar con 300 muestras. Ahora hacemos lo mismo con 81 126 vóxeles de verdad.
 
 ```python
 reliability = 2 * split_half / (1 + split_half)
@@ -449,9 +449,9 @@ voxels with a ceiling above 0.3: 58.5%
 voxels with a ceiling above 0.5: 17.7%
 voxels with a ceiling above 0.7: 3.0%</code></pre>
 
-El techo del vóxel mediano es modesto, y solo una minoría pasa de 0,5. A esa minoría la llamaremos **vóxeles fiables**, y la media sobre ellos será nuestra cifra principal de aquí en adelante. El conjunto se elige solo con las diez escuchas, antes de que exista ningún modelo, y así ninguno puede quedarse con los vóxeles que casualmente le salen bien.
+El techo del vóxel mediano es modesto, y solo una minoría de los vóxeles pasa de 0,5. A esa minoría la llamaremos **vóxeles fiables**, y la media sobre ellos será nuestra cifra principal de aquí en adelante. El conjunto se elige solo con las diez escuchas, antes de que exista ningún modelo, así que ningún modelo puede quedarse con los vóxeles que casualmente predice bien.
 
-### Los vóxeles, sobre un mapa de la corteza
+### Los vóxeles en un mapa de la corteza
 {: id="putting-voxels-on-a-map-of-the-cortex"}
 
 Una lista de números de vóxel no le dice nada a nadie. Un mapa de la corteza, sí.
@@ -527,7 +527,7 @@ rh: 134,326 vertices, 100.0% of them see a voxel</code></pre>
 
 El mapa plano trae ya sus puntos de referencia, las regiones que los autores de los datos delinearon en la corteza de esta persona y guardaron en un dibujo de Inkscape, encima del mapa.
 
-El dibujo ocupa exactamente lo mismo que la corteza plana, y para pasar los trazos a coordenadas del mapa basta con cambiar la escala y dar la vuelta al eje vertical. Los trazos usan cuatro comandos de SVG, y nuestro código entiende justo esos cuatro.
+El dibujo ocupa exactamente lo mismo que la corteza plana, y para pasar los trazos a coordenadas del mapa basta con cambiar la escala e invertir el eje vertical. Los trazos usan cuatro comandos de SVG, y nuestro código entiende justo esos cuatro.
 
 ```python
 TOKEN = re.compile(r"[MmLlCcZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
@@ -614,7 +614,7 @@ print("regions outlined by the dataset's authors:", ", ".join(sorted(regions)))
 
 <pre class="tfs-printed" markdown="0"><code>regions outlined by the dataset&#x27;s authors: AC, Broca, EBA, FEF, FFA, FO, IFSFP, IPS, M1F, M1H, OFA, PMvh, PPA, RSC, S1F, S1H, S1M, S2F, S2H, S2M, SMFA, TOS, hMT, sPMv</code></pre>
 
-Dibujaremos unas cuantas regiones para orientarnos. AC es la corteza auditiva, Broca es el área de Broca y sPMv es una región del habla en la corteza premotora ventral.
+Dibujaremos unas cuantas regiones para orientarnos. AC es la corteza auditiva; Broca, el área de Broca, y sPMv, una región del habla en la corteza premotora ventral.
 
 FEF, los campos oculares frontales, e IPS, el surco intraparietal, se ocupan de la atención y de los movimientos de los ojos. PPA, FFA y RSC son zonas visuales que responden a lugares, caras y escenas.
 
@@ -709,33 +709,33 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-02.png" alt="Hasta dónde podría predecir cada vóxel un modelo perfecto del relato. En los mapas planos de los hemisferios izquierdo y derecho, cuanto más rojo el color, más alto el techo de ruido; la corteza auditiva (AC) es de lo más intenso, y las manchas rojas se extienden mucho más allá" loading="lazy">
 
-Este es el mapa de cuánto mueve un relato a la corteza, antes de que intervenga ningún modelo. El color más vivo está en la corteza auditiva, como debe ser, porque es la que sigue el sonido mismo.
+Este mapa muestra con cuánta fuerza responde la corteza a un relato, antes de que intervenga ningún modelo. El color más vivo está en la corteza auditiva, como era de esperar, porque es la que sigue el sonido mismo.
 
-Pero las manchas fiables llegan mucho más lejos. Recorren el lóbulo temporal, entran en la corteza parietal que queda detrás y alcanzan el lóbulo frontal, y así en los dos hemisferios. Escuchar un relato da trabajo a una gran parte de la corteza.
+Pero las manchas fiables se extienden mucho más allá. Recorren el lóbulo temporal, entran en la corteza parietal, que queda detrás, y alcanzan el lóbulo frontal, y todo ello en los dos hemisferios. Escuchar un relato mantiene ocupada una gran parte de la corteza.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-La correlación entre un modelo y un vóxel solo significa algo al lado del techo de ese vóxel. La mayoría de los artículos lo publican; compruebe que se haya calculado con los mismos datos con los que se puso a prueba el modelo.
+La correlación entre un modelo y un vóxel solo significa algo si se compara con el techo de ese vóxel. La mayoría de los artículos publican el techo; compruebe que se haya calculado con los mismos datos con los que se puso a prueba el modelo.
 </div>
 
 ## 5. Las palabras y el escáner van con relojes distintos
 {: id="5-words-and-brain-volumes-run-on-different-clocks"}
 
-Las palabras llevan su propio reloj, dos o tres por segundo y a intervalos irregulares. El registro del cerebro lleva otro, un volumen cada 2 segundos. La regresión pide, para cada volumen, una fila de rasgos, los números que describen lo que se estaba oyendo. Lo primero, entonces, es pasar los rasgos de las palabras al reloj del escáner.
+Las palabras siguen su propio reloj, a razón de dos o tres por segundo y a intervalos irregulares. El escáner sigue otro, con un volumen cada 2 segundos. La regresión necesita, para cada volumen, una fila de rasgos, es decir, de números que describan lo que se estaba oyendo. Por eso lo primero es pasar los rasgos de las palabras al reloj del escáner.
 
-Lo más obvio es sumar las palabras que caen en cada intervalo de 2 segundos. Funciona, pero olvida *en qué momento* del intervalo llegó cada una, y la que cae cerca del borde salta de un volumen al siguiente.
+Lo más obvio es sumar las palabras que caen en cada intervalo de 2 segundos. Funciona, pero se pierde *en qué momento* del intervalo llegó cada palabra, y una que cae cerca del borde salta de un volumen al siguiente.
 
 El laboratorio de Huth usa una versión suave. Cada volumen recibe una suma ponderada de las palabras que rodean su centro, y los pesos los da un **filtro de Lanczos**, que es el filtro paso bajo ideal (la función sinc) recortado a tres lóbulos.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/resample-light.png" width="760" alt="Un filtro de Lanczos pasa las palabras al reloj del escáner. Las palabras llegan a intervalos irregulares, varias por segundo; el escáner toma un volumen cada 2 segundos. Para cada volumen, un filtro de Lanczos, una función sinc con tres lóbulos y con la frecuencia de corte del escáner, pesa las palabras que lo rodean: las próximas al centro cuentan más, las que están a unos segundos cuentan poco, algunas con peso negativo, y las que están a más de 6 segundos no cuentan. Los rasgos del volumen son la suma ponderada de los vectores de sus palabras" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/resample-dark.png" width="760" alt="Un filtro de Lanczos pasa las palabras al reloj del escáner. Las palabras llegan a intervalos irregulares, varias por segundo; el escáner toma un volumen cada 2 segundos. Para cada volumen, un filtro de Lanczos, una función sinc con tres lóbulos y con la frecuencia de corte del escáner, pesa las palabras que lo rodean: las próximas al centro cuentan más, las que están a unos segundos cuentan poco, algunas con peso negativo, y las que están a más de 6 segundos no cuentan. Los rasgos del volumen son la suma ponderada de los vectores de sus palabras" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/resample-light.png" width="760" alt="Un filtro de Lanczos pasa las palabras al reloj del escáner. Las palabras llegan a intervalos irregulares, varias por segundo; el escáner toma un volumen cada 2 segundos. Para cada volumen, un filtro de Lanczos, una función sinc con tres lóbulos y con la frecuencia de corte del escáner, pondera las palabras que lo rodean: las próximas al centro cuentan más, las que están a unos segundos cuentan poco, algunas con peso negativo, y las que están a más de 6 segundos no cuentan. Los rasgos del volumen son la suma ponderada de los vectores de sus palabras" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/resample-dark.png" width="760" alt="Un filtro de Lanczos pasa las palabras al reloj del escáner. Las palabras llegan a intervalos irregulares, varias por segundo; el escáner toma un volumen cada 2 segundos. Para cada volumen, un filtro de Lanczos, una función sinc con tres lóbulos y con la frecuencia de corte del escáner, pondera las palabras que lo rodean: las próximas al centro cuentan más, las que están a unos segundos cuentan poco, algunas con peso negativo, y las que están a más de 6 segundos no cuentan. Los rasgos del volumen son la suma ponderada de los vectores de sus palabras" loading="lazy">
 
 $$L(t) = \frac{a \sin(\pi f t)\,\sin(\pi f t / a)}{\pi^2 f^2 t^2}, \qquad L(0) = 1, \qquad L(t) = 0 \text{ si } \lvert f t\rvert > a$$
 
 $$t$$ es el tiempo, en segundos, que separa la palabra del centro del volumen; $$f$$ es la frecuencia de corte, un ciclo por volumen, $$1/2$$ Hz, y por eso los ceros del filtro caen en los centros de los volúmenes vecinos; $$a = 3$$ es el número de lóbulos que se conservan, de modo que una palabra a más de 6 segundos no recibe peso.
 
-Los pesos no se normalizan, y eso importa, porque a un volumen en el que el narrador habla deprisa le toca una suma mayor que a otro en el que hace una pausa.
+Los pesos no se normalizan, y eso importa, porque así la suma es mayor en un volumen en el que el narrador habla deprisa que en otro en el que hace una pausa.
 
 ```python
 TR = 2.0  # seconds between volumes
@@ -758,7 +758,7 @@ print("weight of a word there: ", lanczos(offsets).round(3))
 <pre class="tfs-printed" markdown="0"><code>seconds from the volume: [0.  0.5 1.  2.  3.  4.  5.  6.  7. ]
 weight of a word there:  [ 1.     0.89   0.608  0.    -0.135 -0.     0.024  0.     0.   ]</code></pre>
 
-Una palabra en el centro del volumen cuenta entera, y una que está a 2 o a 4 segundos no cuenta nada. Entre medias los pesos van bajando y, pasados los dos segundos, son pequeños y a veces negativos. Con ellos hacemos una matriz por relato, con una fila por volumen y una columna por palabra.
+Una palabra en el centro del volumen cuenta entera, y una que está a 2 o a 4 segundos no cuenta nada. Entre esos puntos el peso va bajando y, más allá de los 2 segundos, es pequeño y a veces negativo. Con estos pesos construimos una matriz por relato, con una fila por volumen y una columna por palabra.
 
 ```python
 def volume_times(story):  # the centre of every volume, in seconds from the story's start
@@ -804,7 +804,7 @@ assert np.allclose(theirs, ours, atol=1e-6)
 ## 6. Un primer modelo que solo cuenta palabras
 {: id="6-a-first-encoding-model-from-the-rate-of-words"}
 
-Lo más sencillo que se puede medir del habla es cuánta hay. Si al filtro se le da un 1 por cada palabra, devuelve cuántas palabras tocan a cada volumen, o sea, el ritmo de palabras; con los fonemas sale, de la misma manera, el ritmo de fonemas. Antes de montar ningún modelo, tomemos el vóxel que mejor se repite y veamos cómo sigue al ritmo de palabras con distintos retardos.
+El rasgo más sencillo del habla es su cantidad. Si al filtro se le da un 1 por cada palabra, devuelve cuántas palabras corresponden a cada volumen, es decir, el ritmo de palabras; con los fonemas se obtiene, de la misma manera, el ritmo de fonemas. Antes de ajustar ningún modelo, tomemos el vóxel cuya respuesta se repite mejor y veamos cómo sigue al ritmo de palabras con distintos retardos.
 
 ```python
 word_rate = {s: (resampler[s] @ np.ones(len(words[s])))[TRIM, None] for s in stories}
@@ -829,12 +829,12 @@ Sin retardo la correlación es casi cero. Llega al máximo dos volúmenes despu�
 ### Retardos en lugar de una respuesta fija
 {: id="delays-instead-of-a-fixed-haemodynamic-response"}
 
-La correlación llega al máximo unos segundos después de las palabras, tal como manda la respuesta hemodinámica. Para tenerlo en cuenta, se pueden convolucionar los rasgos con una respuesta de forma estándar.
+La correlación llega al máximo unos segundos después de las palabras, como predice la respuesta hemodinámica. Una manera de tenerlo en cuenta es convolucionar los rasgos con una respuesta de forma estándar.
 
-El laboratorio de Huth prefiere un camino más flexible. Le da al modelo varias copias de los rasgos, retrasadas 1, 2, 3 y 4 volúmenes, y deja que cada vóxel pese los retardos a su manera. Es un modelo de **respuesta finita al impulso** (FIR), y con él los vóxeles cuya sangre contesta antes o después encuentran cada uno su propio retardo.
+El laboratorio de Huth prefiere un camino más flexible. Le da al modelo varias copias de los rasgos, retrasadas 1, 2, 3 y 4 volúmenes, y deja que cada vóxel pondere los retardos a su manera. Es un modelo de **respuesta finita al impulso** (FIR), y con él cada vóxel encuentra su propio retardo, aunque su sangre responda antes o después que la de otros.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/delays-light.png" width="760" alt="Con cuatro copias retrasadas, cada vóxel encuentra su propio retardo. Los rasgos de cada volumen se copian cuatro veces, desplazados de uno a cuatro volúmenes, es decir, de 2 a 8 segundos, y se ponen uno al lado del otro. La respuesta de un vóxel en el momento t es entonces una suma ponderada de lo que se oyó 2, 4, 6 y 8 segundos antes. La regresión ridge aprende a la vez los cuatro juegos de pesos, y esos pesos, puestos en fila por retardo, dibujan la respuesta hemodinámica del vóxel" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/delays-dark.png" width="760" alt="Con cuatro copias retrasadas, cada vóxel encuentra su propio retardo. Los rasgos de cada volumen se copian cuatro veces, desplazados de uno a cuatro volúmenes, es decir, de 2 a 8 segundos, y se ponen uno al lado del otro. La respuesta de un vóxel en el momento t es entonces una suma ponderada de lo que se oyó 2, 4, 6 y 8 segundos antes. La regresión ridge aprende a la vez los cuatro juegos de pesos, y esos pesos, puestos en fila por retardo, dibujan la respuesta hemodinámica del vóxel" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/es/delays-light.png" width="760" alt="Con cuatro copias retrasadas, cada vóxel encuentra su propio retardo. Los rasgos de cada volumen se copian cuatro veces, desplazados de uno a cuatro volúmenes, es decir, de 2 a 8 segundos, y se ponen uno al lado del otro. La respuesta de un vóxel en el momento t es entonces una suma ponderada de lo que se oyó 2, 4, 6 y 8 segundos antes. La regresión ridge aprende a la vez los cuatro juegos de pesos, y esos pesos, ordenados por retardo, dibujan la respuesta hemodinámica del vóxel" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/es/delays-dark.png" width="760" alt="Con cuatro copias retrasadas, cada vóxel encuentra su propio retardo. Los rasgos de cada volumen se copian cuatro veces, desplazados de uno a cuatro volúmenes, es decir, de 2 a 8 segundos, y se ponen uno al lado del otro. La respuesta de un vóxel en el momento t es entonces una suma ponderada de lo que se oyó 2, 4, 6 y 8 segundos antes. La regresión ridge aprende a la vez los cuatro juegos de pesos, y esos pesos, ordenados por retardo, dibujan la respuesta hemodinámica del vóxel" loading="lazy">
 
 ```python
 DELAYS = [1, 2, 3, 4]  # volumes: 2, 4, 6 and 8 seconds
@@ -870,15 +870,15 @@ Los rasgos de GPT-2 serán 768 números por volumen, 3072 con los cuatro retardo
 
 $$\hat W = \left(X^\top X + \alpha I\right)^{-1} X^\top Y$$
 
-$$X$$ son los rasgos, volúmenes por rasgos (3072 columnas con GPT-2); $$Y$$ son las respuestas, volúmenes por vóxeles (81 126 columnas); $$\hat W$$ son los pesos, una columna por vóxel. Una $$\alpha$$ mayor da pesos más pequeños y una predicción más suave y más cauta. La $$\alpha$$ adecuada cambia de un vóxel a otro, porque a uno ruidoso hay que encogerle los pesos más que a uno limpio.
+$$X$$ son los rasgos, volúmenes por rasgos (3072 columnas con GPT-2); $$Y$$ son las respuestas, volúmenes por vóxeles (81 126 columnas); $$\hat W$$ son los pesos, una columna por vóxel. Una $$\alpha$$ mayor da pesos más pequeños y una predicción más suave y más cauta. La $$\alpha$$ adecuada cambia de un vóxel a otro, porque en un vóxel ruidoso hay que encoger los pesos más que en uno limpio.
 
-Resolver ese sistema por separado para 81 126 vóxeles y 19 valores de $$\alpha$$ sería lento. Sale barato con la descomposición de $$X^\top X$$ en autovectores y autovalores:
+Resolver ese sistema por separado para 81 126 vóxeles y 19 valores de $$\alpha$$ sería lento. La descomposición de $$X^\top X$$ en autovectores y autovalores abarata mucho el cálculo:
 
 $$X^\top X = V \Lambda V^\top \quad\Rightarrow\quad \hat W = V\,(\Lambda + \alpha I)^{-1}\,V^\top X^\top Y$$
 
-$$V$$ contiene los autovectores de $$X^\top X$$ y $$\Lambda$$, sus autovalores. Al cambiar $$\alpha$$ solo cambia la diagonal $$(\Lambda + \alpha I)^{-1}$$, es decir, el número por el que se divide cada fila. Lo caro, una descomposición y un producto $$V^\top X^\top Y$$, se calcula una sola vez por modelo y sirve para todos los vóxeles y todas las $$\alpha$$.
+$$V$$ contiene los autovectores de $$X^\top X$$ y $$\Lambda$$, sus autovalores. Al cambiar $$\alpha$$ solo cambia la diagonal $$(\Lambda + \alpha I)^{-1}$$, es decir, el número por el que se divide cada fila. Las operaciones costosas, una descomposición y un producto $$V^\top X^\top Y$$, se hacen una sola vez por modelo y sirven para todos los vóxeles y todas las $$\alpha$$.
 
-Tampoco hace falta creer en el álgebra. Resolvamos el mismo problema pequeño de tres maneras y comparemos.
+Tampoco aquí nos fiaremos del álgebra. Resolvamos el mismo problema pequeño de tres maneras y comparemos.
 
 ```python
 from sklearn.linear_model import Ridge
@@ -899,11 +899,11 @@ assert np.allclose(direct, eigen) and np.allclose(direct, library)
 <pre class="tfs-printed" markdown="0"><code>normal equations vs eigenvectors: 1.0e-15
 normal equations vs scikit-learn: 4.4e-16</code></pre>
 
-Cada vóxel elige su $$\alpha$$ con diez relatos de entrenamiento apartados para eso, los de **validación**. Después los pesos se vuelven a ajustar con todos los relatos de entrenamiento y esa $$\alpha$$, y el modelo se examina una sola vez, con el relato de prueba.
+Cada vóxel elige su $$\alpha$$ con diez relatos de entrenamiento apartados para eso, los de **validación**. Después los pesos se vuelven a ajustar con todos los relatos de entrenamiento y esa $$\alpha$$, y el modelo se evalúa una sola vez, con el relato de prueba.
 
-A cada lado van relatos enteros, nunca volúmenes barajados. Los volúmenes vecinos están muy correlacionados, y si se barajan, a un modelo le basta con acordarse de los vecinos para sacar buena nota<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Referencia 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
+El reparto se hace por relatos enteros, nunca por volúmenes barajados. Los volúmenes vecinos están muy correlacionados, y si se barajan, a un modelo le basta con recordar los vecinos para obtener una buena puntuación<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Referencia 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
 
-Las respuestas se apilan una sola vez, en bloques de vóxeles del tamaño que la GPU admite de una sentada.
+Las respuestas se apilan una sola vez, en bloques de tantos vóxeles como la GPU puede procesar en cada pasada.
 
 ```python
 train = [s for s in stories if s != TEST]
@@ -1002,11 +1002,11 @@ print(f"two fits in {time.time() - start:.0f} s")
 word and phoneme rate: mean r 0.042, on reliable voxels 0.106, best 1% of voxels 0.449
 two fits in 5 s</code></pre>
 
-Promediadas sobre los 81 126 vóxeles, las correlaciones son pequeñas, porque en la mayoría no hay nada que un recuento de palabras pueda predecir. En los vóxeles fiables son mayores, y en el uno por ciento mejor, que sigue la cadencia del relato, el ritmo de palabras se defiende bastante bien él solo.
+Promediadas sobre los 81 126 vóxeles, las correlaciones son pequeñas, porque en la mayoría no hay nada que un recuento de palabras pueda predecir. En los vóxeles fiables son mayores, y en el uno por ciento mejor, que sigue la cadencia del relato, el ritmo de palabras obtiene por sí solo un resultado respetable.
 
-Los fonemas añaden un poco. Ninguno de los dos ritmos sabe lo que significa una sola palabra, y por eso marcan el mínimo que tendrá que superar cualquier modelo más rico.
+Los fonemas añaden un poco. Ninguno de los dos ritmos sabe nada del significado de las palabras, y por eso marcan el mínimo que tendrá que superar cualquier modelo más rico.
 
-Volvamos a los retardos. Démosle al modelo once, de 0 a 20 segundos, y miremos qué pesos aprende para el ritmo de palabras en los vóxeles que mejor predice en los relatos de validación.
+Volvamos a los retardos. Esta vez le damos al modelo once, de 0 a 20 segundos, y miramos qué pesos aprende para el ritmo de palabras en los vóxeles que mejor predice en los relatos de validación.
 
 ```python
 long_delays = list(range(11))  # 0 to 20 seconds
@@ -1030,11 +1030,11 @@ peak = 2 * long_delays[int(np.argmax(kernel))]
 print("learned peak:", peak, "s")
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/es/output-03.png" alt="El modelo encuentra por sí solo la respuesta hemodinámica. La línea violeta, aprendida del ritmo de palabras, alcanza el máximo a los 4 segundos y a los 8 ya está bajo cero; la discontinua, la respuesta canónica de SPM, llega al máximo a los 5 y baja mucho más despacio" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/es/output-03.png" alt="El modelo encuentra por sí solo la respuesta hemodinámica. La línea violeta, aprendida a partir del ritmo de palabras, alcanza el máximo a los 4 segundos y a los 8 ya está por debajo de cero; la discontinua, la respuesta canónica de SPM, llega al máximo a los 5 y baja mucho más despacio" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>learned peak: 4 s</code></pre>
 
-Al modelo nadie le habló de sangre. Con once retardos a su disposición, pone el mayor peso 4 segundos después de la palabra, solo un segundo antes que la curva canónica de SPM, un programa clásico para analizar la fMRI, y eso que aquella curva se ajustó con experimentos completamente distintos. La del modelo cae antes por debajo de cero. Con cuatro retardos, de 2 a 8 segundos, a cada vóxel le queda sitio para su propia versión de esta forma.
+Nadie le habló de sangre al modelo. Con once retardos a su disposición, pone el mayor peso 4 segundos después de la palabra, solo un segundo antes que la curva canónica de SPM, un programa clásico para analizar la fMRI, aunque esa curva se ajustó con experimentos completamente distintos. La del modelo cae antes por debajo de cero. Cuatro retardos, de 2 a 8 segundos, le dejan a cada vóxel margen para su propia versión de esta forma.
 
 ```python
 title = "Word and phoneme rate predict the auditory cortex and little else"
@@ -1045,22 +1045,22 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-04.png" alt="El ritmo de palabras y fonemas predice la corteza auditiva y poco más. En los mapas planos de los dos hemisferios, el violeta marca la correlación en el relato de prueba, y casi todo se concentra dentro y alrededor de la corteza auditiva (AC)" loading="lazy">
 
-El ritmo de palabras y fonemas enciende la corteza auditiva de los dos hemisferios y casi nada más. Estas regiones siguen el sonido del habla, y con ellas queda puesto el listón para todo lo que viene.
+El ritmo de palabras y fonemas predice la corteza auditiva de los dos hemisferios y casi nada más. Estas regiones siguen el sonido del habla, y su resultado es la referencia que tendrá que superar todo lo que viene después.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para ingenieros</p>
 
-Detrás de los *brain scores* no hay más motor que este. Con una descomposición por cada conjunto de rasgos se atienden los 81 126 vóxeles y las 19 penalizaciones, porque los vóxeles comparten $$X$$ y solo se distinguen en $$Y$$ y en $$\alpha$$. Ajustar dos veces la corteza entera lleva segundos en una GPU gratuita.
+Este es todo el mecanismo que hay detrás de los *brain scores*. Una sola descomposición por cada conjunto de rasgos sirve para los 81 126 vóxeles y las 19 penalizaciones, porque los vóxeles comparten $$X$$ y solo se distinguen en $$Y$$ y en $$\alpha$$. Ajustar dos veces la corteza entera lleva unos segundos en una GPU gratuita.
 </div>
 
 ## 7. GPT-2 predice la red del lenguaje
 {: id="7-gpt-2s-features-predict-the-language-network"}
 
-Les toca el turno a los rasgos que hicieron famosos a los modelos de codificación, los de los modelos de lenguaje. GPT-2 salió de OpenAI en febrero de 2019<sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Referencia 17: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">17</a>]</sup>.
+Llegamos a los rasgos que hicieron famosos a los modelos de codificación, los que se extraen de un modelo de lenguaje. GPT-2 salió de OpenAI en febrero de 2019<sup class="cite">[<a href="#ref-17" id="cite-18" data-ref="17" aria-label="Referencia 17: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">17</a>]</sup>.
 
-La versión más pequeña tiene 12 capas de 768 números y unos 124 millones de parámetros. El artículo dice 117 millones, y OpenAI reconoció más tarde que había contado mal. Cada capa da un vector por token, y en ese vector ya han dejado huella todos los tokens anteriores.
+La versión más pequeña tiene 12 capas de 768 números y unos 124 millones de parámetros. El artículo dice 117 millones, y OpenAI reconoció más tarde que había contado mal. Cada capa da un vector por token, y ese vector ya tiene en cuenta todos los tokens anteriores.
 
-A cada palabra le corresponde el vector de su último token, tomado en una sola capa.
+A cada palabra le asignamos el vector de su último token, tomado en una sola capa.
 
 Las transcripciones no tienen mayúsculas ni puntuación. GPT-2 lee el relato tal como lo anotó el alineador, en minúsculas y con espacios entre las palabras.
 
@@ -1086,9 +1086,9 @@ print("tokens per word in the test story:", round(len(ids) / len(ends), 2))
 
 <pre class="tfs-printed" markdown="0"><code>tokens per word in the test story: 1.07</code></pre>
 
-<img class="tfs-output" src="/assets/posts/cog/01/output-05.png" alt="Los dieciséis primeros tokens del relato de prueba. Debajo de cada ficha está el número del token, y el color oscuro señala el último token de cada palabra: undid se parte en und e id, y seatbelt, en seat y belt" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/output-05.png" alt="Los dieciséis primeros tokens del relato de prueba. Debajo de cada token está su número, y el color oscuro señala el último de cada palabra: undid se parte en und e id, y seatbelt, en seat y belt" loading="lazy">
 
-La mayoría de las palabras son un solo token; las largas o raras se parten en dos. El vector de la palabra se toma en el último, la ficha resaltada, porque es el primer punto en el que el modelo la ha leído entera.
+La mayoría de las palabras son un solo token; las largas o raras se parten en dos. El vector de la palabra se toma en su último token, el resaltado, porque es el primer punto en el que el modelo la ha leído entera.
 
 ```python
 def batch_of(sequences):  # right-padded ids and the mask that hides the padding
@@ -1115,9 +1115,9 @@ print(windows(1200, 511, 256))
 
 <pre class="tfs-printed" markdown="0"><code>[(0, 0, 511), (256, 511, 767), (512, 767, 1023), (768, 1023, 1200)]</code></pre>
 
-Un relato no cabe en la ventana de GPT-2, de 1024 tokens, y una palabra del final debería seguir viendo lo que vino antes. Por eso el relato pasa por el modelo en ventanas solapadas de 511 tokens más el token inicial de GPT-2, una cada 256 tokens.
+Un relato no cabe en la ventana de GPT-2, de 1024 tokens, y una palabra del final debería seguir viendo lo que vino antes. Por eso el relato pasa por el modelo en ventanas solapadas de 511 tokens más el token inicial de GPT-2, y cada ventana empieza 256 tokens después de la anterior.
 
-De cada ventana, salvo la primera, se aprovechan solo las últimas 256 posiciones. De esta manera toda palabra, si no está al principio del relato, tiene detrás al menos 255 tokens, unas doscientas palabras.
+De cada ventana, salvo la primera, se aprovechan solo las últimas 256 posiciones. De esta manera cada palabra, excepto las del principio del relato, dispone de al menos 255 tokens anteriores, unas doscientas palabras.
 
 ```python
 def story_states(model, tokenizer, story, layers, body=511, stride=256, batch=8, half=True):
@@ -1179,9 +1179,9 @@ GPT-2 layer 11: mean r 0.106, on reliable voxels 0.273, best 1% of voxels 0.572
 GPT-2 layer 12: mean r 0.102, on reliable voxels 0.265, best 1% of voxels 0.562
 13 models of 81,126 voxels in 244 s</code></pre>
 
-Todas las capas de GPT-2 le sacan mucha ventaja al ritmo de palabras. Para ver cuál es la mejor, y cuánto mérito tiene, las dibujamos junto a dos referencias. Una es la misma red con pesos al azar, que nunca se entrenó con ningún texto.
+Todas las capas de GPT-2 superan con mucha ventaja al ritmo de palabras. Para ver cuál es la mejor, y en comparación con qué, las dibujamos junto a dos referencias. Una es la misma red con pesos aleatorios, que nunca se entrenó con ningún texto.
 
-La otra es English1000, el embedding con el que Huth y sus colegas trazaron en 2016 los mapas semánticos de la corteza. Describe cada palabra por la frecuencia con que aparece cerca de 985 palabras inglesas corrientes<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Referencia 18: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">18</a>]</sup>.
+La otra es English1000, el embedding con el que Huth y sus colegas trazaron en 2016 los mapas semánticos de la corteza. Describe cada palabra por la frecuencia con que aparece en las proximidades de cada una de 985 palabras inglesas corrientes<sup class="cite">[<a href="#ref-18" id="cite-19" data-ref="18" aria-label="Referencia 18: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">18</a>]</sup>.
 
 ```python
 torch.manual_seed(SEED)
@@ -1237,17 +1237,17 @@ ax.legend(fontsize=9, ncol=2)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/es/output-06.png" alt="Qué capa de GPT-2 predice mejor el cerebro. La correlación media en los vóxeles fiables sube desde la capa de embeddings, la 0, hasta la 7 y la 8, y cae en las dos últimas; muy por debajo quedan English1000, la misma red sin entrenar y, en el fondo, el ritmo de palabras y fonemas" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/es/output-06.png" alt="Qué capa de GPT-2 predice mejor el cerebro. La correlación media en los vóxeles fiables sube desde la capa de embeddings, la 0, hasta la 7 y la 8, y cae en las dos últimas; muy por debajo quedan English1000, la misma red sin entrenar y, en último lugar, el ritmo de palabras y fonemas" loading="lazy">
 
-El gráfico dice tres cosas. La capa de embeddings, una simple tabla que del contexto no sabe nada, ya supera a English1000. Las capas intermedias superan a las dos, y las últimas retroceden. Donde más se parece la red a la corteza es hacia la mitad de su profundidad.
+El gráfico muestra tres cosas. La capa de embeddings, una simple tabla que no sabe nada del contexto, ya supera a English1000. Las capas intermedias superan a las dos, y en las últimas el resultado vuelve a bajar. Donde más se parece la red a la corteza es hacia la mitad de su profundidad.
 
-Caucheteux y King encontraron lo mismo en 100 personas que leían frases en neerlandés: *«la mejor correspondencia con el cerebro se obtiene en las capas intermedias»*<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Referencia 19: Caucheteux, C., &amp; King, J.-R. (2022). Brains and algorithms partially converge in natural language processing. Communications Biology, 5, 134.">19</a>]</sup>. Suele explicarse porque las últimas capas se especializan en adivinar el token siguiente, mientras que las intermedias conservan mejor de qué trata el texto.
+Caucheteux y King encontraron lo mismo en 100 personas que leían frases en neerlandés: *«la mejor correspondencia con el cerebro se obtiene en las capas intermedias»*<sup class="cite">[<a href="#ref-19" id="cite-20" data-ref="19" aria-label="Referencia 19: Caucheteux, C., &amp; King, J.-R. (2022). Brains and algorithms partially converge in natural language processing. Communications Biology, 5, 134.">19</a>]</sup>. La explicación habitual es que las últimas capas se especializan en adivinar el token siguiente, mientras que las intermedias conservan más información sobre el contenido del texto.
 
-La sorpresa la da la red sin entrenar. No ha leído una palabra en su vida y aun así supera a los ritmos de palabras y fonemas, porque hasta unas capas al azar mezclan cada palabra con sus vecinas, y en esa mezcla van el ritmo del habla y las palabras que se repiten.
+La sorpresa es la red sin entrenar. Nunca ha leído una palabra y aun así supera a los ritmos de palabras y fonemas, porque incluso unas capas con pesos aleatorios mezclan cada palabra con sus vecinas, y esa mezcla recoge el ritmo del habla y las palabras que se repiten.
 
-Schrimpf y sus colegas ya lo habían visto en 43 modelos: *«GPT2-xl sin entrenar alcanza una capacidad predictiva media de ∼51%, solo un ∼20% inferior a la de la red entrenada»*<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Referencia 20: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">20</a>]</sup>. Aquí la distancia es mayor, y las capas entrenadas ganan con claridad. Entrenar con texto añade mucho, y la curva de la red sin entrenar enseña cuánta puntuación se consigue sin leer nada.
+Schrimpf y sus colegas ya lo habían visto en 43 modelos: *«GPT2-xl sin entrenar alcanza una capacidad predictiva media de ∼51%, solo un ∼20% inferior a la de la red entrenada»*<sup class="cite">[<a href="#ref-20" id="cite-21" data-ref="20" aria-label="Referencia 20: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">20</a>]</sup>. Aquí la distancia es mayor, y las capas entrenadas ganan con claridad. Entrenar con texto añade mucho, y la curva de la red sin entrenar muestra cuánta puntuación se consigue sin leer nada.
 
-La mejor capa se elige con los relatos de validación, así que el de prueba sigue sin elegir nada.
+La mejor capa se elige con los relatos de validación, así que el de prueba sigue sin intervenir en ninguna elección.
 
 ```python
 scores = {k: results[f"GPT-2 layer {k}"]["r_val"][RELIABLE].mean() for k in layers}
@@ -1263,7 +1263,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-07.png" alt="La capa 8 de GPT-2 predice gran parte de la corteza que responde al relato. En los mapas planos de los dos hemisferios, el violeta marca la correlación en el relato de prueba: rodea la corteza auditiva (AC) y se extiende por los lóbulos temporal, parietal y frontal" loading="lazy">
 
-El ritmo de palabras encendía solo la corteza auditiva. GPT-2 predice gran parte de lo que en el mapa del techo respondía al relato, es decir, los alrededores de la corteza auditiva, el lóbulo temporal a todo lo largo, la corteza parietal y el lóbulo frontal, todo ello en los dos hemisferios. Es el territorio del lenguaje y del significado, que muchos laboratorios han cartografiado con métodos muy distintos.
+El ritmo de palabras solo predecía la corteza auditiva. GPT-2 predice gran parte de la corteza que en el mapa del techo respondía al relato, es decir, los alrededores de la corteza auditiva, el lóbulo temporal a todo lo largo, la corteza parietal y el lóbulo frontal, en los dos hemisferios. Es el territorio del lenguaje y del significado, que muchos laboratorios han cartografiado con métodos muy distintos.
 
 ```python
 low_r = results["word and phoneme rate"]["r"]
@@ -1284,11 +1284,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/es/output-08.png" alt="Un vóxel vive del ritmo del habla y otro, del contenido del relato. La línea roja es la respuesta medida en el relato de prueba, y la verde, la predicción de GPT-2. Arriba, un vóxel que el ritmo de palabras predice bien, con r = 0,71 y el techo en 0,94; abajo, uno que solo predice GPT-2, con r = 0,54 y el techo en 0,73" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/es/output-08.png" alt="Un vóxel sigue el ritmo del habla y otro, el contenido del relato. La línea roja es la respuesta medida en el relato de prueba, y la verde, la predicción de GPT-2. Arriba, un vóxel que el ritmo de palabras predice bien, con r = 0,71 y el techo en 0,94; abajo, uno que solo predice GPT-2, con r = 0,54 y el techo en 0,73" loading="lazy">
 
-Los dos vóxeles salen del mapa. El primero es, de todos los fiables, el que mejor se predice con los ritmos de palabras y fonemas, y GPT-2 lo sigue de cerca. Es un vóxel dedicado al sonido de las palabras.
+Los dos vóxeles proceden del mapa. El primero es, de todos los fiables, el que mejor se predice con los ritmos de palabras y fonemas, y GPT-2 lo sigue de cerca. Es un vóxel dedicado al sonido de las palabras.
 
-El segundo es el vóxel en el que GPT-2 les saca más ventaja a los ritmos, y su respuesta se ajusta a la predicción del modelo allí donde ellos tenían poco que decir. A este lo mueve algo de lo que el relato cuenta.
+El segundo es el vóxel en el que GPT-2 aventaja más a los ritmos, y su respuesta sigue la predicción del modelo allí donde los ritmos tenían poco que decir. Este vóxel responde a algo de lo que el relato cuenta.
 
 ```python
 fig, ax = plt.subplots(figsize=(5.4, 4.6))
@@ -1309,16 +1309,16 @@ print(f"explainable variance of the reliable voxels that GPT-2 explains: {share:
 
 <pre class="tfs-printed" markdown="0"><code>explainable variance of the reliable voxels that GPT-2 explains: 27%</code></pre>
 
-El color de cada hexágono cuenta vóxeles. De los fiables casi ninguno pasa de la diagonal, como debe ser, y en los mejores el modelo se le acerca. A la izquierda, donde el techo es bajo, la rebasan bastantes, porque allí tanto el techo como la r se miden con mucho error. El porcentaje que imprime el código se calcula sobre los vóxeles fiables. De la varianza que allí podría explicar un modelo perfecto del relato, esa es la parte que explica una sola capa del GPT-2 más pequeño.
+El color de cada hexágono indica cuántos vóxeles reúne. Casi ninguno de los fiables queda por encima de la diagonal, como debe ser, y en los mejores el modelo se acerca a ella. A la izquierda, donde el techo es bajo, la superan bastantes, porque allí tanto el techo como la r se miden con mucho error. El porcentaje que imprime el código se calcula sobre los vóxeles fiables y dice cuánto explica una sola capa del GPT-2 más pequeño de toda la varianza que podría explicar allí un modelo perfecto del relato.
 
 ## 8. Qué parte de la puntuación es puro ritmo
 {: id="8-how-much-of-the-score-is-the-rate-of-words"}
 
-A una correlación alta le queda un examen por pasar. Feghhi y sus colegas tomaron un conjunto de frases muy usado y encontraron que la mayor parte de lo que GPT2-XL predecía en él se explicaba con la longitud de la frase, su posición en el pasaje y unos simples embeddings de palabras<sup class="cite">[<a href="#ref-16" id="cite-22" data-ref="16" aria-label="Referencia 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
+A una correlación alta le queda una comprobación por superar. Feghhi y sus colegas tomaron un conjunto de frases muy usado y encontraron que la mayor parte de lo que GPT2-XL predecía en él se explicaba con la longitud de la frase, su posición en el pasaje y unos simples embeddings de palabras<sup class="cite">[<a href="#ref-16" id="cite-22" data-ref="16" aria-label="Referencia 16: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">16</a>]</sup>.
 
 Nuestros relatos tienen sus propios rasgos triviales, y el primero es el ritmo del habla, que los vectores de GPT-2 recogen en parte.
 
-El examen se llama **partición de la varianza**. Se ajustan los ritmos solos, GPT-2 solo y los dos juntos. Lo que el modelo conjunto explica por encima de los ritmos es lo que aporta solo GPT-2:
+La comprobación se llama **partición de la varianza**. Se ajustan tres modelos, uno con los ritmos, otro con GPT-2 y otro con los dos juntos. Lo que el modelo conjunto explica por encima de los ritmos es lo que aporta solo GPT-2:
 
 $$R^2_{\text{solo GPT-2}} = R^2_{\text{juntos}} - R^2_{\text{ritmos}}$$
 
@@ -1349,9 +1349,9 @@ reliable voxels, variance the rates and GPT-2 share: 0.027</code></pre>
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-10.png" alt="Lo que GPT-2 explica más allá del ritmo de palabras y fonemas. En los mapas planos de los dos hemisferios, el violeta marca la varianza que explica solo GPT-2: rodea la corteza auditiva (AC), casi vacía por dentro, y vuelve a aparecer en la corteza parietal y en la frontal, cerca del área de Broca" loading="lazy">
 
-Los ritmos y GPT-2 comparten solo una pequeña parte de la varianza. De lo que GPT-2 explica en los vóxeles fiables, la porción mayor, casi el triple de la compartida, la explica él solo.
+Los ritmos y GPT-2 comparten solo una pequeña parte de la varianza. La mayor parte de lo que GPT-2 explica en los vóxeles fiables, casi el triple de la parte compartida, la explica él solo.
 
-En el mapa, esa porción queda alrededor de la corteza auditiva, a lo largo del lóbulo temporal, en la corteza parietal y en el lóbulo frontal, cerca del área de Broca. Dentro de la corteza auditiva los ritmos ya habían hecho casi todo el trabajo.
+En el mapa, esa parte queda alrededor de la corteza auditiva, a lo largo del lóbulo temporal, en la corteza parietal y en el lóbulo frontal, cerca del área de Broca. Dentro de la corteza auditiva los ritmos ya habían hecho casi todo el trabajo.
 
 En estos datos, pues, al ritmo del habla le corresponde una parte pequeña de la puntuación de GPT-2. Eso vale para estos relatos y este oyente. Con las frases que estudió Feghhi salió lo contrario, y por eso esta comprobación hace falta en todos los estudios.
 
@@ -1360,9 +1360,9 @@ En estos datos, pues, al ritmo del habla le corresponde una parte pequeña de la
 
 El vector que GPT-2 da a una palabra depende de las que van delante. ¿Cuántas de ellas le importan al cerebro?
 
-Aquí GPT-2 ve exactamente $$n$$ palabras, de 1 a 64, contando la propia, y para eso lo ejecutamos una vez por palabra. El contexto más largo, unas doscientas palabras, ya lo tenemos de la ventana deslizante de antes. La capa es la misma, la mejor.
+Aquí GPT-2 ve exactamente $$n$$ palabras, de 1 a 64, incluida la propia, y para eso lo ejecutamos una vez por cada palabra. El contexto más largo, de unas doscientas palabras, ya lo tenemos de la ventana deslizante anterior. La capa es la misma que antes, la mejor.
 
-El contexto tiene en el cerebro una geografía conocida. Lerner y sus colegas hicieron oír a la gente un relato desordenado palabra a palabra, frase a frase o párrafo a párrafo, y encontraron que *«en las cortezas auditivas tempranas (A1+) las respuestas del cerebro obedecían sobre todo a lo que entraba en cada momento»*, mientras que las áreas parietales y frontales *«respondían de manera fiable solo cuando se oían párrafos intactos en una secuencia con sentido»*<sup class="cite">[<a href="#ref-21" id="cite-23" data-ref="21" aria-label="Referencia 21: Lerner, Y., Honey, C. J., Silbert, L. J., &amp; Hasson, U. (2011). Topographic mapping of a hierarchy of temporal receptive windows using a narrated story. Journal of Neuroscience, 31(8), 2906–2915.">21</a>]</sup>.
+El contexto tiene en el cerebro una geografía conocida. Lerner y sus colegas hicieron escuchar un relato con las palabras, las frases o los párrafos desordenados, y encontraron que *«en las cortezas auditivas tempranas (A1+) las respuestas del cerebro dependían sobre todo de lo que entraba en cada momento»*, mientras que las áreas parietales y frontales *«respondían de manera fiable solo cuando se oían párrafos intactos en una secuencia con sentido»*<sup class="cite">[<a href="#ref-21" id="cite-23" data-ref="21" aria-label="Referencia 21: Lerner, Y., Honey, C. J., Silbert, L. J., &amp; Hasson, U. (2011). Topographic mapping of a hierarchy of temporal receptive windows using a narrated story. Journal of Neuroscience, 31(8), 2906–2915.">21</a>]</sup>.
 
 Jain y Huth vieron lo mismo con el contexto de un modelo de lenguaje: *«los vóxeles de las áreas del lenguaje de bajo nivel (AC) prefieren un contexto corto, y los de las áreas del lenguaje de más alto nivel, uno largo»*<sup class="cite">[<a href="#ref-22" id="cite-24" data-ref="22" aria-label="Referencia 22: Jain, S., &amp; Huth, A. G. (2018). Incorporating context into language encoding models for fMRI. NeurIPS 2018.">22</a>]</sup>.
 
@@ -1418,18 +1418,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-11.png" alt="Con más contexto, mejores predicciones. La correlación media en los vóxeles fiables sube sin interrupción cuando GPT-2 ve 1, 4, 16 y 64 palabras y, con la ventana deslizante, al menos 256 tokens" loading="lazy">
 
-Cada ampliación ayuda. La predicción mejora al pasar de una palabra a cuatro, de cuatro a dieciséis y de dieciséis a sesenta y cuatro, y la que más acierta es la ventana deslizante, con unas doscientas palabras por detrás de cada una. A la LSTM de Jain y Huth, en cambio, el contexto dejaba de servirle al cabo de 10 o 15 palabras.
+Cada ampliación ayuda. La predicción mejora al pasar de una palabra a cuatro, de cuatro a dieciséis y de dieciséis a sesenta y cuatro, y la mejor de todas es la de la ventana deslizante, en la que cada palabra lleva delante unas doscientas. La LSTM de Jain y Huth, en cambio, dejaba de mejorar a partir de 10 o 15 palabras de contexto.
 
-GPT-2 sigue mejorando mucho más allá. Las respuestas del cerebro llevan todavía información de palabras oídas un minuto antes, o más, y el modelo acierta más si él también las recuerda.
+GPT-2 sigue mejorando mucho más allá. Las respuestas del cerebro contienen todavía información de palabras oídas un minuto antes, o más, y un modelo que conserva esas palabras predice mejor el cerebro.
 
 ## 10. Modelos más grandes y más horas de datos
 {: id="10-bigger-models-and-more-hours-of-data"}
 
-Quedan dos mandos por girar, el tamaño del modelo y la cantidad de datos. Antonello, Vaidya y Huth giraron los dos con los oyentes de este conjunto que más horas pasaron en el escáner.
+Quedan por variar dos cosas, el tamaño del modelo y la cantidad de datos. Antonello, Vaidya y Huth probaron con ambas en los oyentes de este conjunto que más horas pasaron en el escáner.
 
-Al pasar de 125 millones a 30 mil millones de parámetros, los modelos predecían el cerebro alrededor de un 15% mejor. Es más o menos un 4,4% cada vez que el tamaño se multiplica por diez, y a partir de unos 30 mil millones la curva se aplanaba. Con diez veces más relatos de entrenamiento, la predicción mejoraba un 122%<sup class="cite">[<a href="#ref-23" id="cite-25" data-ref="23" aria-label="Referencia 23: Antonello, R., Vaidya, A., &amp; Huth, A. G. (2023). Scaling laws for language encoding models in fMRI. NeurIPS 2023.">23</a>]</sup>.
+Al pasar de 125 millones a 30 mil millones de parámetros, los modelos predecían el cerebro alrededor de un 15% mejor. Es más o menos un 4,4% cada vez que el tamaño se multiplica por diez, y a partir de unos 30 mil millones la curva se aplanaba. Cada vez que el número de relatos de entrenamiento se multiplicaba por diez, la predicción mejoraba un 122%<sup class="cite">[<a href="#ref-23" id="cite-25" data-ref="23" aria-label="Referencia 23: Antonello, R., Vaidya, A., &amp; Huth, A. G. (2023). Scaling laws for language encoding models in fMRI. NeurIPS 2023.">23</a>]</sup>.
 
-Nuestro presupuesto es una T4 gratuita, y por eso los tamaños terminan en GPT-2 XL, con 1500 millones de parámetros. De los modelos mayores tomamos dos capas, a la mitad y a dos tercios de la profundidad, que es donde están las mejores del pequeño.
+Nuestro presupuesto es una T4 gratuita, y por eso los tamaños terminan en GPT-2 XL, con 1500 millones de parámetros. De cada modelo mayor tomamos dos capas, a la mitad y a dos tercios de la profundidad, que es donde están las mejores del pequeño.
 
 Qwen2.5, un modelo de 2024 con quinientos millones de parámetros, representa a la generación que vino después de GPT-2.
 
@@ -1488,9 +1488,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-12.png" alt="Los modelos de lenguaje más grandes predicen el cerebro un poco mejor. La correlación media en los vóxeles fiables sube del GPT-2 más pequeño al Large y se estanca en el XL; Qwen2.5, de 2024, queda junto a un GPT-2 de tamaño parecido" loading="lazy">
 
-Con un modelo doce veces más grande el cerebro se predice un poco mejor, y entre GPT-2 Large y XL la mejora se detiene. Qwen2.5, entrenado con muchísimo más texto, cae donde caería un GPT-2 de su tamaño. La ganancia es real y pequeña, en la línea del modesto porcentaje que midió Antonello cada vez que el tamaño se multiplicaba por diez.
+Con un modelo doce veces más grande el cerebro se predice un poco mejor, y entre GPT-2 Large y XL la mejora se detiene. Qwen2.5, entrenado con muchísimo más texto, queda donde quedaría un GPT-2 de su tamaño. La ganancia es real y pequeña, en la línea del modesto porcentaje que midió Antonello cada vez que el tamaño se multiplicaba por diez.
 
-El otro mando son los datos. Los rasgos son los mismos, los del GPT-2 más pequeño, y las penalizaciones también. Lo que cambia es el conjunto de entrenamiento, que va de 5 a 73 relatos sacados al azar entre los que no son de validación ni de prueba.
+Falta variar los datos. Los rasgos son los mismos, los del GPT-2 más pequeño, y las penalizaciones también. Lo que cambia es el conjunto de entrenamiento, que va de 5 a 73 relatos elegidos al azar entre los que no son de validación ni de prueba.
 
 ```python
 pool = [s for s in train if s not in VALIDATION]
@@ -1519,12 +1519,12 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-13.png" alt="Cada duplicación de los datos todavía ayuda. La correlación media en los vóxeles fiables sube de 0,205 con una hora de fMRI de una sola persona a 0,279 con casi catorce, sin llegar a aplanarse" loading="lazy">
 
-Es la curva más empinada de la lección. Cada vez que se duplicaron las horas de fMRI de una misma persona, el resultado siguió subiendo; la curva se va tumbando, pero no se detiene. Multiplicar los datos por trece le dio al modelo una ganancia varias veces mayor que multiplicar por doce los parámetros.
+Es la curva más empinada de la lección. Cada vez que se duplicaron las horas de fMRI de una misma persona, el resultado siguió subiendo; la curva pierde pendiente, pero no deja de subir. Multiplicar los datos por trece le dio al modelo una ganancia varias veces mayor que multiplicar por doce los parámetros.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para psicólogos</p>
 
-Un modelo de codificación se ajusta a un solo cerebro. El decodificador de Tang y sus colegas necesitó unas dieciséis horas por persona, y con cerebros ajenos apenas superaba el azar. La curva de arriba explica por qué en este campo se prefiere escanear muchas horas a unas pocas personas, siempre las mismas, antes que un rato a mucha gente.
+Un modelo de codificación se ajusta a un solo cerebro. El decodificador de Tang y sus colegas necesitó unas dieciséis horas por persona, y con cerebros ajenos apenas superaba el azar. La curva de arriba explica por qué en este campo se prefiere escanear durante muchas horas a unas pocas personas, siempre las mismas, en lugar de escanear menos tiempo a más gente.
 </div>
 
 ## 11. ¿Qué veinte segundos del relato estaba oyendo?
@@ -1534,7 +1534,7 @@ Volvamos a la pregunta del principio. Cortamos el relato de prueba en fragmentos
 
 Para cada fragmento que oyó la persona, comparamos la respuesta medida con las que el modelo predice para todos los fragmentos y elegimos la más parecida. Si los fragmentos son treinta, por ejemplo, quien elija al azar acertará uno de cada treinta.
 
-Dos precauciones evitan que nos hagamos trampas. Los vóxeles son los 5000 que mejor se predicen en los relatos de validación, así que el de prueba no elige nada. Y los datos del cerebro son la media de diez escuchas o una sola, que es lo único que tendría un decodificador de verdad.
+Dos precauciones garantizan que la prueba sea justa. Los vóxeles son los 5000 que mejor se predicen en los relatos de validación, así que el relato de prueba no interviene en la elección. Y los datos del cerebro son la media de diez escuchas o una sola, que es lo único que tendría un decodificador de verdad.
 
 ```python
 chosen = np.argsort(-best_fit["r_val"])[:5000]  # picked on validation stories, not the test
@@ -1588,16 +1588,16 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/es/output-14.png" alt="Con una sola escucha, el modelo reconoce casi todos los fragmentos de 20 segundos. De arriba abajo, los fragmentos que oyó la persona; de izquierda a derecha, los predichos; el punto rojo marca la elección del modelo. Todos los puntos caen en la diagonal menos el de la última fila, un 97% de aciertos" loading="lazy">
 
-Con una sola escucha, las predicciones de GPT-2 encuentran casi siempre los veinte segundos correctos entre 29 fragmentos, y la mayoría de las veces, los diez segundos correctos entre 58.
+Con una sola escucha, las predicciones de GPT-2 encuentran casi siempre el fragmento correcto de veinte segundos entre 29, y la mayoría de las veces, el de diez segundos entre 58.
 
-Los ritmos también quedan muy por encima del azar, porque la cadencia de un relato es como una huella dactilar, pero en los fragmentos cortos GPT-2 los deja muy atrás. Promediar diez escuchas apenas le ayuda. En una sola ya está casi todo lo que el modelo sabe aprovechar.
+Los ritmos también quedan muy por encima del azar, porque la cadencia de un relato es como una huella dactilar, pero en los fragmentos cortos GPT-2 los deja muy atrás. Promediar diez escuchas apenas le ayuda, porque una sola ya contiene la mayor parte de lo que el modelo puede aprovechar.
 
-Esto es identificar, es decir, elegir entre fragmentos que se conocen de antemano, y resulta mucho más fácil que escribir lo que alguien oyó. El decodificador de Tang tenía que inventar él mismo los candidatos. Los dos métodos descansan, sin embargo, en lo mismo, un modelo de codificación ajustado a las dieciséis horas de una persona, y también por eso los experimentos sobre la privacidad salieron como salieron.
+Esto es identificar, es decir, elegir entre fragmentos que se conocen de antemano, y resulta mucho más fácil que escribir lo que alguien oyó. El decodificador de Tang tenía que generar él mismo los candidatos. Los dos métodos se apoyan, sin embargo, en lo mismo, un modelo de codificación ajustado a las dieciséis horas de una persona, y eso explica también el resultado de los experimentos sobre la privacidad.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Privacidad</p>
 
-Sin la colaboración de la persona, el método no funciona. El modelo pide muchas horas de alguien quieto y atento, se ajusta solo a su cerebro, y en los experimentos de Tang bastaba con que el oyente nombrara animales en silencio para que no se pudiera descifrar casi nada. Conviene recordar, con todo, la advertencia de los propios autores.
+Sin la colaboración de la persona, el método no funciona. El modelo necesita muchas horas de alguien quieto y atento, se ajusta únicamente al cerebro de esa persona, y en los experimentos de Tang bastaba con que el oyente nombrara animales en silencio para que no se pudiera descifrar casi nada. Conviene recordar, con todo, la advertencia de los propios autores.
 </div>
 
 <blockquote class="pull" markdown="1">
@@ -1609,17 +1609,17 @@ Los avances futuros podrían dar lugar a decodificadores capaces de saltarse est
 ## Lo que esta lección añade al mapa de la mente
 {: id="what-this-lesson-adds-to-the-map-of-the-mind"}
 
-Todas las lecciones del curso terminan con la misma ficha: la tesis que se ha puesto a prueba, lo que habla a favor, lo que habla en contra y en qué ha quedado. La tesis de hoy es que los modelos de lenguaje son buenos modelos del sistema del lenguaje en el cerebro.
+Todas las lecciones del curso terminan con la misma ficha: la tesis que se ha puesto a prueba, lo que habla a favor, lo que habla en contra y en qué estado queda. La tesis de hoy es que los modelos de lenguaje son buenos modelos del sistema del lenguaje en el cerebro.
 
 Los datos a favor son sólidos, y ahora además los ha reproducido usted en su pantalla. Con los rasgos de una red entrenada solo para adivinar la palabra siguiente se predice una gran parte de la corteza que responde a un relato, mucho mejor que con el ritmo de palabras o un embedding clásico, y esos rasgos bastan para decir qué momento de un relato nuevo oyó una persona.
 
 Los modelos más grandes y más nuevos lo hacen un poco mejor, que es lo que cabe esperar si el parecido es real.
 
-Los datos en contra son igual de concretos. Una red con pesos al azar se lleva una buena parte de la puntuación. Y algo de lo que predice GPT-2 lo predice también el ritmo del habla.
+Los datos en contra son igual de concretos. Una red con pesos aleatorios obtiene una buena parte de la puntuación. Y algo de lo que predice GPT-2 lo predice también el ritmo del habla.
 
-Cada modelo se ajusta a una sola persona, con horas y horas de sus datos. Además, un buen ajuste no dice nada de *cómo* calcula el cerebro lo que calcula. Dos sistemas pueden predecir cada uno las salidas del otro y no parecerse en nada por dentro.
+Cada modelo se ajusta a una sola persona, con horas de datos suyos. Además, un buen ajuste no dice nada de *cómo* calcula el cerebro lo que calcula. Dos sistemas pueden predecir cada uno las salidas del otro y funcionar por dentro de maneras completamente distintas.
 
-El veredicto justo es *en parte*. Los modelos de lenguaje captan mucho de aquello a lo que responde la corteza del lenguaje, y todavía no sabemos cuánto captan de su manera de hacerlo.
+El veredicto justo es *en parte*. Los modelos de lenguaje captan mucho de aquello a lo que responde la corteza del lenguaje, y todavía no sabemos cuánto captan de cómo lo hace.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Para filósofos</p>
@@ -1627,9 +1627,9 @@ El veredicto justo es *en parte*. Los modelos de lenguaje captan mucho de aquell
 Un modelo de codificación pone a prueba una hipótesis sobre qué información lleva un vóxel. Si la mejor capa de GPT-2 predice un vóxel, ese vóxel lleva información que también llevan los rasgos de GPT-2. Cómo la calcula es otra pregunta. Un termómetro predice muy bien la venta de helados y no dice nada del apetito.
 </div>
 
-Con esto se llena la primera casilla del mapa de la mente. El mapa es la estantería de aquí abajo, y el color que hay bajo cada lección dice cuánto tiene la IA de hoy de esa capacidad.
+El mapa de la mente recibe así su primera entrada. El mapa es la estantería de aquí abajo, y el color que hay bajo cada lección indica en qué medida tiene la IA de hoy esa capacidad.
 
-La próxima lección se mete entre la multitud que vive dentro de un vóxel. Una sola neurona de la corteza calcula como una pequeña red profunda, y el cerebro aprende sin los gradientes exactos que necesita la retropropagación. La lección trata de cómo sale adelante sin ellos.
+La próxima lección entra en la multitud de neuronas que hay dentro de un vóxel. Una sola neurona de la corteza calcula como una pequeña red profunda, y el cerebro aprende sin los gradientes exactos que necesita la retropropagación. La lección trata de cómo lo consigue.
 
 ## Fuentes
 {: id="references"}

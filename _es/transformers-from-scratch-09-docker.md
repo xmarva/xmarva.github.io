@@ -18,7 +18,7 @@ toc:
 
 <p class="tfs-links"><strong>Transformers desde cero hasta producción</strong> · lección 9 de 10 · <a href="/teaching/">todas las lecciones</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-09-reproducible-docker">ejecutar en Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/09_docker.ipynb">abrir en Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">código en GitHub</a></p>
 
-El 16 de junio de 2024 salió NumPy 2.0.0 y empezó a fallar código que nadie había tocado. Quien arrancaba su modelo con PyTorch 2.3.1 veía esto al importar la biblioteca, y ahí se acababa todo<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: NumPy 2.0.0 release notes, and the error in practice: PyTorch issue #129310.">1</a>]</sup>:
+El 16 de junio de 2024 salió NumPy 2.0.0 y empezó a fallar código que nadie había tocado. Quien arrancaba su modelo con PyTorch 2.3.1 veía esto al importar la biblioteca, y el programa se detenía<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: NumPy 2.0.0 release notes, and the error in practice: PyTorch issue #129310.">1</a>]</sup>:
 
 ```
 A module that was compiled using NumPy 1.x cannot be run in
@@ -29,22 +29,22 @@ Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
 
 En esos proyectos no había cambiado nada. Los requisitos decían `numpy`, o `numpy>=1.24`, y aquel domingo el NumPy más nuevo que cumplía la condición pasó a ser otro programa.
 
-NumPy lo había advertido en las notas de la versión: los paquetes «compilados con una versión 1.xx de NumPy no funcionarán con NumPy 2.0»<sup class="cite">[<a href="#ref-1" id="cite-2" data-ref="1" aria-label="Referencia 1: NumPy 2.0.0 release notes, and the error in practice: PyTorch issue #129310.">1</a>]</sup>. PyTorch se puso al día cinco semanas más tarde, con la 2.4.0. Todo el que reinstaló entretanto se enteró de qué estaba hecho en realidad su modelo.
+NumPy lo había advertido en las notas de la versión: los paquetes «compilados con una versión 1.xx de NumPy no funcionarán con NumPy 2.0»<sup class="cite">[<a href="#ref-1" id="cite-2" data-ref="1" aria-label="Referencia 1: NumPy 2.0.0 release notes, and the error in practice: PyTorch issue #129310.">1</a>]</sup>. PyTorch se puso al día cinco semanas más tarde, con la 2.4.0. Todos los que reinstalaron en ese intervalo descubrieron de qué estaba hecho en realidad su modelo.
 
-Está hecho de algo más que pesos. Cuando perevod, el traductor del curso, pasa una frase al ruso, sus 38 MB de pesos son solo una de las piezas que trabajan. Alrededor están su código, tres docenas de paquetes de Python, el propio Python, las bibliotecas del sistema que cargan Python y PyTorch, y un procesador.
+Está hecho de algo más que pesos. Cuando perevod, el traductor del curso, traduce una frase, sus 38 MB de pesos son solo una de las piezas que intervienen. Alrededor están su código, tres docenas de paquetes de Python, el propio Python, las bibliotecas del sistema que cargan Python y PyTorch, y un procesador.
 
 Cambie cualquiera de esas piezas y tendrá otro programa, que quizá dé las mismas traducciones, quizá no, y quizá ni siquiera arranque.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/09/es/hero-light.png" width="760" alt="Las piezas que trabajan cuando perevod traduce y cómo se fija cada una. Una pila con los pesos, el código de perevod, los paquetes de Python, Python con las bibliotecas de Debian, la construcción y el procesador. A los pesos los fija el commit del modelo; al código, una etiqueta de git; a los paquetes, un archivo de bloqueo con hashes; a Python y Debian, el digest de la imagen base; a la construcción, un BuildKit fijado y la hora del commit. Al procesador no puede fijarlo ninguna imagen" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/09/es/hero-dark.png" width="760" alt="Las piezas que trabajan cuando perevod traduce y cómo se fija cada una. Una pila con los pesos, el código de perevod, los paquetes de Python, Python con las bibliotecas de Debian, la construcción y el procesador. A los pesos los fija el commit del modelo; al código, una etiqueta de git; a los paquetes, un archivo de bloqueo con hashes; a Python y Debian, el digest de la imagen base; a la construcción, un BuildKit fijado y la hora del commit. Al procesador no puede fijarlo ninguna imagen" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/09/es/hero-light.png" width="760" alt="Las piezas que intervienen cuando perevod traduce y cómo se fija cada una. Una pila con los pesos, el código de perevod, los paquetes de Python, Python con las bibliotecas de Debian, la construcción y el procesador. A los pesos los fija el commit del modelo; al código, una etiqueta de git; a los paquetes, un archivo de bloqueo con hashes; a Python y Debian, el digest de la imagen base; a la construcción, un BuildKit fijado y la hora del commit. Al procesador no puede fijarlo ninguna imagen" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/09/es/hero-dark.png" width="760" alt="Las piezas que intervienen cuando perevod traduce y cómo se fija cada una. Una pila con los pesos, el código de perevod, los paquetes de Python, Python con las bibliotecas de Debian, la construcción y el procesador. A los pesos los fija el commit del modelo; al código, una etiqueta de git; a los paquetes, un archivo de bloqueo con hashes; a Python y Debian, el digest de la imagen base; a la construcción, un BuildKit fijado y la hora del commit. Al procesador no puede fijarlo ninguna imagen" loading="lazy">
 
-En esta lección fijaremos todas las piezas menos el procesador y las meteremos en una imagen de Docker que sale con los mismos bytes cada vez que se construye. Así cualquiera puede comprobar que está hecha con el código que tiene a la vista.
+En esta lección fijaremos todas las piezas menos el procesador y las reuniremos en una imagen de Docker que tiene los mismos bytes cada vez que se construye. Así cualquiera puede comprobar que se construyó a partir del código publicado.
 
-Después la desarmaremos sin Docker y ejecutaremos el modelo que lleva dentro. Y al final entregaremos el mismo modelo de otra manera, en una página web gratuita que traduce dentro del navegador, en el dispositivo de quien la visita.
+Después la desarmaremos sin Docker y ejecutaremos el modelo que lleva dentro. Y al final publicaremos el mismo modelo de otra manera, en una página web gratuita que traduce dentro del navegador, en el dispositivo de quien la visita.
 
 **Qué vamos a hacer**
 
-1. Ver cómo una misma lista de requisitos da tres programas distintos en tres días distintos.
+1. Ver cómo una misma lista de requisitos da tres programas distintos en tres fechas diferentes.
 2. Congelar la lista en un archivo de bloqueo con hashes y ver cómo pip rechaza una descarga que no coincide.
 3. Desarmar a mano una imagen de contenedor y mirar qué son el registro, los manifiestos, las capas y los digests.
 4. Averiguar por qué difieren dos construcciones de un mismo Dockerfile y eliminar las causas una por una.
@@ -52,14 +52,14 @@ Después la desarmaremos sin Docker y ejecutaremos el modelo que lleva dentro. Y
 6. Descargar sin Docker la imagen publicada, ejecutar el modelo que lleva dentro y comprobar los pesos.
 7. Exportar el modelo a ONNX y ejecutarlo en el navegador, desde un Space gratuito de Hugging Face.
 
-**Qué hace falta**: una CPU, como en las lecciones 7 y 8. Docker, no. Kaggle y Colab no lo tienen, así que el notebook hará a mano lo que hace Docker, y no hay mejor manera de entender qué es una imagen.
+**Qué hace falta**: una CPU, como en las lecciones 7 y 8. Docker no hace falta. Kaggle y Colab no lo tienen, así que el notebook hará a mano lo que hace Docker, y no hay mejor manera de entender qué es una imagen.
 
-El notebook descarga la imagen publicada (unos 365 MB) y termina en unos minutos. Para quien tenga Docker en su computadora van también los comandos que construyen la imagen y la ponen en marcha.
+El notebook descarga la imagen publicada (unos 365 MB) y termina en unos minutos. Si tiene Docker en su computadora, en la lección encontrará también los comandos que construyen la imagen y la ponen en marcha.
 
 ## Preparativos
 {: id="setup"}
 
-Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y las fichas de tokens del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
+Un pequeño paquete auxiliar, `tfs`, dibuja los gráficos y los tokens coloreados del curso y sabe dónde se ejecuta el notebook (en Kaggle, en Colab o en su máquina). Todo lo que la lección enseña está escrito en el propio notebook.
 
 ```python
 import importlib.util
@@ -154,11 +154,11 @@ demo = [&quot;fastapi&gt;=0.110&quot;, &quot;uvicorn&gt;=0.29&quot;, &quot;gradi
 test = [&quot;pytest&gt;=8&quot;, &quot;ruff&gt;=0.6&quot;, &quot;sacrebleu&gt;=2.4&quot;, &quot;pandas&gt;=2.0&quot;, &quot;pyarrow&gt;=14&quot;,
         &quot;fastapi&gt;=0.110&quot;, &quot;httpx&gt;=0.27&quot;]</code></pre>
 
-Las dependencias están escritas como intervalos: `torch>=2.1` significa «cualquier PyTorch a partir de la 2.1». Para un paquete que instalan otros es lo correcto, porque perevod tendrá que convivir con lo que ya haya en cada máquina, y la guía de empaquetado de Python considera «demasiado restrictivo» pedir ahí versiones exactas<sup class="cite">[<a href="#ref-2" id="cite-3" data-ref="2" aria-label="Referencia 2: Python Packaging User Guide: installrequires vs requirements files.">2</a>]</sup>. Pero un intervalo es una pregunta, y pip la contesta el día en que se instala.
+Las dependencias están escritas como intervalos: `torch>=2.1` significa «cualquier PyTorch a partir de la 2.1». Para un paquete que instalan otros es lo correcto, porque perevod tendrá que convivir con lo que ya haya en cada máquina, y la guía de empaquetado de Python considera «demasiado restrictivo» pedir ahí versiones exactas<sup class="cite">[<a href="#ref-2" id="cite-3" data-ref="2" aria-label="Referencia 2: Python Packaging User Guide: installrequires vs requirements files.">2</a>]</sup>. Pero un intervalo es una pregunta, y pip la contesta el día de la instalación.
 
-La pregunta también se puede hacer con otra fecha. [uv](https://docs.astral.sh/uv/), un sustituto rápido de pip escrito en Rust, sabe resolver los requisitos como si estuviéramos en el pasado. Con `--exclude-newer` pasa por alto todos los archivos subidos después del día que se le indique.
+La pregunta también se puede hacer con otra fecha. [uv](https://docs.astral.sh/uv/), un sustituto rápido de pip escrito en Rust, puede resolver los requisitos como si estuviéramos en una fecha anterior. Con `--exclude-newer` ignora todos los archivos subidos después del día que se le indique.
 
-Estas son las versiones que salían de los requisitos de perevod, con el extra del servidor, un año antes de esta lección, medio año antes y el día en que se hizo el archivo de bloqueo:
+Estas son las versiones que se obtienen con los requisitos de perevod, incluido el extra del servidor, un año antes de esta lección, medio año antes y el día en que se hizo el archivo de bloqueo:
 
 ```python
 !{sys.executable} -m pip install -q uv==0.12.24
@@ -214,9 +214,9 @@ new:  [&#x27;httpcore2&#x27;, &#x27;httpx2&#x27;, &#x27;opentelemetry-api&#x27;,
 
 PyTorch avanza varias versiones, y con cada una cambian rutinas de cálculo, valores por defecto y advertencias. huggingface-hub, que descarga el modelo, salta dos versiones mayores.
 
-Y esos son solo los paquetes que perevod pide por su nombre. De los que vienen detrás, la mayoría cambió también de versión, y hubo relevos completos: una biblioteca de HTTP le cedió el puesto a otra. Nada de esto es un error, porque eso es lo que pide un intervalo.
+Y esos son solo los paquetes que perevod pide por su nombre. De los que se instalan como dependencias de esos paquetes, la mayoría cambió también de versión, y algunos se sustituyeron por completo, como una biblioteca de HTTP que dejó su lugar a otra. Nada de esto es un error, porque eso es lo que pide un intervalo.
 
-Con una biblioteca, ese es el trato. Con un servicio es una apuesta, porque el servidor que se prueba hoy y el que se reinicie el mes que viene instalarán código distinto. Donald Stufft, que mantuvo pip y PyPI durante años, marcó la frontera en 2013<sup class="cite">[<a href="#ref-3" id="cite-4" data-ref="3" aria-label="Referencia 3: Stufft, D. (2013). setup.py vs requirements.txt. Abstract and concrete dependencies.">3</a>]</sup>:
+Para una biblioteca, ese es el trato. Para un servicio es una apuesta, porque el servidor que se prueba hoy y el que se reinicie el mes que viene instalarán código distinto. Donald Stufft, que mantuvo pip y PyPI durante años, marcó la frontera en 2013<sup class="cite">[<a href="#ref-3" id="cite-4" data-ref="3" aria-label="Referencia 3: Stufft, D. (2013). setup.py vs requirements.txt. Abstract and concrete dependencies.">3</a>]</sup>:
 
 <blockquote class="pull" markdown="1">
 Una biblioteca suele preferir intervalos de versiones muy abiertos; una aplicación quiere dependencias muy concretas.
@@ -229,7 +229,7 @@ perevod es las dos cosas. Conserva los intervalos en `pyproject.toml` para quien
 ## 2. Un archivo de bloqueo con hashes
 {: id="2-a-lock-file-with-hashes"}
 
-Antes hay que tapar un hueco que descubrió la propia imagen. En una computadora portátil siempre hay algún otro paquete que ya ha instalado NumPy. La imagen contiene solo lo que pide perevod, y ahí NumPy falta. PyTorch, que intenta importarlo al cargarse, imprime `Failed to initialize NumPy: No module named 'numpy'`. perevod nunca llama a NumPy, así que no se rompe nada, pero un servidor que arranca con una advertencia acostumbra a la gente a pasarlas por alto. Desde ahora perevod lo pide:
+Antes hay que hacer un cambio cuya necesidad solo se vio al construir la imagen. En una computadora portátil siempre hay algún otro paquete que ya ha instalado NumPy. La imagen contiene solo lo que pide perevod, y ahí NumPy falta. PyTorch, que intenta importarlo al cargarse, imprime `Failed to initialize NumPy: No module named 'numpy'`. perevod nunca llama a NumPy, así que no se rompe nada, pero un servidor que arranca con una advertencia acostumbra a la gente a ignorar las advertencias. Desde ahora perevod pide NumPy de forma explícita:
 
 ```python
 replace("perevod/pyproject.toml", '    "safetensors>=0.4",\n',
@@ -238,16 +238,16 @@ replace("perevod/pyproject.toml", '    "safetensors>=0.4",\n',
         'but PyTorch warns on import without it\n')
 ```
 
-Y ahora, el archivo de bloqueo. `uv pip compile` resuelve los requisitos una vez y deja escrita la respuesta, con una versión exacta por paquete. Aquí importan tres opciones:
+Y ahora, el archivo de bloqueo. `uv pip compile` resuelve los requisitos una vez y escribe el resultado, con una versión exacta por paquete. Aquí importan tres opciones:
 
 - `--universal` hace un solo archivo para todas las plataformas. Si la respuesta depende de la plataforma, la línea lleva un marcador, como
-  `; sys_platform == 'win32'`, y pip se salta las líneas que no le tocan.
+  `; sys_platform == 'win32'`, y pip se salta las líneas que no corresponden a su plataforma.
 - `--torch-backend cpu` toma del índice del propio PyTorch la versión solo para CPU. El wheel de Linux que PyPI da por defecto
   está construido con CUDA y arrastra las bibliotecas de NVIDIA, que a un servidor de traducción sin GPU no le sirven de nada.
   Para torch 2.14.1 son unos 3 GB de descarga, frente a los 196 MB de la versión para CPU.
 - `--generate-hashes` anota junto a cada versión el sha256 de todos los archivos desde los que se puede instalar.
 
-Para esta lección añadimos una más, `--exclude-newer`, con el día en que se hizo el bloqueo de perevod 0.3. Así el notebook llegará a la misma respuesta aunque usted lo ejecute dentro de un año.
+Para esta lección añadimos una más, `--exclude-newer`, con el día en que se hizo el bloqueo de perevod 0.3. Así el notebook obtendrá el mismo resultado aunque usted lo ejecute dentro de un año.
 
 ```python
 LOCKED_ON = "2026-10-27T12:00:00Z"  # the day perevod 0.3's lock was made
@@ -311,7 +311,7 @@ for path in sorted((WORK_DIR / "downloads").glob("h11-*")):
 
 h11-0.16.0-py3-none-any.whl sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86</code></pre>
 
-El archivo que descargó pip tiene uno de los hashes del bloqueo. Cambiemos ahora la última cifra hexadecimal de cada hash. Para pip será como si alguien hubiera sustituido a escondidas el archivo que hay detrás de la versión:
+El archivo que descargó pip tiene uno de los hashes del bloqueo. Cambiemos ahora la última cifra hexadecimal de cada hash. Para pip será como si alguien hubiera sustituido el archivo que hay detrás de esa versión:
 
 ```python
 bad_lines = []
@@ -362,7 +362,7 @@ trove-classifiers==2026.9.21.13</code></pre>
 ## 3. Qué es una imagen
 {: id="3-what-an-image-is"}
 
-«Imagen de Docker» suena a imagen de disco, un solo archivo enorme. Por dentro hay unos cuantos documentos JSON pequeños y una pila de archivos tar, guardados en un registro, cada uno con su propio hash sha256 por nombre. Todo viaja por HTTP corriente, y descargarlo una vez a mano explica casi todo lo que queda de la lección.
+«Imagen de Docker» suena a imagen de disco, un solo archivo enorme. Por dentro hay unos cuantos documentos JSON pequeños y una pila de archivos tar, guardados en un registro, y el nombre de cada uno es su propio hash sha256. Todo se transmite por HTTP corriente, y descargarlo una vez a mano explica casi todo lo que queda de la lección.
 
 Docker Hub, el registro de GitHub y los demás hablan un mismo protocolo, la especificación de distribución de la OCI. Para descargar una imagen, el cliente pide un **manifiesto** en `/v2/<name>/manifests/<tag>` y después baja de `/v2/<name>/blobs/<digest>` lo que el manifiesto enumera ([especificación de distribución de la OCI](https://github.com/opencontainers/distribution-spec/blob/main/spec.md#pulling-manifests)).
 
@@ -442,9 +442,9 @@ sha256 of the body:    sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a
 
 <pre class="tfs-printed" markdown="0"><code>and 8 attestation manifests, one per image</code></pre>
 
-El **digest** que anuncia el registro es el sha256 de los bytes que envió, y para la especificación de imágenes de la OCI ese es el nombre del contenido. El digest «actúa como identificador del contenido y hace posible el direccionamiento por contenido» ([especificación de imágenes de la OCI: descriptores](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)). Cambie un solo byte y tendrá otro objeto, con otro nombre.
+El **digest** que anuncia el registro es el sha256 de los bytes que envió, y para la especificación de imágenes de la OCI ese es el nombre del contenido. El digest «actúa como identificador del contenido y hace posible el direccionamiento por contenido» ([especificación de imágenes de la OCI: descriptores](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)). Si cambia un solo byte, es otro objeto, con otro nombre.
 
-Lo que llegó es un **índice de imágenes**, con una imagen por arquitectura de procesador, desde x86-64 hasta los mainframes de IBM, y otras tantas atestaciones, que cuentan cómo se construyó cada una. `docker pull` toma la entrada que corresponde a su máquina. Sigamos la de x86-64 hasta su **configuración** y sus **capas**:
+Lo que hemos recibido es un **índice de imágenes**, con una imagen por arquitectura de procesador, desde x86-64 hasta los mainframes de IBM, y otras tantas atestaciones, que registran cómo se construyó cada una. `docker pull` toma la entrada que corresponde a su máquina. Sigamos la de x86-64 hasta su **configuración** y sus **capas**:
 
 ```python
 for entry in index["manifests"]:
@@ -482,12 +482,12 @@ Esa es toda la estructura:
 
 Una **capa** es un tar comprimido con gzip que reúne los archivos que añadió o cambió un paso del Dockerfile. La **configuración** es un documento JSON con lo que Docker necesita para arrancar: las variables de entorno, el usuario, el comando y el hash de cada capa desempaquetada.
 
-El **manifiesto** enumera por su digest la configuración y las capas, y el **índice** enumera los manifiestos. Cada nivel nombra al siguiente por su hash, y por eso el digest de arriba fija todos los bytes de abajo. `FROM python:3.12-slim@sha256:…` deja clavada la imagen base entera, hasta el último archivo.
+El **manifiesto** enumera por su digest la configuración y las capas, y el **índice** enumera los manifiestos. Cada nivel nombra al siguiente por su hash, y por eso el digest de arriba fija todos los bytes de abajo. `FROM python:3.12-slim@sha256:…` fija la imagen base entera, hasta el último archivo.
 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-`FROM python:3.12-slim` no fija nada. Una etiqueta es un puntero, y Docker no lo esconde: «Las etiquetas de las imágenes son mutables, de modo que quien publica puede actualizar una etiqueta para que apunte a una imagen nueva» ([Docker: buenas prácticas de construcción](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)).
+`FROM python:3.12-slim` no fija nada. Una etiqueta es un puntero, y Docker lo dice con claridad: «Las etiquetas de las imágenes son mutables, de modo que quien publica puede actualizar una etiqueta para que apunte a una imagen nueva» ([Docker: buenas prácticas de construcción](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)).
 </div>
 
 Las imágenes oficiales se reconstruyen cada vez que Debian o Python publican una corrección, y sus responsables «procuran publicar imágenes actualizadas al menos una vez al mes en el caso de Debian»<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Referencia 5: docker-library FAQ and Docker&#x27;s build best practices, on tags and digests.">5</a>]</sup>. Comparemos adónde apunta hoy la etiqueta con el digest que fija el Dockerfile de perevod, que es adonde apuntaba el día en que lo escribí:
@@ -511,13 +511,13 @@ the pinned image is still served by its digest: True</code></pre>
 
 La definición con la que trabaja el proyecto reproducible-builds es estricta: «Una construcción es reproducible si, con el mismo código fuente, el mismo entorno de construcción y las mismas instrucciones, cualquiera puede recrear copias idénticas bit a bit de todos los artefactos especificados»<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Referencia 6: reproducible-builds.org: the definition, and SOURCEDATEEPOCH.">6</a>]</sup>.
 
-En una imagen, «bit a bit» quiere decir que arriba del todo sale el mismo digest. El esfuerzo tiene su recompensa, porque cualquiera puede construir la imagen a partir del código publicado, comparar un solo hash y saber que la nuestra salió de ahí.
+En una imagen, «bit a bit» quiere decir que el digest del nivel superior es el mismo. El esfuerzo merece la pena, porque así cualquiera puede construir la imagen a partir del código publicado, comparar un solo hash y saber que la nuestra se hizo con ese código.
 
-Docker no lo da de entrada. Construya dos veces el mismo Dockerfile sin usar la caché y obtendrá dos digests.
+Docker no garantiza eso por defecto. Si construye dos veces el mismo Dockerfile sin usar la caché, obtendrá dos digests distintos.
 
 Con la imagen de esta lección pasó justo eso en las dos primeras construcciones, y las diferencias estaban en sitios que no tienen nada que ver con el programa. Dos de ellas se pueden reproducir aquí mismo.
 
-La primera es la hora. Una capa es un tar, y en el tar va anotado cuándo se modificó cada archivo. Empaquetemos el código de perevod como una capa y luego «guardemos» los mismos archivos un minuto más tarde, como si la CI acabara de descargar el repositorio:
+La primera es la hora. Una capa es un tar, y un tar guarda la hora de modificación de cada archivo. Empaquetemos el código de perevod como una capa y luego «guardemos» los mismos archivos un minuto más tarde, como si la CI acabara de descargar el repositorio:
 
 ```python
 commit_time = subprocess.run(["git", "log", "-1", "--format=%ct"], capture_output=True,
@@ -561,9 +561,9 @@ print("normalized:", normalized[:23], "->", layer_digest(SOURCE, normalize=True)
 <pre class="tfs-printed" markdown="0"><code>as on disk: sha256:9e9b126813cbaec2 -&gt; sha256:e673f23034cdb19a
 normalized: sha256:c25edb033761b87c -&gt; sha256:c25edb033761b87c</code></pre>
 
-En los archivos no ha cambiado un solo byte, y el digest es otro. El remedio es no dejar que ninguna hora pase de la del commit y borrar el nombre del propietario.
+En los archivos no ha cambiado un solo byte, y el digest es otro. El remedio es limitar todas las horas a la del commit, para que ninguna sea posterior, y borrar el nombre del propietario.
 
-BuildKit, el motor que hay detrás de `docker build`, hace exactamente eso si se lo piden. Lee la hora en la variable `SOURCE_DATE_EPOCH`, una convención del proyecto reproducible-builds, y con la opción de exportación `rewrite-timestamp=true` se la pone como tope a todos los archivos de todas las capas<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Referencia 7: BuildKit: reproducible builds; Docker: image exporter options.">7</a>]</sup>.
+BuildKit, el motor que hay detrás de `docker build`, hace exactamente eso si se lo piden. Lee la hora en la variable `SOURCE_DATE_EPOCH`, una convención del proyecto reproducible-builds, y con la opción de exportación `rewrite-timestamp=true` la aplica como límite a todos los archivos de todas las capas<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Referencia 7: BuildKit: reproducible builds; Docker: image exporter options.">7</a>]</sup>.
 
 La segunda causa se esconde dentro de los archivos. pip compila a bytecode cada `.py` que instala, y el resultado, un `.pyc`, queda guardado como caché. Todo `.pyc` empieza con un encabezado de 16 bytes que le dice a Python si esa caché sigue siendo válida. Por defecto, ahí va la hora de modificación del archivo fuente:
 
@@ -598,7 +598,7 @@ print("same bytes:", first == second)
 flags 0, source modified at 1793220727, source size 1856
 same bytes: False</code></pre>
 
-Aunque se corrijan las horas del tar, la que está dentro del archivo sobrevive, y pip instala miles de `.pyc`. El PEP 552 añadió un segundo tipo de encabezado, con un hash del código fuente en vez de la hora, y `py_compile`, que pip usa por medio de `compileall`, se pasa a él por su cuenta cuando `SOURCE_DATE_EPOCH` está definida<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: PEP 552: Deterministic pycs; pycompile.">8</a>]</sup>:
+Aunque se corrijan las horas del tar, la que está dentro del archivo se conserva, y pip instala miles de `.pyc`. El PEP 552 añadió un segundo tipo de encabezado, con un hash del código fuente en vez de la hora, y `py_compile`, al que pip llama por medio de `compileall`, adopta ese tipo automáticamente cuando `SOURCE_DATE_EPOCH` está definida<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: PEP 552: Deterministic pycs; pycompile.">8</a>]</sup>:
 
 ```python
 os.environ["SOURCE_DATE_EPOCH"] = str(EPOCH)
@@ -617,31 +617,31 @@ same bytes: True</code></pre>
 
 Un 3 en los flags significa «hash comprobado». Al importar el módulo, Python compara el hash guardado con el del código fuente, y los bytes ya no dependen de cuándo se guardó el archivo.
 
-En el Dockerfile, sin embargo, hay un detalle traicionero. BuildKit le entrega `SOURCE_DATE_EPOCH` a la construcción, pero un paso `RUN` solo ve los argumentos que el Dockerfile declara con `ARG`. Si falta esa línea, el pip de la imagen no se entera de que la variable existe.
+En el Dockerfile, sin embargo, hay una trampa. BuildKit le entrega `SOURCE_DATE_EPOCH` a la construcción, pero un paso `RUN` solo ve los argumentos que el Dockerfile declara con `ARG`. Si falta esa línea, el pip de la imagen no ve la variable.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/09/es/pyc-light.png" width="760" alt="Con la hora en el encabezado, los dos .pyc difieren; con el hash, son idénticos. Los primeros 16 bytes de un .pyc compilado dos veces a partir del mismo código, guardado con un minuto de diferencia. Por defecto contienen el número mágico, los flags 0, la hora del código fuente y su tamaño, y como la hora cambia, los archivos difieren. Con SOURCE_DATE_EPOCH definida contienen el número mágico, los flags 3 y un hash del código fuente de 8 bytes, y los dos archivos son iguales" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/09/es/pyc-dark.png" width="760" alt="Con la hora en el encabezado, los dos .pyc difieren; con el hash, son idénticos. Los primeros 16 bytes de un .pyc compilado dos veces a partir del mismo código, guardado con un minuto de diferencia. Por defecto contienen el número mágico, los flags 0, la hora del código fuente y su tamaño, y como la hora cambia, los archivos difieren. Con SOURCE_DATE_EPOCH definida contienen el número mágico, los flags 3 y un hash del código fuente de 8 bytes, y los dos archivos son iguales" loading="lazy">
 
-Esta es la lista completa, desde las primeras construcciones ingenuas hasta dos idénticas:
+Esta es la lista de causas, desde las primeras construcciones ingenuas hasta dos idénticas:
 
 | Qué cambiaba | Por qué | Cómo se arregla |
 |---|---|---|
 | la hora de los archivos, en todas las capas | cada archivo lleva la hora en que se escribió | `SOURCE_DATE_EPOCH` y `rewrite-timestamp=true` |
 | las fechas en la configuración de la imagen | salen del reloj en el momento de construir | `SOURCE_DATE_EPOCH` |
 | todos los `.pyc` que escribió pip | el encabezado contiene la hora del código fuente | `ARG SOURCE_DATE_EPOCH`, para que pip la vea |
-| un archivo de log en la capa del modelo | hf-xet le pone la hora por nombre | borrarlo en el mismo `RUN` |
+| un archivo de log en la capa del modelo | hf-xet lo nombra con la hora | borrarlo en el mismo `RUN` |
 | la imagen base, al mes siguiente | la etiqueta se mueve | `FROM python:3.12-slim@sha256:…` |
 | los paquetes, al mes siguiente | salen versiones nuevas | el archivo de bloqueo, con hashes |
 | los metadatos del wheel | pip descarga el hatchling más nuevo | `build.lock` y `--no-build-isolation` |
 | los tar y el análisis del Dockerfile | cada versión de BuildKit escribe y analiza a su manera | la versión de BuildKit, fijada en la CI |
 | las atestaciones | anotan cuándo y dónde se construyó | `--provenance=false --sbom=false` |
 
-En general también puede variar el orden de las entradas dentro del tar, aunque en eso las construcciones de BuildKit coincidieron. Y a esta tabla se le escapó una causa. perevod 0.3.0 se publicó con ella dentro, y la veremos en la sección 7.
+En general también puede variar el orden de las entradas dentro del tar, aunque en eso las construcciones de BuildKit coincidieron. Además, en esta tabla falta una causa. perevod 0.3.0 se publicó con ella, y la veremos en la sección 7.
 
 ## 5. El Dockerfile de perevod
 {: id="5-perevods-dockerfile"}
 
-Antes de la imagen, dos cambios pequeños en el paquete. Una imagen trabaja donde nadie la ve, y conviene que sepa decir quién es. Por eso `/health` informa ahora del commit del modelo, además de la versión del paquete. El traductor anota de dónde salieron los pesos. Lo que se descarga del Hub queda en una carpeta que se llama como su commit, y de ahí sale el dato:
+Antes de la imagen, dos cambios pequeños en el paquete. Una imagen se ejecuta donde nadie la ve, así que conviene que pueda identificarse. Por eso `/health` informa ahora del commit del modelo, además de la versión del paquete. El traductor anota de dónde salieron los pesos. Lo que se descarga del Hub queda en una carpeta que lleva el nombre de su commit, y de ahí se toma el dato:
 
 ```python
 TRANSLATOR = "perevod/src/perevod/translator.py"
@@ -669,7 +669,7 @@ replace(TRANSLATOR,
         "        return translator\n")
 ```
 
-El servidor lo devuelve en su respuesta, y una de las pruebas vigila que así sea:
+El servidor lo devuelve en su respuesta, y una de las pruebas lo comprueba:
 
 ```python
 replace("perevod/src/perevod/server.py",
@@ -691,9 +691,9 @@ replace("perevod/src/perevod/__init__.py", '__version__ = "0.2.0"', '__version__
 
 Y ahora el Dockerfile, de arriba abajo.
 
-`FROM` toma la imagen de Python por su digest, como vimos en la sección 3. El analizador del Dockerfile forma parte de BuildKit, de modo que al fijar en la CI la versión de BuildKit se fijan los dos. (Una primera línea `# syntax=` puede pedir un analizador más nuevo, que llega como una imagen aparte; en ese caso, fíjela también por su digest.)
+`FROM` toma la imagen de Python por su digest, como vimos en la sección 3. El analizador del Dockerfile forma parte de BuildKit, de modo que queda fijado en cuanto se fija en la CI la versión de BuildKit. (Una primera línea `# syntax=` puede pedir un analizador más nuevo, que llega como una imagen aparte; en ese caso, fíjela también por su digest.)
 
-`ARG SOURCE_DATE_EPOCH` es la línea de la sección 4, la que le enseña a pip la hora de la construcción. Después se crea un usuario con uid 1000, para no trabajar como root. Un proceso que no tiene motivos para escribir en el sistema no debería poder hacerlo.
+`ARG SOURCE_DATE_EPOCH` es la línea de la sección 4, la que hace que pip vea la hora de la construcción. Después se crea un usuario con uid 1000, para no trabajar como root. Un proceso que no tiene motivos para escribir en el sistema no debería poder hacerlo.
 
 Las dependencias se instalan antes que el código y exactamente como están en el bloqueo. `--require-hashes` activa las comprobaciones, y `--no-deps` hace que pip instale solo lo que figura en la lista, donde ya está todo. El orden importa, además, por la velocidad.
 
@@ -701,9 +701,9 @@ Docker guarda en caché cada paso y lo repite solo cuando cambia algo de lo que 
 
 El paquete se instala con `--no-build-isolation`, para que pip lo construya con el hatchling fijado, el del paso anterior. Después llega el modelo, en una carpeta propia y en el commit que fija perevod.
 
-Además del modelo, la descarga deja otras cosas en `~/.cache`, y todas desaparecen en el mismo paso, porque un archivo borrado en un paso posterior se queda para siempre en la capa anterior.
+Además del modelo, la descarga deja otras cosas en `~/.cache`, y todas se borran en el mismo paso, porque un archivo borrado en un paso posterior se queda para siempre en la capa anterior.
 
-Por último, `HF_HUB_OFFLINE=1`. Con el contenedor en marcha «no se hará ninguna llamada HTTP al Hub de Hugging Face» ([huggingface_hub: variables de entorno](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhuboffline)), así que la imagen funciona donde no hay red y nunca descarga nada más a escondidas. Las líneas LABEL dicen de dónde salió la imagen; GitHub usa `org.opencontainers.image.source` para enlazarla con su repositorio.
+Por último, `HF_HUB_OFFLINE=1`. Con el contenedor en marcha «no se hará ninguna llamada HTTP al Hub de Hugging Face» ([huggingface_hub: variables de entorno](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhuboffline)), así que la imagen funciona donde no hay red y nunca descarga nada más sin avisar. Las líneas LABEL dicen de dónde salió la imagen; GitHub usa `org.opencontainers.image.source` para enlazarla con su repositorio.
 
 ```python
 write("perevod/Dockerfile", """
@@ -772,13 +772,13 @@ docker buildx build . --build-arg SOURCE_DATE_EPOCH --provenance=false --sbom=fa
 docker run --rm -p 8000:8000 perevod:dev
 ```
 
-Y así, sin red de ninguna clase, con el comando de la lección 7:
+Y así se ejecuta sin ninguna conexión de red, con el comando de la lección 7:
 
 ```bash
 docker run --rm --network none perevod:dev perevod "Tom is afraid of the dark."
 ```
 
-Hay una trampa para quien limite las CPU del contenedor. `docker run --cpus 2` limita el tiempo de CPU, pero deja a la vista todos los procesadores, y PyTorch no se entera del límite. Arranca tantos hilos como núcleos físicos tiene el anfitrión, y todos se pelean por el tiempo de dos CPU. Hay que decírselo aparte, con `-e OMP_NUM_THREADS=2`.
+Hay una trampa para quien limite las CPU del contenedor. `docker run --cpus 2` limita el tiempo de CPU, pero deja a la vista todos los procesadores, y PyTorch no tiene en cuenta ese límite. Arranca tantos hilos como núcleos físicos tiene la máquina anfitriona, y todos compiten por el tiempo de dos CPU. Hay que indicárselo aparte, con `-e OMP_NUM_THREADS=2`.
 
 ## 6. Construir dos veces, publicar una
 {: id="6-build-twice-publish-once"}
@@ -786,7 +786,7 @@ Hay una trampa para quien limite las CPU del contenedor. `docker run --cpus 2` l
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
 
-La reproducibilidad que nadie comprueba se echa a perder. Un buen día un paso empieza a escribir la hora, y nadie se da cuenta hasta el día en que importa. Por eso la tarea de CI que publica la imagen también la pone a prueba.
+La reproducibilidad que nadie comprueba se acaba perdiendo. Un día un paso empieza a escribir la hora, y nadie se da cuenta hasta que importa. Por eso la tarea de CI que publica la imagen también comprueba que sea reproducible.
 </div>
 
 Cuando un pull request toca el paquete, la tarea construye la imagen dos veces, la segunda sin caché, y compara los dos digests. Cuando llega una etiqueta de versión, hace lo mismo y sube la primera construcción al registro de contenedores de GitHub, `ghcr.io`, con el nombre `ghcr.io/xmarva/perevod:<version>`.
@@ -794,11 +794,11 @@ Cuando un pull request toca el paquete, la tarea construye la imagen dos veces, 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/09/es/ci-light.png" width="760" alt="La tarea construye la imagen dos veces y falla si los digests no coinciden. Es una tarea de GitHub Actions que se pone en marcha con un pull request o con una etiqueta de versión. Construye la imagen para x86-64 y ARM, la vuelve a construir desde cero y compara los dos digests. Con una etiqueta de versión, además, la primera construcción se sube a ghcr.io/xmarva/perevod con la versión del paquete como etiqueta" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/09/es/ci-dark.png" width="760" alt="La tarea construye la imagen dos veces y falla si los digests no coinciden. Es una tarea de GitHub Actions que se pone en marcha con un pull request o con una etiqueta de versión. Construye la imagen para x86-64 y ARM, la vuelve a construir desde cero y compara los dos digests. Con una etiqueta de versión, además, la primera construcción se sube a ghcr.io/xmarva/perevod con la versión del paquete como etiqueta" loading="lazy">
 
-El flujo de trabajo (workflow) está más abajo, y pide algunas explicaciones. `SOURCE_DATE_EPOCH` es la hora del commit, y quien reconstruya ese commit el año que viene usará la misma.
+El flujo de trabajo (workflow) está más abajo, y algunos detalles necesitan explicación. `SOURCE_DATE_EPOCH` es la hora del commit, y quien reconstruya ese commit el año que viene usará la misma.
 
-Gracias a QEMU, un emulador, la máquina x86 de la CI construye también la imagen para ARM, que necesitan los Mac con Apple silicon y los servidores ARM. BuildKit va fijado, `moby/buildkit:v0.34.1`, porque otra versión podría empaquetar los mismos archivos en bytes distintos.
+Gracias a QEMU, un emulador, la máquina x86 de la CI construye también la imagen para ARM, que necesitan los Mac con Apple silicon y los servidores ARM. La versión de BuildKit está fijada, `moby/buildkit:v0.34.1`, porque otra podría empaquetar los mismos archivos en bytes distintos.
 
-Las atestaciones están desactivadas, porque anotan cuándo y dónde se hizo una construcción y nunca salen dos iguales. La tarea entra en el registro con el token que GitHub le da a cada ejecución, y para eso necesita el permiso `packages: write`<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: GitHub: publishing Docker images and the Container registry.">9</a>]</sup>.
+Las atestaciones están desactivadas, porque anotan cuándo y dónde se hizo una construcción y nunca salen dos iguales. La tarea inicia sesión en el registro con el token que GitHub le da a cada ejecución, y para eso necesita el permiso `packages: write`<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Referencia 9: GitHub: publishing Docker images and the Container registry.">9</a>]</sup>.
 
 ```python
 write(".github/workflows/image.yml", """
@@ -869,7 +869,7 @@ jobs:
 """)
 ```
 
-Al README van los comandos que ponen en marcha la imagen, y también los del servidor, que el de la 0.2.0 no mencionaba en ninguna parte:
+Al README se añaden los comandos que ponen en marcha la imagen y también los del servidor, que en el README de la 0.2.0 no aparecían:
 
 ````python
 replace("perevod/README.md", 'perevod "I think, therefore I am."',
@@ -944,23 +944,23 @@ display(table(pd.DataFrame(rows), digits=1))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">step</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">MB (x86)</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">same on ARM</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"># debian.sh --arch &#x27;amd64&#x27; out/ &#x27;trixie&#x27; &#x27;@1792531975&#x27;</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">29.8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">set -eux; apt-get update; apt-get install -y --no-instal</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">set -eux; savedAptMark=&quot;$(apt-mark showmanual)&quot;; apt-get</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">set -eux; for src in idle3 pip3 pydoc3 python3 python3-c</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">useradd --uid 1000 --create-home perevod</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">WORKDIR /home/perevod</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yes</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COPY requirements.lock build.lock ./</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yes</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">pip install --require-hashes --no-deps -r requirements.l</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">285.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COPY pyproject.toml README.md ./src/</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yes</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">COPY src ./src/src</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yes</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">pip install --no-deps --no-build-isolation ./src &amp;&amp; rm -</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">python -c &quot;from perevod import Translator; Translator.fr</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">35.9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yes</td></tr></tbody></table></div>
 
-La mayoría de las capas difieren, y así tiene que ser, porque Debian, Python y PyTorch se compilan para cada procesador. Las filas interesantes son las otras. Los archivos copiados tienen los mismos bytes en las dos arquitecturas. También los tiene la capa del modelo, y eso que para hacerla hubo que ejecutar Python en cada una, en la de ARM dentro de un emulador, y guardar lo que dejó escrito la descarga.
+La mayoría de las capas difieren, y así tiene que ser, porque Debian, Python y PyTorch se compilan para cada procesador. Las filas interesantes son las otras. Los archivos copiados tienen los mismos bytes en las dos arquitecturas. También los tiene la capa del modelo, aunque para crearla hubo que ejecutar Python en cada arquitectura (en ARM, dentro de un emulador) y guardar lo que escribió la descarga.
 
 Dos procesadores distintos, uno de ellos emulado, dieron los mismos bytes, porque nada en esa capa depende de cuándo ni de dónde se hizo.
 
-Otras dos capas nuestras, pequeñas, difieren por una razón que me costó encontrar. Las dos llevan horas heredadas de la imagen base, que se construyó por separado para cada arquitectura, con minutos de diferencia.
+Otras dos capas nuestras, pequeñas, difieren por una razón que me costó encontrar. Las dos contienen marcas de tiempo heredadas de la imagen base, que se construyó por separado para cada arquitectura, con minutos de diferencia.
 
-En la primera, `useradd` copia de `/etc/skel` los archivos de inicio del nuevo usuario y les deja la hora original. En la segunda, pip se pone a trabajar y Python importa unos cuantos módulos de su biblioteca estándar que la imagen base no había compilado aún, con lo que sus `.pyc` acaban en la capa que instala perevod.
+En la primera, `useradd` copia de `/etc/skel` los archivos de inicio del nuevo usuario y les deja la hora original. En la segunda, al ejecutarse pip, Python importa unos cuantos módulos de su biblioteca estándar que la imagen base aún no había compilado, y sus `.pyc` quedan en la capa que instala perevod.
 
-Los encabezados de esos archivos llevan la hora, diga lo que diga `SOURCE_DATE_EPOCH`, que solo cambia el comportamiento por defecto de `py_compile` y `compileall`; el sistema de importación de Python no le hace caso. Y la hora que escribe es la que traía cada módulo de la biblioteca estándar.
+El sistema de importación de Python escribe siempre la hora en el encabezado de esos archivos. No tiene en cuenta `SOURCE_DATE_EPOCH`, que solo cambia el comportamiento por defecto de `py_compile` y `compileall`. Y la hora que escribe es la del archivo de cada módulo en la biblioteca estándar.
 
-`rewrite-timestamp` tampoco las corrige, porque solo toca las horas posteriores a `SOURCE_DATE_EPOCH`, y estas son anteriores. Dentro de una misma arquitectura vienen fijadas con la imagen base, y por eso dos construcciones siguen coincidiendo.
+`rewrite-timestamp` tampoco corrige esas horas, porque solo toca las posteriores a `SOURCE_DATE_EPOCH`, y estas son anteriores. Dentro de una misma arquitectura vienen fijadas con la imagen base, y por eso dos construcciones siguen coincidiendo.
 
-La CI construye dos veces en la misma máquina, con minutos de diferencia, y se puede exigir más. Lo que de verdad promete una construcción reproducible es que cualquiera, en cualquier lugar y más adelante, obtenga los mismos bytes.
+Hay una prueba más exigente que la de la CI, que construye dos veces en la misma máquina, con minutos de diferencia. Lo que de verdad promete una construcción reproducible es que cualquiera, en cualquier lugar y más adelante, obtenga los mismos bytes.
 
-Un día después de la publicación reconstruí el mismo commit en una computadora portátil, un Mac con ARM, con el mismo comando y la misma versión de BuildKit. En una instancia de BuildKit recién creada salió el digest publicado.
+Un día después de la publicación reconstruí el mismo commit en una computadora portátil, un Mac con ARM, con el mismo comando y la misma versión de BuildKit. En una instancia de BuildKit recién creada obtuve el digest publicado.
 
-En otra, que ya había construido versiones anteriores, un directorio de una capa conservó la hora de una construcción vieja, y el digest fue distinto. Reconstruya siempre en una instancia nueva, como hace la CI.
+En otra, que ya había construido versiones anteriores, un directorio de una capa conservó la hora de una construcción anterior, y el digest fue distinto. Reconstruya siempre en una instancia nueva, como hace la CI.
 
 ## 7. La imagen sin Docker
 {: id="7-the-image-without-docker"}
@@ -1059,7 +1059,7 @@ print("the same:", hub_sha == image_sha)
 in the image:  0b085d1e77815f47b17cbd5b400ec735edff9a222fb9e18c32c00101168e021d
 the same: True</code></pre>
 
-Queda la causa que se le escapó a la tabla de la sección 4. perevod 0.3.0 pasó la comprobación de la CI, con dos construcciones idénticas, y aun así su capa del modelo guardaba un archivo que allí no tenía nada que hacer. Abramos esa capa de la imagen 0.3.0:
+Queda la causa que faltaba en la tabla de la sección 4. perevod 0.3.0 pasó la comprobación de la CI, con dos construcciones idénticas, y aun así su capa del modelo guardaba un archivo que allí no tenía nada que hacer. Abramos esa capa de la imagen 0.3.0:
 
 ```python
 old_index = get_manifest(GHCR, IMAGE, "0.3.0", ghcr_token).json()
@@ -1084,7 +1084,7 @@ Al lado del modelo había una lista de agentes de IA para programar. huggingface
 
 La lista vive en el servidor del Hub y cambia cada vez que allí añaden un agente. Las dos construcciones de la 0.3.0 coincidieron porque se hicieron seguidas. Una tercera del mismo commit, hecha después del siguiente cambio de la lista, llevaría otro archivo en la capa del modelo y tendría otro digest.
 
-Lo que se descarga de un servidor durante la construcción no lo fija nadie, salvo la propia construcción. perevod 0.3.1 guarda el modelo en una carpeta aparte y borra en el mismo paso todo lo que quede en `~/.cache`. Es la línea que ya vio en el Dockerfile.
+Un archivo que se descarga de un servidor durante la construcción solo lo puede fijar la propia construcción. perevod 0.3.1 guarda el modelo en una carpeta aparte y borra en el mismo paso todo lo que quede en `~/.cache`. Es la línea que ya vio en el Dockerfile.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Idea clave</p>
@@ -1096,7 +1096,7 @@ Ahora pongamos en marcha la imagen. Un contenedor es, en el fondo, un proceso pa
 
 Docker lo consigue con los espacios de nombres del kernel, que un notebook no puede usar, pero aquí basta un truco más sencillo. Consiste en ejecutar el Python de la imagen con el cargador dinámico de la propia imagen, el programa que arranca todos los binarios de Linux y carga sus bibliotecas.
 
-Si se le señalan las bibliotecas de la imagen, el cargador arranca ese Python con la biblioteca de C y los paquetes de la imagen, tenga lo que tenga instalado esta máquina. Las variables de entorno salen de la configuración de la imagen, con las rutas trasladadas a la carpeta:
+Si se le indican las bibliotecas de la imagen, el cargador arranca ese Python con la biblioteca de C y los paquetes de la imagen, tenga lo que tenga instalado esta máquina. Las variables de entorno salen de la configuración de la imagen, con las rutas trasladadas a la carpeta:
 
 ```python
 config = configs[ARCH]["config"]
@@ -1176,7 +1176,7 @@ identical translations: 200 of 200</code></pre>
 
 Otro Python, otro PyTorch, y aquí todas las traducciones salieron iguales. Eso no está garantizado.
 
-Las rutinas de cálculo de PyTorch cambian de una versión a otra, y con ellas el orden de las operaciones. Cuando dos hipótesis del haz están casi empatadas, basta una diferencia en la última cifra de la puntuación para que gane la otra. La imagen sirve para no tener que preguntarse si algún día le tocará a usted.
+Las rutinas de cálculo de PyTorch cambian de una versión a otra, y con ellas el orden de las operaciones. Cuando dos hipótesis del haz están casi empatadas, basta una diferencia en la última cifra de la puntuación para que gane la otra. Con la imagen ya no hay que preguntarse si eso le pasará a usted.
 
 Falta el comando de la propia imagen, el servidor. Lo arrancamos de la misma manera y le hacemos la pregunta que sabe contestar desde la 0.3:
 
@@ -1203,9 +1203,9 @@ print(answer.json())
 <pre class="tfs-printed" markdown="0"><code>{&#x27;status&#x27;: &#x27;ok&#x27;, &#x27;version&#x27;: &#x27;0.3.1&#x27;, &#x27;model&#x27;: &#x27;xmarva/perevod-en-ru@4abc0d63e862ca99d2bd99cd1007e4a9fe47c358&#x27;}
 {&#x27;translation&#x27;: &#x27;Том боится темноты.&#x27;}</code></pre>
 
-Esa es la imagen en marcha, a falta de lo que pone Docker: un árbol de procesos, una red y un nombre de equipo propios (espacios de nombres), límites de CPU y memoria (cgroups) y un sistema de archivos raíz más allá del cual el proceso no ve nada.
+Esa es la imagen en marcha, a falta de lo que añade Docker: un árbol de procesos, una red y un nombre de equipo propios (espacios de nombres), límites de CPU y memoria (cgroups) y un sistema de archivos raíz más allá del cual el proceso no ve nada.
 
-Nuestro servidor comparte todo eso con el notebook, lo cual está bien para una comprobación y muy mal para un servicio. La imagen desempaquetada ocupa más de un gigabyte, así que la borramos:
+Nuestro servidor comparte todo eso con el notebook, algo aceptable para una comprobación, pero no para un servicio. La imagen desempaquetada ocupa más de un gigabyte, así que la borramos:
 
 ```python
 shutil.rmtree(ROOT)
@@ -1229,7 +1229,7 @@ El **paso del decodificador** toma las hipótesis escritas hasta el momento y de
 
 Ese paso no tiene caché KV, de modo que cada vez vuelve a calcular el prefijo entero. Con frases cortas cuesta menos de lo que parece, y el grafo se mantiene sencillo.
 
-De exportar se ocupa un script del repositorio del curso, guardado junto a los archivos de la página:
+La exportación la hace un script del repositorio del curso, guardado junto a los archivos de la página:
 
 ```python
 write("space/export_onnx.py", '''
@@ -1319,7 +1319,7 @@ encoder.onnx: 26.3 MB</code></pre>
 
 En PyTorch los dos grafos comparten los embeddings, pero cada archivo lleva su propia copia, y por eso juntos ocupan más que los pesos. `Dim` le dice al exportador qué tamaños pueden cambiar de una llamada a otra: el número de hipótesis, la longitud del original y la de la traducción escrita hasta el momento.
 
-Antes de acercarnos a un navegador, comprobemos que los grafos calculan lo mismo que PyTorch. ONNX Runtime tiene un paquete de Python con el mismo motor:
+Antes de abrir un navegador, comprobemos que los grafos calculan lo mismo que PyTorch. ONNX Runtime tiene un paquete de Python con el mismo motor:
 
 ```python
 import onnxruntime as ort
@@ -1342,7 +1342,7 @@ print("the same first token:", int(got.argmax()) == int(expected.argmax()))
 <pre class="tfs-printed" markdown="0"><code>largest difference in log-probabilities: 7.62939453125e-06
 the same first token: True</code></pre>
 
-Las diferencias están en el quinto o el sexto decimal. Es la misma aritmética hecha en otro orden. Pero lo que importa son las traducciones. Aquí está una vez más la búsqueda en haz de la lección 3, ahora sobre los dos grafos y tal como la hace, paso por paso, el JavaScript de la página. Cada hipótesis se vuelve a pasar entera, y sobreviven las cuatro mejores continuaciones.
+Las diferencias están en el quinto o el sexto decimal. Es la misma aritmética hecha en otro orden. Pero lo que importa son las traducciones. Aquí está una vez más la búsqueda en haz de la lección 3, ahora sobre los dos grafos y tal como la hace, paso por paso, el JavaScript de la página. Cada hipótesis se vuelve a procesar entera, y sobreviven las cuatro mejores continuaciones.
 
 ```python
 def length_penalty(length, alpha=0.6):
@@ -1411,10 +1411,10 @@ Coinciden palabra por palabra, también cuando el paquete se equivoca, como en l
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
-El tokenizador parte el texto en palabras con la expresión regular `\w+`, y en la biblioteca de Rust que hay detrás de `tokenizers`, el paquete de Hugging Face, `\w` coincide con las letras de todos los alfabetos. En JavaScript coincide solo con `[A-Za-z0-9_]`, incluso con el modificador de Unicode, así que una palabra como «naïve» o «Москва» quedaría hecha pedazos.
+El tokenizador parte el texto en palabras con la expresión regular `\w+`, y en la biblioteca de Rust que hay detrás de `tokenizers`, el paquete de Hugging Face, `\w` coincide con las letras de todos los alfabetos. En JavaScript coincide solo con `[A-Za-z0-9_]`, incluso con el modificador de Unicode, así que una palabra como «naïve» o «Москва» quedaría partida en trozos.
 </div>
 
-Por eso la versión en JavaScript escribe las clases una por una, `[\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Join_Control}]`, y un script de la misma carpeta la coteja con el original en todas las frases inglesas del conjunto de prueba, identificador por identificador.
+Por eso la versión en JavaScript escribe las clases una por una, `[\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Join_Control}]`, y un script de la misma carpeta la coteja con el original en todas las frases inglesas de los datos de prueba, identificador por identificador.
 
 Lo demás es un Space estático, con un `README.md` cuyo encabezado dice `sdk: static`. Se sube junto con los dos grafos:
 
@@ -1427,11 +1427,11 @@ Y aquí está, [xmarva/perevod](https://huggingface.co/spaces/xmarva/perevod):
 
 <img class="tfs-figure" src="/assets/posts/tfs/09/space.png" width="700" alt="La página de perevod en Hugging Face Spaces. Un cuadro para el texto inglés con «My brother lives in a small town by the sea.», debajo la traducción rusa, «Мой брат живёт в маленьком городке у моря.», el tiempo que tardó en este dispositivo, un aviso de que el modelo se ejecuta en el dispositivo del visitante y nada de lo escrito sale de él, y cuatro frases de ejemplo" loading="lazy">
 
-En la primera visita se descargan los dos grafos, y el navegador los conserva. Después la página funciona sin red, y la traducción tarda más o menos lo mismo que en este notebook, se abra en el dispositivo que se abra. El modelo no sabe más allí que aquí, claro. Es el mismo, con las limitaciones que enumera su ficha.
+En la primera visita se descargan los dos grafos, y el navegador los conserva. Después la página funciona sin red, y la traducción tarda más o menos lo mismo que en este notebook, sea cual sea el dispositivo. El modelo no sabe más allí que aquí, claro. Es el mismo, con las limitaciones que enumera su ficha.
 
-Tenemos, pues, dos maneras de entregar un modelo, cada una para lo suyo. La imagen sirve para montar un servicio, con los mismos bytes en todos los servidores, a disposición de quien quiera comprobarlos, y sin dejar nada al azar en el arranque.
+Tenemos, pues, dos maneras de entregar un modelo, cada una con su propósito. La imagen sirve para montar un servicio. Lleva a todos los servidores los mismos bytes, que cualquiera puede comprobar, y no deja nada al azar en el arranque.
 
-La página sirve para enseñárselo a la gente. Es gratuita y privada, y llega hasta donde llegue el dispositivo del visitante. Las dos salen de los mismos pesos en el mismo commit, y las dos se cotejaron con el paquete, traducción por traducción.
+La página sirve para mostrar el modelo a la gente. Es gratuita y privada, y su único límite es el dispositivo del visitante. Las dos salen de los mismos pesos en el mismo commit, y las dos se cotejaron con el paquete, traducción por traducción.
 
 ## 9. La versión 0.3.1
 {: id="9-release-031"}
