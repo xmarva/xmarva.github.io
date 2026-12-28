@@ -253,8 +253,6 @@ token_chips([tokenizer.tokenize(name), cased_tokenizer.tokenize(name)],
 
 <img class="tfs-output" src="/assets/posts/arch/01/output-03.png" alt="El mismo nombre en manos de dos tokenizadores. Con uncased, Eufemia Gordillo-Pagès pierde las mayúsculas y el acento y termina en el token pages; con cased los conserva y termina en Pa, ##g y ##ès" loading="lazy">
 
-<img class="tfs-output" src="/assets/posts/arch/01/output-04.png" alt="Las mayúsculas y la è solo sobreviven en la fila de abajo. Arriba, los ocho trozos del tokenizador uncased; abajo, los diez del cased" loading="lazy">
-
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Trampa</p>
 
@@ -510,8 +508,6 @@ token_chips([before, after], labels=["original", "input"], max_width=640,
 ```
 
 <img class="tfs-output" src="/assets/posts/arch/01/es/output-05.png" alt="En oscuro, los seis tokens que el modelo tendrá que adivinar. Arriba está el texto original y abajo, lo que recibe el modelo: the, american, goes, from y united se han convertido en [MASK], y system salió elegido pero se quedó como estaba" loading="lazy">
-
-<img class="tfs-output" src="/assets/posts/arch/01/es/output-06.png" alt="El mismo texto antes y después de taparle palabras. De los seis tokens elegidos, cinco son ahora [MASK] y uno sigue igual" loading="lazy">
 
 La función de pérdida solo mira las posiciones en oscuro. En un texto tan corto el reparto depende de la suerte. Aquí cinco se han convertido en `[MASK]` y a una la han dejado en paz; en otra tirada quizá le habría tocado a alguna cambiarse por una palabra cualquiera. Con muchas secuencias, las proporciones se asientan donde dice la regla:
 

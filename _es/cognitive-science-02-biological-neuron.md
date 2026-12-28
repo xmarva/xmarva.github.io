@@ -1906,12 +1906,6 @@ La próxima lección pasa de una célula a lo que la corteza hace con lo que rec
 33. {:#ref-33} Azevedo, F. A. C., Carvalho, L. R. B., Grinberg, L. T., et al. (2009). [Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain](https://doi.org/10.1002/cne.21974). *Journal of Comparative Neurology*, 513(5), 532–541.
 {: .tfs-refs}
 
-Las figuras y los gráficos hechos con las simulaciones de Beniaguev et al. son adaptaciones de sus datos, que tienen licencia CC BY-SA 4.0.
-
-Son la figura del comienzo, la célula de la sección 1, la portada y los resultados de las secciones 4 a 8.
-
-Se comparten con esa misma licencia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-Los gráficos de las secciones 2 y 3 muestran datos de la Allen Cell Types Database; crédito de las imágenes, Allen Institute.
+Las figuras y los gráficos hechos con las simulaciones de Beniaguev et al. (la figura del comienzo, la célula de la sección 1, la portada y los resultados de las secciones 4 a 8) son adaptaciones de sus datos, que tienen licencia CC BY-SA 4.0, y se comparten con esa misma licencia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Los gráficos de las secciones 2 y 3 muestran datos de la Allen Cell Types Database; crédito de las imágenes, Allen Institute.
 
 {% endraw %}
