@@ -1,0 +1,12 @@
+{%- comment -%}
+  Fifty-four words of GPT-2 (124M) on a flat map: their rows of 768 numbers, squeezed into two by t-SNE, then moved apart so
+  that no word covers another (wide and narrow screens have a map each). near holds the five closest of these words by the
+  cosine of the full rows. All of it is in _data/glossary_play/embedding.json.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.embedding -%}
+<figure class="gl-play gl-stars" data-table="{{ data.near | jsonify | escape }}">
+  <div class="gl-sky" lang="en"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>{% for word in data.words %}{% assign a = data.wide[forloop.index0] %}{% assign b = data.narrow[forloop.index0] %}<button type="button" style="--x:{{ a[0] }}%;--y:{{ a[1] }}%;--u:{{ b[0] }}%;--v:{{ b[1] }}%"{% if word == 'coffee' %} class="is-on"{% endif %}>{{ word }}</button>{% endfor %}</div>
+  <p class="gl-side">{{ page.play.near }} <b data-is="word" lang="en"></b></p>
+  <div class="gl-bars" lang="en">{% for k in (1..5) %}<p><span></span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

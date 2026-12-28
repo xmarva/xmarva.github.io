@@ -1,0 +1,16 @@
+{%- comment -%}
+  Polynomials of degree 1 to 13 through fourteen noisy points of a sine wave, and their mean error on those points and on
+  200 new ones, of which every fifth is drawn. Made with numpy, in _data/glossary_play/overfitting.json.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.overfitting -%}
+<figure class="gl-play gl-fit" data-table="{{ data.degrees | jsonify | escape }}" data-play="{{ page.play | jsonify | escape }}">
+  <svg viewBox="0 0 600 260" aria-hidden="true"><g class="gl-new">{% for p in data.new %}<circle cx="{{ p[0] }}" cy="{{ p[1] }}" r="3.4"/>{% endfor %}</g><path class="gl-shape" d="{{ data.degrees[9].path }}"/><g class="gl-seen">{% for p in data.points %}<circle cx="{{ p[0] }}" cy="{{ p[1] }}" r="5"/>{% endfor %}</g></svg>
+  <p class="gl-keys"><span class="is-seen">{{ page.play.points }}</span><span class="is-new">{{ page.play.fresh }}</span></p>
+  <label class="gl-slide" hidden><span>{{ page.play.degree }} <b data-is="degree"></b></span><input type="range" min="1" max="13" step="1" value="10"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.seen }}</dt><dd data-is="seen"></dd></div>
+    <div><dt>{{ page.play.unseen }}</dt><dd data-is="unseen"></dd></div>
+  </dl>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

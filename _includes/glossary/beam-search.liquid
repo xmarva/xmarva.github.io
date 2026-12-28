@@ -1,0 +1,11 @@
+{%- comment -%}
+  Five steps of beam search with GPT-2 (124M) for two phrases and three widths: every candidate weighed at a step, the
+  chance of its whole text and whether it was kept. In _data/glossary_play/beam-search.json.
+{%- endcomment -%}
+<figure class="gl-play gl-beam" data-table="{{ site.data.glossary_play['beam-search'] | jsonify | escape }}" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" data-for="text" role="group" lang="en" hidden><button type="button" data-kind="0" aria-pressed="true">Nobody knows…</button><button type="button" data-kind="1" aria-pressed="false">My mother told me…</button></div>
+  <div class="gl-choose" data-for="width" role="group" hidden>{% for name in page.play.widths %}<button type="button" data-kind="{{ forloop.index }}" aria-pressed="{% if forloop.index == 2 %}true{% else %}false{% endif %}">{{ name }}</button>{% endfor %}</div>
+  <label class="gl-slide" hidden><span>{{ page.play.step }} <b data-is="step"></b></span><input type="range" min="1" max="5" step="1" value="5"></label>
+  <ol class="gl-paths" lang="en" aria-live="polite"></ol>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

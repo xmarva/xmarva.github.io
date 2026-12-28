@@ -1,0 +1,81 @@
+{%- comment -%}
+  A query, three keys and three values, with the numbers of the little example on the page.
+  The words are in the page's front matter (draw); one drawing is for a wide page, the other for a phone.
+{%- endcomment -%}
+{%- assign d = page.draw -%}
+{%- assign dot = '.' -%}{%- assign pct = '%' -%}
+{%- if page.lang == 'ru' or page.lang == 'es' -%}{%- assign dot = ',' -%}{%- endif -%}
+{%- if page.lang == 'ru' -%}{%- assign pct = '&nbsp;%' -%}{%- endif -%}
+<figure class="gl-play gl-draw gl-draw-self-attention-ask">
+  <svg class="is-wide" viewBox="0 0 636 192" role="img" aria-label="{{ d.label }}">
+    <text x="52" y="16" class="is-small">{{ d.query }}</text>
+    <text x="236" y="16" class="is-small">{{ d.keys }}</text>
+    <text x="336" y="16" class="is-small">{{ d.shares }}</text>
+    <text x="436" y="16" class="is-small">{{ d.values }}</text>
+    <text x="588" y="16" class="is-small">{{ d.result }}</text>
+    <path d="M84 110L200 52" class="gl-way"/>
+    <path d="M84 110L200 110" class="gl-way"/>
+    <path d="M84 110L200 168" class="gl-way"/>
+    <path d="M272 52L308 52" class="gl-way"/>
+    <path d="M272 110L308 110" class="gl-way"/>
+    <path d="M272 168L308 168" class="gl-way"/>
+    <path d="M364 52L400 52" class="gl-way"/>
+    <path d="M364 110L400 110" class="gl-way"/>
+    <path d="M364 168L400 168" class="gl-way"/>
+    <path d="M472 52L556 110" class="gl-flow" style="stroke-width:1.9"/>
+    <path d="M472 110L556 110" class="gl-flow" style="stroke-width:8.5"/>
+    <path d="M472 168L556 110" class="gl-flow" style="stroke-width:1.6"/>
+    <rect x="20" y="92" width="64" height="36" rx="7" class="gl-a"/>
+    <text x="52" y="115" class="is-code">it</text>
+    <rect x="200" y="34" width="72" height="36" rx="7" class="gl-one"/>
+    <text x="236" y="57" class="is-code">cat</text>
+    <text x="336" y="57">{{ '10' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="400" y="34" width="72" height="36" rx="7" class="gl-share" style="--share:14%"/>
+    <text x="436" y="57" class="is-code">cat</text>
+    <rect x="200" y="92" width="72" height="36" rx="7" class="gl-one"/>
+    <text x="236" y="115" class="is-code">milk</text>
+    <text x="336" y="115" class="is-strong">{{ '83' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="400" y="92" width="72" height="36" rx="7" class="gl-share" style="--share:58%"/>
+    <text x="436" y="115" class="is-code">milk</text>
+    <rect x="200" y="150" width="72" height="36" rx="7" class="gl-one"/>
+    <text x="236" y="173" class="is-code">it</text>
+    <text x="336" y="173">{{ '7' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="400" y="150" width="72" height="36" rx="7" class="gl-share" style="--share:12%"/>
+    <text x="436" y="173" class="is-code">it</text>
+    <rect x="556" y="92" width="64" height="36" rx="7" class="gl-a"/>
+    <text x="588" y="115" class="is-code">it</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 284" role="img" aria-label="{{ d.label }}">
+    <text x="0" y="29" class="is-small" text-anchor="start">{{ d.query }}</text>
+    <text x="0" y="99" class="is-small" text-anchor="start">{{ d.keys }}</text>
+    <text x="0" y="147" class="is-small" text-anchor="start">{{ d.shares }}</text>
+    <text x="0" y="190" class="is-small" text-anchor="start">{{ d.values }}</text>
+    <text x="0" y="264" class="is-small" text-anchor="start">{{ d.result }}</text>
+    <path d="M212 42L136 78" class="gl-way"/>
+    <path d="M212 42L212 78" class="gl-way"/>
+    <path d="M212 42L288 78" class="gl-way"/>
+    <path d="M136 202L212 244" class="gl-flow" style="stroke-width:1.9"/>
+    <path d="M212 202L212 244" class="gl-flow" style="stroke-width:8.5"/>
+    <path d="M288 202L212 244" class="gl-flow" style="stroke-width:1.6"/>
+    <rect x="180" y="8" width="64" height="34" rx="7" class="gl-a"/>
+    <text x="212" y="30" class="is-code">it</text>
+    <rect x="104" y="78" width="64" height="34" rx="7" class="gl-one"/>
+    <text x="136" y="100" class="is-code">cat</text>
+    <text x="136" y="147">{{ '10' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="104" y="168" width="64" height="34" rx="7" class="gl-share" style="--share:14%"/>
+    <text x="136" y="190" class="is-code">cat</text>
+    <rect x="180" y="78" width="64" height="34" rx="7" class="gl-one"/>
+    <text x="212" y="100" class="is-code">milk</text>
+    <text x="212" y="147" class="is-strong">{{ '83' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="180" y="168" width="64" height="34" rx="7" class="gl-share" style="--share:58%"/>
+    <text x="212" y="190" class="is-code">milk</text>
+    <rect x="256" y="78" width="64" height="34" rx="7" class="gl-one"/>
+    <text x="288" y="100" class="is-code">it</text>
+    <text x="288" y="147">{{ '7' | replace: '.', dot }}{{ pct }}</text>
+    <rect x="256" y="168" width="64" height="34" rx="7" class="gl-share" style="--share:12%"/>
+    <text x="288" y="190" class="is-code">it</text>
+    <rect x="180" y="244" width="64" height="34" rx="7" class="gl-a"/>
+    <text x="212" y="266" class="is-code">it</text>
+  </svg>
+  <figcaption>{{ d.note }}</figcaption>
+</figure>

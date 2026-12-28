@@ -1,0 +1,12 @@
+{%- comment -%}
+  What GPT-2 (124M) would say after each of its twelve blocks, for three phrases: the five likeliest tokens when the state
+  of the last token is read out early (the logit lens). The numbers are in _data/glossary_play/transformer.json.
+{%- endcomment -%}
+<figure class="gl-play gl-lens" data-table="{{ site.data.glossary_play.transformer | jsonify | escape }}" data-play="{{ page.play | jsonify | escape }}">
+  <div class="gl-choose" role="group" hidden>{% for name in page.play.names %}<button type="button" data-kind="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ name }}</button>{% endfor %}</div>
+  <p class="gl-asked"><b lang="en"></b><small>GPT-2</small></p>
+  <div class="gl-bars" lang="en">{% for k in (1..5) %}<p><span></span><i><b></b></i><small></small></p>{% endfor %}</div>
+  <label class="gl-slide" hidden><span>{{ page.play.block }} <b data-is="block"></b></span><input type="range" min="1" max="12" step="1" value="1"></label>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>
