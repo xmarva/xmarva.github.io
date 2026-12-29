@@ -1,0 +1,9 @@
+{%- comment -%}
+  The src of a cover and, where bin/cover-webp.sh has made them, its small WebP copies.
+  include.src: the cover's path; include.sizes
+{%- endcomment -%}
+{%- assign webp = include.src | remove: '.png' -%}
+{%- capture small -%}{{ webp }}-480.webp{%- endcapture -%}
+{%- capture large -%}{{ webp }}-1200.webp{%- endcapture -%}
+src="{{ include.src | relative_url }}"
+{%- if site.data.cover_files[small] %} srcset="{{ small | relative_url }} 480w, {{ webp | relative_url }}-800.webp 800w{% if site.data.cover_files[large] %}, {{ large | relative_url }} 1200w{% endif %}" sizes="{{ include.sizes }}"{% endif -%}

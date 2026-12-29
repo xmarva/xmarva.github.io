@@ -49,11 +49,11 @@ layout: default
       {% assign art = site.static_files | where: 'path', art_path | first %}
       {% if art %}
         <figure class="post-cover post-art">
-          {% include cover_img.liquid src=art_path width=1200 height=960 priority=true %}
+          {% include cover_img.liquid src=art_path width=1200 height=960 priority=true sizes="(max-width: 991px) 100vw, 350px" %}
         </figure>
       {% else %}
         <figure class="post-cover">
-          {% include cover_img.liquid src=page.thumbnail priority=true %}
+          {% include cover_img.liquid src=page.thumbnail priority=true sizes="100vw" %}
         </figure>
       {% endif %}
     {% endif %}

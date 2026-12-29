@@ -4,28 +4,32 @@
   With plate=true the cover's picture is shown alone (cover-art.png, also made by bin/cover-art.py), without the
   cover's own title, on a dotted ground that fills the box around it whatever its shape; a post without that picture
   gets its whole cover.
-  include.src: the cover's path; include.plate; include.width / include.height; include.lazy; include.priority
+  The browser picks among the small WebP copies (bin/cover-webp.sh, run by the deploy) where there are any. The dark
+  version is always lazy: a lazy picture that the theme hides is never downloaded.
+  include.src: the cover's path; include.plate; include.width / include.height; include.lazy; include.priority;
+  include.sizes: the width the picture takes on the page, for the ones that aren't lazy
 {% endcomment %}
+{% assign cover_files = site.data.cover_files %}
 {% assign cover_src = include.src %}
 {% assign cover_plate = false %}
 {% assign cover_height = include.height | default: 630 %}
 {% if include.plate %}
   {% assign cover_art = include.src | replace: 'cover.png', 'cover-art.png' %}
-  {% assign cover_art_file = site.static_files | where: 'path', cover_art | first %}
-  {% if cover_art_file %}
+  {% if cover_files[cover_art] %}
     {% assign cover_src = cover_art %}
     {% assign cover_plate = true %}
     {% assign cover_height = 960 %}
   {% endif %}
 {% endif %}
 {% assign cover_light = cover_src | replace: '.png', '-light.png' %}
-{% assign cover_light_file = site.static_files | where: 'path', cover_light | first %}
-{% capture cover_attrs %}alt="" width="{{ include.width | default: 1200 }}" height="{{ cover_height }}"{% if include.lazy %} loading="lazy"{% endif %}{% if include.priority %} fetchpriority="high"{% endif %} decoding="async"{% endcapture %}
+{% assign cover_sizes = include.sizes | default: '(max-width: 767px) 100vw, 300px' %}
+{% if include.lazy %}{% assign cover_sizes = cover_sizes | prepend: 'auto, ' %}{% endif %}
+{% capture cover_attrs %}alt="" width="{{ include.width | default: 1200 }}" height="{{ cover_height }}"{% if include.priority %} fetchpriority="high"{% endif %} decoding="async"{% endcapture %}
 {% if cover_plate %}<span class="cover-plate">{% endif %}
-{% if cover_light_file %}
-  <img class="theme-light-only" src="{{ cover_light | relative_url }}" {{ cover_attrs }}>
-  <img class="theme-dark-only" src="{{ cover_src | relative_url }}" {{ cover_attrs }}>
+{% if cover_files[cover_light] %}
+  <img class="theme-light-only" {% include cover_srcset.liquid src=cover_light sizes=cover_sizes %} {{ cover_attrs }}{% if include.lazy %} loading="lazy"{% endif %}>
+  <img class="theme-dark-only" {% include cover_srcset.liquid src=cover_src sizes=cover_sizes %} {{ cover_attrs }} loading="lazy">
 {% else %}
-  <img src="{{ cover_src | relative_url }}" {{ cover_attrs }}>
+  <img {% include cover_srcset.liquid src=cover_src sizes=cover_sizes %} {{ cover_attrs }}{% if include.lazy %} loading="lazy"{% endif %}>
 {% endif %}
 {% if cover_plate %}</span>{% endif %}
