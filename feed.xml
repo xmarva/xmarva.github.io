@@ -29,7 +29,7 @@ permalink: /feed.xml
     <published>{{ post.date | date_to_xmlschema }}</published>
     <updated>{{ post.last_updated | default: post.date | date_to_xmlschema }}</updated>
     <id>{{ post.id | absolute_url | xml_escape }}</id>
-    <content type="html" xml:base="{{ post.url | absolute_url | xml_escape }}"><![CDATA[{{ post.content | strip }}]]></content>
+    <content type="html" xml:base="{{ post.url | absolute_url | xml_escape }}"><![CDATA[{{ post.content | plain_code | strip }}]]></content>
     <author>
       <name>{{ author_name | xml_escape }}</name>
     </author>

@@ -105,8 +105,13 @@
   <meta property="og:locale" content="{{ w.locale }}">
   {% if is_blog_post %}
     <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+    {% comment %} an update has a day and no hour, so one on the day of publication would come before it {% endcomment %}
+    {% assign modified = page.last_updated | default: page.date %}
+    {% assign published_at = page.date | date: '%s' | plus: 0 %}
+    {% assign modified_at = modified | date: '%s' | plus: 0 %}
+    {% if modified_at < published_at %}{% assign modified = page.date %}{% endif %}
     {% if page.last_updated %}
-      <meta property="article:modified_time" content="{{ page.last_updated | date_to_xmlschema }}">
+      <meta property="article:modified_time" content="{{ modified | date_to_xmlschema }}">
     {% endif %}
     <meta property="article:author" content="{{ author_here }}">
     {% comment %} for reference managers (Zotero, Mendeley) and Google Scholar, as in _includes/post_cite.liquid {% endcomment %}
@@ -430,7 +435,7 @@
        "mainEntityOfPage": {{ page_url | jsonify }},
        "inLanguage": {{ lang | jsonify }},
        "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
-       "dateModified": {{ page.last_updated | default: page.date | date_to_xmlschema | jsonify }},
+       "dateModified": {{ modified | date_to_xmlschema | jsonify }},
        {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
        {% if page.tags.size > 0 %}"keywords": {{ page.tags | join: ', ' | jsonify }},{% endif %}
        {% if page.doi %}"identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": {{ page.doi | jsonify }}}, "sameAs": {{ page.doi | prepend: 'https://doi.org/' | jsonify }},{% endif %}

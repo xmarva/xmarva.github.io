@@ -11,3 +11,5 @@ assets/libs/
 node_modules/
 vendor
 .idea
+# small copies of the covers, made by bin/cover-webp.sh
+assets/posts/**/cover*.webp

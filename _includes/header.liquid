@@ -87,7 +87,8 @@
                 {% if en_url == '/' and p.permalink contains '/blog/' %}{% assign current = true %}{% endif %}
                 <li class="nav-item {% if current %}active{% endif %}">
                   {% if p.permalink contains '/blog/' %}{% assign url = '/blog/' %} {% else %}{% assign url = p.url %}{% endif %}
-                  {% if names and url == '/blog/' %}{% assign url = home %}{% endif %}
+                  {% comment %} /blog/ repeats the home page, whose address is the canonical one {% endcomment %}
+                  {% if url contains '/blog/' %}{% assign url = home | default: '/' %}{% endif %}
                   <a class="nav-link" href="{{ url | relative_url }}">
                     {%- if names %}{{ names.menu[p.title] | default: p.title }}{% else %}{{ p.title }}{% endif %}
                     {% if en_url contains p.url %}
