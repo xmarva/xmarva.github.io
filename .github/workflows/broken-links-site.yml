@@ -48,4 +48,5 @@ jobs:
         with:
           fail: true
           # only check local links; root-relative links (/blog/...) resolve against _site
-          args: --offline --root-dir ${{ github.workspace }}/_site --verbose --no-progress '_site/**/*.html'
+          # the forms send to /api/, which the Worker answers (worker/index.js): there are no files behind it
+          args: --offline --root-dir ${{ github.workspace }}/_site --exclude '/_site/api/' --verbose --no-progress '_site/**/*.html'
