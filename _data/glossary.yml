@@ -156,18 +156,20 @@
     - id: wordpiece
       name: { en: WordPiece, ru: WordPiece, es: WordPiece }
       line:
-        en: "Cuts words for BERT and marks every continuation with ##."
-        ru: "Режет слова для BERT и помечает каждое продолжение знаком ##."
-        es: "Corta las palabras para BERT y marca cada continuación con ##."
-      lesson: /blog/2026/transformer-architectures-01-bert/#3-wordpiece-and-what-goes-in
+        en: "Cuts words into pieces for BERT and marks a continuation with ##."
+        ru: "Режет слова на кусочки для BERT и помечает продолжение слова знаком ##."
+        es: "Corta las palabras en trozos para BERT y marca con ## la continuación."
+      still: true
+      match: { en: "WordPiece", ru: "WordPiece", es: "WordPiece" }
     - id: special-tokens
       name: { en: Special tokens, ru: Служебные токены, es: Tokens especiales }
       also: "[CLS], [SEP], [MASK]"
       line:
-        en: "Marks such as [CLS] and [SEP], added to the text for the model’s own use."
-        ru: "Метки вроде [CLS] и [SEP], которые добавляют к тексту для самой модели."
-        es: "Marcas como [CLS] y [SEP], que se añaden al texto para el propio modelo."
-      lesson: /blog/2026/transformer-architectures-01-bert/#3-wordpiece-and-what-goes-in
+        en: "Marks that show a model where a text ends and who is speaking."
+        ru: "Метки, по которым модель видит, где кончается текст и кто говорит."
+        es: "Marcas que le indican al modelo dónde termina el texto y quién habla."
+      still: true
+      match: { en: "special tokens?", ru: "служебн\\p{L}+ токен\\p{L}*|специальн\\p{L}+ токен\\p{L}*", es: "tokens? especial(?:es)?" }
     - id: embedding
       name: { en: Embedding, ru: Эмбеддинг, es: Embedding }
       also: word embedding, token embedding
@@ -188,25 +190,27 @@
       name: { en: RoPE, ru: RoPE, es: RoPE }
       also: rotary position embedding
       line:
-        en: "Tells the model the order of words by turning their vectors by an angle."
-        ru: "Сообщает модели порядок слов, поворачивая их векторы на угол."
-        es: "Indica al modelo el orden de las palabras girando sus vectores un ángulo."
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings
+        en: "Tells a model the order of words by turning numbers like the hands of a clock."
+        ru: "Сообщает модели порядок слов, поворачивая числа, как стрелки часов."
+        es: "Indica el orden de las palabras girando números como las manecillas de un reloj."
+      match: { en: "RoPE|rotary (?:position embeddings?|positions?)", ru: "RoPE|вращательн\\p{L}+ позици\\p{L}+", es: "RoPE|posiciones rotatorias" }
     - id: yarn
       name: { en: YaRN, ru: YaRN, es: YaRN }
       line:
-        en: "Lets a model read texts longer than those it was trained on."
-        ru: "Позволяет модели читать тексты длиннее тех, на которых её обучали."
-        es: "Permite a un modelo leer textos más largos que los de su entrenamiento."
-      lesson: /blog/2026/transformer-architectures-09-long/#5-five-ways-to-stretch-the-clocks
+        en: "Lets a model read texts several times longer than those it was trained on."
+        ru: "Позволяет модели читать тексты в несколько раз длиннее учебных."
+        es: "Permite leer textos varias veces más largos que los del entrenamiento."
+      still: true
+      match: { en: "YaRN", ru: "YaRN", es: "YaRN" }
     - id: context-window
       name: { en: Context window, ru: Контекстное окно, es: Ventana de contexto }
       also: context length
       line:
-        en: How much text a model can have before its eyes at once.
-        ru: Сколько текста модель удерживает перед глазами за один раз.
-        es: Cuánto texto puede tener un modelo a la vista de una sola vez.
-      lesson: /blog/2026/transformer-architectures-09-long/#1-how-far-models-read
+        en: "How much text a model can take into account at once."
+        ru: "Сколько текста модель может учесть за один раз."
+        es: "Cuánto texto puede tener en cuenta un modelo a la vez."
+      still: true
+      match: { en: "context (?:windows?|length)", ru: "контекстн\\p{L}+ окн\\p{L}+|окн\\p{L}+ контекста|длин\\p{L}+ контекста", es: "ventanas? de contexto|longitud de contexto" }
 
 - id: model
   name: { en: Inside a model, ru: Устройство модели, es: Por dentro del modelo }

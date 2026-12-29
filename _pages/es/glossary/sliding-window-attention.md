@@ -85,7 +85,7 @@ for i, word in enumerate("she put the key under the red flower pot".split()):
 ['under', 'the', 'red', 'flower']
 ['pot', 'the', 'red', 'flower']</code></pre>
 
-Aquí la ventana es de cuatro palabras, y hay cuatro lugares. Cada línea muestra qué hay en ellos después de leer la palabra siguiente. Las palabras y los lugares se cuentan desde cero. La palabra número $$i$$ va al lugar $$i \bmod 4$$, que es el resto de dividir $$i$$ entre cuatro. En la memoria las palabras no siguen el orden de la frase, y eso no causa problemas, porque [junto con cada palabra se guarda también su posición en el texto](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings).
+Aquí la ventana es de cuatro palabras, y hay cuatro lugares. Cada línea muestra qué hay en ellos después de leer la palabra siguiente. Las palabras y los lugares se cuentan desde cero. La palabra número $$i$$ va al lugar $$i \bmod 4$$, que es el resto de dividir $$i$$ entre cuatro. En la memoria las palabras no siguen el orden de la frase, y eso no causa problemas, porque [junto con cada palabra se guarda también su posición en el texto](/glossary/rope/).
 
 En un texto de 32 000 tokens, la caché de Mistral 7B es ocho veces menor de lo que sería sin ventana.
 

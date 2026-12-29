@@ -1277,6 +1277,90 @@ html[data-theme="dark"] .gl-table canvas {
   min-height: 3.2rem;
 }
 
+// ---- RoPE
+.gl-dials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+
+  svg {
+    display: block;
+    width: min(100%, 9.5rem);
+    margin: 0 auto;
+  }
+
+  p {
+    margin: 0.7rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  b,
+  span {
+    display: block;
+    font-weight: 400;
+  }
+
+  span {
+    color: var(--g-muted);
+  }
+
+  i {
+    color: var(--gl-chosen);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  path {
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .gl-rim {
+    fill: none;
+    stroke: var(--g-line);
+  }
+
+  .gl-first {
+    stroke: var(--gl-chosen);
+  }
+
+  .gl-second {
+    stroke: color-mix(in srgb, var(--g-ink) 42%, transparent);
+  }
+
+  .gl-between {
+    fill: color-mix(in srgb, var(--gl-chosen) 20%, transparent);
+  }
+
+  .gl-hub {
+    fill: var(--g-ink);
+  }
+}
+
+.gl-rope .gl-slide span {
+  min-width: 15rem;
+}
+
+@media (max-width: 576px) {
+  .gl-dials {
+    gap: 0.6rem;
+
+    p {
+      font-size: 0.78rem;
+    }
+  }
+
+  .gl-rope .gl-slide {
+    display: block;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
 // ---- RLHF
 .gl .gl-asked {
   display: flex;
@@ -3734,6 +3818,15 @@ html[data-theme="dark"] .gl-digits canvas {
 
   .has-names .is-on {
     background: color-mix(in srgb, var(--gl-chosen) 70%, transparent);
+  }
+
+  // with words in the cells the fill is as light as in a table without names
+  .has-names b:not(:empty) {
+    min-height: 2.1rem;
+  }
+
+  .has-names .is-on:not(:empty) {
+    background: color-mix(in srgb, var(--gl-chosen) 26%, transparent);
   }
 
   .is-thin {

@@ -78,7 +78,7 @@ Con los valores se hace algo parecido. Primero se suman los vectores cortos en l
 
 El vector corto tiene 512 números, y la capa guarda 576. Los otros 64 conservan el orden de las palabras.
 
-Normalmente la posición de una palabra se escribe en su clave con [RoPE](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings), que gira la clave un ángulo que depende de la posición. En la atención latente ese giro quedaría entre la consulta y el vector corto, distinto para cada posición, y los paréntesis ya no se podrían mover. Por eso DeepSeek guarda la posición aparte, en una clave pequeña de 64 números, común a todas las cabezas.
+Normalmente la posición de una palabra se escribe en su clave con [RoPE](/glossary/rope/), que gira la clave un ángulo que depende de la posición. En la atención latente ese giro quedaría entre la consulta y el vector corto, distinto para cada posición, y los paréntesis ya no se podrían mover. Por eso DeepSeek guarda la posición aparte, en una clave pequeña de 64 números, común a todas las cabezas.
 
 ## Cuánta memoria ahorra
 

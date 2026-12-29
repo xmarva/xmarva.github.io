@@ -72,7 +72,7 @@ Xenova/gpt-4o 200000 [8, 10, 10]
 
 The first three lines give the name of the model, the size of its vocabulary and, in brackets, the number of tokens in the English, the Russian and the Spanish sentence. The last line shows how GPT-4o cuts the word Strawberry, and we’ll come back to it below. The English cat has always been fine with eight tokens. The Russian one needed 29 in 2019, with GPT-2, more than there are characters in the sentence. GPT-2 had seen next to no Russian, and some of the letters were torn in half. Now ten will do.
 
-The difference is anything but academic. You pay by the token, [context](/glossary/ai-agent/#context) is measured in tokens, and a model writes one token at a step. Aleksandar Petrov and colleagues went through many languages and found pairs in which the same text differed in length by a factor of fifteen.
+The difference is anything but academic. You pay by the token, [context](/glossary/context-window/) is measured in tokens, and a model writes one token at a step. Aleksandar Petrov and colleagues went through many languages and found pairs in which the same text differed in length by a factor of fifteen.
 
 ## Why it can’t count letters
 
