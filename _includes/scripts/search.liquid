@@ -39,6 +39,8 @@
       },
       {%- assign sorted_pages = site.pages | sort: "nav_order" -%}
       {%- for p in sorted_pages -%}
+        {%- comment -%} /blog/ repeats the home page, which is the first line already {%- endcomment -%}
+        {%- if p.permalink contains '/blog/' -%}{%- continue -%}{%- endif -%}
         {%- if p.nav and p.autogen == null -%}
           {%- if p.dropdown -%}
             {%- for child in p.children -%}
@@ -60,13 +62,12 @@
           {%- else -%}
             {
               {%- assign title = p.title | strip -%}
-              {%- if p.permalink contains "/blog/" -%}{%- assign url = "/blog/" -%} {%- else -%}{%- assign url = p.url -%}{%- endif -%}
               id: "nav-{{ title | slugify }}",
               title: {{ title | truncatewords: 13 | jsonify }},
               description: "{{ p.description | strip_html | strip_newlines | escape | strip }}",
               section: "Navigation",
               handler: () => {
-                window.location.href = "{{ url | relative_url }}";
+                window.location.href = "{{ p.url | relative_url }}";
               },
             },
           {%- endif -%}
@@ -630,8 +631,6 @@
         if (item.id === "nav-{{ about_title | slugify }}") changed.handler = () => (window.location.href = "{{ home }}");
         return changed;
       });
-      // the menu names the blog, and so does the home page: one line is enough
-      ninja.data = ninja.data.filter((item, i, all) => all.findIndex((other) => other.section === item.section && other.title === item.title) === i);
     </script>
   {% endif %}
 {% endif %}
