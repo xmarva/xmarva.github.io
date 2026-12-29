@@ -5,7 +5,7 @@ term: physical-symbol-system
 title: Sistema físico de símbolos
 aka: Una hipótesis de Allen Newell y Herbert Simon, 1976
 seo_title: Sistema físico de símbolos, la hipótesis de Newell y Simon
-seo_description: "Qué afirma la hipótesis del sistema físico de símbolos de Newell y Simon, de qué se compone ese sistema y qué le objetan. Con el acertijo del lobo, la cabra y el repollo."
+seo_description: "Qué afirma la hipótesis del sistema físico de símbolos de Newell y Simon, de qué se compone y qué le objetan. Con el acertijo del lobo y la cabra."
 answer: Un sistema físico de símbolos guarda signos, los combina en expresiones y convierte unas expresiones en otras según reglas. Newell y Simon propusieron que todo lo inteligente funciona así y que a la inteligencia no le hace falta nada más.
 play:
   man: hombre

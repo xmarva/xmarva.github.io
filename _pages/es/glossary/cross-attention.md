@@ -5,7 +5,7 @@ term: cross-attention
 title: Atención cruzada
 aka: Cross-attention, la atención del decodificador al codificador
 seo_title: Qué es la atención cruzada (cross-attention)
-seo_description: "Qué es la atención cruzada, de dónde salen consultas, claves y valores y en qué se distingue de la autoatención. Con la fórmula, código en PyTorch y una imagen para probar."
+seo_description: "Qué es la atención cruzada, de dónde salen consultas, claves y valores y en qué se distingue de la autoatención. Con fórmula y código en PyTorch."
 answer: La atención cruzada une dos secuencias, por ejemplo una traducción y su original. Las consultas vienen de la que el modelo escribe, y las claves y los valores, de la que lee, así que cada palabra nueva puede consultar el original entero.
 play:
   writing: El texto ruso, que el modelo escribe

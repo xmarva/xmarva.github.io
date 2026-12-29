@@ -100,6 +100,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           convert -version
+      - name: Make small covers 🖼️
+        # The browser takes these WebP copies instead of the PNG covers, which weigh ten times as much
+        run: |
+          sudo apt-get install -y webp
+          bin/cover-webp.sh
       - name: Save the live sitemap 🗺️
         # bin/indexnow.py compares it with the new one to find the pages this deploy adds
         if: github.event_name != 'pull_request'

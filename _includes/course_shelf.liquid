@@ -29,8 +29,9 @@
           {% assign art = post.thumbnail | replace: 'cover.png', 'cover-art.png' %}
           <a href="{{ lesson.url | relative_url }}" aria-label="{{ w.lesson_title }} {{ number }}. {{ lesson.title | smartify | escape }}">
             <span class="cover-plate">
-              <img class="theme-light-only" src="{{ art | replace: '.png', '-light.png' | relative_url }}" alt="" width="1200" height="960" loading="lazy" decoding="async">
-              <img class="theme-dark-only" src="{{ art | relative_url }}" alt="" width="1200" height="960" loading="lazy" decoding="async">
+              {% assign art_light = art | replace: '.png', '-light.png' %}
+              <img class="theme-light-only" {% include cover_srcset.liquid src=art_light sizes="auto, 300px" %} alt="" width="1200" height="960" loading="lazy" decoding="async">
+              <img class="theme-dark-only" {% include cover_srcset.liquid src=art sizes="auto, 300px" %} alt="" width="1200" height="960" loading="lazy" decoding="async">
             </span>
             {{ spine }}
           </a>
