@@ -46,7 +46,7 @@ The form sends me your name, your address and your message. They pass through Cl
 
 ## New articles by email
 
-When you subscribe, your address goes to [Resend](https://resend.com/legal/privacy-policy), the service that delivers the letters. It sends you one that asks you to confirm. After you confirm, it keeps your address and the language you chose. The blog does not track whether you open a letter or follow its link. Every letter has a link to unsubscribe.
+When you subscribe, your address goes to [Resend](https://resend.com/legal/privacy-policy), the service that delivers the letters. It sends you one that asks you to confirm. After you confirm, it keeps your address and the language you chose. Google Analytics learns that someone subscribed, but not the address. The blog does not track whether you open a letter or follow its link. Every letter has a link to unsubscribe.
 
 ## Your data
 

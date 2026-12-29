@@ -35,7 +35,7 @@ El formulario me envía su nombre, su dirección y su mensaje. Pasan por Cloudfl
 
 ## Nuevos artículos por correo
 
-Cuando se suscribe, su dirección llega a [Resend](https://resend.com/legal/privacy-policy), el servicio que entrega los mensajes. Le envía uno para que confirme la suscripción y, una vez confirmada, guarda su dirección y el idioma que eligió. El blog no registra si abre un mensaje ni si sigue su enlace. En cada mensaje hay un enlace para darse de baja.
+Cuando se suscribe, su dirección llega a [Resend](https://resend.com/legal/privacy-policy), el servicio que entrega los mensajes. Le envía uno para que confirme la suscripción y, una vez confirmada, guarda su dirección y el idioma que eligió. Google Analytics sabe que alguien se suscribió, pero no la dirección. El blog no registra si abre un mensaje ni si sigue su enlace. En cada mensaje hay un enlace para darse de baja.
 
 ## Sus datos
 
