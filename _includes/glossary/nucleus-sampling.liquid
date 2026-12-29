@@ -1,0 +1,15 @@
+{%- comment -%}
+  The next token of GPT-2 (124M) after three phrases: the eight likeliest, and how many tokens top-p keeps at every twentieth
+  of p, with the share of the chances they hold. In _data/glossary_play/nucleus-sampling.json.
+{%- endcomment -%}
+<figure class="gl-play gl-nucleus" data-table="{{ site.data.glossary_play['nucleus-sampling'] | jsonify | escape }}">
+  <div class="gl-choose" role="group" lang="en" hidden><button type="button" data-kind="0" aria-pressed="true">Every morning…</button><button type="button" data-kind="1" aria-pressed="false">To be…</button><button type="button" data-kind="2" aria-pressed="false">He looked…</button></div>
+  <p class="gl-asked"><b lang="en"></b><small>GPT-2</small></p>
+  <div class="gl-bars">{% for k in (1..8) %}<p><span lang="en"></span><i><b></b></i><small></small></p>{% endfor %}<p class="is-rest"><span>{{ page.play.other }}</span><i><b></b></i><small></small></p></div>
+  <label class="gl-slide" hidden><span>top-p <b data-is="p"></b></span><input type="range" min="1" max="20" step="1" value="14"></label>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.kept }}</dt><dd data-is="kept"></dd></div>
+    <div><dt>{{ page.play.cut }}</dt><dd data-is="cut"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

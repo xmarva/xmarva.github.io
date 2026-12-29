@@ -1,0 +1,16 @@
+{%- comment -%}
+  Seven texts cut into tokens by the tokenizers of four models. A token that is only a part of a letter is given by its
+  bytes. The pieces and their numbers are in _data/glossary_play/token.json.
+{%- endcomment -%}
+{%- assign data = site.data.glossary_play.token -%}
+<figure class="gl-play gl-token" data-table="{{ data | jsonify | escape }}">
+  <div class="gl-choose" data-for="text" role="group" hidden>{% for k in page.play.order %}<button type="button" data-kind="{{ k }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ page.play.names[forloop.index0] }}</button>{% endfor %}</div>
+  <div class="gl-choose" data-for="by" role="group" hidden>{% for one in data.by %}<button type="button" data-kind="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ one.name }}</button>{% endfor %}</div>
+  <p class="gl-chips" aria-live="polite"></p>
+  <dl class="gl-facts">
+    <div><dt>{{ page.play.tokens }}</dt><dd data-is="tokens"></dd></div>
+    <div><dt>{{ page.play.signs }}</dt><dd data-is="signs"></dd></div>
+    <div><dt>{{ page.play.size }}</dt><dd data-is="size"></dd></div>
+  </dl>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

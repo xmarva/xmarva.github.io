@@ -1,0 +1,82 @@
+{%- comment -%}
+  Seven countries and their capitals: the rows of GPT-2 (124M) for these words, brought down to two numbers (principal components).
+  The words are in the page's front matter (draw); one drawing is for a wide page, the other for a phone.
+{%- endcomment -%}
+{%- assign d = page.draw -%}
+<figure class="gl-play gl-draw gl-draw-embedding-capitals">
+  <svg class="is-wide" viewBox="0 0 636 330" role="img" aria-label="{{ d.label }}">
+    <path d="M128.2 194L480.3 226.5M475.3 223.1L480.3 226.5L474.8 228.9" class="gl-flow gl-thin"/>
+    <circle cx="128.2" cy="194" r="3.5" class="gl-dot"/>
+    <circle cx="485.3" cy="226.5" r="3.5" class="gl-dot is-chosen"/>
+    <text x="119.2" y="198.5" text-anchor="end">Germany</text>
+    <text x="494.3" y="231" text-anchor="start">Berlin</text>
+    <path d="M276.3 179.8L547 191.8M541.9 188.7L547 191.8L541.6 194.4" class="gl-flow gl-thin"/>
+    <circle cx="276.3" cy="179.8" r="3.5" class="gl-dot"/>
+    <circle cx="552" cy="191.8" r="3.5" class="gl-dot is-chosen"/>
+    <text x="267.3" y="184.3" text-anchor="end">Russia</text>
+    <text x="561" y="196.3" text-anchor="start">Moscow</text>
+    <path d="M125.6 156.9L484.6 158.7M479.3 155.8L484.6 158.7L479.3 161.6" class="gl-flow gl-thin"/>
+    <circle cx="125.6" cy="156.9" r="3.5" class="gl-dot"/>
+    <circle cx="489.6" cy="158.7" r="3.5" class="gl-dot is-chosen"/>
+    <text x="116.6" y="161.4" text-anchor="end">France</text>
+    <text x="498.6" y="163.2" text-anchor="start">Paris</text>
+    <path d="M84 122.7L394.8 127.1M389.6 124.1L394.8 127.1L389.5 129.9" class="gl-flow gl-thin"/>
+    <circle cx="84" cy="122.7" r="3.5" class="gl-dot"/>
+    <circle cx="399.8" cy="127.1" r="3.5" class="gl-dot is-chosen"/>
+    <text x="75" y="127.2" text-anchor="end">Spain</text>
+    <text x="408.8" y="131.6" text-anchor="start">Madrid</text>
+    <path d="M232.5 15.5L515.2 12M509.9 9.2L515.2 12L510 14.9" class="gl-flow gl-thin"/>
+    <circle cx="232.5" cy="15.5" r="3.5" class="gl-dot"/>
+    <circle cx="520.2" cy="12" r="3.5" class="gl-dot is-chosen"/>
+    <text x="223.5" y="20" text-anchor="end">Japan</text>
+    <text x="529.2" y="16.5" text-anchor="start">Tokyo</text>
+    <path d="M144.6 295.2L470.4 318M465.3 314.8L470.4 318L464.9 320.5" class="gl-flow gl-thin"/>
+    <circle cx="144.6" cy="295.2" r="3.5" class="gl-dot"/>
+    <circle cx="475.4" cy="318" r="3.5" class="gl-dot is-chosen"/>
+    <text x="135.6" y="299.7" text-anchor="end">Austria</text>
+    <text x="484.4" y="322.5" text-anchor="start">Vienna</text>
+    <path d="M145.9 110.2L488.6 101.3M483.3 98.5L488.6 101.3L483.4 104.3" class="gl-flow gl-thin"/>
+    <circle cx="145.9" cy="110.2" r="3.5" class="gl-dot"/>
+    <circle cx="493.6" cy="101.3" r="3.5" class="gl-dot is-chosen"/>
+    <text x="136.9" y="114.7" text-anchor="end">Britain</text>
+    <text x="502.6" y="105.8" text-anchor="start">London</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 340" role="img" aria-label="{{ d.label }}">
+    <path d="M84.3 200L227.3 233.5M222.9 229.5L227.3 233.5L221.6 235.1" class="gl-flow gl-thin"/>
+    <circle cx="84.3" cy="200" r="3.5" class="gl-dot"/>
+    <circle cx="232.3" cy="233.5" r="3.5" class="gl-dot is-chosen"/>
+    <text x="75.3" y="204.5" text-anchor="end">Germany</text>
+    <text x="241.3" y="238" text-anchor="start">Berlin</text>
+    <path d="M145.7 185.3L255 197.7M250.1 194.2L255 197.7L249.4 199.9" class="gl-flow gl-thin"/>
+    <circle cx="145.7" cy="185.3" r="3.5" class="gl-dot"/>
+    <circle cx="260" cy="197.7" r="3.5" class="gl-dot is-chosen"/>
+    <text x="136.7" y="189.8" text-anchor="end">Russia</text>
+    <text x="269" y="202.2" text-anchor="start">Moscow</text>
+    <path d="M83.3 161.7L229.1 163.5M223.9 160.6L229.1 163.5L223.8 166.3" class="gl-flow gl-thin"/>
+    <circle cx="83.3" cy="161.7" r="3.5" class="gl-dot"/>
+    <circle cx="234.1" cy="163.5" r="3.5" class="gl-dot is-chosen"/>
+    <text x="74.3" y="166.2" text-anchor="end">France</text>
+    <text x="243.1" y="168" text-anchor="start">Paris</text>
+    <path d="M66 126.3L191.9 130.9M186.7 127.8L191.9 130.9L186.5 133.5" class="gl-flow gl-thin"/>
+    <circle cx="66" cy="126.3" r="3.5" class="gl-dot"/>
+    <circle cx="196.9" cy="130.9" r="3.5" class="gl-dot is-chosen"/>
+    <text x="57" y="130.8" text-anchor="end">Spain</text>
+    <text x="205.9" y="135.4" text-anchor="start">Madrid</text>
+    <path d="M127.5 15.6L241.8 12M236.5 9.3L241.8 12L236.7 15" class="gl-flow gl-thin"/>
+    <circle cx="127.5" cy="15.6" r="3.5" class="gl-dot"/>
+    <circle cx="246.8" cy="12" r="3.5" class="gl-dot is-chosen"/>
+    <text x="118.5" y="20.1" text-anchor="end">Japan</text>
+    <text x="255.8" y="16.5" text-anchor="start">Tokyo</text>
+    <path d="M91.1 304.5L223.2 328M218.6 324.2L223.2 328L217.6 329.9" class="gl-flow gl-thin"/>
+    <circle cx="91.1" cy="304.5" r="3.5" class="gl-dot"/>
+    <circle cx="228.2" cy="328" r="3.5" class="gl-dot is-chosen"/>
+    <text x="82.1" y="309" text-anchor="end">Austria</text>
+    <text x="237.2" y="332.5" text-anchor="start">Vienna</text>
+    <path d="M91.7 113.5L230.8 104.2M225.3 101.7L230.8 104.2L225.7 107.4" class="gl-flow gl-thin"/>
+    <circle cx="91.7" cy="113.5" r="3.5" class="gl-dot"/>
+    <circle cx="235.8" cy="104.2" r="3.5" class="gl-dot is-chosen"/>
+    <text x="82.7" y="113" text-anchor="end">Britain</text>
+    <text x="244.8" y="108.7" text-anchor="start">London</text>
+  </svg>
+  <figcaption>{{ d.note }}</figcaption>
+</figure>

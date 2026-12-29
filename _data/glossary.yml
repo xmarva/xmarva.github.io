@@ -19,7 +19,7 @@
         en: Every token looks at the other tokens of its own text.
         ru: Каждый токен оглядывается на другие токены своего же текста.
         es: Cada token mira a los demás tokens de su propio texto.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#4-attention
+      match: { en: "self-attention", ru: "самовнимани\\p{L}+", es: "autoatención|self-attention" }
     - id: cross-attention
       name: { en: Cross-attention, ru: Перекрёстное внимание, es: Atención cruzada }
       also: encoder–decoder attention
@@ -133,7 +133,7 @@
         en: "The piece of text a model reads and writes by, often shorter than a word."
         ru: "Кусочек текста, которым модель читает и пишет. Часто он короче слова."
         es: "El trozo con que el modelo lee y escribe, a menudo más corto que una palabra."
-      lesson: /blog/2026/transformers-from-scratch-01-tokenization/#3-why-not-words-and-why-not-characters
+      match: { en: "tokens?", ru: "токен(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "tokens?" }
     - id: byte-pair-encoding
       name: { en: Byte-pair encoding, ru: BPE, es: BPE }
       also: BPE
@@ -164,7 +164,7 @@
         en: The row of learned numbers that stands for a token inside a model.
         ru: Строка выученных чисел, которой модель заменяет токен.
         es: La fila de números aprendidos con que un modelo representa un token.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#3-from-tokens-to-vectors
+      match: { en: "embeddings?", ru: "эмбеддинг\\p{L}*", es: "embeddings?" }
     - id: positional-encoding
       name: { en: Positional encoding, ru: Позиционное кодирование, es: Codificación posicional }
       also: sinusoidal positional encoding
@@ -206,7 +206,7 @@
         en: A stack of layers in which attention takes turns with a feed-forward network.
         ru: "Стопка слоёв, в которых внимание чередуется с полносвязной сетью."
         es: Una pila de capas donde se turnan la atención y la red feed-forward.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#10-the-whole-model
+      match: { en: "(?-i:transformers?|Transformer)", ru: "трансформер\\p{L}*", es: "(?-i:transformers?|Transformer)" }
     - id: encoder
       name: { en: Encoder, ru: Энкодер, es: Codificador }
       line:
@@ -393,7 +393,7 @@
         en: "Many small steps downhill, and each one makes the error a little smaller."
         ru: "Много мелких шагов под гору, и каждый немного уменьшает ошибку."
         es: "Muchos pasos cuesta abajo, y cada uno reduce un poco el error."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#gradient-descent-and-what-the-learning-rate-does
+      match: { en: "gradient descent", ru: "градиентн\\p{L}+ спуск\\p{L}*", es: "descenso (?:de|por|del) gradiente" }
     - id: backpropagation
       name: { en: Backpropagation, ru: Обратное распространение ошибки, es: Retropropagación }
       also: backprop
@@ -471,7 +471,7 @@
         en: The model learned the textbook by heart and failed the exam.
         ru: Модель вызубрила учебник и провалила экзамен.
         es: El modelo se aprendió el libro de memoria y reprobó el examen.
-      lesson: /blog/2026/ai-crypto-trading/#the-backtest-that-flatters
+      match: { en: "overfit(?:s|ting|ted)?", ru: "переобучени\\p{L}+|переобуч(?:ил|ит)\\p{L}*", es: "sobreajust\\p{L}+|overfitting" }
     - id: ablation
       name: { en: Ablation, ru: Абляция, es: Ablación }
       line:
@@ -669,7 +669,7 @@
         en: Carries several unfinished translations forward and picks the likeliest.
         ru: Ведёт сразу несколько начатых переводов и выбирает самый вероятный.
         es: Avanza con varias traducciones a medias y se queda con la más probable.
-      lesson: /blog/2026/transformers-from-scratch-03-training/#8-decoding-by-search
+      match: { en: "beam search", ru: "лучев\\p{L}+ поиск\\p{L}*|beam search", es: "búsqueda (?:en|por) haz|beam search" }
     - id: nucleus-sampling
       name: { en: Top-p sampling, ru: Сэмплирование top-p, es: Muestreo top-p }
       also: nucleus sampling
@@ -677,7 +677,7 @@
         en: "Picks at random, though only among the likeliest tokens."
         ru: "Выбирает наугад, но только среди самых вероятных токенов."
         es: "Elige al azar, pero solo entre los tokens más probables."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#9-decoding-by-sampling
+      match: { en: "top-p|nucleus sampling", ru: "top-p", es: "top-p|muestreo por núcleo" }
     - id: hallucination
       name: { en: Hallucinations, ru: Галлюцинации, es: Alucinaciones }
       line:

@@ -1,0 +1,11 @@
+{%- comment -%}
+  Forty steps of gradient descent on x⁴/4 − x² + 0.35x, a curve with a deep valley on the left and a shallow one on the
+  right. The place to start and the learning rate are the reader's. Computed in assets/js/glossary.js.
+{%- endcomment -%}
+<figure class="gl-play gl-descent" data-play="{{ page.play | jsonify | escape }}">
+  <svg viewBox="0 0 600 236" aria-hidden="true"><path class="gl-axis" d=""/><path class="gl-shape" d=""/><g></g><circle class="gl-ball" r="7"/></svg>
+  <label class="gl-slide" hidden><span>{{ page.play.rate }} <b data-is="rate"></b></span><input type="range" min="1" max="90" step="1" value="8" data-for="rate"></label>
+  <label class="gl-slide" hidden><span>{{ page.play.start }} <b data-is="start"></b></span><input type="range" min="-22" max="22" step="1" value="-3" data-for="start"></label>
+  <p class="gl-says" aria-live="polite"></p>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

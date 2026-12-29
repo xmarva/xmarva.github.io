@@ -1,0 +1,50 @@
+{%- comment -%}
+  One block of a transformer: two halves, and a way round each of them.
+  The words are in the page's front matter (draw); one drawing is for a wide page, the other for a phone.
+{%- endcomment -%}
+{%- assign d = page.draw -%}
+<figure class="gl-play gl-draw gl-draw-transformer-block">
+  <svg class="is-wide" viewBox="0 0 636 186" role="img" aria-label="{{ d.label }}">
+    <rect x="142" y="18" width="378" height="150" rx="10" class="gl-back"/>
+    <rect x="136" y="24" width="378" height="150" rx="10" class="gl-back"/>
+    <rect x="130" y="30" width="378" height="150" rx="10" class="gl-back"/>
+    <path d="M88 114H164M288 114H332M456 114H542" class="gl-way"/>
+    <path d="M146 114V60Q146 52 154 52H302Q310 52 310 60V102M322 114V60Q322 52 330 52H474Q482 52 482 60V102" class="gl-round"/>
+    <circle cx="310" cy="114" r="9" class="gl-plus"/>
+    <circle cx="482" cy="114" r="9" class="gl-plus"/>
+    <path d="M305.5 114h9M310 109.5v9M477.5 114h9M482 109.5v9" class="gl-way"/>
+    <rect x="164" y="86" width="124" height="56" rx="7" class="gl-a"/>
+    <rect x="332" y="86" width="124" height="56" rx="7" class="gl-b"/>
+    <text x="226" y="111">{{ d.attention }}</text>
+    <text x="226" y="129" class="is-small">{{ d.together }}</text>
+    <text x="394" y="111">{{ d.network }}</text>
+    <text x="394" y="129" class="is-small">{{ d.alone }}</text>
+    <text x="48" y="111">{{ d.words }}</text>
+    <text x="48" y="129" class="is-small">{{ d.vectors }}</text>
+    <text x="594" y="111">{{ d.next }}</text>
+    <text x="594" y="129" class="is-small">{{ d.word }}</text>
+    <text x="320" y="168" class="is-small">{{ d.times }}</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 392" role="img" aria-label="{{ d.label }}">
+    <text x="165" y="14">{{ d.words }}</text>
+    <text x="165" y="31" class="is-small">{{ d.vectors }}</text>
+    <rect x="42" y="56" width="258" height="264" rx="10" class="gl-back"/>
+    <rect x="36" y="62" width="258" height="264" rx="10" class="gl-back"/>
+    <rect x="30" y="68" width="258" height="264" rx="10" class="gl-back"/>
+    <path d="M165 40V98M165 154V214M165 270V350" class="gl-way"/>
+    <path d="M165 84H248Q256 84 256 92V166Q256 174 248 174H177M165 194H248Q256 194 256 202V284Q256 292 248 292H177" class="gl-round"/>
+    <circle cx="165" cy="174" r="9" class="gl-plus"/>
+    <circle cx="165" cy="292" r="9" class="gl-plus"/>
+    <path d="M160.500 174h9M165 169.500v9M160.500 292h9M165 287.500v9" class="gl-way"/>
+    <rect x="97" y="98" width="136" height="56" rx="7" class="gl-a"/>
+    <rect x="97" y="214" width="136" height="56" rx="7" class="gl-b"/>
+    <text x="165" y="123">{{ d.attention }}</text>
+    <text x="165" y="141" class="is-small">{{ d.together }}</text>
+    <text x="165" y="239">{{ d.network }}</text>
+    <text x="165" y="257" class="is-small">{{ d.alone }}</text>
+    <text x="44" y="320" class="is-small" text-anchor="start">{{ d.times }}</text>
+    <text x="165" y="369">{{ d.next }}</text>
+    <text x="165" y="386" class="is-small">{{ d.word }}</text>
+  </svg>
+  <figcaption>{{ d.note }}</figcaption>
+</figure>

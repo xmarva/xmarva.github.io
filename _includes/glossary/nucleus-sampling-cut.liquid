@@ -1,0 +1,91 @@
+{%- comment -%}
+  What top-k 5 and top-p 0.9 keep of GPT-2 (124M) after two phrases: the twelve likeliest tokens of each.
+  The words are in the page's front matter (draw); one drawing is for a wide page, the other for a phone.
+{%- endcomment -%}
+{%- assign d = page.draw -%}
+{%- assign dot = '.' -%}{%- assign pct = '%' -%}
+{%- if page.lang == 'ru' or page.lang == 'es' -%}{%- assign dot = ',' -%}{%- endif -%}
+{%- if page.lang == 'ru' -%}{%- assign pct = '&nbsp;%' -%}{%- endif -%}
+<figure class="gl-play gl-draw gl-draw-nucleus-sampling-cut">
+  <svg class="is-wide" viewBox="0 0 636 186" role="img" aria-label="{{ d.label }}">
+    <text x="0" y="13" class="is-code" text-anchor="start">{{ d.hamlet }}</text>
+    <rect x="2" y="56.1" width="20.2" height="103.9" rx="2" class="gl-in"/>
+    <rect x="26.2" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="50.3" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="74.5" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="98.7" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="122.8" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="147" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="171.2" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="195.3" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="219.5" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="243.7" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="267.8" y="158.4" width="20.2" height="1.6" rx="2" class="gl-out-bar"/>
+    <path d="M0 160.5L290 160.5" class="gl-grid"/>
+    <text x="2" y="177" class="is-small" text-anchor="start">be {{ '96' | replace: '.', dot }}{{ pct }}</text>
+    <path d="M120.8 40L120.8 166" class="gl-round"/>
+    <text x="127.8" y="52" class="is-small" text-anchor="start">top-k 5</text>
+    <path d="M24.2 40L24.2 166" class="gl-flow gl-thin"/>
+    <text x="31.2" y="72" class="is-label" text-anchor="start">top-p {{ '0.9' | replace: '.', dot }}</text>
+    <text x="346" y="13" class="is-code" text-anchor="start">{{ d.cup }}</text>
+    <rect x="348" y="109.8" width="20.2" height="50.2" rx="2" class="gl-in"/>
+    <rect x="372.2" y="139.2" width="20.2" height="20.8" rx="2" class="gl-in"/>
+    <rect x="396.3" y="155.1" width="20.2" height="4.9" rx="2" class="gl-in"/>
+    <rect x="420.5" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="444.7" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="468.8" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="493" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="517.2" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="541.3" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="565.5" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="589.7" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <rect x="613.8" y="158.4" width="20.2" height="1.6" rx="2" class="gl-in"/>
+    <path d="M346 160.5L636 160.5" class="gl-grid"/>
+    <text x="348" y="177" class="is-small" text-anchor="start">coffee {{ '47' | replace: '.', dot }}{{ pct }}</text>
+    <path d="M466.8 40L466.8 166" class="gl-round"/>
+    <text x="473.8" y="52" class="is-small" text-anchor="start">top-k 5</text>
+    <path d="M515.2 134L636 134M630.7 131.1L636 134L630.7 136.9" class="gl-flow gl-thin"/>
+    <text x="636" y="124" class="is-label" text-anchor="end">top-p {{ '0.9' | replace: '.', dot }}, {{ d.far }}</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 374" role="img" aria-label="{{ d.label }}">
+    <text x="0" y="13" class="is-code" text-anchor="start">{{ d.hamlet }}</text>
+    <rect x="2" y="55.9" width="23.5" height="98.1" rx="2" class="gl-in"/>
+    <rect x="29.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="57" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="84.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="112" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="139.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="167" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="194.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="222" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="249.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="277" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <rect x="304.5" y="152.4" width="23.5" height="1.6" rx="2" class="gl-out-bar"/>
+    <path d="M0 154.5L330 154.5" class="gl-grid"/>
+    <text x="2" y="171" class="is-small" text-anchor="start">be {{ '96' | replace: '.', dot }}{{ pct }}</text>
+    <path d="M137.5 40L137.5 160" class="gl-round"/>
+    <text x="144.5" y="52" class="is-small" text-anchor="start">top-k 5</text>
+    <path d="M27.5 40L27.5 160" class="gl-flow gl-thin"/>
+    <text x="34.5" y="72" class="is-label" text-anchor="start">top-p {{ '0.9' | replace: '.', dot }}</text>
+    <text x="0" y="207" class="is-code" text-anchor="start">{{ d.cup }}</text>
+    <rect x="2" y="300.5" width="23.5" height="47.5" rx="2" class="gl-in"/>
+    <rect x="29.5" y="328.3" width="23.5" height="19.7" rx="2" class="gl-in"/>
+    <rect x="57" y="343.3" width="23.5" height="4.7" rx="2" class="gl-in"/>
+    <rect x="84.5" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="112" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="139.5" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="167" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="194.5" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="222" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="249.5" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="277" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <rect x="304.5" y="346.4" width="23.5" height="1.6" rx="2" class="gl-in"/>
+    <path d="M0 348.5L330 348.5" class="gl-grid"/>
+    <text x="2" y="365" class="is-small" text-anchor="start">coffee {{ '47' | replace: '.', dot }}{{ pct }}</text>
+    <path d="M137.5 234L137.5 354" class="gl-round"/>
+    <text x="144.5" y="246" class="is-small" text-anchor="start">top-k 5</text>
+    <path d="M192.5 322L330 322M324.7 319.1L330 322L324.7 324.9" class="gl-flow gl-thin"/>
+    <text x="330" y="312" class="is-label" text-anchor="end">top-p {{ '0.9' | replace: '.', dot }}, {{ d.far }}</text>
+  </svg>
+  <figcaption>{{ d.note }}</figcaption>
+</figure>

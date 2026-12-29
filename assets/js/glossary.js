@@ -1696,4 +1696,257 @@
     });
     show(figure, ".gl-slide", ".gl-buttons");
   });
+
+  // ---- shared by the pictures of the fifth batch
+  const barsTo = (rows, items, digits) =>
+    rows.forEach(function (row, k) {
+      const [name, share, className] = items[k] || ["", 0];
+      row.className = className || "";
+      row.querySelector("span").textContent = name;
+      row.querySelector("b").style.width = share + "%";
+      row.querySelector("small").textContent = digits === undefined ? percent(share, share < 9.5 && share >= 0.05 ? 1 : 0) : number(share / 100, digits);
+    });
+
+  // ---- a transformer: what GPT-2 would say after each of its blocks
+  document.querySelectorAll(".gl-lens").forEach(function (figure) {
+    const data = load(figure);
+    const words = play(figure);
+    const rows = all(figure, ".gl-bars p");
+    const slider = on(figure, "input");
+    let kind = 0;
+
+    const update = function () {
+      const block = Number(slider.value);
+      barsTo(rows, data[kind].blocks[block - 1]);
+      on(figure, ".gl-asked b").textContent = data[kind].text + "…";
+      on(figure, ".gl-says").textContent = words.says[kind].filter((one) => one.from <= block).pop().text;
+      tell(figure, "block", number(block));
+    };
+
+    choice(figure, function (one) {
+      kind = Number(one.kind);
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
+
+  // ---- self-attention: the chosen word and the words it looks at
+  document.querySelectorAll(".gl-self").forEach(function (figure) {
+    const data = load(figure);
+    const words = play(figure);
+    const rows = all(figure, ".gl-bars p");
+    const line = on(figure, ".gl-chips");
+    let kind = 0;
+
+    const look = function (from) {
+      const one = data[kind];
+      const shares = one.a[from];
+      Array.from(line.children).forEach(function (word, k) {
+        word.style.setProperty("--share", Math.min(75, shares[k] * 1.4) + "%");
+        word.setAttribute("aria-pressed", k === from);
+      });
+      const best = one.words.map((word, k) => [word.replace(".", ""), shares[k]]).sort((a, b) => b[1] - a[1]);
+      barsTo(rows, best);
+      on(figure, ".gl-says").textContent = one.words[from] === "it" ? words.says[kind] : fill(words.other, { word: one.words[from].replace(".", "") });
+    };
+
+    choice(figure, function (chosen) {
+      kind = Number(chosen.kind);
+      line.replaceChildren(
+        ...data[kind].words.map(function (word, k) {
+          const button = make("button", word);
+          button.type = "button";
+          button.addEventListener("click", () => look(k));
+          return button;
+        })
+      );
+      look(data[kind].words.indexOf("it"));
+    });
+  });
+
+  // ---- tokens: one text as four models see it
+  document.querySelectorAll(".gl-token").forEach(function (figure) {
+    const data = load(figure);
+    const chosen = {};
+
+    chosenIn(figure, function (what, kind) {
+      chosen[what] = Number(kind);
+      if (chosen.text === undefined || chosen.by === undefined) return;
+      const model = data.by[chosen.by];
+      const [pieces, ids] = model.texts[chosen.text];
+      on(figure, ".gl-chips").replaceChildren(
+        ...pieces.map(function (piece, k) {
+          const chip = make("span", "", Array.isArray(piece) ? "is-bytes" : "");
+          chip.append(make("b", Array.isArray(piece) ? piece.join(" ") : piece.replace(/ /g, "␣")), make("small", String(ids[k])));
+          return chip;
+        })
+      );
+      tell(figure, "tokens", number(pieces.length));
+      tell(figure, "signs", number(Array.from(data.texts[chosen.text]).length / pieces.length, 1));
+      tell(figure, "size", number(1000 * Math.round(model.size / 1000)));
+    });
+  });
+
+  // ---- embeddings: a map of words, and the nearest ones to the chosen
+  document.querySelectorAll(".gl-stars").forEach(function (figure) {
+    const near = load(figure);
+    const words = all(figure, ".gl-sky button");
+    const sky = on(figure, ".gl-sky svg");
+    const rows = all(figure, ".gl-bars p");
+    let chosen = words.findIndex((word) => word.classList.contains("is-on"));
+
+    const choose = function (k) {
+      chosen = k;
+      const box = sky.getBoundingClientRect();
+      const place = function (word) {
+        const one = word.getBoundingClientRect();
+        return [(100 * (one.left + one.width / 2 - box.left)) / box.width, (100 * (one.top + one.height / 2 - box.top)) / box.height];
+      };
+      const [x1, y1] = place(words[k]);
+      const close = near[k].map((one) => one[0]);
+      words.forEach(function (word, n) {
+        word.classList.toggle("is-on", n === k);
+        word.classList.toggle("is-near", close.includes(n));
+        word.setAttribute("aria-pressed", n === k);
+      });
+      sky.replaceChildren(
+        ...close.map(function (n) {
+          const [x2, y2] = place(words[n]);
+          return svg("path", { d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}` });
+        })
+      );
+      barsTo(rows, near[k].map(([n, close]) => [words[n].textContent, 100 * close]), 2);
+      tell(figure, "word", words[k].textContent);
+    };
+
+    words.forEach((word, k) => word.addEventListener("click", () => choose(k)));
+    window.addEventListener("resize", () => choose(chosen));
+    choose(chosen);
+  });
+
+  // ---- gradient descent: forty steps over two valleys
+  document.querySelectorAll(".gl-descent").forEach(function (figure) {
+    const words = play(figure);
+    const sliders = all(figure, "input");
+    const height = (x) => x ** 4 / 4 - x * x + 0.35 * x;
+    const slope = (x) => x ** 3 - 2 * x + 0.35;
+    const place = (x) => [300 + 125 * x, 212 - 50 * (height(x) + 1.6)];
+    const curve = Array.from({ length: 121 }, (_, k) => place((k - 60) / 25).map((one) => one.toFixed(1)).join(" "));
+    on(figure, ".gl-shape").setAttribute("d", "M" + curve.join("L"));
+    on(figure, ".gl-axis").setAttribute("d", "M0 224H600");
+
+    const ending = function (path, rate) {
+      const last = path[path.length - 1];
+      if (Math.abs(last) > 3) return ["away", path.length - 1];
+      const there = path.findIndex((_, k) => path.slice(k).every((x) => Math.abs(slope(x)) < 0.03));
+      if (there >= 0) return [last < 0 ? "deep" : last > 1 ? "shallow" : "top", there];
+      return [rate > 30 || slope(last) * slope(path[path.length - 2]) < 0 ? "jumps" : "walks", 40];
+    };
+
+    const update = function () {
+      const [rate, start] = sliders.map((slider) => Number(slider.value));
+      const path = [start / 10];
+      while (path.length < 41 && Math.abs(path[path.length - 1]) < 3) path.push(path[path.length - 1] - (rate / 100) * slope(path[path.length - 1]));
+      const seen = path.filter((x) => Math.abs(x) <= 2.4).map(place);
+      const [end, steps] = ending(path, rate);
+      on(figure, "g").replaceChildren(
+        svg("path", { d: "M" + seen.map((one) => one.map((part) => part.toFixed(1)).join(" ")).join("L") }),
+        ...seen.map(([cx, cy], k) => svg("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: k ? 3 : 4.5 }))
+      );
+      const ball = on(figure, ".gl-ball");
+      const [cx, cy] = seen[seen.length - 1];
+      ball.setAttribute("cx", cx);
+      ball.setAttribute("cy", cy);
+      ball.classList.toggle("is-away", end === "away");
+      tell(figure, "rate", number(rate / 100, 2));
+      tell(figure, "start", (start < 0 ? "\u2212" : "") + number(Math.abs(start) / 10, 1));
+      on(figure, ".gl-says").textContent = fill(words[end], { steps: number(steps) });
+    };
+
+    sliders.forEach((slider) => slider.addEventListener("input", update));
+    show(figure, ".gl-slide");
+    update();
+  });
+
+  // ---- overfitting: a curve that bends more and more
+  document.querySelectorAll(".gl-fit").forEach(function (figure) {
+    const data = load(figure);
+    const words = play(figure);
+    const slider = on(figure, "input");
+
+    const update = function () {
+      const degree = Number(slider.value);
+      const one = data[degree - 1];
+      on(figure, ".gl-shape").setAttribute("d", one.path);
+      tell(figure, "degree", number(degree));
+      tell(figure, "seen", number(one.seen, 2));
+      tell(figure, "unseen", number(one.new, one.new > 100 ? 0 : 2));
+      on(figure, ".gl-says").textContent = words.says[degree < 3 ? 0 : degree < 8 ? 1 : degree < 10 ? 2 : 3];
+    };
+
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+    update();
+  });
+
+  // ---- top-p: which tokens stay and how the chances are shared out again
+  document.querySelectorAll(".gl-nucleus").forEach(function (figure) {
+    const data = load(figure);
+    const rows = all(figure, ".gl-bars p");
+    const slider = on(figure, "input");
+    let kind = 0;
+
+    const update = function () {
+      const one = data[kind];
+      const k = Number(slider.value) - 1;
+      const [count, mass] = [one.count[k], one.mass[k]];
+      const items = one.top.map(([name, share], n) => [name, n < count ? (100 * share) / mass : 0, n < count ? "" : "is-out"]);
+      const rest = count > 8 ? 100 - items.reduce((sum, item) => sum + item[1], 0) : 0;
+      barsTo(rows, items.concat([[on(rows[8], "span").textContent, rest, count > 8 ? "is-rest" : "is-rest is-out"]]));
+      on(figure, ".gl-asked b").textContent = one.text + "…";
+      tell(figure, "p", number((k + 1) / 20, 2));
+      tell(figure, "kept", number(count));
+      tell(figure, "cut", number(50257 - count));
+    };
+
+    choice(figure, function (one) {
+      kind = Number(one.kind);
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
+
+  // ---- beam search: the candidates of a step and the ones that stay
+  document.querySelectorAll(".gl-beam").forEach(function (figure) {
+    const data = load(figure);
+    const slider = on(figure, "input");
+    const chosen = {};
+
+    const update = function () {
+      if (chosen.text === undefined || chosen.width === undefined) return;
+      const one = data[chosen.text];
+      const step = Number(slider.value);
+      const visible = (text) => text.replace(/\n/g, "↵");
+      on(figure, ".gl-paths").style.setProperty("--rows", 3 * chosen.width);
+      on(figure, ".gl-paths").replaceChildren(
+        ...one.width[chosen.width][step - 1].map(function ([before, token, share, kept]) {
+          const line = make("li", "", kept ? "is-on" : "");
+          const text = make("span", one.text + visible(before));
+          text.append(make("b", visible(token)));
+          line.append(text, make("small", percent(share, share < 0.0995 ? 3 : share < 0.995 ? 2 : 1)));
+          return line;
+        })
+      );
+      tell(figure, "step", number(step));
+    };
+
+    chosenIn(figure, function (what, kind) {
+      chosen[what] = Number(kind);
+      update();
+    });
+    slider.addEventListener("input", update);
+    show(figure, ".gl-slide");
+  });
 })();
