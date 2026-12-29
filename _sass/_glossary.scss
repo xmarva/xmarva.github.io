@@ -361,42 +361,12 @@ html[data-theme="dark"] {
     overflow-y: hidden;
   }
 
-  .highlight,
-  .highlight pre {
-    background: var(--global-code-bg-color);
-  }
-
-  .highlight .nn {
-    color: inherit;
-  }
-
-  .highlight span {
-    text-decoration: none;
-  }
-
-  div.highlighter-rouge {
-    margin: 0;
-  }
-
-  > p + div.highlighter-rouge {
-    margin-top: 0.7rem;
-  }
-
-  > table + div.highlighter-rouge,
-  > .bootstrap-table + div.highlighter-rouge {
-    margin-top: 1.4rem;
-  }
-
+  // code looks as in the posts (_blog.scss, _design.scss); what it printed keeps close to it
   .gl-out {
-    margin: 0.7rem 0 1.1rem;
-    padding: 0 0 0 1rem;
-    border: 0;
-    border-left: 2px solid var(--g-line);
-    border-radius: 0;
-    background: none;
-    color: var(--g-muted);
-    font-size: 0.84rem;
-    line-height: 1.7;
+    margin: -0.25rem 0 1.25rem;
+    padding: 0.35rem 0 0.35rem 1rem;
+    color: var(--global-text-color);
+    font-size: 0.85rem;
 
     code {
       padding: 0;
@@ -434,6 +404,24 @@ html[data-theme="dark"] {
     td:last-child,
     th:last-child {
       padding-right: 0;
+    }
+
+    @media (max-width: 576px) {
+      font-size: 0.86rem;
+
+      th,
+      td {
+        padding-right: 0.7rem;
+      }
+
+      code {
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: 0.92em;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
   }
 
@@ -2799,7 +2787,8 @@ html[data-theme="dark"] .gl-digits canvas {
 }
 
 // ---------------------------------------------------------------- a term in a lesson and its card
-#markdown-content a.gl-word {
+#markdown-content a.gl-word,
+.gl-term a.gl-word {
   color: inherit;
   text-decoration: underline dotted;
   text-decoration-color: var(--global-theme-color);
@@ -3678,5 +3667,122 @@ html[data-theme="dark"] .gl-digits canvas {
 
   .gl-token .gl-chips {
     min-height: 13rem;
+  }
+}
+
+// ---- quiet pictures (_includes/glossary/still.liquid): bars, cells and strips of layers
+.gl .gl-still {
+  .gl-bars {
+    margin-top: 0;
+
+    p {
+      grid-template-columns: minmax(5.4rem, 9rem) 1fr 4.6rem;
+    }
+
+    span {
+      white-space: normal;
+    }
+  }
+
+  .gl-cells {
+    display: grid;
+    gap: 4px;
+    font-size: 0.84rem;
+    line-height: 1.3;
+
+    p {
+      display: grid;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    span {
+      color: var(--g-muted);
+    }
+
+    i {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 4px;
+    }
+
+    b {
+      display: grid;
+      place-items: center;
+      min-height: 2.1rem;
+      padding: 0.2rem;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--g-ink) 5%, transparent);
+      font-weight: 400;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .is-on {
+      background: color-mix(in srgb, var(--gl-chosen) 26%, transparent);
+    }
+  }
+
+  .has-names p {
+    grid-template-columns: 5.4rem 1fr;
+  }
+
+  .has-names b {
+    min-height: 1.35rem;
+  }
+
+  .has-names .is-on {
+    background: color-mix(in srgb, var(--gl-chosen) 70%, transparent);
+  }
+
+  .is-thin {
+    gap: 0.6rem;
+
+    p {
+      grid-template-columns: 6.2rem 1fr;
+    }
+
+    i {
+      gap: 2px;
+    }
+
+    b {
+      min-height: 1.5rem;
+      padding: 0;
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--g-ink) 10%, transparent);
+    }
+
+    .is-on {
+      background: var(--gl-chosen);
+    }
+  }
+
+  @media (max-width: 576px) {
+    .gl-bars p {
+      grid-template-columns: 6.2rem 1fr 3.8rem;
+    }
+
+    .gl-cells {
+      font-size: 0.74rem;
+
+      i {
+        gap: 3px;
+      }
+    }
+
+    .has-names p {
+      grid-template-columns: 4.6rem 1fr;
+    }
+
+    .is-thin p {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .is-thin i {
+      gap: 1px;
+    }
   }
 }

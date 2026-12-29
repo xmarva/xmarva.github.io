@@ -6,16 +6,16 @@ title: Muon
 aka: Muon optimizer, MomentUm Orthogonalized by Newton–Schulz
 seo_title: Optimizador Muon, en qué se distingue de AdamW
 seo_description: "Cómo Muon iguala las direcciones del gradiente y por qué lo usan en lugar de AdamW. Un gradiente real de GPT-2 en ocho pasos y código en PyTorch."
-answer: En la actualización de una matriz grande unas pocas direcciones suelen gritar y a las demás no se las oye. Antes de cada paso Muon iguala su fuerza, y el modelo aprende por todas a la vez.
+answer: Muon es un optimizador, es decir, una regla con la que se cambian los pesos del modelo durante el entrenamiento. La corrección de una matriz grande de pesos se puede descomponer en cientos de direcciones, y casi toda su fuerza suele recaer en unas pocas. Antes de cada paso del entrenamiento, Muon iguala la fuerza de las direcciones, y el modelo aprende por todas a la vez.
 play:
   loud: direcciones fuertes
-  quiet: calladas
+  quiet: débiles
   steps: Pasos de igualación
-  share: Las diez direcciones más fuertes de 768 se llevan
-  note: La altura de la columna es la fuerza de una dirección, y se muestra una de cada veinticinco. La matriz es real, un gradiente de la sexta capa de GPT-2 con un fragmento de un artículo de este blog. El propio Muon da cinco pasos.
+  share: Parte de la fuerza en las diez direcciones más fuertes de 768
+  note: La altura de la columna es la fuerza de una dirección, y se muestra una de cada veinticinco. La matriz es real. Es un gradiente de la sexta capa de GPT-2, es decir, la corrección de sus pesos, calculada con un fragmento de un artículo de este blog. El propio Muon repite la igualación cinco veces.
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
-    why: "Adam con calentamiento, con el que aprende el traductor del primer curso"
+    why: "Cómo aprende con Adam el modelo traductor del curso, con pasos que al principio crecen"
 sources:
   - "Jordan, K. (2024). [Muon: an optimizer for hidden layers in neural networks](https://kellerjordan.github.io/posts/muon/)."
   - "Liu, J., Su, J., Yao, X., et al. (2025). [Muon is scalable for LLM training](https://arxiv.org/abs/2502.16982). arXiv."
@@ -24,7 +24,7 @@ sources:
 near: [adam, svd, gradient-descent, learning-rate]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-muon.png
 og_image_alt: Optimizador Muon, en qué se distingue de AdamW
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/muon.liquid %}
@@ -33,7 +33,7 @@ last_modified_at: 2026-12-28
 
 $$X \leftarrow a\,X - b\,X X^{\top} X + c\,(X X^{\top})^2 X$$
 
-Aquí $$a = 3{,}4445$$, $$b = 4{,}7750$$ y $$c = 2{,}0315$$. Si esto se repite unas veces, las direcciones fuertes casi no cambian y las débiles crecen hasta alcanzarlas. Nadie espera una igualdad exacta. Solo hacen falta multiplicaciones de matrices, y una GPU las hace rápido.
+Aquí $$a = 3{,}4445$$, $$b = 4{,}7750$$ y $$c = 2{,}0315$$. El signo ⊤ significa que las filas de la tabla se convirtieron en columnas. $$X$$ es la matriz de la corrección dividida por su longitud, es decir, por la raíz de la suma de los cuadrados de todos sus números. Si la fórmula se aplica varias veces seguidas, las direcciones fuertes casi no cambian y las débiles crecen hasta casi alcanzarlas. Las fuerzas quedan iguales solo de forma aproximada, y con eso basta. En la fórmula solo hay multiplicaciones de matrices, y una GPU las hace rápido.
 
 ```python
 import torch
@@ -63,16 +63,16 @@ El gradiente se apoyaba casi por completo en diez direcciones de 768. Después d
 
 ## AdamW {#adamw}
 
-Adam lleva la cuenta de cada peso por separado y da un paso más largo a los que se movieron poco. AdamW además tira un poco de todos los pesos hacia cero, y lo hace aparte del gradiente, para que una cosa no estorbe a la otra. Sigue siendo la opción por defecto casi en todas partes.
+Adam es el optimizador más habitual. De cada peso guarda dos números sobre cómo ha cambiado antes. Los pesos que cambiaron poco los mueve más. AdamW además acerca un poco todos los pesos a cero en cada paso. Esa reducción la calcula aparte de la corrección que da el gradiente. Sigue siendo la opción por defecto casi en todas partes.
 
 | | AdamW | Muon |
 |---|---|---|
 | Qué mira | cada peso por separado | la matriz entera |
-| Qué recuerda | dos números por peso | un número por peso |
+| Cuántos números guarda de cada peso | dos | uno |
 | Qué entrena | todo | las matrices dentro de las capas |
 
-Los embeddings, las normalizaciones y la capa de salida suelen quedar para AdamW, y los dos trabajan juntos.
+Los [embeddings](/glossary/embedding/), las capas de normalización y la capa de salida suelen entrenarse con AdamW, y las matrices de dentro de las capas, con Muon. Así los dos optimizadores trabajan en un mismo modelo.
 
 ## Quién entrena con él
 
-Keller Jordan describió Muon en diciembre de 2024, cuando batía récords de velocidad con un GPT pequeño. En febrero de 2025 Moonshot mostró que también sirve para modelos grandes y que gasta cerca de la mitad del cómputo de AdamW. Después se entrenó así Kimi K2, con un billón de parámetros.
+Keller Jordan describió Muon en diciembre de 2024, cuando batía récords de velocidad en el entrenamiento de un GPT pequeño. En febrero de 2025 la empresa Moonshot mostró que también sirve para modelos grandes y que gasta cerca de la mitad del cómputo de AdamW. Después se entrenó así Kimi K2, con un billón de parámetros.

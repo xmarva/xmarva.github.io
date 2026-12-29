@@ -3,10 +3,10 @@ layout: term
 permalink: /glossary/rlhf/
 term: rlhf
 title: RLHF and DPO
-aka: Reinforcement learning from human feedback
+aka: Reinforcement learning from human feedback and direct preference optimization
 seo_title: RLHF and DPO, learning from human preferences
 seo_description: "How RLHF works, what a reward model is and how DPO differs. The losses in PyTorch, what Ziegler et al. (2019) and InstructGPT found, and a reward model to try."
-answer: RLHF teaches a model people’s taste. They are shown two answers to one question and choose the better, and the model gets used to writing what gets chosen. DPO does the same by a shorter road, without a separate reward model.
+answer: RLHF teaches a model people’s taste. They are shown two answers to one question and choose the better, and the model gets used to writing what gets chosen. First a reward model learns from these choices to give scores to answers, and then the language model learns to earn higher scores. DPO does without it and trains the language model directly on pairs of answers.
 play:
   question: Why is the sky blue?
   pieces:
@@ -18,7 +18,7 @@ play:
   first: That is your first choice. Before it the model knew nothing about you.
   even: Here the model could only guess, the chances were even.
   right: "The model expected this, with a probability of {n}."
-  wrong: "A surprise. The model gave this choice {n}."
+  wrong: "A surprise. The model gave this choice a probability of {n}."
   done: The model is ready. Of the eight possible answers it would pick this one for you.
   best: The best, in its view
   worst: The worst
@@ -39,7 +39,7 @@ sources:
 near: [lora, prompt-tuning, beam-search, qlora]
 og_image: https://modelsofmind.com/assets/img/glossary/card-rlhf.png
 og_image_alt: RLHF and DPO, learning from human preferences
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/rlhf.liquid %}
@@ -49,13 +49,13 @@ last_modified_at: 2026-12-28
 1. Take a model that can already answer and ask it for several answers to every question.
 2. People compare the answers in pairs. For Llama 2, 1,418,091 such comparisons were collected.
 3. A reward model is trained on the comparisons. It reads an answer and gives it a score.
-4. The language model is trained further by reinforcement learning so that its scores go up, and is kept from drifting far from its former self.
+4. The language model is trained further by reinforcement learning. It writes answers, gets scores for them and changes so that the scores go up. Care is taken that its answers don’t become too different from those of the original model.
 
 ## How a choice becomes a score
 
 $$P(a \text{ beats } b) = \sigma\big(r(a) - r(b)\big) \qquad L = -\log \sigma\big(r(a) - r(b)\big)$$
 
-Here $$r$$ is the score of an answer and $$\sigma$$ the sigmoid. Only the difference matters, and the larger it is, the surer the prediction. Ralph Bradley and Milton Terry came up with this in 1952, long before computers had opinions.
+Here $$a$$ and $$b$$ are two answers, $$r$$ is the score of an answer and $$P$$ the probability that a person chooses the first. The sigmoid $$\sigma$$ turns any number into a probability between 0 and 1. $$L$$ is the loss, which training brings down. Only the difference matters, and the larger it is, the surer the prediction. Ralph Bradley and Milton Terry came up with this in 1952, long before computers had opinions.
 
 ## RLHF vs DPO
 
@@ -63,7 +63,7 @@ Here $$r$$ is the score of an answer and $$\sigma$$ the sigmoid. Only the differ
 |---|---|---|
 | Data | comparisons of answers | the same comparisons |
 | Reward model | trained separately | not needed |
-| How the language model learns | writes new answers and gets scores for them | reads ready pairs, as in ordinary training |
+| How the language model learns | writes new answers and gets scores for them | reads ready-made pairs, as in ordinary training |
 | Examples | InstructGPT, Llama 2-Chat | TinyLlama-Chat |
 
 ```python
@@ -93,13 +93,15 @@ tensor(1.7014)
 tensor(0.6931)
 tensor(0.2410)</code></pre>
 
-The better the reward model has guessed the person’s choice, the smaller the loss. In DPO it starts at $$\log 2 \approx 0.6931$$, because the model and its frozen copy are still the same.
+The first two numbers are the loss of the reward model. When its scores agree with the person’s choice, the loss is 0.2014, and when they don’t, 1.7014.
+
+The last two numbers are the loss of DPO. This method compares the model being trained with a copy whose weights stay fixed. Before the first step they are the same, and the loss is $$\log 2 \approx 0.6931$$. When the better answer becomes likelier for the model, the loss falls, here to 0.2410.
 
 ## What the first papers showed
 
 - **Christiano et al., 2017.** A program learned to play Atari games and to move simulated robots from comparisons of short clips. People looked at less than one percent of what it did.
-- **Ziegler et al., 2019, Fine-Tuning Language Models from Human Preferences.** The same method was applied to a language model. To change the style of a story 5,000 comparisons were enough, and people preferred the new model to the original 86% of the time. Summaries took 60,000, and the model took to copying whole sentences.
-- **InstructGPT, 2022.** People liked the answers of a model with 1.3 billion parameters better than those of GPT-3, which has 175 billion.
+- **Ziegler et al., 2019, Fine-Tuning Language Models from Human Preferences.** The same method was applied to a language model. To change the style of a story 5,000 comparisons were enough, and people preferred the new model to the original 86% of the time. Summaries needed 60,000, and there the model fell into the habit of copying whole sentences.
+- **InstructGPT, 2022.** This is the name of models trained further on people’s preferences. People liked the answers of such a model with 1.3 billion parameters better than those of GPT-3, which has 175 billion.
 
 ## How often people disagree
 

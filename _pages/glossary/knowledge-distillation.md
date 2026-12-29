@@ -6,7 +6,7 @@ title: Knowledge distillation
 aka: Model distillation, teacher and student
 seo_title: Knowledge distillation, a large model teaches a small one
 seo_description: "Why a teacher’s doubts are worth more than right answers. Digits a neural network hesitates over, the formula with a temperature and a test on 100 examples."
-answer: A small model is trained to repeat after a large one, with all its doubts. A label only says “this is a three”. The teacher says “this is a three, but very much like an eight”, and there is far more to learn from that.
+answer: A small model is trained to repeat after a large one, with all its doubts. Take a network that recognises handwritten digits. In the training data a picture comes only with the right answer, the label “this is a three”. The teacher, which is the large model, says “this is a three, but very much like an eight”, and there is far more to learn from that.
 play:
   digit: Digit
   temperature: Temperature
@@ -24,7 +24,7 @@ sources:
 near: [softmax, label-smoothing, cross-entropy, quantization]
 og_image: https://modelsofmind.com/assets/img/glossary/card-knowledge-distillation.png
 og_image_alt: Knowledge distillation, a large model teaches a small one
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/knowledge-distillation.liquid %}
@@ -33,7 +33,7 @@ last_modified_at: 2026-12-28
 
 $$L = \alpha\, T^2\, \text{KL}\big(p^{T} \,\|\, q^{T}\big) + (1 - \alpha)\, \text{CE}(y, q)$$
 
-Here $$p$$ is the teacher’s answer, $$q$$ the student’s, and $$y$$ the label. The temperature $$T$$ brings the probabilities closer together, and small doubts become visible. The factor $$T^2$$ gives the gradient its former size back.
+Here $$L$$ is the loss that training brings down, $$p$$ holds the teacher’s probabilities, $$q$$ the student’s, and $$y$$ is the label. KL shows how far the student is from the teacher, CE how wrong it is about the label, and $$\alpha$$ decides which of the two matters more. The temperature $$T$$ brings the probabilities closer together, and small doubts become visible. The $$T$$ written above means that the probabilities were computed at this temperature. A high temperature makes the [gradient](/glossary/gradient-descent/) smaller, and the factor $$T^2$$ gives it its former size back.
 
 ```python
 import torch
@@ -56,7 +56,9 @@ print(loss(torch.zeros(1, 10), teacher[None], torch.tensor([3])))    # a student
 4 [0.004, 0.004, 0.052, 0.432, 0.002, 0.005, 0.004, 0.023, 0.417, 0.058]
 tensor(9.6961)</code></pre>
 
-## How much it gives
+The brackets hold the probabilities of the ten digits, from zero to nine. At temperature 1 only the three and the eight can be seen. At temperature 4 you can see that the digit also looks a little like a two and a nine. The last number is the error of a student that knows nothing yet.
+
+## How much it helps
 
 We took a hundred digits and a tiny student with 610 parameters. The teacher is 157 times larger. These are averages over twenty runs.
 
@@ -70,4 +72,4 @@ The examples were the same, and so were the starting weights. The second student
 
 ## How it is done with language models
 
-Often the teacher’s probabilities are out of reach, and the student learns from its texts. The teacher writes solutions, and the small model repeats them. This is how DeepSeek passed the reasoning of R1 on to smaller Qwen and Llama models. The name “distillation” was given by Geoffrey Hinton and his colleagues in 2015, and the idea itself was tried back in 2006.
+Often the teacher’s probabilities are out of reach, and the student learns from its texts. The teacher writes solutions, and the small model repeats them. This is how the company DeepSeek passed the reasoning of its large model R1 on to smaller Qwen and Llama models. The name “distillation” was given by Geoffrey Hinton and his colleagues in 2015, and the idea itself was tried back in 2006.

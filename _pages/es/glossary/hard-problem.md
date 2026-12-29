@@ -11,7 +11,7 @@ play:
   ask: "¿Por qué el trabajo del cerebro se siente por dentro? ¿Qué respuesta le resulta más cercana?"
   start: Presione una respuesta y sabrá cómo se llama su postura y cuántos la comparten.
   answers:
-    - { share: 33, name: Funcionalismo, text: "Sentir es hacer ese trabajo, sea en un cerebro o en una máquina.", says: "Funcionalismo. El dolor es un papel que cumple un estado, y cualquier material puede cumplirlo." }
+    - { share: 33, name: Funcionalismo, text: "Sentir es hacer ese trabajo, sea en un cerebro o en una máquina.", says: "Funcionalismo. El dolor es lo que hace, por ejemplo obliga a retirar la mano. No importa de qué esté hecho el cerebro." }
     - { share: 22, name: Dualismo, text: "La experiencia existe por sí misma, y la física no la agota.", says: "Dualismo. La conciencia se suma al mundo físico, y la pregunta es qué leyes unen a los dos." }
     - { share: 13, name: Teoría de la identidad, text: "Una sensación es un proceso del cerebro, como el agua es H₂O.", says: "Teoría de la identidad. No hay por qué preguntar «por qué», dice, si es una misma cosa con dos nombres." }
     - { share: 8, name: Panpsiquismo, text: "En la materia misma ya hay una gota de sentimiento.", says: "Panpsiquismo. Nos ahorra el milagro de que el sentir salga de lo que no siente, pero no explica cómo las gotas forman una persona." }
@@ -28,7 +28,7 @@ sources:
 near: [qualia, what-it-is-like, philosophical-zombie, illusionism]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-hard-problem.png
 og_image_alt: El problema difícil de la conciencia en palabras sencillas
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/hard-problem.liquid %}
@@ -37,18 +37,18 @@ last_modified_at: 2026-12-28
 
 ¿Cómo distinguimos colores, reunimos impresiones en un todo, dirigimos la atención, nos dormimos y despertamos? David Chalmers llamó fáciles a estas preguntas, aunque dan trabajo para un siglo. Son fáciles porque se sabe qué clase de respuesta esperar. Hay que encontrar el mecanismo que lo hace.
 
-Con la última pregunta no funciona así.
+La pregunta de por qué todo ese trabajo además se siente no se responde así, porque un mecanismo solo explica qué hace el cerebro.
 
 > «¿Por qué la ejecución de estas funciones va acompañada de experiencia?»
 > <cite>David Chalmers, 1995</cite>
 
 ## En qué se distingue el calor del dolor
 
-El calor es el movimiento de las moléculas, y al saber cómo se mueven se entiende por qué quema el té y por qué se derrite el hielo. No quedan preguntas. Ahora diga que el dolor es el trabajo de ciertas fibras nerviosas. Queda claro por qué retiramos la mano. Por qué duele no queda más claro que antes. Joseph Levine lo llamó en 1983 brecha explicativa, y agregó que el materialismo no se cae por eso.
+El calor es el movimiento de las moléculas, y al saber cómo se mueven se entiende por qué quema el té y por qué se derrite el hielo. No quedan preguntas. Ahora diga que el dolor es el trabajo de ciertas fibras nerviosas. Queda claro por qué retiramos la mano. Por qué duele no queda más claro que antes. Joseph Levine lo llamó en 1983 brecha explicativa, y agregó que el materialismo, la idea de que todo lo que existe es material, no se cae por eso.
 
 ## ¿Existe de verdad?
 
-De los filósofos encuestados, el 62% dice que sí y el 30% que no. Al mismo tiempo, el 52% se inclina por el fisicalismo, la idea de que la mente es enteramente física. Muchos creen entonces las dos cosas, que el mundo es físico y que el enigma es real.
+En la encuesta PhilPapers entre filósofos, el 62% dice que sí y el 30% que no. Al mismo tiempo, el 52% se inclina por el fisicalismo, la idea de que la mente es enteramente física. Muchos creen entonces las dos cosas, que el mundo es físico y que el enigma es real.
 
 ## Qué tiene que ver con la IA
 

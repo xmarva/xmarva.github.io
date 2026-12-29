@@ -5,8 +5,8 @@ term: integrate-and-fire
 title: Leaky integrate-and-fire neuron
 aka: LIF, integrate-and-fire model
 seo_title: Leaky integrate-and-fire, the simplest spiking neuron
-seo_description: "The leaky integrate-and-fire model in plain words. The equation, a Python simulation and a comparison with a living human neuron recorded at the Allen Institute."
-answer: The simplest model of a living neuron is like a bucket with a hole. Current fills it, some of it leaks away, and if the water does reach the mark, the neuron fires and starts again.
+seo_description: "The leaky integrate-and-fire model in plain words. The equation, a Python simulation and a comparison with a living human neuron from the Allen Institute."
+answer: The simplest model of a living neuron is like a bucket with a hole. Current fills it, some of it leaks away, and if the water does reach the mark, the neuron fires and starts again. The level of the water stands for the voltage of the cell.
 play:
   plain: The simple model
   tired: A model that tires
@@ -14,7 +14,7 @@ play:
   threshold: threshold
   model: Spikes in a second, the model
   cell: The living neuron
-  note: The current, the resistance and the threshold come from a real cell of the human cortex, recorded at the Allen Institute. The picture shows the first 400 milliseconds. At 50 pA the bucket leaks as fast as it fills.
+  note: The current, the resistance and the threshold come from a real cell of the human cortex, recorded at the Allen Institute. The picture shows the first 400 milliseconds. With a current of 50 picoamperes (pA) the bucket leaks as fast as it fills, and the voltage never reaches the threshold.
 lessons:
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "A living neuron, this model and the deep network that replaces it"
@@ -26,7 +26,7 @@ sources:
 near: [hebbian-learning, receptive-field, grid-cells, reward-prediction-error]
 og_image: https://modelsofmind.com/assets/img/glossary/card-integrate-and-fire.png
 og_image_alt: Leaky integrate-and-fire, the simplest spiking neuron
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/integrate-and-fire.liquid %}
@@ -35,7 +35,7 @@ last_modified_at: 2026-12-28
 
 $$\tau \frac{du}{dt} = -(u - u_{\text{rest}}) + R\,I(t)$$
 
-The current $$I$$ pushes the voltage $$u$$ up, and all the while it is drawn back towards rest. The larger $$\tau$$, the slower the leak. For our cell $$\tau$$ is about 24 milliseconds. As soon as the voltage reaches the threshold, a spike is noted down and the voltage is reset.
+The current $$I$$ pushes the voltage $$u$$ up, and the leak keeps pulling it back to the voltage at rest, $$u_{\text{rest}}$$. $$R$$ is the resistance of the cell. The larger $$\tau$$, the slower the leak. For our cell $$\tau$$ is about 24 milliseconds. As soon as the voltage reaches the threshold, the model notes down a spike, the short electric pulse with which a neuron sends a signal, and resets the voltage.
 
 ```python
 R, TAU = 0.25, 24.05                          # GΩ and ms, measured in a human neuron
@@ -59,6 +59,8 @@ for current in (50, 70, 130, 210):            # pA
 70 pA: 31 spikes, tired 4
 130 pA: 109 spikes, tired 13
 210 pA: 178 spikes, tired 25</code></pre>
+
+Every line gives the current, the number of spikes in a second and the same number for a model that tires. More about it below.
 
 ## What the simple model lacks
 

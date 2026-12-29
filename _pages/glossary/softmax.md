@@ -6,14 +6,14 @@ title: Softmax and temperature
 aka: Softmax, sampling temperature, top-p
 seo_title: Softmax and temperature, how a language model picks a word
 seo_description: "What softmax does, what temperature changes and how top-p differs. The formula, PyTorch code and the real probabilities of GPT-2, which you can heat up."
-answer: Softmax turns a model’s scores into probabilities that add up to one. Temperature steps in just before that. In the cold the model keeps repeating itself, and the hotter it gets, the stranger its choices.
+answer: A language model gives a score to every token, a word or a piece of a word, that could come next. Softmax turns these scores into probabilities that add up to one. Temperature is a number by which the scores are divided before that. At a low temperature the model keeps repeating itself, and the higher the temperature, the stranger its choices.
 play:
   other: 50,250 others
   temperature: Temperature
   drawn: Eight words it drew at this temperature
   again: Eight more
   half: Tokens that hold 90% of the probability
-  note: The probabilities and the words are real, from the GPT-2 with 124 million parameters. A token can be a scrap of a word, so in the heat the model starts to babble.
+  note: The probabilities and the words are real, from the GPT-2 with 124 million parameters. A token can be a scrap of a word, so at a high temperature the model starts to write nonsense.
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Temperature and top-p on a translator built from scratch"
@@ -25,7 +25,7 @@ sources:
 near: [greedy-decoding, nucleus-sampling, perplexity, hallucination]
 og_image: https://modelsofmind.com/assets/img/glossary/card-softmax.png
 og_image_alt: Softmax and temperature, how a language model picks a word
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/softmax.liquid %}
@@ -34,7 +34,7 @@ last_modified_at: 2026-12-28
 
 $$p_j = \frac{e^{z_j / \tau}}{\sum_k e^{z_k / \tau}}$$
 
-Here $$z_j$$ is the score of a token and $$\tau$$ is the temperature. At $$\tau = 1$$ the probabilities stay as the model learned them. As $$\tau \to 0$$ everything goes to the token with the highest score, which is greedy decoding. The higher the temperature, the closer all the chances come to each other.
+Here $$p_j$$ is the probability of token number $$j$$, $$z_j$$ is its score and $$\tau$$ is the temperature. The sum runs over all the tokens $$k$$ of the vocabulary. At $$\tau = 1$$ the probabilities stay as the model learned them. As $$\tau \to 0$$ everything goes to the token with the highest score, which is greedy decoding. The higher the temperature, the closer all the chances come to each other. The output below shows the four likeliest words after “Every morning I drink a cup of” at three temperatures.
 
 ```python
 import torch
@@ -59,7 +59,7 @@ for temperature in (0.5, 1.0, 1.5):
 
 ## How top-p differs
 
-Temperature reshapes every probability at once, and top-p cuts off the tail. Tokens are taken in order, from the likeliest down, until together they hold, say, 90%, and the choice is made among those only. After our phrase that takes 149 tokens at temperature 1 and 15,397 at temperature 2.
+Temperature reshapes every probability at once, and top-p cuts off the tail, the long list of unlikely tokens. Tokens are taken in order, from the likeliest down, until together they hold, say, 90%, and the choice is made among those only. After the phrase “Every morning I drink a cup of” that takes 149 tokens at temperature 1 and 15,397 at temperature 2.
 
 | | Temperature | Top-p |
 |---|---|---|

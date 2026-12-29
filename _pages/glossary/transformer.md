@@ -5,8 +5,8 @@ term: transformer
 title: Transformer
 aka: Transformer architecture, the T in GPT
 seo_title: "Transformer explained, what happens in each layer of GPT"
-seo_description: "How a transformer works, what one block is made of, and what GPT-2 thinks after each of its layers. An interactive picture, a working block in PyTorch, the history."
-answer: A transformer is a neural network made of identical blocks stacked on top of each other. In every block the words first look around at one another, then each thinks over what it saw on its own. GPT, Llama, Qwen and nearly everything else that writes or translates today is built this way.
+seo_description: "How a transformer works, what one block is made of and what GPT-2 predicts after each of its layers. An interactive picture and a working block in PyTorch."
+answer: A transformer is a neural network made of identical blocks stacked on top of each other. In every block the words first exchange information with one another, and then each is processed on its own. GPT, Llama, Qwen and nearly everything else that writes or translates today is built this way.
 play:
   names: [Tower, Morning, Opposite]
   block: Block
@@ -22,7 +22,7 @@ play:
     - - { from: 1, text: "The model plays for time with words that would fit anywhere." }
       - { from: 9, text: "It finally got the question. “Cold” and “cooler” run neck and neck." }
       - { from: 11, text: "Cold it is. The last block, for some reason, is less sure." }
-  note: The five likeliest next words if you stop GPT-2 halfway and ask what it thinks. The state of the last word was read after each of the twelve blocks. The numbers are real.
+  note: The five likeliest next words if you stop GPT-2 halfway and ask what it thinks. After each of the twelve blocks the vector of the last word was turned straight into the probabilities of the next word. The numbers are real.
 draw:
   label: "One block of a transformer. Words pass through attention and then through a feed-forward network, and a way round leads past each of them."
   words: words
@@ -48,7 +48,7 @@ sources:
 near: [self-attention, feed-forward, residual-connection, positional-encoding, softmax]
 og_image: https://modelsofmind.com/assets/img/glossary/card-transformer.png
 og_image_alt: "Transformer explained, what happens in each layer of GPT"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/transformer.liquid %}
@@ -59,11 +59,11 @@ last_modified_at: 2026-12-28
 
 A word enters the block as a vector, a row of 768 numbers in the case of GPT-2. It makes two stops.
 
-**Attention** gathers news from the neighbours. A pronoun finds its noun, a verb finds whoever did it. This is the only place in the whole transformer where words learn anything about one another.
+**[Attention](/glossary/self-attention/)** gathers information from the neighbours. A pronoun finds its noun, a verb finds whoever did it. This is the only place in the whole transformer where words learn anything about one another.
 
 **The feed-forward network** works on each word alone. It stretches the vector to four times its width, passes it through an [activation function](/glossary/activation-functions/) and squeezes it back. Almost half of GPT-2’s weights live here, and so, it seems, does a good part of what it knows about the world.
 
-Neither stop replaces the vector. Each one adds a correction to it. That is why a “cup” is still a cup on the twelfth floor, only by now it has picked up some details: a morning cup, with something hot in it, most likely coffee.
+Neither stop replaces the vector. Each one adds a correction to it. That is why a “cup” is still a cup after the twelfth block, only by now it has picked up some details: a morning cup, with something hot in it, most likely coffee.
 
 ## The whole block
 
@@ -103,7 +103,7 @@ theirs, ours = gpt2.h[0], Block()
 pairs = [(ours.ln_1, theirs.ln_1), (ours.ln_2, theirs.ln_2),
          (ours.qkv, theirs.attn.c_attn), (ours.out, theirs.attn.c_proj),
          (ours.wide, theirs.mlp.c_fc), (ours.back, theirs.mlp.c_proj)]
-for mine, other in pairs:                   # GPT-2 keeps its tables turned
+for mine, other in pairs:                   # GPT-2 stores its weight matrices transposed
     mine.weight.data = other.weight.data.t().contiguous()
     mine.bias.data = other.bias.data
 
@@ -121,24 +121,26 @@ print(f"weights in a block: {sum(p.numel() for p in ours.parameters()):,}")
 <pre class="gl-out" markdown="0"><code>numbers up to 83, apart by 8e-06
 weights in a block: 7,087,872</code></pre>
 
-The answers differ by eight millionths at most. Twelve of these blocks, a table of embeddings at the entrance and a [softmax](/glossary/softmax/) at the exit, and you have GPT-2.
+Our block was compared with the original one. The numbers in the answer go up to 83, and the two answers differ by eight millionths at most. One block has just over seven million weights.
+
+Twelve of these blocks, at the entrance a table of [embeddings](/glossary/embedding/) with a vector for every token and every position and a [softmax](/glossary/softmax/) at the exit, and you have GPT-2.
 
 ## Where the weights go
 
 | Part of GPT-2 | Weights, millions | Share |
 |---|---|---|
 | Feed-forward networks | 56.7 | 46% |
-| Table of tokens | 38.6 | 31% |
+| Vectors of the tokens | 38.6 | 31% |
 | Attention | 28.3 | 23% |
-| Table of positions | 0.8 | 1% |
+| Vectors of the positions | 0.8 | 1% |
 
-The architecture is famous for its attention and spends most of its weights on the plain layers next to it. Large models lean that way even more, which is why these are the layers that get split into [experts](/blog/2026/mixture-of-experts/).
+The architecture is famous for its attention and spends most of its weights on the plain layers next to it. Large models lean that way even more, which is why these are the layers that get split into several smaller networks called [experts](/blog/2026/mixture-of-experts/).
 
 ## Why it beat everyone else
 
 Before 2017, text was read by recurrent networks, one word at a time, from left to right. By the end of a long sentence its beginning had faded, and the graphics card, made to do a thousand things at once, sat there bored.
 
-A transformer takes in the whole text at once. It loses the order of the words on the way, so the order has to be given back [as a separate hint](/glossary/positional-encoding/). In return every word is one step from every other, and all of it runs in parallel. The base model of the paper learned to translate in twelve hours on eight graphics cards, the big one in three and a half days. At the time that was almost indecently fast.
+A transformer takes in the whole text at once. It loses the order of the words on the way, so the order has to be given back [as a separate hint](/glossary/positional-encoding/). In return every word can look directly at any other, and all of it runs in parallel. The base model of “Attention is all you need”, the paper that introduced the transformer in 2017, learned to translate in twelve hours on eight graphics cards, the big one in three and a half days. At the time that was almost indecently fast.
 
 ## Three families
 
@@ -146,4 +148,4 @@ A transformer takes in the whole text at once. It loses the order of the words o
 |---|---|---|---|
 | Encoder | the whole text | understands and searches | BERT |
 | Decoder | only what stands to the left | writes | GPT, Llama |
-| Encoder and decoder | all of the original, and its own text to the left | translates, summarizes | T5, Whisper |
+| Encoder and decoder | all of the original, and in its own text only what is to the left | translates, summarizes | T5, Whisper |

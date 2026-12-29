@@ -5,8 +5,8 @@ term: hnsw
 title: HNSW
 aka: Hierarchical navigable small world, approximate nearest neighbour search
 seo_title: HNSW explained, the graph behind fast vector search
-seo_description: "How the HNSW graph works and what ef and M do. A live picture that takes your question as a point, and a test on 49,754 vectors of GPT-2."
-answer: HNSW ties vectors together with short roads and spreads them over floors. A search begins at the top, where points are few and steps are long, and ends at the bottom next to the nearest one. Most of the points are never looked at.
+seo_description: "How the HNSW graph works and what ef and M do. A picture where you choose a point and watch the search, and a test on 49,754 vectors of GPT-2."
+answer: HNSW is a way to find quickly, among a great many vectors, the ones nearest to a given one. It links every vector to a few neighbours in advance and spreads them over floors. A search begins at the top, where points are few and steps are long, and ends at the bottom next to the nearest one. Most of the points are never looked at.
 play:
   picture: A graph of 220 points and the path of a search through it
   compared: Points checked
@@ -15,7 +15,7 @@ play:
   found: "yes"
   missed: "no"
   ask: Ask somewhere else
-  note: Click the picture, and the search will walk to that place. The large points live on the upper floors, where it begins. If it gets stuck next to the goal, raise ef.
+  note: Click the picture, and the search will walk to that place. The large points live on the upper floors, where it begins. The slider ef sets how many of its best finds the search keeps in mind. If it gets stuck next to the goal, raise ef.
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "A search over papers where all 64,183 vectors are still checked one by one"
@@ -25,14 +25,14 @@ sources:
 near: [vector-index, cosine-similarity, bi-encoder, rag]
 og_image: https://modelsofmind.com/assets/img/glossary/card-hnsw.png
 og_image_alt: HNSW explained, the graph behind fast vector search
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/hnsw.liquid %}
 
 ## How it works
 
-Every new vector gets a random floor. A few live at the top, and everyone lives at the bottom. On its floor a vector gets to know several of its nearest neighbours. A search always moves to the neighbour closest to the question, and when nobody is closer, it goes one floor down.
+For search, texts and pictures are turned into [vectors](/glossary/embedding/), and similar ones lie close together. For every new vector a top floor is chosen at random, and the vector is placed there and on all the floors below. So there are very few vectors at the top, and all of them are at the bottom. On each of its floors a vector remembers several of its nearest neighbours. A search always moves to the neighbour closest to the question, and when nobody is closer, it goes one floor down.
 
 ```python
 import time
@@ -67,7 +67,7 @@ ef 10 recall@10 0.51 0.27 ms a query
 ef 100 recall@10 0.93 1.53 ms a query
 ef 400 recall@10 0.98 4.10 ms a query</code></pre>
 
-Here 503 words from GPT-2’s vocabulary look for their ten nearest among the other 49,754. Checking them all takes 30 milliseconds a question. HNSW finds 93% of the same neighbours in one and a half.
+Here 503 words from GPT-2’s vocabulary look for their ten nearest among the other 49,754. Checking them all takes 30 milliseconds a question. HNSW with ef at 100 finds 93% of the same neighbours (this is recall@10 in the output) in one and a half milliseconds.
 
 ## What ef and M do
 
@@ -77,8 +77,8 @@ Here 503 words from GPT-2’s vocabulary look for their ten nearest among the ot
 | ef_construction | the same while the graph is built | a better graph, a longer build |
 | M | how many neighbours a point remembers | more exact, more memory |
 
-That is why the search is called approximate. It can miss the nearest one, and in return its time grows roughly as the logarithm of the number of points.
+HNSW checks only some of the points and can miss the nearest one, which is why such a search is called approximate. In return its time grows very slowly, roughly as the logarithm of the number of points.
 
 ## Vector database {#vector-database}
 
-A database keeps the vectors together with their texts and labels, builds such an index over them, and can search under a condition, say, only among the letters of March. HNSW is found in pgvector, Qdrant, Milvus, Weaviate and the FAISS library. While there are a few tens of thousands of documents, checking them all is enough.
+A database keeps the vectors together with their texts and labels, links them into a graph like this one (it is called an index), and can search under a condition, say, only among the emails from March. HNSW is found in pgvector, Qdrant, Milvus, Weaviate and the FAISS library. As long as there are only a few tens of thousands of documents, checking them all is enough.

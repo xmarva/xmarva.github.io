@@ -13,13 +13,13 @@ play:
   tokens: Tokens
   signs: Caracteres por token
   size: Tokens en el vocabulario
-  note: El signo ␣ ocupa el lugar del espacio, y debajo de cada trozo está su número en el vocabulario. En rojo van los pedazos de letra, dados por sus bytes. Son los tokenizadores reales de los modelos, con el tamaño del vocabulario redondeado a miles. “Atracción” es la larga palabra rusa para un sitio turístico.
+  note: El signo ␣ ocupa el lugar del espacio, y debajo de cada trozo está su número en el vocabulario. En rojo van los pedazos de letra, dados por sus bytes. El programa que corta el texto se llama tokenizador. Estos son los reales de los modelos, con el tamaño del vocabulario redondeado a miles. “Atracción” es la larga palabra rusa para un sitio turístico.
 draw:
   label: "La palabra Strawberry. Usted ve diez letras, el tokenizador la corta en Str, aw y berry, el modelo recibe los números 3504, 1134 y 19772."
   see: "lo que usted ve"
   cut: "lo que corta el tokenizador"
   gets: "lo que recibe el modelo"
-  note: "Una misma palabra, tres veces. Las letras r solo existen en la fila de arriba."
+  note: "Una misma palabra, tres veces. Al modelo solo le llega la fila de abajo, y en ella ya no hay letras."
 lessons:
   - url: /blog/2026/transformers-from-scratch-01-tokenization/
     why: "Un tokenizador desde cero, primero con tres palabras, luego con cientos de miles de frases"
@@ -33,7 +33,7 @@ sources:
 near: [byte-pair-encoding, special-tokens, embedding, context-window]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-token.png
 og_image_alt: Qué es un token en IA y cuántas palabras son
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/token.liquid %}
@@ -70,7 +70,7 @@ Xenova/gpt-4 100263 [8, 17, 12]
 Xenova/gpt-4o 200000 [8, 10, 10]
 ['Str', 'aw', 'berry'] [3504, 1134, 19772]</code></pre>
 
-Al gato inglés siempre le bastaron ocho tokens. El español pagaba catorce en 2019 y hoy paga diez. El ruso necesitaba 29, más que caracteres tiene la frase, porque GPT-2 casi no había visto ruso y a veces partía una letra en dos.
+Las tres primeras líneas indican el nombre del modelo, el tamaño de su vocabulario y, entre corchetes, el número de tokens de la frase en inglés, en ruso y en español. La última muestra cómo corta GPT-4o la palabra Strawberry, y volveremos a ella más abajo. Al gato inglés siempre le bastaron ocho tokens. El español necesitaba catorce en 2019, con GPT-2, y hoy necesita diez. El ruso necesitaba 29, más que caracteres tiene la frase, porque GPT-2 casi no había visto ruso y a veces partía una letra en dos.
 
 La diferencia no tiene nada de académica. Los tokens se pagan, en tokens se mide el [contexto](/glossary/ai-agent/#context), y el modelo escribe de a un token por paso. Aleksandar Petrov y sus colegas revisaron muchos idiomas y hallaron pares en los que el mismo texto era quince veces más largo.
 
@@ -80,9 +80,9 @@ Pregúntele a un modelo cuántas erres hay en *strawberry*. Durante mucho tiempo
 
 {% include glossary/token-strawberry.liquid %}
 
-El modelo ve tres números, 3504, 1134 y 19772. Tienen tantas letras como su número de teléfono. Y si la palabra está en medio de una frase, GPT-4o recibe un solo número, 101830. Para responder tiene que acordarse de cómo se escribe la palabra, cuando a nosotros nos basta con mirar.
+El modelo ve tres números, 3504, 1134 y 19772. No hay letras en ellos, como no las hay en su número de teléfono. Y si la palabra está en medio de una frase, GPT-4o recibe un solo número, 101830. Para responder tiene que acordarse de cómo se escribe la palabra, cuando a nosotros nos basta con mirar.
 
-A la aritmética le pasa algo parecido. El número 9.11 se deshace en “9”, “.” y “11”, y un once junto a un nueve impresiona bastante.
+A la aritmética le pasa algo parecido. Hubo modelos que respondían que 9.11 es mayor que 9.9. El modelo recibe 9.11 como tres tokens, “9”, “.” y “11”, y 9.9 como “9”, “.” y “9”. Once es mayor que nueve, y de ahí puede venir el error.
 
 ## Cuántos tokens hay en un texto
 
@@ -93,8 +93,8 @@ A la aritmética le pasa algo parecido. El número 9.11 se deshace en “9”, �
 | Ruso | un poco más en los nuevos, dos o tres veces más en los viejos |
 | Código | las sangrías y los paréntesis también cuentan |
 
-Es un cálculo a ojo. El número exacto solo lo sabe el tokenizador de cada modelo, porque cada uno tiene su propio vocabulario y la misma frase puede tener dos precios.
+Es un cálculo a ojo. El número exacto solo lo sabe el tokenizador de cada modelo, porque cada uno tiene su propio vocabulario y la misma frase ocupa un número distinto de tokens en cada modelo.
 
-## El token que nadie enseñó
+## Un token que el modelo no aprendió
 
 Con el número 43453 vive en el vocabulario de GPT-2 un tal SolidGoldMagikarp. Es el nombre de un usuario de Reddit que allí contaba hasta el infinito junto con otros entusiastas. Sus mensajes entraron en los textos con que se armó el vocabulario y, al parecer, casi no entraron en los del entrenamiento. El número existe, y el modelo nunca supo qué significa. En 2023 Jessica Rumbelow y Matthew Watkins pidieron a los modelos que repitieran ese nombre, y ellos se escabullían, insultaban o decían otra palabra. Desde entonces hay quien busca esos tokens a propósito.

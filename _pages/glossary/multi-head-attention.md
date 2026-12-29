@@ -6,7 +6,7 @@ title: Multi-head attention
 aka: Several attentions side by side
 seo_title: What multi-head attention is and what each head does
 seo_description: "Why a Transformer needs several heads and what each one does in a trained translator. The formula, PyTorch code and a comparison with self- and cross-attention."
-answer: Multi-head attention is several attentions working side by side, each looking at the text in its own way. They split a word’s vector equally between them, so four heads weigh as much as one large one.
+answer: Attention is the way in which a word gathers information from the other words of a text. In multi-head attention there are several such mechanisms. They are called heads, they work side by side, and each looks at the text in its own way. A word’s vector is split equally between the heads, so four heads together have as many weights as one large one.
 play:
   heads: The twelve heads of an encoder
   name: "Layer {layer}, head {head}"
@@ -14,11 +14,11 @@ play:
   kinds:
     - It almost always looks at the previous token.
     - Most often it looks at the next token.
-    - It has found out who is meant and leads she to the last piece of researcher.
+    - It has found out who is meant and leads “she” to the last piece of “researcher”.
     - It sends many tokens to the full stop at the end.
-    - It looks ahead and links she with exhausted.
-    - The map doesn’t tell what it is busy with.
-  note: This is the encoder of the small translator of the course, three layers of four heads. In a map, the row is the token that looks and the column the token it looks at. Choose a head, then a token. Nobody assigned the jobs, the heads took them up by themselves.
+    - It looks ahead and links “she” with “exhausted”.
+    - The map doesn’t show what this head is for.
+  note: This is the encoder, the part that reads, of the small translation model of the course. It has three layers of four heads. Every square shows the attention weights of one head. The row is the token (a word or a piece of a word) that looks and the column the token it looks at. The darker the cell, the larger the weight. Choose a head, then a token. Nobody assigned jobs to the heads, they came about during training.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "The heads in code, checked against PyTorch"
@@ -31,7 +31,7 @@ sources:
 near: [self-attention, cross-attention, grouped-query-attention, causal-mask]
 og_image: https://modelsofmind.com/assets/img/glossary/card-multi-head-attention.png
 og_image_alt: What multi-head attention is and what each head does
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/multi-head-attention.liquid %}
@@ -41,6 +41,8 @@ last_modified_at: 2026-12-28
 $$\operatorname{head}_i = \operatorname{softmax}\!\left(\frac{(XW^Q_i)(XW^K_i)^\top}{\sqrt{d_k}}\right) XW^V_i$$
 
 $$\operatorname{MultiHead}(X) = [\operatorname{head}_1; \dots; \operatorname{head}_h]\, W^O$$
+
+Here $$X$$ holds the vectors of the words, one row per word. The matrices $$W^Q_i$$, $$W^K_i$$ and $$W^V_i$$ turn them into the [queries, keys and values](/glossary/query-key-value/) of head number $$i$$, and $$d_k$$ is how many numbers a key has. The sign ⊤ means that the rows of a table have been turned into columns. Attention itself is explained on the page about [self-attention](/glossary/self-attention/).
 
 Say a word’s vector has 256 numbers and there are four heads. Then every head works with 64 numbers. The four answers are laid end to end, and the matrix $$W^O$$ mixes them into one vector.
 
@@ -95,5 +97,5 @@ The Transformer of 2017 has all three, with eight heads each. The feed-forward n
 
 ## How many heads are really needed
 
-- Elena Voita and colleagues removed 38 of the 48 encoder heads from an English–Russian translator and lost only 0.15 BLEU. The heads that held out longest had jobs one could name, such as watching the neighbouring word.
+- Elena Voita and colleagues took a model that translates from English to Russian and gradually switched off heads in its encoder, the part that reads the source text. Without 38 heads out of 48 the translation score [BLEU](/blog/2026/transformers-from-scratch-04-evaluation/#4-bleu) fell by only 0.15 points out of 100. The last heads to stay had jobs one could name, such as watching the neighbouring word.
 - Paul Michel, Omer Levy and Graham Neubig switched heads off in trained models and found that in some layers a single one was enough.

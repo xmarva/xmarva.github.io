@@ -6,7 +6,7 @@ title: Gradient descent
 aka: Learning rate, SGD
 seo_title: Gradient descent, and what the learning rate does
 seo_description: "How a neural network learns step by step, what happens when the learning rate is too high, and how to get stuck in a hole. Try it, with an example in Python."
-answer: Gradient descent is a way to learn from mistakes in small steps. The model checks which way the error grows and takes a step in the opposite direction. It does this millions of times, until things are good or the money runs out.
+answer: Gradient descent is a way to learn from mistakes in small steps. The model checks which way the error grows and takes a step in the opposite direction. It does this millions of times, until the error is small enough or the money runs out.
 play:
   rate: Learning rate
   start: Where to start
@@ -37,7 +37,7 @@ sources:
 near: [learning-rate, warmup, backpropagation, muon, overfitting]
 og_image: https://modelsofmind.com/assets/img/glossary/card-gradient-descent.png
 og_image_alt: Gradient descent, and what the learning rate does
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/gradient-descent.liquid %}
@@ -46,7 +46,7 @@ last_modified_at: 2026-12-28
 
 Imagine standing on a slope in thick fog, wanting to get down to the valley. All you can see is the ground under your feet. The sensible thing is to feel which way it goes down, take a step, and feel again.
 
-The slope is the model’s error, and the place on it is the model’s weights. The tilt under your feet is called the gradient, and it is delivered by [backpropagation](/blog/2026/cognitive-science-02-biological-neuron/#9-learning-without-backpropagation).
+The slope is the model’s error, and the place on it is the model’s weights, the numbers that training changes. The tilt under your feet is called the gradient, and it is delivered by [backpropagation](/blog/2026/cognitive-science-02-biological-neuron/#9-learning-without-backpropagation).
 
 $$w \leftarrow w - \eta \, \nabla L(w)$$
 
@@ -54,7 +54,7 @@ $$w$$ stands for the weights, $$L$$ for the error, $$\nabla L$$ for the directio
 
 ## A test on marks
 
-Let five students prepare for one to five hours and get from 52 to 74 points. We’ll ask gradient descent to find the line and then check it against the exact solution.
+Let five students prepare for one to five hours and get from 52 to 74 points. We’ll ask gradient descent to find the line that turns hours into points and then check it against the exact solution.
 
 ```python
 import numpy as np
@@ -84,7 +84,7 @@ rate 0.05: score = 5.60 * hours + 46.20
 rate 0.1: score = -1.0e+08 * hours + -2.8e+07
 exact answer: [ 5.6 46.2]</code></pre>
 
-At a rate of 0.05 the answer is right to the last digit shown. At 0.0001 two thousand steps weren’t enough to get even halfway. And at 0.1, after fifty steps, every hour of study costs a hundred million points, which many students have suspected all along.
+At a rate of 0.05 the answer is right to the last digit shown. At 0.0001 two thousand steps weren’t enough to get even halfway. At 0.1 the steps are too long, and each one overshoots further than the last. After fifty of them every hour of study costs a hundred million points, which many students have suspected all along.
 
 ## The learning rate {#learning-rate}
 
@@ -95,13 +95,13 @@ There is hardly a number that matters more in training.
 | Too low | it gets there, though not soon, and may settle in the first hole on the way |
 | Just right | the error falls fast, then more and more slowly |
 | A bit too high | the error twitches and never goes below a certain level |
-| Far too high | the error grows, then the log says NaN |
+| Far too high | the error grows, and soon the program prints NaN, “not a number”, in its place |
 
-So the rate is changed along the way. First a warmup, to keep the random weights from being blown apart, then full speed, and towards the end less and less.
+So the rate is changed along the way. First comes a warmup. The rate starts almost at zero and is raised little by little, to keep the random weights from being blown apart. Then training goes on at the full rate, and towards the end it is lowered.
 
 ## What if it is the wrong valley
 
-In the picture it is easy to get stuck in a shallow hole. Real networks are better off than you’d think. They have billions of weights, and a trap has to go uphill in every direction at once. There is nearly always at least one that still leads down. Saddles are a bigger nuisance, and so are long plateaus where the slope can hardly be felt.
+In the picture it is easy to get stuck in a shallow hole. Real networks are better off than you’d think. They have billions of weights, and a trap has to go uphill in every direction at once. There is nearly always at least one that still leads down. Saddles are a bigger nuisance, and so are long plateaus where the slope can hardly be felt. A saddle is a level spot from which some ways lead up and others down.
 
 ## Who goes down and how
 

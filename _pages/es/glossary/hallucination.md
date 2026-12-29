@@ -18,12 +18,12 @@ play:
     - { id: ru, name: Que es ruso }
     - { id: none, name: No le dijeron nada }
   dropped: esta línea la descartó él mismo
-  note: "Cuatro grabaciones de treinta segundos, y en ninguna hay voz. Todas las respuestas son reales, de la lección sobre Whisper. Las rusas dicen «continuará» y nombran a quienes hicieron los subtítulos. Esas líneas aparecen donde un video ya quedó en silencio, y seguramente allí las aprendió."
+  note: "Whisper es un modelo que pasa el habla a texto. Recibió cuatro grabaciones de treinta segundos, y en ninguna hay voz. Todas las respuestas son reales, de la lección sobre Whisper. Las rusas dicen «continuará» y nombran a quienes hicieron los subtítulos. Esas líneas aparecen donde un video ya quedó en silencio, y seguramente allí las aprendió."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Whisper desde cero y el experimento completo con el silencio"
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
-    why: "Cómo explica las alucinaciones el cerebro bayesiano"
+    why: "El cerebro también adivina lo que ve y oye, y a veces se equivoca"
 sources:
   - "Kalai, A. T., Nachum, O., Vempala, S. S., & Zhang, E. (2025). [Why language models hallucinate](https://arxiv.org/abs/2509.04664). arXiv."
   - "Barański, M., Jasiński, J., Bartolewska, J., Kacprzak, S., Witkowski, M., & Kowalczyk, K. (2025). [Investigation of Whisper ASR hallucinations induced by non-speech audio](https://arxiv.org/abs/2501.11378). ICASSP."
@@ -32,7 +32,7 @@ sources:
 near: [softmax, perplexity, prior, vision-language-model]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-hallucination.png
 og_image_alt: Alucinaciones de la IA, por qué los modelos inventan
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/hallucination.liquid %}
@@ -51,12 +51,12 @@ print(story[0]["generated_text"])
 
 <pre class="gl-out" markdown="0"><code>The first king of Mars was a man named Tiberius, who was a man of great wealth and power.</code></pre>
 
-Es GPT-2. Nunca hubo un primer rey de Marte, pero la frase es impecable, porque los reyes suelen tener nombre, riqueza y poder. El azar no tuvo nada que ver. El modelo tomó cada vez el token más probable, así que una temperatura baja no basta para curar las alucinaciones.
+Es GPT-2. Nunca hubo un primer rey de Marte, pero la frase es impecable, porque los reyes suelen tener nombre, riqueza y poder. El azar no tuvo nada que ver. El modelo tomó cada vez el token más probable, así que no basta con bajar la [temperatura](/glossary/softmax/) para que la elección de palabras sea menos aleatoria. Las alucinaciones seguirán.
 
 ## Con qué frecuencia ocurre
 
 - Whisper large-v3 escuchó 301 317 grabaciones sin habla y escribió algo en el 40,3% de los casos. Una de cada cuatro respuestas fue «thank you».
-- En transcripciones de habla real, las frases inventadas aparecieron en cerca del 1,4% de los casos. Más de un tercio podía hacer daño, con violencia inexistente, vínculos falsos o enlaces que no llevan a ninguna parte.
+- En las transcripciones de habla real hechas por Whisper, las frases inventadas aparecieron en cerca del 1,4% de los casos. Más de un tercio podía hacer daño, con violencia que nunca ocurrió, datos falsos sobre personas o enlaces que no llevan a ninguna parte.
 
 ## Qué ayuda
 

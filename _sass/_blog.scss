@@ -304,11 +304,12 @@ $cover-ratio: 1200 / 630;
   }
 }
 
-// ---------------------------------------------------------------- code in posts
+// ---------------------------------------------------------------- code in posts and on the pages of the glossary
 // Code blocks sit on a quiet neutral panel instead of the theme's tinted one, and long blocks fold (code-fold.js):
 // the first lines show, the rest fades out under a button.
 
-#markdown-content {
+#markdown-content,
+.gl-term {
   --code-panel: #f6f7f9;
   --code-fold-line: 1.5em;
 
@@ -386,14 +387,16 @@ $cover-ratio: 1200 / 630;
   }
 }
 
-html[data-theme="dark"] #markdown-content {
+html[data-theme="dark"] #markdown-content,
+html[data-theme="dark"] .gl-term {
   --code-panel: #1d2026;
 }
 
 // The colours of the code itself: four muted hues taken from the palette of the figures (rose keywords, teal strings,
 // amber numbers and constants, violet functions), everything else in the text colour, comments grey and italic.
 // One typeface, IBM Plex Mono, the same as in the figures.
-#markdown-content {
+#markdown-content,
+.gl-term {
   --code-font: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --code-ink: #2b3240;
   --code-punct: #5b6575;
@@ -541,7 +544,8 @@ html[data-theme="dark"] #markdown-content {
   }
 }
 
-html[data-theme="dark"] #markdown-content {
+html[data-theme="dark"] #markdown-content,
+html[data-theme="dark"] .gl-term {
   --code-ink: #d7dbe2;
   --code-punct: #9aa3b2;
   --code-comment: #7d8595;
@@ -552,13 +556,15 @@ html[data-theme="dark"] #markdown-content {
 }
 
 @media print {
-  #markdown-content .code-fold.is-folded pre {
+  #markdown-content .code-fold.is-folded pre,
+  .gl-term .code-fold.is-folded pre {
     max-height: none;
     -webkit-mask-image: none;
     mask-image: none;
   }
 
-  #markdown-content .code-fold-toggle {
+  #markdown-content .code-fold-toggle,
+  .gl-term .code-fold-toggle {
     display: none;
   }
 }

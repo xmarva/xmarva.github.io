@@ -6,13 +6,13 @@ title: Perplexity
 aka: Perplexity of a language model
 seo_title: Perplexity of a language model and how to compute it
 seo_description: "What perplexity is, how to compute it in PyTorch and why you can’t compare it between different models. The formula and three sentences that surprised GPT-2."
-answer: Perplexity shows how much a text surprises a model. If it is 13, the model might as well have been choosing among thirteen equally likely tokens at every step. The lower the number, the better the model knew what was coming.
+answer: Perplexity shows how much a text surprises a model. If it is 13, the model might as well have been choosing among thirteen equally likely tokens, words or pieces of words, at every step. The lower the number, the better the model knew what was coming.
 play:
   kinds:
     - { id: famous, name: Hamlet }
     - { id: plain, name: A cat on a mat }
     - { id: mixed, name: The same words shuffled }
-  says: "GPT-2 gave “{token}” {p}. Its own pick would have been “{best}”."
+  says: "GPT-2 gave “{token}” a probability of {p}. Its own pick would have been “{best}”."
   same: "GPT-2 guessed “{token}”. It gave it {p}."
   value: Perplexity
   read: As if choosing among
@@ -28,7 +28,7 @@ sources:
 near: [cross-entropy, label-smoothing, softmax, bleu]
 og_image: https://modelsofmind.com/assets/img/glossary/card-perplexity.png
 og_image_alt: Perplexity of a language model and how to compute it
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/perplexity.liquid %}
@@ -37,7 +37,9 @@ last_modified_at: 2026-12-28
 
 $$\text{PPL} = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \ln p(w_i \mid w_1, \dots, w_{i-1})\right)$$
 
-Under the exponent is cross-entropy, the very loss that training brings down. So there is nothing extra to compute, just take the exponent of the loss. The translator of the third lesson has a loss of 1.063, which makes its perplexity 2.9.
+Here $$w_i$$ is token number $$i$$, $$N$$ is the number of tokens, and $$p$$ is the probability the model gave this token when it knew everything before it. The exponent holds the average penalty per token. It is called cross-entropy, and it is the same loss that is brought down when a language model is trained. So there is nothing extra to compute, just take the exponential of the loss.
+
+Our course has a [translation model](/blog/2026/transformers-from-scratch-03-training/). Its loss is 1.063, which makes its perplexity 2.9.
 
 ```python
 import math
@@ -50,7 +52,7 @@ model = AutoModelForCausalLM.from_pretrained("gpt2")
 def perplexity(text):
     ids = tokenizer(tokenizer.bos_token + text, return_tensors="pt").input_ids
     with torch.no_grad():
-        loss = model(ids, labels=ids).loss  # mean of −log p, in nats
+        loss = model(ids, labels=ids).loss  # mean of −ln p
     return math.exp(loss)
 
 print(f"{perplexity('To be, or not to be, that is the question.'):.1f}")
@@ -62,21 +64,23 @@ print(f"{perplexity('mat the asleep on and cat sat fell The.'):,.0f}")
 46.6
 5,768</code></pre>
 
+These are the perplexities of three phrases in order, Hamlet, the cat on the mat and the same words shuffled.
+
 ## How to read the number
 
 | Perplexity | What it means |
 |---|---|
 | 1 | the model knew every token in advance |
 | 12.8 | Hamlet, as GPT-2 sees it |
-| 50,257 | all the tokens in GPT-2’s vocabulary are equal to it, and it is guessing blindly |
+| 50,257 | all the tokens in GPT-2’s vocabulary look equally likely to it, and it is guessing blindly |
 
 It can be worse than blind guessing, if the model puts its money firmly on the wrong token.
 
 ## When it can’t be compared
 
-- **The vocabularies differ.** One model cuts a word into three tokens and another takes it whole, so their averages are about different things.
+- **The vocabularies differ.** One model cuts a word into three tokens and another takes it whole. The first averages over pieces and the second over whole words, and such averages can’t be compared.
 - **The texts differ.** A weather report is more predictable than a poem, whatever the model.
-- **You need a good answer.** The authors of the transformer smoothed the labels, which made perplexity worse and the translations better. A model can be excellent at guessing words and still say things that aren’t true.
+- **You care about the quality of the answers.** The authors of the transformer used [label smoothing](/blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed), which teaches a model never to be fully sure of one word. It made perplexity worse and the translations better. A model can be excellent at guessing words and still say things that aren’t true.
 
 ## Where it comes from
 

@@ -6,7 +6,7 @@ title: Caché KV
 aka: KV cache, caché de claves y valores
 seo_title: Caché KV, cómo funciona y cuánta memoria ocupa
 seo_description: "Qué es la caché KV y por qué sin ella un modelo escribe cuatro veces más lento. La fórmula de la memoria, una medición en GPT-2 y un dibujo paso a paso."
-answer: La caché KV guarda las claves y los valores de los tokens ya leídos. Por eso en cada paso el modelo calcula un solo token nuevo y saca todo lo demás de la memoria. A cambio, paga con la memoria de la tarjeta gráfica.
+answer: La caché KV guarda las claves y los valores de los tokens ya leídos, es decir, de las palabras y los trozos de palabras. La clave y el valor son dos vectores que la atención calcula para cada token, para que los siguientes puedan tomar de él lo que necesitan. Por eso en cada paso el modelo calcula un solo token nuevo y saca todo lo demás de la memoria. A cambio, paga con la memoria de la tarjeta gráfica.
 play:
   words: [Había, una, vez, un, modelo, que, escribía, "…"]
   without: Sin caché
@@ -29,7 +29,7 @@ sources:
 near: [causal-mask, grouped-query-attention, latent-attention, prefill]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-kv-cache.png
 og_image_alt: Caché KV, cómo funciona y cuánta memoria ocupa
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/kv-cache.liquid %}
@@ -64,17 +64,17 @@ La respuesta es la misma hasta el último token, y llegó cuatro veces antes. En
 
 $$\text{bytes por token} = 2 \cdot L \cdot H_{kv} \cdot d_{\text{head}} \cdot b$$
 
-El 2 es por las claves y los valores, $$L$$ es el número de capas, $$H_{kv}$$ el número de cabezas con claves y valores, $$d_{\text{head}}$$ el tamaño de una cabeza y $$b$$ los bytes por número. En Llama 3.1 70B son $$2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327\,680$$ bytes, o sea, 320 KiB por cada token. Una conversación de 128 mil tokens ocupa 40 GiB, la mitad de una H100. Para otros modelos está la [calculadora de caché KV](/tools/kv-cache-calculator/).
+El 2 es por las claves y los valores, $$L$$ es el número de capas, $$H_{kv}$$ el número de [cabezas de atención](/glossary/multi-head-attention/) con [claves y valores](/glossary/query-key-value/) propios, $$d_{\text{head}}$$ cuántos números tiene cada una de esas claves o valores y $$b$$ los bytes por número. En Llama 3.1 70B son $$2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327\,680$$ bytes, o sea, 320 KiB por cada token. Una conversación de 128 mil tokens ocupa 40 GiB, la mitad de la memoria de una tarjeta gráfica H100. Para otros modelos está la [calculadora de caché KV](/tools/kv-cache-calculator/).
 
 ## Cómo se achica
 
 | Método | En qué consiste |
 |---|---|
-| Consultas agrupadas, GQA | varias cabezas comparten las mismas claves y valores |
-| Atención latente, MLA | por cada token se guarda un vector comprimido, y de él salen las claves y los valores |
-| Ventana deslizante | los tokens lejanos se olvidan |
+| [Consultas agrupadas](/glossary/grouped-query-attention/), GQA | varias cabezas comparten las mismas claves y valores |
+| [Atención latente](/glossary/latent-attention/), MLA | por cada token se guarda un vector comprimido, y de él salen las claves y los valores |
+| [Ventana deslizante](/glossary/sliding-window-attention/) | los tokens lejanos se olvidan |
 | Cuantización | cada número ocupa menos bytes |
 
 ## Por qué no hace falta recalcular el pasado
 
-Todo se apoya en la máscara causal. Un token temprano no ve los que vienen después, así que su clave y su valor no dependen de lo que se escriba luego. En BERT cada token mira a todos los demás, y allí el truco no serviría. Una palabra nueva cambiaría todo lo anterior.
+Todo se apoya en la [máscara causal](/glossary/causal-mask/). Un token temprano no ve los que vienen después, así que su clave y su valor no dependen de lo que se escriba luego. En BERT, un modelo que lee el texto en las dos direcciones a la vez, cada token mira a todos los demás, y allí el truco no serviría. Una palabra nueva cambiaría todo lo anterior.

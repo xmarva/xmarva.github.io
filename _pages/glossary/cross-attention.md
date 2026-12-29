@@ -5,12 +5,12 @@ term: cross-attention
 title: Cross-attention
 aka: Also called encoder–decoder attention
 seo_title: What is cross-attention in a Transformer
-seo_description: "Cross-attention explained: where the queries, keys and values come from and how it differs from self-attention, with the formula, PyTorch code and a picture to try."
-answer: Cross-attention connects two sequences, such as a translation and its original. The queries come from the one being written, the keys and values from the one being read, so every new word can consult the whole original.
+seo_description: "What cross-attention is, where its queries, keys and values come from and how it differs from self-attention, with the formula, PyTorch code and a picture."
+answer: Cross-attention connects two sequences, such as a translation and its original. Every new word of a translation can look at the whole original and take what it needs. For this attention computes three vectors. The query says what a word is looking for, and it comes from the text being written. The key helps to find a word and the value holds what the word gives, and both come from the text being read.
 play:
   writing: Russian, being written
   reading: English, being read
-  note: Choose a Russian piece to see which English piece it looks at most. The weights come from the small translator of the course, trained on half a million sentence pairs. Nobody told it which word translates which. This is decoder layer 2 of 3, averaged over its four heads.
+  note: Choose a Russian piece to see which English piece it looks at most. The weights come from the small translator of the course, trained on half a million sentence pairs. Nobody told it which word translates which. This is the second of the three layers of the decoder, the part of the model that writes. In every layer four attentions work side by side, they are called heads, and the weights here are the average of the four.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Cross-attention in code, checked against PyTorch"
@@ -22,18 +22,18 @@ sources:
 near: [self-attention, multi-head-attention, causal-mask, kv-cache]
 og_image: https://modelsofmind.com/assets/img/glossary/card-cross-attention.png
 og_image_alt: What is cross-attention in a Transformer
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/cross-attention.liquid %}
 
 ## The formula
 
-Let $$X$$ hold the vectors of the text being written and $$M$$ the encoder’s output, one row per token.
+Let $$X$$ hold the vectors of the text being written and $$M$$ the vectors of the original, which come from the encoder, the part of the model that reads. Both have one row per token. The learned matrices $$W_Q$$, $$W_K$$ and $$W_V$$ turn them into [queries, keys and values](/glossary/query-key-value/), and $$d_k$$ is the length of a key. The sign ⊤ means that the rows of a table have been turned into columns.
 
 $$\operatorname{softmax}\!\left(\frac{(XW_Q)(MW_K)^\top}{\sqrt{d_k}}\right) MW_V$$
 
-The softmax runs along each row, so every new token has exactly one unit of attention to hand out among the tokens of the original. Put $$X$$ in place of $$M$$ and the same formula gives self-attention.
+The [softmax](/glossary/softmax/) runs along each row, so the weights that a new token gives to the tokens of the original add up to one. Put $$X$$ in place of $$M$$ and the same formula gives [self-attention](/glossary/self-attention/), in which words look at their own text.
 
 ## In PyTorch
 
@@ -61,11 +61,11 @@ torch.Size([1, 12, 9])</code></pre>
 | Queries | from the text being written | from the text itself |
 | Keys and values | from the text being read | from the same text |
 | Weights | 12 × 9 in the example above | 12 × 12, always a square |
-| Causal mask | not needed, the original is all there | needed in a decoder |
-| While writing | keys and values are computed once | one more of each with every token |
+| [Causal mask](/glossary/causal-mask/) | not needed, the original is all there | needed in a decoder |
+| While writing | keys and values are computed once | one more key and one more value with every token |
 
 ## Where it works
 
 - [T5](/blog/2026/transformer-architectures-05-t5/) reads a question together with the schema of a database and writes the SQL query. In every layer of its decoder, cross-attention comes right after self-attention.
-- [Whisper](/blog/2026/transformer-architectures-14-whisper/) writes text while looking at 1,500 vectors of sound. In the small whisper-tiny, six heads follow the speech so closely that they give the time of every word.
+- [Whisper](/blog/2026/transformer-architectures-14-whisper/) writes text while looking at 1,500 vectors of sound. The small whisper-tiny has six [heads of attention](/glossary/multi-head-attention/) that look exactly at the place in the recording where a word sounds. They show at which second it was spoken.
 - GPT and Llama have none. The question and the answer lie in one sequence there, and self-attention is enough.

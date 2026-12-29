@@ -6,7 +6,7 @@ title: Descenso de gradiente
 aka: Gradient descent, tasa de aprendizaje, SGD
 seo_title: Descenso de gradiente y tasa de aprendizaje, a la vista
 seo_description: "Cómo aprende una red neuronal paso a paso, qué pasa si la tasa de aprendizaje es muy alta y cómo quedarse atrapado en un hoyo. Pruébelo, con ejemplo en Python."
-answer: El descenso de gradiente es una forma de aprender de los errores a pasos pequeños. El modelo mira hacia dónde crece el error y da un paso en sentido contrario. Lo repite millones de veces, hasta que todo sale bien o se acaba el dinero.
+answer: El descenso de gradiente es una forma de aprender de los errores a pasos pequeños. El modelo mira hacia dónde crece el error y da un paso en sentido contrario. Lo repite millones de veces, hasta que el error es lo bastante pequeño o se acaba el dinero.
 play:
   rate: Tasa de aprendizaje
   start: Dónde empezar
@@ -37,7 +37,7 @@ sources:
 near: [learning-rate, warmup, backpropagation, muon, overfitting]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-gradient-descent.png
 og_image_alt: Descenso de gradiente y tasa de aprendizaje, a la vista
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/gradient-descent.liquid %}
@@ -46,7 +46,7 @@ last_modified_at: 2026-12-28
 
 Imagine que está en una ladera, con neblina cerrada, y quiere bajar al valle. Solo ve el suelo que pisa. Lo sensato es tantear hacia dónde baja, dar un paso y volver a tantear.
 
-La ladera es el error del modelo, y el lugar donde uno está son sus pesos. La inclinación del suelo se llama gradiente, y la trae la [retropropagación](/blog/2026/cognitive-science-02-biological-neuron/#9-learning-without-backpropagation).
+La ladera es el error del modelo, y el lugar donde uno está son sus pesos, los números que cambia el entrenamiento. La inclinación del suelo se llama gradiente, y la trae la [retropropagación](/blog/2026/cognitive-science-02-biological-neuron/#9-learning-without-backpropagation).
 
 $$w \leftarrow w - \eta \, \nabla L(w)$$
 
@@ -54,7 +54,7 @@ $$w$$ son los pesos, $$L$$ es el error, $$\nabla L$$ es la dirección en que cre
 
 ## Una prueba con calificaciones
 
-Supongamos que cinco estudiantes se prepararon entre una y cinco horas y sacaron de 52 a 74 puntos. Le pediremos al descenso de gradiente que encuentre la recta, y luego la compararemos con la solución exacta.
+Supongamos que cinco estudiantes se prepararon entre una y cinco horas y sacaron de 52 a 74 puntos. Le pediremos al descenso de gradiente que encuentre la recta que convierte las horas en puntos, y luego la compararemos con la solución exacta.
 
 ```python
 import numpy as np
@@ -84,7 +84,7 @@ rate 0.05: score = 5.60 * hours + 46.20
 rate 0.1: score = -1.0e+08 * hours + -2.8e+07
 exact answer: [ 5.6 46.2]</code></pre>
 
-Con una tasa de 0,05 la respuesta coincide hasta el último decimal. Con 0,0001, dos mil pasos no alcanzaron ni para la mitad del camino. Y con 0,1, después de cincuenta pasos, cada hora de estudio quita cien millones de puntos, cosa que muchos estudiantes sospechaban desde siempre.
+Con una tasa de 0,05 la respuesta coincide hasta el último decimal. Con 0,0001, dos mil pasos no alcanzaron ni para la mitad del camino. Con 0,1 los pasos son demasiado largos, y cada uno se pasa más que el anterior. Después de cincuenta, cada hora de estudio quita cien millones de puntos, cosa que muchos estudiantes sospechaban desde siempre.
 
 ## La tasa de aprendizaje {#learning-rate}
 
@@ -95,13 +95,13 @@ Difícilmente hay en el entrenamiento un número más importante.
 | Muy baja | llega, aunque no pronto, y puede quedarse en el primer hoyo del camino |
 | Justa | el error cae rápido, y luego cada vez más despacio |
 | Algo alta | el error tiembla y no baja de cierto nivel |
-| Demasiado alta | el error crece, y después en el registro aparece NaN |
+| Demasiado alta | el error crece, y pronto el programa muestra en su lugar NaN, es decir, «no es un número» |
 
-Por eso la tasa cambia sobre la marcha. Primero un calentamiento, para que los pesos aleatorios no salgan volando, luego a toda velocidad, y hacia el final cada vez menos.
+Por eso la tasa cambia sobre la marcha. Primero viene un calentamiento. La tasa empieza casi en cero y se sube poco a poco, para que los pesos aleatorios no se disparen. Después se entrena con la tasa completa, y hacia el final se baja.
 
 ## Y si es el valle equivocado
 
-En la imagen es fácil quedarse en un hoyo poco profundo. A las redes de verdad les va mejor de lo que parece. Tienen miles de millones de pesos, y una trampa tiene que ir cuesta arriba en todas las direcciones a la vez. Casi siempre queda al menos una que todavía baja. Estorban más las sillas de montar, y también las mesetas largas donde la pendiente apenas se siente.
+En la imagen es fácil quedarse en un hoyo poco profundo. A las redes de verdad les va mejor de lo que parece. Tienen miles de millones de pesos, y una trampa tiene que ir cuesta arriba en todas las direcciones a la vez. Casi siempre queda al menos una que todavía baja. Estorban más los puntos de silla y las mesetas largas donde la pendiente apenas se siente. Un punto de silla es un lugar llano desde el que unos caminos suben y otros bajan.
 
 ## Quién baja y cómo
 

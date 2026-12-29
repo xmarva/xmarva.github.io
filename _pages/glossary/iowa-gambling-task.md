@@ -6,7 +6,7 @@ title: Iowa Gambling Task
 aka: IGT, Bechara’s card game
 seo_title: Iowa Gambling Task online, play it and see how it works
 seo_description: "The Iowa Gambling Task you can play. How the four decks are built, what Antoine Bechara and Antonio Damasio found and why their conclusion is disputed."
-answer: Four decks of cards, two thousand toy dollars on loan and no explanations. Two decks are generous and slowly ruin you, two are stingy and keep you fed. Healthy people drift towards the stingy ones, and people with damage to the ventromedial prefrontal cortex stay with the generous.
+answer: This is a psychological experiment in the form of a card game. A person borrows two thousand toy dollars and turns over cards from four decks, and nobody explains the rules. Two decks pay generously, but their fines slowly ruin you. The other two pay little and leave you with a profit. Healthy people drift towards the stingy decks. People with damage to the ventromedial prefrontal cortex, the lower inner part of the frontal lobes, stay with the generous ones.
 play:
   loan: "$2,000"
   start: Take cards from any deck and try to make some money.
@@ -32,7 +32,7 @@ sources:
 near: [somatic-marker, reward-prediction-error, brier-score, prisoners-dilemma]
 og_image: https://modelsofmind.com/assets/img/glossary/card-iowa-gambling-task.png
 og_image_alt: Iowa Gambling Task online, play it and see how it works
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/iowa-gambling-task.liquid %}
@@ -56,7 +56,7 @@ The game was devised by Antoine Bechara in Antonio Damasio’s laboratory. In 19
 - By the twentieth card none of them could explain what was going on. A suspicion came at around the fiftieth, and by the eightieth seven out of ten knew the answer.
 - The patients’ palms stayed dry. Three of them worked out which decks were bad and went on taking cards from them.
 
-Damasio saw in this a confirmation of his hypothesis. The body votes before reason does.
+Damasio saw in this a confirmation of his hypothesis. It says that the body reacts to a bad choice before the person is aware of it, and that this reaction helps to decide. The body votes before reason does.
 
 ## Why the conclusion is disputed
 

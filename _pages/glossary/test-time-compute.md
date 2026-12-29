@@ -8,14 +8,14 @@ seo_title: Test-time compute, why a model does better given more time
 seo_description: "How a vote and a check raise the accuracy of the same model, when a vote does harm and what reasoning models do. A live picture and code."
 answer: A model can be made better without teaching it anything more, simply by spending more computation on the question. It is allowed to think longer or to solve the problem many times, and then the best answer is chosen.
 play:
-  chance: One attempt is right
+  chance: Probability that one attempt is right
   tries: Attempts
-  vote: The majority is right
-  check: At least one is right
+  vote: Probability that the majority is right
+  check: Probability that at least one is right
   won: "{right} of {n} are right, and the majority wasn’t mistaken."
   lost: "{right} of {n} are right, and the majority was mistaken."
   again: Solve it again
-  note: The filled circles are right solutions. We count the worst case, in which everybody who was wrong named the same number. Usually they are wrong in different ways, and a vote works even better.
+  note: The filled circles are right solutions. We count the worst case, in which all the wrong attempts gave the same answer. Usually they go wrong in different ways, and a vote works even better.
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How a model was taught to think aloud and to try different paths"
@@ -26,16 +26,20 @@ sources:
 near: [chain-of-thought, grpo, softmax, beam-search]
 og_image: https://modelsofmind.com/assets/img/glossary/card-test-time-compute.png
 og_image_alt: Test-time compute, why a model does better given more time
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/test-time-compute.liquid %}
 
 ## A vote {#votes}
 
+The problem is solved many times, and the answer that comes up most often wins. This is called self-consistency. The probability that the majority is right is computed like this.
+
 $$P = \sum_{k > n/2} \binom{n}{k}\, p^k (1-p)^{n-k}$$
 
-The problem is solved many times, and the answer that comes up most often wins. This is self-consistency. DeepSeekMath 7B solved 51.7% of the problems of the MATH set at the first attempt and 60.9% with a vote over 64 attempts, and not a single weight had changed.
+Here $$p$$ is the probability that one attempt is right, $$n$$ is the number of attempts and $$k$$ is how many of them are right. The bracket $$\binom{n}{k}$$ is the number of ways to choose $$k$$ right attempts out of $$n$$, and the sum runs over all the cases where more than half are right.
+
+The language model DeepSeekMath 7B solved 51.7% of the problems of the MATH set at the first attempt and 60.9% with a vote over 64 attempts, and not a single weight had changed.
 
 ```python
 from math import comb
@@ -58,7 +62,9 @@ for p in (0.4, 0.6):
 0.6 5 vote 0.683 check 0.990
 0.6 25 vote 0.846 check 1.000</code></pre>
 
-A vote strengthens what is there. If the model is right in 60 cases of 100, the crowd is almost always right. If in 40, the crowd is confidently wrong, and the larger it is, the more confident.
+On the left are the probability that one attempt is right and the number of attempts. Then come the probability that the majority is right (vote) and that at least one attempt is right (check).
+
+If one attempt is right in 60 cases of 100, then the more attempts, the more often the majority is right. If in 40, and all the mistakes agree on the same wrong answer, then the more attempts, the more often the majority is wrong.
 
 ## A check
 
@@ -66,4 +72,4 @@ Sometimes a right answer is easy to recognise. The program passes its tests, the
 
 ## Reasoning models {#reasoning-models}
 
-Instead of many short attempts there can be a long one. With reinforcement learning a reasoning model is trained to write a draft, to doubt, to go back and to check itself. How long it should think is often a setting of its own, the reasoning effort. The tokens of the draft cost money and time too, so for simple questions it is better turned down.
+Instead of many short attempts there can be a long one. A reasoning model is trained to write a draft, to doubt, to go back and to check itself. This is done with [reinforcement learning](/glossary/grpo/), in which the model learns to repeat its successful attempts. How long it should think is often a setting of its own, the reasoning effort. The tokens of the draft cost money and time too, so for simple questions it is better turned down.

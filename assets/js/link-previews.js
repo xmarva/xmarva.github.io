@@ -1,11 +1,12 @@
-// Links in a post to other posts of the site show a small card with the post's cover, title and description when
-// hovered or focused, so a reader can decide without leaving the page. Links to a term of the glossary show its drawing
-// and definition (the first mention of a term gets such a link from _plugins/glossary-links.rb). Only on devices with a pointer that can hover;
-// on touch screens a link stays a link. The shelf at the end of a lesson shows the picture and the title itself, so its
-// links have no card. The cards come from /assets/json/previews.json, fetched on the first hover.
+// Links in a post or on a page of the glossary to other posts of the site show a small card with the post's cover, title
+// and description when hovered or focused, so a reader can decide without leaving the page. Links to a term of the
+// glossary show its drawing and definition (the first mention of a term gets such a link from
+// _plugins/glossary-links.rb). Only on devices with a pointer that can hover; on touch screens a link stays a link. The
+// shelf at the end of a lesson shows the picture and the title itself, so its links have no card. The cards come from
+// /assets/json/previews.json, fetched on the first hover.
 (function () {
   if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const content = document.querySelector(".post-content");
+  const content = document.querySelector(".post-content, .gl-term");
   if (!content) return;
   let previews = null;
   let loading = null;

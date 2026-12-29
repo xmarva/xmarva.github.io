@@ -12,7 +12,7 @@ play:
   picture: Points that gather into a drawing of a brain
   noise: Step
   go: Draw
-  note: "Both networks remove the same noise in forty steps. They are small and were trained for this page on a drawing of a brain made of dots."
+  note: "The buttons switch between two networks, diffusion and flow matching, which is explained below. Both remove the same noise in forty steps. They are small and were trained for this page on a drawing of a brain made of dots."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "CLIP, which reads the caption and suggests what to draw"
@@ -27,7 +27,7 @@ sources:
 near: [clip, vision-transformer, contrastive-learning, softmax]
 og_image: https://modelsofmind.com/assets/img/glossary/card-diffusion-model.png
 og_image_alt: Diffusion model, how noise turns into a picture
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/diffusion-model.liquid %}
@@ -36,7 +36,7 @@ last_modified_at: 2026-12-28
 
 $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\; \varepsilon$$
 
-Here $$x_0$$ is the picture, $$\varepsilon$$ is the noise, and $$\bar\alpha_t$$ says how much of the picture is still there. The network sees $$x_t$$ and guesses $$\varepsilon$$. Here is a whole model, only instead of pictures it has numbers around −2 and 2.
+Here $$x_0$$ is the picture, $$\varepsilon$$ is the noise, $$t$$ is the number of the step, $$x_t$$ is the picture as spoiled by that step, and $$\bar\alpha_t$$ says how much of the picture is still there. The network sees $$x_t$$ and guesses $$\varepsilon$$. Here is a whole model, only instead of pictures it learns from numbers around −2 and 2. The output shows that it turned pure noise into the same two heaps, with about half of the numbers in each.
 
 ```python
 import math, torch
@@ -70,7 +70,7 @@ right heap: 50% of the points around 2.04</code></pre>
 
 ## Flow matching {#flow-matching}
 
-Here the network guesses the direction in which a point walks from the noise to the picture. It learns on straight lines, and the formula is simpler. Stable Diffusion 3 and many models after it were trained this way. In our test it needs slightly fewer steps.
+Here the network guesses in which direction to move a point so that noise becomes a picture. In training a point of noise is joined to a point of the picture by a straight line, and the network learns to show the direction along it. So the square roots of the formula above aren’t needed here, and the picture and the noise are added in the shares $$1-t$$ and $$t$$. Stable Diffusion 3 and many models after it were trained this way. In our test it needs slightly fewer steps.
 
 | Steps | Diffusion | Flow matching |
 |---|---|---|
@@ -83,10 +83,10 @@ The table gives the share of points that landed on the lines of the drawing. Noi
 
 ## Latent diffusion {#latent-diffusion}
 
-Removing noise from every pixel is expensive. Stable Diffusion first squeezes a 512 × 512 picture into a 64 × 64 sketch with 48 times fewer numbers, draws on it, and then a decoder unfolds it again.
+Removing noise from every pixel is expensive. Stable Diffusion first squeezes a 512 × 512 picture into a 64 × 64 grid with 48 times fewer numbers. Such a compressed record is called latent. The noise is removed from it, and then one more network, the decoder, unfolds it into a picture.
 
 ## How a picture obeys words {#guidance}
 
 $$\hat\varepsilon = \varepsilon(x_t) + w\,\big(\varepsilon(x_t, c) - \varepsilon(x_t)\big)$$
 
-At every step the network is asked twice, with the description $$c$$ and without it, and the difference is made $$w$$ times stronger. With a small $$w$$ pictures are varied and absent-minded, with a large one obedient, alike and overcooked. This is classifier-free guidance.
+At every step the network is asked twice. $$\varepsilon(x_t, c)$$ is the noise it guessed with the description $$c$$, and $$\varepsilon(x_t)$$ without it. The difference is made $$w$$ times stronger, which gives $$\hat\varepsilon$$, the guess by which the noise is removed. With a small $$w$$ the pictures are varied but follow the description badly. With a large one they follow it closely, but they look alike and their colours are too harsh. This is classifier-free guidance.

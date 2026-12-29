@@ -24,14 +24,14 @@ play:
   DC: "You betrayed someone who trusted you. You get 5, they get 0."
   DD: "You both betrayed, 1 point each."
   was: "The stranger was playing “{name}”."
-  peaceful: "Ten rounds of peace, 30 points each. Together you can’t earn more."
+  peaceful: "Ten rounds without a betrayal, 30 points each. Together you can’t earn more."
   less: The rounds are over. By betraying each other you both fell short of 30.
   more: "The rounds are over. You got more than 30, at someone else’s expense. In the long run that stops paying."
   used: "The rounds are over. Your partner got more than 30, all of it at your expense."
   hopeless: "The rounds are over. There is no making peace with someone who always betrays."
   yours: Your points
   theirs: Partner’s points
-  peace: Peace would give
+  peace: If both had cooperated
   note: The points are those of Robert Axelrod’s tournament. A light cell is cooperation, a red one is betrayal.
 lessons:
   - url: /blog/2026/game-theory-ethics/
@@ -44,21 +44,23 @@ sources:
 near: [nash-equilibrium, tit-for-tat, shadow-of-the-future, stag-hunt]
 og_image: https://modelsofmind.com/assets/img/glossary/card-prisoners-dilemma.png
 og_image_alt: Prisoner’s dilemma, play it against tit for tat
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/prisoners-dilemma.liquid %}
 
 ## Why it pays to betray
 
+The cells hold your points.
+
 | | The other cooperates | The other betrays |
 |---|---|---|
 | You cooperate | 3 | 0 |
 | You betray | 5 | 1 |
 
-Compare the rows. If the other cooperates, betrayal gives 5 instead of 3. If the other betrays, it gives 1 instead of 0. The reasoning is flawless, both go through it, and both leave with one point when they could have had three. This is called a Nash equilibrium. Nobody can mend it alone.
+Compare the rows. If the other cooperates, betrayal gives 5 instead of 3. If the other betrays, it gives 1 instead of 0. The reasoning is flawless, both go through it, and both leave with one point when they could have had three. This is called a Nash equilibrium. Neither of them can do better by changing only their own choice.
 
-For a dilemma the numbers don’t matter, only their order. Temptation beats reward, reward beats punishment, and being the sucker is worst of all.
+Any numbers make a dilemma as long as they keep their order. The most is earned by betraying someone who cooperates. This is the temptation, $$T$$, here 5. Next come the reward for cooperating together, $$R$$, here 3, and the punishment for betraying each other, $$P$$, here 1. The one who was betrayed gets the least, $$S$$, here 0.
 
 $$T > R > P > S$$
 
@@ -68,7 +70,7 @@ Suppose that after each round there is another one with probability $$w$$. Then 
 
 $$w \ge \max\left(\frac{T - R}{T - P},\ \frac{T - R}{R - S}\right) = \frac{2}{3}$$
 
-Robert Axelrod called this the shadow of the future. We keep our word to a neighbour more readily than to a stranger on a train.
+So it pays to cooperate if the next round comes with a probability of at least two thirds. The influence of future meetings on today’s choice was called the shadow of the future by Robert Axelrod. We keep our word to a neighbour more readily than to a stranger on a train.
 
 ```python
 PAYS = {"CC": 3, "CD": 0, "DC": 5, "DD": 1}  # me first, then you
@@ -91,6 +93,8 @@ for name, one in players.items():
 <pre class="gl-out" markdown="0"><code>tit for tat: 1399
 always defect: 608
 grudger: 1399</code></pre>
+
+Each of the three strategies played 200 rounds with every one of them, itself included. On the right is the sum of its points. Tit for tat repeats the partner’s last move. Always defect betrays every time. Grudger cooperates until the first betrayal and then betrays to the end.
 
 ## Who won the tournament
 

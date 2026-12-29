@@ -6,9 +6,9 @@ title: AI agent
 aka: LLM agent, agentic AI
 seo_title: What an AI agent is and why it fails at long tasks
 seo_description: "How the loop of an AI agent works, why 95% success per step becomes 36% over twenty steps, and what context engineering and a harness are."
-answer: An AI agent is a model that has been given tools and a loop. It picks an action, looks at the result and decides what to do next. This goes on until the task is done or somebody stops it.
+answer: An AI agent is a language model that works in a loop and can run tools, that is other programs. It picks an action, looks at the result and decides what to do next. This goes on until the task is done or somebody stops it.
 play:
-  blind: Goes blind
+  blind: Works blind
   checked: Notices a failure and tries again
   steps: Steps in the task
   chance: A step succeeds
@@ -16,7 +16,7 @@ play:
   note: Each circle is one attempt to do the whole task. A step succeeds or fails on its own, whatever happened before it, and a single failure is enough to lose everything.
 lessons:
   - url: /blog/2026/ai-crypto-trading/
-    why: "Agents with a wallet, and what happens when somebody talks them round"
+    why: "Agents that manage money, and how people talk them into giving it away"
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How language models got their tools"
 sources:
@@ -26,7 +26,7 @@ sources:
 near: [mcp, prompt-injection, reasoning-model, prompt-caching]
 og_image: https://modelsofmind.com/assets/img/glossary/card-ai-agent.png
 og_image_alt: What an AI agent is and why it fails at long tasks
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/ai-agent.liquid %}
@@ -35,7 +35,9 @@ last_modified_at: 2026-12-28
 
 $$P = p^{\,n}$$
 
-A step that succeeds 95% of the time looks reliable. Twenty such steps in a row succeed 36% of the time. If the agent notices a failure and tries once more, it has to fail twice in a row, and the same task gets to the end in 95% of cases.
+Here $$p$$ is the probability that one step succeeds, $$n$$ is the number of steps and $$P$$ the probability of getting to the end.
+
+A step that succeeds 95% of the time looks reliable. Twenty such steps in a row succeed 36% of the time. If the agent notices a failure and tries once more, a step is lost only after two failures in a row. The same task then gets to the end in 95% of cases.
 
 ```python
 import random
@@ -55,18 +57,18 @@ for steps in (5, 20, 50):
 20 0.95 ** steps = 0.358 simulated 0.358 one retry 0.951
 50 0.95 ** steps = 0.077 simulated 0.078 one retry 0.881</code></pre>
 
-So a good agent needs checks. Tests, a linter and a look at its own result cost less than doing all the work again.
+Every line gives the number of steps, the result of the formula, the share of 100,000 simulated tasks that got to the end, and the same share when a failed step is tried once more. So a good agent needs checks. Tests, an automatic check of the code and a look at its own result cost less than doing all the work again.
 
 ## What to keep in view {#context}
 
-A model has only what lies in its context. The longer the context, the worse it remembers the middle, so everything superfluous does harm. Context engineering decides what to show right now. Old answers of tools are compressed, notes go to a file, and documents are opened when their turn comes.
+A model sees only its context, the text it was given in this call. The longer the context, the worse it remembers the middle, so everything superfluous does harm. Context engineering decides what to show right now. Old tool results are compressed, notes go to a file, and documents are opened when their turn comes.
 
 ## The harness {#harness}
 
-Everything around the model is called the harness. It runs the tools, keeps the memory, asks for permission, watches the budget and puts the model back on its feet after a failure. The same model in a good harness and in a bad one behaves like two different employees.
+Everything around the model is called the harness. It runs the tools, keeps the memory, asks for permission, watches the budget and helps the model go on after a failure. The same model in a good harness and in a bad one behaves like two different employees.
 
 | | Chat | Agent |
 |---|---|---|
-| How often the model is called | once per answer | until it is done |
+| How often the model is called | once per answer | many times, until the task is done |
 | Who decides what comes next | a person | the model |
-| What it can spoil | a text | files, letters, money |
+| What it can spoil | a text | files, emails, money |

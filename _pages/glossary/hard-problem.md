@@ -11,7 +11,7 @@ play:
   ask: "Why is the work of the brain felt from the inside at all? Which answer is closest to yours?"
   start: Press an answer to learn what your view is called and how many people share it.
   answers:
-    - { share: 33, name: Functionalism, text: "To feel is to do this kind of work, in a brain or in a machine.", says: "Functionalism. Pain is a role that a state plays, and any material can play it." }
+    - { share: 33, name: Functionalism, text: "To feel is to do this kind of work, in a brain or in a machine.", says: "Functionalism. Pain is what it does, for example it makes you pull your hand away. What the brain is made of doesn’t matter." }
     - { share: 22, name: Dualism, text: "Experience exists in its own right, and physics doesn’t exhaust it.", says: "Dualism. Consciousness comes on top of the physical world, and the question is what laws connect the two." }
     - { share: 13, name: Identity theory, text: "A sensation is a process in the brain, as water is H₂O.", says: "Identity theory. There is nothing to ask “why” about, it says, since this is one thing under two names." }
     - { share: 8, name: Panpsychism, text: "A drop of feeling is already there in matter itself.", says: "Panpsychism. It spares us the miracle of feeling arising from the unfeeling, but doesn’t explain how drops add up to one person." }
@@ -28,7 +28,7 @@ sources:
 near: [qualia, what-it-is-like, philosophical-zombie, illusionism]
 og_image: https://modelsofmind.com/assets/img/glossary/card-hard-problem.png
 og_image_alt: The hard problem of consciousness in plain words
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/hard-problem.liquid %}
@@ -37,18 +37,18 @@ last_modified_at: 2026-12-28
 
 How do we tell colours apart, gather impressions into a whole, direct our attention, fall asleep and wake up? David Chalmers called these questions easy, though there is a century of work in them. They are easy because we know what kind of answer to expect. We need to find the mechanism that does it.
 
-The last question doesn’t work like that.
+The question why all this work also feels like something can’t be answered in this way, because a mechanism only explains what the brain does.
 
 > “Why is the performance of these functions accompanied by experience?”
 > <cite>David Chalmers, 1995</cite>
 
 ## How heat differs from pain
 
-Heat is the motion of molecules, and once you know how they move, you see why tea burns and why ice melts. There are no questions left. Now say that pain is the work of certain nerve fibres. It becomes clear why we pull the hand away. Why it hurts doesn’t become any clearer. In 1983 Joseph Levine called this an explanatory gap, and added that materialism doesn’t fall because of it.
+Heat is the motion of molecules, and once you know how they move, you see why hot tea burns your tongue and why ice melts. There are no questions left. Now say that pain is the work of certain nerve fibres. It becomes clear why we pull the hand away. Why it hurts doesn’t become any clearer. In 1983 Joseph Levine called this an explanatory gap, and added that materialism, the view that everything that exists is material, doesn’t fall because of it.
 
 ## Is it real at all
 
-Of the philosophers asked, 62% say yes and 30% say no. At the same time 52% lean towards physicalism, the view that the mind is entirely physical. So many of them believe both, that the world is physical and that the riddle is real.
+In the PhilPapers survey of philosophers, 62% say yes and 30% say no. At the same time 52% lean towards physicalism, the view that the mind is entirely physical. Many of them, then, believe both, that the world is physical and that the riddle is real.
 
 ## What it has to do with AI
 

@@ -5,7 +5,7 @@ term: physical-symbol-system
 title: Physical symbol system
 aka: A hypothesis of Allen Newell and Herbert Simon, 1976
 seo_title: Physical symbol system hypothesis of Newell and Simon
-seo_description: "What Newell and Simon’s physical symbol system hypothesis claims, what such a system is made of and what its critics say, with the wolf, goat and cabbage puzzle."
+seo_description: "What Newell and Simon’s physical symbol system hypothesis claims, what such a system is made of and what its critics say, with a puzzle as an example."
 answer: A physical symbol system stores symbols, combines them into expressions and turns one expression into another by rules. Newell and Simon’s hypothesis is that everything intelligent works this way and that intelligence needs nothing more.
 play:
   man: man
@@ -22,7 +22,7 @@ play:
   restart: Start over
   names: Show the names
   shapes: Show only the signs
-  note: Press a passenger, and the man takes them across. Then leave only the signs. There is no wolf in the puzzle any more, yet the rules and the solution are the same, and for the machine that is enough.
+  note: Press a passenger, and the man takes them across. Then leave only the signs. The names disappear, and the rules and the solution stay the same. The machine doesn’t need the names to solve the puzzle.
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "The whole story, from McCulloch and Pitts to language models"
@@ -33,7 +33,7 @@ sources:
 near: [global-workspace, free-energy-principle, somatic-marker]
 og_image: https://modelsofmind.com/assets/img/glossary/card-physical-symbol-system.png
 og_image_alt: Physical symbol system hypothesis of Newell and Simon
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/physical-symbol-system.liquid %}
@@ -100,6 +100,6 @@ print(len(steps), "arrangements,", steps[goal], "crossings")
 
 ## What critics say
 
-- **It understands nothing.** In 1980 John Searle imagined himself in a room with Chinese characters and a book of rules. His answers are flawless, and he doesn’t understand a word of Chinese.
+- **It understands nothing.** In 1980 John Searle imagined himself in [a room with Chinese characters](/glossary/chinese-room/) and a book of rules. His answers are flawless, and he doesn’t understand a word of Chinese.
 - **Its symbols have nowhere to get their meaning.** Stevan Harnad compared this to learning Chinese from a Chinese–Chinese dictionary, where every word is explained by other words.
-- **Neural networks do without rules.** A language model reads and writes symbols, but between them it has vectors, and nobody wrote any rules into it. That doesn’t bury the hypothesis. The argument now is about whether the network has learned symbols of its own.
+- **Neural networks do without rules.** A language model reads symbols and writes symbols, but inside it works with vectors, that is lists of numbers, and nobody wrote any rules into it. That doesn’t refute the hypothesis. The argument now is about whether the network has learned symbols of its own.

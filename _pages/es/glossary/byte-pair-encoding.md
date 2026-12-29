@@ -6,7 +6,7 @@ title: BPE
 aka: Byte-pair encoding, codificación por pares de bytes
 seo_title: Cómo funciona BPE, la tokenización paso a paso
 seo_description: "Cómo forma BPE el vocabulario de un modelo de lenguaje. Fusione pares usted mismo con tres palabras, léalo en Python y compárelo con WordPiece y Unigram."
-answer: BPE forma el vocabulario con el que un modelo de lenguaje corta el texto en trozos. Empieza por letras sueltas, fusiona una y otra vez el par de vecinas más frecuente y se detiene cuando el vocabulario alcanza el tamaño deseado.
+answer: BPE forma el vocabulario con el que un modelo de lenguaje corta el texto en trozos llamados tokens. Empieza por letras sueltas, fusiona una y otra vez el par de vecinas más frecuente y se detiene cuando el vocabulario alcanza el tamaño deseado.
 play:
   words: [[entender, 5], [malentendido, 3], [entendido, 4]]
   merges: 10
@@ -27,7 +27,7 @@ sources:
 near: [rope, perplexity]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-byte-pair-encoding.png
 og_image_alt: Cómo funciona BPE, la tokenización paso a paso
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/byte-pair-encoding.liquid %}
@@ -74,11 +74,13 @@ for word in words:
 ▁ m a l entend ido
 ▁entendido</code></pre>
 
+El signo ▁ representa el espacio antes de la palabra. Después de diez fusiones, las dos palabras frecuentes ya están enteras, y la rara todavía consta de trozos.
+
 ## Cómo se corta una palabra nueva
 
 Ya no hay nada que contar. La palabra se escribe letra a letra y se repiten las fusiones aprendidas en el orden en que se encontraron. Así, cualquier palabra desconocida se deshace en trozos conocidos y, en el peor de los casos, en letras sueltas.
 
-GPT-2 y muchos modelos posteriores empiezan por los 256 bytes. De ese modo se puede cortar cualquier cadena, incluso con emojis.
+GPT-2 y muchos modelos posteriores empiezan por los bytes. Solo hay 256 bytes distintos, y la computadora escribe con ellos cualquier símbolo, así que se puede cortar cualquier cadena, incluso con emojis.
 
 ## Lo que cuesta otro idioma
 
@@ -92,12 +94,14 @@ Tomemos la frase *The researcher said she was exhausted* y su traducción al rus
 | DeepSeek-V3 | 128 815 | 7 | 14 |
 | GPT-4o | 200 000 | 7 | 11 |
 
-Los vocabularios crecieron, hubo sitio en ellos para las sílabas rusas y la misma frase se abarató cuatro veces.
+Los vocabularios crecieron, hubo sitio en ellos para las sílabas rusas y la misma frase ocupa ahora la cuarta parte de los tokens. El trabajo del modelo se paga por su número, así que también cuesta cuatro veces menos.
 
 ## BPE, WordPiece y Unigram
+
+WordPiece y Unigram son otras dos maneras de formar un vocabulario.
 
 | | BPE | WordPiece | Unigram |
 |---|---|---|---|
 | Empieza | por letras o bytes | por letras | por un vocabulario grande, del que quita lo que sobra |
-| Elige | el par más frecuente | el par cuyas partes rara vez se ven por separado | el trozo del que es más fácil prescindir |
+| Elige | el par más frecuente | el par cuyas partes rara vez se ven por separado | el trozo que es más fácil quitar del vocabulario |
 | Lo usan | GPT, Llama 3, DeepSeek-V3 | BERT | T5 |

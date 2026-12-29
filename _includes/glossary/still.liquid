@@ -1,0 +1,16 @@
+{%- comment -%}
+  A quiet picture for a term without anything to press. Its data are in the page's front matter (draw):
+    rows     bars, each with a name, a width in per cent, the number to show and, for a bar to compare with, rest
+    cells    a table of cells, a list of rows with a name and cells; a cell is + or - (filled or empty) and its text
+    strips   the same with thin cells and no text, such as the layers of a model
+{%- endcomment -%}
+{%- assign d = page.draw -%}
+<figure class="gl-play gl-still">
+  {%- if d.rows -%}
+    <div class="gl-bars">{% for one in d.rows %}<p{% if one.rest %} class="is-rest"{% endif %}><span>{{ one.name }}</span><i><b style="width: {{ one.width }}%"></b></i><small>{{ one.text }}</small></p>{% endfor %}</div>
+  {%- else -%}
+    {%- assign table = d.cells | default: d.strips -%}
+    <div class="gl-cells{% if d.strips %} is-thin{% endif %}{% if table[0].name %} has-names{% endif %}" role="img" aria-label="{{ d.label | escape }}">{% for row in table %}<p>{% if row.name %}<span>{{ row.name }}</span>{% endif %}<i>{% for cell in row.cells %}{% assign sign = cell | slice: 0 %}<b{% if sign == '+' %} class="is-on"{% endif %}>{{ cell | slice: 1, 40 }}</b>{% endfor %}</i></p>{% endfor %}</div>
+  {%- endif -%}
+  <figcaption>{{ d.note }}</figcaption>
+</figure>
