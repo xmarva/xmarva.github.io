@@ -69,5 +69,5 @@ Both smooth the corner that ReLU has at zero, and both dip a little below zero. 
 |---|---|
 | ReLU | the transformer of 2017, convolutional networks |
 | GELU | BERT, GPT-2, ViT |
-| SiLU | Llama and Qwen, inside the [SwiGLU](/blog/2026/transformers-from-scratch-05-llama/#7-swiglu) block |
+| SiLU | Llama and Qwen, inside the [SwiGLU](/glossary/swiglu/) block |
 | Sigmoid | the gates of LSTM recurrent networks, a probability at the output |

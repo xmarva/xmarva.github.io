@@ -79,7 +79,7 @@ print(one, "in one adapter,", 24 * one, "in the 12 layers of BERT")
 <pre class="gl-out" markdown="0"><code>True
 99136 in one adapter, 2379264 in the 12 layers of BERT</code></pre>
 
-In the paper by Neil Houlsby and colleagues there are two adapters in a layer. One comes after [attention](/glossary/self-attention/), through which words exchange information, and the other after the feed-forward network, which processes every word on its own. Both stand before the place where the input of that part of the layer is added to the result ([the residual connection](/blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer)) and the numbers in the vector are evened out (the normalization).
+In the paper by Neil Houlsby and colleagues there are two adapters in a layer. One comes after [attention](/glossary/self-attention/), through which words exchange information, and the other after the feed-forward network, which processes every word on its own. Both stand before the place where the input of that part of the layer is added to the result ([the residual connection](/glossary/residual-connection/)) and the numbers in the vector are evened out (the normalization).
 
 ## PEFT methods compared
 

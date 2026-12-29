@@ -3863,10 +3863,15 @@ html[data-theme="dark"] .gl-digits canvas {
       i {
         gap: 3px;
       }
+
+      b {
+        padding-inline: 0;
+      }
     }
 
     .has-names p {
       grid-template-columns: 4.6rem 1fr;
+      gap: 0.5rem;
     }
 
     .is-thin p {
@@ -3876,6 +3881,12 @@ html[data-theme="dark"] .gl-digits canvas {
 
     .is-thin i {
       gap: 1px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .gl-cells {
+      font-size: 0.7rem;
     }
   }
 }

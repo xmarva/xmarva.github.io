@@ -69,5 +69,5 @@ Las dos suavizan el quiebre que ReLU tiene en el cero y bajan un poco por debajo
 |---|---|
 | ReLU | el transformer de 2017, las redes convolucionales |
 | GELU | BERT, GPT-2, ViT |
-| SiLU | Llama y Qwen, dentro del bloque [SwiGLU](/blog/2026/transformers-from-scratch-05-llama/#7-swiglu) |
+| SiLU | Llama y Qwen, dentro del bloque [SwiGLU](/glossary/swiglu/) |
 | Sigmoide | las compuertas de las redes recurrentes LSTM, una probabilidad a la salida |

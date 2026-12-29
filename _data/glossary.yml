@@ -240,10 +240,11 @@
       name: { en: Feed-forward network, ru: Полносвязная сеть, es: Red feed-forward }
       also: FFN, MLP, feed-forward
       line:
-        en: Two matrices that work on each token by itself after attention.
-        ru: Две матрицы, которые после внимания обрабатывают каждый токен отдельно.
-        es: Dos matrices que, tras la atención, trabajan cada token por separado.
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer
+        en: "The part of a transformer that works on each token by itself, after attention."
+        ru: "Часть трансформера, которая после внимания обрабатывает каждый токен отдельно."
+        es: "La parte de un transformer que trabaja cada token por separado, tras la atención."
+      still: true
+      match: { en: "feed-forward (?:networks?|layers?)", ru: "полносвязн\\p{L}+ (?:сет|сло)\\p{L}+", es: "redes? feed-forward" }
     - id: activation-functions
       name: { en: Activation functions, ru: Функции активации, es: Funciones de activación }
       also: "sigmoid, SiLU, Swish, сигмоида"
@@ -251,7 +252,7 @@
         en: "Nonlinear functions between layers. Without them extra layers add nothing."
         ru: "Нелинейные функции между слоями. Без них лишние слои ничего не дают."
         es: "Funciones no lineales entre capas. Sin ellas, más capas no aportan nada."
-      match: { en: "activation functions?|ReLU|GELU", ru: "функци\\p{L}+ активации|ReLU|GELU", es: "funci(?:ón|ones) de activación|ReLU|GELU" }
+      match: { en: "activation functions?", ru: "функци\\p{L}+ активации", es: "funci(?:ón|ones) de activación" }
     - id: relu
       name: { en: ReLU, ru: ReLU, es: ReLU }
       also: "rectified linear unit, dying ReLU"
@@ -259,47 +260,53 @@
         en: "An activation function that turns negative numbers into zero."
         ru: "Функция активации, которая превращает отрицательные числа в ноль."
         es: "Función de activación que convierte en cero los números negativos."
-      lesson: /glossary/activation-functions/#relu
+      still: true
+      match: { en: "ReLU", ru: "ReLU", es: "ReLU" }
     - id: gelu
       name: { en: GELU, ru: GELU, es: GELU }
       also: Gaussian error linear unit
       line:
-        en: "An activation function like ReLU, but smooth. Used in GPT-2 and BERT."
-        ru: "Функция активации, похожая на ReLU, но плавная. Стоит в GPT-2 и BERT."
-        es: "Función de activación parecida a ReLU, pero suave. La usan GPT-2 y BERT."
-      lesson: /glossary/activation-functions/#gelu
+        en: "A smooth activation function, similar to ReLU. BERT and GPT-2 use it."
+        ru: "Плавная функция активации, похожая на ReLU. Стоит в BERT и GPT-2."
+        es: "Función de activación suave, parecida a ReLU. La usan BERT y GPT-2."
+      still: true
+      match: { en: "GELU", ru: "GELU", es: "GELU" }
     - id: swiglu
       name: { en: SwiGLU, ru: SwiGLU, es: SwiGLU }
       also: GLU
       line:
-        en: "A feed-forward network in which one part decides what the other lets through."
-        ru: "Полносвязная сеть, где одна часть решает, что пропустит другая."
-        es: "Red feed-forward en la que una parte decide qué deja pasar la otra."
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#7-swiglu
+        en: "A feed-forward network in which one part decides how much of the other goes further."
+        ru: "Полносвязная сеть, в которой одна часть решает, сколько пропустить от другой."
+        es: "Red feed-forward en la que una parte decide cuánto deja pasar de la otra."
+      still: true
+      match: { en: "SwiGLU", ru: "SwiGLU", es: "SwiGLU" }
     - id: residual-connection
       name: { en: Residual connection, ru: Остаточная связь, es: Conexión residual }
       also: "skip connection, residual stream"
       line:
-        en: "A layer adds its result to the vector and keeps what was there before."
-        ru: "Слой прибавляет свой результат к вектору и сохраняет то, что в нём было."
-        es: "La capa suma su resultado al vector y conserva lo que ya había."
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer
+        en: "Adds the input of a layer to its output, so that very deep networks can learn."
+        ru: "Прибавляет к выходу слоя его вход, и очень глубокие сети могут учиться."
+        es: "Suma a la salida de una capa su entrada, y así las redes muy profundas aprenden."
+      still: true
+      match: { en: "residual (?:connections?|streams?)|skip connections?", ru: "остаточн\\p{L}+ (?:связ|поток)\\p{L}*", es: "conexi(?:ón|ones) residual(?:es)?|flujo residual" }
     - id: layernorm
       name: { en: LayerNorm, ru: LayerNorm, es: LayerNorm }
       also: layer normalization
       line:
-        en: Evens out the mean and the spread of every token’s vector.
-        ru: Выравнивает вектор каждого токена по среднему и разбросу.
-        es: Iguala la media y la dispersión del vector de cada token.
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#6-rmsnorm
+        en: "Keeps the numbers inside a model at one scale, so that they don’t grow without limit."
+        ru: "Держит числа внутри модели в одном масштабе, чтобы они не росли без конца."
+        es: "Mantiene los números de un modelo en una misma escala para que no crezcan sin fin."
+      still: true
+      match: { en: "LayerNorm|layer normali[sz]ation", ru: "LayerNorm|нормализаци\\p{L} слоя", es: "LayerNorm|normalización de capa" }
     - id: rmsnorm
       name: { en: RMSNorm, ru: RMSNorm, es: RMSNorm }
       also: layer normalization, LayerNorm
       line:
-        en: "A simpler LayerNorm. It brings every vector to a standard size."
-        ru: "Упрощённый LayerNorm. Приводит каждый вектор к стандартному размеру."
-        es: "Un LayerNorm más simple. Lleva cada vector a un tamaño estándar."
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#6-rmsnorm
+        en: "A simpler LayerNorm that divides the numbers by their typical size."
+        ru: "Упрощённая LayerNorm, которая делит числа на их обычную величину."
+        es: "Una LayerNorm más sencilla que divide los números entre su tamaño habitual."
+      still: true
+      match: { en: "RMSNorm", ru: "RMSNorm", es: "RMSNorm" }
     - id: mixture-of-experts
       name: { en: Mixture of experts, ru: Смесь экспертов, es: Mezcla de expertos }
       also: MoE

@@ -79,7 +79,7 @@ print(one, "in one adapter,", 24 * one, "in the 12 layers of BERT")
 <pre class="gl-out" markdown="0"><code>True
 99136 in one adapter, 2379264 in the 12 layers of BERT</code></pre>
 
-En el artículo de Neil Houlsby y sus colegas hay dos adaptadores por capa. Uno va después de la [atención](/glossary/self-attention/), con la que las palabras intercambian información, y el otro después de la red feed-forward, que procesa cada palabra por separado. Los dos van antes del punto donde al resultado se le suma la entrada de esa parte de la capa (la [conexión residual](/blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer)) y se igualan los números del vector (la normalización).
+En el artículo de Neil Houlsby y sus colegas hay dos adaptadores por capa. Uno va después de la [atención](/glossary/self-attention/), con la que las palabras intercambian información, y el otro después de la red feed-forward, que procesa cada palabra por separado. Los dos van antes del punto donde al resultado se le suma la entrada de esa parte de la capa (la [conexión residual](/glossary/residual-connection/)) y se igualan los números del vector (la normalización).
 
 ## Los métodos, comparados
 

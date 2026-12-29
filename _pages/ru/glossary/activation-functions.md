@@ -69,5 +69,5 @@ SiLU [-0.14, -0.27, -0.05, 0.0, 0.05, 0.73, 2.86] [-0.09, 0.07, 0.45, 0.5, 0.55,
 |---|---|
 | ReLU | трансформер 2017 года, свёрточные сети |
 | GELU | BERT, GPT-2, ViT |
-| SiLU | Llama и Qwen, внутри блока [SwiGLU](/blog/2026/transformers-from-scratch-05-llama/#7-swiglu) |
+| SiLU | Llama и Qwen, внутри блока [SwiGLU](/glossary/swiglu/) |
 | Сигмоида | вентили в рекуррентных сетях LSTM, вероятность на выходе |
