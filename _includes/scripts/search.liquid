@@ -67,7 +67,7 @@
               description: "{{ p.description | strip_html | strip_newlines | escape | strip }}",
               section: "Navigation",
               handler: () => {
-                window.location.href = "{{ p.url | relative_url }}";
+                window.location.href = "{{ p.translations[lang] | default: p.url | relative_url }}";
               },
             },
           {%- endif -%}
