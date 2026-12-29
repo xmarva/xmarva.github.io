@@ -6,14 +6,14 @@ title: LoRA
 aka: Low-rank adaptation
 seo_title: LoRA, the formula, the code and the rank
 seo_description: "How LoRA fine-tunes a large model without changing its weights. The formula W + BA, code in PyTorch and in peft, which rank to choose and what r and alpha mean."
-answer: LoRA fine-tunes a model while leaving its weights as they are. Two narrow matrices are placed beside a large one, only they are trained, and their product serves as a correction to it.
+answer: LoRA is a way to fine-tune a finished model, that is to go on training it for a new task, while leaving its weights as they are. Two narrow matrices are placed beside a large matrix of weights. Only they are trained, and their product serves as a correction to the large one.
 play:
   rank: Rank
   trained: Trained numbers
   share: Share of the matrix W
-  accuracy: Accuracy on SST-2
+  accuracy: Accuracy on reviews (SST-2)
   start: ["12,288", "2.1%", "90.9%"]
-  note: Everything is drawn to one scale. The tall narrow B and the wide flat A multiply into a correction the size of W. The accuracy was measured on bert-base with LoRA on the queries and values of all twelve layers. Full fine-tuning gives 91.4%. At rank 384 the two narrow matrices would equal the large one, and there would be no point in them.
+  note: Everything is drawn to one scale. The tall narrow B and the wide flat A multiply into a correction the size of W. The accuracy was measured on the model bert-base. In each of its twelve layers the correction was added to two matrices of attention, the ones that turn words into queries and values. Full fine-tuning gives 91.4%. At rank 384 the two narrow matrices would hold as many numbers as the large one, and there would be no point in them.
 lessons:
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Why two narrow matrices are enough, with formulas and experiments"
@@ -25,7 +25,7 @@ sources:
 near: [qlora, adapter, ia3, prompt-tuning]
 og_image: https://modelsofmind.com/assets/img/glossary/card-lora.png
 og_image_alt: LoRA, the formula, the code and the rank
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/lora.liquid %}
@@ -36,8 +36,8 @@ $$W' = W + \frac{\alpha}{r}\, B A$$
 
 - $$W$$ is the large matrix, and it is frozen.
 - $$A$$ squeezes the input down to $$r$$ numbers, and $$B$$ expands them again. The number $$r$$ is the rank.
-- $$B$$ starts at zero, so the model takes its first step exactly from where it stood.
-- $$\alpha$$ sets the strength of the correction. Dividing by $$r$$ spares you a new search for the learning rate each time you change the rank.
+- $$B$$ is filled with zeros at first. The correction $$BA$$ is then zero too, and before the first step of training the model answers just as it did.
+- $$\alpha$$ sets the strength of the correction. Dividing by $$r$$ spares you a new search for the learning rate, the size of the step by which the weights change, each time you change the rank.
 
 ## In PyTorch
 
@@ -77,7 +77,9 @@ print(torch.allclose(before, layer.base(x), atol=1e-4))
 True
 True</code></pre>
 
-After training, the correction is poured into the large matrix, and the model runs as fast as before.
+There are 12,288 numbers to train, and the large matrix has 589,824. The first True means that before training the layer answers exactly as it did.
+
+After training, the correction is added to the large matrix. The second True shows that the answers don’t change because of it. There are no extra multiplications any more, and the model runs as fast as before.
 
 ## In the peft library
 
@@ -97,24 +99,24 @@ model.print_trainable_parameters()
 |---|---|---|
 | `r` | 8 | the rank, the width of the two new matrices |
 | `lora_alpha` | 8 | the strength of the correction |
-| `target_modules` | depends on the model | which layers get LoRA, `"all-linear"` takes every linear one |
-| `lora_dropout` | 0 | the share of the input switched off in training |
+| `target_modules` | depends on the model | which matrices get LoRA. Here `query` and `value` compute the [queries and values](/glossary/query-key-value/) of attention, and `"all-linear"` takes every matrix of the linear layers |
+| `lora_dropout` | 0 | what share of the input numbers is set to zero at random in training |
 | `use_rslora` | False | divide $$\alpha$$ by $$\sqrt{r}$$ instead of $$r$$ |
 
 If peft answers “Please specify target_modules”, it doesn’t know your architecture. Name the layers yourself, `print(model)` shows what they are called.
 
 ## Which rank to choose
 
-Accuracy of bert-base on SST-2 in percent, the mean of three runs. Full fine-tuning gives 91.4%.
+We taught the small model bert-base to tell a good film review from a bad one. The set of such reviews is called SST-2. The table gives the accuracy in percent, the mean of three runs. In the first row $$\alpha$$ was divided by $$r$$, in the second by $$\sqrt{r}$$. Full fine-tuning gives 91.4%.
 
 | Rank | 1 | 4 | 8 | 16 | 64 | 256 |
 |---|---|---|---|---|---|---|
 | Divided by $$r$$ | 90.3 | 90.7 | 90.9 | 90.6 | 90.9 | 90.6 |
 | Divided by $$\sqrt{r}$$ | 90.5 | 90.6 | 90.9 | 90.9 | 91.4 | 91.4 |
 
-On a simple task eight is enough. If you go higher, switch on `use_rslora`, or the division by $$r$$ will eat up what you added.
+On a simple task eight is enough. If you go higher, switch on `use_rslora`. With the usual division by $$r$$ the factor $$\alpha / r$$ shrinks as the rank grows, and the correction gets weaker.
 
 ## What it saves
 
-- To fine-tune the whole of Llama 3.1 8B, the weights, gradients and optimizer state alone take 128 GB. With LoRA it is about 17 GB, with QLoRA less than five.
+- To fine-tune the whole of Llama 3.1 8B, the weights, the corrections to them (the gradients) and the optimizer’s records of past steps alone take 128 GB. With LoRA it is about 17 GB. With QLoRA, where the large model is also compressed to 4 bits per weight, it is less than five.
 - For GPT-3, ten thousand times fewer weights were trained, and the file with the result shrank from 350 GB to 35 MB.

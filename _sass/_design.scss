@@ -551,7 +551,8 @@ html[data-theme="dark"] .post-content figure.post-figure .tfs-light {
 }
 
 // a code cell carries its number, as in a notebook
-.post-page #markdown-content {
+.post-page #markdown-content,
+.gl-term {
   counter-reset: cell;
 
   div.language-python.highlighter-rouge {
@@ -573,7 +574,8 @@ html[data-theme="dark"] .post-content figure.post-figure .tfs-light {
 }
 
 // what a cell printed: the same card as the course's tables, not a grey block
-.post-content pre.tfs-printed {
+.post-content pre.tfs-printed,
+.gl-term pre.gl-out {
   border: 1px solid var(--global-divider-color);
   border-left: 3px solid var(--global-text-color-light);
   border-radius: 0 8px 8px 0;

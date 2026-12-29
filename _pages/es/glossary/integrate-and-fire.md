@@ -6,7 +6,7 @@ title: Neurona de integración y disparo
 aka: Leaky integrate-and-fire, LIF
 seo_title: Neurona de integración y disparo con fuga, el modelo LIF
 seo_description: "El modelo leaky integrate-and-fire en palabras sencillas. La ecuación, una simulación en Python y la comparación con una neurona humana del Instituto Allen."
-answer: El modelo más simple de una neurona viva se parece a un balde con un agujero. La corriente lo llena, una parte se escapa, y si el agua llega a la marca, la neurona dispara y vuelve a empezar.
+answer: El modelo más simple de una neurona viva se parece a un balde con un agujero. La corriente lo llena, una parte se escapa, y si el agua llega a la marca, la neurona dispara y vuelve a empezar. El nivel del agua representa el voltaje de la célula.
 play:
   plain: El modelo simple
   tired: Un modelo que se cansa
@@ -14,7 +14,7 @@ play:
   threshold: umbral
   model: Impulsos por segundo, el modelo
   cell: La neurona viva
-  note: La corriente, la resistencia y el umbral son de una célula real de la corteza humana, registrada en el Instituto Allen. El dibujo muestra los primeros 400 milisegundos. Con 50 pA el balde pierde tan rápido como se llena.
+  note: La corriente, la resistencia y el umbral son de una célula real de la corteza humana, registrada en el Instituto Allen. El dibujo muestra los primeros 400 milisegundos. Con una corriente de 50 picoamperios (pA), el balde pierde tan rápido como se llena, y el voltaje no llega al umbral.
 lessons:
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "Una neurona viva, este modelo y la red profunda que la reemplaza"
@@ -26,7 +26,7 @@ sources:
 near: [hebbian-learning, receptive-field, grid-cells, reward-prediction-error]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-integrate-and-fire.png
 og_image_alt: Neurona de integración y disparo con fuga, el modelo LIF
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/integrate-and-fire.liquid %}
@@ -35,7 +35,7 @@ last_modified_at: 2026-12-28
 
 $$\tau \frac{du}{dt} = -(u - u_{\text{rest}}) + R\,I(t)$$
 
-La corriente $$I$$ hace subir el voltaje $$u$$, que todo el tiempo tira de vuelta hacia el reposo. Cuanto mayor es $$\tau$$, más lenta es la fuga. En nuestra célula $$\tau$$ ronda los 24 milisegundos. Cuando el voltaje llega al umbral, se anota un impulso y se lo devuelve abajo.
+La corriente $$I$$ hace subir el voltaje $$u$$, y la fuga lo lleva todo el tiempo de vuelta al voltaje de reposo $$u_{\text{rest}}$$. $$R$$ es la resistencia de la célula. Cuanto mayor es $$\tau$$, más lenta es la fuga. En nuestra célula $$\tau$$ ronda los 24 milisegundos. Cuando el voltaje llega al umbral, el modelo anota un impulso, la breve descarga eléctrica con que una neurona envía una señal, y baja el voltaje.
 
 ```python
 R, TAU = 0.25, 24.05                          # GΩ and ms, measured in a human neuron
@@ -59,6 +59,8 @@ for current in (50, 70, 130, 210):            # pA
 70 pA: 31 spikes, tired 4
 130 pA: 109 spikes, tired 13
 210 pA: 178 spikes, tired 25</code></pre>
+
+Cada línea indica la corriente, el número de impulsos en un segundo y ese mismo número en un modelo que se cansa (tired). De él se habla más abajo.
 
 ## Qué le falta al modelo simple
 

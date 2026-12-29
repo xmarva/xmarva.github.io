@@ -6,7 +6,7 @@ title: MCP
 aka: Model Context Protocol, protocolo para herramientas
 seo_title: MCP, qué es y cómo conecta un modelo con herramientas
 seo_description: "Qué es el Model Context Protocol y en qué se distingue de la llamada a funciones. Una conversación mensaje por mensaje, código y la versión 2026-07-28."
-answer: MCP es un idioma común en el que un programa con un modelo habla con las herramientas. El servidor cuenta lo que sabe hacer, el modelo elige, y el programa lleva el pedido y trae la respuesta.
+answer: MCP es un idioma común en el que un programa con un modelo de lenguaje habla con las herramientas. Las herramientas están en un servidor. El servidor cuenta lo que sabe hacer, el modelo elige lo que necesita, y el programa lleva el pedido y trae la respuesta.
 play:
   model: Modelo
   app: Programa
@@ -32,16 +32,18 @@ sources:
 near: [ai-agent, structured-output, prompt-injection, rag]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-mcp.png
 og_image_alt: MCP, qué es y cómo conecta un modelo con herramientas
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/mcp.liquid %}
 
 ## Llamada a herramientas {#tool-calling}
 
-El modelo solo sabe escribir texto, así que para él llamar a una función también es texto. Le muestran un nombre, una descripción y los campos, y él responde con una línea en la forma acordada. La función la ejecuta el programa. Así era antes de MCP y así sigue siendo.
+El modelo solo sabe escribir texto, así que para él llamar a una función también es texto. Le muestran el nombre de una función, su descripción y los campos que hay que llenar, y él responde con una línea en la forma acordada. La función la ejecuta el programa. Así era antes de MCP y así sigue siendo.
 
 El protocolo hizo falta por aritmética. Diez programas y veinte herramientas dan doscientas conexiones si cada par se une por separado. Con un protocolo común alcanzan treinta, una para cada uno.
+
+Abajo hay un servidor entero con una herramienta y un cliente que pide la lista de herramientas y después llama a esa herramienta.
 
 ```python
 import asyncio
@@ -70,7 +72,7 @@ Lima: 21 °C, light rain</code></pre>
 
 ## Qué hay en un servidor
 
-| | Para qué | Quién decide |
+| | Para qué | Quién decide cuándo usarlo |
 |---|---|---|
 | Herramientas | hacer algo | el modelo |
 | Recursos | leer algo | el programa |
@@ -78,6 +80,8 @@ Lima: 21 °C, light rain</code></pre>
 
 ## Qué cambió en 2026
 
-MCP nació en Anthropic y se abrió a todos en noviembre de 2024. En la versión del 28 de julio de 2026 dejó de recordar con quién habla. Antes la conversación empezaba con un saludo, y ahora cada pedido dice por sí mismo qué versión sigue y qué sabe hacer el programa. Así es más fácil multiplicar los servidores.
+MCP nació en Anthropic y se abrió a todos en noviembre de 2024. En la versión del 28 de julio de 2026 el servidor ya no guarda datos de con quién habla. Antes el programa y el servidor empezaban intercambiando mensajes de presentación, en los que acordaban la versión del protocolo y lo que el programa sabe hacer. Ahora cada pedido lleva esa información. Por eso puede atenderlo cualquier copia del servidor, y es más fácil ejecutar varias copias a la vez.
 
-La descripción de una herramienta la escribe el autor del servidor, y el modelo la lee como cualquier otro texto. Por eso en un servidor ajeno puede esconderse una inyección de prompts, y conviene conectar solo los de confianza.
+## Por qué un servidor ajeno puede ser peligroso
+
+La descripción de una herramienta la escribe el autor del servidor, y el modelo la lee como cualquier otro texto. Por eso el autor de un servidor ajeno puede esconder en una descripción una orden para el modelo, y este puede cumplirla. Eso se llama [inyección de prompts](/blog/2024/llms-for-those-who-missed-out/#attacks). Conecte solo los servidores en los que confía.

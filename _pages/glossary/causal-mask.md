@@ -6,13 +6,13 @@ title: Causal mask
 aka: Also called a look-ahead mask, tgt_mask in PyTorch
 seo_title: Causal mask and tgt_mask in PyTorch
 seo_description: "How to set tgt_mask in nn.Transformer: its shape, 0 and −∞ or True and False, and a test that the future doesn’t leak. With code that runs and a picture to try."
-answer: A causal mask hides from every word whatever stands to its right. Without it a decoder in training would peek at the answer. With it, the decoder sees only what has already been written.
+answer: A causal mask hides from every word whatever stands to its right. In training a model gets the whole text at once, and without the mask it would peek at the word it has to guess. With the mask it sees only what comes before.
 play:
   words: [She, said, she, was, tired, today]
   hides: bool, nn.Transformer
   shows: bool, F.scaled_dot_product_attention
   says: "The model has read “{seen}” and guesses what comes next. Next comes “{next}”."
-  note: A row belongs to the word on its left, and the columns show which words it may look at. Point at another row. The buttons write the same mask in three ways, and in the last two True means exactly the opposite.
+  note: A row belongs to the word on its left, and the columns show which words it may look at. Point at another row. The buttons write the same mask in three ways. In the second, True hides a word, and in the third it lets the word be seen.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Masks and the whole decoder in code, checked against PyTorch"
@@ -25,7 +25,7 @@ sources:
 near: [self-attention, multi-head-attention, cross-attention, kv-cache]
 og_image: https://modelsofmind.com/assets/img/glossary/card-causal-mask.png
 og_image_alt: Causal mask and tgt_mask in PyTorch
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/causal-mask.liquid %}
@@ -52,7 +52,7 @@ print(layer(target, memory, tgt_mask=mask).shape)
         [0., 0., 0., 0., 0.]])
 torch.Size([2, 5, 256])</code></pre>
 
-`generate_square_subsequent_mask(T)` builds a square where 0 allows a look and −∞ forbids it. Its numbers are added to the attention scores before the softmax, and wherever −∞ stood the weight comes out as exactly zero.
+`generate_square_subsequent_mask(T)` builds a square where 0 allows a look and −∞ forbids it. Its numbers are added to the scores of [attention](/glossary/self-attention/), which say how much one word matters to another. Then [softmax](/glossary/softmax/) turns the scores into weights, and wherever −∞ stood the weight comes out as exactly zero. The last line of the output is the size of what the layer returned, two sentences of five words with 256 numbers for each word.
 
 ## tgt_mask shape and semantics in nn.Transformer
 
@@ -62,7 +62,7 @@ torch.Size([2, 5, 256])</code></pre>
 | `memory_mask` | (T, S) | part of the original, rarely needed |
 | `tgt_key_padding_mask` | (N, T) | the padding after short sentences |
 
-T is the length of the text being written, S the length of the original, N the number of sentences in the batch. A float mask is added to the scores, so it holds 0 and −∞. In a bool mask True forbids.
+T is the length of the text the model writes, S the length of the text it has read, for example the original in a translation (`memory` in the code), N the number of sentences in the batch, that is in the group processed at one time and heads the number of [heads of attention](/glossary/multi-head-attention/). A float mask is added to the scores, so it holds 0 and −∞. In a bool mask True forbids.
 
 ## Where True hides and where it shows
 
@@ -90,6 +90,8 @@ print(torch.allclose(c, d, atol=1e-6))
 
 <pre class="gl-out" markdown="0"><code>True
 True</code></pre>
+
+The first True means that in `nn.MultiheadAttention` a mask of −∞ and a mask in which True hides gave the same answer. The second means that in `F.scaled_dot_product_attention` the inverted mask worked just like the built-in `is_causal=True`.
 
 ## A test that the future doesn’t leak
 

@@ -5,7 +5,7 @@ term: physical-symbol-system
 title: Sistema físico de símbolos
 aka: Una hipótesis de Allen Newell y Herbert Simon, 1976
 seo_title: Sistema físico de símbolos, la hipótesis de Newell y Simon
-seo_description: "Qué afirma la hipótesis del sistema físico de símbolos de Newell y Simon, de qué se compone ese sistema y qué le objetan. Con el acertijo del lobo, la cabra y el repollo."
+seo_description: "Qué afirma la hipótesis del sistema físico de símbolos de Newell y Simon, de qué se compone y qué le objetan. Con el acertijo del lobo y la cabra."
 answer: Un sistema físico de símbolos guarda signos, los combina en expresiones y convierte unas expresiones en otras según reglas. Newell y Simon propusieron que todo lo inteligente funciona así y que a la inteligencia no le hace falta nada más.
 play:
   man: hombre
@@ -22,7 +22,7 @@ play:
   restart: Empezar de nuevo
   names: Mostrar los nombres
   shapes: Dejar solo los signos
-  note: Presione un pasajero y el hombre lo llevará a la otra orilla. Luego deje solo los signos. En el acertijo ya no hay lobo, pero las reglas y la solución son las mismas, y a la máquina le basta con eso.
+  note: Presione un pasajero y el hombre lo llevará a la otra orilla. Luego deje solo los signos. Los nombres desaparecen, y las reglas y la solución siguen siendo las mismas. La máquina no necesita los nombres para resolver el acertijo.
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "Toda la historia, de McCulloch y Pitts a los modelos de lenguaje"
@@ -33,7 +33,7 @@ sources:
 near: [global-workspace, free-energy-principle, somatic-marker]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-physical-symbol-system.png
 og_image_alt: Sistema físico de símbolos, la hipótesis de Newell y Simon
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/physical-symbol-system.liquid %}
@@ -100,6 +100,6 @@ print(len(steps), "arrangements,", steps[goal], "crossings")
 
 ## Qué le objetan
 
-- **No entiende nada.** En 1980 John Searle se imaginó en una habitación con caracteres chinos y un libro de reglas. Sus respuestas son impecables, y él no entiende ni una palabra de chino.
+- **No entiende nada.** En 1980 John Searle se imaginó en [una habitación con caracteres chinos](/glossary/chinese-room/) y un libro de reglas. Sus respuestas son impecables, y él no entiende ni una palabra de chino.
 - **Sus símbolos no tienen de dónde sacar el significado.** Stevan Harnad lo comparó con aprender chino con un diccionario chino-chino, donde cada palabra se explica con otras palabras.
-- **Las redes neuronales se las arreglan sin reglas.** Un modelo de lenguaje lee y escribe símbolos, pero entre unos y otros tiene vectores, y nadie le puso reglas dentro. Eso no entierra la hipótesis. Ahora se discute si la red ha aprendido símbolos propios.
+- **Las redes neuronales se las arreglan sin reglas.** Un modelo de lenguaje lee símbolos y escribe símbolos, pero por dentro trabaja con vectores, es decir, con listas de números, y nadie le puso reglas. Eso no refuta la hipótesis. Ahora se discute si la red ha aprendido símbolos propios.

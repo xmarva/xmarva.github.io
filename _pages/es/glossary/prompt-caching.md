@@ -6,7 +6,7 @@ title: Caché de prompts
 aka: Prompt caching, prefix caching, context caching
 seo_title: Prompt caching, por qué repetir cuesta diez veces menos
 seo_description: "Cómo funciona la caché de prompts, por qué una línea cambiada al comienzo lo borra todo y en qué orden armar el prompt. Una imagen con cuentas y código."
-answer: Si dos prompts empiezan igual, el comienzo común se puede calcular una sola vez. La segunda vez se lee de la memoria, y eso es más rápido y más barato. Si cambia una letra, todo lo que viene después se calcula de nuevo.
+answer: Antes de responder, el modelo procesa todo el prompt. Si dos prompts empiezan igual, basta con procesar una sola vez el comienzo común. La segunda vez el resultado se lee de la memoria, y eso es más rápido y más barato. Si cambia una letra, todo lo que viene después se calcula de nuevo.
 play:
   parts:
     - { name: Herramientas, about: 3000 tokens, tokens: 3000 }
@@ -19,7 +19,7 @@ play:
   after: se calcula de nuevo
   read: De la caché
   anew: De nuevo
-  price: Del precio sin caché
+  price: Precio del pedido, sin caché es el 100%
   note: Presione la parte que cambió. Los precios son los de la API de Claude, donde leer de la caché cuesta 0,1 del precio normal y escribir en ella, 1,25.
 lessons:
   - url: /blog/2025/inference-optimization/
@@ -33,14 +33,16 @@ sources:
 near: [kv-cache, prefill, time-to-first-token, paged-attention]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-prompt-caching.png
 og_image_alt: Prompt caching, por qué repetir cuesta diez veces menos
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/prompt-caching.liquid %}
 
 ## Por qué el comienzo lo decide todo
 
-El modelo lee de izquierda a derecha, y las claves y los valores de cada token dependen solo de lo que estaba antes. Entonces se pueden guardar y usar otra vez mientras el comienzo coincida hasta el último carácter. Es la misma caché KV, solo que sobrevivió a un pedido y le sirvió al siguiente.
+El modelo lee de izquierda a derecha. Para cada token calcula conjuntos de números llamados [clave y valor](/glossary/query-key-value/), que dependen solo de ese token y del texto anterior. Entonces se pueden guardar y usar otra vez mientras el comienzo coincida hasta el último carácter.
+
+Durante una misma respuesta el modelo ya guarda esos números, y eso se llama [caché KV](/glossary/kv-cache/). Con la caché de prompts se conservan también para los pedidos siguientes.
 
 ```python
 PRICE = 5.00                      # dollars per million input tokens, put your model's price here
@@ -60,20 +62,20 @@ for requests in (1, 2, 10, 100):
 10 $2.51 $0.55
 100 $25.10 $2.89</code></pre>
 
-Una escritura cuesta más que una lectura normal, así que para un solo pedido la caché no conviene. El segundo ya la paga, y cien salen casi nueve veces más baratos.
+El comienzo común tiene aquí 50 000 tokens; cada pregunta, 200, y un millón de tokens cuesta 5 dólares. Cada línea muestra el número de pedidos, el precio sin caché y el precio con ella. Guardar el comienzo en la caché cuesta más que procesarlo una vez sin ella, así que para un solo pedido no conviene. El segundo ya la paga, y cien salen casi nueve veces más baratos.
 
 ## Cómo armar el prompt
 
-1. Primero lo que no cambia nunca, las herramientas y las instrucciones.
+1. Primero lo que no cambia nunca, las instrucciones y las descripciones de las [herramientas](/glossary/mcp/#tool-calling) que el modelo puede usar.
 2. Después los documentos.
 3. Después la conversación, que solo crece.
 4. Al final de todo, la pregunta.
 
-Lo que más arruina la caché es una fecha en la primera línea. Con ella cada pedido empieza de cero y lo guardado se pierde. Lo mismo pasa cuando las herramientas llegan cada vez en otro orden.
+Lo que más arruina la caché es una fecha en la primera línea. En cuanto cambia, todo lo que viene después se procesa de nuevo. Lo mismo pasa cuando las herramientas llegan cada vez en otro orden.
 
 ## Dónde está
 
 | Dónde | Cómo se activa | Cuánto vive |
 |---|---|---|
 | API de Claude | se marca un lugar del prompt o se deja en automático | 5 minutos o una hora |
-| vLLM | ya viene activada | mientras haya memoria |
+| vLLM, un programa para ejecutar modelos en un servidor propio | ya viene activada | mientras haya memoria |

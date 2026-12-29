@@ -5,17 +5,17 @@ term: overfitting
 title: Sobreajuste
 aka: Overfitting, sobreentrenamiento
 seo_title: "Qué es el sobreajuste, cómo notarlo y cómo evitarlo"
-seo_description: "Qué es el overfitting, por qué un resultado perfecto con sus propios datos debería preocuparle y qué ayuda. Doble la curva y mire el error, con código en Python."
+seo_description: "Qué es el overfitting, por qué un resultado perfecto con los propios datos debería preocuparle y qué ayuda. Con código en Python y una curva para doblar."
 answer: Hay sobreajuste cuando el modelo se aprende los ejemplos de memoria, con todo y erratas, y no ve la regla que hay detrás. Con los datos conocidos es impecable, con los nuevos dice disparates.
 play:
   points: puntos con los que aprende la curva
   fresh: puntos nuevos que no ha visto
-  degree: Grado de la curva
+  degree: Grado del polinomio
   seen: Error en sus propios puntos
   unseen: Error en los nuevos
   says:
-    - "Demasiado simple. Una recta no sabe doblarse, y falla con unos y con otros."
-    - "En su punto. La curva captó la onda y no le hace caso al temblor."
+    - "Demasiado simple. Una curva así casi no sabe doblarse, y no acierta ni en sus puntos ni en los nuevos."
+    - "En su punto. La curva captó la onda y no le hace caso al ruido."
     - "Con sus puntos va cada vez mejor, y con los nuevos ya va peor. Aquí había que parar."
     - "La curva recuerda cada punto, y entre uno y otro hace lo que quiere."
   note: Catorce puntos se tomaron de una sinusoide y se movieron un poco con ruido. El error en los nuevos se calcula con otros doscientos puntos, y se dibuja uno de cada cinco. Las curvas las ajusta numpy, y la imagen está recortada por arriba y por abajo.
@@ -25,12 +25,12 @@ draw:
   stop: "hora de parar"
   fresh: "en las nuevas"
   own: "en las suyas"
-  note: "Una red pequeña aprende a leer cifras con trescientas imágenes, y una etiqueta de cada diez está mal a propósito. En la pasada 41 lee el 92% de las cifras nuevas. Después memoriza los errores y cae al 86%."
+  note: "Una red pequeña aprende a leer cifras con trescientas imágenes, y una etiqueta de cada diez está mal a propósito. En la pasada 41 lee el 92% de las cifras nuevas. Después memoriza las etiquetas equivocadas y cae al 86%."
 lessons:
   - url: /blog/2026/ai-crypto-trading/
     why: "Cómo un robot de trading se aprendió el pasado de memoria, y qué salió de eso"
   - url: /blog/2026/transformers-from-scratch-03-training/
-    why: "Dropout y suavizado de etiquetas, que no dejan al traductor estudiar de memoria"
+    why: "Dropout y suavizado de etiquetas, dos métodos que impiden al modelo traductor memorizar ejemplos"
 sources:
   - "Dyson, F. (2004). [A meeting with Enrico Fermi](https://doi.org/10.1038/427297a). *Nature*, 427, 297."
   - "Mayer, J., Khairy, K., & Howard, J. (2010). [Drawing an elephant with four complex parameters](https://doi.org/10.1119/1.3254017). *American Journal of Physics*, 78(6), 648–649."
@@ -39,7 +39,7 @@ sources:
 near: [dropout, data-leakage, label-smoothing, gradient-descent, lora]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-overfitting.png
 og_image_alt: "Qué es el sobreajuste, cómo notarlo y cómo evitarlo"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/overfitting.liquid %}
@@ -48,11 +48,13 @@ last_modified_at: 2026-12-28
 
 En 1953 un joven físico, Freeman Dyson, le llevó sus cálculos a Enrico Fermi. Coincidían de maravilla con el experimento. Fermi le preguntó cuántos parámetros había ajustado. Cuatro, dijo Dyson. Fermi recordó entonces que John von Neumann decía que con cuatro parámetros podía dibujar un elefante, y con cinco hacerle mover la trompa.
 
-Ahí terminó la conversación, y también el trabajo de todo un grupo. En 2010 tres investigadores de Dresde sí dibujaron el elefante. Les bastaron cuatro números complejos, y el quinto movía la trompa.
+Ahí terminó la conversación. Dyson entendió que, con cuatro parámetros ajustados, una buena coincidencia no demuestra nada, y su grupo pasó a otro tema. En 2010 tres investigadores de Dresde sí dibujaron el elefante. Les bastaron cuatro números complejos, y el quinto movía la trompa.
 
 La moraleja es sencilla. Con suficiente libertad, un modelo coincide con lo que sea, y eso solo no demuestra nada.
 
 ## En números
+
+Tomemos catorce puntos de una sinusoide, movámoslos un poco con ruido y ajustemos a ellos curvas de distinto grado (degree). En la salida, seen es el error en esos puntos y new, el error en doscientos puntos nuevos.
 
 ```python
 import numpy as np
@@ -94,13 +96,13 @@ Se le esconde al modelo una parte de los datos, y de vez en cuando se le toma ex
 | excelente | mal | sobreajuste |
 | excelente | sospechosamente excelente | revise si las respuestas se colaron en los datos de entrenamiento |
 
-La última fila es una [fuga de datos](/blog/2026/transformers-from-scratch-01-tokenization/#a-validation-split-that-doesnt-leak), y ocurre más a menudo de lo que uno quisiera admitir.
+La última fila de la tabla es una [fuga de datos](/blog/2026/transformers-from-scratch-01-tokenization/#a-validation-split-that-doesnt-leak), y ocurre más a menudo de lo que uno quisiera admitir.
 
 ## Qué ayuda
 
 - **Más datos.** Memorizar un millón de ejemplos es más difícil que entender la regla.
 - **Parar a tiempo.** En cuanto el error en los datos escondidos empieza a subir, ya basta.
-- **Estorbarle a la memoria.** Dropout apaga neuronas al azar en cada paso, y una multa por los pesos grandes mantiene al modelo a raya.
+- **Estorbarle a la memoria.** Dropout apaga neuronas al azar en cada paso, y una penalización por los pesos grandes impide que el modelo se ajuste a cada ejemplo suelto.
 - **Estropear los ejemplos.** Girar la imagen, recortarle un pedazo, agregarle ruido. Así no hay dos ejemplos iguales, ni nada que memorizar.
 - **Un modelo más modesto,** o entrenar solo un pequeño añadido, como hace [LoRA](/glossary/lora/).
 

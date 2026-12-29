@@ -3,7 +3,8 @@
 # _data/glossary.yml, a regular expression for each language.
 #
 # The mention is looked for in the running text: headings, code, links, tables, figures, quotations, the summary at the
-# top (aside) and formulas are passed over. A post can refuse with `glossary_links: false`.
+# top (aside) and formulas are passed over. A post can refuse with `glossary_links: false`. The pages of the glossary
+# get the same links to the other terms.
 module GlossaryLinks
   PASS = %w[a h1 h2 h3 h4 h5 h6 pre code table figure figcaption blockquote aside button svg script style sup textarea].freeze
   PIECE = %r{<!--.*?-->|<(/?)([a-zA-Z][\w-]*)[^>]*>|\\\(.*?\\\)|\\\[.*?\\\]|(?:(?!\\[(\[])[^<])+|.}m
@@ -22,6 +23,7 @@ module GlossaryLinks
       name = Regexp.last_match(2)
       if name
         depth += Regexp.last_match(1).empty? ? 1 : -1 if PASS.include?(name.downcase) && !piece.end_with?("/>")
+        waiting.reject! { |url, _| piece.include?(%(href="#{url})) } # the author has linked it already
         next piece
       end
       next piece if waiting.empty? || depth.positive? || piece.start_with?("<", "\\")
@@ -42,4 +44,11 @@ end
 Jekyll::Hooks.register :documents, :post_convert do |doc|
   next unless doc.url.include?("/blog/") && doc.data["glossary_links"] != false
   doc.content = GlossaryLinks.link(doc.content, GlossaryLinks.terms(doc.site, doc.data["lang"] || "en"))
+end
+
+Jekyll::Hooks.register :pages, :post_convert do |page|
+  next unless page.data["term"] && page.output_ext == ".html"
+  own = "/glossary/#{page.data['term']}/"
+  terms = GlossaryLinks.terms(page.site, page.data["lang"] || "en").reject { |url, _| url == own }
+  page.content = GlossaryLinks.link(page.content, terms)
 end

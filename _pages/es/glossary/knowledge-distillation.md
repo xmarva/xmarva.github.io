@@ -5,8 +5,8 @@ term: knowledge-distillation
 title: Destilación de conocimiento
 aka: Knowledge distillation, model distillation, maestro y alumno
 seo_title: Destilación, cómo una red grande enseña a una pequeña
-seo_description: "Por qué las dudas del maestro valen más que las respuestas correctas. Cifras que hacen dudar a una red, la fórmula con temperatura y un ensayo con cien."
-answer: A un modelo pequeño se le enseña a repetir lo que dice uno grande, con todas sus dudas. La etiqueta solo dice «esto es un tres». El maestro dice «esto es un tres, pero se parece mucho a un ocho», y de ahí se aprende mucho más.
+seo_description: "Por qué las dudas del maestro valen más que las respuestas correctas. Cifras que hacen dudar a una red, la fórmula con temperatura y una prueba con 100 cifras."
+answer: A un modelo pequeño se le enseña a repetir lo que dice uno grande, con todas sus dudas. Tomemos una red que reconoce cifras escritas a mano. En los datos de entrenamiento la imagen lleva solo la respuesta correcta, la etiqueta «esto es un tres». El maestro, es decir, el modelo grande, dice «esto es un tres, pero se parece mucho a un ocho», y de ahí se aprende mucho más.
 play:
   digit: Cifra
   temperature: Temperatura
@@ -24,7 +24,7 @@ sources:
 near: [softmax, label-smoothing, cross-entropy, quantization]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-knowledge-distillation.png
 og_image_alt: Destilación, cómo una red grande enseña a una pequeña
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/knowledge-distillation.liquid %}
@@ -33,7 +33,7 @@ last_modified_at: 2026-12-28
 
 $$L = \alpha\, T^2\, \text{KL}\big(p^{T} \,\|\, q^{T}\big) + (1 - \alpha)\, \text{CE}(y, q)$$
 
-Aquí $$p$$ es la respuesta del maestro, $$q$$ la del alumno y $$y$$ la etiqueta. La temperatura $$T$$ acerca las probabilidades entre sí, y las dudas pequeñas se vuelven visibles. El factor $$T^2$$ le devuelve al gradiente su tamaño.
+Aquí $$L$$ es la pérdida, que el entrenamiento reduce, $$p$$ son las probabilidades del maestro, $$q$$ las del alumno y $$y$$ la etiqueta. KL mide cuánto se aleja el alumno del maestro; CE, cuánto se equivoca en la etiqueta, y $$\alpha$$ decide qué importa más. La temperatura $$T$$ acerca las probabilidades entre sí, y las dudas pequeñas se vuelven visibles. La $$T$$ escrita arriba indica que las probabilidades se calcularon con esa temperatura. Una temperatura alta reduce el [gradiente](/glossary/gradient-descent/), y el factor $$T^2$$ le devuelve su tamaño.
 
 ```python
 import torch
@@ -56,6 +56,8 @@ print(loss(torch.zeros(1, 10), teacher[None], torch.tensor([3])))    # a student
 4 [0.004, 0.004, 0.052, 0.432, 0.002, 0.005, 0.004, 0.023, 0.417, 0.058]
 tensor(9.6961)</code></pre>
 
+Entre corchetes están las probabilidades de las diez cifras, de cero a nueve. Con temperatura 1 solo se ven el tres y el ocho. Con temperatura 4 se nota que la cifra también se parece un poco a un dos y a un nueve. El último número es el error de un alumno que todavía no sabe nada.
+
 ## Cuánto aporta
 
 Tomamos cien cifras y un alumno diminuto de 610 parámetros. El maestro es 157 veces más grande. Son promedios de veinte pruebas.
@@ -70,4 +72,4 @@ Los ejemplos eran los mismos, y los pesos iniciales también. El segundo alumno 
 
 ## Cómo se hace con los modelos de lenguaje
 
-Muchas veces las probabilidades del maestro no están al alcance, y se aprende directamente de sus textos. Él escribe soluciones y el modelo pequeño las repite. Así DeepSeek les pasó el razonamiento de R1 a modelos Qwen y Llama más pequeños. El nombre «destilación» lo pusieron Geoffrey Hinton y sus colegas en 2015, y la idea ya se había probado en 2006.
+Muchas veces las probabilidades del maestro no están al alcance, y se aprende directamente de sus textos. Él escribe soluciones y el modelo pequeño las repite. Así la empresa DeepSeek les pasó el razonamiento de su modelo grande R1 a modelos Qwen y Llama más pequeños. El nombre «destilación» lo pusieron Geoffrey Hinton y sus colegas en 2015, y la idea ya se había probado en 2006.

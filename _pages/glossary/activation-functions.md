@@ -6,15 +6,15 @@ title: Activation functions
 aka: ReLU, GELU, SiLU, sigmoid
 seo_title: Activation functions, ReLU vs GELU vs sigmoid
 seo_description: "Why a neural network needs a bend and how ReLU differs from GELU, SiLU and sigmoid. A curve you can walk along, formulas and code in PyTorch."
-answer: An activation function stands between the layers and bends a straight line. Without it a hundred layers in a row would fold into one, because multiplying by a matrix after multiplying by a matrix is multiplying by a matrix again.
+answer: An activation function stands between the layers and passes every number through a bent curve, for example it turns all the negative ones into zero. Without it a hundred layers in a row would fold into one, because multiplying by a matrix after multiplying by a matrix is multiplying by a matrix again.
 play:
   sigmoid: Sigmoid
   value: Value
   slope: Slope
-  note: Move the slider and watch the slope. The error travels back along it during training. Where it is zero, the neuron learns nothing.
+  note: Move the slider and watch the slope. In training the error travels back through the layers, and every layer multiplies it by this slope. Where the slope is zero, nothing reaches the weights and the neuron doesn’t learn.
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
-    why: "SwiGLU instead of ReLU, and what it changed in a translator"
+    why: "What changed in a translation model when SwiGLU took the place of ReLU"
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "How today’s models differ from the transformer of 2017"
 sources:
@@ -24,7 +24,7 @@ sources:
 near: [swiglu, feed-forward, backpropagation, residual-connection]
 og_image: https://modelsofmind.com/assets/img/glossary/card-activation-functions.png
 og_image_alt: Activation functions, ReLU vs GELU vs sigmoid
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/activation-functions.liquid %}
@@ -33,7 +33,7 @@ last_modified_at: 2026-12-28
 
 $$\begin{aligned} \text{ReLU}(x) &= \max(0, x) \\ \text{GELU}(x) &= x\,\Phi(x) \\ \text{SiLU}(x) &= \frac{x}{1 + e^{-x}} \end{aligned}$$
 
-Here $$\Phi$$ is the share of the normal distribution to the left of $$x$$.
+Here $$\Phi(x)$$ is the probability that a random number from the normal distribution is smaller than $$x$$. The sigmoid is $$1/(1+e^{-x})$$, and SiLU is $$x$$ multiplied by it.
 
 ```python
 import torch
@@ -51,21 +51,23 @@ ReLU [0.0, 0.0, 0.0, 0.0, 0.1, 1.0, 3.0] [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
 GELU [-0.0, -0.16, -0.05, 0.0, 0.05, 0.84, 3.0] [-0.01, -0.08, 0.42, 0.5, 0.58, 1.08, 1.01]
 SiLU [-0.14, -0.27, -0.05, 0.0, 0.05, 0.73, 2.86] [-0.09, 0.07, 0.45, 0.5, 0.55, 0.93, 1.09]</code></pre>
 
+The first list in every line holds the values of the function, the second its slope at the same points.
+
 ## Why the sigmoid had to move over
 
-Its slope is never larger than 0.25. An error that travels back through ten such layers shrinks at least a million times, and the first layers hardly learn. This is the vanishing gradient. Where a probability or a gate is needed, the sigmoid stayed.
+The sigmoid squeezes any number into the range from zero to one. Its slope is never larger than 0.25. In training the error travels back from the output to the input, and every layer multiplies it by the slope. After ten such layers less than a millionth of it is left, and the first layers hardly learn. This is the vanishing gradient. The sigmoid stayed where a number between zero and one is needed. That may be a probability at the output, or a gate, which is a factor that decides how much of a signal to let through.
 
 ## ReLU {#relu}
 
-On the right the slope of ReLU is exactly one, so the error passes straight through. It is cheap, one comparison with zero. On the left the slope is zero, and a neuron that got stuck there on every example will not come back. Such neurons are called dead.
+To the right of zero the slope of ReLU is exactly one, so the error passes through without loss. It is cheap to compute, one comparison with zero. To the left of zero the slope is zero. If a neuron gets a negative number on every example, its weights no longer change, and it always gives zero. Such neurons are called dead.
 
 ## GELU and SiLU {#gelu}
 
-Both smooth the corner and dip a little below zero, so there is something to hold on to on the left as well. By eye they can hardly be told apart.
+Both smooth the corner that ReLU has at zero, and both dip a little below zero. So they have a slope to the left of zero too, and a neuron goes on learning there. By eye they can hardly be told apart.
 
 | Function | Where it is found |
 |---|---|
 | ReLU | the transformer of 2017, convolutional networks |
 | GELU | BERT, GPT-2, ViT |
-| SiLU | inside SwiGLU, Llama and Qwen |
-| Sigmoid | the gates of an LSTM, a probability at the output |
+| SiLU | Llama and Qwen, inside the [SwiGLU](/blog/2026/transformers-from-scratch-05-llama/#7-swiglu) block |
+| Sigmoid | the gates of LSTM recurrent networks, a probability at the output |

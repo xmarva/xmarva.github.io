@@ -6,14 +6,14 @@ title: LoRA
 aka: Low-rank adaptation, adaptación de rango bajo
 seo_title: LoRA, la fórmula, el código y el rango
 seo_description: "Cómo LoRA ajusta un modelo grande sin cambiar sus pesos. La fórmula W + BA, código en PyTorch y en peft, qué rango elegir y qué significan r y alpha."
-answer: LoRA ajusta un modelo y deja sus pesos como estaban. Junto a una matriz grande se ponen dos estrechas, solo se entrenan ellas, y su producto sirve de corrección.
+answer: LoRA es una forma de ajustar un modelo ya entrenado, es decir, de seguir entrenándolo para una tarea nueva, y deja sus pesos como estaban. Junto a una matriz grande de pesos se ponen dos estrechas. Solo se entrenan ellas, y su producto sirve de corrección a la grande.
 play:
   rank: Rango
   trained: Números que se entrenan
   share: Parte de la matriz W
-  accuracy: Aciertos en SST-2
+  accuracy: Aciertos en reseñas (SST-2)
   start: ["12 288", "2,1%", "90,9%"]
-  note: Todo está dibujado a la misma escala. La B, alta y estrecha, y la A, ancha y baja, se multiplican y dan una corrección del tamaño de W. Los aciertos se midieron con bert-base y LoRA en las consultas y los valores de las doce capas. El ajuste completo da un 91,4%. Con rango 384 las dos estrechas igualarían a la grande, y ya no tendrían sentido.
+  note: Todo está dibujado a la misma escala. La B, alta y estrecha, y la A, ancha y baja, se multiplican y dan una corrección del tamaño de W. Los aciertos se midieron con el modelo bert-base. En cada una de sus doce capas, la corrección se sumó a dos matrices de la atención, las que convierten las palabras en consultas y valores. El ajuste completo da un 91,4%. Con rango 384 las dos estrechas tendrían tantos números como la grande, y ya no tendrían sentido.
 lessons:
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Por qué bastan dos matrices estrechas, con fórmulas y experimentos"
@@ -25,7 +25,7 @@ sources:
 near: [qlora, adapter, ia3, prompt-tuning]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-lora.png
 og_image_alt: LoRA, la fórmula, el código y el rango
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/lora.liquid %}
@@ -36,8 +36,8 @@ $$W' = W + \frac{\alpha}{r}\, B A$$
 
 - $$W$$ es la matriz grande y está congelada.
 - $$A$$ comprime la entrada a $$r$$ números y $$B$$ los vuelve a expandir. Ese $$r$$ es el rango.
-- $$B$$ empieza en cero, así que el modelo da su primer paso exactamente desde donde estaba.
-- $$\alpha$$ fija la fuerza de la corrección. Se divide por $$r$$ para no tener que buscar otra tasa de aprendizaje cada vez que cambia el rango.
+- $$B$$ está al principio llena de ceros. La corrección $$BA$$ también es cero, y antes del primer paso del entrenamiento el modelo responde igual que antes.
+- $$\alpha$$ fija la fuerza de la corrección. Se divide por $$r$$ para no tener que buscar otra tasa de aprendizaje, es decir, el tamaño del paso con que cambian los pesos, cada vez que cambia el rango.
 
 ## En PyTorch
 
@@ -77,7 +77,9 @@ print(torch.allclose(before, layer.base(x), atol=1e-4))
 True
 True</code></pre>
 
-Al terminar el entrenamiento, la corrección se vierte en la matriz grande y el modelo funciona tan rápido como antes.
+Se entrenan 12 288 números, y la matriz grande tiene 589 824. El primer True significa que, antes del entrenamiento, la capa responde exactamente igual que antes.
+
+Al terminar el entrenamiento, la corrección se suma a la matriz grande. El segundo True muestra que las respuestas no cambian por eso. Ya no hay multiplicaciones adicionales, y el modelo funciona tan rápido como antes.
 
 ## En la biblioteca peft
 
@@ -97,24 +99,24 @@ model.print_trainable_parameters()
 |---|---|---|
 | `r` | 8 | el rango, el ancho de las dos matrices nuevas |
 | `lora_alpha` | 8 | la fuerza de la corrección |
-| `target_modules` | depende del modelo | qué capas reciben LoRA, `"all-linear"` toma todas las lineales |
-| `lora_dropout` | 0 | qué parte de la entrada se apaga al entrenar |
+| `target_modules` | depende del modelo | qué matrices reciben LoRA. Aquí `query` y `value` calculan las [consultas y los valores](/glossary/query-key-value/) de la atención, y `"all-linear"` toma las de todas las capas lineales |
+| `lora_dropout` | 0 | qué parte de los números de entrada se pone a cero al azar al entrenar |
 | `use_rslora` | False | dividir $$\alpha$$ por $$\sqrt{r}$$ en lugar de $$r$$ |
 
 Si peft responde «Please specify target_modules», no conoce su arquitectura. Nombre usted mismo las capas, `print(model)` muestra cómo se llaman.
 
 ## Qué rango elegir
 
-Aciertos de bert-base en SST-2, en porcentaje, con la media de tres entrenamientos. El ajuste completo da un 91,4%.
+Enseñamos al modelo pequeño bert-base a distinguir una buena reseña de cine de una mala. El conjunto de esas reseñas se llama SST-2. La tabla da los aciertos en porcentaje, con la media de tres entrenamientos. En la primera fila $$\alpha$$ se dividió entre $$r$$; en la segunda, entre $$\sqrt{r}$$. El ajuste completo da un 91,4%.
 
 | Rango | 1 | 4 | 8 | 16 | 64 | 256 |
 |---|---|---|---|---|---|---|
 | Dividido por $$r$$ | 90,3 | 90,7 | 90,9 | 90,6 | 90,9 | 90,6 |
 | Dividido por $$\sqrt{r}$$ | 90,5 | 90,6 | 90,9 | 90,9 | 91,4 | 91,4 |
 
-En una tarea sencilla basta con ocho. Si sube más, active `use_rslora`, porque de lo contrario la división por $$r$$ se come lo que añadió.
+En una tarea sencilla basta con ocho. Si sube más, active `use_rslora`. Con la división habitual entre $$r$$, el factor $$\alpha / r$$ disminuye a medida que crece el rango, y la corrección se debilita.
 
 ## Cuánto ahorra
 
-- Para ajustar Llama 3.1 8B entero, solo los pesos, los gradientes y el estado del optimizador ocupan 128 GB. Con LoRA son unos 17 GB, y con QLoRA, menos de cinco.
+- Para ajustar Llama 3.1 8B entero, solo los pesos, sus correcciones (los gradientes) y los registros del optimizador sobre los pasos anteriores ocupan 128 GB. Con LoRA son unos 17 GB. Con QLoRA, donde además el modelo grande se comprime a 4 bits por peso, menos de cinco.
 - En GPT-3 se entrenaron diez mil veces menos pesos, y el archivo con el resultado pasó de 350 GB a 35 MB.

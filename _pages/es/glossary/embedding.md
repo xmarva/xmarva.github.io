@@ -9,10 +9,10 @@ seo_description: "Qué es un embedding, cómo se mide la cercanía entre palabra
 answer: Un embedding es el lugar de una palabra en un mapa del significado, escrito como una fila de números. Las palabras que viven en frases parecidas quedan cerca. Nadie las puso ahí. El modelo las acomodó solo, mientras aprendía a adivinar la palabra siguiente.
 play:
   near: Lo más cercano a la palabra
-  note: 54 palabras del vocabulario de GPT-2. El mapa es plano y en el modelo cada palabra tiene 768 coordenadas, así que a veces una línea pasa de largo junto a una vecina y va hasta otra más lejana. La cercanía se calcula con los 768 números, y uno sería una coincidencia perfecta.
+  note: 54 palabras del vocabulario de GPT-2. Presione una y saldrán líneas hacia las cinco más cercanas. El mapa es plano y en el modelo cada palabra tiene 768 coordenadas, así que a veces una línea pasa de largo junto a una vecina y va hasta otra más lejana. La cercanía se calcula con los 768 números, y uno sería una coincidencia perfecta.
 draw:
   label: "Siete países y sus capitales en el mapa de GPT-2. Las flechas del país a la capital corren casi paralelas."
-  note: "Siete países y sus capitales, vectores de GPT-2. Los 768 números se comprimieron en los dos más reveladores. Nadie le enseñó geografía, y aun así las flechas apuntan hacia el mismo lado."
+  note: "Siete países y sus capitales, vectores de GPT-2. A partir de los 768 números se calcularon los dos en los que más se diferencian estas palabras. Nadie le enseñó geografía, y aun así las flechas apuntan hacia el mismo lado."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "La tabla de embeddings en su sitio, a la entrada del transformer"
@@ -26,14 +26,14 @@ sources:
 near: [token, cosine-similarity, bi-encoder, hnsw, positional-encoding]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-embedding.png
 og_image_alt: "Qué es un embedding, con un mapa de palabras de GPT-2"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/embedding.liquid %}
 
 ## Cómo un número adquiere sentido
 
-Con la palabra “café” un modelo no puede hacer nada. Necesita números, así que a cada token se le asigna una fila, de 768 en GPT-2. Antes del entrenamiento son números al azar, y el café está tan a gusto junto al lunes como junto al té.
+Con la palabra “café” un modelo no puede hacer nada. Necesita números, así que a cada token, una palabra o un trozo de palabra, se le asigna una fila, de 768 en GPT-2. Antes del entrenamiento son números al azar, y el café está tan a gusto junto al lunes como junto al té.
 
 Después el modelo lee. Cada vez que falla en la palabra siguiente, las filas se mueven un poco. El café y el té aparecen en las mismas frases: se toman, se preparan, se derraman sobre el teclado. Por eso los empujan hacia el mismo lado, y al cabo de cuarenta gigabytes de texto son vecinos.
 
@@ -43,7 +43,7 @@ El lingüista John Firth lo dijo en 1957, cuando nadie soñaba con estas redes: 
 
 $$\cos(a, b) = \frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$$
 
-El coseno solo mira la dirección. La misma dirección da uno, la perpendicular da cero. La longitud del vector no entra en la cuenta, porque a menudo solo dice qué tan común es la palabra.
+Aquí $$a$$ y $$b$$ son los vectores de dos palabras. El coseno del ángulo entre ellos depende solo de la dirección. La misma dirección da uno, la perpendicular da cero. La longitud del vector no entra en la cuenta, porque a menudo solo dice qué tan común es la palabra.
 
 ```python
 import torch
@@ -74,9 +74,9 @@ print(near(vector("Berlin") - vector("Germany") + vector("Russia")))
 
 ## Rey, hombre, mujer
 
-El truco más famoso de los embeddings consiste en tomar al rey, restarle el hombre, sumarle la mujer y obtener a la reina. Mire la segunda línea de la salida. Lo más cercano a la respuesta sigue siendo el rey, y la reina queda segunda.
+El truco más famoso de los embeddings consiste en tomar al rey, restarle el hombre, sumarle la mujer y obtener a la reina. Mire la última línea de la salida. Lo más cercano a la respuesta sigue siendo el rey, y la reina queda segunda.
 
-Casi siempre es así. En los artículos y en las bibliotecas se acostumbra sacar calladamente de la respuesta las palabras de la pregunta, y entonces la reina gana con todas las de la ley. Berlín menos Alemania más Rusia da Moscú sin favores de nadie. En estos números sí hay una dirección que significa “capital”. Solo que el truco suele mostrarse por su mejor lado.
+Casi siempre es así. En los artículos y en los programas que trabajan con embeddings se acostumbra quitar de la respuesta, sin decirlo, las palabras de la pregunta, y entonces la reina queda en primer lugar. Berlín menos Alemania más Rusia da Moscú sin favores de nadie. En estos números sí hay una dirección que significa “capital”. Solo que el truco suele mostrarse por su mejor lado.
 
 {% include glossary/embedding-capitals.liquid %}
 

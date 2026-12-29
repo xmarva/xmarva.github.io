@@ -24,14 +24,14 @@ play:
   DC: "Traicionó a quien confiaba. Usted 5, su par 0."
   DD: "Los dos traicionaron, 1 punto cada uno."
   was: "El desconocido jugaba como «{name}»."
-  peaceful: "Diez rondas en paz, 30 puntos cada uno. Entre los dos no se puede ganar más."
+  peaceful: "Diez rondas sin traiciones, 30 puntos cada uno. Entre los dos no se puede ganar más."
   less: Se acabaron las rondas. De tanto traicionarse, ninguno llegó a 30.
   more: "Se acabaron las rondas. Pasó de 30, a costa del otro. A la larga eso deja de rendir."
   used: "Se acabaron las rondas. Su par pasó de 30, y todo a costa suya."
   hopeless: "Se acabaron las rondas. Con quien siempre traiciona no hay paz posible."
   yours: Sus puntos
   theirs: Los de su par
-  peace: En paz habrían sido
+  peace: Si ambos hubieran cooperado
   note: Los puntos son los del torneo de Robert Axelrod. La celda clara es cooperación, la roja es traición.
 lessons:
   - url: /blog/2026/game-theory-ethics/
@@ -44,21 +44,23 @@ sources:
 near: [nash-equilibrium, tit-for-tat, shadow-of-the-future, stag-hunt]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-prisoners-dilemma.png
 og_image_alt: Dilema del prisionero, juegue contra «toma y daca»
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/prisoners-dilemma.liquid %}
 
 ## Por qué conviene traicionar
 
+En las celdas están sus puntos, los de usted.
+
 | | El otro coopera | El otro traiciona |
 |---|---|---|
 | Usted coopera | 3 | 0 |
 | Usted traiciona | 5 | 1 |
 
-Compare las filas. Si el otro coopera, traicionar da 5 en lugar de 3. Si traiciona, da 1 en lugar de 0. El razonamiento es impecable, los dos lo hacen, y se van con un punto cuando podían llevarse tres. A esto se le llama equilibrio de Nash. Nadie puede arreglarlo por su cuenta.
+Compare las filas. Si el otro coopera, traicionar da 5 en lugar de 3. Si traiciona, da 1 en lugar de 0. El razonamiento es impecable, los dos lo hacen, y se van con un punto cuando podían llevarse tres. A esto se le llama equilibrio de Nash. Ninguno puede mejorar su resultado si cambia solo su propia decisión.
 
-Para que haya dilema no importan los números, importa su orden. La tentación supera a la recompensa, la recompensa al castigo, y lo peor de todo es quedar como el ingenuo.
+Hay dilema con cualquier número, siempre que se mantenga el orden. Lo que más da es traicionar a quien coopera. Es la tentación, $$T$$, aquí 5. Después vienen la recompensa por cooperar los dos, $$R$$, aquí 3, y el castigo por traicionarse los dos, $$P$$, aquí 1. El que menos recibe es el traicionado, $$S$$, aquí 0.
 
 $$T > R > P > S$$
 
@@ -68,7 +70,7 @@ Supongamos que después de cada ronda hay otra con probabilidad $$w$$. Entonces 
 
 $$w \ge \max\left(\frac{T - R}{T - P},\ \frac{T - R}{R - S}\right) = \frac{2}{3}$$
 
-Robert Axelrod lo llamó la sombra del futuro. A un vecino le cumplimos la palabra con más gusto que a un compañero de viaje al que no veremos más.
+Es decir, conviene cooperar si la probabilidad de otra ronda es de al menos dos tercios. A la influencia de los encuentros futuros en la decisión de hoy Robert Axelrod la llamó la sombra del futuro. A un vecino le cumplimos la palabra con más gusto que a un compañero de viaje al que no veremos más.
 
 ```python
 PAYS = {"CC": 3, "CD": 0, "DC": 5, "DD": 1}  # me first, then you
@@ -91,6 +93,8 @@ for name, one in players.items():
 <pre class="gl-out" markdown="0"><code>tit for tat: 1399
 always defect: 608
 grudger: 1399</code></pre>
+
+Cada una de las tres estrategias jugó 200 rondas con cada una, incluida ella misma. A la derecha está la suma de sus puntos. Tit for tat, «toma y daca», repite la última jugada del otro. Always defect traiciona siempre. Grudger coopera hasta la primera traición y después traiciona hasta el final.
 
 ## Quién ganó el torneo
 

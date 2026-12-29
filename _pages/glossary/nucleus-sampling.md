@@ -20,7 +20,7 @@ draw:
   note: "The twelve likeliest tokens of GPT-2 after two phrases. Top-k counts off five anywhere. Top-p takes one word where all is clear, and a hundred and forty-nine where there is a choice."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
-    why: "Greedy decoding, top-k and top-p on the same translator"
+    why: "Three ways to choose a word on the same translation model, the likeliest one, top-k and top-p"
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "GPT-2 from scratch, and how it talks at different settings"
 sources:
@@ -30,14 +30,14 @@ sources:
 near: [softmax, greedy-decoding, beam-search, hallucination]
 og_image: https://modelsofmind.com/assets/img/glossary/card-nucleus-sampling.png
 og_image_alt: "Top-p, top-k and min-p, what is the difference"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/nucleus-sampling.liquid %}
 
 ## Why cut off the tail
 
-A model never says no. After “Every morning I drink a cup of” it gives a chance to all 50,257 tokens, including a bracket, a scrap of someone’s surname and the name of a politician. Each one in the tail gets crumbs, but there are tens of thousands of them.
+A model never says no. After “Every morning I drink a cup of” it gives a chance to all 50,257 tokens, including a bracket, a scrap of someone’s surname and the name of a politician. The long list of such unlikely tokens is called the tail. Each of them gets crumbs, but there are tens of thousands of them.
 
 With GPT-2 and this sentence, 6.6% of the probability belongs to tokens that have less than one hundredth of a percent each. Once in fifteen words the draw will pull out something from there. On a page of text that makes about twenty times, and the model will lose its thread, because it then faithfully continues its own oddities.
 
@@ -82,7 +82,7 @@ p=1.0 up came Sir Ben, principal London burglar. Even though he'd been teased, t
 p=0.9 up came Sir Ben, and Joseph Renaddal, with trembling fingers, and began to add his credentials to
 p=0.5 gave a loud scream. "This is the lighthouse," the man said, as the lighthouse keeper put</code></pre>
 
-The words are lined up from the likeliest down and added until the sum reaches $$p$$. Hamlet needs one word, since *be* took 96%. The morning cup at 0.9 needs 149.
+The words are lined up from the likeliest down, and their probabilities are added until the sum reaches $$p$$. After “To be, or not to” one word is enough, because *be* has a probability of 96%. The output gives it 100%, because the probabilities of the words that are left are computed anew. After the phrase about the morning cup, 149 words remain at $$p = 0.9$$.
 
 At the bottom are three continuations of one sentence, about a lighthouse keeper who opened the door. At 1.0, up comes Sir Ben, principal London burglar. At 0.9 Sir Ben brings along Joseph Renaddal with trembling fingers. At 0.5 passions cool down, with one scream, and then somebody explains that this is a lighthouse. Which story is better is for you to say.
 
@@ -92,10 +92,10 @@ At the bottom are three continuations of one sentence, about a lighthouse keeper
 
 | Parameter | What it keeps | When it lets you down |
 |---|---|---|
-| Temperature | everyone, though it changes the gap between them | in the heat the tail comes alive |
-| Top-k | exactly the k best | after “To be, or not to” it keeps 49 extra words out of 50 |
+| Temperature | all the words, though it changes the gap between their probabilities | when it is high, unlikely words come up more often |
+| Top-k | exactly the k likeliest words | with k = 50, after “To be, or not to” it keeps 49 words too many |
 | Top-p | as many as it takes to reach p | lets in too many at a high temperature |
-| Min-p | those who aren’t too far behind the leader | it is new and not available everywhere |
+| Min-p | the words whose probability isn’t much smaller than that of the likeliest one | it is new and not available everywhere |
 
 The usual advice is to turn one knob, either the [temperature](/glossary/softmax/) or top-p. Turn both, and it is hard to tell which one spoiled the text.
 
@@ -105,7 +105,7 @@ The usual advice is to turn one knob, either the [temperature](/glossary/softmax
 - **Ordinary conversation.** From 0.9 to 0.95.
 - **Poems and brainstorming.** Closer to one.
 
-Some reasoning models don’t accept these parameters at all.
+Some [reasoning models](/glossary/test-time-compute/#reasoning-models) don’t accept these parameters at all.
 
 ## Where it came from
 

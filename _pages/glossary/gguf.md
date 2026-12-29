@@ -21,7 +21,7 @@ play:
     - { name: "Mac, 64 GB", memory: 64 }
     - { name: "H100, 80 GB", memory: 80 }
     - { name: "Eight H100s, 640 GB", memory: 640 }
-  note: The bits per weight were measured by the authors of llama.cpp on Llama 3.1 8B. Besides the file, the KV cache and the system itself have to fit into memory, so leave some room.
+  note: The bits per weight were measured on Llama 3.1 8B by the authors of llama.cpp, the program that runs such files. Besides the file, the operating system and the KV cache, where the model keeps the text it has read, have to fit into memory, so leave some room.
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Why fewer bytes per weight mean more tokens per second"
@@ -34,14 +34,16 @@ sources:
 near: [quantization, number-formats, vllm, kv-cache]
 og_image: https://modelsofmind.com/assets/img/glossary/card-gguf.png
 og_image_alt: GGUF and Q4_K_M, which model file to download
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/gguf.liquid %}
 
 ## How to read the name
 
-Q4 means about four bits per weight. K stands for the method. Weights are cut into blocks, every block has a scale, and the scales are compressed too. The last letter gives the size, S small, M medium, L large. In the M version the most sensitive layers keep more bits, and so Q4_K_M comes to 4.9.
+Q4 means about four bits per weight. K marks the method by which the weights are compressed. Weights are cut into blocks, and each block holds small whole numbers and one common factor, the scale, by which they are multiplied to get the weights back. In formats with a K the scales are compressed too. The last letter gives the size, S small, M medium, L large. In the M version the most sensitive layers keep more bits, and so Q4_K_M comes to 4.9 bits per weight on average.
+
+The size of the file comes out in bytes. There are eight bits in a byte, hence the division by 8.
 
 $$\text{size} = \frac{\text{parameters} \times \text{bits per weight}}{8}$$
 
@@ -64,14 +66,14 @@ Q8_0 8.5 bits per weight, error 0.56%
 Q5_0 5.5 bits per weight, error 4.46%
 Q4_0 4.5 bits per weight, error 8.96%</code></pre>
 
-This is a layer of GPT-2 squeezed with the simple formats. Every bit taken away roughly doubles the error. In practice quality usually holds well down to four bits and falls apart fast below three. That is why Q4_K_M is usually the first to try.
+This is a layer of GPT-2 in the simple formats. They have a zero where the K would be, as in Q8_0, and their scales aren’t compressed. F16 is the usual record with 16 bits per weight. The error shows how far the compressed weights are from the original ones. Every bit taken away roughly doubles it. In practice quality usually holds well down to four bits and falls apart fast below three. That is why Q4_K_M is usually the first to try.
 
 ## GPTQ and AWQ {#gptq-and-awq}
 
-These are other ways to squeeze weights, and they live mostly on GPUs. GPTQ rounds the weights in turn and corrects the ones that are left. AWQ first looks at which weights affect the answer most and takes care of them. They come to about one percent.
+These are other ways to squeeze weights, and they live mostly on GPUs. GPTQ rounds the weights in turn and after each one corrects those that are left, to make up for the error. AWQ first finds the weights that affect the answer most and compresses them more carefully than the rest. These influential weights make up about one percent.
 
 | | Where it runs | With what |
 |---|---|---|
 | GGUF | laptop, Mac, processor, GPU | llama.cpp, Ollama, LM Studio |
 | GPTQ and AWQ | GPU | vLLM, Transformers |
-| MLX | Mac with Apple silicon | mlx-lm |
+| MLX, a format for Apple computers | Mac with Apple silicon | mlx-lm |

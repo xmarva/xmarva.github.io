@@ -5,7 +5,7 @@ term: visual-search
 title: Búsqueda visual
 aka: Visual search, efecto pop-out
 seo_title: Búsqueda visual, por qué unas cosas saltan a la vista
-seo_description: "El experimento de búsqueda visual de Anne Treisman, para hacerlo usted mismo. Por qué una diferencia salta a la vista, dos hay que buscarlas y cómo le va a la IA."
+seo_description: "El experimento de búsqueda visual de Anne Treisman, para hacerlo usted mismo. Por qué una diferencia salta a la vista, dos hay que buscarlas y qué ve la IA."
 answer: El ojo encuentra enseguida una barra roja entre grises, por muchas que haya. Pero si tiene que ser roja y vertical, entre rojas horizontales y grises verticales, hay que buscarla, y cada barra de más lleva tiempo.
 play:
   task: Encuentre la barra roja vertical
@@ -31,7 +31,7 @@ sources:
 near: [binding-problem, working-memory, ventral-stream, vision-language-model]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-visual-search.png
 og_image_alt: Búsqueda visual, por qué unas cosas saltan a la vista
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/visual-search.liquid %}
@@ -46,14 +46,16 @@ Anne Treisman y Garry Gelade describieron esta diferencia en 1980. Más tarde, J
 | Una roja vertical entre rojas horizontales y verdes verticales | 9,2 | 26,1 |
 | Un 2 entre varios 5 | 43,1 | 95,3 |
 
-Cuando el objetivo no está, hay que revisarlo todo. Cuando está, se llega a él, en promedio, a mitad de camino. Por eso, en las dos filas de abajo el número de la derecha es más del doble que el de la izquierda.
+El menos 0,6 significa que los objetos de más no hicieron más lenta la búsqueda.
+
+Cuando el objetivo no está, hay que revisarlo todo. Cuando está, se llega a él, en promedio, a mitad de camino. Por eso, en las dos filas de abajo el número de la derecha debería ser más o menos el doble que el de la izquierda, y es todavía mayor.
 
 ## Cómo lo explicó Treisman
 
 El ojo separa el color, la inclinación y el movimiento, y lo hace en todo el campo visual a la vez. Por eso una sola diferencia salta a la vista. Para saber que lo rojo y lo vertical pertenecen a la misma barra hace falta atención, y ella recorre los lugares uno por uno. Treisman lo llamó teoría de la integración de características.
 
-Después se vio que no hay una frontera nítida entre los dos tipos de búsqueda. La atención sabe espiar, y el color le sugiere dónde mirar primero.
+Después se vio que no hay una frontera nítida entre los dos tipos de búsqueda. La atención no tiene que recorrer los lugares a ciegas, porque el color le indica dónde mirar primero.
 
 ## ¿Y una red neuronal?
 
-A Qwen3-VL le mostraron las mismas imágenes y le preguntaron si había en ellas una barra roja vertical. Una sola diferencia la encuentra sin errores, incluso entre 48 barras. Con dos a la vez se las arregla mientras hay tres objetos, y desde doce responde apenas mejor que una moneda. Se comporta como alguien a quien le mostraron la imagen y se la quitaron enseguida.
+A Qwen3-VL, una red neuronal que responde preguntas sobre imágenes, le mostraron las mismas imágenes y le preguntaron si había en ellas una barra roja vertical. Una sola diferencia la encuentra sin errores, incluso entre 48 barras. Con dos a la vez se las arregla mientras hay tres objetos, y desde doce responde apenas mejor que una moneda. Se comporta como alguien a quien le mostraron la imagen y se la quitaron enseguida, sin tiempo de revisar todos los lugares uno por uno.

@@ -20,7 +20,7 @@ draw:
   note: "Los doce tokens más probables de GPT-2 después de dos frases. Top-k cuenta cinco en cualquier lugar. Top-p toma una palabra donde todo está claro, y ciento cuarenta y nueve donde hay de dónde escoger."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
-    why: "Decodificación voraz, top-k y top-p en el mismo traductor"
+    why: "Tres maneras de elegir la palabra en el mismo modelo traductor, la más probable, top-k y top-p"
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "GPT-2 desde cero, y cómo conversa con distintos ajustes"
 sources:
@@ -30,14 +30,14 @@ sources:
 near: [softmax, greedy-decoding, beam-search, hallucination]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-nucleus-sampling.png
 og_image_alt: "Top-p, top-k y min-p, en qué se diferencian"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/nucleus-sampling.liquid %}
 
 ## Para qué cortar la cola
 
-Un modelo nunca dice que no. Después de “Every morning I drink a cup of” les da alguna probabilidad a los 50 257 tokens, incluidos un paréntesis, un pedazo de apellido ajeno y el nombre de un político. A cada uno en la cola le tocan migajas, pero son decenas de miles.
+Un modelo nunca dice que no. Después de “Every morning I drink a cup of” les da alguna probabilidad a los 50 257 tokens, incluidos un paréntesis, un pedazo de apellido ajeno y el nombre de un político. La larga lista de tokens tan poco probables se llama cola. A cada uno le tocan migajas, pero son decenas de miles.
 
 En GPT-2, con esta frase, el 6,6% de la probabilidad es de tokens que tienen menos de una centésima de punto porcentual cada uno. Una vez cada quince palabras el sorteo sacará algo de ahí. En una página de texto eso pasa unas veinte veces, y el modelo pierde el hilo, porque después continúa fielmente sus propias rarezas.
 
@@ -82,7 +82,7 @@ p=1.0 up came Sir Ben, principal London burglar. Even though he'd been teased, t
 p=0.9 up came Sir Ben, and Joseph Renaddal, with trembling fingers, and began to add his credentials to
 p=0.5 gave a loud scream. "This is the lighthouse," the man said, as the lighthouse keeper put</code></pre>
 
-Las palabras se forman de la más probable a la menos y se van sumando hasta llegar a $$p$$. A Hamlet le basta una, porque *be* se llevó el 96%. La taza de la mañana, con 0,9, necesita 149.
+Las palabras se ordenan de la más probable a la menos, y sus probabilidades se van sumando hasta llegar a $$p$$. Después de “To be, or not to” basta una palabra, porque *be* tiene una probabilidad del 96%. En la salida aparece con 100%, porque las probabilidades de las palabras que quedan se calculan de nuevo. Después de la frase sobre la taza de la mañana, con $$p = 0{,}9$$ quedan 149.
 
 Abajo hay tres continuaciones de una misma frase, sobre el guardián de un faro que abrió la puerta. Con 1,0 sube Sir Ben, el principal ladrón de Londres. Con 0,9 Sir Ben trae consigo a Joseph Renaddal, de dedos temblorosos. Con 0,5 se calman las pasiones: un grito, y luego alguien explica que esto es un faro. Cuál cuento es mejor, decídalo usted.
 
@@ -92,10 +92,10 @@ Abajo hay tres continuaciones de una misma frase, sobre el guardián de un faro 
 
 | Parámetro | Con qué se queda | Cuándo falla |
 |---|---|---|
-| Temperatura | con todas, aunque cambia la distancia entre ellas | con calor, la cola revive |
-| Top-k | con las k mejores, ni una más | después de “To be, or not to” conserva 49 palabras de sobra entre 50 |
+| Temperatura | con todas las palabras, aunque cambia la distancia entre sus probabilidades | cuando es alta, las palabras improbables salen más a menudo |
+| Top-k | con las k palabras más probables | con k = 50, después de “To be, or not to” conserva 49 palabras de sobra |
 | Top-p | con las que hagan falta para sumar p | deja pasar demasiadas si la temperatura es alta |
-| Min-p | con las que no se alejaron mucho de la primera | es nuevo y no está en todas partes |
+| Min-p | con las palabras cuya probabilidad no es mucho menor que la de la más probable | es nuevo y no está en todas partes |
 
 Se suele aconsejar mover una sola perilla, la [temperatura](/glossary/softmax/) o top-p. Si se mueven las dos, cuesta saber cuál echó a perder el texto.
 
@@ -105,7 +105,7 @@ Se suele aconsejar mover una sola perilla, la [temperatura](/glossary/softmax/) 
 - **Conversación común.** De 0,9 a 0,95.
 - **Poemas y lluvia de ideas.** Más cerca de uno.
 
-Algunos modelos de razonamiento ni siquiera aceptan estos parámetros.
+Algunos [modelos de razonamiento](/glossary/test-time-compute/#reasoning-models) ni siquiera aceptan estos parámetros.
 
 ## De dónde salió
 

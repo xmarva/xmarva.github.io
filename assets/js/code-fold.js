@@ -1,6 +1,6 @@
-// Long code blocks in a post start folded: the first lines show, the rest fades out under a button that opens the
-// whole block in place. Short blocks are left alone. Without JavaScript, or when printing, every block is open.
-// The copy button still copies the whole block, since folding only clips it.
+// Long code blocks in a post or on a page of the glossary start folded: the first lines show, the rest fades out under
+// a button that opens the whole block in place. Short blocks are left alone. Without JavaScript, or when printing,
+// every block is open. The copy button still copies the whole block, since folding only clips it.
 (function () {
   const FOLD_AFTER = 18; // a block longer than this many lines is folded...
   const SHOW = 10; // ...to this many
@@ -49,9 +49,10 @@
   }
 
   function start() {
-    const root = document.getElementById("markdown-content");
+    const root = document.getElementById("markdown-content") || document.querySelector(".gl-term");
     if (!root) return;
     root.querySelectorAll("pre").forEach(function (pre, index) {
+      if (pre.closest(".gl-play")) return; // part of a picture
       if (pre.parentElement.closest("pre")) return; // rouge nests a pre for line numbers
       fold(pre, index);
     });

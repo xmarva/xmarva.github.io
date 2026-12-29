@@ -6,7 +6,7 @@ title: MCP
 aka: Model Context Protocol
 seo_title: What MCP is and how a model gets connected to tools
 seo_description: "What the Model Context Protocol is and how it differs from function calling. A whole conversation message by message, a server in Python, version 2026-07-28."
-answer: MCP is a common language in which a program with a model talks to tools. The server says what it can do, the model chooses, and the program passes the request on and brings back the answer.
+answer: MCP is a common language in which a program with a language model inside talks to tools. The tools live on a server. The server says what it can do, the model chooses what it needs, and the program passes the request on and brings back the answer.
 play:
   model: Model
   app: Program
@@ -32,16 +32,18 @@ sources:
 near: [ai-agent, structured-output, prompt-injection, rag]
 og_image: https://modelsofmind.com/assets/img/glossary/card-mcp.png
 og_image_alt: What MCP is and how a model gets connected to tools
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/mcp.liquid %}
 
 ## Tool calling {#tool-calling}
 
-A model can only write text, so a function call is text too. It is shown a name, a description and the fields, and it answers with a line in the agreed form. The program runs the function. It was so before MCP, and it is so with it.
+A model can only write text, so a function call is text too. The model is shown the name of a function, its description and the fields to fill in, and it answers with a line in the agreed form. The program runs the function. It was so before MCP, and it is so with it.
 
 The protocol was needed because of arithmetic. Ten programs and twenty tools make two hundred connections when each pair is joined separately. With a common protocol thirty are enough, one for each.
+
+Below is a whole server with one tool, and a client that asks for the list of tools and then calls the tool.
 
 ```python
 import asyncio
@@ -70,7 +72,7 @@ Lima: 21 °C, light rain</code></pre>
 
 ## What a server holds
 
-| | What for | Who decides |
+| | What for | Who decides when to use it |
 |---|---|---|
 | Tools | to do something | the model |
 | Resources | to read something | the program |
@@ -78,6 +80,8 @@ Lima: 21 °C, light rain</code></pre>
 
 ## What changed in 2026
 
-MCP was made at Anthropic and opened to everyone in November 2024. In the version of 28 July 2026 it stopped remembering who it is talking to. A conversation used to begin with a handshake, and now every request says for itself which version it follows and what the program can do. That makes servers easier to multiply.
+MCP was made at Anthropic and opened to everyone in November 2024. In the version of 28 July 2026 the server no longer keeps a record of who it is talking to. The program and the server used to begin by exchanging introductory messages, in which they agreed on the version of the protocol and on what the program can do. Now every request carries this information. So any copy of the server can handle it, and it has become easier to run several copies at once.
 
-The description of a tool is written by the author of the server, and the model reads it like any other text. So a prompt injection can hide in someone else’s server, and it’s wise to connect only those you trust.
+## Why someone else’s server can be dangerous
+
+The description of a tool is written by the author of the server, and the model reads it like any other text. So the author of someone else’s server can hide an order for the model in a description, and the model may carry it out. This is called a [prompt injection](/blog/2024/llms-for-those-who-missed-out/#attacks). Connect only the servers you trust.

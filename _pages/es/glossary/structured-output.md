@@ -6,7 +6,7 @@ title: Salida estructurada
 aka: Structured output, constrained decoding, JSON schema
 seo_title: Salida estructurada, cómo pedir a un modelo JSON válido
 seo_description: "Cómo una gramática prohíbe tokens y por qué el JSON siempre sale válido, aunque el contenido no. Probabilidades reales de GPT-2 paso a paso y código."
-answer: Antes de cada palabra se le quitan al modelo todos los tokens que romperían el formato. Elige solo entre los que quedan, y por eso el JSON siempre sale válido. Eso no lo vuelve verdadero.
+answer: La salida estructurada obliga al modelo a responder en un formato dado, por ejemplo en JSON. En cada paso se le prohíben todos los tokens (palabras y trozos de palabras) que romperían el formato, y elige entre los que quedan. Por eso el JSON siempre es válido en su forma, pero lo que dice puede ser incorrecto.
 play:
   without: Sin ejemplo
   with: Con un ejemplo
@@ -25,14 +25,14 @@ sources:
 near: [softmax, greedy-decoding, mcp, in-context-learning]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-structured-output.png
 og_image_alt: Salida estructurada, cómo pedir a un modelo JSON válido
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/structured-output.liquid %}
 
 ## Cómo funciona
 
-El esquema se convierte en una gramática, y en cada paso ella sabe qué caracteres pueden venir ahora. Todos los demás tokens reciben probabilidad cero.
+Primero se describe cómo debe ser la respuesta, qué campos tiene y qué valores pueden tomar. Esa descripción se llama esquema. Un programa convierte el esquema en un conjunto de reglas estrictas, llamado gramática. En cada paso las reglas indican qué caracteres pueden venir ahora. Los tokens que no cumplen las reglas reciben probabilidad cero.
 
 ```python
 import torch
@@ -64,14 +64,14 @@ one example: {"sentiment": "negative"}</code></pre>
 
 ## Forma y contenido
 
-La sopa está fría, el mesero es grosero, y sin ejemplo GPT-2 escribió positive. El JSON es impecable. El modelo ni pensaba escribir JSON, y a la llave de apertura le daba dos centésimas de punto. La gramática lo llevó de la mano, y en la última palabra ya caminaba a ciegas.
+La reseña se queja de una sopa fría y un mesero grosero, y aun así, sin un ejemplo en el prompt, GPT-2 escribió positive. El JSON es impecable. El modelo ni pensaba escribir JSON, y a la llave de apertura le daba un 0,02%. La gramática le impuso todos los tokens anteriores a la palabra positive, y esa palabra la eligió casi al azar.
 
 Bastó mostrarle una respuesta lista para que la llave recibiera el 94%, y la reseña la entendió bien. Por eso primero se explica el formato en el prompt, y la gramática queda como seguro.
 
-| Manera | JSON roto | Campos equivocados |
+| Manera | JSON roto | Campos que no están en el esquema |
 |---|---|---|
 | Pedirlo en el prompt | ocurre | ocurren |
-| JSON mode | nunca | ocurren |
+| Modo JSON (JSON mode), que solo comprueba la forma | nunca | ocurren |
 | Esquema y gramática | nunca | nunca |
 
-Aun con gramática la respuesta puede cortarse a la mitad si se acaban los tokens. Eso se comprueba aparte.
+Aun con gramática la respuesta puede cortarse a la mitad si llega al límite de longitud, que se fija en tokens. Por eso hay que comprobar aparte si la respuesta está completa.

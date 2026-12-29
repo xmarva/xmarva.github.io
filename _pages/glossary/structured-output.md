@@ -6,7 +6,7 @@ title: Structured output
 aka: Constrained decoding, JSON mode, JSON schema
 seo_title: Structured output, how to make a model write valid JSON
 seo_description: "How a grammar forbids tokens and why the JSON always comes out valid while the content may not. Real probabilities of GPT-2 step by step, and code."
-answer: Before every word the model loses all the tokens that would break the format. It chooses only among the rest, so the JSON always comes out valid. That doesn’t make it true.
+answer: Structured output makes a model answer in a given format, for example in JSON. At every step all the tokens (words and pieces of words) that would break the format are forbidden, and the model chooses among the rest. So the JSON is always valid in form, but what it says may still be wrong.
 play:
   without: Without an example
   with: With one example
@@ -25,14 +25,14 @@ sources:
 near: [softmax, greedy-decoding, mcp, in-context-learning]
 og_image: https://modelsofmind.com/assets/img/glossary/card-structured-output.png
 og_image_alt: Structured output, how to make a model write valid JSON
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/structured-output.liquid %}
 
 ## How it works
 
-The schema is turned into a grammar, and at every step the grammar knows which characters may come now. All the other tokens get a probability of zero.
+First you describe what the answer must look like, which fields it has and what values they can take. This description is called a schema. A program turns the schema into a set of strict rules called a grammar. At every step the rules show which characters may come now. The tokens that don’t fit the rules get a probability of zero.
 
 ```python
 import torch
@@ -64,14 +64,14 @@ one example: {"sentiment": "negative"}</code></pre>
 
 ## Form and content
 
-The soup is cold, the waiter is rude, and without an example GPT-2 wrote positive. The JSON is flawless. The model never meant to write JSON at all and gave the curly brace two hundredths of a percent. The grammar led it by the hand, and by the last word it was walking blind.
+The review complains of cold soup and a rude waiter, and yet, without an example in the prompt, GPT-2 wrote positive. The JSON is flawless. The model never meant to write JSON at all and gave the curly brace two hundredths of a percent. The grammar forced on it all the tokens before the word positive, and the word itself was chosen almost at random.
 
 One finished answer in the prompt was enough for the curly brace to get 94%, and the review was understood correctly. So the format is explained in the prompt first, and the grammar is there as insurance.
 
-| Way | Broken JSON | Wrong fields |
+| Way | Broken JSON | Fields that aren’t in the schema |
 |---|---|---|
 | Ask in the prompt | happens | happens |
-| JSON mode | never | happens |
+| JSON mode, which checks only the form | never | happens |
 | Schema and grammar | never | never |
 
-Even with a grammar an answer can break off in the middle when the tokens run out. That is checked separately.
+Even with a grammar an answer can break off in the middle when it reaches the limit of length, which is set in tokens. So whether the answer is complete has to be checked separately.

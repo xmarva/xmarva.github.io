@@ -5,7 +5,7 @@ term: self-attention
 title: Autoatención
 aka: Self-attention, consulta, clave y valor, query, key y value
 seo_title: "Autoatención, qué son la consulta, la clave y el valor"
-seo_description: "Cómo funciona la autoatención, qué son query, key y value y cómo un modelo sabe a qué se refiere “it”. Los pesos de un traductor de verdad, fórmula y código."
+seo_description: "Cómo funciona la autoatención, qué son query, key y value y cómo un modelo sabe a qué se refiere “it”. Los pesos de un modelo traductor real, fórmula y código."
 answer: La autoatención es la manera en que cada palabra de un texto decide a cuáles de sus vecinas mirar y toma de ellas lo que necesita. Así el pronombre encuentra su sustantivo, y una palabra con dos sentidos se queda con uno.
 play:
   press: Presione cualquier palabra para ver adónde mira
@@ -15,7 +15,7 @@ play:
     - "Los gatos tienen sueño, y “it” mira más al gato que a la leche."
     - "Fría suele estar la leche, y ahora “it” la mira casi el doble que al gato."
   other: "Hacia aquí mira “{word}”."
-  note: Los pesos de atención de un traductor real del inglés al ruso, opus-mt. Tiene 48 cabezas, y se muestran aquellas donde mejor se ve el pronombre. Lo que falta para llegar al 100% se repartió entre otras palabras.
+  note: Son los pesos de atención de un modelo real, opus-mt, que traduce del inglés al ruso. La atención la calculan en él 48 mecanismos separados, llamados cabezas. Se muestran aquellos en los que mejor se ve adónde mira el pronombre. Lo que falta para llegar al 100% se repartió entre otras palabras.
 draw:
   label: "La palabra it compara su consulta con las claves de cat, milk e it. Milk recibe la mayor parte, y su valor forma casi todo el vector nuevo."
   query: "consulta"
@@ -23,7 +23,7 @@ draw:
   shares: "partes"
   values: "valores"
   result: "nuevo it"
-  note: "La palabra <em lang=en>it</em> pensando en leche fría. El grosor de la línea muestra cuánto tomó de cada una. Los números salen del ejemplo de más abajo."
+  note: "La palabra <em lang=en>it</em> en la frase sobre la leche fría. El grosor de la línea muestra cuánto tomó de cada una. Los números salen del ejemplo de más abajo."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "La atención desde cero, del producto escalar a las ocho cabezas"
@@ -37,7 +37,7 @@ sources:
 near: [multi-head-attention, causal-mask, cross-attention, flash-attention, transformer]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-self-attention.png
 og_image_alt: "Autoatención, qué son la consulta, la clave y el valor"
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/self-attention.liquid %}
@@ -46,13 +46,13 @@ last_modified_at: 2026-12-28
 
 Intente traducir “The cat didn’t drink the milk because it was too cold”. Para saber si lo frío era el gato o la leche, la gramática no sirve. Hay que mirar *cold*, luego *milk*, y atar cabos.
 
-La autoatención organiza un careo así para cada palabra. Del vector de la palabra salen tres vectores nuevos.
+La autoatención hace esta comparación para cada palabra. En el modelo, una palabra se escribe como un vector, es decir, una [fila de números](/glossary/embedding/). De él salen tres vectores nuevos.
 
 - **La consulta** dice qué busca la palabra. *It* busca a quién representar.
 - **La clave** dice para qué puede servir la palabra. *Milk* avisa que es una cosa, un líquido, y que puede estar fría.
 - **El valor** es lo que la palabra entrega si la eligen.
 
-La consulta se prueba con todas las claves. De la que mejor encaja se toma más.
+La consulta de una palabra se compara con las claves de todas. Cuanto mejor encaja una clave, más se toma del valor de esa palabra.
 
 {% include glossary/self-attention-ask.liquid %}
 
@@ -60,7 +60,7 @@ La consulta se prueba con todas las claves. De la que mejor encaja se toma más.
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 
-$$QK^\top$$ son las puntuaciones, qué tan bien encaja cada consulta con cada clave. [Softmax](/glossary/softmax/) las convierte en proporciones. Dividir entre $$\sqrt{d_k}$$, la raíz de la longitud de la clave, sirve para mantener la calma: los vectores largos dan puntuaciones grandes, y sin esa división una sola palabra se llevaría toda la atención.
+$$Q$$, $$K$$ y $$V$$ son las consultas, las claves y los valores de todas las palabras, una fila por palabra. $$QK^\top$$ son las puntuaciones, qué tan bien encaja cada consulta con cada clave. El signo ⊤ significa que las filas de la tabla se convirtieron en columnas. [Softmax](/glossary/softmax/) las convierte en proporciones. Las puntuaciones se dividen entre $$\sqrt{d_k}$$, donde $$d_k$$ es la cantidad de números de una clave. Cuantos más números, mayores las puntuaciones, y sin la división una sola palabra se llevaría casi toda la atención. Hay [una página sobre esta división](/glossary/scaled-dot-product/).
 
 Reduzcamos los vectores a dos números. El primero significará “vivo” y el segundo “se bebe”.
 
@@ -87,26 +87,26 @@ for ending, query in (("sleepy", [2.0, 0.0]), ("cold", [0.5, 1.5])):
 <pre class="gl-out" markdown="0"><code>sleepy {'cat': 0.96, 'milk': 0.01, 'it': 0.03}
 cold {'cat': 0.1, 'milk': 0.83, 'it': 0.07}</code></pre>
 
-Cambió la consulta y cambió todo lo demás. En un modelo real esos números son 64 por cabeza, y ninguno trae una etiqueta que una persona pueda leer. Las matrices que producen consultas, claves y valores las encuentra el propio modelo mientras aprende.
+En la primera línea *it* pregunta por algo vivo y da el 96% de su atención al gato. En la segunda pregunta por algo que se bebe, y el 83% va a la leche. En un modelo real cada consulta y cada clave tienen 64 números, y nadie ha anotado qué significan. Las matrices que producen consultas, claves y valores las encuentra el propio modelo mientras aprende.
 
 ## Entiende de verdad
 
-Mire lo que hizo con el gato dormilón el traductor de la imagen de arriba. Puesto en español, le salió que el gato no se tomó la leche porque la leche tenía demasiado sueño. El pronombre miró al gato, y aun así la leche soñolienta llegó a la traducción.
+Mire lo que hizo con el gato dormilón el modelo de la imagen de arriba. Puesto en español, le salió que el gato no se tomó la leche porque la leche tenía demasiado sueño. El pronombre miró al gato, y aun así la leche soñolienta llegó a la traducción.
 
-Una cabeza de atención es una de las 48 de este modelo, y encima de ellas hay todo un decodificador con sus propias opiniones. Por eso un mapa de atención muestra de dónde sacó sus noticias una palabra, pero no demuestra que alguien haya sacado la conclusión correcta. Sarthak Jain y Byron Wallace lo pusieron en el título de su artículo: “La atención no es una explicación”.
+La atención la calculan en este modelo 48 [cabezas](/glossary/multi-head-attention/), y la imagen muestra solo algunas. La traducción la escribe otra parte del modelo, el decodificador, que se apoya en todas las cabezas a la vez. Por eso los pesos de atención muestran de dónde sacó la información una palabra, pero no demuestran que se haya sacado de ella la conclusión correcta. Sarthak Jain y Byron Wallace lo pusieron en el título de su artículo: “La atención no es una explicación”.
 
 ## Cuánto cuesta
 
 Cada palabra mira a todas, así que el trabajo crece como el cuadrado de la longitud.
 
-| Longitud del texto, tokens | Pares en una cabeza |
+| Longitud del texto, tokens | Pares de palabras que compara una cabeza |
 |---|---|
 | 100 | 10 mil |
 | 1000 | 1 millón |
 | 128 000 | 16 mil millones |
 
-De esta tabla vive toda una industria del ahorro. [FlashAttention](/blog/2026/transformer-architectures-09-long/#7-attention-that-doesnt-fit) calcula lo mismo y cuida más la memoria, la [ventana deslizante](/blog/2026/transformer-architectures-06-modern/#7-sliding-window-attention-and-local-layers) solo deja mirar a las cercanas, y la [caché KV](/glossary/kv-cache/) evita calcular dos veces lo mismo.
+Por eso hay muchas maneras de abaratar la atención. [FlashAttention](/glossary/flash-attention/) calcula lo mismo por partes y con menos memoria, la [ventana deslizante](/glossary/sliding-window-attention/) solo deja mirar a las cercanas, y la [caché KV](/glossary/kv-cache/) evita calcular dos veces lo mismo.
 
 ## De dónde salió
 
-La atención se inventó para traducir, y miraba [de la traducción al original](/glossary/cross-attention/). En 2016 Jianpeng Cheng y sus colegas de Edimburgo hicieron que una red mirara su propio texto. Un año después, los autores del transformer tiraron la red recurrente y le confiaron el texto entero a la atención. El animal y la calle vienen de su propio relato sobre la nueva arquitectura.
+La atención se inventó para traducir, y miraba [de la traducción al original](/glossary/cross-attention/). En 2016 Jianpeng Cheng y sus colegas de Edimburgo hicieron que una red mirara su propio texto. Un año después, los autores del [transformer](/glossary/transformer/) renunciaron a la red recurrente, que lee el texto palabra por palabra, y le confiaron el texto entero a la atención. La frase sobre el animal y la calle, en la imagen del comienzo, viene de su propio relato sobre la nueva arquitectura.

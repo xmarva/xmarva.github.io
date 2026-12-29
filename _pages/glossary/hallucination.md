@@ -18,12 +18,12 @@ play:
     - { id: ru, name: Told it is Russian }
     - { id: none, name: Told nothing }
   dropped: it threw this line away by itself
-  note: "Four recordings of thirty seconds, without a voice in any of them. Every answer is real, from the lesson on Whisper. The Russian ones say “to be continued” and name the people who made the subtitles. Such lines sit where a video has already gone quiet, and that is probably where Whisper learned them."
+  note: "Whisper is a model that writes speech down as text. It was given four recordings of thirty seconds each, and there is no voice in any of them. Every answer is real, from the lesson on Whisper. The Russian ones say “to be continued” and name the people who made the subtitles. Such lines sit where a video has already gone quiet, and that is probably where Whisper learned them."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Whisper from scratch and the whole experiment with silence"
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
-    why: "How the Bayesian brain explains hallucinations"
+    why: "The brain also guesses what it sees and hears, and sometimes it is wrong"
 sources:
   - "Kalai, A. T., Nachum, O., Vempala, S. S., & Zhang, E. (2025). [Why language models hallucinate](https://arxiv.org/abs/2509.04664). arXiv."
   - "Barański, M., Jasiński, J., Bartolewska, J., Kacprzak, S., Witkowski, M., & Kowalczyk, K. (2025). [Investigation of Whisper ASR hallucinations induced by non-speech audio](https://arxiv.org/abs/2501.11378). ICASSP."
@@ -32,7 +32,7 @@ sources:
 near: [softmax, perplexity, prior, vision-language-model]
 og_image: https://modelsofmind.com/assets/img/glossary/card-hallucination.png
 og_image_alt: AI hallucinations, why language models make things up
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/hallucination.liquid %}
@@ -51,12 +51,12 @@ print(story[0]["generated_text"])
 
 <pre class="gl-out" markdown="0"><code>The first king of Mars was a man named Tiberius, who was a man of great wealth and power.</code></pre>
 
-This is GPT-2. There never was a first king of Mars, and yet the sentence is flawless, since kings do tend to have names, wealth and power. Chance had no part in it. The model took the likeliest token every time, so a low temperature alone won’t cure hallucinations.
+This is GPT-2. There never was a first king of Mars, and yet the sentence is flawless, since kings do tend to have names, wealth and power. Chance had no part in it. The model took the likeliest token every time, so it isn’t enough to lower the [temperature](/glossary/softmax/), which makes the choice of words less random. The hallucinations will stay.
 
 ## How often it happens
 
 - Whisper large-v3 listened to 301,317 recordings without speech and wrote something for 40.3% of them. One answer in four was “thank you”.
-- In transcripts of real speech, invented sentences turned up in about 1.4% of cases. More than a third of them could do harm, with made-up violence, false associations or links that lead nowhere.
+- In Whisper’s transcripts of real speech, invented sentences turned up in about 1.4% of cases. More than a third of them could do harm, with violence that never happened, false statements about people or links that lead nowhere.
 
 ## What helps
 

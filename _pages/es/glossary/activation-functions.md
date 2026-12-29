@@ -6,15 +6,15 @@ title: Funciones de activación
 aka: ReLU, GELU, SiLU, sigmoide
 seo_title: Funciones de activación, ReLU, GELU y sigmoide
 seo_description: "Para qué necesita una red neuronal una curva y en qué se distingue ReLU de GELU, SiLU y la sigmoide. Una gráfica que se puede recorrer, fórmulas y código."
-answer: La función de activación está entre las capas y dobla la línea recta. Sin ella, cien capas seguidas se plegarían en una, porque multiplicar por una matriz después de multiplicar por otra es volver a multiplicar por una matriz.
+answer: La función de activación está entre las capas y pasa cada número por una curva, por ejemplo convierte en cero todos los negativos. Sin ella, cien capas seguidas se plegarían en una, porque multiplicar por una matriz después de multiplicar por otra es volver a multiplicar por una matriz.
 play:
   sigmoid: Sigmoide
   value: Valor
   slope: Pendiente
-  note: Mueva el control y mire la pendiente. Por ella vuelve el error durante el entrenamiento. Donde es cero, la neurona no aprende nada.
+  note: Mueva el control y mire la pendiente. Durante el entrenamiento el error vuelve por las capas, y cada una lo multiplica por esta pendiente. Donde es cero, no llega nada a los pesos y la neurona no aprende.
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
-    why: "SwiGLU en lugar de ReLU, y qué cambió en un traductor"
+    why: "Qué cambió en un modelo traductor al poner SwiGLU en lugar de ReLU"
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "En qué se distinguen los modelos de hoy del transformer de 2017"
 sources:
@@ -24,7 +24,7 @@ sources:
 near: [swiglu, feed-forward, backpropagation, residual-connection]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-activation-functions.png
 og_image_alt: Funciones de activación, ReLU, GELU y sigmoide
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/activation-functions.liquid %}
@@ -33,7 +33,7 @@ last_modified_at: 2026-12-28
 
 $$\begin{aligned} \text{ReLU}(x) &= \max(0, x) \\ \text{GELU}(x) &= x\,\Phi(x) \\ \text{SiLU}(x) &= \frac{x}{1 + e^{-x}} \end{aligned}$$
 
-Aquí $$\Phi$$ es la parte de la distribución normal que queda a la izquierda de $$x$$.
+Aquí $$\Phi(x)$$ es la probabilidad de que un número al azar de la distribución normal sea menor que $$x$$. La sigmoide es $$1/(1+e^{-x})$$, y SiLU es $$x$$ multiplicado por ella.
 
 ```python
 import torch
@@ -51,21 +51,23 @@ ReLU [0.0, 0.0, 0.0, 0.0, 0.1, 1.0, 3.0] [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
 GELU [-0.0, -0.16, -0.05, 0.0, 0.05, 0.84, 3.0] [-0.01, -0.08, 0.42, 0.5, 0.58, 1.08, 1.01]
 SiLU [-0.14, -0.27, -0.05, 0.0, 0.05, 0.73, 2.86] [-0.09, 0.07, 0.45, 0.5, 0.55, 0.93, 1.09]</code></pre>
 
+La primera lista de cada línea son los valores de la función; la segunda, su pendiente en los mismos puntos.
+
 ## Por qué la sigmoide perdió terreno
 
-Su pendiente nunca pasa de 0,25. Un error que vuelve a través de diez capas así se encoge al menos un millón de veces, y las primeras capas casi no aprenden. Es el gradiente que se desvanece. Donde hace falta una probabilidad o una compuerta, la sigmoide se quedó.
+La sigmoide comprime cualquier número al intervalo entre cero y uno. Su pendiente nunca pasa de 0,25. Durante el entrenamiento el error vuelve de la salida a la entrada, y cada capa lo multiplica por la pendiente. Después de diez capas así queda menos de una millonésima, y las primeras capas casi no aprenden. Es el gradiente que se desvanece. La sigmoide se quedó donde hace falta un número entre cero y uno. Puede ser una probabilidad a la salida o una compuerta, es decir, un factor que decide qué parte de la señal pasa.
 
 ## ReLU {#relu}
 
-A la derecha la pendiente de ReLU es exactamente uno, así que el error pasa de largo. Es barata, una sola comparación con cero. A la izquierda la pendiente es cero, y una neurona que se atascó allí en todos los ejemplos ya no vuelve. A esas neuronas las llaman muertas.
+A la derecha del cero la pendiente de ReLU es exactamente uno, así que el error la atraviesa sin pérdidas. Es barata, basta con comparar un número con cero. A la izquierda la pendiente es cero. Si una neurona recibe un número negativo en todos los ejemplos, sus pesos ya no cambian y siempre da cero. A esas neuronas las llaman muertas.
 
 ## GELU y SiLU {#gelu}
 
-Las dos suavizan la esquina y bajan un poco de cero, así que a la izquierda también hay de dónde agarrarse. A simple vista casi no se distinguen.
+Las dos suavizan el quiebre que ReLU tiene en el cero y bajan un poco por debajo de cero. Por eso también tienen pendiente a la izquierda, y la neurona sigue aprendiendo allí. A simple vista casi no se distinguen.
 
 | Función | Dónde aparece |
 |---|---|
 | ReLU | el transformer de 2017, las redes convolucionales |
 | GELU | BERT, GPT-2, ViT |
-| SiLU | dentro de SwiGLU, en Llama y Qwen |
-| Sigmoide | las compuertas de una LSTM, una probabilidad a la salida |
+| SiLU | Llama y Qwen, dentro del bloque [SwiGLU](/blog/2026/transformers-from-scratch-05-llama/#7-swiglu) |
+| Sigmoide | las compuertas de las redes recurrentes LSTM, una probabilidad a la salida |

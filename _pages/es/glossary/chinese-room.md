@@ -23,12 +23,12 @@ play:
     - { ask: "你最喜欢哪个季节？", say: "秋天，因为很安静。", ask_means: "¿Qué estación del año le gusta más?", say_means: "El otoño, porque es tranquilo." }
     - { ask: "你觉得孤独吗？", say: "有时候会，特别是下雨天。", ask_means: "¿Alguna vez se siente solo?", say_means: "A veces, sobre todo cuando llueve." }
     - { ask: "你真的明白我在说什么吗？", say: "当然，每个字都明白。", ask_means: "¿De verdad entiende lo que digo?", say_means: "Por supuesto, cada palabra." }
-  note: Si usted lee chino, el dibujo no va a funcionar, y Searle habría tenido que buscar otro voluntario.
+  note: Pruebe a contestar sin entender una palabra. Si usted lee chino, el dibujo no va a funcionar, y Searle habría tenido que buscar otro voluntario.
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "La mente como cálculo y la principal objeción"
   - url: /blog/2026/theories-of-consciousness/
-    why: "Otras habitaciones, zombis y un murciélago"
+    why: "Más experimentos mentales sobre la conciencia, con la habitación de Mary, zombis y un murciélago"
 sources:
   - "Searle, J. R. (1980). [Minds, brains, and programs](https://doi.org/10.1017/S0140525X00005756). *Behavioral and Brain Sciences*, 3(3), 417–457."
   - "Searle, J. R. (1990). [Is the brain’s mind a computer program?](https://doi.org/10.1038/scientificamerican0190-26) *Scientific American*, 262(1), 26–31."
@@ -36,7 +36,7 @@ sources:
 near: [symbol-grounding, physical-symbol-system, china-brain, functionalism]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-chinese-room.png
 og_image_alt: La habitación china de Searle, un experimento mental
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/chinese-room.liquid %}
@@ -65,8 +65,8 @@ Esta es toda la habitación en Python. El libro de reglas se volvió un dicciona
 - **Entiende el sistema entero.** La persona no sabe chino, pero la persona, el libro y el papel juntos, sí. Searle propuso aprenderse el libro de memoria. Ahora todo el sistema está en una sola cabeza, y no se entiende más que antes.
 - **Hace falta un robot.** Dele al programa cámaras y brazos, y las palabras se conectarán con las cosas. Searle contestó que a la habitación simplemente empezarían a llegar también notas de las cámaras.
 - **Hace falta un cerebro.** Que el programa repita cada impulso en la cabeza de alguien que habla chino. Searle cambió las neuronas por tubos y válvulas, y preguntó qué entienden los tubos.
-- **La habitación engaña.** Paul y Patricia Churchland recordaron que quien agita un imán en un cuarto oscuro tampoco ve luz, y puede concluir que la luz no tiene nada que ver con el magnetismo.
+- **La habitación engaña.** Paul y Patricia Churchland recordaron que las impresiones engañan. La luz son ondas electromagnéticas. Pero quien agita un imán en un cuarto oscuro no ve luz, porque la mano mueve el imán con demasiada lentitud. Puede concluir que la luz no tiene nada que ver con el magnetismo, y se equivocará. Con la habitación de Searle cabe equivocarse igual.
 
 ## Qué tiene que ver con los modelos de lenguaje
 
-Un modelo de lenguaje es justamente ese interlocutor que contesta con soltura, y Searle advertía que las respuestas solas no deciden si hay comprensión. Es quizá lo más firme que quedó de su habitación. Pero un modelo, a diferencia de ella, se puede abrir. La gente desarma sus capas, busca allí un mapa del tablero de ajedrez o el significado de una palabra, y discute sobre lo que encontró.
+Un modelo de lenguaje es justamente ese interlocutor que contesta con soltura, y Searle advertía que las respuestas solas no deciden si hay comprensión. Es quizá lo más firme que quedó de su habitación. Pero un modelo, a diferencia de ella, se puede abrir. La gente desarma sus capas y mira qué hay registrado en ellas. Por ejemplo, en un [modelo entrenado con partidas de ajedrez](/blog/2026/transformer-architectures-04-gpt/#11-where-is-the-board) busca la posición de las piezas en el tablero. Ahora se discute si lo que encontró puede llamarse comprensión.

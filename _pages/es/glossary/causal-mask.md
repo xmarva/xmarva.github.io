@@ -5,14 +5,14 @@ term: causal-mask
 title: Máscara causal
 aka: Causal mask, look-ahead mask, en PyTorch el argumento tgt_mask
 seo_title: La máscara causal y tgt_mask en PyTorch
-seo_description: "Cómo definir tgt_mask en nn.Transformer: forma, 0 y −∞ o True y False, y una prueba de que el futuro no se filtra. Con código que funciona y una imagen para probar."
-answer: La máscara causal le oculta a cada palabra todo lo que está a su derecha. Sin ella, durante el entrenamiento el decodificador espiaría la respuesta. Con ella ve solo lo que ya está escrito.
+seo_description: "Cómo definir tgt_mask en nn.Transformer: forma, 0 y −∞ o True y False, y una prueba de que el futuro no se filtra. Con código y una imagen para probar."
+answer: La máscara causal le oculta a cada palabra todo lo que está a su derecha. Durante el entrenamiento el modelo recibe todo el texto a la vez, y sin la máscara espiaría la palabra que tiene que adivinar. Con ella ve solo lo que está antes.
 play:
   words: [Ella, dijo, que, estaba, agotada, hoy]
   hides: bool, nn.Transformer
   shows: bool, F.scaled_dot_product_attention
   says: "El modelo leyó «{seen}» y adivina lo que sigue. Sigue «{next}»."
-  note: Cada fila es de la palabra de la izquierda, y las columnas muestran a cuáles puede mirar. Pase a otra fila. Los botones escriben la misma máscara de tres maneras, y en las dos últimas True significa justo lo contrario.
+  note: Cada fila es de la palabra de la izquierda, y las columnas muestran a cuáles puede mirar. Pase a otra fila. Los botones escriben la misma máscara de tres maneras. En la segunda, True oculta una palabra; en la tercera, la deja ver.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Las máscaras y el decodificador entero en código, comparados con PyTorch"
@@ -25,7 +25,7 @@ sources:
 near: [self-attention, multi-head-attention, cross-attention, kv-cache]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-causal-mask.png
 og_image_alt: La máscara causal y tgt_mask en PyTorch
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/causal-mask.liquid %}
@@ -52,7 +52,7 @@ print(layer(target, memory, tgt_mask=mask).shape)
         [0., 0., 0., 0., 0.]])
 torch.Size([2, 5, 256])</code></pre>
 
-`generate_square_subsequent_mask(T)` construye un cuadrado en el que 0 permite mirar y −∞ lo prohíbe. Esos números se suman a las puntuaciones de la atención antes de la softmax, y donde había −∞ el peso queda exactamente en cero.
+`generate_square_subsequent_mask(T)` construye un cuadrado en el que 0 permite mirar y −∞ lo prohíbe. Esos números se suman a las puntuaciones de la [atención](/glossary/self-attention/), que dicen cuánto importa una palabra para otra. Después [softmax](/glossary/softmax/) convierte las puntuaciones en pesos, y donde había −∞ el peso queda exactamente en cero. La última línea de la salida es el tamaño de lo que devuelve la capa, dos frases de cinco palabras con 256 números por palabra.
 
 ## Qué recibe nn.Transformer
 
@@ -62,7 +62,7 @@ torch.Size([2, 5, 256])</code></pre>
 | `memory_mask` | (T, S) | una parte del original, casi nunca hace falta |
 | `tgt_key_padding_mask` | (N, T) | el relleno al final de las frases cortas |
 
-T es la longitud del texto que se escribe, S la del original y N el número de frases del lote. Una máscara de tipo float se suma a las puntuaciones, por eso contiene 0 y −∞. En una máscara de tipo bool, True prohíbe.
+T es la longitud del texto que el modelo escribe; S, la del texto que ha leído, por ejemplo el original de una traducción (en el código, `memory`); N, el número de frases del lote, es decir, del grupo que se procesa de una vez, y heads, el número de [cabezas de atención](/glossary/multi-head-attention/). Una máscara de tipo float se suma a las puntuaciones, por eso contiene 0 y −∞. En una máscara de tipo bool, True prohíbe.
 
 ## Dónde True oculta y dónde muestra
 
@@ -90,6 +90,8 @@ print(torch.allclose(c, d, atol=1e-6))
 
 <pre class="gl-out" markdown="0"><code>True
 True</code></pre>
+
+El primer True significa que en `nn.MultiheadAttention` una máscara de −∞ y una máscara donde True oculta dieron la misma respuesta. El segundo, que en `F.scaled_dot_product_attention` la máscara invertida funcionó igual que `is_causal=True`, la que viene incorporada.
 
 ## Una prueba de que el futuro no se filtra
 

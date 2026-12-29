@@ -6,7 +6,7 @@ title: Byte-pair encoding
 aka: BPE
 seo_title: Byte-pair encoding (BPE), step by step
 seo_description: "How the BPE algorithm builds a tokenizer’s vocabulary: merge pairs yourself on three words, read it in Python and compare BPE with WordPiece and Unigram."
-answer: Byte-pair encoding builds the vocabulary by which a language model cuts text into pieces. It starts from single letters, merges the most frequent pair of neighbours again and again, and stops when the vocabulary has reached the size you want.
+answer: Byte-pair encoding builds the vocabulary by which a language model cuts text into pieces called tokens. It starts from single letters, merges the most frequent pair of neighbours again and again, and stops when the vocabulary has reached the size you want.
 play:
   words: [[understanding, 5], [misunderstanding, 3], [understand, 4]]
   merges: 12
@@ -27,7 +27,7 @@ sources:
 near: [rope, perplexity]
 og_image: https://modelsofmind.com/assets/img/glossary/card-byte-pair-encoding.png
 og_image_alt: Byte-pair encoding (BPE), step by step
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/byte-pair-encoding.liquid %}
@@ -74,11 +74,13 @@ for word in words:
 ▁ m i s understand ing
 ▁understand</code></pre>
 
+The sign ▁ stands for the space before a word. After twelve merges the two frequent words are whole, and the rare one is still made of pieces.
+
 ## How a new word is cut
 
 There is nothing left to count. The word is spelled in letters and the learned merges are replayed in the order in which they were found. A word nobody has seen before falls into familiar pieces, at worst into single letters.
 
-GPT-2 and many models after it start from the 256 bytes. That way any string can be cut, emoji included.
+GPT-2 and many models after it start from bytes. There are only 256 different bytes, and a computer writes every character with them, so any string can be cut, emoji included.
 
 ## What another language costs
 
@@ -92,12 +94,14 @@ Take the sentence *The researcher said she was exhausted* and its Russian transl
 | DeepSeek-V3 | 128,815 | 7 | 14 |
 | GPT-4o | 200,000 | 7 | 11 |
 
-As vocabularies grew, they found room for Russian syllables, and the same sentence became four times cheaper.
+As vocabularies grew, they found room for Russian syllables, and the same sentence now takes a quarter of the tokens. The work of a model is paid for by their number, so it also costs four times less.
 
 ## BPE, WordPiece and Unigram
+
+WordPiece and Unigram are two other ways to build a vocabulary.
 
 | | BPE | WordPiece | Unigram |
 |---|---|---|---|
 | Starts from | letters or bytes | letters | a large vocabulary, which it prunes |
-| Picks | the most frequent pair | the pair whose parts are rarely seen apart | the piece that is easiest to do without |
+| Picks | the most frequent pair | the pair whose parts are rarely seen apart | the piece that is easiest to remove from the vocabulary |
 | Used by | GPT, Llama 3, DeepSeek-V3 | BERT | T5 |

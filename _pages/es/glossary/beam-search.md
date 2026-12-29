@@ -5,19 +5,19 @@ term: beam-search
 title: Búsqueda en haz
 aka: Beam search, búsqueda por haces
 seo_title: Beam search, por qué le gana a la decodificación voraz
-seo_description: "Cómo funciona beam search, para qué llevar varias versiones a la vez y por qué los chatbots no lo usan. Cinco pasos de GPT-2, candidato por candidato, y el código."
+seo_description: "Cómo funciona beam search, para qué llevar varias versiones a la vez y por qué los chatbots no lo usan. Cinco pasos de GPT-2, uno por uno, y el código."
 answer: La búsqueda en haz lleva varias frases a medias al mismo tiempo y en cada paso se queda con las más probables. Una palabra que al principio parecía peor que las demás gana tiempo para mostrar adónde lleva.
 play:
   widths: [Un haz, Dos, Tres]
   step: Paso
-  note: Todos los candidatos que GPT-2 pesó en este paso. A la derecha está la probabilidad de la frase entera, y en color van los que siguen adelante. Un solo haz es la decodificación voraz.
+  note: Todos los candidatos que GPT-2 evaluó en este paso. A la derecha está la probabilidad de la frase entera, y en color van los que siguen adelante. Un haz es una de las frases que el modelo desarrolla al mismo tiempo. Con un solo haz toma cada vez la palabra más probable, y eso se llama decodificación voraz.
 draw:
   label: "Dos caminos después de Nobody knows what. El voraz pasa por the hell is going y termina en 0,028%, el otro por 's going to happen y termina en 0,46%."
   whole: "frase completa"
-  note: "Sobre la línea está la probabilidad del siguiente token. En la bifurcación <em lang=en>the</em> le gana a <em lang=en>’s</em> por menos de dos puntos, y la búsqueda voraz dobla hacia arriba. Todo lo bueno estaba abajo."
+  note: "El número junto a cada línea es la probabilidad del siguiente token. En la bifurcación <em lang=en>the</em> es apenas un poco más probable que <em lang=en>’s</em>, y la búsqueda voraz lo elige. La otra rama termina en una frase mucho más probable."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
-    why: "Decodificación voraz, haces y castigo por longitud en su propio traductor"
+    why: "Decodificación voraz, haces y corrección por longitud en el modelo traductor del curso"
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Qué le dan los haces al reconocimiento del habla"
 sources:
@@ -28,16 +28,16 @@ sources:
 near: [greedy-decoding, nucleus-sampling, softmax, bleu]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-beam-search.png
 og_image_alt: Beam search, por qué le gana a la decodificación voraz
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/beam-search.liquid %}
 
 ## Cómo apurarse y perder
 
-GPT-2 tiene que continuar “Nobody knows”. La palabra más probable es *what*, luego *the*, luego *hell*, y le queda “Nobody knows what the hell is going”. En cada vuelta tomó la mejor palabra disponible.
+GPT-2 tiene que continuar “Nobody knows”. La palabra más probable es *what*, luego *the*, luego *hell*, y después de cinco palabras tiene “Nobody knows what the hell is going”. En cada paso tomó la palabra más probable.
 
-Démosle ahora un segundo haz. Guarda una versión de repuesto con *’s*, que se ve peor, y llega a “Nobody knows what’s going to happen”. Esta frase es dieciséis veces más probable.
+Ahora permitámosle desarrollar dos frases a la vez, es decir, démosle un segundo haz. Guarda una versión de repuesto con *’s*, que se ve peor, y llega a “Nobody knows what’s going to happen”. Esta frase es dieciséis veces más probable.
 
 {% include glossary/beam-search-tree.liquid %}
 
@@ -72,15 +72,17 @@ for beams in (1, 5):
 1 Nobody knows what the hell is going on. "I'm not going to tell you what I'm going to do. I'm not going to tell you what I'm going to do. I'm
 5 Nobody knows what's going to happen next, but it's going to be interesting to see what happens next," he said. "It's going to be interesting to see what happens next."</code></pre>
 
-Así funcionan también el ajedrez y la compra de boletos de avión. La mejor primera jugada no siempre lleva a la mejor partida.
+Cada línea empieza con el número de haces, y las tres primeras terminan con la probabilidad de la frase.
+
+En el ajedrez pasa lo mismo. La primera jugada que parece mejor no siempre lleva a la mejor partida.
 
 ## Por qué no probarlo todo
 
-Cinco palabras de un vocabulario de 50 257 tokens dan $$3 \cdot 10^{23}$$ versiones. La búsqueda en haz no promete hallar la mejor. Solo mira más a lo ancho que la decodificación voraz.
+Cinco palabras de un vocabulario de 50 257 tokens dan $$3 \cdot 10^{23}$$ versiones. La búsqueda en haz no promete hallar la mejor. Solo mira más a lo ancho que la decodificación voraz. Las frases terminadas las compara con este puntaje.
 
 $$\text{puntaje}(y) = \frac{1}{\lvert y \rvert^{\alpha}} \sum_{t} \log p(y_t \mid y_{<t}, x)$$
 
-Se suman logaritmos porque la computadora redondearía a cero el producto de cien números pequeños. Y se divide entre la longitud $$\lvert y \rvert$$ elevada a $$\alpha$$ por justicia. Cada palabra nueva solo puede bajar la probabilidad, así que sin corrección ganarían las respuestas más cortas.
+Aquí $$p$$ es la probabilidad que el modelo da a un token, $$y$$ es la frase terminada, $$y_t$$ es su token número $$t$$, $$y_{<t}$$ es todo lo que hay antes y $$x$$ es el texto de origen. Se suman logaritmos porque la computadora redondearía a cero el producto de cien números pequeños. Y se divide entre la longitud $$\lvert y \rvert$$ elevada a $$\alpha$$ para que las frases largas no pierdan solo por ser largas. El número $$\alpha$$ se elige probando, y cuanto mayor es, más fuerte es la corrección. Cada palabra nueva solo puede bajar la probabilidad, así que sin corrección ganarían las respuestas más cortas.
 
 ## Cuántos haces usar
 
@@ -90,15 +92,15 @@ Se suman logaritmos porque la computadora redondearía a cero el producto de cie
 | 4 o 5 | lo habitual en traducción y reconocimiento del habla |
 | 50 o más | a menudo peor que con cinco |
 
-La última fila parece un error, pero es así. En 2019 Felix Stahlberg y Bill Byrne llevaron la búsqueda hasta el final y encontraron, para cada frase, la traducción más probable de todas. En más de la mitad de los casos era una línea vacía. El subtítulo de su artículo le pregunta al modelo si le comieron la lengua los ratones.
+La última fila parece un error, pero es correcta. En 2019 Felix Stahlberg y Bill Byrne llevaron la búsqueda hasta el final y encontraron, para cada frase, la traducción más probable de todas. En más de la mitad de los casos era una línea vacía. El subtítulo de su artículo le pregunta al modelo si le comieron la lengua los ratones.
 
 Resulta que una búsqueda incompleta salva al modelo de sus propias preferencias.
 
 ## Por qué los chatbots no la usan
 
-Mire las dos últimas líneas de la salida. La decodificación voraz empieza a dar vueltas al cabo de un par de frases. Cinco haces hallaron un texto más probable, y da vueltas exactamente igual. En una conversación libre, la continuación más probable suele ser también la más aburrida, y buenas respuestas hay varias. Por eso los chatbots sortean, casi siempre [con top-p](/glossary/nucleus-sampling/).
+Mire las dos últimas líneas de la salida. La decodificación voraz empieza a dar vueltas al cabo de un par de frases. Cinco haces hallaron un texto más probable, y da vueltas exactamente igual. En una conversación libre, la continuación más probable suele ser también la más aburrida, y buenas respuestas hay varias. Por eso los chatbots eligen la palabra siguiente al azar entre las más probables, casi siempre [con top-p](/glossary/nucleus-sampling/).
 
-Los haces sirven donde la respuesta correcta es casi única: una traducción, una transcripción, el pie de una foto. Además son caros. Cinco haces son cinco escribanos, y cada uno necesita su propia [caché KV](/glossary/kv-cache/).
+Los haces sirven donde la respuesta correcta es casi única: una traducción, una transcripción, el pie de una foto. Además son caros. Con cinco haces el modelo escribe cinco textos a la vez, y cada uno necesita su propia [caché KV](/glossary/kv-cache/), es decir, su memoria de lo leído.
 
 ## De dónde salió
 

@@ -6,7 +6,7 @@ title: Tarea de apuestas de Iowa
 aka: Iowa Gambling Task, IGT
 seo_title: Iowa Gambling Task en línea, la tarea de apuestas de Iowa
 seo_description: "El Iowa Gambling Task para jugarlo. Cómo están armados los cuatro mazos, qué hallaron Antoine Bechara y Antonio Damasio y por qué se discute su conclusión."
-answer: Cuatro mazos de cartas, dos mil dólares de juguete prestados y ninguna explicación. Dos mazos son generosos y arruinan de a poco, dos son tacaños y dan de comer. La gente sana se va pasando a los tacaños, y quienes tienen dañada la corteza prefrontal ventromedial se quedan con los generosos.
+answer: Es un experimento psicológico en forma de juego de cartas. La persona recibe prestados dos mil dólares de juguete y descubre cartas de cuatro mazos, sin que nadie le explique las reglas. Dos mazos pagan mucho, pero sus multas arruinan poco a poco. Los otros dos pagan poco y dejan ganancia. La gente sana se va pasando a los mazos tacaños. Quienes tienen dañada la corteza prefrontal ventromedial, la parte inferior e interna de los lóbulos frontales, se quedan con los generosos.
 play:
   loan: "$2000"
   start: Tome cartas de cualquier mazo y trate de ganar algo.
@@ -32,7 +32,7 @@ sources:
 near: [somatic-marker, reward-prediction-error, brier-score, prisoners-dilemma]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-iowa-gambling-task.png
 og_image_alt: Iowa Gambling Task en línea, la tarea de apuestas de Iowa
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/iowa-gambling-task.liquid %}
@@ -56,7 +56,7 @@ El juego lo ideó Antoine Bechara en el laboratorio de Antonio Damasio. En 1997 
 - Hasta la carta veinte ninguno sabía explicar qué pasaba. La sospecha llegaba cerca de la cincuenta, y para la ochenta siete de cada diez tenían la respuesta.
 - A los pacientes las palmas les quedaban secas. Tres entendieron cuáles eran los mazos malos, y siguieron tomando cartas de ellos.
 
-Damasio vio en esto una confirmación de su hipótesis. El cuerpo vota antes que la razón.
+Damasio vio en esto una confirmación de su hipótesis. Según ella, el cuerpo reacciona a una mala elección antes de que la persona sea consciente, y esa reacción ayuda a decidir. El cuerpo vota antes que la razón.
 
 ## Por qué se discute la conclusión
 

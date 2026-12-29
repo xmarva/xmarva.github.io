@@ -3,10 +3,10 @@ layout: term
 permalink: /es/glossary/rlhf/
 term: rlhf
 title: RLHF y DPO
-aka: Reinforcement learning from human feedback, aprendizaje por refuerzo con opiniones humanas
+aka: Reinforcement learning from human feedback, direct preference optimization, aprendizaje por refuerzo con opiniones humanas
 seo_title: RLHF y DPO, aprender de las preferencias humanas
-seo_description: "Cómo funciona RLHF, qué es un modelo de recompensa y en qué se distingue DPO. Las pérdidas en PyTorch, qué hallaron Ziegler e InstructGPT y un modelo para probar."
-answer: RLHF le enseña a un modelo el gusto de la gente. A las personas se les muestran dos respuestas a una misma pregunta, eligen la mejor, y el modelo se acostumbra a escribir lo que se elige. DPO logra lo mismo por un camino más corto, sin un modelo de recompensa aparte.
+seo_description: "Cómo funciona RLHF, qué es un modelo de recompensa y en qué se distingue DPO. Las pérdidas en PyTorch, los resultados de Ziegler e InstructGPT."
+answer: RLHF le enseña a un modelo el gusto de la gente. A las personas se les muestran dos respuestas a una misma pregunta, eligen la mejor, y el modelo se acostumbra a escribir lo que se elige. Primero un modelo de recompensa aprende de esas elecciones a poner notas a las respuestas, y después el modelo de lenguaje aprende a sacar notas más altas. DPO prescinde de él y entrena el modelo de lenguaje directamente con pares de respuestas.
 play:
   question: ¿Por qué el cielo es azul?
   pieces:
@@ -18,7 +18,7 @@ play:
   first: Ya hay una primera elección. Antes, el modelo no sabía nada de usted.
   even: Aquí el modelo solo podía adivinar, las probabilidades eran iguales.
   right: "El modelo lo esperaba, con una probabilidad del {n}."
-  wrong: "Sorpresa. El modelo le daba a esta elección un {n}."
+  wrong: "Sorpresa. El modelo le daba a esta elección una probabilidad del {n}."
   done: El modelo está listo. De las ocho respuestas posibles, para usted elegiría esta.
   best: La mejor, según el modelo
   worst: La peor
@@ -39,7 +39,7 @@ sources:
 near: [lora, prompt-tuning, beam-search, qlora]
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-rlhf.png
 og_image_alt: RLHF y DPO, aprender de las preferencias humanas
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 
 {% include glossary/rlhf.liquid %}
@@ -49,13 +49,13 @@ last_modified_at: 2026-12-28
 1. Se toma un modelo que ya sabe responder y se le piden varias respuestas a cada pregunta.
 2. Las personas comparan las respuestas de dos en dos. Para Llama 2 se reunieron 1 418 091 comparaciones.
 3. Con ellas se entrena un modelo de recompensa. Lee una respuesta y le pone una nota.
-4. El modelo de lenguaje se sigue entrenando, por refuerzo, para que sus notas suban, sin dejar que se aleje mucho de lo que era.
+4. El modelo de lenguaje se sigue entrenando con aprendizaje por refuerzo. Escribe respuestas, recibe notas por ellas y cambia para que las notas suban. Al mismo tiempo se cuida que sus respuestas no se alejen demasiado de las del modelo original.
 
 ## Cómo una elección se vuelve una nota
 
 $$P(a \text{ gana a } b) = \sigma\big(r(a) - r(b)\big) \qquad L = -\log \sigma\big(r(a) - r(b)\big)$$
 
-Aquí $$r$$ es la nota de una respuesta y $$\sigma$$, la sigmoide. Solo importa la diferencia, y cuanto mayor es, más segura es la predicción. Ralph Bradley y Milton Terry lo idearon en 1952, mucho antes de que las computadoras opinaran.
+Aquí $$a$$ y $$b$$ son dos respuestas, $$r$$ es la nota de una respuesta y $$P$$, la probabilidad de que la persona elija la primera. La sigmoide $$\sigma$$ convierte cualquier número en una probabilidad entre 0 y 1. $$L$$ es la pérdida, que se reduce durante el entrenamiento. Solo importa la diferencia, y cuanto mayor es, más segura es la predicción. Ralph Bradley y Milton Terry lo idearon en 1952, mucho antes de que las computadoras opinaran.
 
 ## En qué se distingue DPO {#rlhf-vs-dpo}
 
@@ -93,13 +93,15 @@ tensor(1.7014)
 tensor(0.6931)
 tensor(0.2410)</code></pre>
 
-Cuanto mejor adivina el modelo de recompensa lo que eligió la persona, menor es la pérdida. En DPO empieza en $$\log 2 \approx 0{,}6931$$, porque el modelo y su copia congelada todavía son iguales.
+Los dos primeros números son la pérdida del modelo de recompensa. Cuando sus notas coinciden con lo que eligió la persona, la pérdida es 0,2014; cuando no coinciden, 1,7014.
+
+Los dos últimos son la pérdida de DPO. Este método compara el modelo que se entrena con una copia cuyos pesos no cambian. Antes del primer paso son iguales, y la pérdida es $$\log 2 \approx 0{,}6931$$. Cuando la mejor respuesta se vuelve más probable para el modelo, la pérdida baja, aquí hasta 0,2410.
 
 ## Qué mostraron los primeros trabajos
 
 - **Christiano y sus colegas, 2017.** Un programa aprendió a jugar a los juegos de Atari y a mover robots simulados a partir de comparaciones de videos cortos. Las personas vieron menos del uno por ciento de lo que hacía.
-- **Ziegler y sus colegas, 2019, Fine-Tuning Language Models from Human Preferences.** El mismo método, aplicado a un modelo de lenguaje. Para cambiar el estilo de un relato bastaron 5000 comparaciones, y el 86% de las veces la gente prefirió el modelo nuevo al original. Los resúmenes pidieron 60 000, y el modelo se aficionó a copiar frases enteras.
-- **InstructGPT, 2022.** A la gente le gustaron más las respuestas de un modelo de 1300 millones de parámetros que las de GPT-3, que tiene 175 000 millones.
+- **Ziegler y sus colegas, 2019, Fine-Tuning Language Models from Human Preferences.** El mismo método, aplicado a un modelo de lenguaje. Para cambiar el estilo de un relato bastaron 5000 comparaciones, y el 86% de las veces la gente prefirió el modelo nuevo al original. Para los resúmenes hicieron falta 60 000, y el modelo se acostumbró a copiar en ellos frases enteras.
+- **InstructGPT, 2022.** Así se llaman los modelos que se siguieron entrenando con las preferencias de la gente. Gustaron más las respuestas de uno de ellos, de 1300 millones de parámetros, que las de GPT-3, que tiene 175 000 millones.
 
 ## Cuánto coinciden las personas
 
