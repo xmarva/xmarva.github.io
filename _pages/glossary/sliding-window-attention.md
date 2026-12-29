@@ -85,7 +85,7 @@ for i, word in enumerate("she put the key under the red flower pot".split()):
 ['under', 'the', 'red', 'flower']
 ['pot', 'the', 'red', 'flower']</code></pre>
 
-The window is four words long here, so there are four places. Each line shows what is in them after the next word has been read. Words and places are counted from zero. The word number $$i$$ goes to the place $$i \bmod 4$$, which is the remainder of $$i$$ divided by four. The words in the store are not in the order of the sentence, and this does no harm, because [the position of a word in the text is stored together with it](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings).
+The window is four words long here, so there are four places. Each line shows what is in them after the next word has been read. Words and places are counted from zero. The word number $$i$$ goes to the place $$i \bmod 4$$, which is the remainder of $$i$$ divided by four. The words in the store are not in the order of the sentence, and this does no harm, because [the position of a word in the text is stored together with it](/glossary/rope/).
 
 On a text of 32,000 tokens the cache of Mistral 7B is eight times smaller than it would be without a window.
 

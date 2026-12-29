@@ -470,6 +470,35 @@
     });
   });
 
+  // ---- RoPE: the query of one word and the key of another as the two hands of a clock, in three pairs of numbers
+  document.querySelectorAll(".gl-rope").forEach(function (figure) {
+    const slides = Array.from(figure.querySelectorAll("input"));
+    const show = function () {
+      const [place, apart] = slides.map((slide) => Number(slide.value));
+      tell(figure, "place", place);
+      tell(figure, "apart", apart);
+      figure.querySelectorAll("[data-speed]").forEach(function (dial) {
+        const speed = Number(dial.dataset.speed);
+        const turn = (name, angle) => dial.querySelector(name).setAttribute("transform", `rotate(${((angle * 180) / Math.PI).toFixed(2)})`);
+        turn(".gl-first", place * speed);
+        turn(".gl-second", (place + apart) * speed);
+        turn(".gl-between", place * speed);
+        // the smaller of the two angles between the hands, and on which side of the first hand it lies
+        const whole = (apart * speed) % (2 * Math.PI);
+        const small = Math.min(whole, 2 * Math.PI - whole);
+        const side = whole > Math.PI ? 0 : 1;
+        const x = (side ? 1 : -1) * 20 * Math.sin(small);
+        dial.querySelector(".gl-between").setAttribute("d", `M0 0V-20A20 20 0 0 ${side} ${x.toFixed(2)} ${(-20 * Math.cos(small)).toFixed(2)}Z`);
+        tell(dial, "angle", number((small * 180) / Math.PI, small < 0.17 ? 1 : 0) + "°");
+      });
+    };
+    slides.forEach(function (slide) {
+      slide.addEventListener("input", show);
+      slide.parentNode.hidden = false;
+    });
+    show();
+  });
+
   // ---- RLHF: a reward model that learns the reader's taste from six choices
   document.querySelectorAll(".gl-rlhf").forEach(function (figure) {
     const texts = figure.dataset;

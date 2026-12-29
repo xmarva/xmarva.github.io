@@ -92,6 +92,6 @@ Las tres primeras filas se calcularon con seno y coseno. Son iguales, así que l
 | Senos y cosenos | se suman al vector de la palabra | el transformer de 2017, el codificador de Whisper |
 | Vectores aprendidos | se suman al vector de la palabra, uno por lugar | BERT, GPT-2 |
 | Sesgo relativo | suma a la puntuación de la atención un número que depende de la distancia entre las palabras | T5 |
-| [RoPE](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings) | gira las [consultas y claves](/glossary/query-key-value/) un ángulo que crece con el número de la palabra | Llama |
+| [RoPE](/glossary/rope/) | gira las [consultas y claves](/glossary/query-key-value/) un ángulo que crece con el número de la palabra | Llama |
 
 Los autores del transformer probaron también vectores aprendidos y casi no hallaron diferencia. Se quedaron con los senos con la esperanza de que el modelo pudiera con textos más largos que los de su entrenamiento.

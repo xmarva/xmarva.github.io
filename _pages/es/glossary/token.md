@@ -72,7 +72,7 @@ Xenova/gpt-4o 200000 [8, 10, 10]
 
 Las tres primeras líneas indican el nombre del modelo, el tamaño de su vocabulario y, entre corchetes, el número de tokens de la frase en inglés, en ruso y en español. La última muestra cómo corta GPT-4o la palabra Strawberry, y volveremos a ella más abajo. Al gato inglés siempre le bastaron ocho tokens. El español necesitaba catorce en 2019, con GPT-2, y hoy necesita diez. El ruso necesitaba 29, más que caracteres tiene la frase, porque GPT-2 casi no había visto ruso y a veces partía una letra en dos.
 
-La diferencia no tiene nada de académica. Los tokens se pagan, en tokens se mide el [contexto](/glossary/ai-agent/#context), y el modelo escribe de a un token por paso. Aleksandar Petrov y sus colegas revisaron muchos idiomas y hallaron pares en los que el mismo texto era quince veces más largo.
+La diferencia no tiene nada de académica. Los tokens se pagan, en tokens se mide el [contexto](/glossary/context-window/), y el modelo escribe de a un token por paso. Aleksandar Petrov y sus colegas revisaron muchos idiomas y hallaron pares en los que el mismo texto era quince veces más largo.
 
 ## Por qué no sabe contar letras
 

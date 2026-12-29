@@ -1,0 +1,19 @@
+{%- comment -%}
+  Three of the 32 pairs of a query and a key of 64 numbers with the base 10,000. They are the pairs 0, 8 and 16, which turn by
+  1, 0.1 and 0.01 radians a word. At place zero every hand points up. The script turns the hands and counts the angle between them.
+{%- endcomment -%}
+<figure class="gl-play gl-rope">
+  <div class="gl-dials" role="img" aria-label="{{ page.play.label | escape }}">
+    {%- assign names = 'fast,middle,slow' | split: ',' -%}
+    {%- assign speeds = '1,0.1,0.01' | split: ',' -%}
+    {%- for name in names %}
+    <div data-speed="{{ speeds[forloop.index0] }}">
+      <svg viewBox="-52 -52 104 104" aria-hidden="true"><circle class="gl-rim" r="50"/><path class="gl-between"/><path class="gl-second" d="M0 0V-43"/><path class="gl-first" d="M0 0V-43"/><circle class="gl-hub" r="2.6"/></svg>
+      <p><b>{{ page.play[name] }}</b><span><i data-is="angle"></i> {{ page.play.between }}</span></p>
+    </div>
+    {%- endfor %}
+  </div>
+  <label class="gl-slide" hidden><span>{{ page.play.place }} <b data-is="place"></b></span><input type="range" min="0" max="300" step="1" value="40" data-of="place"></label>
+  <label class="gl-slide" hidden><span>{{ page.play.apart }} <b data-is="apart"></b></span><input type="range" min="1" max="30" step="1" value="2" data-of="apart"></label>
+  <figcaption>{{ page.play.note }}</figcaption>
+</figure>

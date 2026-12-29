@@ -78,7 +78,7 @@ The values are treated in a similar way. The short vectors are first added up in
 
 The short vector has 512 numbers, and the layer stores 576. The other 64 keep the order of the words.
 
-Usually the place of a word is written into its key with [RoPE](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings), which turns the key by an angle that depends on the place. In latent attention such a turn would stand between the query and the short vector, a different one for every place, and the brackets could no longer be moved. So DeepSeek keeps the position of the word separately, in a small key of 64 numbers shared by all the heads.
+Usually the place of a word is written into its key with [RoPE](/glossary/rope/), which turns the key by an angle that depends on the place. In latent attention such a turn would stand between the query and the short vector, a different one for every place, and the brackets could no longer be moved. So DeepSeek keeps the position of the word separately, in a small key of 64 numbers shared by all the heads.
 
 ## How much memory it saves
 

@@ -92,6 +92,6 @@ The first three rows were computed with sine and cosine. They are the same, so t
 | Sines and cosines | are added to the word’s vector | the Transformer of 2017, the encoder of Whisper |
 | Learned vectors | are added to the word’s vector, one for each place | BERT, GPT-2 |
 | Relative bias | adds to the attention score a number that depends on the distance between the words | T5 |
-| [RoPE](/blog/2026/transformers-from-scratch-05-llama/#8-rotary-position-embeddings) | turns the [queries and keys](/glossary/query-key-value/) by an angle that grows with the number of the word | Llama |
+| [RoPE](/glossary/rope/) | turns the [queries and keys](/glossary/query-key-value/) by an angle that grows with the number of the word | Llama |
 
 The authors of the Transformer tried learned vectors too and found hardly any difference. They kept the sines in the hope that the model would cope with texts longer than those it had been trained on.
