@@ -50,8 +50,8 @@ The films become $$(3, \frac13)$$ and $$(3, -\frac13)$$, the viewer becomes $$(1
 <figure class="tfs-play tfs-stretch" markdown="0">
 <p class="tfs-play-title">Stretch the plane and watch the numbers under it</p>
 <div class="tfs-stretch-planes">
-<svg viewBox="-112 -112 224 224" role="img" aria-label="Two films as arrows. Their directions follow the slider"><path class="axis" d="M-108 0H108M0 -108V108"/><text x="106" y="-6" text-anchor="end">comedy</text><text x="-6" y="-101" text-anchor="end">space</text><path class="arc"/><path class="a"/><path class="b"/><text class="a-name">A</text><text class="b-name">B</text></svg>
-<svg viewBox="-12 -112 324 224" role="img" aria-label="The viewer as an arrow, stretched the opposite way"><path class="axis" d="M-8 0H306M0 -108V108"/><text x="304" y="-6" text-anchor="end">likes comedy</text><text x="6" y="-101">likes space</text><path class="u"/><text class="u-name">viewer</text></svg>
+<svg viewBox="-112 -112 224 224" role="img" aria-label="Two films as arrows. Their directions follow the slider"><path class="axis" d="M-108 0H108M0 -108V108"/><text x="-108" y="-6">comedy</text><text x="-6" y="-101" text-anchor="end">space</text><path class="arc"/><path class="a"/><path class="b"/><text class="a-name">A</text><text class="b-name">B</text></svg>
+<svg viewBox="-12 -112 324 224" role="img" aria-label="The viewer as an arrow, stretched the opposite way"><path class="axis" d="M-8 0H306M0 -108V108"/><text x="304" y="16" text-anchor="end">likes comedy</text><text x="6" y="-101">likes space</text><path class="u"/><text class="u-name">viewer</text></svg>
 </div>
 <dl><div><dt>prediction, film A</dt><dd class="pa">4.00</dd></div><div><dt>prediction, film B</dt><dd class="pb">2.00</dd></div><div class="hot"><dt>cosine of A and B</dt><dd class="cos">0.00</dd></div></dl>
 <label><span>comedy <b class="by">× 1.0</b></span><input type="range" min="-100" max="100" step="1" value="0" aria-label="Stretch of the comedy column"></label>

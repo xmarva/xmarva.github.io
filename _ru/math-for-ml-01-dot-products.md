@@ -48,8 +48,8 @@ toc:
 <figure class="tfs-play tfs-stretch" markdown="0">
 <p class="tfs-play-title">Растяните пространство и следите за числами под ним</p>
 <div class="tfs-stretch-planes">
-<svg viewBox="-112 -112 224 224" role="img" aria-label="Два фильма в виде стрелок. Они поворачиваются вслед за ползунком"><path class="axis" d="M-108 0H108M0 -108V108"/><text x="106" y="-6" text-anchor="end">комедия</text><text x="-6" y="-101" text-anchor="end">космос</text><path class="arc"/><path class="a"/><path class="b"/><text class="a-name">A</text><text class="b-name">B</text></svg>
-<svg viewBox="-12 -112 324 224" role="img" aria-label="Зритель в виде стрелки, которая растягивается в обратную сторону"><path class="axis" d="M-8 0H306M0 -108V108"/><text x="304" y="-6" text-anchor="end">любит комедии</text><text x="6" y="-101">любит космос</text><path class="u"/><text class="u-name">зритель</text></svg>
+<svg viewBox="-112 -112 224 224" role="img" aria-label="Два фильма в виде стрелок. Они поворачиваются вслед за ползунком"><path class="axis" d="M-108 0H108M0 -108V108"/><text x="-108" y="-6">комедия</text><text x="-6" y="-101" text-anchor="end">космос</text><path class="arc"/><path class="a"/><path class="b"/><text class="a-name">A</text><text class="b-name">B</text></svg>
+<svg viewBox="-12 -112 324 224" role="img" aria-label="Зритель в виде стрелки, которая растягивается в обратную сторону"><path class="axis" d="M-8 0H306M0 -108V108"/><text x="304" y="16" text-anchor="end">любит комедии</text><text x="6" y="-101">любит космос</text><path class="u"/><text class="u-name">зритель</text></svg>
 </div>
 <dl><div><dt>предсказание, фильм A</dt><dd class="pa">4,00</dd></div><div><dt>предсказание, фильм B</dt><dd class="pb">2,00</dd></div><div class="hot"><dt>косинус A и B</dt><dd class="cos">0,00</dd></div></dl>
 <label><span>комедия <b class="by">× 1,0</b></span><input type="range" min="-100" max="100" step="1" value="0" aria-label="Растяжение столбца «комедия»"></label>
