@@ -11,7 +11,7 @@ lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "How memory works in the brain and in neural networks"
 sources:
-  - "SCOVILLE, W. B., & MILNER, B. (1957). [Loss of recent memory after bilateral hippocampal lesions](https://doi.org/10.1136/jnnp.20.1.11). Journal of Neurology, Neurosurgery, and Psychiatry, 20(1), 11–21."
+  - "Scoville, W. B., & Milner, B. (1957). [Loss of recent memory after bilateral hippocampal lesions](https://doi.org/10.1136/jnnp.20.1.11). Journal of Neurology, Neurosurgery, and Psychiatry, 20(1), 11–21."
   - "Squire, L. R. (2009). [The legacy of patient H.M. for neuroscience](https://doi.org/10.1016/j.neuron.2008.12.023). Neuron, 61(1), 6–9."
   - "Maguire, E. A., Gadian, D. G., Johnsrude, I. S., et al. (2000). [Navigation-related structural change in the hippocampi of taxi drivers](https://doi.org/10.1073/pnas.070039597). PNAS, 97(8), 4398–4403."
   - "Hassabis, D., Kumaran, D., Vann, S. D., & Maguire, E. A. (2007). [Patients with hippocampal amnesia cannot imagine new experiences](https://doi.org/10.1073/pnas.0610561104). PNAS, 104(5), 1726–1731."

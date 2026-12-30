@@ -11,8 +11,8 @@ lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Por qué áreas pasa una imagen hasta que el cerebro reconoce un objeto"
 sources:
-  - "HUBEL, D. H., & WIESEL, T. N. (1959). [Receptive fields of single neurones in the cat's striate cortex](https://doi.org/10.1113/jphysiol.1959.sp006308). Journal of Physiology, 148, 574–591."
-  - "HUBEL, D. H., & WIESEL, T. N. (1962). [Receptive fields, binocular interaction and functional architecture in the cat's visual cortex](https://doi.org/10.1113/jphysiol.1962.sp006837). Journal of Physiology, 160, 106–154."
+  - "Hubel, D. H., & Wiesel, T. N. (1959). [Receptive fields of single neurones in the cat's striate cortex](https://doi.org/10.1113/jphysiol.1959.sp006308). Journal of Physiology, 148, 574–591."
+  - "Hubel, D. H., & Wiesel, T. N. (1962). [Receptive fields, binocular interaction and functional architecture in the cat's visual cortex](https://doi.org/10.1113/jphysiol.1962.sp006837). Journal of Physiology, 160, 106–154."
   - "Horton, J. C., & Hoyt, W. F. (1991). [The representation of the visual field in human striate cortex. A revision of the classic Holmes map](https://doi.org/10.1001/archopht.1991.01080060080030). Archives of Ophthalmology, 109(6), 816–824."
   - "Zihl, J., von Cramon, D., & Mai, N. (1983). [Selective disturbance of movement vision after bilateral brain damage](https://doi.org/10.1093/brain/106.2.313). Brain, 106 (Pt 2), 313–340."
 near: [receptive-field, ventral-stream, convolution, blindsight]
