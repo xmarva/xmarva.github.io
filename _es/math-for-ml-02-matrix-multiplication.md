@@ -117,7 +117,7 @@ El orden en que se hacen las multiplicaciones lo elige usted, y cada orden deja 
 <svg viewBox="0 0 320 206" role="img" aria-label="A la izquierda, la tabla de espectadores; arriba, la de películas, y entre ambas el resultado, que se llena paso a paso"></svg>
 <dl><div><dt>este paso</dt><dd class="sum" aria-live="polite"></dd></div><div class="hot"><dt>multiplicaciones hasta ahora</dt><dd><span class="count">2</span> de 24</dd></div></dl>
 </div>
-<label><span>paso <b class="paso">1 de 12</b></span><input type="range" min="1" max="12" step="1" value="1" aria-label="Paso de la multiplicación"></label>
+<label><span>paso <b class="step">1 de 12</b></span><input type="range" min="1" max="12" step="1" value="1" aria-label="Paso de la multiplicación"></label>
 <figcaption>En ámbar, la tabla de espectadores; en verde azulado, la de películas, ya traspuesta; en rosa, el resultado. Las cuatro lecturas terminan en la misma tabla y con las mismas 24 multiplicaciones.</figcaption>
 <script>
 (function () {

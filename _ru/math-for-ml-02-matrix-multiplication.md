@@ -117,7 +117,7 @@ $$P_{vf} = \sum_{t} V_{vt}\, F_{ft}$$
 <svg viewBox="0 0 320 206" role="img" aria-label="Слева таблица зрителей, сверху таблица фильмов, а в углу между ними шаг за шагом заполняется ответ"></svg>
 <dl><div><dt>этот шаг</dt><dd class="sum" aria-live="polite"></dd></div><div class="hot"><dt>умножений сделано</dt><dd><span class="count">2</span> из 24</dd></div></dl>
 </div>
-<label><span>шаг <b class="шаг">1 из 12</b></span><input type="range" min="1" max="12" step="1" value="1" aria-label="Шаг умножения"></label>
+<label><span>шаг <b class="step">1 из 12</b></span><input type="range" min="1" max="12" step="1" value="1" aria-label="Шаг умножения"></label>
 <figcaption>Янтарным цветом нарисованы зрители, малиновым ответ, а бирюзовым фильмы, поставленные стоймя. Как ни читай, в конце выходит одна и та же таблица и одни и те же 24 умножения.</figcaption>
 <script>
 (function () {
