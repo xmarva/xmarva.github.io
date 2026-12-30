@@ -69,6 +69,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  # The site is published by one run at a time, and a new one cancels the run before it: when two went side by side,
+  # the older could finish last and put an older site over the newer. Builds of pull requests publish nothing, so each
+  # has a group of its own
+  group: ${{ github.event_name == 'pull_request' && github.run_id || 'live-site' }}
+  cancel-in-progress: true
+
 jobs:
   deploy:
     # available images: https://github.com/actions/runner-images#available-images
@@ -106,11 +113,14 @@ jobs:
           sudo apt-get install -y webp
           bin/cover-webp.sh
       - name: Save the live sitemap 🗺️
-        # bin/indexnow.py compares it with the new one to find the pages this deploy adds
+        # bin/indexnow.py compares it with the new one to find the pages this deploy adds. The commit the live site was
+        # built from shows which pages have changed since, also when the deploys in between were cancelled
         if: github.event_name != 'pull_request'
         run: |
           url=$(sed -n 's/^url: *\([^ #]*\).*/\1/p' _config.yml)
           curl -sfL "$url/sitemap.xml" -o "$RUNNER_TEMP/live-sitemap.xml" || echo "no live sitemap"
+          git fetch -q --depth=1 origin gh-pages || echo "no gh-pages"
+          git log -1 --format=%s FETCH_HEAD | grep -oE '[0-9a-f]{40}' > "$RUNNER_TEMP/live-commit.txt" || echo "no live commit"
       - name: Install and Build 🔧
         run: |
           pip3 install --upgrade nbconvert
@@ -130,12 +140,11 @@ jobs:
         # must not fail the deploy
         if: github.event_name != 'pull_request'
         continue-on-error: true
-        env:
-          BEFORE: ${{ github.event.before }}
         run: |
           : > "$RUNNER_TEMP/changed.txt"
-          if [ "${{ github.event_name }}" = push ] && git fetch -q --depth=1 origin "$BEFORE"; then
-            git diff --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changed.txt"
+          live=$(cat "$RUNNER_TEMP/live-commit.txt")
+          if [ -n "$live" ] && git fetch -q --depth=1 origin "$live"; then
+            git diff --name-only "$live" HEAD > "$RUNNER_TEMP/changed.txt"
           fi
           python3 bin/indexnow.py --old "$RUNNER_TEMP/live-sitemap.xml" --changed "$RUNNER_TEMP/changed.txt" \
             ${{ inputs.indexnow_all && '--all' || '' }}
