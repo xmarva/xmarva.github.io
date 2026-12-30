@@ -322,21 +322,7 @@ html[data-theme="dark"] {
 
   > p:not([class]) + p:not([class]),
   > ul:not([class]) + p:not([class]) {
-    margin-top: 1.45rem;
-  }
-
-  // the sentences of one paragraph (_plugins/sentences.rb) stand closer together than two paragraphs
-  > p:not([class]) + p[data-next] {
-    margin-top: 0.6rem;
-  }
-
-  li p + p {
-    margin-top: 0.4rem;
-  }
-
-  > ol:not([class]):has(p) li + li,
-  > ul:not([class]):has(p) li + li {
-    margin-top: 1rem;
+    margin-top: 0.9rem;
   }
 
   > p:not([class]) + ul:not([class]) {
@@ -534,10 +520,6 @@ html[data-theme="dark"] {
     line-height: 1.55;
     text-align: left;
     text-wrap: pretty;
-
-    p + p {
-      margin-top: 0.4rem;
-    }
   }
 
   i {

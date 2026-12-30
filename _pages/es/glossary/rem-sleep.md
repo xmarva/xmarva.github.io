@@ -11,7 +11,7 @@ lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Qué dicen de la conciencia los registros de un cerebro dormido"
 sources:
-  - "ASERINSKY, E., & KLEITMAN, N. (1953). [Regularly occurring periods of eye motility, and concomitant phenomena, during sleep](https://doi.org/10.1126/science.118.3062.273). Science, 118(3062), 273–274."
+  - "Aserinsky, E., & Kleitman, N. (1953). [Regularly occurring periods of eye motility, and concomitant phenomena, during sleep](https://doi.org/10.1126/science.118.3062.273). Science, 118(3062), 273–274."
   - "Siclari, F., Baird, B., Perogamvros, L., et al. (2017). [The neural correlates of dreaming](https://doi.org/10.1038/nn.4545). Nature Neuroscience, 20(6), 872–878."
   - "Konkoly, K. R., Appel, K., Chabani, E., et al. (2021). [Real-time dialogue between experimenters and dreamers during REM sleep](https://doi.org/10.1016/j.cub.2021.01.026). Current Biology, 31(7), 1417–1427.e6."
   - "Rasch, B., & Born, J. (2013). [About sleep's role in memory](https://doi.org/10.1152/physrev.00032.2012). Physiological Reviews, 93(2), 681–766."
