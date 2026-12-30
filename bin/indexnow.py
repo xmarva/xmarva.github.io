@@ -23,6 +23,8 @@ from urllib.parse import urlparse
 ENDPOINT = "https://api.indexnow.org/indexnow"
 SITEMAP_NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 ROOT = Path(__file__).resolve().parents[1]
+# Cloudflare answers 403 to the default signature of urllib
+AGENT = "Mozilla/5.0 (compatible; modelsofmind-deploy; +https://modelsofmind.com/)"
 
 
 def sitemap_urls(path):
@@ -63,20 +65,31 @@ def built_file(site, url):
 
 
 def live_bytes(url):
+    request = urllib.request.Request(f"{url}?indexnow={time.time_ns()}", headers={"User-Agent": AGENT})
     try:
-        with urllib.request.urlopen(f"{url}?indexnow={time.time_ns()}", timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=30) as response:
             return response.read()
     except (urllib.error.URLError, TimeoutError):
         return None
 
 
+def same_page(built, live):
+    """Whether the live bytes are the built ones. Cloudflare adds its counter in front of the last </body>."""
+    if live is None:
+        return False
+    page, body, end = built.rpartition(b"</body>")
+    if not body:
+        return live == built
+    return live.startswith(page) and live.endswith(body + end)
+
+
 def wait_until_live(site, urls, timeout):
-    """Wait until GitHub Pages serves the built bytes of every address; return the ones still stale."""
+    """Wait until GitHub Pages serves the built page of every address; return the ones still stale."""
     built = {u: built_file(site, u) for u in urls}
     waiting = {u for u, path in built.items() if path.is_file()}
     deadline = time.monotonic() + timeout
     while waiting and time.monotonic() < deadline:
-        waiting = {u for u in waiting if live_bytes(u) != built[u].read_bytes()}
+        waiting = {u for u in waiting if not same_page(built[u].read_bytes(), live_bytes(u))}
         if waiting:
             time.sleep(20)
     return waiting
