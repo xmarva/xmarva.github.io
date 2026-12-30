@@ -15,9 +15,17 @@ sources:
   - "Doeller, C. F., Barry, C., & Burgess, N. (2010). [Evidence for grid cells in a human memory network](https://doi.org/10.1038/nature08704). Nature, 463, 657–661."
   - "Banino, A., Barry, C., Uria, B., et al. (2018). [Vector-based navigation using grid-like representations in artificial agents](https://doi.org/10.1038/s41586-018-0102-6). Nature, 557, 429–433."
 near: [ventral-stream, fmri, reward-prediction-error, receptive-field]
+film:
+  name: grid-cells
+  width: 1080
+  height: 1170
+  label: "A rat runs around a room, seen from above. Each time one cell of its brain fires, a dot appears under the rat. In ten minutes the dots gather into spots, and the spots form a grid of equal triangles. Two other cells have the same grids, but shifted. The rat runs on, and the cell that fires is the one whose spot it is crossing."
+  play: "Play"
+  pause: "Pause"
+  restart: "From the start"
 og_image: https://modelsofmind.com/assets/img/glossary/card-grid-cells.png
 og_image_alt: "Grid cells, the coordinates the brain draws in space"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/grid-cells.liquid %}
@@ -29,6 +37,10 @@ A rat runs around a box and collects crumbs, and a thin wire in its brain record
 In 1971 John O’Keefe and Jonathan Dostrovsky found cells that are active in one place only, say, in the left corner by the wall. They were called place cells, and they lie in the hippocampus, a part of the brain needed for memory.
 
 In 2005 Torkel Hafting, May-Britt and Edvard Moser and colleagues looked at the area next to it, the entorhinal cortex. Each cell there was active at many points of the box, and these points lay in regular triangles, as if the floor were covered with a net. The net doesn’t exist in the room, the brain itself lays it over space.
+
+The film shows how this pattern builds up from the separate dots of one cell.
+
+{% include glossary/film.liquid %}
 
 ## What the pattern looks like
 
