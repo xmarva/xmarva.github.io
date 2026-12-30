@@ -1,0 +1,66 @@
+{%- comment -%}
+  A film on a page of the glossary, in the language of the page and the colours of the theme. The page's front matter has
+  film: with
+    name                   the files assets/video/<name>-<language>-<light|dark>.mp4 with a .webp poster next to each
+    width, height
+    label                  what the film shows, for those who cannot see it
+    play, pause, restart   the words on the buttons
+  It starts by itself, silently and in a loop, when it comes to the screen, and stops when it leaves. The film of the other
+  theme is hidden, so it is neither played nor downloaded. A person who asked the system for less motion starts it with the
+  button. Without scripts it has the browser's own buttons.
+{%- endcomment -%}
+{%- assign f = page.film -%}
+{%- assign film_lang = page.lang | default: site.lang -%}
+{%- assign film_themes = 'light,dark' | split: ',' -%}
+<figure class="gl-play gl-film">
+{%- for theme in film_themes -%}
+{%- capture film -%}/assets/video/{{ f.name }}-{{ film_lang }}-{{ theme }}{%- endcapture -%}
+<video class="theme-{{ theme }}-only" src="{{ film | append: '.mp4' | relative_url | bust_file_cache }}" poster="{{ film | append: '.webp' | relative_url | bust_file_cache }}" width="{{ f.width }}" height="{{ f.height }}" controls muted loop playsinline preload="none" aria-label="{{ f.label | escape }}"></video>
+{%- endfor -%}
+<div class="gl-buttons" hidden><button type="button" data-film="toggle" data-pause="{{ f.pause }}">{{ f.play }}</button><button type="button" data-film="restart">{{ f.restart }}</button></div>
+</figure>
+<script>
+  (function () {
+    document.querySelectorAll(".gl-film").forEach(function (figure) {
+      var films = figure.querySelectorAll("video");
+      var toggle = figure.querySelector("[data-film='toggle']");
+      var words = { play: toggle.textContent, pause: toggle.dataset.pause };
+      // the reader's own choice, or the system's setting: the film waits for the button
+      var waits = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function shown() {
+        return getComputedStyle(films[0]).display === "none" ? films[1] : films[0];
+      }
+      function play(film) {
+        film.muted = true;
+        film.play().catch(function () {});
+      }
+      function name() {
+        toggle.textContent = shown().paused ? words.play : words.pause;
+      }
+      var screen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) entry.target.pause();
+          else if (!waits) play(entry.target);
+          name();
+        });
+      }, { threshold: 0.4 });
+      films.forEach(function (film) {
+        film.controls = false;
+        film.addEventListener("play", name);
+        film.addEventListener("pause", name);
+        screen.observe(film);
+      });
+      toggle.addEventListener("click", function () {
+        waits = !shown().paused;
+        if (waits) shown().pause();
+        else play(shown());
+      });
+      figure.querySelector("[data-film='restart']").addEventListener("click", function () {
+        waits = false;
+        shown().currentTime = 0;
+        play(shown());
+      });
+      figure.querySelector(".gl-buttons").hidden = false;
+    });
+  })();
+</script>

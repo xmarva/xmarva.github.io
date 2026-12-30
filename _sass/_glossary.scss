@@ -3300,6 +3300,34 @@ html[data-theme="dark"] .gl-digits canvas {
   }
 }
 
+// ---- a film (_includes/glossary/film.liquid). Its ground is a shade off the page's, the blending makes them one
+.gl .gl-play.gl-film {
+  video {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    margin: 0 auto;
+    mix-blend-mode: darken;
+
+    // on a phone the film takes the whole box, for larger words
+    @media (max-width: 575.98px) {
+      width: calc(100% + 2.2rem);
+      max-width: none;
+      margin: -0.6rem -1.1rem 0;
+    }
+  }
+
+  html[data-theme="dark"] & video {
+    mix-blend-mode: lighten;
+  }
+
+  .gl-buttons {
+    justify-content: center;
+    margin-top: 0.6rem;
+  }
+}
+
 // ---- the still drawings: one for a wide page, one for a phone
 .gl .gl-play.gl-draw {
   margin-top: 1.2rem;

@@ -15,9 +15,17 @@ sources:
   - "Doeller, C. F., Barry, C., & Burgess, N. (2010). [Evidence for grid cells in a human memory network](https://doi.org/10.1038/nature08704). Nature, 463, 657–661."
   - "Banino, A., Barry, C., Uria, B., et al. (2018). [Vector-based navigation using grid-like representations in artificial agents](https://doi.org/10.1038/s41586-018-0102-6). Nature, 557, 429–433."
 near: [ventral-stream, fmri, reward-prediction-error, receptive-field]
+film:
+  name: grid-cells
+  width: 1080
+  height: 1170
+  label: "Una rata corre por una habitación, vista desde arriba. Cada vez que se activa una célula de su cerebro, aparece un punto bajo la rata. En diez minutos los puntos forman manchas, y las manchas, una rejilla de triángulos iguales. Las rejillas de otras dos células son iguales, pero están desplazadas. La rata sigue corriendo y se activa la célula cuya mancha está pisando."
+  play: "Ver"
+  pause: "Pausar"
+  restart: "Desde el principio"
 og_image: https://modelsofmind.com/assets/img/glossary/card-es-grid-cells.png
 og_image_alt: "Células de rejilla, las coordenadas que dibuja el cerebro"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/es/grid-cells.liquid %}
@@ -29,6 +37,10 @@ Una rata corre por una caja y recoge migas, y un cable fino implantado en su cer
 En 1971 John O’Keefe y Jonathan Dostrovsky hallaron células que se activan en un solo lugar, por ejemplo, en la esquina izquierda junto a la pared. Las llamaron células de lugar, y están en el hipocampo, una parte del cerebro necesaria para la memoria.
 
 En 2005 Torkel Hafting, May-Britt y Edvard Moser y sus colegas miraron en la zona vecina, la corteza entorrinal. Allí cada célula se activaba en muchos puntos de la caja, y esos puntos formaban triángulos regulares, como si el suelo estuviera cubierto con una red. Esa red no existe en la caja. Es el cerebro el que divide así el espacio.
+
+El video muestra cómo se forma ese dibujo a partir de los puntos de una sola célula.
+
+{% include glossary/film.liquid %}
 
 ## Cómo es el dibujo que forman los puntos
 
