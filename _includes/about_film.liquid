@@ -1,0 +1,32 @@
+{%- comment -%}
+  The film on the about page, in the language of the page and the colours of the theme (made by _art/headliner/film.py).
+  It plays by itself, silently and in a loop, like a GIF. Only the film of the current theme is downloaded: the other
+  one starts loading if the reader switches the theme. A person who asked the system for less motion sees the first
+  frame and the player's buttons. page.film says in words what the film shows.
+{%- endcomment -%}
+{%- assign film_lang = page.lang | default: site.lang -%}
+{%- assign film_themes = 'light,dark' | split: ',' -%}
+<figure class="about-film">
+{%- for theme in film_themes -%}
+{%- assign film = film_lang | prepend: '/assets/video/headliner-' | append: '-' | append: theme -%}
+<video class="theme-{{ theme }}-only" src="{{ film | append: '.mp4' | relative_url | bust_file_cache }}" poster="{{ film | append: '.webp' | relative_url | bust_file_cache }}" width="1280" height="720" muted loop playsinline preload="none" aria-label="{{ page.film | escape }}"></video>
+{%- endfor -%}
+</figure>
+<script>
+  (function () {
+    var films = document.querySelectorAll(".about-film video");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      films.forEach(function (film) { film.controls = true; });
+      return;
+    }
+    function play() {
+      films.forEach(function (film) {
+        if (getComputedStyle(film).display === "none") { film.pause(); return; }
+        film.muted = true;
+        film.play().catch(function () { film.controls = true; });
+      });
+    }
+    new MutationObserver(play).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    play();
+  })();
+</script>

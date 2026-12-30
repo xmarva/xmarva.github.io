@@ -69,3 +69,5 @@
   url: /blog/2026/cognitive-science-04-ventral-stream/
 - pattern: '\bbinding problem\b|\billusory conjunctions?\b|\bvisual search\b|\bfeature integration theory\b'
   url: /blog/2026/cognitive-science-05-attention-binding/
+- pattern: '\bJacobian lens\b|\bmechanistic interpretability\b|\battribution graphs?\b'
+  url: /blog/2026/how-claude-works/

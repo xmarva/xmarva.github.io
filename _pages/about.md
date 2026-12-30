@@ -5,6 +5,7 @@ permalink: /about/
 seo_title: About the blog
 full_title: About Models of Mind
 seo_description: "Models of Mind asks how people and machines see, decide and understand, with models written from scratch, open code and three free courses."
+film: "A cloud of particles turns into a neuron, a neural network, a free energy landscape and a brain, and then into the blog's logo"
 nav: true
 nav_order: 10
 hide_header: true
@@ -22,6 +23,10 @@ _styles: >
   .about h1 { margin: 0 0 1.5rem; font-size: 2.3rem; font-weight: 500; line-height: 1.2; }
   .about h2 { margin: 2.8rem 0 1.3rem; font-size: 1.4rem; font-weight: 500; }
   .about p { margin: 0 0 1.15rem; text-wrap: pretty; }
+  .about .about-film { margin: 1.7rem 0 1.9rem; }
+  .about-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); }
+  .about-film .theme-light-only { mix-blend-mode: darken; }
+  .about-film .theme-dark-only { mix-blend-mode: lighten; }
   .about-questions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 1.25rem; margin: 0 0 2.8rem; padding: 0; list-style: none; }
   .about-questions a { display: block; color: var(--global-text-color); font-size: 1rem; line-height: 1.4; text-decoration: none; text-wrap: balance; }
   .about-questions a:hover { color: var(--global-theme-color); }
@@ -34,6 +39,8 @@ _styles: >
 # About Models of Mind
 
 A model of the mind can mean two things. In psychology it is a theory of how people see, remember and decide. In machine learning it is a network that reads, looks and listens, and that nobody fully understands, its makers included. This blog is about both, because each has begun to explain the other.
+
+{% include about_film.liquid %}
 
 Language models [predict what the brain's language areas will do](/blog/2026/brain-and-ai-models/) better than any model neuroscientists built by hand. A simulated [neuron of the cortex](/blog/2026/cognitive-science-02-biological-neuron/) takes a network of seven layers to imitate. And a vision model asked about [letters set close together](/blog/2026/cognitive-science-05-attention-binding/) gives one letter the colour of another, as people do when the letters only flash by.
 
