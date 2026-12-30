@@ -10,6 +10,8 @@ answer: "Variance says how far numbers scatter around their mean. Each distance 
 lessons:
   - url: /blog/2026/transformers-from-scratch-01-tokenization/
     why: "Why attention scores are divided by a square root"
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "How variance turns into a covariance matrix that answers for every direction at once"
 sources:
   - "Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). [Attention is all you need](https://arxiv.org/abs/1706.03762). NeurIPS."
   - "Deisenroth, M. P., Faisal, A. A., & Ong, C. S. (2020). [Mathematics for machine learning](https://mml-book.github.io/). Cambridge University Press."

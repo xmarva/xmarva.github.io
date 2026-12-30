@@ -286,7 +286,7 @@ courses: # by id: the texts of _data/courses.yml in Spanish; parts, lessons, sho
     lessons:
       - "El producto escalar y la similitud del coseno en 4096 dimensiones"
       - "La multiplicación de matrices y einsum en un Transformer"
-      - "Vectores propios, PCA y el anillo de los días de la semana dentro de un modelo"
+      - "Vectores propios, PCA y el anillo de los días de la semana dentro de un modelo de lenguaje"
       - "La descomposición en valores singulares y el ruido de los pesos entrenados"
       - "La transformada de Fourier y cómo una red aprende a sumar"
       - "El teorema central del límite y el margen de error de los benchmarks"
@@ -308,7 +308,7 @@ courses: # by id: the texts of _data/courses.yml in Spanish; parts, lessons, sho
     spines:
       - "Producto escalar"
       - "Producto de matrices"
-      - "Vectores propios"
+      - "Vectores propios y PCA"
       - "La SVD"
       - "Transformada de Fourier"
       - "Teorema del límite"
@@ -352,7 +352,7 @@ courses: # by id: the texts of _data/courses.yml in Spanish; parts, lessons, sho
     notes:
       - "Qué coseno se puede dar por bueno, por qué los vectores aleatorios son casi perpendiculares cuando hay muchas dimensiones y cómo un mismo modelo puede cambiar todos sus cosenos sin cambiar una sola respuesta."
       - "Por qué su computadora no aprovecha el récord de AlphaEvolve. Cuatro maneras de leer un producto de matrices, una cabeza de GPT-2 que convierte el lunes en martes, la atención escrita con einsum y un par de paréntesis que ahorra cien veces el trabajo."
-      - "Dentro de GPT-2 y de Mistral 7B los días de la semana forman un círculo, y Mistral lo usa para calcular qué día toca. Lo buscamos nosotros mismos con vectores propios y componentes principales."
+      - "Dentro de GPT-2 los días de la semana forman un anillo, en el orden del calendario. Lo encontramos con vectores propios y componentes principales, comprobamos que no lo dibujó el azar y lo giramos para ver qué responde el modelo."
       - "LoRA modifica una matriz de 16,8 millones de números con solo 131 mil. ¿Cuándo basta con eso? La descomposición en valores singulares y cómo ver dónde acaba el ruido y dónde empieza lo aprendido en los pesos entrenados."
       - "Un Transformer diminuto memorizó sumas durante mucho tiempo y de pronto las entendió. Los investigadores lo abrieron y encontraron trigonometría. Entrenamos otro igual y miramos qué frecuencias elige."
       - "Un modelo resuelve 21 problemas de olimpiada de 30. Eso es un 70%, con un margen de 16 puntos arriba o abajo, y las clasificaciones no mencionan ese margen. Cuántas preguntas hacen falta para distinguir dos modelos."

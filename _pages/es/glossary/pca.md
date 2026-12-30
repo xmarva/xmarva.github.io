@@ -8,6 +8,8 @@ seo_title: "Análisis de componentes principales (PCA) con ejemplos"
 seo_description: "El PCA halla las direcciones en las que más se diferencian los datos y se queda solo con ellas. Con dígitos en Python y un mapa de Europa hecho con genes."
 answer: "El análisis de componentes principales, o PCA, busca las direcciones en las que más se diferencian los datos. Después describe cada objeto por su lugar en esas pocas direcciones, y decenas de números se convierten en dos o tres. Así se pueden dibujar datos complicados en una hoja y ver grupos en ellos. Es una de las herramientas más antiguas del análisis de datos y sigue siendo una de las primeras que se prueban."
 lessons:
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "PCA desde cero, el anillo de los días de la semana en GPT-2 y las curvas que dibuja con números aleatorios"
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "Cómo una célula nerviosa puede hallar la dirección principal de sus señales"
 sources:

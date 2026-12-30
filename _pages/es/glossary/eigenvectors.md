@@ -8,6 +8,8 @@ seo_title: "Vectores y valores propios con el ejemplo de PageRank"
 seo_description: "Un vector propio conserva su dirección cuando una matriz actúa sobre él, y el valor propio dice cuánto se estira. Con flechas y PageRank en Python."
 answer: "Un vector propio de una matriz es una dirección que la matriz no gira. Todas las demás flechas cambian de dirección al multiplicarlas por ella, y esta solo se alarga o se acorta. El número que dice cuántas veces más larga queda se llama valor propio. Estas direcciones muestran el efecto principal de una tabla grande de números. La primera forma que tuvo Google de ordenar las páginas fue la búsqueda de un vector propio."
 lessons:
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "Cómo encontrarlos, por qué una matriz simétrica tiene un juego completo y qué muestran dentro de GPT-2"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Cómo gira y estira una matriz una imagen"
 sources:

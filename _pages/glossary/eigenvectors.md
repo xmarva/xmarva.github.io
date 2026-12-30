@@ -8,6 +8,8 @@ seo_title: "Eigenvectors and eigenvalues, with the PageRank example"
 seo_description: "An eigenvector keeps its direction when a matrix acts on it, and the eigenvalue says how much it stretches. With arrows and Google’s PageRank in Python."
 answer: "An eigenvector of a matrix is a direction that the matrix doesn’t turn. All other arrows change their direction when they are multiplied by it, and this one only becomes longer or shorter. The number that says how many times longer it becomes is called the eigenvalue. Such directions show where a large table of numbers acts most strongly. Google’s first way of ranking pages was the search for one eigenvector."
 lessons:
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "How to find them, why a symmetric matrix has a full set, and what they show inside GPT-2"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "How a matrix turns and stretches a picture"
 sources:
