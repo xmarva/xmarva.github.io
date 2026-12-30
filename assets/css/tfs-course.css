@@ -15,6 +15,10 @@ html:not([data-theme="dark"]) .tfs-dark {
   display: none;
 }
 
+video.tfs-figure {
+  border-radius: 10px;
+}
+
 /* plots and token chips the notebook drew: light images, framed so they sit well on a dark page too */
 .tfs-output {
   border-radius: 8px;
