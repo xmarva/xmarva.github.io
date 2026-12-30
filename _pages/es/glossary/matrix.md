@@ -8,6 +8,8 @@ seo_title: "Qué es una matriz y qué hace en una red neuronal"
 seo_description: "Una matriz es una tabla de números que puede estirar, girar e inclinar una imagen. Cómo multiplicar un punto por ella, con Python, y los pesos de una red."
 answer: "Una matriz es una tabla de números con filas y columnas. Puede guardar datos, por ejemplo una foto, donde cada número es el brillo de un punto. También puede ser una instrucción que convierte un vector en otro, y entonces estira, gira o inclina una imagen entera de una vez. Casi todo lo que ha aprendido una red neuronal se guarda en tablas así."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "Qué hace una matriz con el plano y por qué importa el orden de dos matrices"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Qué hace una matriz, con imágenes, y cómo la corrige LoRA"
 sources:

@@ -8,6 +8,8 @@ seo_title: "Rango de una matriz explicado con recetas y con LoRA"
 seo_description: "El rango dice cuántas filas de una tabla son distintas de verdad. Recetas en Python, qué hace una tabla de rango uno y por qué LoRA usa un rango bajo."
 answer: "El rango de una matriz dice cuántas de sus filas son distintas de verdad. Una fila que se puede formar con las demás no aporta nada nuevo y no cuenta. Si el rango es menor que el tamaño de la tabla, en ella hay repeticiones, y se puede escribir de forma mucho más corta. En esto se apoya LoRA, una manera barata de enseñar algo nuevo a un modelo grande."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "El producto como suma de hojas de rango uno y cómo ahorra LoRA con ellas"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Cómo se sustituye una tabla grande por dos estrechas"
 sources:

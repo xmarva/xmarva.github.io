@@ -71,3 +71,7 @@
   url: /blog/2026/cognitive-science-05-attention-binding/
 - pattern: '\bJacobian lens\b|\bmechanistic interpretability\b|\battribution graphs?\b'
   url: /blog/2026/how-claude-works/
+- pattern: '\bcosine similarit(?:y|ies)\b|\bJohnson–Lindenstrauss\b|\bnearly orthogonal\b'
+  url: /blog/2026/math-for-ml-01-dot-products/
+- pattern: '\beinsum\b|\bStrassen\b|\bAlphaEvolve\b|\bsuccessor heads?\b'
+  url: /blog/2026/math-for-ml-02-matrix-multiplication/

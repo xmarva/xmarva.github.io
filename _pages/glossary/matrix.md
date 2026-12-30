@@ -8,6 +8,8 @@ seo_title: "What a matrix is and what it does in a neural network"
 seo_description: "A matrix is a table of numbers that can stretch, turn and slant a picture. How to multiply a point by it, with Python, and why networks are made of tables."
 answer: "A matrix is a table of numbers with rows and columns. It can hold data, for example a photo, where every number is the brightness of one dot. It can also be an instruction that turns one vector into another, and then it stretches, turns or slants a whole picture at once. Almost everything a neural network has learnt is kept in such tables."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "What a matrix does to the plane, and why the order of two matrices matters"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "What a matrix does, in pictures, and how LoRA corrects it"
 sources:

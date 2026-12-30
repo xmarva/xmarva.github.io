@@ -8,6 +8,8 @@ seo_title: "Qué es el producto escalar y cómo lo usa la atención"
 seo_description: "El producto escalar es un número que dice cuánto coinciden dos listas de números. Con películas y gustos en Python, la sombra de una flecha y la atención."
 answer: "El producto escalar convierte dos listas de números en un solo número. Los números se multiplican por parejas, el primero por el primero, el segundo por el segundo y así sucesivamente, y luego se suman. El resultado es grande cuando dos vectores apuntan al mismo lado, cero cuando forman un ángulo recto y negativo cuando miran a lados opuestos. Por eso sirve para medir rápido cuánto coinciden. Sobre él está construida la atención, la parte principal de los modelos de lenguaje actuales."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "El producto escalar como una sombra y cómo se comporta en 4096 dimensiones"
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Cómo una palabra se compara con las demás mediante productos escalares"
 sources:

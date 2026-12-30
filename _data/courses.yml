@@ -404,3 +404,109 @@
     - title: "Cognitive architectures for AI agents, from ACT-R to CoALA"
       spine: "Cognitive architecture"
       about: "An agent assembled from the modules of the course, from memory to planning to monitoring itself, and ablations that show what each module buys. The last entry of the map of the mind."
+
+- id: math
+  slug: math-for-machine-learning
+  show: true
+  badge: "Math for ML"
+  title: "Math for modern machine learning"
+  card_tab: "m01_dot_products.ipynb"
+  card_line: "21 long reads, from the dot product to the formulas of Kimi K2"
+  summary: "The mathematics behind today's models in 21 long reads. Every lesson begins with something odd that a real model does, works out the mathematics behind it and checks the formula on weights you can download."
+  about:
+    - "In the first lesson we open the technical report of Kimi K2 at the page with the formulas, and it can't be read. In the last lesson we open the same page and read it line by line. The nineteen lessons in between are the road from one to the other."
+    - "Every formula is taken apart piece by piece, drawn, and tried on numbers you can check in your head. After that it goes to a real model, such as Qwen3 or GPT-2, or to a small one that we train ourselves. Where a formula stops working, the lesson says so."
+    - "These are long reads, so make some tea first. The code is folded away and gets in nobody's way, and anyone who doesn't take my word for it can run every number."
+  before: "You need to read Python and remember school algebra. Derivatives, probability and matrices are explained from the beginning, when their turn comes. An ordinary processor is enough for most lessons, and a few need a free T4 on Kaggle or Colab."
+  level: Intermediate
+  seo_title: "Math for machine learning, a free online course"
+  seo_description: "A free course in 21 lessons. Linear algebra, probability, optimization and the math of diffusion and RL, checked in Python on real language models."
+  github: https://github.com/mlsamurai/math-for-machine-learning
+  license: MIT
+  parts:
+    - title: "Linear algebra"
+      from: 1
+    - title: "Probability and information"
+      from: 6
+    - title: "Calculus and optimization"
+      from: 9
+    - title: "Scale"
+      from: 14
+    - title: "Generation, reward and what is inside"
+      from: 17
+    - title: "The paper"
+      from: 21
+  lessons:
+    - title: "Dot products and cosine similarity in 4,096 dimensions"
+      spine: "Dot products"
+      short: "Dot products and cosines"
+      about: "What a good cosine similarity is, why random vectors in high dimensions are perpendicular, and how one language model can keep its answers and change its cosines."
+      url: /blog/2026/math-for-ml-01-dot-products/
+      kaggle: https://www.kaggle.com/code/qmarva/math-for-ml-01-dot-products-and-cosines
+      colab: https://colab.research.google.com/github/mlsamurai/math-for-machine-learning/blob/main/notebooks/colab/m01_dot_products.ipynb
+      cover: assets/img/teaching/math-01.png
+    - title: "Matrix multiplication and einsum in a Transformer"
+      spine: "Matrix multiplication"
+      short: "Matrix products and einsum"
+      about: "Why your laptop takes no notice of AlphaEvolve's record. Four ways to read a matrix product, a GPT-2 head that turns Monday into Tuesday, attention written with einsum, and one pair of brackets worth a hundredfold."
+      url: /blog/2026/math-for-ml-02-matrix-multiplication/
+      kaggle: https://www.kaggle.com/code/qmarva/math-for-ml-02-matrix-multiplication-and-einsum
+      colab: https://colab.research.google.com/github/mlsamurai/math-for-machine-learning/blob/main/notebooks/colab/m02_matrix_multiplication.ipynb
+      cover: assets/img/teaching/math-02.png
+    - title: "Eigenvectors, PCA and the ring of weekdays inside a language model"
+      spine: "Eigenvectors and PCA"
+      about: "Inside GPT-2 and Mistral 7B the days of the week lie in a circle, and Mistral uses it to work out which day comes next. We go looking for the circle ourselves, with eigenvectors and principal components."
+    - title: "Singular value decomposition and the noise in trained weights"
+      spine: "The SVD"
+      about: "LoRA changes a matrix of 16.8 million numbers with the help of 131 thousand. When is that enough? The singular value decomposition, and how to see where noise ends in trained weights and learning begins."
+    - title: "The Fourier transform and how a network learns to add"
+      spine: "Fourier transform"
+      about: "A tiny Transformer crammed sums for a long time and then suddenly understood them. Researchers opened it up and found trigonometry. We train one like it and see which frequencies it picks."
+    - title: "The central limit theorem and error bars for LLM benchmarks"
+      spine: "Central limit theorem"
+      about: "A model solves 21 olympiad problems out of 30. That is 70%, give or take 16 points, and leaderboards keep quiet about the second number. How many questions it takes to tell two models apart."
+    - title: "Maximum likelihood, softmax and where cross-entropy comes from"
+      spine: "Cross-entropy"
+      about: "Two formulas that everybody copies from tutorials, derived from one idea. And what to do with a model that is sure of itself more often than it is right."
+    - title: "Entropy, KL divergence and text compression with a language model"
+      spine: "Entropy and KL"
+      about: "What a word costs in bits. We turn a language model into an archiver and send it against gzip and xz."
+    - title: "The chain rule and backpropagation from scratch in Python"
+      spine: "Backpropagation"
+      about: "Why the gradient of a billion parameters costs about as much as a few runs of the model. We write an autograd of our own, about a hundred lines long, and check it against PyTorch."
+    - title: "The Hessian, curvature and the edge of stability"
+      spine: "Curvature"
+      about: "The textbook promises that above a certain curvature training falls apart. Networks climb to that very line and live on it. We measure the curvature at every step."
+    - title: "Stochastic gradient descent, momentum and Adam"
+      spine: "SGD and Adam"
+      about: "There is a simple convex problem on which Adam never reaches the best point. We repeat the failure and then see why everybody goes on training with Adam."
+    - title: "Matrix norms and the Muon optimizer"
+      spine: "Norms and Muon"
+      about: "Change the norm in one definition, and out come three optimizers: SGD, sign descent and Muon. Then the three of them race on a small GPT."
+    - title: "Floating-point arithmetic and why temperature 0 gives different answers"
+      spine: "Floating point"
+      about: "Qwen3-235B was asked about Richard Feynman a thousand times at temperature 0 and gave 80 different answers. How a computer stores numbers, and why the order of additions changes the sum."
+    - title: "Variance, weight initialization and muP"
+      spine: "Initialization and muP"
+      about: "How to tune a small model and carry its settings over to a large one. The variance of a sum, initialization, and learning rates that stop drifting when the network gets wider."
+    - title: "The bias–variance tradeoff and double descent"
+      spine: "Double descent"
+      about: "Networks learn random labels by heart, and on honest data the same networks do well. We watch the error fall, rise and fall again, on an ordinary processor and in a few minutes."
+    - title: "Scaling laws and how Chinchilla corrected Kaplan"
+      spine: "Scaling laws"
+      about: "How to guess the error of a model that nobody has trained yet, and how far to trust the guess. A scaling law of our own, made of tiny models, with an honest interval around it."
+    - title: "Diffusion models and the math of reversing noise"
+      spine: "Diffusion"
+      about: "Dissolving a picture in noise is easy. We work out the way back, at first without any neural network, on a cloud of points where the answer is known exactly."
+    - title: "Flow matching and optimal transport"
+      spine: "Flow matching"
+      about: "In 1781 Gaspard Monge was working out the cheapest way to move earth. Stable Diffusion 3 moves noise into pictures along straight lines, and we count how many steps that saves."
+    - title: "The policy gradient theorem, PPO and GRPO"
+      spine: "Policy gradients"
+      about: "DeepSeek-R1 was taught to reason with a reward for the right answer. How do you take the derivative of “right”? And how PPO and GRPO live with the noise it brings."
+    - title: "Sparsity, superposition and sparse autoencoders"
+      spine: "Superposition"
+      about: "In May 2024 Claude lost its head over the Golden Gate Bridge, because one feature inside it had been turned up. How a network packs five features into two dimensions, and how to unpack them."
+    - title: "Reading the math of the Kimi K2 paper line by line"
+      spine: "The Kimi K2 paper"
+      about: "No new mathematics. We open the page from lesson 1 again, and next to every formula stands the number of the lesson where it became clear."

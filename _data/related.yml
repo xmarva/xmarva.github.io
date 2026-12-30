@@ -128,3 +128,11 @@
   - /blog/2026/theories-of-consciousness/
   - /blog/2026/brain-and-ai-models/
   - /blog/2026/transformer-architectures-06-modern/
+/blog/2026/math-for-ml-01-dot-products/:
+  - /blog/2026/transformer-architectures-03-search/
+  - /blog/2026/transformer-architectures-06-modern/
+  - /blog/2026/how-claude-works/
+/blog/2026/math-for-ml-02-matrix-multiplication/:
+  - /blog/2026/hybrid-attention/
+  - /blog/2024/lora-algorithm-for-llms/
+  - /blog/2026/transformer-architectures-06-modern/

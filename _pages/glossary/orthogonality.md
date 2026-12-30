@@ -8,6 +8,8 @@ seo_title: "Orthogonal vectors, or what a right angle means for AI"
 seo_description: "Two vectors are orthogonal when they meet at a right angle. Why random directions in a large space are nearly orthogonal, tested in Python, and what for."
 answer: "Two vectors are orthogonal when there is a right angle between them, and then their dot product is zero. This means that moving along one of them changes nothing along the other. On a sheet of paper only two directions can be at right angles to each other, in a room there are three, and in the space of a language model there are hundreds. Random directions in such a space also turn out to be almost orthogonal, and this lets a network keep many meanings side by side."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "Why random vectors in many dimensions stand at a right angle"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "How any table is taken apart into turns and stretches"
 sources:

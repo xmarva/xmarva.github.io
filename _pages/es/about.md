@@ -4,7 +4,7 @@ title: sobre el blog
 permalink: /es/about/
 seo_title: Sobre el blog
 full_title: Sobre el blog Models of Mind
-seo_description: "Cómo ven, deciden y entienden las personas y las máquinas. El blog de Eva Koroleva, con modelos hechos desde cero, código abierto y tres cursos gratuitos."
+seo_description: "Cómo ven, deciden y entienden las personas y las máquinas. El blog de Eva Koroleva, con modelos desde cero, código abierto y cuatro cursos gratuitos."
 film: "Una nube de partículas se convierte en una neurona, una red neuronal, un paisaje de energía libre y un cerebro, y al final en el logo del blog"
 # the questions of _pages/about.md in the same order; their posts are taken from there
 questions:
@@ -36,7 +36,7 @@ Los modelos de lenguaje [predicen lo que harán las áreas del lenguaje del cere
 {% for q in english.questions %}{% assign es_url = q.url | prepend: '/es' %}{% assign text = site.es | where: 'url', es_url | first %}<li><a href="{{ q.url | relative_url }}"><span class="about-picture">{% include cover_img.liquid src=text.thumbnail plate=true lazy=true %}</span>{{ page.questions[forloop.index0] }}</a></li>
 {% endfor %}</ul>
 
-Si prefiere ir en orden, empiece por los [cursos gratuitos](/teaching/). Dos tratan de los Transformers y el tercero, de ciencia cognitiva, y cada lección es un notebook que puede ejecutar por su cuenta.
+Si prefiere ir en orden, empiece por los [cursos gratuitos](/teaching/). Dos tratan de los Transformers, el tercero, de ciencia cognitiva y el cuarto, de las matemáticas que sostienen todo lo demás, y cada lección es un notebook que puede ejecutar por su cuenta.
 
 Soy [Eva Koroleva](https://evakoroleva.com/es/), ingeniera de machine learning y científica cognitiva. En [Koroleva Lab](https://korolevalab.com/es/) hago herramientas prácticas con IA para el trading y la ciberseguridad.
 

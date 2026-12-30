@@ -8,6 +8,8 @@ seo_title: "Rank of a matrix in plain words, with recipes and LoRA"
 seo_description: "The rank says how many rows of a table are really different. Recipes in Python, what a table of rank one does to a picture and why LoRA uses low rank."
 answer: "The rank of a matrix says how many of its rows are really different. A row that can be put together from the others adds nothing new and doesn’t count. If the rank is lower than the size of the table, the table holds repetitions, and it can be stored in a much shorter form. LoRA, a cheap way to teach large models something new, relies on exactly this."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "A product as a sum of sheets of rank one, and how LoRA saves on it"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "How a large table is replaced by two narrow ones"
 sources:

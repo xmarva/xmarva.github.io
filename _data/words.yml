@@ -61,7 +61,7 @@ en:
   open_lesson: Open lesson
   in_colab: in Colab
   online_course: Online course
-  courses_lead: The articles of this blog are gathered here into three courses and put in a logical order, so that each one prepares you for the next. The courses are for people who read Python and want to know what goes on inside a language model. They will suit a student, an engineer used to ready-made libraries, and anyone curious how much a machine's mind has in common with ours.
+  courses_lead: The articles of this blog are gathered here into four courses and put in a logical order, so that each one prepares you for the next. The courses are for people who read Python and want to know what goes on inside a language model. They will suit a student, an engineer used to ready-made libraries, and anyone curious how much a machine's mind has in common with ours.
   new: New
   glossary:
     title: Glossary
@@ -245,7 +245,7 @@ ru:
   open_lesson: Открыть урок
   in_colab: в Colab
   online_course: онлайн-курс
-  courses_lead: Статьи блога собраны здесь в три курса и выстроены в логическом порядке, так что каждая готовит к следующей. Курсы рассчитаны на тех, кто читает код на Python и хочет знать, что происходит внутри языковой модели. Они пригодятся студенту, инженеру, привыкшему к готовым библиотекам, и всякому, кому любопытно, много ли у машинного разума общего с нашим.
+  courses_lead: Статьи блога собраны здесь в четыре курса и выстроены в логическом порядке, так что каждая готовит к следующей. Курсы рассчитаны на тех, кто читает код на Python и хочет знать, что происходит внутри языковой модели. Они пригодятся студенту, инженеру, привыкшему к готовым библиотекам, и всякому, кому любопытно, много ли у машинного разума общего с нашим.
   lessons_count: [урок, урока, уроков]
   lessons_of: [урока, уроков, уроков]
   new: Новый
@@ -435,7 +435,7 @@ es:
   open_lesson: Abrir la lección
   in_colab: en Colab
   online_course: curso en línea
-  courses_lead: Aquí los artículos del blog se leen en orden, repartidos en tres cursos, de modo que cada uno prepara el terreno para el siguiente. Los cursos son para quien lee Python y quiere saber qué pasa dentro de un modelo de lenguaje. Le servirán a un estudiante, a un ingeniero acostumbrado a las bibliotecas ya hechas y a cualquiera que se pregunte cuánto tiene en común la mente de una máquina con la nuestra.
+  courses_lead: Aquí los artículos del blog se leen en orden, repartidos en cuatro cursos, de modo que cada uno prepara el terreno para el siguiente. Los cursos son para quien lee Python y quiere saber qué pasa dentro de un modelo de lenguaje. Le servirán a un estudiante, a un ingeniero acostumbrado a las bibliotecas ya hechas y a cualquiera que se pregunte cuánto tiene en común la mente de una máquina con la nuestra.
   lessons_count: [lección, lecciones]
   new: Nueva
   glossary:

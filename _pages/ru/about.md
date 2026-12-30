@@ -36,7 +36,7 @@ questions:
 {% for q in english.questions %}{% assign ru_url = q.url | prepend: '/ru' %}{% assign text = site.ru | where: 'url', ru_url | first %}<li><a href="{{ q.url | relative_url }}"><span class="about-picture">{% include cover_img.liquid src=text.thumbnail plate=true lazy=true %}</span>{{ page.questions[forloop.index0] }}</a></li>
 {% endfor %}</ul>
 
-Если хочется по порядку, начните с [бесплатных курсов](/teaching/). Два из них о трансформерах, третий о когнитивной науке, и к каждому уроку приложен ноутбук, который можно запустить самому.
+Если хочется по порядку, начните с [бесплатных курсов](/teaching/). Два из них о трансформерах, третий о когнитивной науке, четвёртый о математике, на которой всё это стоит, и к каждому уроку приложен ноутбук, который можно запустить самому.
 
 Меня зовут [Ева Королева](https://evakoroleva.com/ru/), я инженер по машинному обучению и когнитивный учёный. В [Koroleva Lab](https://korolevalab.com/) делаю программы с ИИ для торговли и кибербезопасности.
 

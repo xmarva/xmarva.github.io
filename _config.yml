@@ -18,7 +18,7 @@ person_image: https://evakoroleva.com/eva-koroleva.jpg # square, og_image_size p
 job_title: Machine learning engineer and cognitive scientist
 person_description: >-
   Eva Koroleva is a machine learning engineer and cognitive scientist. She founded Koroleva Lab and writes Models of
-  Mind, a blog on machine learning and the mind with three free courses.
+  Mind, a blog on machine learning and the mind with four free courses.
 knows_about: [Machine learning, Large language models, Transformers, Natural language processing, Computer vision, Generative models, Cognitive science, Philosophy of mind, Forecasting, Prediction markets]
 # the Person's structured data (_includes/metadata.liquid): other forms of the name, education, organisations
 alternate_names: [Ева Королева, Elizaveta Koroleva, E. V. Koroleva]

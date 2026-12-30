@@ -8,6 +8,8 @@ seo_title: "Norm of a vector, the difference between L1 and L2"
 seo_description: "A norm says how long a vector is. How L1, L2 and the maximum measure the same vector, why L1 leads to zeros and where norms are used in training networks."
 answer: "The norm of a vector is its length, one number that says how large the whole list is. There are several ways to measure it. L2 is the ordinary straight line between two points. L1 adds up all the numbers without their signs, like a walk along the streets of a city. In machine learning norms keep the weights of a network small and stop training from making too large a step."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "What happens to attention when queries and keys grow too long"
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "How the length of the gradient is limited while a model is being trained"
 sources:

@@ -8,6 +8,8 @@ seo_title: "Cosine similarity, how alike two texts are in numbers"
 seo_description: "Cosine similarity compares two vectors by the angle between them. The formula worked out by hand, why length is ignored, and what a value like 0.8 tells you."
 answer: "Cosine similarity is a number that shows how alike two vectors are, that is, two lists of numbers. Texts are turned into such lists so that they can be searched and compared. Each list can be pictured as an arrow. If two arrows point in the same direction, the cosine is 1. If they have nothing in common, it is 0, and if they are opposite, it is −1. How long the arrows are doesn’t matter, so a short note and a long article about the same thing turn out to be alike."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "Why 0.30 in one model is worth almost as much as 0.78 in another"
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How papers are found by the cosine, and why ready vectors often come out too much alike"
 sources:
