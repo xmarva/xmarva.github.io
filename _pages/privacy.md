@@ -44,6 +44,8 @@ Your choice between the light and the dark theme stays in your browser.
 
 The form sends me your name, your address and your message. They pass through Cloudflare, and the blog keeps no copy. Google Analytics learns that a letter was sent, but not what it says. I use the address only to answer you.
 
+The form on the page of a [job](/jobs/) sends me your name, your address, your country, your answer and your CV, and also a link and the salary you expect if you gave them. I use them to decide about the job, and the blog keeps no copy. On that page [Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) of Cloudflare checks that a person is sending the form. For this it processes your IP address and data about your browser.
+
 ## New articles by email
 
 When you subscribe, your address goes to [Resend](https://resend.com/legal/privacy-policy), the service that delivers the letters. It sends you one that asks you to confirm. After you confirm, it keeps your address and the language you chose. Google Analytics learns that someone subscribed, but not the address. The blog does not track whether you open a letter or follow its link. Every letter has a link to unsubscribe.

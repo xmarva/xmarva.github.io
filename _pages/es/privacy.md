@@ -33,6 +33,8 @@ Su preferencia por el tema claro u oscuro se queda en su navegador.
 
 El formulario me envía su nombre, su dirección y su mensaje. Pasan por Cloudflare, y el blog no guarda ninguna copia. Google Analytics sabe que se envió un mensaje, pero no lo que dice. Uso la dirección solo para responderle.
 
+El formulario de la página de un [puesto](/jobs/) me envía su nombre, su dirección, su país, su respuesta y su currículum, además de un enlace y el salario que espera, si los indicó. Los uso para decidir sobre el puesto, y el blog no guarda ninguna copia. En esa página, [Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) de Cloudflare comprueba que es una persona quien envía el formulario. Para ello trata su dirección IP y datos de su navegador.
+
 ## Nuevos artículos por correo
 
 Cuando se suscribe, su dirección llega a [Resend](https://resend.com/legal/privacy-policy), el servicio que entrega los mensajes. Le envía uno para que confirme la suscripción y, una vez confirmada, guarda su dirección y el idioma que eligió. Google Analytics sabe que alguien se suscribió, pero no la dirección. El blog no registra si abre un mensaje ni si sigue su enlace. En cada mensaje hay un enlace para darse de baja.

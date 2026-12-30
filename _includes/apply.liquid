@@ -1,0 +1,25 @@
+{% comment %} The form under a job. It goes to worker/jobs.js, which sends it to Eva as a letter with the CV. The script and the captcha are in assets/js/apply.js. {% endcomment %}
+{% assign address = site.data.jobs.address %}
+{% capture letter %}mailto:{{ address }}?subject={{ page.title | url_encode | replace: '+', '%20' }}{% endcapture %}
+{% assign slug = page.url | remove: '/jobs/' | remove: '/' %}
+<section class="job-apply" id="apply">
+  <h2>Apply</h2>
+  <p id="sent" class="job-note" role="status" tabindex="-1"><strong>Your application is with us.</strong> Thank you. We will answer by email.</p>
+  <p id="failed" class="job-note" role="alert" tabindex="-1"><strong>The application did not go through.</strong> <span>Please try once more.</span> You can also send it to <a href="{{ letter }}">{{ address }}</a>.</p>
+  <form action="/api/apply" method="post" enctype="multipart/form-data" data-captcha="{{ site.data.jobs.captcha }}">
+    <input type="hidden" name="job" value="{{ slug }}">
+    <label class="job-trap" aria-hidden="true">Leave this empty<input name="fold" tabindex="-1" autocomplete="off"></label>
+    <label>Name<input name="name" required maxlength="120" autocomplete="name"></label>
+    <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+    <label>Country<input name="country" required maxlength="80" autocomplete="country-name"></label>
+    <label>Salary you expect <small>optional</small><input name="salary" maxlength="80"></label>
+    <label class="job-wide">LinkedIn, GitHub or portfolio <small>optional</small><input name="link" maxlength="300" autocomplete="url"></label>
+    <label class="job-wide">CV <small>PDF or Word, up to 5 MB</small><input name="cv" type="file" accept=".pdf,.doc,.docx" required></label>
+    <label class="job-wide">{{ page.ask }}<textarea name="answer" required maxlength="4000" rows="6"></textarea></label>
+    <div class="job-captcha job-wide"></div>
+    <button class="course-button">Send application</button>
+    <p class="job-privacy">How we handle your data is on the page about <a href="{{ '/privacy/' | relative_url }}">privacy</a>.</p>
+  </form>
+  <noscript><p>The form needs JavaScript. You can also send your CV to <a href="{{ letter }}">{{ address }}</a>.</p></noscript>
+</section>
+<script defer src="{{ '/assets/js/apply.js' | relative_url | bust_file_cache }}"></script>

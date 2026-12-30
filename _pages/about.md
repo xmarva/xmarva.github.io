@@ -56,4 +56,6 @@ To take it all in order, start with the [free courses](/teaching/): two on Trans
 
 I'm [Eva Koroleva](https://evakoroleva.com/), a machine learning engineer and cognitive scientist. At [Koroleva Lab](https://korolevalab.com/) I work on practical AI tools for trading and cybersecurity.
 
+If you would like to work on this blog with me, see the [open jobs](/jobs/).
+
 </div>
