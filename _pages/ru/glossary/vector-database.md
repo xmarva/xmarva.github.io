@@ -16,7 +16,7 @@ sources:
 near: [hnsw, vector-index, embedding, chunking]
 og_image: https://modelsofmind.com/assets/img/glossary/card-ru-vector-database.png
 og_image_alt: "Векторная база данных, хранилище с поиском по смыслу"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/ru/vector-database.liquid %}
@@ -82,7 +82,7 @@ take March, then search: 10 of 10</code></pre>
 
 Ещё база позволяет добавлять и удалять записи, не перестраивая всё заново, не теряет данные при перезапуске и обслуживает сразу много программ.
 
-## Нужна ли отдельная база
+## Нужна ли отдельная база?
 
 | Ситуация | Что подойдёт |
 |---|---|

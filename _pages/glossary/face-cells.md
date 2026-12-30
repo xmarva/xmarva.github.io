@@ -17,7 +17,7 @@ sources:
 near: [ventral-stream, receptive-field, fmri, ablation]
 og_image: https://modelsofmind.com/assets/img/glossary/card-face-cells.png
 og_image_alt: "Face cells, neurons that respond to faces"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/face-cells.liquid %}
@@ -77,7 +77,7 @@ Without the units for the digit 4 (*without cells of 4*) the network recognises 
 
 In our lesson we did the same with a large network that recognises photos. Among the thousand kinds of things it was taught there are no faces, yet it had units that answered to them. But it could hardly tell one face from another even before they were switched off, with 16% of right answers against 12.5% by guessing, so for faces the check showed little. With cars it was clearer. Without the units that answer to cars the network recognised them in 44% of cases instead of 59%, and other things almost as before.
 
-## Is there a separate cell for each person
+## Is there a separate cell for each person?
 
 There is an old joke about a “grandmother cell”, one that answers only to your grandmother. In 2005 Rodrigo Quian Quiroga and colleagues found something similar in patients, a cell that answered to photos of the actress Jennifer Aniston and hardly to anyone else.
 

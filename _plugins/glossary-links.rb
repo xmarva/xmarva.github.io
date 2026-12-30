@@ -27,10 +27,10 @@ module GlossaryLinks
         next piece
       end
       next piece if waiting.empty? || depth.positive? || piece.start_with?("<", "\\")
-      # one mention at a time, the earliest first, so that a link never lands inside another
+      # one mention at a time, the earliest and the longest first, so that a link never lands inside another
       out = +""
       rest = piece
-      while (found = waiting.filter_map { |url, words| (at = words.match(rest)) && [at, url] }.min_by { |at, _| at.begin(0) })
+      while (found = waiting.filter_map { |url, words| (at = words.match(rest)) && [at, url] }.min_by { |at, _| [at.begin(0), -at[0].length] })
         at, url = found
         out << at.pre_match << %(<a class="gl-word" href="#{url}">#{at[0]}</a>)
         rest = at.post_match

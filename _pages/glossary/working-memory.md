@@ -17,7 +17,7 @@ sources:
 near: [binding-problem, context-window, visual-search, needle-in-a-haystack]
 og_image: https://modelsofmind.com/assets/img/glossary/card-working-memory.png
 og_image_alt: "Working memory, how much a mind can hold at once"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/working-memory.liquid %}
@@ -67,7 +67,7 @@ A colour may also be remembered well but given to the wrong square. In an experi
 
 There is a dispute about how it all works. Some think that there are several separate places in memory, as in our program. Others think that there is a common supply of attention, and the more things there are, the less exactly each is remembered. Real data show both, a limit in number and a loss of accuracy.
 
-## Is it the same in AI
+## Is it the same in AI?
 
 A language model has a [context window](/glossary/context-window/), the text that it can see now. It is sometimes compared to working memory, but it is much larger, hundreds of pages, and everything in it is stored word for word. A person keeps only a few things, but knows how to choose the important ones.
 

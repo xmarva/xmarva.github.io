@@ -16,7 +16,7 @@ sources:
 near: [prediction-market, calibration, brier-score, reward-prediction-error]
 og_image: https://modelsofmind.com/assets/img/glossary/card-longshot-bias.png
 og_image_alt: "Favourite–longshot bias in betting, with numbers"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/longshot-bias.liquid %}
@@ -59,7 +59,7 @@ The random coins are almost unnoticeable for a favourite. It wins 40% of races a
 - **People pay for the thrill.** A ticket is bought for the sake of hope, as in a lottery.
 - **It isn’t profitable to correct the price.** To make money from an overpriced 3-cent share, you have to buy the opposite one, “it won’t happen”, for 97 cents. You risk 97 cents to gain three, and you also have to wait.
 
-## Can you make money from it
+## Can you make money from it?
 
 It seems enough to bet on favourites. In practice it hardly works. On Polymarket the advantage was about one per cent, and the gap between the buying and selling prices took more than that, even before fees. And one rare failure of a favourite takes away the gain of dozens of successful bets. This isn’t advice to bet.
 

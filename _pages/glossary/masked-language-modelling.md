@@ -18,7 +18,7 @@ sources:
 near: [bert, pretraining, causal-mask, encoder]
 og_image: https://modelsofmind.com/assets/img/glossary/card-masked-language-modelling.png
 og_image_alt: "Masked language modelling, learning by filling gaps"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/masked-language-modelling.liquid %}
@@ -29,7 +29,7 @@ People have been given such exercises for a long time. In 1953 Wilson Taylor pro
 
 Try it yourself with *She took ___, because it was raining*. After *She took* almost anything may follow, and the end of the sentence suggests that it was an umbrella.
 
-## Do both sides help
+## Do both sides help?
 
 Let us check this with a very simple program. There is no neural network in it, it only counts words. It reads 70 thousand words of Python’s manual and remembers which word stood after which, and which stood between which two. Then it restores the words in a part of the manual it hasn’t seen. If it hasn’t met such a pair of neighbours, it goes by the word before.
 

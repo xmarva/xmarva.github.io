@@ -16,7 +16,7 @@ sources:
 near: [visual-search, marrs-levels, ventral-stream, physical-symbol-system]
 og_image: https://modelsofmind.com/assets/img/glossary/card-ru-moravecs-paradox.png
 og_image_alt: "Парадокс Моравека, почему простое трудно для ИИ"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/ru/moravecs-paradox.liquid %}
@@ -75,7 +75,7 @@ digit moved by 2 dots  recognised 16%</code></pre>
 
 **Мир не записан правилами.** В шахматах 64 клетки и точные ходы. А полотенце может лежать бесконечным числом способов.
 
-## Верно ли это сейчас
+## Верно ли это сейчас?
 
 Отчасти. Сети научились узнавать картинки и речь, а в 1988 году это получалось плохо. Но руки по-прежнему отстают. В 2025 году модель V-JEPA 2 планировала движения механической руки и сумела взять чашку в 65 % попыток, а коробку в 25 %, причём думала перед каждым движением 16 секунд. А языковые модели тем временем решают задачи математических олимпиад.
 
