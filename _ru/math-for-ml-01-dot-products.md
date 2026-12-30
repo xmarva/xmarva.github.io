@@ -19,31 +19,21 @@ toc:
 
 Где-то в вашем коде или в коде коллеги, которого вы уважаете, есть строчка вроде `if similarity > 0.7`. Спросите, откуда взялись эти 0,7, и вам скажут, что подобрали на глаз.
 
-Вот вам маленькая проверка. Одна модель оценивает сходство двух слов в 0,78.
+Вот вам маленькая проверка. Одна модель оценивает сходство двух слов в 0,78, другая ставит двум словам 0,30. Больше 1 не может получить никто. Какие два слова ближе?
 
-Другая модель ставит двум словам 0,30. Больше 1 не может получить никто. Какие два слова ближе?
+Это одни и те же слова, Monday и Tuesday, понедельник и вторник. Оценку 0,78 им поставила Qwen3-0.6B, языковая модель, которой хватает обычного ноутбука, а 0,30 дала Qwen3-8B, модель из того же семейства, но намного крупнее. Дни недели крупная модель знает прекрасно, но при пороге 0,7 ей пришлось бы утверждать, что понедельник не имеет ко вторнику никакого отношения.
 
-Это одни и те же слова, Monday и Tuesday, понедельник и вторник. Оценку 0,78 им поставила Qwen3-0.6B, языковая модель, которой хватает обычного ноутбука, а 0,30 дала Qwen3-8B, модель из того же семейства, но намного крупнее.
-
-Дни недели крупная модель знает прекрасно. Но при пороге 0,7 ей пришлось бы утверждать, что понедельник не имеет ко вторнику никакого отношения.
-
-Это число называется *косинусным сходством*. На нём стоит семантический поиск, на нём стоят рекомендации и те чат-боты, которые заглядывают в ваши документы, прежде чем ответить.
-
-Ведёт оно себя как школьная отметка. Есть учителя, у которых выше четвёрки не получишь, и есть такие, которые ставят пятёрку уже за то, что ты пришёл.
+Это число называется *косинусным сходством*. На нём держатся семантический поиск (поиск по смыслу), рекомендации и те чат-боты, которые заглядывают в ваши документы, прежде чем ответить. Ведёт оно себя как школьная отметка. Есть учителя, у которых выше четвёрки не получишь, и есть такие, которые ставят пятёрку уже за то, что ты пришёл.
 
 Чтобы понять, чего стоит отметка, надо знать, что этот учитель ставит всем остальным. С косинусом так же: его приходится сравнивать с косинусами случайных пар в той же модели.
 
-Дальше хуже. Есть модели, в которых косинусы можно менять как угодно, и ни один ответ модели от этого не изменится. Чтобы это увидеть, хватит салфетки и ручки, двух фильмов и одного зрителя.
+Дальше хуже. Есть модели, в которых косинусы можно перекроить по своему вкусу, и ни один ответ модели от этого не изменится. Чтобы это увидеть, хватит салфетки и ручки, двух фильмов и одного зрителя.
 
-Опишем фильм двумя числами: сколько в нём комедии и сколько космоса. Фильм A получит $$(1, 1)$$. Фильм B получит $$(1, -1)$$: он такой же смешной, а минус говорит, что Землю в нём никто не покидает.
-
-Если нарисовать фильмы стрелками, между ними окажется прямой угол. Косинус прямого угла равен 0, так что по этой мерке у них нет ничего общего.
+Опишем фильм двумя числами: сколько в нём комедии и сколько космоса. Фильм A получит $$(1, 1)$$. Фильм B получит $$(1, -1)$$: он такой же смешной, а минус говорит, что Землю в нём никто не покидает. Если нарисовать фильмы стрелками, между ними окажется прямой угол. Косинус прямого угла равен 0, так что по этой мерке у них нет ничего общего.
 
 Зритель — это тоже два числа: насколько он любит комедии и насколько космос. Возьмём, скажем, $$(3, 1)$$. Чтобы предсказать, как ему понравится фильм, модель перемножает числа попарно и складывает результаты: $$3 \cdot 1 + 1 \cdot 1 = 4$$ для фильма A и $$3 \cdot 1 - 1 \cdot 1 = 2$$ для фильма B.
 
-А теперь умножим первое число каждого фильма на 3, второе разделим на 3, а со зрителем поступим наоборот.
-
-Фильмы превратятся в $$(3, \frac13)$$ и $$(3, -\frac13)$$, зритель в $$(1, 3)$$, а предсказания, $$1 \cdot 3 + 3 \cdot \frac13 = 4$$ и $$1 \cdot 3 - 3 \cdot \frac13 = 2$$, останутся прежними. Зато косинус между фильмами теперь равен 0,98. Поменяйте умножение и деление местами, и он станет равен −0,98.
+А теперь умножим первое число каждого фильма на 3, второе разделим на 3, а со зрителем поступим наоборот. Фильмы превратятся в $$(3, \frac13)$$ и $$(3, -\frac13)$$, зритель в $$(1, 3)$$, а предсказания, $$1 \cdot 3 + 3 \cdot \frac13 = 4$$ и $$1 \cdot 3 - 3 \cdot \frac13 = 2$$, останутся прежними. Зато косинус между фильмами теперь равен 0,98. Поменяйте умножение и деление местами, и он станет равен −0,98.
 
 <figure class="tfs-play tfs-stretch" markdown="0">
 <p class="tfs-play-title">Растяните пространство и следите за числами под ним</p>
@@ -89,18 +79,16 @@ toc:
 
 <noscript><img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/stretch-light.png" width="760" alt="Те же два фильма и тот же зритель в трёх версиях одной модели. В середине стрелки фильмов стоят под прямым углом, косинус 0. Слева пространство сжато по горизонтали, и фильмы смотрят почти в противоположные стороны, косинус −0,98. Справа оно растянуто по горизонтали, и стрелки почти совпали, косинус 0,98. Предсказания под всеми тремя версиями одинаковы, 4 для фильма A и 2 для фильма B" loading="lazy"><img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/stretch-dark.png" width="760" alt="Те же два фильма и тот же зритель в трёх версиях одной модели. В середине стрелки фильмов стоят под прямым углом, косинус 0. Слева пространство сжато по горизонтали, и фильмы смотрят почти в противоположные стороны, косинус −0,98. Справа оно растянуто по горизонтали, и стрелки почти совпали, косинус 0,98. Предсказания под всеми тремя версиями одинаковы, 4 для фильма A и 2 для фильма B" loading="lazy"></noscript>
 
-Для зрителя всё осталось как было, а два фильма, у которых не было ничего общего, стали близнецами. Или противоположностями, как вам больше нравится. Харальд Штек, Чайтанья Эканадхам и Натан Каллус из Netflix задали вопрос прямо в заголовке своей статьи: [Is cosine-similarity of embeddings really about similarity?](https://arxiv.org/abs/2403.05440) («Точно ли косинусное сходство эмбеддингов говорит о сходстве?»; эмбеддинги — это наборы чисел вроде тех, что мы дали фильмам).
+Для зрителя всё осталось как было, а два фильма, между которыми косинус не находил ничего общего, стали близнецами. Или противоположностями, как вам больше нравится. Харальд Штек с коллегами из Netflix вынесли вопрос прямо в заголовок статьи: [Is cosine-similarity of embeddings really about similarity?](https://arxiv.org/abs/2403.05440) («Точно ли косинусное сходство эмбеддингов говорит о сходстве?»). Эмбеддинги — это наборы чисел вроде тех, что мы дали фильмам.
 
-В разделе 5 мы проделаем то же самое с настоящей языковой моделью. В таблице, по которой она выбирает следующее слово, ближайшим соседом слова <code markdown="0">&nbsp;Monday</code> станет <code markdown="0">&nbsp;guilt</code>, чувство вины, о чём многие из нас давно догадывались. А все ответы модели останутся прежними до последнего бита.
-
-До этого мы разберём само число на части и выясним, какие косинусы пять разных моделей дают случайным парам. После этого выбросим пятнадцать столбцов таблицы из каждых шестнадцати и посмотрим, какие углы уцелеют. А в двух последних разделах вернётся длина векторов, которую косинус отбрасывает, и испортит обучение большой модели.
+То же самое мы проделаем с настоящей языковой моделью. В таблице, по которой она выбирает следующее слово, ближайшим соседом слова <code markdown="0">&nbsp;Monday</code> станет <code markdown="0">&nbsp;guilt</code>, чувство вины. Многие из нас давно об этом догадывались. А все ответы модели останутся прежними до последнего бита.
 
 **Что понадобится**: немного Python и школьная алгебра. Ноутбук выполняется на обычном процессоре за несколько минут. Он скачает с Hugging Face Hub около 2,6 ГБ открытых моделей, из них 164 МБ займёт кусочек Qwen3-8B.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики курса и плашки с токенами, а ещё знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький вспомогательный пакет `tfs` рисует графики курса и плашки с токенами. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -141,17 +129,15 @@ SMOKE = env.smoke()  # a quick check runs the lesson on less data; you run it in
 ## 1. Что измеряет скалярное произведение
 {: id="1-what-a-dot-product-measures"}
 
-*Вектор* — это список чисел, стоящих в определённом порядке. У языковой модели есть по вектору на каждый [токен](https://modelsofmind.com/glossary/token/), то есть на слово или кусочек слова.
+*Вектор* — это список чисел, стоящих в определённом порядке. У языковой модели есть по вектору на каждый [токен](https://modelsofmind.com/glossary/token/), слово или кусочек слова. В Qwen3-8B токену <code markdown="0">&nbsp;Monday</code> отвечает список из 4096 чисел, одна строка большой таблицы. Заполнилась она при обучении, и что означает какой столбец, никто никогда не записывал.
 
-В Qwen3-8B токену <code markdown="0">&nbsp;Monday</code> отвечает список из 4096 чисел, одна строка большой таблицы. Заполнилась она при обучении, и что означает какой столбец, никто никогда не записывал.
-
-Список из двух чисел можно нарисовать на бумаге стрелкой. Список из 4096 не нарисуешь, но арифметика у него та же, и скоро мы увидим, что геометрия тоже.
+Список из двух чисел можно нарисовать на бумаге стрелкой. Список из 4096 не нарисуешь, но арифметика у него та же.
 
 *Скалярное произведение* (dot product) берёт два вектора, в которых поровну чисел, и возвращает одно число. Перемножьте то, что стоит на одинаковых местах, и всё сложите, как мы сделали со зрителем и фильмами:
 
 $$\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{d} a_i\, b_i$$
 
-Здесь $$d$$ — число измерений, а $$a_i$$ — число, которое стоит на месте $$i$$ в векторе $$\mathbf{a}$$. Там, где знаки у двух векторов одинаковые, сумма растёт. Где знаки разные, она убывает, а ноль с любой стороны ничего к ней не добавляет.
+Здесь $$d$$ обозначает число измерений, а $$a_i$$ — число на месте $$i$$ в векторе $$\mathbf{a}$$. Там, где знаки у двух векторов одинаковые, сумма растёт. Где знаки разные, она убывает, а ноль с любой стороны ничего к ней не добавляет.
 
 То же число можно увидеть. Возьмём $$\mathbf{a} = (3, 4)$$ и $$\mathbf{b} = (5, 0)$$ и посветим на $$\mathbf{b}$$ прямо сверху. Стрелка $$\mathbf{a}$$ отбросит на неё тень длиной 3, эта тень называется *проекцией* $$\mathbf{a}$$ на $$\mathbf{b}$$. Умножим тень на длину $$\mathbf{b}$$, получится $$3 \cdot 5 = 15$$, и арифметика даёт столько же: $$3 \cdot 5 + 4 \cdot 0 = 15$$.
 
@@ -164,9 +150,9 @@ $$\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{d} a_i\, b_i$$
 
 $$\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$$
 
-Множитель $$\lVert \mathbf{a} \rVert \cos\theta$$ и есть тень: в прямоугольном треугольнике катет, прилежащий к углу, равен гипотенузе, умноженной на косинус. Если угол больше 90°, множитель отрицательный, а тень падает по другую сторону от начала координат.
+Множитель $$\lVert \mathbf{a} \rVert \cos\theta$$ и есть тень: в прямоугольном треугольнике катет, прилежащий к углу, равен гипотенузе, умноженной на косинус.
 
-Какое дело сумме произведений до теней? Чтобы это выяснить, измерим расстояние между остриями двух стрелок двумя способами. Теорема Пифагора, применённая к координатам, даёт
+Почему сумма произведений равна тени, умноженной на длину, видно, если измерить расстояние между остриями двух стрелок двумя способами. Теорема Пифагора, применённая к координатам, даёт
 
 $$\begin{aligned} \lVert \mathbf{a} - \mathbf{b} \rVert^2 &= \sum_i (a_i - b_i)^2 \\ &= \lVert \mathbf{a} \rVert^2 + \lVert \mathbf{b} \rVert^2 - 2 \sum_i a_i\, b_i. \end{aligned}$$
 
@@ -174,9 +160,11 @@ $$\begin{aligned} \lVert \mathbf{a} - \mathbf{b} \rVert^2 &= \sum_i (a_i - b_i)^
 
 $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 + \lVert \mathbf{b} \rVert^2 - 2\, \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta.$$
 
-Расстояние одно и то же, значит, равны и последние слагаемые, а это и есть наша формула.
+Расстояние одно и то же, значит, равны и последние слагаемые. Получилась наша формула.
 
 Сколько у нас измерений, в этом рассуждении никто не спрашивал. Любые две стрелки лежат в одной плоскости, даже если вокруг пространство из 4096 измерений, и образуют в ней самый обычный треугольник. Угол между <code markdown="0">&nbsp;Monday</code> и <code markdown="0">&nbsp;Tuesday</code> такой же настоящий, как угол на салфетке.
+
+Три стрелки с рисунка в коде:
 
 ```python
 def dot(a, b):
@@ -204,15 +192,15 @@ a = [-3.0, 4.0]  a·b = -15.0  length 5  cosine -0.60</code></pre>
 ## 2. Косинусное сходство отбрасывает длины
 {: id="2-cosine-similarity-drops-the-lengths"}
 
-Итак, в скалярном произведении упакованы сразу две вещи: длины векторов и угол между ними. Разделим его на обе длины, и останется только угол:
+В скалярном произведении упакованы сразу две вещи: длины векторов и угол между ними. Разделим его на обе длины, и останется только угол:
 
 $$\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}$$
 
-Это и есть косинусное сходство. Оно равно 1, когда стрелки смотрят в одну сторону, 0, когда угол между ними прямой, и −1, когда они смотрят в противоположные стороны.
+Это число и называют косинусным сходством. Оно равно 1, когда стрелки смотрят в одну сторону, 0, когда угол между ними прямой, и −1, когда они смотрят в противоположные стороны.
 
 Длину вектора называют ещё его *нормой*. Разделить вектор на его норму, чтобы длина стала равна 1, значит *нормализовать* его. У нормализованных векторов косинус и скалярное произведение совпадают.
 
-Перейдём к настоящей модели. Веса Qwen3-8B занимают около 16 ГБ, а нам нужно только начало одной таблицы. В первых байтах файла записано, где какая таблица лежит, поэтому можно попросить у сервера один нужный кусок, а остальное оставить на месте.
+Возьмём векторы настоящей модели. Веса Qwen3-8B занимают около 16 ГБ, а нам нужно только начало одной таблицы. В первых байтах файла записано, где какая таблица лежит, поэтому можно попросить у сервера один нужный кусок, а остальное оставить на месте.
 
 ```python
 QWEN_8B = "Qwen/Qwen3-8B"
@@ -271,7 +259,7 @@ table(pd.DataFrame({visible(w): neighbours(big, w) for w in words}))
 
 Значком ␣ отмечен пробел перед словом: он тоже входит в токен.
 
-Слова в списках разумные, а числа рядом с ними жалкие. День, который ближе всех к <code markdown="0">&nbsp;Monday</code>, получает 0,30 на шкале, доходящей до 1. Много это или мало, покажет следующий раздел.
+Дни недели нашли друг друга, а к мозгу в соседи, кроме сердца и разума, попали грудь, птица и челюсть. Числа невелики везде: день, который ближе всех к <code markdown="0">&nbsp;Monday</code>, получает 0,30 на шкале, доходящей до 1. Много это или мало, выясним в следующем разделе.
 
 Но прежде взглянем на то, что выбросило деление. Длина у строк этой таблицы разная, и у самых коротких есть кое-что общее.
 
@@ -304,28 +292,20 @@ of the 100 shortest rows 38 are pieces of characters, lower-case ones among the 
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">piece</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">length</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">place from the shortest</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">whole word</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">its length</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣lawy</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">49</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣lawyer</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.54</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣guarante</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣guarantee</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣weap</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.92</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣weapon</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.55</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣oppon</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.94</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣opponent</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.63</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣strugg</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">78</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">␣struggle</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.65</td></tr></tbody></table></div>
 
-Сотня самых коротких строк — это обрезки, вроде стружки на полу мастерской. Попадаются задние половины слов, например `unately` от *unfortunately* и `redients` от *ingredients*, попадаются и передние, как <code markdown="0">&nbsp;lawy</code>. Ещё 38 токенов содержат лишь часть байтов какого-нибудь символа, скажем китайского иероглифа.
+В сотне самых коротких строк полно обрезков, вроде стружки на полу мастерской. Попадаются задние половины слов, например `unately` от *unfortunately* и `redients` от *ingredients*, попадаются и передние, как <code markdown="0">&nbsp;lawy</code>. Ещё 38 токенов содержат лишь часть байтов какого-нибудь символа, скажем китайского иероглифа.
 
-Остались они от работы *токенизатора*, программы, которая режет текст на токены. Сами токены он собирает, склеивая частых соседей: сначала буквы, потом кусочки, потом целые слова. У токенизатора Qwen по дороге к слову <code markdown="0">&nbsp;lawyer</code> («юрист») получился обрезок <code markdown="0">&nbsp;lawy</code>, а когда у слова появился собственный токен, обрезок почти перестал встречаться в текстах.
+Обрезки остались от *токенизатора*, программы, которая режет текст на токены. Сами токены он собирает, склеивая частых соседей: сначала буквы, потом кусочки, потом целые слова. Когда собственный токен появился у слова <code markdown="0">&nbsp;lawyer</code> («юрист»), обрезок <code markdown="0">&nbsp;lawy</code> почти перестал встречаться в текстах. Строку, которую модель редко читает, обучение редко и поправляет, поэтому подрасти ей некогда. Так обычно и объясняют длину 0,85 у обрезка против 1,54 у целого слова. По таким строкам Сандер Ланд и Макс Бартоло из Cohere выслеживали *глитч-токены* (glitch tokens), с которыми модель ведёт себя странно<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Land, S., &amp; Bartolo, M. (2024). Fishing for Magikarp: automatically detecting under-trained tokens in large language models. arXiv:2405.05417.">1</a>]</sup>.
 
-Короткие строки обычно объясняют так. Если модель строку почти не читает, её почти и не поправляют. А тем временем при обучении, как правило, все числа на каждом шаге чуть-чуть подтягивают к нулю, это называется *затуханием весов* (weight decay).
-
-Там, где затухание распространяется и на таблицу, заброшенная строка съёживается. Там, где не распространяется, она остаётся при своих маленьких начальных числах.
-
-Сандер Ланд и Макс Бартоло из Cohere по коротким строкам выслеживали *глитч-токены* (glitch tokens), от которых модель начинает вести себя странно, потому что при обучении почти их не встречала<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Land, S., &amp; Bartolo, M. (2024). Fishing for Magikarp: automatically detecting under-trained tokens in large language models. arXiv:2405.05417.">1</a>]</sup>.
-
-Выходит, длина кое-что помнит о жизни токена, а косинус это выбросил. Если вы хотите знать, что токен означает, цена справедливая.
-
-Если же вы хотите знать, часто ли модель его видела, смотрите на длину. Она ещё понадобится нам в разделе 7.
+Если вы хотите знать, что токен означает, косинуса достаточно. Если же вы хотите знать, часто ли модель его видела, смотрите на длину.
 
 ## 3. Когда измерений много, случайные векторы почти перпендикулярны
 {: id="3-random-vectors-in-high-dimensions-are-almost-perpendicular"}
 
 Чтобы понять, много ли 0,30, надо знать, что даёт случай. Возьмём две стрелки, которые смотрят куда попало. На плоском рисунке любой угол между ними одинаково вероятен.
 
-В трёх измерениях углы около 90° встречаются чаще. Пусть первая стрелка показывает на северный полюс глобуса. Тогда прямому углу отвечает экватор, а вдоль экватора места больше, чем вокруг полюсов. С каждым новым измерением экватору достаётся всё большая часть пространства.
+В трёх измерениях углы около 90° встречаются чаще. Пусть первая стрелка показывает на северный полюс глобуса. Тогда прямому углу отвечает экватор, а вдоль экватора места больше, чем вокруг полюсов. С каждым новым измерением экватору отходит всё большая часть пространства.
 
-Насколько большая, подскажет симметрия. Если повернуть всё пространство целиком, угол между двумя стрелками не изменится. Повернём его так, чтобы первая стрелка легла вдоль первой оси. Тогда косинус — это просто $$u_1$$, первая координата второй стрелки $$\mathbf{u}$$, длину которой мы примем за 1:
+Насколько большая, подскажет симметрия. Если повернуть всё пространство целиком, угол между двумя стрелками не изменится. Повернём его так, чтобы первая стрелка легла вдоль первой оси и превратилась в $$(1, 0, 0, \dots)$$. Скалярное произведение с ней оставляет от второй стрелки $$\mathbf{u}$$ одну первую координату. Поэтому косинус — это просто $$u_1$$, если длину $$\mathbf{u}$$ принять за 1:
 
 $$u_1^2 + u_2^2 + \dots + u_d^2 = 1.$$
 
@@ -359,18 +339,12 @@ table(pd.DataFrame(rows, columns=["dimensions", "typical size, measured", "1/√
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">dimensions</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">typical size, measured</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">1/√d</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pairs within 10° of a right angle</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.7080</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.7071</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">11%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.5790</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.5774</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">18%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.1818</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.1826</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">65%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0576</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0577</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0156</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.0156</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">100%</td></tr></tbody></table></div>
 
-С тремя измерениями разобрались ещё в третьем веке до нашей эры. В сочинении «О шаре и цилиндре» Архимед показал, что если нарезать шар на ломти одинаковой толщины, то каждому достанется [одинаковая площадь](https://en.wikipedia.org/wiki/On_the_Sphere_and_Cylinder) поверхности шара, как бы по-разному ломти ни выглядели.
-
-Высота точки на сфере равна косинусу угла между ней и вертикальной стрелкой. Значит, в трёх измерениях все косинусы от −1 до 1 одинаково вероятны.
-
-(Равным шагам косинуса отвечают неравные шаги угла: от 0 до 0,1 это около 6°, от 0,9 до 1 около 26°. Потому углы всё-таки теснятся возле 90°.)
-
-Когда измерений больше, тем же самым ломтям достаётся уже не поровну.
+То же самое видно, если нарезать шар на ломти одинаковой толщины: высота точки на шаре и есть косинус её угла с вертикальной стрелкой. В трёх измерениях всем ломтям достаётся [одинаковая площадь](https://en.wikipedia.org/wiki/On_the_Sphere_and_Cylinder) поверхности, это показал ещё Архимед. Чем больше измерений, тем больше забирают ломти у экватора.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/slices-light.png" width="760" alt="Шар разрезан на десять ломтей одинаковой толщины, и рядом с каждым написано, какая доля случайных направлений в него попала. В 3 измерениях каждому ломтю достаётся по 10 процентов, как и нашёл Архимед. В 30 измерениях два ломтя у экватора получают по 36 процентов, а крайние почти ничего. В 4096 измерениях два средних ломтя забирают всё, по 50 процентов каждый" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/slices-dark.png" width="760" alt="Шар разрезан на десять ломтей одинаковой толщины, и рядом с каждым написано, какая доля случайных направлений в него попала. В 3 измерениях каждому ломтю достаётся по 10 процентов, как и нашёл Архимед. В 30 измерениях два ломтя у экватора получают по 36 процентов, а крайние почти ничего. В 4096 измерениях два средних ломтя забирают всё, по 50 процентов каждый" loading="lazy">
 
-Из этого можно извлечь пользу. *Строго* перпендикулярных друг другу направлений в пространстве из $$d$$ измерений помещается только $$d$$. Но если согласиться на косинусы в пределах ±0,2, то есть на углы от 78° до 102°, их поместится гораздо больше.
+Из этой тесноты можно извлечь пользу. *Строго* перпендикулярных друг другу направлений в пространстве из $$d$$ измерений помещается только $$d$$. Но если согласиться на косинусы в пределах ±0,2, на углы от 78° до 102°, их поместится гораздо больше.
 
 Выберем одно направление. Доля остальных, у которых косинус с ним больше $$\varepsilon$$, не превышает $$e^{-d\varepsilon^2/2}$$ <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ball, K. (1997). An elementary introduction to modern convex geometry. In S. Levy (Ed.), Flavors of Geometry, MSRI Publications 31, 1–58. Cambridge University Press.">2</a>]</sup>. Среди $$N$$ случайных векторов около $$N^2/2$$ пар, и каждая может выйти за границу с двух сторон, так что в среднем неудачных пар будет меньше одной, пока
 
@@ -402,14 +376,12 @@ largest cosine 0.180, an angle of 79.6°
 d = 1024: room for 2.8e+04 vectors with cosines within ±0.2
 d = 4096: room for 6.1e+17 vectors with cosines within ±0.2</code></pre>
 
-Даже самая тесная из 200 миллионов пар разошлась на 80°. Нейронные сети, похоже, этим простором пользуются.
-
-Модель может хранить куда больше понятий, чем у неё измерений: каждое понятие получает собственное направление, а платить приходится небольшими помехами между ними. Это называется *суперпозицией*<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Elhage, N., Hume, T., Olsson, C., et al. (2022). Toy models of superposition. Transformer Circuits Thread.">3</a>]</sup>, и разбирать её мы будем в уроке 20.
+Даже самая неудачная из 200 миллионов пар осталась в пределах ±0,2. Нейронные сети, похоже, этим простором пользуются. Модель может хранить куда больше понятий, чем у неё измерений: каждое понятие получает собственное направление, а платить приходится небольшими помехами между ними. Это называется *суперпозицией*<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Elhage, N., Hume, T., Olsson, C., et al. (2022). Toy models of superposition. Transformer Circuits Thread.">3</a>]</sup>, о ней будет урок 20.
 
 ## 4. Какое косинусное сходство считать хорошим
 {: id="4-what-is-a-good-cosine-similarity"}
 
-Об этом спрашивают у поисковиков, а честный ответ начинается со встречного вопроса: в какой модели? Вот одни и те же пары слов в двух моделях из начала урока. Qwen3-0.6B так мала, что её можно загрузить целиком, и в таблице у неё 1024 столбца.
+Об этом спрашивают у поисковиков, а ответ начинается со встречного вопроса: в какой модели? Вот одни и те же пары слов в двух моделях из начала урока. Qwen3-0.6B так мала, что её можно загрузить целиком, и в таблице у неё 1024 столбца.
 
 ```python
 QWEN_SMALL = "Qwen/Qwen3-0.6B"
@@ -434,15 +406,11 @@ table(pd.DataFrame(columns))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pair</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Qwen3-0.6B</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Qwen3-0.6B, random pairs above</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Qwen3-8B</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Qwen3-8B, random pairs above</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> Monday – Tuesday</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.78</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.002%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.004%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> three – four</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.007%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.33</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.003%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> mother – father</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.011%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.006%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> brain – mind</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.036%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.090%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> Paris – Berlin</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.39</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.045%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.055%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;"> Monday – brain</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">49.984%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.04</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">16.937%</td></tr></tbody></table></div>
 
-Вот они, 0,78 и 0,30 для одних и тех же двух дней.
+Чего стоят 0,78 и 0,30, видно по колонкам с процентами. В каждой модели мы взяли 12,5 миллиона пар случайных токенов и посчитали, у какой их доли косинус выше.
 
-Чего стоит каждое из этих чисел, видно по колонкам с процентами. В каждой модели мы взяли 12 миллионов пар случайных токенов и посчитали, у какой их доли косинус выше.
+В обеих моделях косинус больше, чем у <code markdown="0">&nbsp;Monday</code> и <code markdown="0">&nbsp;Tuesday</code>, лишь у нескольких пар из ста тысяч. Среди случайных пар своей модели 0,30 встречается примерно так же редко, как 0,78 среди своих.
 
-В обеих моделях косинус больше, чем у <code markdown="0">&nbsp;Monday</code> и <code markdown="0">&nbsp;Tuesday</code>, лишь у нескольких пар из ста тысяч. Среди случайных пар своей модели 0,30 встречается так же редко, как 0,78 среди своих.
-
-А как эти два числа устроены внутри? Приведём оба вектора к длине 1, и их косинус станет суммой по столбцам.
-
-Столбец прибавляет к сумме, если знаки у двух слов в нём одинаковые, и отнимает от неё, если разные. Вот и посчитаем знаки.
+Заглянем внутрь этих двух чисел. Приведём оба вектора к длине 1, и их косинус станет суммой по столбцам. Столбец прибавляет к сумме, если знаки у двух слов в нём одинаковые, и отнимает от неё, если разные. Вот и посчитаем знаки.
 
 ```python
 rows = []
@@ -464,21 +432,11 @@ table(pd.DataFrame(rows, columns=["model", "angle", "angle ÷ 180°", "signs dif
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">angle</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">angle ÷ 180°</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">signs differ, Tuesday</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">signs differ, any token</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">largest step</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">height over the crowd, in its spreads</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-0.6B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">39°</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">22%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">21%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">48%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.010</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">15.5</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3-8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">73°</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">40%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">41%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">49%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.003</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">13.7</td></tr></tbody></table></div>
 
-В большой модели у <code markdown="0">&nbsp;Monday</code> и <code markdown="0">&nbsp;Tuesday</code> знаки расходятся в 41 % столбцов и совпадают в 59 %.
+В большой модели у <code markdown="0">&nbsp;Monday</code> и <code markdown="0">&nbsp;Tuesday</code> знаки расходятся в 41 % столбцов и совпадают в 59 %, а у <code markdown="0">&nbsp;Monday</code> со случайным токеном выходит примерно пополам. Перевес у двух дней скромный, но набирается он по всем 4096 столбцам, и ни один столбец в одиночку не прибавляет больше 0,003. В маленькой модели знаки расходятся только в 21 % столбцов, и сумма поднимается до 0,78.
 
-У <code markdown="0">&nbsp;Monday</code> с любым другим токеном выходит примерно пополам. Перевес у двух дней скромный, зато держится он на протяжении 4096 столбцов, и ни один столбец в одиночку не прибавляет больше 0,003.
+Доля разных знаков почти равна углу, делённому на 180° (колонка слева). Каждый столбец проводит в плоскости двух стрелок прямую, по одну сторону от неё плюс, по другую минус, а случайная прямая проходит между стрелками как раз с такой вероятностью.
 
-В маленькой модели знаки расходятся только в 21 % столбцов, и сумма поднимается до 0,78.
-
-Найдите в таблице колонку signs differ, Tuesday (доля разных знаков) и сравните её с колонкой слева. Доля столбцов, в которых знаки расходятся, почти в точности равна углу, делённому на 180°.
-
-Чтобы понять почему, посмотрим на плоскость, где лежат обе стрелки. Каждый столбец проводит в ней прямую через начало координат: с одной стороны от прямой плюс, с другой минус.
-
-Стрелки получают разные знаки, когда прямая проходит между ними. Если направление прямой случайно, вероятность этого равна углу, делённому на 180°. Столбцы обученной модели не случайны, но к этому числу они подходят вплотную.
-
-В последней колонке таблицы <code markdown="0">&nbsp;Tuesday</code> сравнивается с толпой, то есть со всеми остальными токенами, для которых тоже посчитан косинус с <code markdown="0">&nbsp;Monday</code>. Берём расстояние от середины толпы и делим на типичный разброс внутри неё.
-
-Получается около 14 в большой модели и 15,5 в маленькой. Этого сравнения нам и не хватало в самом начале. Вот оно же, столбец за столбцом:
+Последняя колонка сравнивает <code markdown="0">&nbsp;Tuesday</code> с толпой, с косинусами всех остальных токенов к <code markdown="0">&nbsp;Monday</code>: вторник стоит выше её середины примерно на 14 типичных разбросов в большой модели и на 15,5 в маленькой. Вот это сравнение, столбец за столбцом:
 
 <figure class="tfs-play tfs-film" markdown="0">
 <video class="tfs-light" src="/assets/posts/math/01/walks-film-ru-light.mp4" poster="/assets/posts/math/01/walks-film-ru-light.webp" width="760" height="560" controls muted loop playsinline preload="none" aria-label="Косинус слов Monday и Tuesday растёт столбец за столбцом. В таблице Qwen3-8B после первых 20 столбцов сумма ещё около нуля, все 4096 доводят её до 0,30, а суммы случайных слов остаются около нуля. В модели поменьше, Qwen3-0.6B, те же слова добираются до 0,78, но и случайные слова разбросаны шире. Когда левый рисунок растянут так, что оба пучка становятся одной высоты, 0,30 стоит почти так же высоко, как 0,78"></video>
@@ -519,9 +477,7 @@ table(pd.DataFrame(rows, columns=["model", "angle", "angle ÷ 180°", "signs dif
 
 <noscript><img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/walks-light.png" width="760" alt="Косинус слов Monday и Tuesday, сложенный столбец за столбцом. Слева, в Qwen3-8B, сумма поднимается почти по прямой и за 4096 столбцов доходит до 0,30. Справа, в Qwen3-0.6B, она за 1024 столбца поднимается до 0,78. Под ней узким пучком около нуля держатся суммы Monday с сотней случайных слов. Левый рисунок растянут так, чтобы оба пучка были одной высоты, и тогда 0,30 стоит почти так же высоко, как 0,78" loading="lazy"><img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/walks-dark.png" width="760" alt="Косинус слов Monday и Tuesday, сложенный столбец за столбцом. Слева, в Qwen3-8B, сумма поднимается почти по прямой и за 4096 столбцов доходит до 0,30. Справа, в Qwen3-0.6B, она за 1024 столбца поднимается до 0,78. Под ней узким пучком около нуля держатся суммы Monday с сотней случайных слов. Левый рисунок растянут так, чтобы оба пучка были одной высоты, и тогда 0,30 стоит почти так же высоко, как 0,78" loading="lazy"></noscript>
 
-Почему обучение оставило большой модели косинусы поменьше, эти числа не объясняют. Зато они объясняют, как такие косинусы читать.
-
-Сотня случайных слов — толпа небольшая. Вот все 12 миллионов случайных пар.
+Почему обучение оставило большой модели косинусы поменьше, отсюда не узнать. В ролике толпу изображает сотня случайных слов, а вот все 12,5 миллиона случайных пар:
 
 ```python
 fig, axes = plt.subplots(2, 1, figsize=(8.5, 4.6), sharex=True)
@@ -548,7 +504,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/math/01/ru/output-01.png" alt="Косинусы случайных пар токенов в двух моделях Qwen. Сверху Qwen3-0.6B, снизу Qwen3-8B. Янтарный холм случайных токенов в обеих моделях шире тонкой кривой, которая обещана случайным направлениям, и сдвинут вправо от нуля. Далеко справа от холма стоят малиновые черты двух пар: brain – mind на 0,43 вверху и 0,13 внизу, Monday – Tuesday на 0,78 вверху и 0,30 внизу" loading="lazy">
 
-Тонкая линия показывает то, что раздел 3 обещал случайным направлениям, а цветной холм сложен из настоящих токенов. Следуют они этому обещанию не слишком строго: косинусы разбросаны шире, и весь холм сидит чуть правее нуля. Так что $$1/\sqrt{d}$$ — хорошая линейка для случайных направлений, ею и отмерены девятнадцать типичных величин в разделе 3. А для настоящих слов толпу приходится измерять, как мы и сделали в таблице.
+Тонкая линия показывает то, что раздел 3 обещал случайным направлениям, а цветной холм сложен из настоящих токенов. Косинусы у них разбросаны шире, и весь холм сидит чуть правее нуля. Так что линейка $$1/\sqrt{d}$$, которой отмерены девятнадцать типичных величин в разделе 3, годится для случайных направлений, а для настоящих слов толпу приходится измерять, как мы и сделали в таблице.
 
 Сдвиг вправо можно объяснить точно. Возьмём $$N$$ нормализованных векторов и усредним косинусы всех пар, считая и пару каждого вектора с самим собой. Двойная сумма распадётся на произведение двух одинаковых сумм:
 
@@ -556,9 +512,7 @@ $$\begin{aligned} &\frac{1}{N^2} \sum_{i} \sum_{j} \mathbf{u}_i \cdot \mathbf{u}
 
 Здесь $$\boldsymbol{\mu}$$ — средний вектор, и средний косинус равен квадрату его длины. Если векторы смотрят кто куда, они гасят друг друга, $$\boldsymbol{\mu}$$ близок к нулю, а с ним и средний косинус. Если же у них есть общее направление, каждая пара получает надбавку ни за что.
 
-В *энкодерах предложений*, на которых держится почти весь семантический поиск, надбавка бывает огромной. Такая модель читает предложение, даёт каждому токену вектор, зависящий от соседей, а потом сводит все эти векторы к одному на целое предложение: MiniLM и E5 берут среднее, BGE оставляет первый.
-
-Возьмём эти три модели и [набор STS](https://arxiv.org/abs/1708.00055), в тестовой части которого 1379 пар предложений. Сходство в каждой паре люди оценили числом от 0 до 5.
+Щедрее всего надбавка бывает в *энкодерах предложений*, на которых работает семантический поиск. Такая модель читает предложение, даёт каждому токену вектор, зависящий от соседей, а потом сводит все эти векторы к одному на целое предложение: MiniLM и E5 берут среднее, BGE оставляет первый. Возьмём эти три модели и [набор STS](https://arxiv.org/abs/1708.00055), в тестовой части которого 1379 пар предложений. Сходство в каждой паре люди оценили числом от 0 до 5.
 
 ```python
 sts = load_dataset("sentence-transformers/stsb", split="test")
@@ -599,7 +553,7 @@ for name, how in encoders.items():
 
 <pre class="tfs-printed" markdown="0"><code>A girl is styling her hair. | A girl is brushing her hair. | people say 2.5</code></pre>
 
-Для каждой модели посмотрим на две группы пар: предложения, сходство которых люди оценили в 4 и выше, то есть почти одинаковые по смыслу, и предложения, соединённые наугад.
+Для каждой модели посмотрим на две группы пар: предложения, сходство которых люди оценили в 4 и выше, и предложения, соединённые наугад.
 
 ```python
 shuffled = torch.randperm(len(sts))
@@ -643,26 +597,22 @@ table(pd.DataFrame(rows, columns=["model", "random pairs, average", "squared len
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">random pairs, average</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">squared length of μ</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">random pairs above 0.7</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">99% of random pairs are below</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">similar pairs, average</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">rank correlation with people</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.02</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.02</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.82</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BGE</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.91</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">E5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">54%</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td></tr></tbody></table></div>
 
-E5 — тот самый учитель, который ставит пятёрку за то, что ты пришёл. Два предложения, никак между собой не связанные, получают у неё в среднем 0,71, и больше половины случайных пар проходят порог 0,7. В MiniLM его не проходит почти ни одна случайная пара, правда, теряется и примерно каждая восьмая похожая.
+E5 — тот самый учитель, который ставит пятёрку за то, что ты пришёл. Два предложения, никак между собой не связанные, получают у неё в среднем 0,71. Столько же стоит в соседней колонке, где записан квадрат длины $$\boldsymbol{\mu}$$: это и есть надбавка из формулы выше. Больше половины случайных пар проходят порог 0,7, а в MiniLM его не проходит почти ни одна.
 
 С людьми все три модели согласны примерно одинаково. В последней колонке стоит *ранговая корреляция*, она сравнивает только порядок пар: 1 означает, что модель расставила их точно так же, как люди. Значит, судит E5 не хуже остальных, просто отсчёт начинает с другого места.
 
-Теперь можно ответить на вопрос, вынесенный в заголовок раздела. Хорошее косинусное сходство — то, которое ваша модель даёт парам, похожим на ваш взгляд, а найти его помогут два числа, которые придётся измерить.
+Вот и ответ на вопрос из заголовка: хорошим будет то сходство, которое ваша модель даёт парам, похожим на ваш взгляд. Чтобы его найти, измерьте два числа.
 
-Первое — косинус, ниже которого лежат 99 % случайных пар. До этой отметки сходство может оказаться случайным. В поиске по миллиону документов 1 % означает десять тысяч, так что там берите процентиль повыше.
-
-Второе — средний косинус тех пар, которые вы сами признали похожими.
+Сначала найдите косинус, ниже которого лежат 99 % случайных пар. До этой отметки сходство может оказаться случайным. В поиске по миллиону документов 1 % означает десять тысяч, так что там берите процентиль повыше. Потом возьмите средний косинус тех пар, которые вы сами признали похожими.
 
 У MiniLM эти два числа равны 0,37 и 0,84, у E5 они равны 0,84 и 0,96. Одно и то же 0,8 в первой модели говорит о близком сходстве, а во второй может выйти случайно. Если вам нужен один-единственный порог, ищите его между двумя своими числами, на парах, которые разметили сами.
 
-Колонка squared length of μ, квадрат длины $$\boldsymbol{\mu}$$, и есть надбавка из формулы выше. В E5 все предложения клонятся в одну сторону, квадрат длины среднего вектора равен 0,71, и с этой отметки начинают любые два предложения, даже никак не связанные.
-
-Авторы E5 [сами пишут об этом в карточке модели](https://huggingface.co/intfloat/e5-small-v2#faq): её обучали с очень низкой температурой, и *«важен относительный порядок оценок»*. Температура решает, насколько малая разница между двумя косинусами ещё что-то значит при обучении (урок 7). Если хватает одной сотой, модели незачем разводить косинусы подальше друг от друга.
+Авторы E5 [сами пишут об этом в карточке модели](https://huggingface.co/intfloat/e5-small-v2#faq): *«важен относительный порядок оценок»*. При обучении ей хватало разницы между косинусами в одну сотую (за это отвечает очень низкая температура, о ней урок 7), и разводить их подальше было незачем.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/cone-light.png" width="760" alt="Почему у не связанных между собой предложений косинус бывает 0,7. Слева эмбеддинги предложений нарисованы стрелками внутри узкого конуса вокруг среднего вектора μ, поэтому угол между любыми двумя мал. Справа средний вектор вычли: стрелки выходят из середины пучка и смотрят во все стороны, и между несвязанными предложениями снова почти прямой угол" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/cone-dark.png" width="760" alt="Почему у не связанных между собой предложений косинус бывает 0,7. Слева эмбеддинги предложений нарисованы стрелками внутри узкого конуса вокруг среднего вектора μ, поэтому угол между любыми двумя мал. Справа средний вектор вычли: стрелки выходят из середины пучка и смотрят во все стороны, и между несвязанными предложениями снова почти прямой угол" loading="lazy">
 
-Если хочется, чтобы ноль опять означал «ничего общего», вычтите средний вектор и нормализуйте ещё раз. Цзяци Му и Прамод Вишванат предложили делать так с векторами слов, а заодно убирать ещё несколько направлений, общих для всех слов<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Mu, J., &amp; Viswanath, P. (2018). All-but-the-top: simple and effective postprocessing for word representations. ICLR 2018.">4</a>]</sup>.
+Если хочется, чтобы ноль опять означал «ничего общего», вычтите средний вектор и нормализуйте ещё раз. С векторами слов так предложили поступать Цзяци Му и Прамод Вишванат<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Mu, J., &amp; Viswanath, P. (2018). All-but-the-top: simple and effective postprocessing for word representations. ICLR 2018.">4</a>]</sup>.
 
 ```python
 rows = []
@@ -680,24 +630,18 @@ table(pd.DataFrame(rows, columns=["model, average subtracted", "random pairs, av
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model, average subtracted</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">random pairs, average</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">99% of random pairs are below</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">similar pairs, average</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">rank correlation with people</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.34</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.83</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.82</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BGE</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.87</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">E5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.87</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.86</td></tr></tbody></table></div>
 
-Теперь у случайных пар среднее во всех трёх моделях равно нулю, а у похожих лежит между 0,83 и 0,87. Согласие с людьми почти не изменилось: модели знают столько же, сколько и раньше, переехал только ноль.
-
-Разброс случайных пар у каждой модели по-прежнему свой, так что первое из двух чисел всё равно придётся измерить.
+Теперь у случайных пар среднее во всех трёх моделях около нуля, а у похожих лежит между 0,83 и 0,87. Согласие с людьми почти не изменилось, разве что на сотую: модели знают столько же, сколько и раньше, переехал только ноль. Разброс случайных пар у каждой модели по-прежнему свой, так что первое из двух чисел всё равно придётся измерить.
 
 ## 5. У одной модели может быть много наборов косинусов
 {: id="5-one-model-can-have-many-sets-of-cosines"}
 
-До сих пор у каждой модели были свои косинусы, и нам оставалось научиться их читать. Статья из Netflix идёт дальше.
+До сих пор у каждой модели были свои косинусы, и нам оставалось научиться их читать. Но бывают модели, в которых косинусы можно менять, не трогая предсказаний. Запишем фокус с фильмами буквами.
 
-Есть модели, в которых обучение закрепляет только предсказания, а косинусы зависят от масштаба столбцов. Поменять этот масштаб может кто угодно, и ни одно предсказание не сдвинется. Так мы и обошлись с фильмами.
-
-Возьмём одного зрителя $$\mathbf{v}$$ и один фильм $$\mathbf{f}$$. Каждое число фильма умножим на число $$D_i$$, выбранное по нашему вкусу, лишь бы не ноль, а такое же по счёту число зрителя на него разделим:
+Возьмём одного зрителя $$\mathbf{v}$$ и один фильм $$\mathbf{f}$$. Каждое число фильма умножим на число $$D_i$$, выбранное по нашему вкусу, лишь бы не ноль. Такое же по счёту число зрителя на него разделим:
 
 $$\sum_{i=1}^{d} \frac{v_i}{D_i} \cdot f_i D_i = \sum_{i=1}^{d} v_i f_i$$
 
-Все $$D_i$$ сокращаются, и предсказание остаётся прежним, причём сразу для всех зрителей и всех фильмов.
-
-А косинус между двумя фильмами меняется: умножены оба, и сокращаться нечему. После растяжения скалярное произведение фильмов $$\mathbf{b}$$ и $$\mathbf{c}$$ равно
+Все $$D_i$$ сокращаются, и предсказание остаётся прежним, причём сразу для всех зрителей и всех фильмов. А косинус между двумя фильмами меняется: умножены оба, и сокращаться нечему. После растяжения скалярное произведение фильмов $$\mathbf{b}$$ и $$\mathbf{c}$$ равно
 
 $$\sum_{i=1}^{d} D_i^2\, b_i\, c_i.$$
 
@@ -709,11 +653,9 @@ $$\text{оценка}_t = \sum_{i=1}^{d} \hat{x}_i \; g_i \, w_{ti}$$
 
 Чем больше оценка, тем вероятнее, что этот токен окажется следующим. Множитель и таблица встречаются только в произведении $$g_i w_{ti}$$. Умножьте столбец таблицы на 4, разделите его множитель на 4, и каждая оценка останется на месте.
 
-У Qwen3-0.6B одна таблица на две работы: по ней модель читает токены, по ней же их и оценивает. Чтение мы трогать не будем и растянем отдельную копию, которая занята только оценками. (У Qwen3-8B таблиц с самого начала две.)
+У Qwen3-0.6B одна таблица на две работы: по ней модель читает токены, по ней же их и оценивает. Чтение мы трогать не будем и растянем отдельную копию, которая занята только оценками.
 
-Цель у нас такая: <code markdown="0">&nbsp;Monday</code> должен оказаться ближе к <code markdown="0">&nbsp;guilt</code>, чем к <code markdown="0">&nbsp;Tuesday</code>. В каждом столбце сравним два произведения: числа <code markdown="0">&nbsp;Monday</code> на число <code markdown="0">&nbsp;guilt</code> и числа <code markdown="0">&nbsp;Monday</code> на число <code markdown="0">&nbsp;Tuesday</code>.
-
-Где первое произведение больше, столбец голосует за <code markdown="0">&nbsp;guilt</code>, и мы умножаем его на 4. Остальные столбцы делим на 4. Степень двойки выбрана потому, что на неё компьютер умножает без округления.
+Цель у нас такая: <code markdown="0">&nbsp;Monday</code> должен оказаться ближе к <code markdown="0">&nbsp;guilt</code>, чем к <code markdown="0">&nbsp;Tuesday</code>. В каждом столбце сравним два произведения: числа <code markdown="0">&nbsp;Monday</code> на число <code markdown="0">&nbsp;guilt</code> и числа <code markdown="0">&nbsp;Monday</code> на число <code markdown="0">&nbsp;Tuesday</code>. Где первое больше, столбец голосует за <code markdown="0">&nbsp;guilt</code>, и мы умножаем его на 4. Остальные столбцы делим на 4. Степень двойки выбрана потому, что на неё компьютер умножает без округления.
 
 ```python
 W = small_lm.lm_head.weight.detach().clone()  # the output table, one row per token
@@ -759,7 +701,7 @@ table(pd.DataFrame({"neighbours of Monday": neighbours(W, " Monday", 6),
 
 Модель пишет те же слова с теми же оценками, вплоть до последнего бита. (Стать утром в понедельник хорошим человеком, *I am going to be a good person*, она решила сама.) А в выходной таблице ближайшим соседом <code markdown="0">&nbsp;Monday</code> стал <code markdown="0">&nbsp;guilt</code>. Он обогнал даже `Monday` без пробела, а <code markdown="0">&nbsp;Tuesday</code> вообще выпал из списка.
 
-Другое растяжение настраивает два дня друг против друга.
+Другое растяжение настраивает два дня друг против друга: столбцы, где знаки у них совпадают, делит на 4, а остальные умножает.
 
 ```python
 apart = torch.where(monday * tuesday > 0, 0.25, 4.0)
@@ -774,22 +716,16 @@ table(pd.DataFrame(rows, columns=["output table", "Monday – Tuesday", "Monday 
 
 Справедливости ради, растяжения мы подбирали, заранее зная, чего хотим, и моделей так никто не обучает. Но опыт показывает, что по ответам модели нельзя узнать, какая из трёх таблиц правильная.
 
-Обычно что-нибудь в обучении выбирает одну из них. Если затухание весов применять к двум таблицам по отдельности, оно предпочтёт определённый баланс между ними, и для простой модели с нашей салфетки Штек с соавторами доказывают, что косинусы тогда определены однозначно. Хорошо ли эти однозначные косинусы измеряют сходство по смыслу, они оставляют открытым вопросом<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Steck, H., Ekanadham, C., &amp; Kallus, N. (2024). Is cosine-similarity of embeddings really about similarity? Companion Proceedings of the ACM Web Conference 2024. doi:10.1145/3589335.3651526.">5</a>]</sup>.
+Обычно что-нибудь в обучении выбирает одну из них. В простой модели с нашей салфетки это сделает *затухание весов* (weight decay), при котором все числа на каждом шаге обучения чуть-чуть подтягивают к нулю. Если применять его к таблице зрителей и таблице фильмов по отдельности, косинусы определены однозначно, это доказали Штек с соавторами. Хорошо ли они измеряют сходство по смыслу, авторы оставляют открытым вопросом<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Steck, H., Ekanadham, C., &amp; Kallus, N. (2024). Is cosine-similarity of embeddings really about similarity? Companion Proceedings of the ACM Web Conference 2024. doi:10.1145/3589335.3651526.">5</a>]</sup>.
 
-Когда же косинусу можно верить? Посмотрите, на чём модель обучали. Энкодеры предложений из раздела 4 обучали на самом косинусе.
-
-Растяжение изменило бы те самые числа, которые поправляло обучение, поэтому косинусы у этих моделей закреплены.
-
-Рекомендательную систему или языковую модель обучают на скалярных произведениях, и косинусы у неё выходят побочным продуктом. Прежде чем на них положиться, проверьте их на парах, которые оценили сами.
-
-Это касается и таблицы из разделов 2 и 4, той, по которой Qwen читает. Растягивать её так же свободно, как выходную, нельзя: её строки проходят через все слои, а каждый слой первым делом делит вектор на его общий размер, который от растяжения изменился бы. Но и её косинусы никто не обучал.
+Когда же косинусу можно верить? Посмотрите, на чём модель обучали. Энкодеры предложений из раздела 4 обучали на самом косинусе. Растяжение изменило бы те самые числа, которые поправляло обучение, поэтому косинусы у этих моделей закреплены. Рекомендательную систему или языковую модель обучают на скалярных произведениях, и косинусы у неё выходят побочным продуктом.
 
 ## 6. Случайная проекция и лемма Джонсона–Линденштрауса
 {: id="6-random-projection-and-the-johnsonlindenstrauss-lemma"}
 
-Растяжение меняло косинусы и щадило ответы. Есть операция с противоположными повадками: она выбрасывает большую часть таблицы, а углы почти сохраняет.
+Растяжение меняло косинусы и не трогало ответы. *Случайная проекция* действует наоборот: ужимает таблицу во много раз, а углы почти сохраняет.
 
-Выручает она, когда векторов много. Поисковый индекс хранит по вектору на каждый документ, и сто миллионов векторов по 4096 чисел, по два байта на число, занимают 819 ГБ памяти. Если чисел в каждом будет 256, хватит 51 ГБ.
+Нужна она, когда векторов много. Поисковый индекс хранит по вектору на каждый документ, и сто миллионов векторов по 4096 чисел, по два байта на число, занимают 819 ГБ памяти. Если чисел в каждом будет 256, хватит 51 ГБ.
 
 Рецепт с виду такой, будто должен всё испортить. Чтобы от 4096 чисел перейти к $$k$$, заполним случайными числами матрицу $$\mathbf{P}$$, в которой 4096 строк и $$k$$ столбцов, и заменим каждый вектор $$\mathbf{x}$$ его скалярными произведениями с этими $$k$$ столбцами:
 
@@ -797,9 +733,7 @@ $$\mathbf{x}' = \mathbf{x}\mathbf{P}, \qquad P_{ij} \sim \mathcal{N}(0, 1/k)$$
 
 Запись справа говорит, что каждое число матрицы взято из нормального распределения, той самой кривой в форме колокола, со средним 0 и *дисперсией* $$1/k$$ (здесь это средний квадрат такого числа). О ваших данных матрица ничего не знает, и обучать в ней нечего.
 
-Работает это потому, что каждый столбец $$\mathbf{P}$$ даёт шумный замер каждого скалярного произведения, а много шумных замеров складываются в один хороший.
-
-Пусть $$\mathbf{p}$$ — один такой столбец. Он превращает $$\mathbf{x}$$ и $$\mathbf{y}$$ в два числа, $$\mathbf{x} \cdot \mathbf{p}$$ и $$\mathbf{y} \cdot \mathbf{p}$$. Раскройте скобки в $$(\mathbf{x} \cdot \mathbf{p})(\mathbf{y} \cdot \mathbf{p})$$, и получатся слагаемые вида $$x_i y_j\, p_i p_j$$.
+Каждый столбец $$\mathbf{P}$$ даёт шумный замер каждого скалярного произведения, а много шумных замеров складываются в один хороший. Пусть $$\mathbf{p}$$ — один такой столбец. Он превращает $$\mathbf{x}$$ и $$\mathbf{y}$$ в два числа, $$\mathbf{x} \cdot \mathbf{p}$$ и $$\mathbf{y} \cdot \mathbf{p}$$. Раскройте скобки в $$(\mathbf{x} \cdot \mathbf{p})(\mathbf{y} \cdot \mathbf{p})$$, и получатся слагаемые вида $$x_i y_j\, p_i p_j$$.
 
 Когда $$i$$ и $$j$$ разные, случайные числа $$p_i$$ и $$p_j$$ независимы, и слагаемое в среднем равно нулю. Когда они совпадают, среднее $$p_i^2$$ равно $$1/k$$. Поэтому один столбец в среднем даёт $$\mathbf{x} \cdot \mathbf{y} / k$$, а $$k$$ столбцов вместе дают $$\mathbf{x} \cdot \mathbf{y}$$.
 
@@ -849,19 +783,13 @@ table(pd.DataFrame(rows, columns=["columns kept", "typical error of a cosine", "
 
 Янтарные точки — это 4000 случайных пар токенов, а малиновыми отмечены 300 самых близких. На диагонали лежат пары, которых проекция не изменила. Большинство пар почти перпендикулярны, и типичная ошибка у них $$1/\sqrt{k}$$, как и обещано.
 
-Хорошо это или плохо, зависит от того, какой косинус вам важен. При 256 столбцах ошибка равна 0,06. Косинус 0,30 на её фоне прекрасно виден, а два соседа с 0,13 и 0,12 легко поменяются местами.
+Хорошо это или плохо, зависит от того, какой косинус вам важен. При 256 столбцах ошибка равна 0,06. Косинус 0,30 на её фоне прекрасно виден, а два соседа с 0,13 и 0,12 легко поменяются местами. Это видно и по последней колонке таблицы: при 1024 столбцах ближайший сосед токена остаётся в первой пятёрке примерно в пяти случаях из шести, при 256 примерно в половине.
 
-Это видно и по последней колонке таблицы: при 1024 столбцах ближайший сосед токена остаётся в первой пятёрке примерно в пяти случаях из шести, при 256 примерно в половине.
-
-В 1984 году Уильям Джонсон и Йорам Линденштраус доказали, что подходящее *отображение*, то есть правило, которое переносит точки из одного пространства в другое, найдётся всегда<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Johnson, W. B., &amp; Lindenstrauss, J. (1984). Extensions of Lipschitz mappings into a Hilbert space. Contemporary Mathematics, 26, 189–206.">6</a>]</sup>. Возьмём $$N$$ точек и выберем ошибку $$\varepsilon$$ между 0 и 1, с которой готовы мириться.
-
-Точки можно перенести в $$k$$ измерений так, что квадрат расстояния между любыми двумя изменится не больше чем в $$1 \pm \varepsilon$$ раз, и вот сколько измерений для этого достаточно<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Dasgupta, S., &amp; Gupta, A. (2003). An elementary proof of a theorem of Johnson and Lindenstrauss. Random Structures &amp; Algorithms, 22(1), 60–65.">7</a>]</sup>:
+В 1984 году Уильям Джонсон и Йорам Линденштраус доказали, что ужать так можно любой набор точек<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Johnson, W. B., &amp; Lindenstrauss, J. (1984). Extensions of Lipschitz mappings into a Hilbert space. Contemporary Mathematics, 26, 189–206.">6</a>]</sup>. Возьмём $$N$$ точек и выберем ошибку $$\varepsilon$$ между 0 и 1, с которой готовы мириться. Точки можно перенести в $$k$$ измерений так, что квадрат расстояния между любыми двумя сохранится с точностью до множителя $$1 \pm \varepsilon$$, и вот сколько измерений для этого достаточно<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Dasgupta, S., &amp; Gupta, A. (2003). An elementary proof of a theorem of Johnson and Lindenstrauss. Random Structures &amp; Algorithms, 22(1), 60–65.">7</a>]</sup>:
 
 $$k \ge \frac{4 \ln N}{\varepsilon^2/2 - \varepsilon^3/3}$$
 
-Посмотрите, что входит в эту формулу. Число точек стоит под логарифмом, поэтому для 20 миллионов точек столбцов нужно всего в 1,7 раза больше, чем для 20 тысяч. Это посчитано в следующих строчках кода.
-
-А числа столбцов, с которого мы начинали, в формуле нет. Таблице с миллионом столбцов понадобилось бы не больше, чем нашей.
+Исходное число столбцов в формулу не входит: таблице с миллионом столбцов хватило бы того же, что и нашей. А число точек стоит под логарифмом, поэтому для 20 миллионов точек столбцов нужно всего в 1,7 раза больше, чем для 20 тысяч:
 
 ```python
 eps = 0.2
@@ -873,12 +801,12 @@ for N in [20_000, 20_000_000]:
 <pre class="tfs-printed" markdown="0"><code>    20,000 points, squared distances within 20%: k = 2,285
 20,000,000 points, squared distances within 20%: k = 3,880</code></pre>
 
-Выходит гораздо больше, чем 256 столбцов с нашего рисунка, потому что и обещает теорема больше. Она говорит о квадратах расстояний, и все 200 миллионов пар до единой должны одновременно уложиться в 20 %. Наша типичная ошибка косинуса оставляет место для невезучих пар.
+Для наших 20 тысяч точек выходит 2285 столбцов, гораздо больше, чем 256. Но и обещает теорема больше: в 20 % должны уложиться все 200 миллионов пар до единой, без скидки на невезучие.
 
 ## 7. Самая большая оценка внимания в GPT-2
 {: id="7-the-largest-attention-score-in-gpt-2"}
 
-Пора вернуть длину, которую мы выбросили в разделе 2. Самую тяжёлую работу скалярное произведение делает внутри [внимания](https://modelsofmind.com/glossary/self-attention/), и в GPT-2 длины из него никто не убирал.
+Пора вернуть длину, которую мы выбросили в разделе 2. Самую тяжёлую работу скалярное произведение делает внутри [внимания](https://modelsofmind.com/glossary/self-attention/), и в GPT-2 длины в этом произведении остаются.
 
 Во внимании каждый токен создаёт два вектора: *запрос* $$\mathbf{q}$$ говорит, что этот токен ищет, а *ключ* $$\mathbf{k}$$ говорит, что он предлагает. Насколько пристально один токен посмотрит на другой, решает оценка:
 
@@ -886,11 +814,9 @@ $$s = \frac{\mathbf{q} \cdot \mathbf{k}}{\sqrt{d}} = \frac{\lVert \mathbf{q} \rV
 
 Затем оценки одного запроса проходят через [softmax](https://modelsofmind.com/glossary/softmax/), который превращает их в доли, в сумме дающие 1. Если одна оценка больше другой на 1, её доля больше в $$e \approx 2{,}7$$ раза, а если на 10, то в 22 000 раз.
 
-Корень $$\sqrt{d}$$ пришёл из раздела 3. Пусть все $$d$$ чисел в запросе и в ключе случайны и каждое величиной около 1. Тогда длина обоих векторов около $$\sqrt{d}$$, их типичный косинус $$1/\sqrt{d}$$, а типичное скалярное произведение $$\sqrt{d} \cdot \sqrt{d} \cdot 1/\sqrt{d} = \sqrt{d}$$.
+Корень $$\sqrt{d}$$ пришёл из раздела 3. Пусть все $$d$$ чисел в запросе и в ключе случайны и каждое величиной около 1. Тогда длина обоих векторов около $$\sqrt{d}$$, их типичный косинус $$1/\sqrt{d}$$, а типичное скалярное произведение $$\sqrt{d} \cdot \sqrt{d} \cdot 1/\sqrt{d} = \sqrt{d}$$. Разделим на $$\sqrt{d}$$, и оно снова станет около 1, сколько бы ни было измерений. Ту же причину называют в сноске и авторы трансформера<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.">8</a>]</sup>.
 
-Разделим на $$\sqrt{d}$$, и оно снова станет около 1, сколько бы ни было измерений. Ту же причину называют в сноске и авторы трансформера<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.">8</a>]</sup>.
-
-После обучения запросы и ключи уже не случайны, так что оценки всё-таки растут. Докуда они могут дорасти, видно по второй записи формулы. Косинус не бывает больше 1, а длины бывают какими угодно.
+После обучения запросы и ключи уже не случайны, так что оценки всё-таки растут. По второй записи формулы видно, что потолка у них нет: косинус не поднимется выше 1, но длины бывают какими угодно.
 
 Найдём самую большую оценку, которую GPT-2 даёт на коротком тексте. Возьмём начало «Флатландии» (1884). Рассказывает её квадрат, который недавно узнал, что есть на свете третье измерение, и которому нелегко пришлось бы с остальными 4093.
 
@@ -979,54 +905,40 @@ this head looks mostly at the previous token in 98% of the cases</code></pre>
 
 <img class="tfs-output" src="/assets/posts/math/01/ru/output-04.png" alt="Самая большая оценка внимания у каждой головы на этом тексте. Слева направо 12 слоёв, в каждом по 12 точек, по одной на голову. Почти все оценки меньше 10, в первом слое одна доходит до 19. Малиновая точка в слое 5 поднялась до 42: здесь токен men смотрит на токен country" loading="lazy">
 
-Рекорд принадлежит голове 12 из слоя 5. В ней конец слова *countrymen* («соотечественники») оглядывается на своё начало. Косинус при этом всего 0,17, немногим больше случайного, который в 64 измерениях равен $$1/\sqrt{64} = 0{,}125$$.
+Рекорд принадлежит голове 12 из слоя 5. В ней конец слова *countrymen* («соотечественники») оглядывается на своё начало. Косинус при этом всего 0,17, немногим больше типичного случайного, который в 64 измерениях равен $$1/\sqrt{64} = 0{,}125$$. По углу эта пара не попала бы ни в один список близких соседей. Но у ключа длина 72, он намного длиннее остальных в таблице, и это поднимает оценку над всеми прочими.
 
-По углу эта пара не попала бы ни в один список близких соседей. Но у ключа длина 72, он намного длиннее остальных в таблице, и это поднимает оценку над всеми прочими.
-
-Сравните с лучшей оценкой среди других голов. В слое 1 токен смотрит на самого себя с косинусом 0,83, это угол всего в 34°, а оценка вдвое с лишним ниже рекордной, потому что оба вектора короткие.
-
-В GPT-2 ничего не сломано. У этой головы одна обязанность: смотреть на предыдущий токен. ([Ван и др., 2022](https://arxiv.org/abs/2211.00593) нашли её среди деталей схемы, которая разбирается с именами; у них она значится как 4.11, потому что счёт они ведут с нуля.)
-
-Чтобы голова отдала всё внимание одному токену, его оценка должна намного превзойти остальные. В отдельном прогоне, на отрывках по 1024 токена (длиннее GPT-2 не прочтёт), она переваливала за 100.
+У этой головы одна обязанность: смотреть на предыдущий токен, что она и делает на нашем тексте в 98 % случаев. Чтобы отдать ему всё внимание, она должна поставить ему оценку намного выше остальных.
 
 Беда начинается, когда оценки продолжают расти по ходу обучения. Обучение слегка подталкивает веса и смотрит, как отзовётся *потеря* (loss), число, которое говорит, насколько модель ошибается. Когда одна оценка ушла далеко вперёд, softmax отдаёт этому токену всё, лёгкий толчок ничего не меняет, и учиться голове не на чем.
 
-Толчок посильнее опасен. Когда запрос немного меняется, его оценка меняется на скалярное произведение этой поправки и ключа, поэтому чем длиннее ключ, тем больше скачок. При длинных ключах и запросах один шаг обучения может перебросить внимание головы с одного токена на другой, а вместе с ним подскочит и потеря.
+Толчок посильнее опасен. Если запрос сдвинулся, к скалярному произведению прибавится произведение этого сдвига и ключа, поэтому чем длиннее ключ, тем больше скачок. При длинных ключах и запросах один шаг обучения может перебросить внимание головы с одного токена на другой, а вместе с ним подскочит и потеря.
 
 ## 8. Как QK-Clip в Kimi K2 укорачивает запросы и ключи
 {: id="8-how-qk-clip-in-kimi-k2-shortens-queries-and-keys"}
 
-В июле 2025 года компания Moonshot AI опубликовала [технический отчёт о Kimi K2](https://arxiv.org/abs/2507.20534), модели с триллионом параметров, которую обучили на 15,5 триллиона токенов без единого скачка потери.
+В июле 2025 года компания Moonshot AI опубликовала [технический отчёт о Kimi K2](https://arxiv.org/abs/2507.20534), модели с триллионом параметров, которую обучили на 15,5 триллиона токенов без единого скачка потери. Обязана она этим *оптимизатору*, правилу, которое превращает ошибки модели в поправки к её весам. Его описание умещается на страницах 3 и 4: полстраницы формул и около десяти обозначений, с которыми вы, по мнению авторов, уже встречались.
 
-Стоит за этим *оптимизатор*, то есть правило, которое превращает ошибки модели в поправки к её весам. Описание его умещается на страницах 3 и 4: полстраницы формул и около десяти обозначений, с которыми вы, по мнению авторов, уже встречались.
-
-Если не встречались, вы пришли по адресу: ради этих двух страниц и задуман наш курс. Вот их сердцевина, а у каждой строки стоит номер урока, который её объясняет.
-
-В уроке 21 мы прочтём её сверху донизу. Янтарные строки вы можете прочесть уже сегодня.
+Если не встречались, вы пришли по адресу: ради этих двух страниц и задуман наш курс. Вот их сердцевина. У каждой строки стоит номер урока, который её объясняет, а янтарные вы можете прочесть уже сегодня.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/k2-page-light.png" width="760" alt="Сердцевина алгоритма обучения из отчёта о Kimi K2. Это шесть формул, и у каждой отмечен урок курса, который её объясняет. Импульс, урок 11. Шаг Ньютона–Шульца в оптимизаторе Muon, урок 12. Обновление весов с затуханием, урок 11. Янтарным выделен урок 1: самая большая оценка внимания у головы, множитель γ, который опускает её до потолка, и умножение весов запросов и ключей на квадратный корень из γ" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/k2-page-dark.png" width="760" alt="Сердцевина алгоритма обучения из отчёта о Kimi K2. Это шесть формул, и у каждой отмечен урок курса, который её объясняет. Импульс, урок 11. Шаг Ньютона–Шульца в оптимизаторе Muon, урок 12. Обновление весов с затуханием, урок 11. Янтарным выделен урок 1: самая большая оценка внимания у головы, множитель γ, который опускает её до потолка, и умножение весов запросов и ключей на квадратный корень из γ" loading="lazy">
 
-Янтарные строки занимаются оценками, которые всё растут и растут. Когда на пробу обучали модель поменьше, на 53 миллиарда параметров, с оптимизатором Muon, самая большая оценка внимания быстро перевалила за 1000.
-
-На такой высоте, пишет команда, потеря обычно подскакивает, а иногда обучение и вовсе разваливается. Поэтому они записали величину, за которой надо следить у каждой головы $$h$$:
+Янтарные строки занимаются оценками, которые всё растут и растут. Когда на пробу обучали модель поменьше, на 53 миллиарда параметров, с оптимизатором Muon, самая большая оценка внимания быстро перевалила за 1000. На такой высоте, пишет команда, потеря обычно подскакивает, а иногда обучение и вовсе разваливается. Поэтому они записали величину, за которой надо следить у каждой головы $$h$$:
 
 $$S^{h}_{\max} = \frac{1}{\sqrt{d}} \, \max_{\mathbf{X} \in B} \, \max_{i,j} \, \bigl[\mathbf{Q}^{h} \mathbf{K}^{h\top}\bigr]_{ij}$$
 
 <img class="tfs-figure tfs-light" src="/assets/posts/math/01/ru/attention-line-light.png" width="760" alt="Формула самой большой оценки внимания, разобранная на части. В таблице стоят оценки одной головы: строки отведены запросам токенов i, столбцы ключам токенов j, а каждая клетка равна скалярному произведению одного запроса и одного ключа. Клетки справа от диагонали пусты, потому что вперёд токен смотреть не может. Самая большая клетка выделена. Подписи объясняют каждую часть формулы: разделить на корень из d, перебрать все тексты X батча B, перебрать все пары токенов, оставить самую большую" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/math/01/ru/attention-line-dark.png" width="760" alt="Формула самой большой оценки внимания, разобранная на части. В таблице стоят оценки одной головы: строки отведены запросам токенов i, столбцы ключам токенов j, а каждая клетка равна скалярному произведению одного запроса и одного ключа. Клетки справа от диагонали пусты, потому что вперёд токен смотреть не может. Самая большая клетка выделена. Подписи объясняют каждую часть формулы: разделить на корень из d, перебрать все тексты X батча B, перебрать все пары токенов, оставить самую большую" loading="lazy">
 
-Вы её только что посчитали. $$\mathbf{Q}^h \mathbf{K}^{h\top}$$ — это таблица скалярных произведений всех запросов со всеми ключами в голове $$h$$, а $$[\;]_{ij}$$ выбирает из неё клетку для токенов $$i$$ и $$j$$.
+Вы её только что посчитали. $$\mathbf{Q}^h \mathbf{K}^{h\top}$$ — это таблица скалярных произведений всех запросов со всеми ключами в голове $$h$$, а $$[\;]_{ij}$$ обозначает её клетку для токенов $$i$$ и $$j$$. Внутренний максимум перебирает клетки одного текста $$\mathbf{X}$$, внешний перебирает тексты *батча* $$B$$, пачки, которую модель обрабатывает за один шаг. Наш `S_max` делал то же самое для батча из одного текста.
 
-Внутренний максимум перебирает пары токенов в одном тексте $$\mathbf{X}$$, а внешний перебирает тексты батча $$B$$, то есть пачки, которую модель обрабатывает за один шаг. Наш `S_max` делал то же самое для батча из одного текста.
-
-Что с этой величиной делать, говорят две следующие строки страницы. Если самая большая оценка выше потолка $$\tau$$, а команда поставила его на 100, вычисляем множитель $$\gamma$$, который опустит её до потолка, и укорачиваем запросы и ключи:
+Что с этой величиной делать, говорят две следующие строки страницы. Команда выбрала потолок $$\tau = 100$$. Если самая большая оценка выше, вычисляем множитель $$\gamma$$, который опустит её до потолка, и укорачиваем запросы и ключи:
 
 $$\begin{aligned} \gamma &= \frac{\tau}{S^{h}_{\max}} \\ \mathbf{W}_q &\leftarrow \sqrt{\gamma}\, \mathbf{W}_q, \quad \mathbf{W}_k \leftarrow \sqrt{\gamma}\, \mathbf{W}_k \end{aligned}$$
 
 $$\mathbf{W}_q$$ и $$\mathbf{W}_k$$ — таблицы весов, из которых получаются запросы и ключи, а стрелка означает «заменить на». Пусть самая большая оценка равна 400. Тогда $$\gamma = 1/4$$, а $$\sqrt{\gamma} = 1/2$$. Каждый запрос и каждый ключ этой головы станет вдвое короче, каждая оценка вчетверо меньше, и самая большая опустится до 100.
 
-Авторы назвали это QK-Clip. Все углы остаются прежними, меняются только длины.
+Авторы назвали это QK-Clip. Все углы остаются прежними, меняются только длины. Проверим на рекордсмене из GPT-2, только потолок поставим пониже, на 20:
 
 ```python
 tau = 20.0  # this text never gets to 100, so we set the cap lower
@@ -1042,17 +954,13 @@ print(f"cosine before {cosine(q[i], k[j]):.4f}, "
 <pre class="tfs-printed" markdown="0"><code>largest score 41.9, gamma 0.477, after the clip 20.0
 cosine before 0.1710, after 0.1710</code></pre>
 
-Так правило выглядит для обычного внимания. В Kimi K2 одна часть каждого ключа общая для всех голов, и укоротить её ради одной головы нельзя.
+Так правило выглядит для обычного внимания. В самой Kimi K2 оно чуть сложнее, потому что часть каждого ключа там общая для всех голов.
 
-Поэтому та часть запроса, которая с ней встречается, берёт на себя весь множитель $$\gamma$$, и углы там всё же немного сдвигаются. К этому мы вернёмся в уроке 21.
+Удержать длины можно и по-другому. Qwen3, от которой нам достались понедельник и вторник, ещё до перемножения приводит каждый запрос и каждый ключ к одной длине, а потом применяет множители, выученные при обучении.
 
-Удержать длины можно и по-другому. Qwen3, от которой нам достались понедельник и вторник, делит каждый запрос и каждый ключ на его общий размер ещё до того, как их перемножить, а потом применяет множители, выученные при обучении.
+Остальные строки страницы работают с целыми таблицами чисел: весами $$\mathbf{W}$$, накопленной суммой $$\mathbf{M}$$ и шагом $$\mathbf{O}$$. Перемножать такие таблицы мы научимся в уроке 2, и это тысячи сегодняшних скалярных произведений разом.
 
-Остальные строки страницы работают с целыми таблицами чисел: весами $$\mathbf{W}$$, накопленной суммой $$\mathbf{M}$$ и шагом $$\mathbf{O}$$. Урок 2 посвящён тому, как такие таблицы перемножать, а это тысячи сегодняшних скалярных произведений разом.
-
-А что же 0,7 в вашем коде? Наведайтесь к ним на этой неделе. Возьмите тысячу случайных пар из собственных данных и посмотрите, какие косинусы им даёт ваша модель.
-
-Потом возьмите пятьдесят пар, которые похожими считаете вы сами. Если 0,7 лежит между двумя группами, оставьте этот порог в покое: теперь вы знаете, что он там делает.
+А что же порог 0,7 в вашем коде? Проверьте его на этой неделе. Возьмите тысячу случайных пар из собственных данных и посмотрите, какие косинусы им даёт ваша модель. Потом возьмите пятьдесят пар, которые похожими считаете вы сами. Если 0,7 лежит между двумя группами, оставьте порог в покое: теперь вы знаете, что он там делает. Если нет, вы знаете, куда его передвинуть.
 
 ## Источники
 {: id="references"}
