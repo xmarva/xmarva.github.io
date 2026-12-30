@@ -5,6 +5,7 @@ permalink: /es/about/
 seo_title: Sobre el blog
 full_title: Sobre el blog Models of Mind
 seo_description: "Cómo ven, deciden y entienden las personas y las máquinas. El blog de Eva Koroleva, con modelos hechos desde cero, código abierto y tres cursos gratuitos."
+film: "Una nube de partículas se convierte en una neurona, una red neuronal, un paisaje de energía libre y un cerebro, y al final en el logo del blog"
 # the questions of _pages/about.md in the same order; their posts are taken from there
 questions:
   - ¿Es la mente una computadora?
@@ -22,6 +23,8 @@ questions:
 # Sobre Models of Mind
 
 «Modelo de la mente» es una expresión con doble fondo. En psicología se llama así a una teoría de cómo las personas ven, recuerdan y deciden; en machine learning, a una red que lee, mira y escucha y que nadie entiende del todo, ni siquiera quienes la construyeron. Este blog trata de las dos cosas, porque cada una ha empezado a explicar la otra.
+
+{% include about_film.liquid %}
 
 Los modelos de lenguaje [predicen lo que harán las áreas del lenguaje del cerebro](/blog/2026/brain-and-ai-models/) mejor que cualquier modelo que los neurocientíficos hayan armado a mano. Para imitar una sola [neurona de la corteza](/blog/2026/cognitive-science-02-biological-neuron/), y eso que era simulada, hizo falta una red de siete capas. Y un modelo de visión al que se le pregunta por [letras muy juntas](/blog/2026/cognitive-science-05-attention-binding/) le pone a una el color de su vecina, el mismo error que cometemos las personas cuando las letras pasan en un destello.
 
