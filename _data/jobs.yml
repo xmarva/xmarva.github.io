@@ -1,0 +1,8 @@
+# What all the open jobs share (_pages/jobs.md and _layouts/job.liquid). The jobs themselves are in _pages/jobs/.
+terms: [Full time, Remote, "United States, European Union, Latin America"]
+# the countries of the terms by name, for Google's job search
+countries:
+  [United States, Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden, Argentina, Bolivia, Brazil, Chile, Colombia, Costa Rica, Dominican Republic, Ecuador, El Salvador, Guatemala, Honduras, Mexico, Panama, Paraguay, Peru, Uruguay]
+address: eva@evakoroleva.com
+# the public key of Turnstile, the captcha of Cloudflare; its other half is the secret TURNSTILE_SECRET of the Worker
+captcha: "0x4AAAAAAHKLOh5hfjxsVvoe"

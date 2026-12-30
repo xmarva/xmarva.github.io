@@ -85,6 +85,7 @@
           <ul aria-labelledby="footer-blog">
             <li><a href="{{ '/about/' | relative_url }}">{% if lang == 'ru' %}О чём Models of Mind{% elsif lang == 'es' %}Sobre Models of Mind{% else %}About Models of Mind{% endif %}</a></li>
             <li><a href="{{ '/contact/' | relative_url }}">{% if lang == 'ru' %}Написать автору{% elsif lang == 'es' %}Escribir a la autora{% else %}Contact{% endif %}</a></li>
+            <li><a href="{{ '/jobs/' | relative_url }}">{% if lang == 'ru' %}Вакансии{% elsif lang == 'es' %}Empleo{% else %}Jobs{% endif %}</a></li>
             {% if site.newsletter.enabled and w.newsletter %}<li><a href="{{ '/newsletter/' | relative_url }}">{{ w.newsletter.menu }}</a></li>{% endif %}
             <li><a href="{{ '/glossary/' | relative_url }}">{{ w.glossary.title }}</a></li>
             <li><a href="{{ '/tools/kv-cache-calculator/' | relative_url }}">{% if lang == 'ru' %}Калькулятор KV-кэша{% elsif lang == 'es' %}Calculadora de caché KV{% else %}KV cache calculator{% endif %}</a></li>

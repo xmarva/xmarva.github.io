@@ -40,4 +40,6 @@ Si prefiere ir en orden, empiece por los [cursos gratuitos](/teaching/). Dos tra
 
 Soy [Eva Koroleva](https://evakoroleva.com/es/), ingeniera de machine learning y científica cognitiva. En [Koroleva Lab](https://korolevalab.com/es/) hago herramientas prácticas con IA para el trading y la ciberseguridad.
 
+Si quiere trabajar conmigo en este blog, vea los [puestos abiertos](/jobs/).
+
 </div>

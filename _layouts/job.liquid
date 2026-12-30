@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{% comment %}
+  An open job (_pages/jobs/<name>.md), in English only. The page's front matter holds
+    title     the name of the job, as people search for it
+    lead      the first paragraph, which also stands in the list on /jobs/
+    order     its place in that list
+    posted    the day it came out
+    until     optional: the last day for applications
+    pay       optional: the salary or its range in words, next to the other terms
+    ask       the question in the form
+  and its text the rest: what the work is really like, what the person will do and what they bring. The terms that all jobs share are in _data/jobs.yml, the form in _includes/apply.liquid, the
+  styles in _sass/_jobs.scss. When the job is taken, remove the file: Google does not allow jobs that are no longer
+  open. The markup at the end is for Google's job search.
+{% endcomment %}
+{% include job_counts.liquid %}
+{% assign lead = page.lead | replace: '%all%', lessons_all %}
+
+<article class="job">
+  <p class="job-path"><a href="{{ '/jobs/' | relative_url }}">Jobs</a></p>
+  <h1>{{ page.title }}</h1>
+  <p class="job-lead">{{ lead }}</p>
+  <p class="job-terms">{% for term in site.data.jobs.terms %}<span>{{ term }}</span>{% endfor %}{% if page.pay %}<span>{{ page.pay }}</span>{% endif %}</p>
+  <p class="job-go"><a class="course-button" href="#apply">Apply</a></p>
+
+  {{ content }}
+
+  {% include apply.liquid %}
+</article>
+
+{% capture described %}<p>{{ lead }}</p><p>{{ site.data.jobs.terms | join: '. ' }}.{% if page.pay %} {{ page.pay }}.{% endif %}</p>{{ content }}{% endcapture %}
+{% capture own_site %}href="{{ site.url }}/{% endcapture %}
+<script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "JobPosting", "title": {{ page.title | jsonify }}, "url": {{ page.url | absolute_url | jsonify }},
+   "description": {{ described | replace: 'href="/', own_site | strip | jsonify }},
+   "identifier": {"@type": "PropertyValue", "name": {{ site.title | jsonify }}, "value": {{ page.url | jsonify }}},
+   "datePosted": {{ page.posted | date: '%Y-%m-%d' | jsonify }},{% if page.until %} "validThrough": {{ page.until | date: '%Y-%m-%d' | jsonify }},{% endif %} "directApply": true,
+   "employmentType": "FULL_TIME", "jobLocationType": "TELECOMMUTE",
+   "applicantLocationRequirements": [{% for country in site.data.jobs.countries %}{"@type": "Country", "name": {{ country | jsonify }}}{% unless forloop.last %}, {% endunless %}{% endfor %}],
+   "hiringOrganization": {"@type": "Organization", "name": {{ site.title | jsonify }}, "sameAs": {{ '/' | absolute_url | jsonify }}, "logo": {{ '/assets/img/apple-touch-icon.png' | absolute_url | jsonify }}}}
+</script>

@@ -1,0 +1,6 @@
+{%- comment -%}
+  lessons_all, the lessons of all the courses, for the jobs (_layouts/job.liquid and _pages/jobs.md). A job writes the
+  number as %all%, so that it grows with the courses.
+{%- endcomment -%}
+{%- assign lessons_all = 0 -%}
+{%- for course in site.data.courses -%}{%- if course.show -%}{%- assign lessons_all = lessons_all | plus: course.lessons.size -%}{%- endif -%}{%- endfor -%}
