@@ -248,6 +248,7 @@ dropdown_menu: true
 include: ["_pages", ".assetsignore", "_redirects"] # the last two are read by Cloudflare
 exclude:
   - bin/
+  - docs/
   - CONTRIBUTING.md
   - CUSTOMIZE.md
   - Dockerfile
