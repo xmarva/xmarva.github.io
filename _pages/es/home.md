@@ -3,7 +3,7 @@ layout: default
 permalink: /es/
 title: blog
 full_title: Models of Mind · Eva Koroleva sobre machine learning y la mente
-seo_description: "El blog de Eva Koroleva sobre modelos de lenguaje, Transformers y ciencia cognitiva. Artículos largos con experimentos y código, y tres cursos gratuitos."
+seo_description: "El blog de Eva Koroleva sobre modelos de lenguaje, Transformers y ciencia cognitiva. Artículos largos con experimentos y código, y cuatro cursos gratuitos."
 ---
 
 {% comment %}

@@ -4,7 +4,7 @@ title: about
 permalink: /about/
 seo_title: About the blog
 full_title: About Models of Mind
-seo_description: "Models of Mind asks how people and machines see, decide and understand, with models written from scratch, open code and three free courses."
+seo_description: "Models of Mind asks how people and machines see, decide and understand, with models written from scratch, open code and four free courses."
 film: "A cloud of particles turns into a neuron, a neural network, a free energy landscape and a brain, and then into the blog's logo"
 nav: true
 nav_order: 10
@@ -52,7 +52,7 @@ Who in AI doesn't secretly hope to solve the problem of consciousness? I do too.
 {% for q in page.questions %}<li><a href="{{ q.url | relative_url }}"><span class="about-picture">{% include cover_img.liquid src=q.cover plate=true lazy=true %}</span>{{ q.ask }}</a></li>
 {% endfor %}</ul>
 
-To take it all in order, start with the [free courses](/teaching/): two on Transformers and one on cognitive science, every lesson a notebook you can run yourself.
+To take it all in order, start with the [free courses](/teaching/): two on Transformers, one on cognitive science and one on the mathematics behind it all, every lesson a notebook you can run yourself.
 
 I'm [Eva Koroleva](https://evakoroleva.com/), a machine learning engineer and cognitive scientist. At [Koroleva Lab](https://korolevalab.com/) I work on practical AI tools for trading and cybersecurity.
 

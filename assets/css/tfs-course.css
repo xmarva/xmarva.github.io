@@ -1,4 +1,4 @@
-/* Lessons of "Transformers: from scratch to production" on blog.korolevalab.com, exported by tools/export_post.py.
+/* Lessons of "Transformers: from scratch to production" on modelsofmind.com, exported by tools/export_post.py.
    Copied to the site as assets/css/tfs-course.css; edit it here. */
 
 /* figures from the course repository come in a light and a dark version; show the one of the site's theme */
@@ -144,4 +144,306 @@ html[data-theme="dark"] figure.tfs-audio-spec img {
 figure.tfs-audio-spec audio {
   display: block;
   margin-top: 0.6rem;
+}
+
+/* pictures to try: a figure with sliders, <lesson>/play/<name>.html */
+figure.tfs-play {
+  --play-data: #c27a0e;
+  --play-enc: #0f8c7e;
+  --play-att: #6a55d8;
+  --play-hot: #d23f57;
+  margin: 1.75rem 0;
+  padding: 1.2rem 1.3rem 1.1rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 10px;
+}
+
+html[data-theme="dark"] figure.tfs-play {
+  --play-data: #f0b04a;
+  --play-enc: #3cc2b0;
+  --play-att: #9c8cf5;
+  --play-hot: #f2667c;
+}
+
+.tfs-play .tfs-play-title {
+  margin: 0 0 0.8rem;
+  font-weight: 600;
+}
+
+.tfs-play svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tfs-play svg text {
+  font-size: 12px;
+  fill: var(--global-text-color-light);
+}
+
+.tfs-play .axis {
+  stroke: var(--global-divider-color);
+  stroke-width: 1;
+  fill: none;
+}
+
+.tfs-play dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.tfs-play dt {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--global-text-color-light);
+}
+
+.tfs-play dd {
+  margin: 0;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tfs-play dd span {
+  color: inherit;
+}
+
+.tfs-play .hot dd,
+.tfs-play label b {
+  color: var(--play-hot);
+}
+
+.tfs-play label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.9rem 0 0;
+}
+
+.tfs-play label span {
+  flex: none;
+  min-width: 7.5rem;
+}
+
+.tfs-play label b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tfs-play input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--play-hot);
+}
+
+.tfs-play figcaption {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--global-text-color-light);
+}
+
+.tfs-stretch-planes {
+  display: grid;
+  grid-template-columns: 224fr 324fr;
+  gap: 1.25rem;
+}
+
+.tfs-stretch .a,
+.tfs-stretch .b,
+.tfs-stretch .u {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.tfs-stretch .a {
+  stroke: var(--play-data);
+}
+
+.tfs-stretch .b {
+  stroke: var(--play-enc);
+}
+
+.tfs-stretch .u {
+  stroke: var(--play-att);
+}
+
+.tfs-stretch .arc {
+  fill: none;
+  stroke: var(--play-hot);
+  stroke-width: 1.8;
+}
+
+.tfs-stretch svg .a-name {
+  fill: var(--play-data);
+  font-weight: 600;
+}
+
+.tfs-stretch svg .b-name {
+  fill: var(--play-enc);
+  font-weight: 600;
+}
+
+.tfs-stretch svg .u-name {
+  fill: var(--play-att);
+  font-weight: 600;
+}
+
+.tfs-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+}
+
+.tfs-modes button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  background: none;
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tfs-modes button[aria-pressed="true"] {
+  border-color: var(--play-hot);
+  color: var(--play-hot);
+  font-weight: 600;
+}
+
+.tfs-modes button:focus-visible {
+  outline: 2px solid var(--play-hot);
+  outline-offset: 2px;
+}
+
+.tfs-readings-board {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.tfs-readings-board dl {
+  grid-template-columns: 1fr;
+  margin: 0;
+}
+
+.tfs-readings-board dd {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.tfs-readings-board .sum {
+  min-height: 2.8em;
+}
+
+.tfs-readings rect {
+  fill: none;
+  stroke: var(--global-divider-color);
+  stroke-width: 1.4;
+}
+
+.tfs-readings svg text {
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--global-text-color);
+}
+
+.tfs-readings svg .taste {
+  font-size: 13px;
+  font-weight: 400;
+  fill: var(--global-text-color-light);
+}
+
+.tfs-readings .empty rect {
+  stroke-dasharray: 3 3;
+}
+
+.tfs-readings .on.viewers rect {
+  fill: var(--play-data);
+  stroke: var(--play-data);
+}
+
+.tfs-readings .on.films rect {
+  fill: var(--play-enc);
+  stroke: var(--play-enc);
+}
+
+.tfs-readings .on.answer rect {
+  fill: var(--play-hot);
+  stroke: var(--play-hot);
+}
+
+.tfs-readings svg .on text {
+  font-weight: 600;
+  fill: var(--global-bg-color);
+}
+
+@media (max-width: 575px) {
+  figure.tfs-play {
+    padding: 1rem 0.9rem;
+  }
+
+  .tfs-play dl {
+    gap: 0.5rem;
+  }
+
+  .tfs-stretch-planes {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .tfs-stretch-planes svg:first-child {
+    max-width: 14.5rem;
+  }
+
+  .tfs-readings-board {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .tfs-modes button {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.9rem;
+  }
+
+  .tfs-play dt {
+    font-size: 0.78rem;
+  }
+}
+
+/* a film in a box. Its ground is a shade off the page's, the blending makes them one */
+figure.tfs-film {
+  text-align: center;
+}
+
+figure.tfs-film video {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto;
+  mix-blend-mode: darken;
+}
+
+html[data-theme="dark"] figure.tfs-film video {
+  mix-blend-mode: lighten;
+}
+
+figure.tfs-film .tfs-modes {
+  justify-content: center;
+  margin: 0.6rem 0 0;
+}
+
+@media (max-width: 575.98px) {
+  figure.tfs-film video {
+    width: calc(100% + 2.2rem);
+    max-width: none;
+    margin: -0.6rem -1.1rem 0;
+  }
 }
