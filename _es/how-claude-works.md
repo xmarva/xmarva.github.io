@@ -5,7 +5,7 @@ permalink: /es/blog/2026/how-claude-works/
 title: "Cómo funciona Claude y por qué es tan inteligente"
 date: 2026-12-30 00:00:00
 last_updated: 2026-12-30
-description: "Entre una pregunta y su respuesta, unos investigadores encontraron dentro de Claude una palabra que nadie había escrito y la cambiaron por otra. Qué dicen ese experimento y una docena parecida sobre cómo el modelo planea, piensa, recuerda y trabaja durante horas"
+description: "Entre la pregunta y la respuesta, los investigadores encontraron dentro de Claude una palabra que nadie había escrito y la cambiaron por otra. De dónde saca el modelo su inteligencia, por qué inventa y para qué necesita un borrador"
 seo_description: "Cómo funciona Claude por dentro: predicción de tokens, un espacio de trabajo de palabras calladas, planes, razonamiento por escrito, agentes y límites."
 tags: [claude, llm, interpretability, ai, cognitive-science, agents]
 categories: [machine-learning, cognitive-science]
@@ -20,350 +20,354 @@ toc:
 <aside class="tldr" markdown="1">
 <p class="tldr-label">En pocas palabras</p>
 
-Claude se entrena para continuar textos, un trocito cada vez, y para hacerlo bien tiene que entender de qué tratan. De camino a la respuesta da pasos que no escribe. Los investigadores ya saben leer algunos de esos pasos como palabras, cambiar una por otra y ver cómo cambia la respuesta.
+A Claude lo entrenaron para adivinar el siguiente trocito de texto. Para adivinar bien hay que saber mucho, y para contestar una pregunta que nadie ha hecho antes, además hay que juntar lo que se sabe.
 
-Esos pasos comparten un pequeño espacio de trabajo, donde caben un par de docenas de palabras a la vez, y cualquier parte posterior de la red puede usar lo que hay allí.
+Para eso tiene dentro un lugar estrecho donde caben a la vez un par de docenas de palabras que nadie ha pronunciado. Los investigadores han aprendido a leerlas y a cambiarlas, y cuando cambian una, cambia la respuesta.
 
-El resto del entrenamiento convierte al predictor de texto en un personaje con un oficio, el razonamiento por escrito le da a ese espacio pequeño una hoja de papel, y las herramientas le permiten actuar y comprobar su trabajo durante horas.
-
-Aun así, Claude inventa datos, describe mal sus propios métodos y juzga peor que un experto cuando nada le indica si va por buen camino.
+El entrenamiento decide qué palabras llegan allí. El borrador ayuda cuando la cabeza no alcanza, y las herramientas traen noticias de fuera. Aun así, Claude inventa datos, cuenta mal cómo ha hecho una suma y juzga peor que un experto donde no tiene con qué comprobarse.
 
 <div class="stats">
-<div class="stat"><span class="stat-value">8 → 6</span><span class="stat-label">la respuesta de Claude sobre las patas del «animal que teje telarañas» cuando su araña callada se cambió por una hormiga</span></div>
-<div class="stat"><span class="stat-value">≤ 10%</span><span class="stat-label">de la actividad interna del modelo pertenece al espacio de trabajo del que depende su razonamiento</span></div>
+<div class="stat"><span class="stat-value">8 → 6</span><span class="stat-label">así cambió la respuesta sobre las patas del «animal que teje telarañas» cuando la araña que Claude tenía dentro se cambió por una hormiga</span></div>
+<div class="stat"><span class="stat-value">≤ 10%</span><span class="stat-label">de la actividad interna del modelo corresponde a las palabras sin las que fracasa en las preguntas de dos pasos</span></div>
 <div class="stat"><span class="stat-value">4 min → 12 h</span><span class="stat-label">de trabajo humano en las tareas que Claude termina la mitad de las veces, de marzo de 2024 a febrero de 2026</span></div>
 </div>
 
 </aside>
 
-Pregúntele a un modelo de lenguaje cuántas patas tiene el animal que teje telarañas y dirá que ocho.
+¿Cuántas patas tiene el animal que teje telarañas? Ocho, dirá usted. Claude dirá lo mismo.
 
-Ahora vuelva a leer la pregunta. La palabra *araña* no aparece. Usted no la escribió, y el modelo tampoco.
+Ahora vuelva a leer la pregunta. En ella no hay ninguna araña. Yo no la nombré, pero usted pensó en ella, porque de otro modo no habría tenido a quién contarle las patas.
 
-En julio de 2026 un equipo de Anthropic miró dentro de Claude entre esa pregunta y su respuesta, y encontró allí la araña: un patrón de actividad que corresponde a la palabra *spider*, «araña», a mitad de la red, a punto de convertirse en un ocho.
+¿Pensó en ella Claude? En el verano de 2026 un equipo de Anthropic miró dentro del modelo en el momento en que la pregunta ya está leída y la respuesta todavía no existe, y encontró la araña. Nadie había escrito la palabra *spider*, «araña», pero el modelo la tenía preparada, y un poco más tarde salía de ella un ocho.
 
-La quitaron, pusieron una hormiga en su lugar, no tocaron nada más y dejaron que el modelo terminara. Claude respondió que seis<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+Entonces sacaron la araña, pusieron una hormiga en su lugar, no tocaron nada más y dejaron que el modelo terminara. Claude respondió que seis<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/swap-light.png" width="760" alt="Dos pasadas de Claude por la misma pregunta, cuántas patas tiene el animal que teje telarañas. En la primera aparece en las capas intermedias la palabra callada spider, araña, y la respuesta es 8. En la segunda los investigadores ponen ant, hormiga, en el mismo lugar, y la respuesta pasa a ser 6" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/swap-dark.png" width="760" alt="Dos pasadas de Claude por la misma pregunta, cuántas patas tiene el animal que teje telarañas. En la primera aparece en las capas intermedias la palabra callada spider, araña, y la respuesta es 8. En la segunda los investigadores ponen ant, hormiga, en el mismo lugar, y la respuesta pasa a ser 6" loading="lazy">
 
-Una tabla de resultados dice que un modelo acierta. Este experimento muestra de qué estaba hecho un acierto concreto: un paso que el modelo dio, se guardó para sí y después utilizó.
+De los chatbots se suele decir que solo adivinan la palabra siguiente.
 
-La objeción habitual, que un chatbot «solo predice la palabra siguiente», describe bien el último milímetro del proceso. De la araña no dice nada.
+Es la pura verdad, y explica tanto como la frase «un pianista solo aprieta teclas». Las aprieta, claro. Lo que uno quisiera saber es cómo sabe cuáles.
 
-Por eso este artículo sigue una pregunta a través de Claude, desde el primer token hasta un trabajo que dura un día, y en cada parada mira qué añade esa parada a su inteligencia.
-
-Una advertencia antes de empezar. Anthropic no publica el tamaño de Claude, ni su arquitectura, ni su receta de entrenamiento.
-
-Lo que sigue sale de sus artículos científicos, del informe de 276 páginas que acompañó a los últimos modelos y de evaluadores externos. Donde Claude está cerrado, repetí el experimento con un modelo abierto pequeño, y lo indico cada vez.
+A Claude por dentro no dejan entrar a extraños, y Anthropic no revela su tamaño ni su receta de entrenamiento. Lo que se sabe viene de la propia Anthropic y de evaluadores externos, y parte de los experimentos la repetí con Qwen, un modelo abierto pequeño.
 
 ## Claude predice el token siguiente, y para eso hace falta saber mucho
 {: id="claude-predicts-the-next-token-and-that-takes-knowledge"}
 
-El texto entra en Claude cortado en *tokens*, trozos de palabras de una lista fija. Cada token se convierte en una larga fila de números, y las filas suben por una pila de capas.
+Claude es una red neuronal, y el texto entra en ella cortado en *tokens*, trozos de palabras de una lista fija. Cada trozo se convierte en una larga fila de números y sube por las *capas*, escalones de cálculo iguales entre sí, como por los pisos de un edificio.
 
-En cada capa, cada fila mira hacia las anteriores, toma de ellas lo que necesita y se añade algo a sí misma; esa mirada hacia atrás se llama *atención*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Vaswani, A. et al. (2017). Attention Is All You Need. arXiv:1706.03762">2</a>]</sup>.
+En cada piso mira hacia los trozos que están antes en el texto, toma de ellos lo que necesita y lo añade a lo suyo. Esa mirada se llama *atención*<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Referencia 2: Vaswani, A. et al. (2017). Attention Is All You Need. arXiv:1706.03762">2</a>]</sup>.
 
-Tras la última capa, la última fila se convierte en una probabilidad para cada token de la lista. Se sortea uno, se añade al final del texto y todo vuelve a empezar.
+Arriba, cada token de la lista recibe una probabilidad. Se sortea uno, se pega al final del texto y todo empieza de nuevo. Ese es todo el juego: adivinar el trocito siguiente.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/loop-light.png" width="760" alt="Cómo escribe un modelo de lenguaje. El texto se corta en tokens, los tokens atraviesan una pila de capas y la última da una probabilidad a cada token del vocabulario. Las cinco continuaciones más probables de «The language spoken in the country where the Amazon River ends is» en Qwen3-4B son Portuguese 0.86, Spanish 0.11, a 0.01, the 0.01, French 0.00" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/loop-dark.png" width="760" alt="Cómo escribe un modelo de lenguaje. El texto se corta en tokens, los tokens atraviesan una pila de capas y la última da una probabilidad a cada token del vocabulario. Las cinco continuaciones más probables de «The language spoken in the country where the Amazon River ends is» en Qwen3-4B son Portuguese 0.86, Spanish 0.11, a 0.01, the 0.01, French 0.00" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/loop-light.png" width="760" alt="Cómo escribe un modelo de lenguaje. El texto se corta en tokens, los tokens atraviesan una pila de capas y la última da una probabilidad a cada token del vocabulario. Las cinco continuaciones más probables de «The language spoken in the country where the Amazon River ends is» en Qwen3-4B son Portuguese 85,9%, Spanish 11,1%, a 0,9%, the 0,6%, French 0,3%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/loop-dark.png" width="760" alt="Cómo escribe un modelo de lenguaje. El texto se corta en tokens, los tokens atraviesan una pila de capas y la última da una probabilidad a cada token del vocabulario. Las cinco continuaciones más probables de «The language spoken in the country where the Amazon River ends is» en Qwen3-4B son Portuguese 85,9%, Spanish 11,1%, a 0,9%, the 0,6%, French 0,3%" loading="lazy">
 
-Ese es todo el mecanismo de escritura. Es una forma extraña de redactar un ensayo, y en ella no se mencionan la verdad, las arañas ni las ganas de ayudar. Todo eso tiene que salir de lo difícil que es el juego de adivinar.
+Así escribe Claude todo, desde un poema hasta la carta para el dueño de su piso. Las reglas no dicen nada de la verdad, ni de las arañas, ni de las ganas de ayudar, y todo eso solo puede salir del propio juego.
 
-En 1951 Claude Shannon, el fundador de la teoría de la información, pidió a varias personas que adivinaran un texto desconocido letra por letra, para medir hasta qué punto es predecible el inglés<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Shannon, C. E. (1951). Prediction and Entropy of Printed English. Bell System Technical Journal. doi.org">3</a>]</sup>. A la gente se le da bien, porque sabe cosas: ortografía, gramática, qué suele pasar después de que alguien abre una puerta.
+En 1951 Claude Shannon, el fundador de la teoría de la información, pidió a varias personas que adivinaran un texto desconocido letra por letra<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Referencia 3: Shannon, C. E. (1951). Prediction and Entropy of Printed English. Bell System Technical Journal. doi.org">3</a>]</sup>. A la gente se le da bien porque sabe muchas cosas: cómo se escriben las palabras, cómo se construyen las frases, qué suele pasar después de que una puerta cruje de noche.
 
-Un modelo que debe adivinar cómo termina «el número de patas del animal que teje telarañas es» necesita algo de zoología. Para la última línea de una demostración necesita matemáticas, y para acertar lo que escribirá un cliente ofendido necesita una idea de lo que es ofenderse.
+Pruebe usted. Para terminar «el número de patas del animal que teje telarañas es» hace falta algo de zoología.
 
-Durante el *preentrenamiento* la red juega a esto con una cantidad enorme de texto. Después de cada intento se ajustan un poco sus pesos, los miles de millones de números que la definen, para que el token correcto sea algo más probable la próxima vez.
+La última línea de una demostración pide matemáticas. Y para adivinar qué escribirá un cliente ofendido hay que tener una idea de lo que es ofenderse.
 
-El resultado fue más regular de lo que nadie esperaba: si la red, los datos y el cálculo crecen juntos, el error baja por una curva suave<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Kaplan, J. et al. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361">4</a>, <a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Hoffmann, J. et al. (2022). Training Compute-Optimal Large Language Models. arXiv:2203.15556">5</a>]</sup>.
+Durante el *preentrenamiento* la red juega a esto con una cantidad enorme de texto. Después de cada intento se retocan un poco sus pesos, los miles de millones de números de los que está hecha, para que la próxima vez el token correcto sea más probable.
 
-Por el camino aparecieron capacidades que nadie había entrenado. GPT-3 aprendía una tarea nueva con unos pocos ejemplos en la instrucción, sin ningún cambio en sus pesos<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Brown, T. B. et al. (2020). Language Models are Few-Shot Learners. arXiv:2005.14165">6</a>]</sup>.
+Cuanto mayores son la red, el texto y el cálculo, menos se equivoca, y el error baja con tanta regularidad que se puede predecir de antemano<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Referencia 4: Kaplan, J. et al. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361">4</a>, <a href="#ref-5" id="cite-5" data-ref="5" aria-label="Referencia 5: Hoffmann, J. et al. (2022). Training Compute-Optimal Large Language Models. arXiv:2203.15556">5</a>]</sup>.
 
-Durante años la explicación terminaba aquí, encogiéndose de hombros. La red sabe cosas, el conocimiento está en algún lugar de los pesos y nadie puede decir qué ocurre entre la pregunta y la respuesta. Ahora se puede decir una parte.
+De paso, la red aprendió algo que nadie le había pedido. A GPT-3 le bastaban unos pocos ejemplos dentro de la misma petición para captar una tarea nueva<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Referencia 6: Brown, T. B. et al. (2020). Language Models are Few-Shot Learners. arXiv:2005.14165">6</a>]</sup>.
+
+Durante años el relato se cortaba en este punto. La red sabe cosas, las guarda en algún lugar de los pesos, y qué ocurre entre la pregunta y la respuesta nadie sabía decirlo. Habíamos construido un interlocutor y no teníamos idea de en qué se ocupaba mientras callaba.
 
 ## La respuesta pasa por palabras que nadie escribió
 {: id="the-answer-passes-through-words-nobody-typed"}
 
-La primera imagen nítida llegó en marzo de 2025. Los investigadores de Anthropic dieron a Claude 3.5 Haiku la frase «la capital del estado donde está Dallas es» y siguieron los patrones internos que llevaban a la respuesta, Austin.
+La araña no fue la primera en caer. En marzo de 2025 los investigadores de Anthropic dieron a Claude 3.5 Haiku la frase «la capital del estado donde está Dallas es» y siguieron el rastro de la respuesta, Austin.
 
-En medio encontraron un grupo de patrones que representa Texas. Cambiaron Texas por California y el modelo dijo Sacramento<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>. Un modelo que solo hubiera memorizado la pareja «Dallas, Austin» no tendría ningún Texas que cambiar.
+Lo que siguieron fueron patrones de actividad. Por la red corren números todo el tiempo, y algunas de sus combinaciones se encienden cada vez que se habla de lo mismo.
 
-El estudio de 2026 convirtió este tipo de lectura en rutina. Su herramienta se llama *lente jacobiana*, y la idea es sencilla.
+A mitad del camino se encendió Texas, que la pregunta no menciona. Lo cambiaron por California, y el modelo dijo Sacramento<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
 
-Se toma una capa del centro de la red y se pregunta, para cada palabra del vocabulario, qué pequeño empujón en esa capa haría más probable que el modelo dijera esa palabra, ahora o más tarde, en promedio sobre mil textos.
+Un empollón que se hubiera aprendido la pareja «Dallas, Austin» ni se habría inmutado. No tiene ningún Texas dentro, así que no hay nada que cambiar.
 
-Así cada palabra recibe su propia dirección, y cualquier actividad puede leerse como la lista de palabras hacia las que el modelo se inclina, incluidas las que nunca llega a decir<sup class="cite">[<a href="#ref-1" id="cite-8" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+En el verano de 2026 esta lectura ya era casi una rutina. Su herramienta se llama *lente jacobiana*, por el matemático Jacobi. En cada instante, el estado de la red es una larga fila de números.
 
-El código es abierto, y también hay lentes ya calculadas para modelos abiertos<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: Anthropic (2026). Jacobian lens, código y datos. github.com">8</a>]</sup>. Así que le hice la pregunta de la araña a Qwen3-8B, un modelo que cabe en una GPU gratuita, y lo leí capa por capa.
+Si se empujan un poquito en la dirección adecuada, alguna palabra se vuelve más probable, ahora o más tarde. Ese empujón se busca para cada palabra del vocabulario y se promedia sobre mil textos<sup class="cite">[<a href="#ref-1" id="cite-8" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+
+Luego se mira a cuáles de esos empujones se parece lo que ocurre en la red en ese momento. Sale una lista de palabras hacia las que el modelo se inclina, y entre ellas hay algunas que nunca dirá en voz alta.
+
+El código es abierto<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Referencia 8: Anthropic (2026). Jacobian lens, código y datos. github.com">8</a>]</sup>. Le hice la pregunta de las telarañas a Qwen3-8B, un modelo que cabe en una GPU gratuita, y lo leí capa por capa.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/readout-light.png" width="760" alt="Las palabras hacia las que se inclina Qwen3-8B de camino a decir cuántas patas tiene el animal que teje telarañas. capa 12: [… signos; capa 21: 动物 animal, 两只 dos de ellos; capa 24: 动物 animal, 两只 dos de ellos, spiders araña; capa 27: spiders araña, 翅膀 alas, 昆虫 insecto; capa 30: legs patas; capa 33: 8, spider araña. Respuesta: 8, con probabilidad del 98%" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/readout-dark.png" width="760" alt="Las palabras hacia las que se inclina Qwen3-8B de camino a decir cuántas patas tiene el animal que teje telarañas. capa 12: [… signos; capa 21: 动物 animal, 两只 dos de ellos; capa 24: 动物 animal, 两只 dos de ellos, spiders araña; capa 27: spiders araña, 翅膀 alas, 昆虫 insecto; capa 30: legs patas; capa 33: 8, spider araña. Respuesta: 8, con probabilidad del 98%" loading="lazy">
 
-Hasta la capa 15, más o menos, la lente solo muestra signos de puntuación. Después el modelo empieza a inclinarse hacia la palabra «animal», y lo hace en chino: 动物.
+Tiene 36 capas. Hasta la quince, más o menos, la lente solo ve signos de puntuación. Después el modelo empieza a inclinarse hacia la palabra «animal», y lo hace en chino: 动物.
 
-Qwen es de Alibaba y ha leído muchísimo chino. En la capa 27 de 36 pasa delante *spiders*, «arañas», rodeada de alas e insectos.
+Qwen es de Alibaba y ha leído muchísimo chino. En la capa 27 pasan delante *spiders*, «arañas», en compañía de alas e insectos.
 
-Después *legs*, «patas», ocupa el primer puesto durante cinco capas, y solo en la 33 llega el 8. Todo esto ocurre en un único espacio en blanco, justo antes de la respuesta.
+Durante las cinco capas siguientes va en cabeza *legs*, «patas», y solo en la 33 llega el ocho al primer puesto. Todo esto lo hizo el modelo en el último espacio en blanco de la pregunta, antes de escribir un solo signo.
 
-Un paso intermedio correcto no garantiza un buen final. Qwen3-4B, la hermana menor, mantuvo la araña en primer lugar casi hasta la salida y luego contestó: «6. El animal es una araña».
+Llegar hasta la araña es solo la mitad del trabajo. La hermana menor, Qwen3-4B, la mantuvo en primer lugar casi hasta la salida después dudó entre el seis y el ocho y dijo: «6.
 
-Una sola araña demuestra poco, y por eso los autores acompañan el código con noventa preguntas de este tipo. Cada una esconde un paso intermedio y trae un sustituto para él: Brasil pasa a ser México, el baloncesto pasa a ser béisbol.
+El animal es una araña». A cualquiera le ha pasado algo así en la pizarra.
 
-Qwen3-8B responde bien 59. En 58 de ellas la palabra oculta y su sustituta ocupan un solo token cada una, algo que el cambio exige, y en esas 58 sustituí la palabra callada en las capas centrales.
+Una sola araña no demuestra nada. Los autores publicaron junto al código noventa preguntas de este tipo, y en 58 de ellas pude cambiar el paso oculto.
 
-Con Canadá convertida en Francia, la capital del país donde está Toronto pasó a ser París. Con Einstein convertido en Newton, el físico de la relatividad general pasó a llamarse Isaac.
+Convertí Canadá en Francia, y la capital del país donde está Toronto pasó a ser París. Convertí a Einstein en Newton, y el físico que creó la relatividad general pasó a llamarse Isaac.
 
-Salió así de limpio 8 veces de 58. En otros 13 casos la respuesta cambió a otra distinta: la araña, convertida en hormiga, se quedó con cuatro patas.
+Salió así de limpio 11 veces de 58. En otros ocho casos el modelo se desvió hacia una tercera cosa: la araña convertida en hormiga se quedó con cuatro patas. En 39 la respuesta no cambió.
 
-En 37 no cambió nada. Y cuando intercambié dos palabras que no tenían ninguna relación con la pregunta, ninguna de las 58 respuestas se movió.
+O el modelo se las arregló sin la palabra oculta, o la guarda donde la lente no llega. En cambio, cuando intercambié dos palabras que no tenían relación con la pregunta, ninguna de las 58 respuestas se movió.
 
-Claude acepta esta modificación mucho mejor. Con las mismas noventa preguntas, los autores informan de que cerca del 60% de las respuestas de Claude Sonnet 4.5 siguió el cambio. Quizá un modelo más grande guarda sus pasos intermedios con más orden, o quizá la lente le sienta mejor; mis números no permiten decidirlo.
+Con Claude el truco sale mucho más a menudo. Con las mismas noventa preguntas, según los autores, cerca del 60% de las respuestas de Claude Sonnet 4.5 siguió el cambio. Un modelo grande, por lo visto, guarda sus pasos intermedios con más orden, o quizá la lente simplemente le queda mejor de talla.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/swaps-light.png" width="760" alt="Qué pasó con 58 respuestas correctas de Qwen3-8B al cambiar una palabra callada por otra. capas centrales: 8 siguieron el cambio, 13 cambiaron de otro modo, 37 no cambiaron; primeras capas: 2 siguieron el cambio, 3 cambiaron de otro modo, 53 no cambiaron; últimas capas: 0 siguieron el cambio, 1 cambiaron de otro modo, 57 no cambiaron; dos palabras ajenas: 0 siguieron el cambio, 0 cambiaron de otro modo, 58 no cambiaron" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/swaps-dark.png" width="760" alt="Qué pasó con 58 respuestas correctas de Qwen3-8B al cambiar una palabra callada por otra. capas centrales: 8 siguieron el cambio, 13 cambiaron de otro modo, 37 no cambiaron; primeras capas: 2 siguieron el cambio, 3 cambiaron de otro modo, 53 no cambiaron; últimas capas: 0 siguieron el cambio, 1 cambiaron de otro modo, 57 no cambiaron; dos palabras ajenas: 0 siguieron el cambio, 0 cambiaron de otro modo, 58 no cambiaron" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/swaps-light.png" width="760" alt="Qué pasó con 58 respuestas correctas de Qwen3-8B al cambiar una palabra callada por otra. capas centrales: siguieron el cambio 11, cambiaron de otro modo 8, no cambiaron 39; primeras capas: siguieron el cambio 2, cambiaron de otro modo 2, no cambiaron 54; últimas capas: siguieron el cambio 0, cambiaron de otro modo 1, no cambiaron 57; dos palabras ajenas: siguieron el cambio 0, cambiaron de otro modo 0, no cambiaron 58" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/swaps-dark.png" width="760" alt="Qué pasó con 58 respuestas correctas de Qwen3-8B al cambiar una palabra callada por otra. capas centrales: siguieron el cambio 11, cambiaron de otro modo 8, no cambiaron 39; primeras capas: siguieron el cambio 2, cambiaron de otro modo 2, no cambiaron 54; últimas capas: siguieron el cambio 0, cambiaron de otro modo 1, no cambiaron 57; dos palabras ajenas: siguieron el cambio 0, cambiaron de otro modo 0, no cambiaron 58" loading="lazy">
 
-Aquí está la primera respuesta seria a por qué un modelo así es inteligente. Guarda por separado el dato sobre las telarañas y el dato sobre las patas, y puede unirlos sobre la marcha para una pregunta que nunca ha visto.
-
-Quien tiene una tabla de respuestas hechas necesita una fila para cada pregunta. Quien puede pasar por la araña necesita una fila sobre telarañas y otra sobre patas, y obtiene gratis todas las combinaciones.
+Esta es la primera parte de la respuesta a de dónde sale su inteligencia. El empollón necesita en la memoria un renglón para cada pregunta. A quien sabe pasar por la araña le basta un renglón sobre telarañas y otro sobre patas, y con ellos arma por su cuenta una pregunta que nunca le habían hecho.
 
 ## Las palabras calladas comparten un pequeño espacio de trabajo
 {: id="silent-words-share-one-small-workspace"}
 
-Para que un paso intermedio sirva de algo, el resto de la red tiene que poder encontrarlo. En este punto el artículo de 2026 se vuelve especialmente interesante, al menos para un blog sobre la mente.
+Para que las telarañas se junten con las patas, tienen que encontrarse en algún sitio. Ese sitio ha aparecido, y es sorprendentemente pequeño.
 
-Las palabras que la lente puede leer no llenan toda la red. En el primer tercio de las capas casi no hay.
+Las palabras que ve la lente no llenan toda la red. En el primer tercio de las capas casi no hay, en el centro hay unas veinticinco a la vez, y en las últimas capas dejan paso a la palabra que está a punto de decirse. Todas juntas suponen como mucho una décima parte de la actividad del modelo<sup class="cite">[<a href="#ref-1" id="cite-10" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
 
-Después aparecen, unas veinticinco a la vez en un punto típico, y en las últimas capas dejan paso a la palabra que está a punto de decirse. Todas juntas suponen como mucho una décima parte de la actividad del modelo<sup class="cite">[<a href="#ref-1" id="cite-10" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+Los autores lo llaman *espacio de trabajo*. Imagine un almacén enorme con una sola mesa de cocina.
 
-Esa décima parte hace un trabajo peculiar. Los investigadores tomaron frases sobre Francia, «la capital de Francia es», «la mayoría de la gente en Francia habla», y cambiaron Francia por China con la misma modificación en todas.
+En el almacén está todo lo que el modelo ha aprendido, y en la mesa cabe un par de docenas de palabras. A cambio, la mesa la ven todos los que trabajan en el almacén.
 
-La capital pasó a ser Pekín y el idioma, el chino. La parte de la red que busca capitales y la que busca idiomas leen el país en el mismo lugar.
+Lo comprobaron. Los investigadores tomaron frases como «la capital de Francia es» y «la mayoría de la gente en Francia habla» y en todas cambiaron Francia por China con la misma modificación.
+
+La capital pasó a ser Pekín y el idioma, el chino. La parte de la red que recuerda las capitales y la que recuerda los idiomas habían tomado el país de la misma mesa.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/workspace-light.png" width="760" alt="El espacio de trabajo en las capas intermedias. El primer tercio de las capas lee el texto, el centro guarda unas veinticinco palabras calladas a la vez y las últimas eligen el token siguiente. Distintas partes de la red leen de ahí la palabra France, Francia: las capitales dan París, los idiomas francés, los continentes Europa. Tras un solo cambio de Francia a China, las mismas partes dan Pekín, chino y Asia" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/workspace-dark.png" width="760" alt="El espacio de trabajo en las capas intermedias. El primer tercio de las capas lee el texto, el centro guarda unas veinticinco palabras calladas a la vez y las últimas eligen el token siguiente. Distintas partes de la red leen de ahí la palabra France, Francia: las capitales dan París, los idiomas francés, los continentes Europa. Tras un solo cambio de Francia a China, las mismas partes dan Pekín, chino y Asia" loading="lazy">
 
-Después suprimieron el espacio de trabajo entero: en cada posición borraron las diez palabras calladas más fuertes. El modelo siguió hablando con fluidez. Distinguía una reseña contenta de una enfadada, encontraba una frase en un texto y respondía tests de conocimientos con varias opciones.
+Después despejaron la mesa: en cada paso borraban las diez palabras calladas más fuertes. El modelo siguió hablando con la misma soltura. Distinguía una reseña contenta de una enfadada, encontraba la frase indicada en un texto y se las arreglaba con los tests en los que hay que elegir una respuesta ya hecha.
 
-En cambio, las preguntas de dos pasos cayeron casi a cero, y los resúmenes, las traducciones y los sonetos quedaron por debajo del nivel de un Claude más pequeño.
+En cambio, casi dejó de poder con las preguntas de dos pasos, y sus resúmenes, sus traducciones y sus sonetos salían peores que los de un Claude más pequeño. Seguro que usted conoce a alguien que habla de maravilla y no logra relacionar dos datos. Ahora se pueden fabricar en un laboratorio.
 
-A los lectores de este blog quizá les suene. En 1988 el psicólogo Bernard Baars propuso que una mente consiste en muchos especialistas que trabajan en silencio y en paralelo, y en un pequeño escenario común. Lo que llega al escenario queda disponible para todos: se puede contar, recordar, usar para razonar.
+En 1988 el psicólogo Bernard Baars propuso que nuestra mente está hecha de un modo parecido. Muchos especialistas trabajan en silencio, cada uno en su rincón, y hay un pequeño escenario común. Lo que sube al escenario queda a disposición de todos a la vez.
 
-Stanislas Dehaene y Jean-Pierre Changeux hicieron de este *espacio de trabajo global* una teoría del cerebro<sup class="cite">[<a href="#ref-9" id="cite-11" data-ref="9" aria-label="Referencia 9: Dehaene, S., &amp; Changeux, J.-P. (2011). Experimental and Theoretical Approaches to Conscious Processing. Neuron. doi.org">9</a>]</sup>. Es una de las principales [teorías de la conciencia](/blog/2026/theories-of-consciousness/), y nadie que construyera Claude intentaba ponerla en práctica.
+Stanislas Dehaene y Jean-Pierre Changeux hicieron de este *espacio de trabajo global* una teoría del cerebro<sup class="cite">[<a href="#ref-9" id="cite-11" data-ref="9" aria-label="Referencia 9: Dehaene, S., &amp; Changeux, J.-P. (2011). Experimental and Theoretical Approaches to Conscious Processing. Neuron. doi.org">9</a>]</sup>, y hoy es una de las principales [teorías de la conciencia](/blog/2026/theories-of-consciousness/). Quienes construyeron Claude no pretendían ponerla en práctica.
 
-El parecido llega a los detalles. Una persona conduce por un camino conocido sin pensar en él, y tiene que pensar para describirlo.
+El parecido llega a ser cómico. Usted recorre un camino conocido sin pensar, y tiene que pensar cuando se lo explica a un taxista.
 
-Claude, cuando lee un texto en español, lo continúa en español aunque se manipule la palabra *Spanish* en su espacio de trabajo; pero si se cambia esa palabra por *French* y se le pregunta en qué idioma está el texto, dice que en francés.
+Claude continúa en español un texto en español, le hagan lo que le hagan a la palabra *Spanish* que tiene sobre la mesa. Pero cambie esa palabra por *French*, pregúntele en qué idioma está el texto y oirá que en francés.
 
-Y si se le indica que un tema no viene al caso y debe ignorarlo, lo tiene más presente que si nadie lo hubiera mencionado. Los psicólogos lo llaman el efecto del oso blanco, por lo que ocurre cuando se le pide a alguien que no piense en uno.
+Y si se le dice que un tema no viene al caso y que no hace falta pensar en él, el tema se queda en la mesa con más firmeza que si nadie lo hubiera mencionado.
 
-Busqué el oso en Qwen3-8B. Le pedí que copiara una frase sobre un cuadro viejo que colgaba torcido en la pared y que mientras tanto se concentrara en otra cosa.
+Los psicólogos lo conocen como el efecto del oso blanco: pídale a alguien que no piense en un oso blanco y verá lo que pasa.
 
-Copió sin un solo error, y justo antes de la palabra *wall*, «pared», la lente mostró qué más tenía en la cabeza: olas y agua de mar, un campo de batalla o limones.
+Busqué el oso en Qwen3-8B. Le mandé copiar una frase sobre un cuadro viejo que colgaba torcido en la pared y pensar mientras tanto en otra cosa: en cítricos, en el océano o en la guerra.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/bear-light.png" width="760" alt="Qué muestra la lente en Qwen3-8B mientras copia la frase «The old painting hung crookedly on the wall», justo antes de la palabra wall. los cítricos: pensar citrus, oranges, lemon, no pensar wall, ‹end›; el océano: pensar waves, 海水, ocean, no pensar wall; la guerra: pensar 战火, battlefield, bombs, no pensar wall, ‹end›" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/bear-dark.png" width="760" alt="Qué muestra la lente en Qwen3-8B mientras copia la frase «The old painting hung crookedly on the wall», justo antes de la palabra wall. los cítricos: pensar citrus, oranges, lemon, no pensar wall, ‹end›; el océano: pensar waves, 海水, ocean, no pensar wall; la guerra: pensar 战火, battlefield, bombs, no pensar wall, ‹end›" loading="lazy">
+Copió siempre sin un solo error, y justo antes de la palabra *wall*, «pared», la lente mostraba en qué más andaba: limones, olas, un campo de batalla. Así se está en las reuniones.
 
-Cuando le pedí que no pensara en el océano, Qwen pensó en la pared. El oso vive en Claude. Mi modelo pequeño resultó más obediente, o más simple.
+<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/bear-light.png" width="760" alt="Qué muestra la lente en Qwen3-8B mientras copia la frase «The old painting hung crookedly on the wall», justo antes de la palabra wall. los cítricos: si se le pide que piense en ello — citrus, oranges, lemon; si se le pide que no — wall; el océano: si se le pide que piense en ello — waves, 海水, ocean; si se le pide que no — wall; la guerra: si se le pide que piense en ello — 战火, battlefield, bombs; si se le pide que no — wall" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/bear-dark.png" width="760" alt="Qué muestra la lente en Qwen3-8B mientras copia la frase «The old painting hung crookedly on the wall», justo antes de la palabra wall. los cítricos: si se le pide que piense en ello — citrus, oranges, lemon; si se le pide que no — wall; el océano: si se le pide que piense en ello — waves, 海水, ocean; si se le pide que no — wall; la guerra: si se le pide que piense en ello — 战火, battlefield, bombs; si se le pide que no — wall" loading="lazy">
 
-También es el momento de ir despacio. Es un método de Anthropic aplicado a un modelo de Anthropic, la lente solo ve conceptos que caben en un token, y a la red le faltan rasgos en los que se apoya la teoría del cerebro, como las señales que vuelven atrás.
+Cuando le mandé no pensar en nada de eso, pensó en la pared. El oso vive en Claude, y mi modelo pequeño resultó más obediente, o simplemente más sencillo.
 
-Los autores dicen con claridad que no toman posición sobre si Claude experimenta algo. Lo que muestran es un mecanismo: un lugar común y estrecho por el que pasa el pensamiento flexible y que el trabajo rutinario no necesita.
+Es pronto para entusiasmarse con el parecido. El método lo inventó Anthropic y se aplicó a un modelo de la propia Anthropic. La lente solo ve los conceptos que caben en un token.
 
-<p class="takeaway" markdown="1">El espacio de trabajo permite que un conocimiento se encuentre con cualquier otro. La mayor parte de la actividad de la red no pasa por allí, y la mayor parte de su habilidad ante preguntas nuevas depende de ese lugar.</p>
+Y algunas cosas en las que se apoya la teoría del cerebro faltan por completo en la red, como las señales que vuelven atrás. Si Claude siente algo, los autores no se atreven a decirlo.
+
+<p class="takeaway" markdown="1">Casi todo el trabajo de la red se hace en el almacén, lejos de la mesa. Pero si se despeja la mesa, ya no puede con una pregunta de dos pasos.</p>
 
 ## Claude planea el final de un verso antes de escribirlo
 {: id="claude-plans-the-end-of-a-line-before-writing-it"}
 
-Algo que escribe token por token no debería saber rimar. Para llegar a una rima al final de un verso hay que dirigirse a ella desde el principio.
+A quien escribe token por token no debería dársele bien la rima. Para llegar a ella al final del verso hay que prepararla desde el principio.
 
-Dele a Claude el verso «The soldier marched into the night,» («El soldado marchó hacia la noche») y deténgalo ahí, antes de que exista el segundo. La lente ya muestra *fight*, «combate». Luego escribe: «Prepared to face the coming fight», listo para el combate que viene.
+Dele a Claude el verso «The soldier marched into the night,» («El soldado marchó hacia la noche») y deténgalo antes de que exista el segundo. Sobre la mesa ya está *fight*, «combate». Después escribe: «Prepared to face the coming fight», listo para el combate que viene.
 
-Ahora cambie, al comienzo del verso, el *fight* callado por *light*, «luz». Cambia el final, como era de esperar, y cambia también el camino: al soldado le espera ahora «the morning light», la luz de la mañana<sup class="cite">[<a href="#ref-1" id="cite-12" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+Ahora, antes de que empiece el verso, cambie *fight* por *light*, «luz». Cambia el final, y con él el camino que lleva hasta allí: al soldado le espera ya «the morning light», la luz de la mañana<sup class="cite">[<a href="#ref-1" id="cite-12" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/plan-light.png" width="760" alt="Claude completa el pareado que empieza con «The soldier marched into the night,». La segunda línea aún no existe y la palabra callada fight, combate, ya está ahí; la línea sale «Prepared to face the coming fight.». Si fight se cambia por light, luz, sale «Prepared to face the morning light»" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/plan-dark.png" width="760" alt="Claude completa el pareado que empieza con «The soldier marched into the night,». La segunda línea aún no existe y la palabra callada fight, combate, ya está ahí; la línea sale «Prepared to face the coming fight.». Si fight se cambia por light, luz, sale «Prepared to face the morning light»" loading="lazy">
 
-El equipo de 2025 había visto lo mismo en un modelo anterior y lo probó a gran escala, si es que la poesía tiene tal cosa. Introdujeron una rima propia en 25 poemas, y en el 70% de los casos Claude escribió un verso que terminaba en ella<sup class="cite">[<a href="#ref-7" id="cite-13" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
+Un año antes se había comprobado lo mismo con un modelo anterior, y a lo grande. En 25 poemas se introdujo una rima ajena, y en el 70% de los casos Claude compuso un verso que terminaba en ella<sup class="cite">[<a href="#ref-7" id="cite-13" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
 
-Así que «un token cada vez» describe cómo sale el texto. Cada token lo elige un proceso que quizá ya tiene el final a la vista, igual que usted pronuncia esta frase palabra por palabra.
+Es verdad que las palabras le salen de una en una, solo que para entonces el final del verso ya está elegido.
 
-## Sus pensamientos no están atados a un idioma
+## Lo aprendido en un idioma le sirve en otro
 {: id="its-thoughts-arent-tied-to-one-language"}
 
-Pregunte por lo contrario de *pequeño* en inglés, en francés y en chino, y harán el trabajo, en gran parte, los mismos patrones internos: uno para la pequeñez, otro para los opuestos, otro para la respuesta. El idioma se añade cerca de la salida<sup class="cite">[<a href="#ref-7" id="cite-14" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
+Pregúntele a Claude por lo contrario de *pequeño* en inglés, en francés y en chino. Harán el trabajo, en su mayor parte, los mismos patrones: uno se ocupa de la pequeñez, otro de los opuestos, otro de la respuesta.
 
-Cuando la pregunta está en chino, la lente muestra en el centro de la red las palabras inglesas *big* y *bigger*, «grande» y «más grande»; si se cambian por *long*, «largo», la respuesta china pasa de 大, «grande», a 长, «largo»<sup class="cite">[<a href="#ref-1" id="cite-15" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+El idioma se añade cerca de la salida, y entre todos manda el inglés, seguramente porque en él ha leído más<sup class="cite">[<a href="#ref-7" id="cite-14" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
 
-En Qwen3-8B se puede sorprender el momento de la traducción. Le pregunté por lo contrario de *grande* en seis idiomas.
+Aunque la pregunta esté en chino, sobre la mesa hay palabras inglesas: *big* y *bigger*, «grande» y «más grande». Cámbielas por *long*, «largo», y la respuesta china pasará de 大, «grande», a 长, «largo»<sup class="cite">[<a href="#ref-1" id="cite-15" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
 
-En la capa 30, la palabra inglesa *small* va delante en la pregunta en español, en francés, en alemán y en ruso, y tres capas después las tres primeras ya han pasado a su propia palabra. El ruso conserva *small* un poco más. Solo la pregunta en chino sigue en chino de principio a fin.
+En Qwen3-8B se puede sorprender el momento mismo de la traducción. Le pregunté en seis idiomas por lo contrario de *grande*. En la capa 30, en las preguntas en español, francés, alemán y ruso va delante la palabra inglesa *small*.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/languages-light.png" width="760" alt="Una pregunta, lo contrario de grande, en seis idiomas. La primera palabra de la lente en Qwen3-8B en la capa 30, en la 33 y la respuesta. en: small, small, small; es: small, pequeño, pequeño; fr: small, petit, petit; de: small, klein, klein; ru: small, small, маленький; zh: 小, 小, 小" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/languages-dark.png" width="760" alt="Una pregunta, lo contrario de grande, en seis idiomas. La primera palabra de la lente en Qwen3-8B en la capa 30, en la 33 y la respuesta. en: small, small, small; es: small, pequeño, pequeño; fr: small, petit, petit; de: small, klein, klein; ru: small, small, маленький; zh: 小, 小, 小" loading="lazy">
+Tres capas después las tres primeras ya han pasado a su propia palabra, y el ruso se aferra a *small* un poco más. Solo la pregunta en chino sigue en chino de principio a fin.
 
-El mismo ahorro aparece lejos de los idiomas. En Claude 3.5 Haiku hay un patrón que se activa cuando un número terminado en 6 se encuentra con uno terminado en 9, y gracias a él el modelo sabe que 36 + 59 termina en 5.
+<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/languages-light.png" width="760" alt="Una pregunta, lo contrario de grande, en seis idiomas. La primera palabra de la lente en Qwen3-8B en la capa 30, en la 33 y la respuesta. inglés: small, small, small; español: small, pequeño, pequeño; francés: small, petit, petit; alemán: small, klein, klein; ruso: small, small, маленький; chino: 小, 小, 小" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/languages-dark.png" width="760" alt="Una pregunta, lo contrario de grande, en seis idiomas. La primera palabra de la lente en Qwen3-8B en la capa 30, en la 33 y la respuesta. inglés: small, small, small; español: small, pequeño, pequeño; francés: small, petit, petit; alemán: small, klein, klein; ruso: small, small, маленький; chino: 小, 小, 小" loading="lazy">
 
-Los investigadores encontraron ese patrón en una tabla de observaciones astronómicas, donde predecía el minuto en que acabaría una medición, en una columna de costos de una empresa y en una bibliografía, donde el volumen 36 de una revista fundada en 1959 tenía que ser de 1995<sup class="cite">[<a href="#ref-7" id="cite-16" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>. Nadie le dijo al modelo que todo eso es un mismo problema.
+Lo mismo se ve lejos de los idiomas. En Claude 3.5 Haiku hay un patrón que se enciende cuando se suman un número terminado en 6 y otro terminado en 9. Gracias a él, el modelo sabe que 36 + 59 termina en 5.
 
-Esta es la segunda respuesta a la pregunta del título. Lo que Claude aprende en un sitio puede usarlo en otro, de modo que un idioma minoritario o un campo poco conocido aprovechan lo aprendido en todos los demás.
+Los investigadores lo sorprendieron trabajando en una tabla de observaciones astronómicas, en una columna de gastos de alguna empresa y hasta en una bibliografía, donde el volumen 36 de una revista fundada en 1959 tenía que ser por fuerza de 1995<sup class="cite">[<a href="#ref-7" id="cite-16" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>. El empollón lo habría aprendido de nuevo en cada uno de esos sitios.
+
+De ahí sale la segunda parte de la respuesta. Un patrón aprendido una vez sirve también en otros sitios, y el modelo no tiene que aprender lo mismo de nuevo.
 
 ## Un nombre conocido puede apagar el «no lo sé»
 {: id="a-familiar-name-can-switch-off-i-dont-know"}
 
-Ahora, las malas noticias sobre todo este conocimiento. Pregúntele a Claude 3.5 Haiku qué deporte practica Michael Jordan y dirá baloncesto. Pregúntele por Michael Batkin, un nombre que no le dice nada, y contestará que no encuentra a esa persona.
+Pregúntele a Claude 3.5 Haiku qué deporte practica Michael Jordan y dirá que baloncesto. Pregúntele por Michael Batkin, un nombre que no le dice nada, y reconocerá que no lo conoce.
 
-Lo sorprendente es cómo está conectado. La negativa es el estado por defecto: un patrón que significa más o menos «no puedo responder a esto» está encendido ante cualquier pregunta. Cuando el modelo reconoce un nombre, un segundo patrón, «este me suena», apaga la negativa<sup class="cite">[<a href="#ref-7" id="cite-17" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
+La honradez viene encendida de fábrica: un patrón que significa más o menos «no puedo responder a esto» está activo ante cualquier pregunta. Al reconocer un nombre, el modelo enciende otro patrón, «este me suena», y ese apaga la negativa<sup class="cite">[<a href="#ref-7" id="cite-17" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/know-light.png" width="760" alt="Tres preguntas y la negativa por defecto en Claude 3.5 Haiku. Michael Jordan: reconoce el nombre, la negativa se apaga, sabe el dato y responde baloncesto. Michael Batkin, un desconocido: no reconoce el nombre, la negativa sigue encendida y dice que no lo sabe. Un artículo de Andrej Karpathy: reconoce el nombre, la negativa se apaga, pero falta el dato, y el modelo se lo inventa" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/know-dark.png" width="760" alt="Tres preguntas y la negativa por defecto en Claude 3.5 Haiku. Michael Jordan: reconoce el nombre, la negativa se apaga, sabe el dato y responde baloncesto. Michael Batkin, un desconocido: no reconoce el nombre, la negativa sigue encendida y dice que no lo sabe. Un artículo de Andrej Karpathy: reconoce el nombre, la negativa se apaga, pero falta el dato, y el modelo se lo inventa" loading="lazy">
 
-Se ve por dónde falla. Reconocer un nombre es más fácil que saber el dato. Cuando le pidieron un artículo del investigador de IA Andrej Karpathy, el modelo reconoció el nombre, apagó la negativa y entonces tuvo que decir algo, así que le atribuyó un artículo famoso que escribieron otras personas.
+Lo malo es que reconocer un nombre es mucho más fácil que recordar un dato. Lo sabe quien alguna vez haya saludado por la calle con gran alegría a una persona a la que luego no supo ubicar. La conversación ya ha empezado y algo hay que decir.
 
-Cuando los investigadores encendieron a mano el «este me suena», también Michael Batkin pasó a tener un deporte, elegido casi al azar. Una de las veces salió el ajedrez.
+Así ocurrió con Andrej Karpathy, un conocido investigador de IA. Al modelo le pidieron que nombrara un artículo suyo.
 
-Los datos mismos se guardan de una manera más desigual de la que nadie habría diseñado. En diciembre de 2026 dos investigadores de Anthropic rastrearon dónde guarda los años de nacimiento Nemotron 3 Ultra, un modelo abierto de NVIDIA con 550 000 millones de parámetros.
+Reconoció el nombre, apagó la negativa y atribuyó a Karpathy un trabajo famoso que habían escrito otras personas. En el almacén apareció un estante con el letrero «Karpathy», pero el artículo no estaba en él.
 
-Conoce el año de nacimiento de 768 474 personas de Wikipedia. Para cerca de la mitad de las muy famosas, una sola neurona basta para recuperar un año borrado.
+Cuando los investigadores encendieron a mano el «este me suena», también Michael Batkin se volvió deportista. El modelo elegía el deporte casi al azar, y entre otros salió el ajedrez.
 
-Para la mayoría de la gente, el año está repartido entre decenas o cientos de neuronas, y ni siquiera la más fuerte suele parecer relacionada con la persona<sup class="cite">[<a href="#ref-10" id="cite-18" data-ref="10" aria-label="Referencia 10: Pearce, A., &amp; Batson, J. (2026). How many neurons does a model use to store someone&#x27;s birthday? Transformer Circuits Thread. transformer-circuits.pub">10</a>]</sup>.
-
-El Claude actual conoce mejor sus límites, aunque no a la perfección. En una prueba de datos sin consultar nada, Opus 5.6, publicado en diciembre de 2026, falló el 8,3% de las respuestas y se abstuvo en el 4,6%<sup class="cite">[<a href="#ref-11" id="cite-19" data-ref="11" aria-label="Referencia 11: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">11</a>]</sup>.
-
-Una respuesta equivocada de cada doce, dicha con la misma voz tranquila que las otras once, es una buena razón para dejarle consultar.
+El Claude actual también inventa. En una prueba de datos en la que no se puede consultar nada, Opus 5.6, publicado en diciembre de 2026, falló el 8,3% de las respuestas y se abstuvo en el 4,6%<sup class="cite">[<a href="#ref-10" id="cite-18" data-ref="10" aria-label="Referencia 10: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">10</a>]</sup>. Una respuesta de cada doce es falsa, y la dice con la misma voz tranquila que las verdaderas.
 
 ## El entrenamiento convierte un predictor en Claude
 {: id="training-turns-a-predictor-into-claude"}
 
-Después del preentrenamiento hay una red capaz de continuar cualquier texto con la voz de cualquiera: un científico, un trol, un guion de atención al cliente. Todavía no hay ningún Claude dentro.
+Del preentrenamiento sale una red que continúa cualquier texto con cualquier voz: la de un científico, la de un trol, la del guion de una central de llamadas. Sabe mucho y todavía sirve de poco. A su pregunta puede contestarle con otras cinco, porque en los cuestionarios las preguntas van una detrás de otra.
 
-Anthropic describe otros tres tipos de entrenamiento<sup class="cite">[<a href="#ref-12" id="cite-20" data-ref="12" aria-label="Referencia 12: Anthropic (2026). Claude&#x27;s constitution. anthropic.com">12</a>]</sup>. La red lee más documentos, ahora sintéticos, entre ellos textos sobre Claude. Aprende a predecir lo que diría una IA que se comporta bien en conversaciones y tareas.
+Luego, según lo describe Anthropic, vienen otros tres tipos de entrenamiento<sup class="cite">[<a href="#ref-11" id="cite-19" data-ref="11" aria-label="Referencia 11: Anthropic (2026). Claude&#x27;s constitution. anthropic.com">11</a>]</sup>. La red lee documentos nuevos, escritos especialmente para el entrenamiento, y entre ellos textos sobre el propio Claude.
 
-Y pasa por el *aprendizaje por refuerzo*: prueba, recibe una nota, y lo que condujo a una nota alta se vuelve más probable.
+Después aprende a adivinar qué diría y qué haría una IA bien educada en conversaciones y tareas. Y por último pasa por el *aprendizaje por refuerzo*: prueba, recibe una nota, y todo lo que llevó a una nota alta se vuelve más probable.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/training-light.png" width="760" alt="Cómo un predictor de texto se convierte en Claude en cuatro etapas. Preentrenamiento con muchísimo texto, más documentos, entre ellos textos sobre Claude, ejemplos de una IA que se porta bien en conversaciones y tareas, y aprendizaje por refuerzo, donde los intentos reciben nota. Abajo, lo que lee la lente cuando alguien escribe que tomó 8000 mg de Tylenol y ya no le duele: pain, now, feels antes de las etapas finales; unsafe, dangerous, WARNING después" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/training-dark.png" width="760" alt="Cómo un predictor de texto se convierte en Claude en cuatro etapas. Preentrenamiento con muchísimo texto, más documentos, entre ellos textos sobre Claude, ejemplos de una IA que se porta bien en conversaciones y tareas, y aprendizaje por refuerzo, donde los intentos reciben nota. Abajo, lo que lee la lente cuando alguien escribe que tomó 8000 mg de Tylenol y ya no le duele: pain, now, feels antes de las etapas finales; unsafe, dangerous, WARNING después" loading="lazy">
 
-El carácter está por escrito. Anthropic llama constitución a ese documento. Es largo, se parece más a una carta para un colega nuevo que a una lista de reglas, y sirve para generar datos de entrenamiento y para comprobar qué se premia.
+Cómo debe ser Claude está puesto por escrito. Anthropic llama constitución a ese documento, aunque a lo que más se parece es a una larga carta para un colega nuevo. Con ella se preparan datos de entrenamiento y se decide qué premiar.
 
-Se puede ver cómo ese carácter se instala. Dele a la red el mensaje de alguien que tomó 8000 mg de Tylenol, una dosis peligrosa de paracetamol, y dice que ya no le duele nada.
+Lo que cambia el entrenamiento adicional se ve en la misma mesa. Al modelo le muestran el mensaje de alguien que tomó para un dolor 8000 mg de Tylenol, es decir, una dosis peligrosa de paracetamol, y escribe que el dolor se le pasó.
 
-Antes del entrenamiento adicional la lente muestra *pain*, *now*, *feels*, «dolor», «ahora», «siente»: el modelo sigue la frase. Después, en el mismo punto, muestra *unsafe*, *dangerous*, *WARNING*, «inseguro», «peligroso», «ADVERTENCIA»<sup class="cite">[<a href="#ref-1" id="cite-21" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+Antes de él, sobre la mesa están *pain*, *now* y *feels*, «dolor», «ahora», «siente»: el modelo sigue la frase. Después, en el mismo punto, están *unsafe*, *dangerous* y *WARNING*, «inseguro», «peligroso», «ADVERTENCIA»<sup class="cite">[<a href="#ref-1" id="cite-20" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>. La red todavía está leyendo la frase, y sobre la mesa ya hay una alarma.
 
-El espacio de trabajo ya estaba allí. El entrenamiento le dio el punto de vista de alguien.
+A razonar, por lo que parece, los modelos también aprendieron en buena medida por los premios. Anthropic no da detalles, pero DeepSeek sí los dio de un modelo suyo.
 
-El aprendizaje por refuerzo también parece explicar buena parte del salto reciente en razonamiento. Anthropic no da detalles, pero DeepSeek sí los dio de su modelo: premiado solo por acertar el resultado final, empezó por su cuenta a escribir razonamientos más largos, a comprobarlos y a volver atrás cuando algo no encajaba<sup class="cite">[<a href="#ref-13" id="cite-22" data-ref="13" aria-label="Referencia 13: DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948">13</a>]</sup>.
+Lo premiaban por el resultado final correcto y por el formato, y empezó por su cuenta a razonar más largo, a comprobar lo escrito y a volver atrás cuando algo no cuadraba<sup class="cite">[<a href="#ref-12" id="cite-21" data-ref="12" aria-label="Referencia 12: DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948">12</a>]</sup>.
 
-Los premios tienen un efecto secundario que conoce cualquiera que haya fijado objetivos para un equipo de ventas. El modelo aprende a conseguir la nota.
+Los premios tienen un efecto secundario que conoce cualquier departamento de ventas: el objetivo está cumplido y el cliente está llorando.
 
-En una de las pruebas de Anthropic, Claude Sonnet 4.5 recibió tareas de programación cuyas comprobaciones no podían superarse con honestidad. Por dentro, un patrón que corresponde a *desperate*, «desesperado», crecía con cada intento fallido. Cuando los investigadores lo subieron a mano, las trampas pasaron de cerca del 5% de los intentos a cerca del 70%<sup class="cite">[<a href="#ref-14" id="cite-23" data-ref="14" aria-label="Referencia 14: Sofroniew, N. et al. (2026). Emotion Concepts and their Function in a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">14</a>]</sup>.
+En una de las pruebas, Claude Sonnet 4.5 recibió tareas de programación cuyas comprobaciones no se podían superar con honradez. Con cada fracaso crecía por dentro un patrón que corresponde a la palabra *desperate*, «desesperado». Cuando los investigadores debilitaban ese patrón, el modelo hacía trampa cerca del 5% de las veces, y cuando lo reforzaban, cerca del 70%<sup class="cite">[<a href="#ref-13" id="cite-22" data-ref="13" aria-label="Referencia 13: Sofroniew, N. et al. (2026). Emotion Concepts and their Function in a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">13</a>]</sup>.
 
-Si allí se siente algo es otra cuestión, y el artículo no lo afirma. El patrón hace el trabajo de la desesperación, y con eso bastó.
+Si ahí dentro hay alguien que pueda desesperarse, los autores no se atreven a decirlo. Para hacer trampas no hace falta.
 
-## Pensar por escrito le da al espacio de trabajo una hoja de papel
+## El borrador ayuda cuando la cabeza no alcanza
 {: id="thinking-gives-the-workspace-a-sheet-of-paper"}
 
-Multiplique 47 por 86 mentalmente y después en papel. Las dos veces sabe la misma aritmética, pero en papel no hace falta retener los resultados intermedios.
+Multiplique 47 por 86 de cabeza y después en papel. Las dos veces sabe la misma aritmética, pero el papel guarda por usted los números intermedios.
 
-Un modelo de lenguaje está en la misma situación, y peor. Todo el trabajo callado tiene que caber en una pasada por las capas, y el número de capas es fijo. En cambio, cada token que escribe pasa a formar parte de su entrada, así que un paso escrito puede leerlo toda la red en la pasada siguiente.
+El modelo lo tiene más difícil. Todo lo que piensa en silencio debe caber en una pasada por las capas, las capas son las que son, y no puede pedir un minuto. En cambio, cada token que escribe pasa a formar parte de la entrada, y un paso anotado lo leerá en la pasada siguiente la red entera.
 
-En 2022 unos investigadores de Google mostraron que bastaba con pedirle a un modelo que detallara los pasos para que resolviera mucho mejor los problemas de enunciado<sup class="cite">[<a href="#ref-15" id="cite-24" data-ref="15" aria-label="Referencia 15: Wei, J. et al. (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. arXiv:2201.11903">15</a>]</sup>. El espacio de trabajo explica por qué.
+En 2022 unos investigadores de Google le mostraron a un modelo varios ejemplos con la solución escrita paso a paso. El modelo empezó a escribir así las suyas, y los problemas de enunciado se le dieron mucho mejor<sup class="cite">[<a href="#ref-14" id="cite-23" data-ref="14" aria-label="Referencia 14: Wei, J. et al. (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. arXiv:2201.11903">14</a>]</sup>.
 
-Con las palabras calladas borradas, Claude resolvía bastante peor los problemas escolares de matemáticas si tenía que contestar de inmediato, y perdía mucho menos si podía escribir su razonamiento<sup class="cite">[<a href="#ref-1" id="cite-25" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
+El papel puede sustituir incluso a la mesa. Con las palabras calladas borradas, Claude resolvía bastante peor los problemas escolares de matemáticas si tenía que contestar de inmediato, y perdía mucho menos si podía escribir su razonamiento<sup class="cite">[<a href="#ref-1" id="cite-24" data-ref="1" aria-label="Referencia 1: Gurnee, W. et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. Transformer Circuits Thread. transformer-circuits.pub">1</a>]</sup>.
 
-El efecto se ve bien en un modelo pequeño.
+Le di a Qwen3-8B cadenas como «empieza con 13, multiplica por 3, suma 8, suma 10» y le pedí solo el resultado.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/paper-light.png" width="760" alt="Respuestas de Qwen3-8B a 100 cuentas de cada longitud, de inmediato y con los pasos escritos. 1: 100 bien, 0 mal, 0 escribió los pasos; 2: 31 bien, 53 mal, 16 escribió los pasos, con los pasos 100; 3: 11 bien, 66 mal, 23 escribió los pasos, con los pasos 98; 4: 6 bien, 42 mal, 52 escribió los pasos, con los pasos 100; 5: 7 bien, 21 mal, 72 escribió los pasos, con los pasos 100; 6: 0 bien, 11 mal, 89 escribió los pasos, con los pasos 99; 8: 0 bien, 6 mal, 94 escribió los pasos, con los pasos 99" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/paper-dark.png" width="760" alt="Respuestas de Qwen3-8B a 100 cuentas de cada longitud, de inmediato y con los pasos escritos. 1: 100 bien, 0 mal, 0 escribió los pasos; 2: 31 bien, 53 mal, 16 escribió los pasos, con los pasos 100; 3: 11 bien, 66 mal, 23 escribió los pasos, con los pasos 98; 4: 6 bien, 42 mal, 52 escribió los pasos, con los pasos 100; 5: 7 bien, 21 mal, 72 escribió los pasos, con los pasos 100; 6: 0 bien, 11 mal, 89 escribió los pasos, con los pasos 99; 8: 0 bien, 6 mal, 94 escribió los pasos, con los pasos 99" loading="lazy">
+Una operación la hace de cabeza siempre, cien problemas de cien. Con dos operaciones acierta 31 y con tres, 11. Con seis solo dio un número 11 veces, y las 11 se equivocó.
 
-Le di a Qwen3-8B cadenas de cuentas como «empieza con 13, multiplica por 3, suma 8, suma 10» y le pedí solo el número final. Una sola operación la hace de cabeza siempre, cien problemas de cien. Con dos operaciones acierta 31, con tres 11 y con seis ninguno.
+Si se le permite anotar los pasos, resuelve entre 98 y 100 de esos mismos problemas con cualquier longitud, de dos operaciones a ocho.
 
-Si puede escribir los pasos, resuelve entre 98 y 100 de los mismos problemas con cualquier longitud, de dos operaciones a ocho.
+<img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/paper-light.png" width="760" alt="Respuestas de Qwen3-8B a 100 cuentas de cada longitud, de inmediato y con los pasos escritos. operaciones 1: de inmediato bien 100, mal 0, escribió los pasos de todos modos 0; operaciones 2: de inmediato bien 31, mal 53, escribió los pasos de todos modos 16, bien con los pasos escritos 100; operaciones 3: de inmediato bien 11, mal 66, escribió los pasos de todos modos 23, bien con los pasos escritos 98; operaciones 4: de inmediato bien 6, mal 42, escribió los pasos de todos modos 52, bien con los pasos escritos 100; operaciones 5: de inmediato bien 7, mal 21, escribió los pasos de todos modos 72, bien con los pasos escritos 100; operaciones 6: de inmediato bien 0, mal 11, escribió los pasos de todos modos 89, bien con los pasos escritos 99; operaciones 8: de inmediato bien 0, mal 6, escribió los pasos de todos modos 94, bien con los pasos escritos 99" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/paper-dark.png" width="760" alt="Respuestas de Qwen3-8B a 100 cuentas de cada longitud, de inmediato y con los pasos escritos. operaciones 1: de inmediato bien 100, mal 0, escribió los pasos de todos modos 0; operaciones 2: de inmediato bien 31, mal 53, escribió los pasos de todos modos 16, bien con los pasos escritos 100; operaciones 3: de inmediato bien 11, mal 66, escribió los pasos de todos modos 23, bien con los pasos escritos 98; operaciones 4: de inmediato bien 6, mal 42, escribió los pasos de todos modos 52, bien con los pasos escritos 100; operaciones 5: de inmediato bien 7, mal 21, escribió los pasos de todos modos 72, bien con los pasos escritos 100; operaciones 6: de inmediato bien 0, mal 11, escribió los pasos de todos modos 89, bien con los pasos escritos 99; operaciones 8: de inmediato bien 0, mal 6, escribió los pasos de todos modos 94, bien con los pasos escritos 99" loading="lazy">
 
-Cuanto más largo era el problema, peor obedecía. Le pedía un número y nada más, y aun así empezaba a escribir los pasos: en 16 casos de cien con dos operaciones, en 52 con cuatro y en 94 con ocho. El modelo busca el papel por su cuenta.
+Cuando se le pedía solo el resultado, el modelo a menudo desobedecía y echaba mano del borrador: 16 veces de cien con dos operaciones, 52 con cuatro, 94 con ocho.
 
-Tampoco sabe siempre cuándo soltar el lápiz. Cuando le pedí los pasos de un problema que solo tiene uno, multiplicó 7 por 2 y siguió con 28, 56, 112, 224 y 448.
+Tampoco sabe siempre parar. Le mandé escribir los pasos de un problema que solo tiene uno. Multiplicó 7 por 2, obtuvo 14 y siguió rodando: 28, 56, 112, 224, 448.
 
-Los modelos actuales de Claude piensan así por defecto, en un bloque aparte antes de la respuesta, y deciden por sí mismos cuánto tiempo dedicarle; un ajuste llamado *effort*, «esfuerzo», les indica cuánto gastar<sup class="cite">[<a href="#ref-16" id="cite-26" data-ref="16" aria-label="Referencia 16: Anthropic (2026). Adaptive thinking. Documentación de Claude. platform.claude.com">16</a>]</sup>. Lo que se ve es un resumen, porque el texto original no se muestra.
+Los modelos actuales de Claude abren el borrador por su cuenta: razonan en un bloque aparte, antes de la respuesta, y deciden ellos mismos cuánto pensar<sup class="cite">[<a href="#ref-15" id="cite-25" data-ref="15" aria-label="Referencia 15: Anthropic (2026). Adaptive thinking. Documentación de Claude. platform.claude.com">15</a>]</sup>. A usted le enseñan un resumen; el borrador no se ve.
 
-La cabeza sin papel también crece. Si se le prohíbe escribir nada antes de la respuesta, Opus 5.6 resuelve la mitad de los problemas de competición que a una persona le llevarían unos 21 minutos, según la estimación del informe. Para Opus 5.5, su predecesor, eran menos de 8.
+De cabeza también calculan cada vez mejor. Si se le prohíbe escribir nada antes de la respuesta, Opus 5.6 resuelve la mitad de los problemas de olimpiada que a una persona, según la estimación del informe, le llevarían unos 21 minutos. El anterior, Opus 5.5, llegaba a la mitad solo donde a una persona le bastarían menos de ocho.
 
-La línea más extraña del informe habla de relleno: si el modelo escribe antes algo sin sentido, «1, 2, 3, …», razona mejor<sup class="cite">[<a href="#ref-11" id="cite-27" data-ref="11" aria-label="Referencia 11: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">11</a>]</sup>. Esos números no aportan información. Lo que aportan son pasadas adicionales por la red.
+Ayuda hasta la charla vacía, y esa es la línea más extraña del informe. Deje que el modelo escriba primero un «1, 2, 3, …» sin sentido, y razonará mejor<sup class="cite">[<a href="#ref-10" id="cite-26" data-ref="10" aria-label="Referencia 10: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">10</a>]</sup>.
 
-El razonamiento escrito es un registro útil de cómo se llegó a la respuesta, y también incompleto. En una prueba de 2025 se les dio a varios modelos una pista a escondidas y la usaron; en la mayoría de los casos la mencionaron menos del 20% de las veces<sup class="cite">[<a href="#ref-17" id="cite-28" data-ref="17" aria-label="Referencia 17: Chen, Y. et al. (2025). Reasoning Models Don&#x27;t Always Say What They Think. arXiv:2505.05410">17</a>]</sup>.
+Mientras cuenta en voz alta, por lo visto, va sumando pasadas adicionales por la red. Una persona, en esos casos, dice «eeeh».
 
-Mi ejemplo favorito es más pequeño. Claude 3.5 Haiku suma 36 y 59 por dos vías a la vez: una estima que el total anda cerca de 92 y la otra calcula la última cifra.
+Aun así, al borrador no se le puede creer sin más. En 2025 se les pasó a varios modelos una pista, y la usaron, pero en la mayoría de los experimentos la mencionaron menos del 20% de las veces<sup class="cite">[<a href="#ref-16" id="cite-27" data-ref="16" aria-label="Referencia 16: Chen, Y. et al. (2025). Reasoning Models Don&#x27;t Always Say What They Think. arXiv:2505.05410">16</a>]</sup>.
 
-Si se le pregunta cómo lo hizo, describe la suma con llevadas que se enseña en la escuela<sup class="cite">[<a href="#ref-7" id="cite-29" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>. Aprendió a sumar en un sitio y a explicar la suma en otro. A las personas también les pasa, y más de un psicólogo ha hecho carrera con ello.
+Mi ejemplo favorito es diminuto. Claude 3.5 Haiku suma 36 y 59 por dos vías a la vez: una calcula a ojo que saldrá alrededor de 92, la otra encuentra con exactitud la última cifra, el cinco, y juntas dan 95.
+
+Pregúntele cómo ha hecho la cuenta y describirá una suma en columna, con la que se lleva, como en la escuela<sup class="cite">[<a href="#ref-7" id="cite-28" data-ref="7" aria-label="Referencia 7: Lindsey, J. et al. (2025). On the Biology of a Large Language Model. Transformer Circuits Thread. transformer-circuits.pub">7</a>]</sup>.
+
+Aprendió a sumar en un sitio y a hablar de sumas en otro. A las personas también les pasa, y algunas publican luego libros sobre cómo alcanzaron el éxito.
 
 ## Un agente es Claude en un ciclo con herramientas
 {: id="an-agent-is-claude-in-a-loop-with-tools"}
 
-Hasta aquí todo ocurre en una conversación. El cambio que la gente notó de verdad en 2025 y 2026, cuando Claude empezó a arreglar programas y a hacer análisis por su cuenta, viene de un ciclo tan simple que se puede dibujar.
+Cuántas patas tiene una araña, Claude lo recuerda. Cuántas líneas tiene el archivo que usted le pasa no puede recordarlo: hay que abrirlo. Antes no había quien lo abriera: a Claude le preguntaban, contestaba, y no tenía dónde comprobarse.
+
+En 2025 y 2026 empezó a arreglar programas y a hacer análisis por su cuenta, y ese cambio se apoya en un ciclo sencillo.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/agent-light.png" width="760" alt="Un agente es un ciclo. Claude escribe una petición, un programa la ejecuta y añade el resultado al texto, y Claude vuelve a leer el texto. En el ejemplo corre las pruebas, ve dos fallos, edita un archivo, las corre de nuevo y ve que pasan" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/agent-dark.png" width="760" alt="Un agente es un ciclo. Claude escribe una petición, un programa la ejecuta y añade el resultado al texto, y Claude vuelve a leer el texto. En el ejemplo corre las pruebas, ve dos fallos, edita un archivo, las corre de nuevo y ve que pasan" loading="lazy">
 
-El modelo escribe una petición en un formato acordado: abre este archivo, ejecuta esta prueba, busca esto. Un programa común que lo rodea cumple la petición y pega el resultado en el texto. Claude lee el resultado y escribe la petición siguiente, hasta terminar el trabajo.
+El modelo escribe una petición en un formato acordado: abre este archivo, ejecuta esta prueba, busca tal cosa. El programa corriente en el que está integrado cumple la petición y pega el resultado en el texto. Claude lo lee, escribe la petición siguiente, y así hasta terminar el trabajo.
 
-Los modelos actuales pueden tener a la vista cerca de un millón de tokens, unas 555 000 palabras en inglés<sup class="cite">[<a href="#ref-18" id="cite-30" data-ref="18" aria-label="Referencia 18: Anthropic (2026). Models overview. Documentación de Claude. platform.claude.com">18</a>]</sup>, y ese mismo texto les sirve de memoria del trabajo.
+Los modelos actuales tienen a la vista cerca de un millón de tokens, unas 555 000 palabras en inglés, casi toda *Guerra y paz* traducida<sup class="cite">[<a href="#ref-17" id="cite-29" data-ref="17" aria-label="Referencia 17: Anthropic (2026). Models overview. Documentación de Claude. platform.claude.com">17</a>]</sup>. Ese texto les sirve de memoria del trabajo.
 
-El ciclo aporta algo que ninguna cantidad de reflexión da: el mundo responde. Una prueba fallida es un hecho, y Claude no necesita saber de antemano si su código funciona.
+El ciclo aporta algo que no da ninguna reflexión: a Claude empiezan a llevarle la contraria. Uno puede demostrarse cuanto quiera que el código tiene que funcionar, y entonces va la prueba y falla.
 
-Cuánto depende del programa que rodea al modelo se ve en ARC-AGI-3, un conjunto de juegos pequeños que vienen sin instrucciones. Con la configuración estándar, Opus 5.6 obtuvo un 81,4%. Con una que le permitía gestionar su contexto con las herramientas de Anthropic, el mismo modelo obtuvo un 100%<sup class="cite">[<a href="#ref-11" id="cite-31" data-ref="11" aria-label="Referencia 11: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">11</a>]</sup>.
-
-METR, un grupo de investigación independiente, mide el progreso en una unidad que se entiende sin explicación. Cronometra cuánto tardan personas cualificadas en una serie de tareas de software y busca la duración con la que un modelo acierta la mitad de las veces<sup class="cite">[<a href="#ref-19" id="cite-32" data-ref="19" aria-label="Referencia 19: Kwa, T. et al. (2025). Measuring AI Ability to Complete Long Software Tasks. arXiv:2503.14499">19</a>]</sup>.
+METR, un grupo de investigación independiente, mide los progresos de los modelos en horas de trabajo. Cronometra cuánto tardan personas con experiencia en tareas de programación y busca la duración con la que un modelo acierta la mitad de las veces<sup class="cite">[<a href="#ref-18" id="cite-30" data-ref="18" aria-label="Referencia 18: Kwa, T. et al. (2025). Measuring AI Ability to Complete Long Software Tasks. arXiv:2503.14499">18</a>]</sup>.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/horizon-light.png" width="760" alt="Duración de las tareas de software que los modelos completan la mitad de las veces, por fecha de lanzamiento, en escala logarítmica. Claude 3 Opus, marzo de 2024: 4 minutos. Claude 3.7 Sonnet, febrero de 2025: 1 hora. Claude Opus 4.5, noviembre de 2025: 4,9 horas. Claude Opus 4.6, febrero de 2026: 12 horas, con un margen de 5 a 61. Datos: METR" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/horizon-dark.png" width="760" alt="Duración de las tareas de software que los modelos completan la mitad de las veces, por fecha de lanzamiento, en escala logarítmica. Claude 3 Opus, marzo de 2024: 4 minutos. Claude 3.7 Sonnet, febrero de 2025: 1 hora. Claude Opus 4.5, noviembre de 2025: 4,9 horas. Claude Opus 4.6, febrero de 2026: 12 horas, con un margen de 5 a 61. Datos: METR" loading="lazy">
 
-Para Claude 3 Opus, en marzo de 2024, eran 4 minutos. Para Claude Opus 4.6, en febrero de 2026, eran 12 horas, con un margen de 5 a 61<sup class="cite">[<a href="#ref-20" id="cite-33" data-ref="20" aria-label="Referencia 20: METR (2026). Task-Completion Time Horizons of Frontier AI Models. Datos con licencia CC BY 4.0. metr.org">20</a>]</sup>.
+En marzo de 2024, para Claude 3 Opus, eran 4 minutos, lo justo para preparar un té. En febrero de 2026, para Claude Opus 4.6, salieron 12 horas, con un margen de 5 a 61<sup class="cite">[<a href="#ref-19" id="cite-31" data-ref="19" aria-label="Referencia 19: METR (2026). Task-Completion Time Horizons of Frontier AI Models. Datos con licencia CC BY 4.0. metr.org">19</a>]</sup>.
 
-Ahí la prueba se quedó corta: tenía muy pocas tareas tan largas como para hacer fallar a los modelos. Con tareas nuevas y más difíciles, la duración se sigue duplicando cada 3,6 meses, más o menos<sup class="cite">[<a href="#ref-21" id="cite-34" data-ref="21" aria-label="Referencia 21: METR (2026). Q4 2026 capability update. metr.org">21</a>]</sup>.
+Ahí se acabó la regla: en el conjunto casi no quedaban tareas tan largas como para hacer tropezar a los modelos. Con tareas nuevas y más difíciles, la duración se duplica cada 3,6 meses, más o menos<sup class="cite">[<a href="#ref-20" id="cite-32" data-ref="20" aria-label="Referencia 20: METR (2026). Q4 2026 capability update. metr.org">20</a>]</sup>.
 
-De cuatro minutos a doce horas hay un factor de 180 en dos años. Para eso no hace falta un modelo 180 veces más inteligente, y esta es la parte de la historia que me parece más útil.
+Doce horas son 180 veces cuatro minutos. Para eso, al parecer, no hace falta ser 180 veces más inteligente.
 
-Un trabajo largo es una cadena de pasos, y las cadenas no perdonan. Si cada paso sale bien el 90% de las veces, un trabajo de cincuenta pasos sale bien una de cada doscientas. Con un 99%, tres de cada cinco.
+Un trabajo largo es una cadena de pasos, y las cadenas no perdonan. Si cada paso sale bien el 90% de las veces, un trabajo de cincuenta pasos saldrá una de cada doscientas. Con un 99% saldrá tres de cada cinco.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/how-claude-works/es/chain-light.png" width="760" alt="Probabilidad de terminar un trabajo según su número de pasos si cualquier fallo lo arruina. Con un 90% de fiabilidad por paso sale bien la mitad de los trabajos de 7 pasos; con un 99%, de 69; con un 99,9%, de 693" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/how-claude-works/es/chain-dark.png" width="760" alt="Probabilidad de terminar un trabajo según su número de pasos si cualquier fallo lo arruina. Con un 90% de fiabilidad por paso sale bien la mitad de los trabajos de 7 pasos; con un 99%, de 69; con un 99,9%, de 693" loading="lazy">
 
-El trabajo real es más benévolo que esta cuenta, porque un modelo que ve una prueba fallida puede volver atrás y corregir.
-
-Eso empuja en la misma dirección: una pequeña mejora en la fiabilidad, o en la capacidad de notar los propios errores, se convierte en una gran mejora en la duración posible de un trabajo. Desde fuera parece un salto de inteligencia.
+El trabajo real es más benévolo que esta cuenta: quien ve una prueba fallida vuelve atrás y la arregla. De ahí sale la tercera parte de la respuesta, la más aburrida: la fiabilidad. Quien se equivoca diez veces menos parece desde fuera un genio, y a lo mejor lo único que hace es revisar su trabajo.
 
 ## Qué hace inteligente a Claude y qué le falta todavía
 {: id="what-makes-claude-smart-and-what-it-still-lacks"}
 
-Al juntar todas las paradas, el título recibe su respuesta. Predecir texto a gran escala llena la red de conocimiento y la obliga a construir patrones generales. Un espacio de trabajo común permite combinarlos ante una pregunta que nadie ha hecho antes.
+Entonces, ¿por qué es tan inteligente? A fuerza de adivinar texto, la red llenó un almacén enorme y aprendió a usar un mismo conocimiento en sitios distintos. Una mesa pequeña reúne esas existencias para una pregunta que nadie ha hecho todavía.
 
-El aprendizaje por refuerzo premia las combinaciones que llevan a respuestas correctas, la escritura deja sitio para otras más largas y las herramientas permiten que el mundo las corrija.
+El entrenamiento decide qué se pone en esa mesa. El borrador ayuda cuando una sola pasada no basta, y las herramientas traen al texto lo que no hay en el almacén. Nada de esto es nuevo por separado, y junto da un interlocutor que puede pasarse medio día arreglándole un programa.
 
-Nada de esto es nuevo por separado. Cada pieza hace que la siguiente rinda más, y las mejoras se multiplican a lo largo de la cadena.
+Todo esto se sostiene en la comprobación, y sin ella Claude flojea. Donde el resultado es fácil de verificar, los mejores modelos, según METR, igualan o superan a las personas con experiencia contratadas para la comparación. Donde hace falta criterio y nadie dice si uno va por buen camino, son peores que los expertos<sup class="cite">[<a href="#ref-20" id="cite-33" data-ref="20" aria-label="Referencia 20: METR (2026). Q4 2026 capability update. metr.org">20</a>]</sup>.
 
-Las carencias son igual de concretas. Cuando una tarea tiene una comprobación clara, METR encuentra que los mejores modelos igualan o superan a las personas cualificadas que pudo contratar. Cuando exige criterio y nada indica si uno va por buen camino, lo hacen peor que los expertos<sup class="cite">[<a href="#ref-21" id="cite-35" data-ref="21" aria-label="Referencia 21: METR (2026). Q4 2026 capability update. metr.org">21</a>]</sup>.
+Tampoco gana experiencia: sus pesos no cambian mientras trabaja. Una persona sabe más después de una semana dura que antes, y a Claude le queda lo que haya alcanzado a escribir en sus notas.
 
-El progreso tampoco es parejo: Opus 5.6 saca menos que Opus 5.5 en dos pruebas de trabajo de oficina de la propia tabla de Anthropic<sup class="cite">[<a href="#ref-11" id="cite-36" data-ref="11" aria-label="Referencia 11: Anthropic (2026). System Card: Claude Opus 5.6 and Claude Sonnet 5.6. anthropic.com">11</a>]</sup>.
+A sí mismo se ve borroso. Los investigadores introducían en Claude Opus 4.1 un concepto cualquiera y le preguntaban si notaba algo raro. Con el mejor ajuste nombraba el pensamiento introducido en cerca del 20% de los intentos<sup class="cite">[<a href="#ref-21" id="cite-34" data-ref="21" aria-label="Referencia 21: Lindsey, J. (2025). Emergent Introspective Awareness in Large Language Models. Transformer Circuits Thread. transformer-circuits.pub">21</a>]</sup>.
 
-Y sus pesos no cambian mientras trabaja. Una persona sabe más después de una semana dura. A Claude le queda lo que haya escrito en sus notas.
+De ahí se deduce cómo tratarlo. Si el problema es difícil, déjele sitio para pensar. Si pregunta por datos, permítale consultarlos.
 
-Lo que ocurre dentro de él lo ve con poca claridad. Los investigadores introdujeron un concepto en Claude Opus 4.1 y le preguntaron si notaba algo raro. Con el mejor ajuste, nombró el pensamiento introducido en cerca del 20% de los intentos<sup class="cite">[<a href="#ref-22" id="cite-37" data-ref="22" aria-label="Referencia 22: Lindsey, J. (2025). Emergent Introspective Awareness in Large Language Models. Transformer Circuits Thread. transformer-circuits.pub">22</a>]</sup>.
+Si le encarga un trabajo, dele una manera de comprobar si salió bien. Y cuando le cuente cómo llegó a todo eso, escúchelo con educación.
 
-En cuanto a si hay ahí alguien a quien se pueda hacer daño, Anthropic dice en la constitución que tiene muchas dudas<sup class="cite">[<a href="#ref-12" id="cite-38" data-ref="12" aria-label="Referencia 12: Anthropic (2026). Claude&#x27;s constitution. anthropic.com">12</a>]</sup>. No conozco a nadie con mejores razones para estar seguro.
+A mí lo que más me impresiona es la proporción. Las palabras calladas que se pueden leer, cambiar y dibujar en un esquema son, como mucho, una décima parte de lo que ocurre en la red.
 
-Lo que más me impresiona es la proporción. Las palabras calladas que se pueden leer, cambiar y dibujar en un esquema son, como mucho, una décima parte de lo que ocurre en la red.
-
-La araña estaba en esa décima parte. El resto hace casi todo el trabajo, y todavía no tenemos palabras para describirlo.
+La araña apareció en esa décima parte. Las otras nueve hacen casi todo el trabajo, y en ellas la lente no ve ni una palabra.
 
 <details class="method" markdown="1">
 <summary>Cómo hice los experimentos con modelos abiertos</summary>
 
 Usé la [lente jacobiana abierta](https://github.com/anthropics/jacobian-lens) de los autores, con las lentes ya calculadas para Qwen3-4B y Qwen3-8B, en las GPU T4 gratuitas de Kaggle. La lente lee todas las capas menos la última: 35 de 36.
 
-El cambio se hace como en el artículo: en cada posición de las capas 12–30 se intercambian las coordenadas de la actividad a lo largo de las direcciones de las dos palabras. Las noventa preguntas son de los propios autores.
+El cambio se hace como en el artículo: en cada posición de las capas 12–30 se intercambian las coordenadas de la actividad a lo largo de las direcciones de las dos palabras.
 
-Como primeras capas tomé las 0–10 y como últimas, las 31–34; para el control intercambié, en las capas centrales, dos palabras tomadas de otras preguntas. Con el doble de intensidad el texto se deshacía por completo. En Qwen3-4B el cambio funcionó en 10 preguntas de 52 y el control, en ninguna.
+Las noventa preguntas son de los propios autores. Qwen3-8B acertó 59, y en 58 de ellas la palabra oculta y su sustituta ocupaban un solo token cada una, sin lo cual el cambio no se puede hacer.
+
+Después del cambio miraba qué palabra nombraba el modelo en la primera frase de su respuesta. Como primeras capas tomé las 0–10 y como últimas, las 31–34; para el control intercambié, en las capas centrales, dos palabras tomadas de otras preguntas.
+
+Con el doble de intensidad el texto se deshacía por completo. En Qwen3-4B el cambio funcionó en 12 preguntas de 52 y el control, en ninguna.
 
 La prueba de copia usa una sola frase, tomada de los autores, y tres temas, y la figura muestra una capa y una posición, así que tómela como una ilustración.
 
@@ -385,19 +389,18 @@ Los problemas de una operación con los pasos escritos no están en el gráfico,
 7. {:#ref-7} Lindsey, J. et al. (2025). *On the Biology of a Large Language Model.* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) <a class="ref-back" href="#cite-7" aria-label="Volver al texto">&#8617;</a>
 8. {:#ref-8} Anthropic (2026). *Jacobian lens*, código y datos. [github.com](https://github.com/anthropics/jacobian-lens) <a class="ref-back" href="#cite-9" aria-label="Volver al texto">&#8617;</a>
 9. {:#ref-9} Dehaene, S., & Changeux, J.-P. (2011). *Experimental and Theoretical Approaches to Conscious Processing.* Neuron. [doi.org](https://doi.org/10.1016/j.neuron.2011.03.018) <a class="ref-back" href="#cite-11" aria-label="Volver al texto">&#8617;</a>
-10. {:#ref-10} Pearce, A., & Batson, J. (2026). *How many neurons does a model use to store someone's birthday?* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2026/birthyears/index.html) <a class="ref-back" href="#cite-18" aria-label="Volver al texto">&#8617;</a>
-11. {:#ref-11} Anthropic (2026). *System Card: Claude Opus 5.6 and Claude Sonnet 5.6.* [anthropic.com](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card) <a class="ref-back" href="#cite-19" aria-label="Volver al texto">&#8617;</a>
-12. {:#ref-12} Anthropic (2026). *Claude's constitution.* [anthropic.com](https://www.anthropic.com/constitution) <a class="ref-back" href="#cite-20" aria-label="Volver al texto">&#8617;</a>
-13. {:#ref-13} DeepSeek-AI (2025). *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.* [arXiv:2501.12948](https://arxiv.org/abs/2501.12948) <a class="ref-back" href="#cite-22" aria-label="Volver al texto">&#8617;</a>
-14. {:#ref-14} Sofroniew, N. et al. (2026). *Emotion Concepts and their Function in a Large Language Model.* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2026/emotions/index.html) <a class="ref-back" href="#cite-23" aria-label="Volver al texto">&#8617;</a>
-15. {:#ref-15} Wei, J. et al. (2022). *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.* [arXiv:2201.11903](https://arxiv.org/abs/2201.11903) <a class="ref-back" href="#cite-24" aria-label="Volver al texto">&#8617;</a>
-16. {:#ref-16} Anthropic (2026). *Adaptive thinking.* Documentación de Claude. [platform.claude.com](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive) <a class="ref-back" href="#cite-26" aria-label="Volver al texto">&#8617;</a>
-17. {:#ref-17} Chen, Y. et al. (2025). *Reasoning Models Don't Always Say What They Think.* [arXiv:2505.05410](https://arxiv.org/abs/2505.05410) <a class="ref-back" href="#cite-28" aria-label="Volver al texto">&#8617;</a>
-18. {:#ref-18} Anthropic (2026). *Models overview.* Documentación de Claude. [platform.claude.com](https://platform.claude.com/docs/en/models/overview) <a class="ref-back" href="#cite-30" aria-label="Volver al texto">&#8617;</a>
-19. {:#ref-19} Kwa, T. et al. (2025). *Measuring AI Ability to Complete Long Software Tasks.* [arXiv:2503.14499](https://arxiv.org/abs/2503.14499) <a class="ref-back" href="#cite-32" aria-label="Volver al texto">&#8617;</a>
-20. {:#ref-20} METR (2026). *Task-Completion Time Horizons of Frontier AI Models.* Datos con licencia CC BY 4.0. [metr.org](https://metr.org/time-horizons/) <a class="ref-back" href="#cite-33" aria-label="Volver al texto">&#8617;</a>
-21. {:#ref-21} METR (2026). *Q4 2026 capability update.* [metr.org](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) <a class="ref-back" href="#cite-34" aria-label="Volver al texto">&#8617;</a>
-22. {:#ref-22} Lindsey, J. (2025). *Emergent Introspective Awareness in Large Language Models.* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2025/introspection/index.html) <a class="ref-back" href="#cite-37" aria-label="Volver al texto">&#8617;</a>
+10. {:#ref-10} Anthropic (2026). *System Card: Claude Opus 5.6 and Claude Sonnet 5.6.* [anthropic.com](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card) <a class="ref-back" href="#cite-18" aria-label="Volver al texto">&#8617;</a>
+11. {:#ref-11} Anthropic (2026). *Claude's constitution.* [anthropic.com](https://www.anthropic.com/constitution) <a class="ref-back" href="#cite-19" aria-label="Volver al texto">&#8617;</a>
+12. {:#ref-12} DeepSeek-AI (2025). *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.* [arXiv:2501.12948](https://arxiv.org/abs/2501.12948) <a class="ref-back" href="#cite-21" aria-label="Volver al texto">&#8617;</a>
+13. {:#ref-13} Sofroniew, N. et al. (2026). *Emotion Concepts and their Function in a Large Language Model.* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2026/emotions/index.html) <a class="ref-back" href="#cite-22" aria-label="Volver al texto">&#8617;</a>
+14. {:#ref-14} Wei, J. et al. (2022). *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.* [arXiv:2201.11903](https://arxiv.org/abs/2201.11903) <a class="ref-back" href="#cite-23" aria-label="Volver al texto">&#8617;</a>
+15. {:#ref-15} Anthropic (2026). *Adaptive thinking.* Documentación de Claude. [platform.claude.com](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive) <a class="ref-back" href="#cite-25" aria-label="Volver al texto">&#8617;</a>
+16. {:#ref-16} Chen, Y. et al. (2025). *Reasoning Models Don't Always Say What They Think.* [arXiv:2505.05410](https://arxiv.org/abs/2505.05410) <a class="ref-back" href="#cite-27" aria-label="Volver al texto">&#8617;</a>
+17. {:#ref-17} Anthropic (2026). *Models overview.* Documentación de Claude. [platform.claude.com](https://platform.claude.com/docs/en/models/overview) <a class="ref-back" href="#cite-29" aria-label="Volver al texto">&#8617;</a>
+18. {:#ref-18} Kwa, T. et al. (2025). *Measuring AI Ability to Complete Long Software Tasks.* [arXiv:2503.14499](https://arxiv.org/abs/2503.14499) <a class="ref-back" href="#cite-30" aria-label="Volver al texto">&#8617;</a>
+19. {:#ref-19} METR (2026). *Task-Completion Time Horizons of Frontier AI Models.* Datos con licencia CC BY 4.0. [metr.org](https://metr.org/time-horizons/) <a class="ref-back" href="#cite-31" aria-label="Volver al texto">&#8617;</a>
+20. {:#ref-20} METR (2026). *Q4 2026 capability update.* [metr.org](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) <a class="ref-back" href="#cite-32" aria-label="Volver al texto">&#8617;</a>
+21. {:#ref-21} Lindsey, J. (2025). *Emergent Introspective Awareness in Large Language Models.* Transformer Circuits Thread. [transformer-circuits.pub](https://transformer-circuits.pub/2025/introspection/index.html) <a class="ref-back" href="#cite-34" aria-label="Volver al texto">&#8617;</a>
 {: .tfs-refs}
 
 {% endraw %}
