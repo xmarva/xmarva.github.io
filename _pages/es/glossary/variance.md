@@ -10,6 +10,8 @@ answer: "La varianza dice cuánto se alejan los números de su media. Cada dista
 lessons:
   - url: /blog/2026/transformers-from-scratch-01-tokenization/
     why: "Por qué las puntuaciones de la atención se dividen entre una raíz"
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "Cómo la varianza se convierte en una matriz de covarianza que responde por todas las direcciones a la vez"
 sources:
   - "Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). [Attention is all you need](https://arxiv.org/abs/1706.03762). NeurIPS."
   - "Deisenroth, M. P., Faisal, A. A., & Ong, C. S. (2020). [Mathematics for machine learning](https://mml-book.github.io/). Cambridge University Press."

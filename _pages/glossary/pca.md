@@ -8,6 +8,8 @@ seo_title: "Principal component analysis (PCA) with a clear example"
 seo_description: "PCA finds the directions in which data differ most and keeps only them. How it works, handwritten digits in Python and a map of Europe drawn by genes."
 answer: "Principal component analysis, or PCA, looks for the directions in which the data differ most. Then it describes every object by its place along these few directions, and dozens of numbers become two or three. This makes it possible to draw complicated data on a flat sheet and to see groups in it. It is one of the oldest tools of data analysis, and it is still among the first that people try."
 lessons:
+  - url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+    why: "PCA from scratch, the ring of weekdays in GPT-2, and the curves it draws from random numbers"
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "How a nerve cell can find the main direction in its signals"
 sources:

@@ -293,6 +293,61 @@ html[data-theme="dark"] figure.tfs-play {
   font-weight: 600;
 }
 
+.tfs-widest-planes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.tfs-widest .line,
+.tfs-widest .drops,
+.tfs-widest .curve,
+.tfs-widest .u,
+.tfs-widest .cu {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.tfs-widest .line {
+  stroke: var(--play-enc);
+  stroke-width: 1.2;
+}
+
+.tfs-widest .drops {
+  stroke: var(--global-text-color-light);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.tfs-widest .u {
+  fill: var(--play-enc);
+  stroke: var(--play-enc);
+}
+
+.tfs-widest .cu {
+  fill: var(--play-hot);
+  stroke: var(--play-hot);
+}
+
+.tfs-widest .curve {
+  stroke: var(--play-enc);
+  stroke-width: 1.8;
+}
+
+.tfs-widest .week {
+  fill: var(--play-data);
+}
+
+.tfs-widest .foot {
+  fill: var(--play-enc);
+}
+
+.tfs-widest .now {
+  fill: var(--play-hot);
+}
+
 .tfs-modes {
   display: flex;
   flex-wrap: wrap;
@@ -392,6 +447,10 @@ html[data-theme="dark"] figure.tfs-play {
 
   .tfs-play dl {
     gap: 0.5rem;
+  }
+
+  .tfs-widest-planes {
+    grid-template-columns: 1fr;
   }
 
   .tfs-stretch-planes {

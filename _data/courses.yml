@@ -455,7 +455,12 @@
       cover: assets/img/teaching/math-02.png
     - title: "Eigenvectors, PCA and the ring of weekdays inside a language model"
       spine: "Eigenvectors and PCA"
-      about: "Inside GPT-2 and Mistral 7B the days of the week lie in a circle, and Mistral uses it to work out which day comes next. We go looking for the circle ourselves, with eigenvectors and principal components."
+      short: "Eigenvectors and PCA"
+      about: "Inside GPT-2 the days of the week stand in a ring, in the order of the calendar. We find the ring with eigenvectors and principal components, make sure that chance didn't draw it, and turn it to see what the model answers."
+      url: /blog/2026/math-for-ml-03-eigenvectors-pca/
+      kaggle: https://www.kaggle.com/code/qmarva/math-for-ml-03-eigenvectors-and-pca
+      colab: https://colab.research.google.com/github/mlsamurai/math-for-machine-learning/blob/main/notebooks/colab/m03_eigenvectors_pca.ipynb
+      cover: assets/img/teaching/math-03.png
     - title: "Singular value decomposition and the noise in trained weights"
       spine: "The SVD"
       about: "LoRA changes a matrix of 16.8 million numbers with the help of 131 thousand. When is that enough? The singular value decomposition, and how to see where noise ends in trained weights and learning begins."
