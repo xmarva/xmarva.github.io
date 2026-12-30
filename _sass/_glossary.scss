@@ -334,8 +334,8 @@ html[data-theme="dark"] {
     margin-top: 0.4rem;
   }
 
-  > ol:not([class]) li:has(p) + li,
-  > ul:not([class]) li:has(p) + li {
+  > ol:not([class]):has(p) li + li,
+  > ul:not([class]):has(p) li + li {
     margin-top: 1rem;
   }
 
