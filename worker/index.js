@@ -1,9 +1,10 @@
 /**
  * The only code that runs on the server. It takes the form of /contact/ in each language and sends it to Eva as a letter,
- * keeps the subscription to new articles (newsletter.js) and leads a visitor to the language of their country
+ * does the same with the applications for a job (jobs.js), keeps the subscription to new articles (newsletter.js) and leads a visitor to the language of their country
  * (language.js). Nothing is stored here. Every other address is a file of the site. The mailbox is the secret MAILBOX of
  * the Worker and is not in this repository.
  */
+import { apply } from './jobs.js';
 import { byCountry } from './language.js';
 import { announce, confirm, subscribe } from './newsletter.js';
 
@@ -55,6 +56,7 @@ async function answer(take, request, env, site, form) {
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url);
+    if (pathname === '/api/apply') return apply(request, env);
     if (!Object.hasOwn(FORMS, pathname)) return (await byCountry(request, env.ASSETS)) ?? env.ASSETS.fetch(request);
     const { take, page, note } = FORMS[pathname];
     if (request.method !== 'POST') return Response.redirect(`${origin}${page}`, 303);
