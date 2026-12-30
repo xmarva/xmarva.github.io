@@ -19,7 +19,7 @@ sources:
 near: [kv-cache, latent-attention, multi-head-attention, sliding-window-attention]
 og_image: https://modelsofmind.com/assets/img/glossary/card-ru-grouped-query-attention.png
 og_image_alt: "Grouped-query attention (GQA), сколько памяти он экономит"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/ru/grouped-query-attention.liquid %}
@@ -90,7 +90,7 @@ print(ours.shape, torch.allclose(ours, theirs, atol=1e-6))
 
 Оценка здесь — среднее по нескольким задачам, среди которых пересказ, перевод и ответы на вопросы, и чем она выше, тем лучше. С восемью наборами модель почти такая же быстрая, как с одним, а качество у неё почти такое же, как с отдельным набором на каждую голову. Поэтому в большинстве открытых языковых моделей теперь выбирают что-то среднее.
 
-## Можно ли переделать готовую модель
+## Можно ли переделать готовую модель?
 
 В [уроке о современных языковых моделях](/blog/2026/transformer-architectures-06-modern/) мы взяли готовую GPT-2, разбили её головы на пары и заменили ключи и значения каждой пары их средним. Модель почти перестала понимать текст. Её [перплексия](/glossary/perplexity/), то есть мера того, насколько плохо модель предсказывает текст, выросла с 33 до 728. Головы в паре ищут разное, и среднее их ключей не подходит ни одной.
 

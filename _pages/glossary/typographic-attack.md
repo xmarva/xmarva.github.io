@@ -15,7 +15,7 @@ sources:
 near: [clip, prompt-injection, zero-shot, jailbreak]
 og_image: https://modelsofmind.com/assets/img/glossary/card-typographic-attack.png
 og_image_alt: "Typographic attack, when a model trusts a label"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/typographic-attack.liquid %}
@@ -39,7 +39,7 @@ CLIP learned from 400 million pictures with captions. On the internet the words 
 
 In 2021 Gabriel Goh and colleagues from OpenAI looked at individual neurons of CLIP. A neuron is a small part of the network that gives out one number, and the larger it is, the stronger the response. Some neurons respond to one concept in any form. The same neuron reacts to a photo of a spider, to a drawing of Spider-Man and to the written word *spider*. For such a neuron the word and the thing are nearly the same. The authors showed the apple with the label “iPod” in that article too.
 
-## Is it dangerous
+## Is it dangerous?
 
 Writing in photos is common. A model may take a bus with an advertisement for a zoo for an animal, and a T-shirt with the word STOP for a road sign. This happens by accident too, without any attacker.
 

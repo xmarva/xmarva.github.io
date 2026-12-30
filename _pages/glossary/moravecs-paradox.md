@@ -16,7 +16,7 @@ sources:
 near: [visual-search, marrs-levels, ventral-stream, physical-symbol-system]
 og_image: https://modelsofmind.com/assets/img/glossary/card-moravecs-paradox.png
 og_image_alt: "Moravec’s paradox, why the easy is hard for AI"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/moravecs-paradox.liquid %}
@@ -75,7 +75,7 @@ Bigger networks have learned to cope with a shift, but it took a special structu
 
 **The world isn’t written down in rules.** In chess there are 64 squares and exact moves. A towel can lie in an endless number of ways.
 
-## Is it still true
+## Is it still true?
 
 Partly. Networks have learned to recognise pictures and speech, which worked badly in 1988. But hands are still behind. In 2025 a model called V-JEPA 2 planned the movements of a robot arm and managed to pick up a cup in 65% of attempts and a box in 25%, thinking for 16 seconds before each move. Meanwhile language models solve problems from mathematics competitions.
 

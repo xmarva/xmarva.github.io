@@ -16,7 +16,7 @@ sources:
 near: [hnsw, vector-index, embedding, chunking]
 og_image: https://modelsofmind.com/assets/img/glossary/card-vector-database.png
 og_image_alt: "Vector database, a store that searches by meaning"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/vector-database.liquid %}
@@ -82,7 +82,7 @@ After the filter our program compared the question with every March email. With 
 
 A database also lets you add and delete records without building everything again, keeps the data after a restart and serves many programs at once.
 
-## Do you need a separate database
+## Do you need a separate database?
 
 | Situation | What suits |
 |---|---|

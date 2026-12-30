@@ -18,7 +18,7 @@ sources:
 near: [fmri, integrated-information, global-workspace, language-network]
 og_image: https://modelsofmind.com/assets/img/glossary/card-covert-consciousness.png
 og_image_alt: "Covert consciousness in patients who don’t respond"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/covert-consciousness.liquid %}
@@ -42,7 +42,7 @@ Two things have to be kept in mind.
 - **These were different patients.** Besides people in a vegetative state there were people in a coma and people with rare, weak reactions.
 - **“Not found” doesn’t mean “isn’t there”.** Even among the 112 patients who did respond to requests by movement, the test found nothing in 69. A person may have fallen asleep, not heard or been tired.
 
-## Is it possible to do without requests
+## Is it possible to do without requests?
 
 Not everyone can understand a request. The injury may have damaged the ability to understand speech, for example. So there is another method, in which nothing is required of the patient.
 

@@ -24,7 +24,7 @@ sources:
 near: [prisoners-dilemma, shadow-of-the-future, nash-equilibrium, stag-hunt]
 og_image: https://modelsofmind.com/assets/img/glossary/card-tit-for-tat.png
 og_image_alt: "Tit for tat, the simple strategy that won"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/still.liquid %}
@@ -91,7 +91,7 @@ If you forgive too rarely, a quarrel drags on. If you forgive too often, it pays
 
 The more a betrayer gains, the less often one should forgive.
 
-## Is it always the best
+## Is it always the best?
 
 No. How well a strategy does depends on who else is playing. In 2025 researchers got the surviving programs of the second tournament working again and repeated it 25,000 times. Tit for tat came first in about 63% of the runs. Against someone who always betrays it ends up slightly behind, because it trusts them in the first round.
 

@@ -17,7 +17,7 @@ sources:
 near: [reasoning-model, self-consistency, test-time-compute, in-context-learning]
 og_image: https://modelsofmind.com/assets/img/glossary/card-ru-chain-of-thought.png
 og_image_alt: "Цепочка рассуждений, зачем модели решать по шагам"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/ru/chain-of-thought.liquid %}
@@ -100,7 +100,7 @@ a problem [2, 4, 4, 3, 0, 2, 1, 4]  the model wrote [2, 6, 0, 3, 3, 5, 6, 0]</co
 
 Сейчас многие модели обучены рассуждать так без просьбы. Их называют [рассуждающими](/glossary/reasoning-model/).
 
-## Можно ли верить рассуждению
+## Можно ли верить рассуждению?
 
 Не всегда. В 2023 году Майлс Тёрпин с коллегами давали моделям тесты, где во всех примерах верным был первый ответ, *(A)*. Модели стали чаще выбирать первый ответ и объясняли свой выбор доводами о самом вопросе. Настоящую причину, порядок ответов в примерах, они не называли.
 

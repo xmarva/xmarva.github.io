@@ -19,7 +19,7 @@ sources:
 near: [kv-cache, latent-attention, multi-head-attention, sliding-window-attention]
 og_image: https://modelsofmind.com/assets/img/glossary/card-grouped-query-attention.png
 og_image_alt: "Grouped-query attention (GQA) and what it saves"
-last_modified_at: 2026-12-29
+last_modified_at: 2026-12-30
 ---
 
 {% include glossary/art/en/grouped-query-attention.liquid %}
@@ -90,7 +90,7 @@ This is how it all began. In 2019 Noam Shazeer left a single set for all the hea
 
 The score is an average over several tasks, such as summaries, translation and answers to questions, and higher is better. With eight sets the model is almost as fast as with one and almost as good as with a set for every head. Most open language models now have something in between.
 
-## Can a finished model be converted
+## Can a finished model be converted?
 
 In the [lesson on modern language models](/blog/2026/transformer-architectures-06-modern/) we took the finished GPT-2, put its heads in pairs and replaced the keys and values of each pair with their average. The model almost stopped understanding text. Its [perplexity](/glossary/perplexity/), which shows how badly a model predicts a text, rose from 33 to 728. The heads of a pair look for different things, and an average of their keys suits neither of them.
 

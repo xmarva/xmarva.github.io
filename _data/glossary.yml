@@ -1306,7 +1306,465 @@
         ru: "Квадрат ошибки в прогнозе. У безошибочного прогноза он равен нулю."
         es: "El cuadrado del error de un pronóstico. Un pronóstico perfecto obtiene cero."
       match: { en: "Brier scores?", ru: "(?:оценк|мер)\\p{L}+ Брайера", es: "(?:puntuación|puntaje) de Brier" }
-
+- id: algebra
+  name: { en: "Linear algebra", ru: "Линейная алгебра", es: "Álgebra lineal" }
+  terms:
+    - id: vector
+      name: { en: "Vector", ru: "Вектор", es: "Vector" }
+      also: "list of numbers"
+      line:
+        en: "A list of numbers that can also be drawn as an arrow."
+        ru: "Список чисел, который можно нарисовать стрелкой."
+        es: "Una lista de números que también se puede dibujar como una flecha."
+      still: true
+      match: { en: "\\bvectors?\\b", ru: "вектор(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "\\bvector(?:es)?\\b" }
+    - id: matrix
+      name: { en: "Matrix", ru: "Матрица", es: "Matriz" }
+      also: "linear transformation"
+      line:
+        en: "A table of numbers that can hold data or move points."
+        ru: "Таблица чисел, которая хранит данные или двигает точки."
+        es: "Una tabla de números que guarda datos o mueve puntos."
+      still: true
+      match: { en: "\\bmatri(?:x|ces)\\b", ru: "матриц(?:а|ы|е|у|ей|ам|ами|ах)?", es: "\\bmatri(?:z|ces)\\b" }
+    - id: tensor
+      name: { en: "Tensor", ru: "Тензор", es: "Tensor" }
+      also: "multidimensional array"
+      line:
+        en: "Numbers laid out along any number of axes, such as a pack of colour photos."
+        ru: "Числа вдоль любого количества осей, например пачка цветных фотографий."
+        es: "Números a lo largo de cualquier cantidad de ejes, como un grupo de fotos en color."
+      still: true
+      match: { en: "\\btensors?\\b", ru: "тензор(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "\\btensor(?:es)?\\b" }
+    - id: dot-product
+      name: { en: "Dot product", ru: "Скалярное произведение", es: "Producto escalar" }
+      also: "scalar product, inner product, producto punto"
+      line:
+        en: "One number that shows how well two vectors agree."
+        ru: "Одно число, которое показывает, насколько два вектора согласны."
+        es: "Un número que muestra cuánto coinciden dos vectores."
+      still: true
+      match: { en: "\\bdot products?\\b", ru: "скалярн\\p{L}+ произведени\\p{L}+", es: "productos? escalar(?:es)?" }
+    - id: matrix-multiplication
+      name: { en: "Matrix multiplication", ru: "Умножение матриц", es: "Multiplicación de matrices" }
+      also: "matmul"
+      line:
+        en: "Makes a new table out of two, row by column."
+        ru: "Делает из двух таблиц третью, строка на столбец."
+        es: "Forma una tabla nueva a partir de dos, fila por columna."
+      still: true
+      match: { en: "matrix multiplications?", ru: "(?:умножени\\p{L}+|перемножени\\p{L}+) матриц", es: "multiplicaci(?:ón|ones) de matrices" }
+    - id: norm
+      name: { en: "Norm of a vector", ru: "Норма вектора", es: "Norma de un vector" }
+      also: "L1, L2, length"
+      line:
+        en: "The length of a vector, one number for how large the whole list is."
+        ru: "Длина вектора, одно число о том, насколько велик весь список."
+        es: "La longitud de un vector, un número que dice cuán grande es toda la lista."
+      still: true
+      match: { en: "\\bL[12] norms?\\b|\\bnorm of (?:a|the) vector\\b", ru: "L[12]-норм\\p{L}*|норм\\p{L}+ вектора", es: "normas? L[12]|norma de(?:l| un) vector" }
+    - id: orthogonality
+      name: { en: "Orthogonality", ru: "Ортогональность", es: "Ortogonalidad" }
+      also: "orthogonal vectors, superposition"
+      line:
+        en: "A right angle between vectors, when one tells nothing about the other."
+        ru: "Прямой угол между векторами, когда один ничего не говорит о другом."
+        es: "Un ángulo recto entre vectores, cuando uno no dice nada del otro."
+      still: true
+      match: { en: "\\borthogonal(?:ity|ly)?\\b", ru: "ортогональн\\p{L}+", es: "ortogonal(?:es|idad)?" }
+    - id: matrix-rank
+      name: { en: "Rank of a matrix", ru: "Ранг матрицы", es: "Rango de una matriz" }
+      also: "low rank"
+      line:
+        en: "How many rows of a table are really different."
+        ru: "Сколько строк таблицы действительно разные."
+        es: "Cuántas filas de una tabla son distintas de verdad."
+      still: true
+      match: { en: "\\brank of (?:a|the) matrix\\b|\\blow[- ]rank\\b", ru: "ранг\\p{L}* матрицы|низк\\p{L}+ ранг\\p{L}*", es: "rango de (?:una|la) matriz|rango bajo|bajo rango" }
+    - id: eigenvectors
+      name: { en: "Eigenvectors and eigenvalues", ru: "Собственные векторы и значения", es: "Vectores y valores propios" }
+      also: "eigenvector, eigenvalue, PageRank"
+      line:
+        en: "Directions that a matrix stretches and doesn’t turn."
+        ru: "Направления, которые матрица растягивает, но не поворачивает."
+        es: "Direcciones que una matriz estira y no gira."
+      still: true
+      match: { en: "\\beigen(?:vectors?|values?)\\b", ru: "собственн\\p{L}+ (?:вектор|значени|числ)\\p{L}*", es: "(?:vector(?:es)?|valor(?:es)?) propios?|auto(?:vector|valor)(?:es)?" }
+    - id: pca
+      name: { en: "Principal component analysis", ru: "Метод главных компонент", es: "Análisis de componentes principales" }
+      also: "PCA"
+      line:
+        en: "Finds the few directions in which the data differ most."
+        ru: "Находит немногие направления, в которых данные различаются сильнее всего."
+        es: "Halla las pocas direcciones en las que más se diferencian los datos."
+      still: true
+      match: { en: "\\bPCA\\b|principal component analysis|principal components?", ru: "метод\\p{L}* главных компонент|главн\\p{L}+ компонент\\p{L}*|\\bPCA\\b", es: "análisis de componentes principales|componentes? principal(?:es)?|\\bPCA\\b" }
+- id: calculus
+  name: { en: "Calculus and training", ru: "Производные и обучение", es: "Cálculo y entrenamiento" }
+  terms:
+    - id: derivative
+      name: { en: "Derivative", ru: "Производная", es: "Derivada" }
+      also: "rate of change, slope"
+      line:
+        en: "How fast one quantity changes when another moves a little."
+        ru: "Как быстро меняется одна величина, если чуть сдвинуть другую."
+        es: "Con qué rapidez cambia una cantidad cuando otra se mueve un poco."
+      still: true
+      match: { en: "\\bpartial derivatives?\\b|\\bderivatives? of\\b", ru: "производн(?:ая|ой|ую|ые|ых|ыми|ым)", es: "\\bderivadas? (?:parcial(?:es)?|de)\\b" }
+    - id: gradient
+      name: { en: "Gradient", ru: "Градиент", es: "Gradiente" }
+      also: "vector of partial derivatives"
+      line:
+        en: "A list of derivatives that points where the error grows fastest."
+        ru: "Список производных, который смотрит туда, где ошибка растёт быстрее всего."
+        es: "Una lista de derivadas que apunta hacia donde el error crece más rápido."
+      still: true
+      match: { en: "\\bgradients?\\b(?! (?:descent|clipping))", ru: "градиент(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "(?<!descenso de )(?<!descenso del )(?<!recorte de )(?<!recorte del )\\bgradientes?\\b" }
+    - id: chain-rule
+      name: { en: "Chain rule", ru: "Цепное правило", es: "Regla de la cadena" }
+      also: "vanishing gradient, exploding gradient"
+      line:
+        en: "In a row of steps the rates of change are multiplied."
+        ru: "В цепочке шагов скорости изменения перемножаются."
+        es: "En una fila de pasos los ritmos de cambio se multiplican."
+      still: true
+      match: { en: "\\bchain rule\\b", ru: "цепн\\p{L}+ правил\\p{L}+", es: "regla de la cadena" }
+    - id: jacobian
+      name: { en: "Jacobian", ru: "Якобиан", es: "Jacobiano" }
+      also: "Jacobian matrix"
+      line:
+        en: "A table of derivatives for several inputs and several outputs."
+        ru: "Таблица производных для нескольких входов и выходов."
+        es: "Una tabla de derivadas para varias entradas y salidas."
+      still: true
+      match: { en: "\\bJacobians?\\b", ru: "якобиан\\p{L}*|матриц\\p{L}+ Якоби", es: "\\bjacobian[oa]s?\\b" }
+    - id: hessian
+      name: { en: "Hessian", ru: "Гессиан", es: "Hessiana" }
+      also: "curvature, second derivatives"
+      line:
+        en: "A table that shows how curved the error is and how long a step may be."
+        ru: "Таблица, которая показывает кривизну ошибки и допустимую длину шага."
+        es: "Una tabla que muestra la curvatura del error y cuánto puede medir un paso."
+      still: true
+      match: { en: "\\bHessians?\\b", ru: "гессиан\\p{L}*|матриц\\p{L}+ Гессе", es: "\\bhessianas?\\b" }
+    - id: taylor-series
+      name: { en: "Taylor series", ru: "Ряд Тейлора", es: "Serie de Taylor" }
+      also: "Taylor expansion"
+      line:
+        en: "Replaces a complicated curve near a point with a sum of simple pieces."
+        ru: "Заменяет сложную кривую около точки суммой простых частей."
+        es: "Sustituye una curva difícil cerca de un punto por una suma de piezas simples."
+      still: true
+      match: { en: "\\bTaylor (?:series|expansion)\\b", ru: "(?:ряд\\p{L}*|разложени\\p{L}+) Тейлора", es: "(?:series?|desarrollo) de Taylor" }
+    - id: logarithm
+      name: { en: "Logarithm", ru: "Логарифм", es: "Logaritmo" }
+      also: "log scale, scaling laws"
+      line:
+        en: "Turns multiplication into addition and huge numbers into small ones."
+        ru: "Превращает умножение в сложение, а огромные числа в небольшие."
+        es: "Convierte la multiplicación en suma y los números enormes en pequeños."
+      still: true
+      match: { en: "\\blogarithms?\\b", ru: "логарифм(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "\\blogaritmos?\\b" }
+    - id: convexity
+      name: { en: "Convexity", ru: "Выпуклость", es: "Convexidad" }
+      also: "convex function"
+      line:
+        en: "The shape of a bowl, where any way down leads to the single bottom."
+        ru: "Форма чаши, где любой спуск ведёт к единственному дну."
+        es: "La forma de un cuenco, donde toda bajada lleva al único fondo."
+      still: true
+      match: { en: "\\bconvex(?:ity)?\\b", ru: "выпукл\\p{L}+ (?:функци|оптимизаци|задач)\\p{L}*", es: "\\b(?:función|optimización) convexa\\b|\\bconvexidad\\b" }
+    - id: local-minimum
+      name: { en: "Local minimum", ru: "Локальный минимум", es: "Mínimo local" }
+      also: "global minimum"
+      line:
+        en: "A place lower than everything around it, though a deeper one exists."
+        ru: "Место ниже всего, что вокруг, хотя где-то есть ещё глубже."
+        es: "Un lugar más bajo que lo que lo rodea, aunque exista otro más profundo."
+      still: true
+      match: { en: "\\blocal minim(?:um|a)\\b", ru: "локальн\\p{L}+ минимум\\p{L}*", es: "\\bmínimos? local(?:es)?\\b" }
+    - id: saddle-point
+      name: { en: "Saddle point", ru: "Седловая точка", es: "Punto de silla" }
+      also: "saddle"
+      line:
+        en: "A flat place from which one way still leads down."
+        ru: "Плоское место, с которого какой-то путь всё равно ведёт вниз."
+        es: "Un lugar plano desde el que algún camino sigue bajando."
+      still: true
+      match: { en: "\\bsaddle points?\\b", ru: "седлов\\p{L}+ точ\\p{L}+", es: "\\bpuntos? de silla\\b" }
+    - id: loss-function
+      name: { en: "Loss function", ru: "Функция потерь", es: "Función de pérdida" }
+      also: "cost function, objective"
+      line:
+        en: "All the mistakes of a model in one number that training makes smaller."
+        ru: "Все ошибки модели в одном числе, которое обучение уменьшает."
+        es: "Todos los errores de un modelo en un número que el entrenamiento reduce."
+      still: true
+      match: { en: "\\bloss functions?\\b", ru: "функци\\p{L}+ потерь", es: "\\bfunci(?:ón|ones) de pérdida\\b" }
+    - id: mean-squared-error
+      name: { en: "Mean squared error", ru: "Средняя квадратичная ошибка", es: "Error cuadrático medio" }
+      also: "MSE, least squares"
+      line:
+        en: "The mean of the squared misses, where large mistakes count most."
+        ru: "Среднее квадратов промахов, в котором крупные ошибки весят больше всего."
+        es: "La media de los fallos al cuadrado, donde pesan más los errores grandes."
+      still: true
+      match: { en: "\\bmean squared error\\b|\\bMSE\\b", ru: "средн\\p{L}+ квадратичн\\p{L}+ ошибк\\p{L}+|\\bMSE\\b", es: "\\berror cuadrático medio\\b|\\bMSE\\b" }
+    - id: stochastic-gradient-descent
+      name: { en: "Stochastic gradient descent", ru: "Стохастический градиентный спуск", es: "Descenso de gradiente estocástico" }
+      also: "SGD, mini-batch, epoch"
+      line:
+        en: "Training by many quick steps, each on a few random examples."
+        ru: "Обучение быстрыми шагами, каждый по нескольким случайным примерам."
+        es: "Entrenar con muchos pasos rápidos, cada uno con unos pocos ejemplos al azar."
+      still: true
+      match: { en: "\\bstochastic gradient descent\\b|\\bSGD\\b", ru: "стохастическ\\p{L}+ градиентн\\p{L}+ спуск\\p{L}*|\\bSGD\\b", es: "\\bdescenso de gradiente estocástico\\b|\\bSGD\\b" }
+    - id: momentum
+      name: { en: "Momentum", ru: "Импульс", es: "Momento" }
+      also: "heavy ball, Nesterov"
+      line:
+        en: "Each step of training keeps a part of the previous one."
+        ru: "Каждый шаг обучения сохраняет часть предыдущего."
+        es: "Cada paso del entrenamiento conserva una parte del anterior."
+      still: true
+      match: { en: "\\bmomentum\\b", ru: "(?:накоплени\\p{L}+|метод\\p{L}*|добавк\\p{L}+) импульса", es: "\\b(?:con|del|el) momento\\b(?= (?:de Nesterov|clásico))" }
+    - id: exponential-moving-average
+      name: { en: "Exponential moving average", ru: "Экспоненциальное скользящее среднее", es: "Media móvil exponencial" }
+      also: "EMA"
+      line:
+        en: "A mean that remembers the recent and slowly forgets the old."
+        ru: "Среднее, которое помнит недавнее и постепенно забывает старое."
+        es: "Una media que recuerda lo reciente y olvida poco a poco lo viejo."
+      still: true
+      match: { en: "\\bexponential moving averages?\\b|\\bEMA\\b", ru: "экспоненциальн\\p{L}+ скользящ\\p{L}+ средн\\p{L}+|\\bEMA\\b", es: "\\bmedias? móvil(?:es)? exponencial(?:es)?\\b|\\bEMA\\b" }
+    - id: regularization
+      name: { en: "Regularization", ru: "Регуляризация", es: "Regularización" }
+      also: "L1, L2, lasso, ridge, weight decay"
+      line:
+        en: "A price for complexity that keeps a model from learning noise."
+        ru: "Цена за сложность, которая не даёт модели заучивать шум."
+        es: "Un precio por la complejidad que evita que el modelo aprenda el ruido."
+      still: true
+      match: { en: "\\bregulari[sz]ation\\b", ru: "регуляризаци\\p{L}+", es: "\\bregularización\\b" }
+    - id: linear-regression
+      name: { en: "Linear regression", ru: "Линейная регрессия", es: "Regresión lineal" }
+      also: "least squares"
+      line:
+        en: "The straight line that passes closest to a cloud of points."
+        ru: "Прямая, которая проходит ближе всего к облаку точек."
+        es: "La recta que pasa más cerca de una nube de puntos."
+      still: true
+      match: { en: "\\blinear regressions?\\b", ru: "линейн\\p{L}+ регресси\\p{L}+", es: "\\bregresi(?:ón|ones) lineal(?:es)?\\b" }
+    - id: logistic-regression
+      name: { en: "Logistic regression", ru: "Логистическая регрессия", es: "Regresión logística" }
+      also: "binary classification"
+      line:
+        en: "Answers a yes-or-no question with a probability."
+        ru: "Отвечает на вопрос «да или нет» вероятностью."
+        es: "Responde con una probabilidad a una pregunta de sí o no."
+      still: true
+      match: { en: "\\blogistic regressions?\\b", ru: "логистическ\\p{L}+ регресси\\p{L}+", es: "\\bregresi(?:ón|ones) logísticas?\\b" }
+    - id: sigmoid
+      name: { en: "Sigmoid", ru: "Сигмоида", es: "Sigmoide" }
+      also: "logistic function"
+      line:
+        en: "Squeezes any number into the space between 0 and 1."
+        ru: "Сжимает любое число в промежуток от 0 до 1."
+        es: "Comprime cualquier número entre 0 y 1."
+      still: true
+      match: { en: "\\bsigmoids?\\b", ru: "сигмоид\\p{L}+", es: "\\bsigmoides?\\b" }
+    - id: logit
+      name: { en: "Logit", ru: "Логит", es: "Logit" }
+      also: "logits, log-odds"
+      line:
+        en: "The raw score of an answer before it becomes a probability."
+        ru: "Сырая оценка ответа до того, как она станет вероятностью."
+        es: "La puntuación bruta de una respuesta antes de ser probabilidad."
+      still: true
+      match: { en: "\\blogits?\\b(?! lens)", ru: "(?<!-)логит(?:а|у|ом|е|ы|ов|ам|ами|ах)?(?!-)", es: "(?<!lente de )\\blogits?\\b" }
+- id: probability
+  name: { en: "Probability and information", ru: "Вероятность и информация", es: "Probabilidad e información" }
+  terms:
+    - id: probability-distribution
+      name: { en: "Probability distribution", ru: "Распределение вероятностей", es: "Distribución de probabilidad" }
+      also: "density, sampling"
+      line:
+        en: "A list of everything that can happen, with a chance for each."
+        ru: "Список всего, что может случиться, с вероятностью каждого исхода."
+        es: "Una lista de todo lo que puede ocurrir, con su probabilidad."
+      still: true
+      match: { en: "\\bprobability distributions?\\b", ru: "распределени\\p{L}+ вероятност\\p{L}+", es: "\\bdistribuci(?:ón|ones) de probabilidad(?:es)?\\b" }
+    - id: conditional-probability
+      name: { en: "Conditional probability", ru: "Условная вероятность", es: "Probabilidad condicional" }
+      also: "given that"
+      line:
+        en: "The chance of an event when something else is already known."
+        ru: "Вероятность события, когда что-то ещё уже известно."
+        es: "La probabilidad de un suceso cuando ya se sabe algo más."
+      still: true
+      match: { en: "\\bconditional probabilit(?:y|ies)\\b", ru: "условн\\p{L}+ вероятност\\p{L}+", es: "\\bprobabilidad(?:es)? condicional(?:es)?\\b" }
+    - id: bayes-theorem
+      name: { en: "Bayes’ theorem", ru: "Теорема Байеса", es: "Teorema de Bayes" }
+      also: "Bayesian updating, posterior"
+      line:
+        en: "How much to change your mind when new evidence comes."
+        ru: "Насколько менять мнение, когда появились новые сведения."
+        es: "Cuánto cambiar de opinión cuando llega un dato nuevo."
+      still: true
+      match: { en: "\\bBayes[’\\'] (?:theorem|rule)\\b", ru: "(?:теорем\\p{L}+|правил\\p{L}+|формул\\p{L}+) Байеса", es: "\\b(?:teorema|regla) de Bayes\\b" }
+    - id: expected-value
+      name: { en: "Expected value", ru: "Математическое ожидание", es: "Valor esperado" }
+      also: "expectation, mean"
+      line:
+        en: "The average result of something random repeated many times."
+        ru: "Средний результат случайного события, если повторить его много раз."
+        es: "El resultado medio de algo aleatorio repetido muchas veces."
+      still: true
+      match: { en: "\\bexpected values?\\b", ru: "математическ\\p{L}+ ожидани\\p{L}+", es: "\\bvalor(?:es)? esperados?\\b|\\besperanza matemática\\b" }
+    - id: variance
+      name: { en: "Variance", ru: "Дисперсия", es: "Varianza" }
+      also: "standard deviation, spread"
+      line:
+        en: "How widely numbers scatter around their mean."
+        ru: "Как широко числа разбросаны вокруг своего среднего."
+        es: "Cuánto se dispersan los números alrededor de su media."
+      still: true
+      match: { en: "\\bvariances?\\b|\\bstandard deviations?\\b", ru: "дисперси(?:я|и|ю|ей)|стандартн\\p{L}+ отклонени\\p{L}+", es: "\\bvarianzas?\\b|\\bdesviaci(?:ón|ones) estándar\\b" }
+    - id: normal-distribution
+      name: { en: "Normal distribution", ru: "Нормальное распределение", es: "Distribución normal" }
+      also: "Gaussian, bell curve"
+      line:
+        en: "A bell curve where most values gather near the middle."
+        ru: "Кривая-колокол, где большинство значений собрано у середины."
+        es: "Una campana donde la mayoría de los valores está cerca del centro."
+      still: true
+      match: { en: "\\bnormal distributions?\\b|\\bGaussian (?:distributions?|noise)\\b", ru: "нормальн\\p{L}+ распределени\\p{L}+|гауссов\\p{L}+ (?:распределени\\p{L}+|шум\\p{L}*)", es: "\\bdistribuci(?:ón|ones) normal(?:es)?\\b|\\bruido gaussiano\\b" }
+    - id: correlation
+      name: { en: "Correlation", ru: "Корреляция", es: "Correlación" }
+      also: "Pearson, confounder"
+      line:
+        en: "How closely two quantities change together, from −1 to 1."
+        ru: "Насколько согласованно меняются две величины, от −1 до 1."
+        es: "Con cuánta coordinación cambian dos cantidades, de −1 a 1."
+      still: true
+      match: { en: "\\bcorrelations?\\b", ru: "корреляци\\p{L}+", es: "\\bcorrelaci(?:ón|ones)\\b" }
+    - id: law-of-large-numbers
+      name: { en: "Law of large numbers", ru: "Закон больших чисел", es: "Ley de los grandes números" }
+      also: "gambler’s fallacy"
+      line:
+        en: "The more trials, the closer their mean to the expected value."
+        ru: "Чем больше испытаний, тем ближе среднее к ожиданию."
+        es: "Cuantas más pruebas, más cerca está la media del valor esperado."
+      still: true
+      match: { en: "\\blaw of large numbers\\b", ru: "закон\\p{L}* больших чисел", es: "\\bley de los grandes números\\b" }
+    - id: central-limit-theorem
+      name: { en: "Central limit theorem", ru: "Центральная предельная теорема", es: "Teorema del límite central" }
+      also: "CLT"
+      line:
+        en: "Means of large samples form a bell curve, whatever the data."
+        ru: "Средние больших выборок образуют колокол, какими бы ни были данные."
+        es: "Las medias de muestras grandes forman una campana, sean como sean los datos."
+      still: true
+      match: { en: "\\bcentral limit theorem\\b", ru: "центральн\\p{L}+ предельн\\p{L}+ теорем\\p{L}+", es: "\\bteorema del límite central\\b" }
+    - id: maximum-likelihood
+      name: { en: "Maximum likelihood", ru: "Максимальное правдоподобие", es: "Máxima verosimilitud" }
+      also: "MLE, likelihood"
+      line:
+        en: "Choose the explanation that makes the data most probable."
+        ru: "Выбрать объяснение, при котором данные вероятнее всего."
+        es: "Elegir la explicación que hace más probables los datos."
+      still: true
+      match: { en: "\\bmaximum likelihood\\b", ru: "максимальн\\p{L}+ правдоподоби\\p{L}+", es: "\\bmáxima verosimilitud\\b" }
+    - id: entropy
+      name: { en: "Entropy", ru: "Энтропия", es: "Entropía" }
+      also: "Shannon, bits"
+      line:
+        en: "How uncertain an answer is, counted in yes-or-no questions."
+        ru: "Насколько неизвестен ответ, если считать в вопросах «да или нет»."
+        es: "Cuánta incertidumbre tiene una respuesta, en preguntas de sí o no."
+      still: true
+      match: { en: "(?<![-\\w])entropy\\b", ru: "(?<![-\\p{L}])энтропи(?:я|и|ю|ей)\\b", es: "\\bentropía\\b(?! cruzada)" }
+    - id: kl-divergence
+      name: { en: "KL divergence", ru: "Расхождение Кульбака — Лейблера", es: "Divergencia de Kullback-Leibler" }
+      also: "Kullback–Leibler, relative entropy, KL-дивергенция"
+      line:
+        en: "How much one probability distribution differs from another."
+        ru: "Насколько одно распределение вероятностей отличается от другого."
+        es: "Cuánto difiere una distribución de probabilidad de otra, en preguntas de más."
+      still: true
+      match: { en: "\\bKL[- ]divergence\\b|\\bKullback[–-]Leibler divergence\\b", ru: "KL-дивергенци\\p{L}+|расхождени\\p{L}+ Кульбака\\s?[—–-]\\s?Лейблера", es: "\\bdivergencia (?:KL|de Kullback-Leibler)\\b" }
+    - id: mutual-information
+      name: { en: "Mutual information", ru: "Взаимная информация", es: "Información mutua" }
+      also: "MI, InfoNCE"
+      line:
+        en: "How much one thing tells us about another."
+        ru: "Сколько мы узнаём об одном, когда узнали другое."
+        es: "Cuánto dice una cosa sobre otra."
+      still: true
+      match: { en: "\\bmutual information\\b", ru: "взаимн\\p{L}+ информаци\\p{L}+", es: "\\binformación mutua\\b" }
+    - id: monte-carlo
+      name: { en: "Monte Carlo method", ru: "Метод Монте-Карло", es: "Método de Montecarlo" }
+      also: "simulation, random trials"
+      line:
+        en: "Finding an answer by trying random cases and counting."
+        ru: "Поиск ответа случайными попытками и подсчётом."
+        es: "Hallar una respuesta probando casos al azar y contando."
+      still: true
+      match: { en: "\\bMonte Carlo\\b", ru: "Монте-Карло", es: "\\bMontecarlo\\b|\\bMonte Carlo\\b" }
+    - id: markov-chain
+      name: { en: "Markov chain", ru: "Марковская цепь", es: "Cadena de Márkov" }
+      also: "PageRank, MCMC"
+      line:
+        en: "A process whose next step depends only on where it is now."
+        ru: "Процесс, где следующий шаг зависит только от нынешнего состояния."
+        es: "Un proceso cuyo paso siguiente depende solo del estado actual."
+      still: true
+      match: { en: "\\bMarkov chains?\\b", ru: "марковск\\p{L}+ цеп\\p{L}+|цеп\\p{L}+ Маркова", es: "\\bcadenas? de Márkov\\b|\\bcadenas? de Markov\\b" }
+    - id: confidence-interval
+      name: { en: "Confidence interval", ru: "Доверительный интервал", es: "Intervalo de confianza" }
+      also: "margin of error, Wilson"
+      line:
+        en: "A range where the true value probably lies."
+        ru: "Границы, в которых, вероятно, лежит настоящее значение."
+        es: "Un rango donde probablemente está el valor real."
+      still: true
+      match: { en: "\\bconfidence intervals?\\b", ru: "доверительн\\p{L}+ интервал\\p{L}*", es: "\\bintervalos? de confianza\\b" }
+    - id: bias-variance-tradeoff
+      name: { en: "Bias–variance tradeoff", ru: "Компромисс смещения и разброса", es: "Compromiso entre sesgo y varianza" }
+      also: "double descent, underfitting"
+      line:
+        en: "Simple models all err in the same way, flexible ones each in their own."
+        ru: "Простые модели ошибаются одинаково, гибкие каждая по-своему."
+        es: "Un modelo simple se equivoca siempre igual; uno flexible, cada vez de otra manera."
+      still: true
+      match: { en: "\\bbias[–-]variance (?:tradeoff|trade-off|decomposition)\\b", ru: "(?:компромисс\\p{L}*|баланс\\p{L}*) смещения и (?:разброса|дисперсии)", es: "\\b(?:compromiso|dilema) (?:entre )?sesgo[ -](?:y )?varianza\\b" }
+    - id: curse-of-dimensionality
+      name: { en: "Curse of dimensionality", ru: "Проклятие размерности", es: "Maldición de la dimensionalidad" }
+      also: "sparse data, nearest neighbour"
+      line:
+        en: "With many dimensions data get sparse and everything is far away."
+        ru: "Когда измерений много, данные редеют и всё далеко от всего."
+        es: "Con muchas dimensiones los datos escasean y todo queda lejos."
+      still: true
+      match: { en: "\\bcurse of dimensionality\\b", ru: "прокляти\\p{L}+ размерности", es: "\\bmaldición de la dimensionalidad\\b" }
+    - id: convolution
+      name: { en: "Convolution", ru: "Свёртка", es: "Convolución" }
+      also: "CNN, kernel, filter"
+      line:
+        en: "A small window of weights that slides along the data."
+        ru: "Маленькое окно весов, которое скользит по данным."
+        es: "Una pequeña ventana de pesos que se desliza por los datos."
+      still: true
+      match: { en: "\\bconvolutions?\\b|\\bconvolutional (?:layers?|networks?|neural networks?)\\b", ru: "св[её]ртк(?:а|и|е|у|ой|ам|ами|ах)\\b|св[её]рточн\\p{L}+ (?:сло\\p{L}+|сет\\p{L}+)", es: "\\bconvoluci(?:ón|ones)\\b|\\b(?:capas?|red|redes) convolucional(?:es)?\\b" }
+    - id: fourier-transform
+      name: { en: "Fourier transform", ru: "Преобразование Фурье", es: "Transformada de Fourier" }
+      also: "FFT, spectrum, frequency"
+      line:
+        en: "Finds which simple waves a signal is made of."
+        ru: "Находит, из каких простых волн состоит сигнал."
+        es: "Halla de qué ondas simples está hecha una señal."
+      still: true
+      match: { en: "\\bFourier transforms?\\b|\\bFFT\\b", ru: "преобразовани\\p{L}+ Фурье|\\bFFT\\b", es: "\\btransformadas? (?:rápida )?de Fourier\\b|\\bFFT\\b" }
 - id: brain
   name: { en: Brain and perception, ru: Мозг и восприятие, es: Cerebro y percepción }
   terms:
@@ -1431,7 +1889,468 @@
         es: "Áreas del cerebro que trabajan cuando leemos, escuchamos y hablamos."
       still: true
       match: { en: "language network", ru: "языков\\p{L}+ сет\\p{L}+ мозга", es: "red del lenguaje" }
-
+- id: nerve-cells
+  name: { en: "Nerve cells and their links", ru: "Нервные клетки и связи между ними", es: "Células nerviosas y sus conexiones" }
+  terms:
+    - id: neuron
+      name: { en: "Neuron", ru: "Нейрон", es: "Neurona" }
+      also: "nerve cell, axon, soma, нервная клетка, célula nerviosa"
+      line:
+        en: "A cell that adds up signals from others and sends its own."
+        ru: "Клетка, которая складывает чужие сигналы и посылает свой."
+        es: "Una célula que suma señales de otras y envía la suya."
+      still: true
+      match: { en: "\\bnerve cells?\\b|\\b(?:biological|living|real) neurons?\\b", ru: "нервн\\p{L}+ клет\\p{L}+|(?:биологическ|жив|настоящ)\\p{L}+ нейрон\\p{L}*", es: "\\bcélulas? nerviosas?\\b|\\bneuronas? (?:biológicas?|vivas?|reales|real)\\b" }
+    - id: action-potential
+      name: { en: "Action potential", ru: "Потенциал действия", es: "Potencial de acción" }
+      also: "spike, nerve impulse, Hodgkin–Huxley, спайк"
+      line:
+        en: "A short electric pulse of a nerve cell, always the same height."
+        ru: "Короткий электрический импульс нервной клетки, всегда одной высоты."
+        es: "Un breve pulso eléctrico de una célula nerviosa, siempre igual."
+      still: true
+      match: { en: "\\baction potentials?\\b|\\bnerve impulses?\\b", ru: "потенциал\\p{L}* действия|нервн\\p{L}+ импульс\\p{L}*", es: "\\bpotencial(?:es)? de acción\\b|\\bimpulsos? nerviosos?\\b" }
+    - id: synapse
+      name: { en: "Synapse", ru: "Синапс", es: "Sinapsis" }
+      also: "synaptic connection, vesicle, receptor"
+      line:
+        en: "The contact through which one nerve cell passes a signal to another."
+        ru: "Контакт, через который одна нервная клетка передаёт сигнал другой."
+        es: "El contacto por el que una célula nerviosa pasa la señal a otra."
+      still: true
+      match: { en: "\\bsynapses?\\b|\\bsynaptic connections?\\b", ru: "синапс\\p{L}*", es: "\\bsinapsis\\b" }
+    - id: neurotransmitter
+      name: { en: "Neurotransmitter", ru: "Нейромедиатор", es: "Neurotransmisor" }
+      also: "acetylcholine, GABA, glutamate, нейротрансмиттер"
+      line:
+        en: "A substance that carries a signal between nerve cells."
+        ru: "Вещество, которое переносит сигнал между нервными клетками."
+        es: "Una sustancia que lleva la señal entre células nerviosas."
+      still: true
+      match: { en: "\\bneurotransmitters?\\b", ru: "нейромедиатор\\p{L}*|нейротрансмиттер\\p{L}*", es: "\\bneurotransmisor(?:es)?\\b" }
+    - id: dopamine
+      name: { en: "Dopamine", ru: "Дофамин", es: "Dopamina" }
+      also: "reward, Parkinson’s disease, допамин"
+      line:
+        en: "A substance behind the pull towards a goal, movement and learning."
+        ru: "Вещество, которое отвечает за тягу к цели, движение и обучение."
+        es: "Una sustancia que da impulso hacia una meta, movimiento y aprendizaje."
+      still: true
+      match: { en: "\\bdopamine\\b", ru: "дофамин(?:а|у|ом|е)?(?!\\p{L})", es: "\\bdopamina\\b" }
+    - id: serotonin
+      name: { en: "Serotonin", ru: "Серотонин", es: "Serotonina" }
+      also: "5-HT, SSRI, depression"
+      line:
+        en: "A substance that influences mood, sleep, appetite and digestion."
+        ru: "Вещество, которое влияет на настроение, сон, аппетит и пищеварение."
+        es: "Una sustancia que influye en el ánimo, el sueño y la digestión."
+      still: true
+      match: { en: "\\bserotonin\\b", ru: "серотонин(?:а|у|ом|е)?(?!\\p{L})", es: "\\bserotonina\\b" }
+    - id: myelin
+      name: { en: "Myelin", ru: "Миелин", es: "Mielina" }
+      also: "white matter, multiple sclerosis"
+      line:
+        en: "A sheath on nerve fibres that makes signals run faster."
+        ru: "Оболочка нервных волокон, с которой сигнал бежит быстрее."
+        es: "Una vaina de las fibras nerviosas que acelera la señal."
+      still: true
+      match: { en: "\\bmyelin\\b|\\bwhite matter\\b", ru: "миелин\\p{L}*|бел\\p{L}+ веществ\\p{L}+", es: "\\bmielina\\b|\\bsustancia blanca\\b" }
+    - id: dendrite
+      name: { en: "Dendrite", ru: "Дендрит", es: "Dendrita" }
+      also: "dendritic spine, XOR"
+      line:
+        en: "A branch of a neuron that receives signals and computes too."
+        ru: "Ветвь нейрона, которая принимает сигналы и сама вычисляет."
+        es: "Una rama de la neurona que recibe señales y también calcula."
+      still: true
+      match: { en: "\\bdendrit(?:es?|ic)\\b", ru: "дендрит\\p{L}*", es: "\\bdendritas?\\b|\\bdendrític[oa]s?\\b" }
+    - id: glia
+      name: { en: "Glia", ru: "Глия", es: "Glía" }
+      also: "astrocyte, microglia, oligodendrocyte"
+      line:
+        en: "Brain cells that feed neurons, wrap their fibres and clean up."
+        ru: "Клетки мозга, которые кормят нейроны, обёртывают волокна и убирают лишнее."
+        es: "Células que alimentan las neuronas, envuelven sus fibras y limpian."
+      still: true
+      match: { en: "\\bglia\\b|\\bglial cells?\\b|\\bastrocytes?\\b", ru: "(?<!\\p{L})гли(?:я|и|ю|ей)(?!\\p{L})|глиальн\\p{L}+ клет\\p{L}+|астроцит\\p{L}*", es: "\\bglía\\b|\\bcélulas gliales\\b|\\bastrocitos?\\b" }
+    - id: lateral-inhibition
+      name: { en: "Lateral inhibition", ru: "Латеральное торможение", es: "Inhibición lateral" }
+      also: "Mach bands, edges"
+      line:
+        en: "Active cells hold back their neighbours, so edges stand out."
+        ru: "Активные клетки сдерживают соседей, и края видны резче."
+        es: "Las células activas frenan a sus vecinas, y los bordes resaltan."
+      still: true
+      match: { en: "\\blateral inhibition\\b", ru: "(?:латеральн|боков)\\p{L}+ торможени\\p{L}+", es: "\\binhibición lateral\\b" }
+    - id: neuroplasticity
+      name: { en: "Neuroplasticity", ru: "Нейропластичность", es: "Neuroplasticidad" }
+      also: "brain plasticity, taxi drivers"
+      line:
+        en: "The ability of the brain to change its links through practice."
+        ru: "Способность мозга менять свои связи от практики и опыта."
+        es: "La capacidad del cerebro de cambiar sus conexiones con la práctica."
+      still: true
+      match: { en: "\\bneuroplasticity\\b|\\b(?:brain|neural) plasticity\\b", ru: "нейропластичност\\p{L}*|пластичност\\p{L}+ мозга", es: "\\bneuroplasticidad\\b|\\bplasticidad cerebral\\b" }
+    - id: long-term-potentiation
+      name: { en: "Long-term potentiation", ru: "Долговременная потенциация", es: "Potenciación a largo plazo" }
+      also: "LTP, LTD, NMDA receptor"
+      line:
+        en: "A lasting strengthening of a contact between two nerve cells."
+        ru: "Стойкое усиление контакта между двумя нервными клетками."
+        es: "Un refuerzo duradero del contacto entre dos células nerviosas."
+      still: true
+      match: { en: "\\blong-term potentiation\\b|\\bLTP\\b", ru: "долговременн\\p{L}+ потенциаци\\p{L}+", es: "\\bpotenciación a largo plazo\\b" }
+    - id: spike-timing-dependent-plasticity
+      name: { en: "STDP", ru: "STDP", es: "STDP" }
+      also: "spike-timing-dependent plasticity"
+      line:
+        en: "A signal just before the answer strengthens a contact."
+        ru: "Сигнал прямо перед ответом клетки усиливает контакт."
+        es: "Una señal justo antes de la respuesta refuerza el contacto."
+      still: true
+      match: { en: "\\bspike[- ]timing[- ]dependent plasticity\\b|\\bSTDP\\b", ru: "(?<!\\p{L})STDP(?!\\p{L})", es: "\\bSTDP\\b" }
+    - id: critical-period
+      name: { en: "Critical period", ru: "Критический период", es: "Período crítico" }
+      also: "sensitive period, lazy eye"
+      line:
+        en: "A time in early life when the brain needs certain experience."
+        ru: "Время в начале жизни, когда мозгу нужен определённый опыт."
+        es: "Un tiempo al inicio de la vida en que hace falta cierta experiencia."
+      still: true
+      match: { en: "\\bcritical periods?\\b", ru: "критическ\\p{L}+ период\\p{L}*", es: "\\bper[ií]odos? críticos?\\b" }
+    - id: classical-conditioning
+      name: { en: "Classical conditioning", ru: "Классическое обусловливание", es: "Condicionamiento clásico" }
+      also: "Pavlov, conditioned reflex, условный рефлекс, Rescorla–Wagner"
+      line:
+        en: "Learning that one event announces another."
+        ru: "Обучение тому, что одно событие предвещает другое."
+        es: "Aprender que un suceso anuncia otro."
+      still: true
+      match: { en: "\\b(?:classical|Pavlovian) conditioning\\b|\\bPavlov’s dogs?\\b", ru: "классическ\\p{L}+ обусловливани\\p{L}+|условн\\p{L}+ рефлекс\\p{L}*|собак\\p{L}* Павлова", es: "\\bcondicionamiento clásico\\b|\\bperros? de P[aá]vlov\\b" }
+    - id: population-coding
+      name: { en: "Population coding", ru: "Популяционное кодирование", es: "Codificación poblacional" }
+      also: "population vector"
+      line:
+        en: "Many imprecise cells together give an exact value."
+        ru: "Много неточных клеток вместе дают точное значение."
+        es: "Muchas células imprecisas dan juntas un valor exacto."
+      still: true
+      match: { en: "\\bpopulation (?:codes?|coding|vectors?)\\b", ru: "популяционн\\p{L}+ (?:код\\p{L}*|вектор\\p{L}*)", es: "\\bcodificación poblacional\\b|\\bcódigos? poblacional(?:es)?\\b" }
+    - id: sparse-coding
+      name: { en: "Sparse coding", ru: "Разреженное кодирование", es: "Codificación dispersa" }
+      also: "sparse code, Jennifer Aniston neuron"
+      line:
+        en: "Only a few cells of many are active at a time."
+        ru: "Из множества клеток одновременно активны лишь немногие."
+        es: "De muchas células, solo unas pocas están activas a la vez."
+      still: true
+      match: { en: "\\bsparse (?:codes?|coding)\\b", ru: "разреженн\\p{L}+ код\\p{L}*", es: "\\bcodificación dispersa\\b|\\bcódigos? dispersos?\\b" }
+    - id: neural-oscillations
+      name: { en: "Neural oscillations", ru: "Нейронные ритмы", es: "Oscilaciones neuronales" }
+      also: "brain waves, alpha, gamma, волны мозга"
+      line:
+        en: "Rhythms of many nerve cells that work together."
+        ru: "Ритмы множества нервных клеток, которые работают вместе."
+        es: "Ritmos de muchas células nerviosas que trabajan juntas."
+      still: true
+      match: { en: "\\b(?:neural|brain|neuronal) oscillations?\\b|\\bbrain (?:waves?|rhythms?)\\b", ru: "волн\\p{L}* мозга|ритм\\p{L}* мозга|нейронн\\p{L}+ (?:ритм|осцилляци)\\p{L}*", es: "\\boscilaciones (?:neuronales|cerebrales)\\b|\\bondas cerebrales\\b" }
+    - id: connectome
+      name: { en: "Connectome", ru: "Коннектом", es: "Conectoma" }
+      also: "wiring diagram, C. elegans"
+      line:
+        en: "A map of all the connections between nerve cells."
+        ru: "Карта всех связей между нервными клетками."
+        es: "Un mapa de todas las conexiones entre células nerviosas."
+      still: true
+      match: { en: "\\bconnectomes?\\b", ru: "коннектом\\p{L}*", es: "\\bconectomas?\\b" }
+    - id: mirror-neurons
+      name: { en: "Mirror neurons", ru: "Зеркальные нейроны", es: "Neuronas espejo" }
+      also: "imitation, empathy"
+      line:
+        en: "Cells active both when you act and when you watch an action."
+        ru: "Клетки, активные и при своём действии, и при виде чужого."
+        es: "Células activas al actuar y al ver actuar a otro."
+      still: true
+      match: { en: "\\bmirror neurons?\\b", ru: "зеркальн\\p{L}+ нейрон\\p{L}*", es: "\\bneuronas? espejo\\b" }
+- id: brain-parts
+  name: { en: "Parts of the brain", ru: "Части мозга", es: "Partes del cerebro" }
+  terms:
+    - id: cerebral-cortex
+      name: { en: "Cerebral cortex", ru: "Кора головного мозга", es: "Corteza cerebral" }
+      also: "neocortex, неокортекс"
+      line:
+        en: "The folded outer sheet of the brain, a few millimetres thick."
+        ru: "Складчатый наружный слой мозга толщиной в несколько миллиметров."
+        es: "La hoja exterior plegada del cerebro, de pocos milímetros de grosor."
+      still: true
+      match: { en: "\\bcerebral cortex\\b|\\bneocortex\\b", ru: "кор\\p{L}+ (?:головного )?мозга|неокортекс\\p{L}*", es: "\\bcorteza cerebral\\b|\\bneocorteza\\b" }
+    - id: prefrontal-cortex
+      name: { en: "Prefrontal cortex", ru: "Префронтальная кора", es: "Corteza prefrontal" }
+      also: "PFC, frontal lobe, лобная доля, Phineas Gage"
+      line:
+        en: "The front of the brain, which keeps a goal in mind."
+        ru: "Передняя часть мозга, которая удерживает в уме цель."
+        es: "La parte delantera del cerebro, que mantiene presente la meta."
+      still: true
+      match: { en: "\\b(?:pre)?frontal cortex\\b", ru: "префронтальн\\p{L}+ кор\\p{L}+|лобн\\p{L}+ кор\\p{L}+", es: "\\bcorteza prefrontal\\b" }
+    - id: hippocampus
+      name: { en: "Hippocampus", ru: "Гиппокамп", es: "Hipocampo" }
+      also: "H.M., memory"
+      line:
+        en: "The part of the brain that turns events into memories."
+        ru: "Часть мозга, которая превращает события в воспоминания."
+        es: "La parte del cerebro que convierte los sucesos en recuerdos."
+      still: true
+      match: { en: "\\bhippocamp(?:us|i|al)\\b", ru: "гиппокамп\\p{L}*", es: "\\bhipocampos?\\b" }
+    - id: amygdala
+      name: { en: "Amygdala", ru: "Миндалина", es: "Amígdala" }
+      also: "миндалевидное тело, fear, страх"
+      line:
+        en: "A small part of the brain that picks out what may be dangerous."
+        ru: "Маленькая часть мозга, которая замечает возможную опасность."
+        es: "Una pequeña parte del cerebro que nota lo que puede ser peligroso."
+      still: true
+      match: { en: "\\bamygdala[es]?\\b", ru: "(?<!\\p{L})миндалин\\p{L}*|миндалевидн\\p{L}+ тел\\p{L}+", es: "\\bamígdalas?\\b" }
+    - id: cerebellum
+      name: { en: "Cerebellum", ru: "Мозжечок", es: "Cerebelo" }
+      also: "Purkinje cells, motor learning"
+      line:
+        en: "The part of the brain that makes movements exact."
+        ru: "Часть мозга, которая делает движения точными."
+        es: "La parte del cerebro que da precisión a los movimientos."
+      still: true
+      match: { en: "\\bcerebell(?:um|ar)\\b", ru: "мозжеч\\p{L}+", es: "\\bcerebelos?\\b" }
+    - id: basal-ganglia
+      name: { en: "Basal ganglia", ru: "Базальные ганглии", es: "Ganglios basales" }
+      also: "striatum, базальные ядра, Parkinson"
+      line:
+        en: "Deep parts of the brain that let one action through and hold back the rest."
+        ru: "Глубокие части мозга, которые пропускают одно действие и сдерживают остальные."
+        es: "Partes profundas del cerebro que dejan pasar una acción y retienen las demás."
+      still: true
+      match: { en: "\\bbasal ganglia\\b|\\bstriatum\\b", ru: "базальн\\p{L}+ (?:гангли|ядр)\\p{L}+|полосат\\p{L}+ тел\\p{L}+|стриатум\\p{L}*", es: "\\bganglios basales\\b|\\bcuerpo estriado\\b" }
+    - id: thalamus
+      name: { en: "Thalamus", ru: "Таламус", es: "Tálamo" }
+      also: "relay, pulvinar"
+      line:
+        en: "The part of the brain that passes signals from the senses to the cortex."
+        ru: "Часть мозга, которая передаёт в кору сигналы органов чувств."
+        es: "La parte del cerebro que lleva a la corteza las señales de los sentidos."
+      still: true
+      match: { en: "\\bthalam(?:us|ic)\\b", ru: "(?<!\\p{L})таламус\\p{L}*", es: "\\btálamos?\\b" }
+    - id: visual-cortex
+      name: { en: "Visual cortex", ru: "Зрительная кора", es: "Corteza visual" }
+      also: "V1, Hubel and Wiesel"
+      line:
+        en: "The area at the back of the head where the brain analyses what the eyes see."
+        ru: "Область на затылке, где мозг разбирает увиденное глазами."
+        es: "El área de la parte posterior del cerebro que analiza lo que ven los ojos."
+      still: true
+      match: { en: "\\bvisual cort(?:ex|ices)\\b", ru: "зрительн\\p{L}+ кор\\p{L}+", es: "\\bcorteza visual\\b" }
+    - id: motor-cortex
+      name: { en: "Motor cortex", ru: "Моторная кора", es: "Corteza motora" }
+      also: "M1, homunculus, гомункулус, Penfield"
+      line:
+        en: "The strip of cortex that sends commands to the muscles."
+        ru: "Полоса коры, которая посылает команды мышцам."
+        es: "La franja de corteza que envía órdenes a los músculos."
+      still: true
+      match: { en: "\\bmotor cortex\\b", ru: "(?:моторн|двигательн)\\p{L}+ кор\\p{L}+", es: "\\bcorteza motora\\b" }
+    - id: default-mode-network
+      name: { en: "Default mode network", ru: "Сеть пассивного режима", es: "Red neuronal por defecto" }
+      also: "DMN, дефолт-система, mind wandering"
+      line:
+        en: "Areas of the brain that become active when you do nothing in particular."
+        ru: "Области мозга, которые включаются, когда вы ничем особенным не заняты."
+        es: "Áreas del cerebro que se activan cuando usted no hace nada en particular."
+      still: true
+      match: { en: "\\bdefault[- ]mode network\\b|\\bdefault network\\b", ru: "сет\\p{L}+ (?:пассивного режима|режима по умолчанию)|дефолт-систем\\p{L}+", es: "\\bred (?:neuronal )?por defecto\\b|\\bred en modo predeterminado\\b" }
+- id: memory
+  name: { en: "Memory, sleep and attention", ru: "Память, сон и внимание", es: "Memoria, sueño y atención" }
+  terms:
+    - id: episodic-memory
+      name: { en: "Episodic memory", ru: "Эпизодическая память", es: "Memoria episódica" }
+      also: "Tulving, K.C., autobiographical memory"
+      line:
+        en: "Memory of events from your own life."
+        ru: "Память о событиях собственной жизни."
+        es: "La memoria de los sucesos de la propia vida."
+      still: true
+      match: { en: "\\bepisodic memor(?:y|ies)\\b", ru: "эпизодическ\\p{L}+ памят\\p{L}+", es: "\\bmemoria episódica\\b" }
+    - id: semantic-memory
+      name: { en: "Semantic memory", ru: "Семантическая память", es: "Memoria semántica" }
+      also: "knowledge, знания, semantic network"
+      line:
+        en: "Memory of facts and of what words mean."
+        ru: "Память о фактах и о значении слов."
+        es: "La memoria de los datos y del significado de las palabras."
+      still: true
+      match: { en: "\\bsemantic memory\\b", ru: "семантическ\\p{L}+ памят\\p{L}+", es: "\\bmemoria semántica\\b" }
+    - id: procedural-memory
+      name: { en: "Procedural memory", ru: "Процедурная память", es: "Memoria procedimental" }
+      also: "muscle memory, мышечная память, skills"
+      line:
+        en: "Memory of how to do things, such as cycling."
+        ru: "Память о том, как что-то делать, например ездить на велосипеде."
+        es: "La memoria de cómo hacer algo, por ejemplo andar en bicicleta."
+      still: true
+      match: { en: "\\bprocedural memory\\b|\\bmuscle memory\\b", ru: "процедурн\\p{L}+ памят\\p{L}+|мышечн\\p{L}+ памят\\p{L}+", es: "\\bmemoria (?:procedimental|muscular)\\b" }
+    - id: memory-consolidation
+      name: { en: "Memory consolidation", ru: "Консолидация памяти", es: "Consolidación de la memoria" }
+      also: "replay, sleep and memory"
+      line:
+        en: "How a fresh memory becomes a lasting one, mostly during sleep."
+        ru: "Как свежее воспоминание становится прочным, в основном во сне."
+        es: "Cómo un recuerdo fresco se vuelve duradero, sobre todo al dormir."
+      still: true
+      match: { en: "\\bmemory consolidation\\b", ru: "консолидаци\\p{L}+ памяти", es: "\\bconsolidación de la memoria\\b" }
+    - id: engram
+      name: { en: "Engram", ru: "Энграмма", es: "Engrama" }
+      also: "memory trace, след памяти"
+      line:
+        en: "The group of cells that stores one memory."
+        ru: "Группа клеток, которая хранит одно воспоминание."
+        es: "El grupo de células que guarda un recuerdo."
+      still: true
+      match: { en: "\\bengrams?\\b", ru: "энграмм\\p{L}*", es: "\\bengramas?\\b" }
+    - id: place-cells
+      name: { en: "Place cells", ru: "Клетки места", es: "Células de lugar" }
+      also: "O'Keefe, cognitive map"
+      line:
+        en: "Cells of the brain that are active in a certain spot of a room."
+        ru: "Клетки мозга, которые активны в определённой точке комнаты."
+        es: "Células del cerebro que se activan en cierto punto de una habitación."
+      still: true
+      match: { en: "\\bplace cells?\\b", ru: "клет\\p{L}+ места|нейрон\\p{L}* места", es: "\\bcélulas? de lugar\\b" }
+    - id: rem-sleep
+      name: { en: "REM sleep", ru: "Быстрый сон", es: "Sueño REM" }
+      also: "dreams, сны, paradoxical sleep"
+      line:
+        en: "A stage of sleep with vivid dreams, moving eyes and a still body."
+        ru: "Стадия сна с яркими снами, когда глаза движутся, а тело неподвижно."
+        es: "Una fase del sueño con sueños vívidos, ojos en movimiento y cuerpo quieto."
+      still: true
+      match: { en: "\\bREM sleep\\b", ru: "быстр\\p{L}+ с(?:он|на|не|ну|ном)(?!\\p{L})", es: "\\bsueño (?:REM|MOR|paradójico)\\b" }
+    - id: circadian-rhythm
+      name: { en: "Circadian rhythm", ru: "Циркадный ритм", es: "Ritmo circadiano" }
+      also: "body clock, биологические часы, jet lag"
+      line:
+        en: "The inner cycle of the body, about 24 hours long."
+        ru: "Внутренний цикл тела длиной около 24 часов."
+        es: "El ciclo interno del cuerpo, de unas 24 horas."
+      still: true
+      match: { en: "\\bcircadian (?:rhythms?|clocks?)\\b|\\bbody clock\\b", ru: "циркадн\\p{L}+ ритм\\p{L}*|биологическ\\p{L}+ час\\p{L}+", es: "\\britmos? circadianos?\\b|\\breloj biológico\\b" }
+    - id: selective-attention
+      name: { en: "Selective attention", ru: "Избирательное внимание", es: "Atención selectiva" }
+      also: "cocktail party, invisible gorilla"
+      line:
+        en: "The ability to pick one thing out of many."
+        ru: "Способность выделить что-то одно из многого."
+        es: "La capacidad de elegir una cosa entre muchas."
+      still: true
+      match: { en: "\\bselective attention\\b|\\bcocktail party effect\\b", ru: "избирательн\\p{L}+ внимани\\p{L}+|(?:селективн\\p{L}+) внимани\\p{L}+", es: "\\batención selectiva\\b|\\befecto cóctel\\b" }
+    - id: executive-function
+      name: { en: "Executive function", ru: "Исполнительные функции", es: "Funciones ejecutivas" }
+      also: "cognitive control, Stroop test, тест Струпа"
+      line:
+        en: "The skills of holding a goal, resisting a habit and switching tasks."
+        ru: "Умения держать цель, сдерживать привычку и переключаться."
+        es: "Las habilidades de mantener una meta, frenar un hábito y cambiar de tarea."
+      still: true
+      match: { en: "\\bexecutive functions?\\b|\\bcognitive control\\b", ru: "исполнительн\\p{L}+ функци\\p{L}+|когнитивн\\p{L}+ контрол\\p{L}+", es: "\\bfunci(?:ón|ones) ejecutivas?\\b|\\bcontrol cognitivo\\b" }
+- id: brain-methods
+  name: { en: "How the brain is studied, and unusual cases", ru: "Как изучают мозг и необычные случаи", es: "Cómo se estudia el cerebro y casos poco comunes" }
+  terms:
+    - id: eeg
+      name: { en: "EEG", ru: "ЭЭГ", es: "EEG" }
+      also: "electroencephalography, alpha rhythm, альфа-ритм, brain waves"
+      line:
+        en: "A recording of the electricity of the brain from the head."
+        ru: "Запись электричества мозга с поверхности головы."
+        es: "Un registro de la electricidad del cerebro desde la cabeza."
+      still: true
+      match: { en: "\\bEEG\\b|\\belectroencephalogra\\w+\\b", ru: "(?<!\\p{L})ЭЭГ(?!\\p{L})|электроэнцефалогра\\p{L}+", es: "\\bEEG\\b|\\belectroencefalogra\\w+\\b" }
+    - id: tms
+      name: { en: "TMS", ru: "ТМС", es: "EMT" }
+      also: "transcranial magnetic stimulation, магнитная стимуляция"
+      line:
+        en: "Magnetic pulses that act on the brain through the skull."
+        ru: "Магнитные импульсы, которые действуют на мозг сквозь череп."
+        es: "Pulsos magnéticos que actúan sobre el cerebro a través del cráneo."
+      still: true
+      match: { en: "\\bTMS\\b|\\btranscranial magnetic stimulation\\b", ru: "(?<!\\p{L})ТМС(?!\\p{L})|транскраниальн\\p{L}+ магнитн\\p{L}+ стимуляци\\p{L}+", es: "\\b(?:EMT|TMS)\\b|\\bestimulación magnética transcraneal\\b" }
+    - id: optogenetics
+      name: { en: "Optogenetics", ru: "Оптогенетика", es: "Optogenética" }
+      also: "light, channelrhodopsin, каналродопсин"
+      line:
+        en: "A way to switch chosen nerve cells on and off with light."
+        ru: "Способ включать и выключать выбранные нервные клетки светом."
+        es: "Una forma de encender y apagar con luz células nerviosas elegidas."
+      still: true
+      match: { en: "\\boptogenetics?\\b", ru: "оптогенети\\p{L}+", es: "\\boptogenétic[ao]s?\\b" }
+    - id: brain-computer-interface
+      name: { en: "Brain-computer interface", ru: "Нейроинтерфейс", es: "Interfaz cerebro-computadora" }
+      also: "BCI, neural implant, Neuralink"
+      line:
+        en: "A device that turns signals of the brain into commands."
+        ru: "Устройство, которое превращает сигналы мозга в команды."
+        es: "Un aparato que convierte las señales del cerebro en órdenes."
+      still: true
+      match: { en: "\\bbrain[-–]computer interfaces?\\b|\\bneural interfaces?\\b", ru: "нейроинтерфейс\\p{L}*|интерфейс\\p{L}* мозг[-–—]компьютер", es: "\\binterfaz cerebro[-–]computadora\\b|\\binterfaces cerebro[-–]computadora\\b" }
+    - id: split-brain
+      name: { en: "Split brain", ru: "Расщеплённый мозг", es: "Cerebro dividido" }
+      also: "corpus callosum, мозолистое тело, Sperry, Gazzaniga"
+      line:
+        en: "A brain in which the link between the two halves has been cut."
+        ru: "Мозг, в котором перерезана связь между двумя половинами."
+        es: "Un cerebro en el que se cortó la unión entre las dos mitades."
+      still: true
+      match: { en: "\\bsplit[- ]brain\\b", ru: "расщепл[её]нн\\p{L}+ мозг\\p{L}*", es: "\\bcerebros? divididos?\\b" }
+    - id: blindsight
+      name: { en: "Blindsight", ru: "Слепозрение", es: "Visión ciega" }
+      also: "слепое зрение, Weiskrantz"
+      line:
+        en: "Answering about what you say you can’t see."
+        ru: "Способность отвечать о том, чего, по своим словам, не видишь."
+        es: "Responder sobre algo que uno dice que no ve."
+      still: true
+      match: { en: "\\bblindsight\\b", ru: "слепозрени\\p{L}+|слеп\\p{L}+ зрени\\p{L}+", es: "\\bvisión ciega\\b" }
+    - id: aphasia
+      name: { en: "Aphasia", ru: "Афазия", es: "Afasia" }
+      also: "Broca, Wernicke, Брока, Вернике, stroke, инсульт"
+      line:
+        en: "The loss of language after damage to the brain."
+        ru: "Потеря языка после повреждения мозга."
+        es: "La pérdida del lenguaje tras un daño en el cerebro."
+      still: true
+      match: { en: "\\baphasia\\b", ru: "афази\\p{L}+", es: "\\bafasias?\\b" }
+    - id: phantom-limb
+      name: { en: "Phantom limb", ru: "Фантомная конечность", es: "Miembro fantasma" }
+      also: "phantom pain, фантомная боль, mirror box"
+      line:
+        en: "An arm or a leg that is still felt after it has been removed."
+        ru: "Рука или нога, которую чувствуют и после ампутации."
+        es: "Un brazo o una pierna que se sigue sintiendo tras la amputación."
+      still: true
+      match: { en: "\\bphantom (?:limbs?|pain)\\b", ru: "фантомн\\p{L}+ (?:конечност\\p{L}+|бол\\p{L}+)", es: "\\b(?:miembros?|dolor) fantasmas?\\b" }
+    - id: synesthesia
+      name: { en: "Synesthesia", ru: "Синестезия", es: "Sinestesia" }
+      also: "coloured letters, цветные буквы"
+      line:
+        en: "When one sensation brings another, such as a letter with a colour."
+        ru: "Когда одно ощущение вызывает другое, например у буквы есть цвет."
+        es: "Cuando una sensación trae otra, como una letra que tiene color."
+      still: true
+      match: { en: "\\bsyna?esthe(?:sia|te|tes)\\b", ru: "синестези\\p{L}+|синестет\\p{L}*", es: "\\bsinestesias?\\b" }
+    - id: theory-of-mind
+      name: { en: "Theory of mind", ru: "Модель психического", es: "Teoría de la mente" }
+      also: "Sally and Anne, false belief, теория разума"
+      line:
+        en: "Understanding that others think and know something different."
+        ru: "Понимание того, что другой думает и знает иначе."
+        es: "Entender que los demás pueden pensar y saber cosas distintas."
+      still: true
+      match: { en: "\\btheory of mind\\b", ru: "модел\\p{L}+ психического|теори\\p{L}+ разума", es: "\\bteoría de la mente\\b" }
 - id: mind
   name: { en: Theories of the mind, ru: Теории разума, es: Teorías de la mente }
   terms:

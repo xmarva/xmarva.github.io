@@ -18,7 +18,7 @@ play:
     - It sends many tokens to the full stop at the end.
     - It looks ahead and links “she” with “exhausted”.
     - The map doesn’t show what this head is for.
-  note: This is the encoder, the part that reads, of the small translation model of the course. It has three layers of four heads. Every square shows the attention weights of one head. The row is the token (a word or a piece of a word) that looks and the column the token it looks at. The darker the cell, the larger the weight. Choose a head, then a token. Nobody assigned jobs to the heads, they came about during training.
+  note: This is the encoder, the part that reads, of the small translation model of the course. It has three layers of four heads. Every square shows the attention weights of one head. The row is the token (a word or a piece of a word) that looks and the column the token it looks at. The stronger the colour of a cell, the larger the weight. Choose a head, then a token. Nobody assigned jobs to the heads, they came about during training.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "The heads in code, checked against PyTorch"
