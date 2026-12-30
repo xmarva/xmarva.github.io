@@ -1,0 +1,62 @@
+<figure class="gl-play gl-draw gl-art">
+  <svg class="is-wide" viewBox="0 0 636 264" role="img" aria-label="Разговор модели и обвязки. Модель просит прочесть файл, обвязка отвечает, что такого нет, и называет другой. Модель читает его и получает числа. Просит удалить, и обвязка отказывает.">
+    <rect x="6" y="4" width="100" height="30" rx="7" class="f-mid"/>
+    <text x="56" y="24" class="is-strong">модель</text>
+    <rect x="530" y="4" width="100" height="30" rx="7" class="f-gray"/>
+    <text x="580" y="24" class="is-strong">обвязка</text>
+    <path d="M56 38L56 256" class="s-soft"/>
+    <path d="M580 38L580 256" class="s-pale"/>
+    <text x="318" y="60" class="is-code">read(report.txt)</text>
+    <path d="M62 66L574 66" class="s-hot"/>
+    <path d="M569.2 63.4L574 66L569.2 68.6" class="s-hot"/>
+    <text x="318" y="84" class="is-small t-bad">такого файла нет, есть report_2026.txt</text>
+    <path d="M574 90L62 90" class="s-bad"/>
+    <path d="M66.8 92.6L62 90L66.8 87.4" class="s-bad"/>
+    <text x="318" y="122" class="is-code">read(report_2026.txt)</text>
+    <path d="M62 128L574 128" class="s-hot"/>
+    <path d="M569.2 125.4L574 128L569.2 130.6" class="s-hot"/>
+    <text x="318" y="146" class="is-small">доход 120, расход 95</text>
+    <path d="M574 152L62 152" class="s-ink"/>
+    <path d="M66.8 154.6L62 152L66.8 149.4" class="s-ink"/>
+    <text x="318" y="184" class="is-code">delete(report_2026.txt)</text>
+    <path d="M62 190L574 190" class="s-hot"/>
+    <path d="M569.2 187.4L574 190L569.2 192.6" class="s-hot"/>
+    <text x="318" y="208" class="is-small t-bad">отказ, это должен разрешить человек</text>
+    <path d="M574 214L62 214" class="s-bad"/>
+    <path d="M66.8 216.6L62 214L66.8 211.4" class="s-bad"/>
+    <text x="68" y="254" text-anchor="start" class="is-strong t-hot">ответ, доход больше расхода на 25</text>
+    <circle cx="56" cy="249" r="5" class="f-hot"/>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 354" role="img" aria-label="Разговор модели и обвязки. Модель просит прочесть файл, обвязка отвечает, что такого нет, и называет другой. Модель читает его и получает числа. Просит удалить, и обвязка отказывает.">
+    <rect x="0" y="4" width="76" height="30" rx="7" class="f-mid"/>
+    <text x="38" y="24" class="is-strong">модель</text>
+    <rect x="254" y="4" width="76" height="30" rx="7" class="f-gray"/>
+    <text x="292" y="24" class="is-strong">обвязка</text>
+    <path d="M30 38L30 346" class="s-soft"/>
+    <path d="M300 38L300 346" class="s-pale"/>
+    <text x="165" y="60" class="is-code">read(report.txt)</text>
+    <path d="M36 67L294 67" class="s-hot"/>
+    <path d="M289.2 64.4L294 67L289.2 69.6" class="s-hot"/>
+    <text x="165" y="86" class="is-small t-bad">такого файла нет,</text>
+    <text x="165" y="102" class="is-small t-bad">есть report_2026.txt</text>
+    <path d="M294 110L36 110" class="s-bad"/>
+    <path d="M40.8 112.6L36 110L40.8 107.4" class="s-bad"/>
+    <text x="165" y="152" class="is-code">read(report_2026.txt)</text>
+    <path d="M36 159L294 159" class="s-hot"/>
+    <path d="M289.2 156.4L294 159L289.2 161.6" class="s-hot"/>
+    <text x="165" y="178" class="is-small">доход 120,</text>
+    <text x="165" y="194" class="is-small">расход 95</text>
+    <path d="M294 202L36 202" class="s-ink"/>
+    <path d="M40.8 204.6L36 202L40.8 199.4" class="s-ink"/>
+    <text x="165" y="244" class="is-code">delete(report_2026.txt)</text>
+    <path d="M36 251L294 251" class="s-hot"/>
+    <path d="M289.2 248.4L294 251L289.2 253.6" class="s-hot"/>
+    <text x="165" y="270" class="is-small t-bad">отказ, это должен</text>
+    <text x="165" y="286" class="is-small t-bad">разрешить человек</text>
+    <path d="M294 294L36 294" class="s-bad"/>
+    <path d="M40.8 296.6L36 294L40.8 291.4" class="s-bad"/>
+    <text x="42" y="344" text-anchor="start" class="is-strong t-hot">ответ, доход больше на 25</text>
+    <circle cx="30" cy="339" r="5" class="f-hot"/>
+  </svg>
+  <figcaption>Время идёт сверху вниз. Сама модель открыть файл не может, она только пишет, что хочет сделать, это показывают фиолетовые стрелки. Обвязка, обычная программа, делает это и возвращает результат. Ошибка тоже возвращается, поэтому со второй попытки модель берёт нужный файл. А удалить что-то без разрешения человека обвязка не даст.</figcaption>
+</figure>

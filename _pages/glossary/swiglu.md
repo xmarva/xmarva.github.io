@@ -7,13 +7,6 @@ aka: "Swish-gated linear unit, GLU"
 seo_title: "SwiGLU, the feed-forward network of Llama and Qwen"
 seo_description: "How SwiGLU differs from an ordinary feed-forward network, what its gate does, why its lists in Llama 2 are 11,008 numbers long, and code in PyTorch."
 answer: "SwiGLU is a way to build the feed-forward network, the part of a language model that processes tokens (words or pieces of words) one at a time. The list of numbers that describes a token is multiplied by two tables of learned numbers, called weights. The first result goes through a smooth curve and is called a gate. It is multiplied by the second result. Where the gate is close to zero, almost nothing goes further. The models Llama, Qwen, Mistral and DeepSeek are built this way."
-draw:
-  label: "Four numbers inside SwiGLU. The gate is 2, 0, 1, 0, the content is 3, 5, minus 4, 6, and their product is 6, 0, minus 4, 0."
-  cells:
-    - { name: "gate", cells: ["+2", "-0", "+1", "-0"] }
-    - { name: "content", cells: ["-3", "-5", "-−4", "-6"] }
-    - { name: "product", cells: ["+6", "-0", "+−4", "-0"] }
-  note: "Four numbers inside SwiGLU, made round for the example. The gate is multiplied by the content, number by number. Where the gate is zero, nothing goes further, and where it is above one, the number becomes larger."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "What SwiGLU gave the translation model of the course"
@@ -30,7 +23,7 @@ og_image_alt: "SwiGLU, the feed-forward network of Llama and Qwen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/swiglu.liquid %}
 
 ## The formula
 
@@ -144,6 +137,6 @@ A year later Sharan Narang and colleagues tested dozens of changes to the transf
 | Qwen3 0.6B | 1,024 | 3,072 |
 | DeepSeek-V3, first three layers | 7,168 | 18,432 |
 
-Two thirds is not a strict rule. Llama 3.1 and Mistral take a longer list, 14,336 numbers, and their networks have more weights. After its third layer DeepSeek-V3 has a [mixture of experts](/blog/2026/mixture-of-experts/), many small SwiGLU networks, of which a few are chosen for each token.
+Two thirds is not a strict rule. Llama 3.1 and Mistral take a longer list, 14,336 numbers, and their networks have more weights. After its third layer DeepSeek-V3 has a [mixture of experts](/glossary/mixture-of-experts/), many small SwiGLU networks, of which a few are chosen for each token.
 
 The same network with [GELU](/glossary/gelu/) in place of SiLU is called GEGLU. ModernBERT, a newer version of the BERT model, uses it.

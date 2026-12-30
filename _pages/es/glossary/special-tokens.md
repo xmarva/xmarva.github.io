@@ -37,7 +37,7 @@ last_modified_at: 2026-12-29
 |---|---|---|
 | [CLS] | aquí empieza el texto. Cuando BERT debe juzgar el texto entero, por ejemplo, si una reseña es buena o mala, la respuesta se toma de este lugar | BERT |
 | [SEP] | aquí termina una frase o un texto | BERT |
-| [MASK] | aquí hay una palabra oculta, y el modelo debe adivinarla | BERT |
+| [MASK] | aquí hay una palabra oculta, y el modelo debe predecirla | BERT |
 | [PAD] | un lugar vacío con el que [un texto corto se completa hasta la longitud de los demás](/glossary/padding-mask/) | muchos modelos |
 | [UNK] | aquí había algo que no está en el vocabulario | BERT |
 | BOS, *beginning of sequence* | el texto empieza | Llama, DeepSeek |
@@ -95,7 +95,7 @@ print(gpt2.tokenize(typed, split_special_tokens=True))
 
 En la primera línea, los caracteres escritos se convirtieron en la marca real de fin de texto. En la segunda se dividieron en siete trozos comunes, porque lo pedimos con `split_special_tokens=True`.
 
-La primera opción es peligrosa. Con las marcas adecuadas, un visitante puede cerrar su mensaje y abrir otro, como si lo hubiera escrito el sitio, con nuevas instrucciones para el modelo. Es una de las formas de la [inyección de prompts](/blog/2024/llms-for-those-who-missed-out/#attacks), un ataque en el que un texto ajeno le da órdenes al modelo. En tiktoken, el programa de OpenAI que corta textos en tokens, un texto con una marca así produce un error por defecto, precisamente para evitar estos ataques.
+La primera opción es peligrosa. Con las marcas adecuadas, un visitante puede cerrar su mensaje y abrir otro, como si lo hubiera escrito el sitio, con nuevas instrucciones para el modelo. Es una de las formas de la [inyección de prompts](/glossary/prompt-injection/), un ataque en el que un texto ajeno le da órdenes al modelo. En tiktoken, el programa de OpenAI que corta textos en tokens, un texto con una marca así produce un error por defecto, precisamente para evitar estos ataques.
 
 ## No ponga la misma marca dos veces
 

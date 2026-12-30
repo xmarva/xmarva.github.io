@@ -13,7 +13,7 @@ play:
     - { id: plain, name: Un gato en la alfombra }
     - { id: mixed, name: Las mismas palabras revueltas }
   says: "A «{token}» GPT-2 le daba una probabilidad del {p}. Por su cuenta habría puesto «{best}»."
-  same: "GPT-2 adivinó «{token}». Le daba un {p}."
+  same: "GPT-2 predijo «{token}». Le daba un {p}."
   value: Perplejidad
   read: Como si eligiera entre
   note: Cuanto más intenso el color, más sorprendió el token a GPT-2. Presione cualquiera. A Hamlet lo leyó, está claro, a un gato en la alfombra se lo puede imaginar, y las palabras revueltas lo desesperan.
@@ -72,7 +72,7 @@ Son las perplejidades de tres frases, por orden, Hamlet, el gato en la alfombra 
 |---|---|
 | 1 | el modelo sabía cada token de antemano |
 | 12,8 | Hamlet, a ojos de GPT-2 |
-| 50 257 | todos los tokens del vocabulario de GPT-2 le parecen igual de probables, y adivina a ciegas |
+| 50 257 | todos los tokens del vocabulario de GPT-2 le parecen igual de probables, y predice a ciegas |
 
 Se puede hacer peor que a ciegas, si el modelo apuesta con firmeza por el token equivocado.
 
@@ -80,7 +80,7 @@ Se puede hacer peor que a ciegas, si el modelo apuesta con firmeza por el token 
 
 - **Los vocabularios son distintos.** Un modelo corta la palabra en tres tokens y otro la toma entera. El primero promedia por trozos y el segundo por palabras enteras, y esos promedios no se pueden comparar.
 - **Los textos son distintos.** Un parte meteorológico es más previsible que un poema, sea cual sea el modelo.
-- **Le interesa la calidad de las respuestas.** Los autores del transformer usaron el [suavizado de etiquetas](/blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed), que acostumbra al modelo a no estar nunca del todo seguro de una palabra. La perplejidad empeoró y las traducciones mejoraron. Un modelo puede adivinar palabras de maravilla y no decir la verdad.
+- **Le interesa la calidad de las respuestas.** Los autores del transformer usaron el [suavizado de etiquetas](/blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed), que acostumbra al modelo a no estar nunca del todo seguro de una palabra. La perplejidad empeoró y las traducciones mejoraron. Un modelo puede predecir palabras de maravilla y no decir la verdad.
 
 ## De dónde salió
 

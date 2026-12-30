@@ -7,14 +7,6 @@ aka: "Residual connection, skip connection"
 seo_title: "Conexión residual, cómo aprenden las redes profundas"
 seo_description: "Qué es una conexión residual, por qué una red de 20 capas no aprende nada sin ella y qué es el flujo residual de un modelo de lenguaje, con código."
 answer: "Una red neuronal es una cadena de capas. Cada una recibe una lista de números y hace con ella otra nueva. Una conexión residual suma al resultado de una capa los mismos números que llegaron a su entrada. Así la capa solo tiene que calcular qué añadir, y todo lo que ya había se conserva. Gracias a esto se pueden entrenar redes de decenas y cientos de capas. Sin ella, esas redes a menudo no aprenden nada."
-draw:
-  label: "Proporción de cifras escritas a mano que reconoce una red pequeña. 2 capas sin la conexión 87%, con ella 88%. 20 capas sin ella 10%, con ella 92%."
-  rows:
-    - { name: "2 capas sin ella", width: 87, text: "87%", rest: true }
-    - { name: "2 capas con ella", width: 88, text: "88%" }
-    - { name: "20 capas sin ella", width: 10, text: "10%", rest: true }
-    - { name: "20 capas con ella", width: 92, text: "92%" }
-  note: "Cuántas cifras escritas a mano reconoce una red pequeña sin la conexión residual y con ella. La red tiene 2 o 20 capas. Hay diez cifras posibles, así que un 10% equivale a responder al azar."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Conexiones residuales en un transformer escrito desde cero"
@@ -30,7 +22,7 @@ og_image_alt: "Conexión residual, cómo aprenden las redes profundas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/residual-connection.liquid %}
 
 ## La fórmula
 

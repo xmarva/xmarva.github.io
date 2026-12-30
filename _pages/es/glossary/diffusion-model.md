@@ -6,7 +6,7 @@ title: Modelo de difusión
 aka: Diffusion model, DDPM, Stable Diffusion
 seo_title: Modelo de difusión, cómo el ruido se vuelve imagen
 seo_description: "Cómo un modelo de difusión quita el ruido paso a paso y en qué se distingue flow matching. Puntos que se juntan en un dibujo y código en PyTorch."
-answer: Una imagen se estropea poco a poco con ruido, y una red aprende a adivinar qué ruido se agregó. Ya entrenada, sabe hacer el camino inverso. Toma ruido puro y lo quita de a poco hasta que queda una imagen que antes no existía.
+answer: Una imagen se estropea poco a poco con ruido, y una red aprende a predecir qué ruido se agregó. Ya entrenada, sabe hacer el camino inverso. Toma ruido puro y lo quita de a poco hasta que queda una imagen que antes no existía.
 play:
   diffusion: Difusión
   picture: Puntos que se juntan en el dibujo de un cerebro
@@ -36,7 +36,7 @@ last_modified_at: 2026-12-29
 
 $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\; \varepsilon$$
 
-Aquí $$x_0$$ es la imagen, $$\varepsilon$$ es el ruido, $$t$$ es el número del paso, $$x_t$$ es la imagen estropeada hasta ese paso y $$\bar\alpha_t$$ dice cuánto queda todavía de la imagen. La red ve $$x_t$$ y adivina $$\varepsilon$$. Este es el modelo completo, solo que en lugar de imágenes aprende con números alrededor de −2 y 2. La salida muestra que convirtió el ruido puro en los mismos dos montones, el izquierdo (left heap) y el derecho (right heap), con cerca de la mitad de los números en cada uno.
+Aquí $$x_0$$ es la imagen, $$\varepsilon$$ es el ruido, $$t$$ es el número del paso, $$x_t$$ es la imagen estropeada hasta ese paso y $$\bar\alpha_t$$ dice cuánto queda todavía de la imagen. La red ve $$x_t$$ y predice $$\varepsilon$$. Este es el modelo completo, solo que en lugar de imágenes aprende con números alrededor de −2 y 2. La salida muestra que convirtió el ruido puro en los mismos dos montones, el izquierdo (left heap) y el derecho (right heap), con cerca de la mitad de los números en cada uno.
 
 ```python
 import math, torch
@@ -70,7 +70,7 @@ right heap: 50% of the points around 2.04</code></pre>
 
 ## Flow matching {#flow-matching}
 
-Aquí la red adivina en qué dirección hay que mover un punto para que el ruido se convierta en imagen. Durante el entrenamiento, un punto de ruido se une con un punto de la imagen mediante una línea recta, y la red aprende a indicar la dirección de esa línea. Por eso aquí no hacen falta las raíces de la fórmula de arriba: la imagen y el ruido se suman en las proporciones $$1-t$$ y $$t$$. Así se entrenaron Stable Diffusion 3 y muchos modelos posteriores. En nuestra prueba necesita un poco menos de pasos.
+Aquí la red predice en qué dirección hay que mover un punto para que el ruido se convierta en imagen. Durante el entrenamiento, un punto de ruido se une con un punto de la imagen mediante una línea recta, y la red aprende a indicar la dirección de esa línea. Por eso aquí no hacen falta las raíces de la fórmula de arriba: la imagen y el ruido se suman en las proporciones $$1-t$$ y $$t$$. Así se entrenaron Stable Diffusion 3 y muchos modelos posteriores. En nuestra prueba necesita un poco menos de pasos.
 
 | Pasos | Difusión | Flow matching |
 |---|---|---|
@@ -89,4 +89,4 @@ Quitar el ruido de cada píxel es caro. Stable Diffusion primero comprime la ima
 
 $$\hat\varepsilon = \varepsilon(x_t) + w\,\big(\varepsilon(x_t, c) - \varepsilon(x_t)\big)$$
 
-En cada paso se le pregunta a la red dos veces. $$\varepsilon(x_t, c)$$ es el ruido que adivinó con la descripción $$c$$, y $$\varepsilon(x_t)$$, sin ella. La diferencia se refuerza $$w$$ veces y se obtiene $$\hat\varepsilon$$, la conjetura con la que se quita el ruido. Con un $$w$$ pequeño las imágenes salen variadas, pero siguen mal la descripción. Con uno grande la siguen con precisión, pero se parecen entre sí y sus colores son demasiado intensos. Esto es classifier-free guidance.
+En cada paso se le pregunta a la red dos veces. $$\varepsilon(x_t, c)$$ es el ruido que predijo con la descripción $$c$$, y $$\varepsilon(x_t)$$, sin ella. La diferencia se refuerza $$w$$ veces y se obtiene $$\hat\varepsilon$$, la conjetura con la que se quita el ruido. Con un $$w$$ pequeño las imágenes salen variadas, pero siguen mal la descripción. Con uno grande la siguen con precisión, pero se parecen entre sí y sus colores son demasiado intensos. Esto es classifier-free guidance.

@@ -7,13 +7,6 @@ aka: "FFN, MLP, feed-forward layer"
 seo_title: "Feed-forward network in a transformer and what it stores"
 seo_description: "What the feed-forward network does after attention, how many of the model’s weights it holds, and what one of its neurons in GPT-2 responds to, with code."
 answer: "A feed-forward network is the part of a transformer that processes tokens one at a time. A token is a word or a piece of a word, and the transformer is the design behind GPT and other language models. First the attention mechanism collects information from the other tokens, then the feed-forward network processes what was collected. In GPT-2 it holds two thirds of the weights of every layer, that is, of the numbers the model has learned."
-draw:
-  label: "The weights of GPT-2. The feed-forward networks hold 56.7 million, attention 28.3 million, everything else 39.4 million."
-  rows:
-    - { name: "Feed-forward networks", width: 100, text: "56.7 million" }
-    - { name: "Attention", width: 50, text: "28.3 million", rest: true }
-    - { name: "Everything else", width: 70, text: "39.4 million", rest: true }
-  note: "Where the learned numbers (weights) of the smallest version of GPT-2, a language model by OpenAI, are. The feed-forward networks hold the most. “Everything else” is mainly the table that turns each token into a list of numbers."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "How to write a feed-forward network and put it into a transformer"
@@ -30,7 +23,7 @@ og_image_alt: "Feed-forward network in a transformer and what it stores"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/feed-forward.liquid %}
 
 ## Where it stands in the model
 
@@ -131,4 +124,4 @@ Then they changed the weights in one of these networks, and the model began to a
 | Llama 2 7B | 4,096 | 11,008 | [SwiGLU](/glossary/swiglu/), three tables |
 | Qwen3 0.6B | 1,024 | 3,072 | SwiGLU, three tables |
 
-Some large models keep many feed-forward networks in one layer and send each token to only a few of them. This is called a [mixture of experts](/blog/2026/mixture-of-experts/).
+Some large models keep many feed-forward networks in one layer and send each token to only a few of them. This is called a [mixture of experts](/glossary/mixture-of-experts/).

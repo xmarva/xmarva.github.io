@@ -6,7 +6,7 @@ title: Embedding
 aka: Word embedding, representación vectorial, vector de palabra
 seo_title: "Qué es un embedding, con un mapa de palabras de GPT-2"
 seo_description: "Qué es un embedding, cómo se mide la cercanía entre palabras y si es cierto que rey menos hombre más mujer da reina. Un mapa de palabras de GPT-2 para explorar."
-answer: Un embedding es el lugar de una palabra en un mapa del significado, escrito como una fila de números. Las palabras que viven en frases parecidas quedan cerca. Nadie las puso ahí. El modelo las acomodó solo, mientras aprendía a adivinar la palabra siguiente.
+answer: Un embedding es el lugar de una palabra en un mapa del significado, escrito como una fila de números. Las palabras que viven en frases parecidas quedan cerca. Nadie las puso ahí. El modelo las acomodó solo, mientras aprendía a predecir la palabra siguiente.
 play:
   near: Lo más cercano a la palabra
   note: 54 palabras del vocabulario de GPT-2. Presione una y saldrán líneas hacia las cinco más cercanas. El mapa es plano y en el modelo cada palabra tiene 768 coordenadas, así que a veces una línea pasa de largo junto a una vecina y va hasta otra más lejana. La cercanía se calcula con los 768 números, y uno sería una coincidencia perfecta.

@@ -7,14 +7,6 @@ aka: "Yet another RoPE extension method"
 seo_title: "YaRN, leer textos más largos que en el entrenamiento"
 seo_description: "Por qué un modelo de lenguaje falla en textos más largos que los de su entrenamiento, qué cambia YaRN, cuánto ayuda y cómo activarlo en Qwen3. Con código."
 answer: "YaRN permite que un modelo de lenguaje lea textos varias veces más largos que los de su entrenamiento, con poco o ningún entrenamiento adicional. Muchos modelos marcan el lugar de una palabra con un giro. Los números que la describen se giran como las manecillas de un reloj, y cuanto más lejos del comienzo del texto está la palabra, mayor es el ángulo. En un texto muy largo aparecen ángulos que el modelo nunca vio en su entrenamiento. YaRN gira las manecillas más despacio, y así los ángulos siguen siendo conocidos."
-draw:
-  label: "El error de TinyLlama al adivinar el token siguiente. En los primeros 1024 tokens es 2,25 sin YaRN y 2,36 con él. Después de 8192 tokens es 8,92 sin YaRN y 3,00 con él."
-  rows:
-    - { name: "Primeros 1024 tokens", width: 25, text: "2,25", rest: true }
-    - { name: "lo mismo con YaRN", width: 26, text: "2,36" }
-    - { name: "Después de 8192 tokens", width: 100, text: "8,92", rest: true }
-    - { name: "lo mismo con YaRN", width: 34, text: "3,00" }
-  note: "Cómo lee fragmentos de ocho libros el pequeño modelo de lenguaje TinyLlama. Cada fragmento tiene 16 384 tokens (así se llaman las palabras y los trozos de palabras), y en el entrenamiento el modelo no vio más de 2048 a la vez. Las barras muestran qué tan mal adivina el token siguiente, así que una barra corta es mejor. Al comienzo de un fragmento YaRN no cambia casi nada, y lejos del comienzo reduce el error a un tercio."
 lessons:
   - url: /blog/2026/transformer-architectures-09-long/
     why: "YaRN y otros métodos en código, con una comparación"
@@ -29,13 +21,13 @@ og_image_alt: "YaRN, leer textos más largos que en el entrenamiento"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/yarn.liquid %}
 
 ## Qué falla en un texto largo
 
 La mayoría de los modelos conoce el orden de las palabras gracias a [RoPE](/glossary/rope/). RoPE toma de dos en dos los números que describen una palabra y gira cada par como la manecilla de un reloj. Cuanto más lejos del comienzo está la palabra, mayor es el ángulo. Las manecillas rápidas dan una vuelta cada pocas palabras. Las lentas necesitan decenas de miles de palabras para una vuelta.
 
-Si un modelo se entrenó con textos de 2048 tokens (palabras y trozos de palabras), sus manecillas lentas nunca dieron la vuelta completa. El modelo conoció solo una pequeña parte del recorrido. En un texto más largo estas manecillas siguen avanzando, hacia la parte que nunca vio, y el modelo empieza a adivinar casi al azar.
+Si un modelo se entrenó con textos de 2048 tokens (palabras y trozos de palabras), sus manecillas lentas nunca dieron la vuelta completa. El modelo conoció solo una pequeña parte del recorrido. En un texto más largo estas manecillas siguen avanzando, hacia la parte que nunca vio, y el modelo empieza a predecir casi al azar.
 
 Comprobémoslo con el pequeño modelo Pythia-160m, que también se entrenó con textos de 2048 tokens. Le daremos a leer la larga ayuda que viene incluida en Python.
 
@@ -68,7 +60,7 @@ with YaRN up to 2,048: 2.70, after 4,096: 2.97</code></pre>
 
 La línea de arriba es el modelo sin cambios, y la de abajo, el mismo modelo con YaRN. El primer número de cada línea es el error medio en los primeros 2048 tokens, y el segundo, el error en todo lo que viene después del 4096.
 
-El error muestra qué tan mal adivina el modelo el token siguiente. Un error de 2,49 significa que duda como si eligiera entre doce tokens igual de probables, y 7,66, como si eligiera entre dos mil. Con YaRN, el error en la parte lejana del texto es 2,97, como si eligiera entre veinte tokens.
+El error muestra qué tan mal predice el modelo el token siguiente. Un error de 2,49 significa que duda como si eligiera entre doce tokens igual de probables, y 7,66, como si eligiera entre dos mil. Con YaRN, el error en la parte lejana del texto es 2,97, como si eligiera entre veinte tokens.
 
 Nadie entrenó el modelo para esto. Solo cambiaron los ajustes. `rope_type` activa YaRN, `factor` indica cuántas veces más largos pueden ser los textos, y `original_max_position_embeddings`, qué longitud tenían en el entrenamiento.
 
@@ -105,7 +97,7 @@ queries and keys are multiplied by 1.208</code></pre>
 
 La lista muestra qué parte de su velocidad anterior conserva cada uno de los 32 pares, del más rápido al más lento. Los nueve primeros giran como antes. Los once últimos giran ocho veces más despacio (un octavo es 0,125, y Python lo redondeó a 0.12). Los números 32 y 1 del código son los límites que eligieron los autores. Un par que daba más de 32 vueltas en un texto de entrenamiento conserva su velocidad, y uno que no llegaba a dar ni una se frena con el factor completo, aquí ocho.
 
-Hay un cambio más. Antes de adivinar el token siguiente, el modelo decide cuáles de las palabras leídas importan ahora y reparte entre ellas su [atención](/glossary/self-attention/). Las partes siempre suman 100%, así que en un texto largo a cada palabra le toca menos.
+Hay un cambio más. Antes de predecir el token siguiente, el modelo decide cuáles de las palabras leídas importan ahora y reparte entre ellas su [atención](/glossary/self-attention/). Las partes siempre suman 100%, así que en un texto largo a cada palabra le toca menos.
 
 Las partes se calculan comparando dos listas de números, una consulta y una clave. YaRN multiplica ambas por un número algo mayor que uno, aquí 1,208. La diferencia entre las palabras que importan y las demás crece, y las que importan recuperan su parte.
 
@@ -117,7 +109,7 @@ Por eso los autores de los modelos suelen entrenarlos un poco más después de a
 
 ## En qué se distinguen otros métodos
 
-En la misma lección hicimos que TinyLlama leyera textos ocho veces más largos que los del entrenamiento. Probamos varios métodos sin seguir entrenando el modelo. La tabla muestra su error al adivinar el token siguiente.
+En la misma lección hicimos que TinyLlama leyera textos ocho veces más largos que los del entrenamiento. Probamos varios métodos sin seguir entrenando el modelo. La tabla muestra su error al predecir el token siguiente.
 
 | Método | Qué hace | Primeros 1024 tokens | Después de 8192 tokens |
 |---|---|---|---|

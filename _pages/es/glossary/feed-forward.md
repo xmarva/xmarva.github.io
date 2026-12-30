@@ -7,13 +7,6 @@ aka: "Feed-forward network, FFN, MLP"
 seo_title: "Red feed-forward en un transformer y qué guarda dentro"
 seo_description: "Qué hace la red feed-forward después de la atención, cuántos pesos del modelo guarda y a qué responde una de sus neuronas en GPT-2, con código."
 answer: "Una red feed-forward es la parte de un transformer que procesa los tokens de uno en uno. Un token es una palabra o un trozo de palabra, y el transformer es el diseño en el que se basan GPT y otros modelos de lenguaje. Primero el mecanismo de atención reúne información de los demás tokens y después la red feed-forward procesa lo reunido. En GPT-2 guarda dos tercios de los pesos de cada capa, es decir, de los números que el modelo ha aprendido."
-draw:
-  label: "Los pesos de GPT-2. Las redes feed-forward guardan 56,7 millones, la atención 28,3 millones y todo lo demás 39,4 millones."
-  rows:
-    - { name: "Redes feed-forward", width: 100, text: "56,7 millones" }
-    - { name: "Atención", width: 50, text: "28,3 millones", rest: true }
-    - { name: "Todo lo demás", width: 70, text: "39,4 millones", rest: true }
-  note: "Dónde están los números aprendidos (los pesos) de la versión más pequeña de GPT-2, un modelo de lenguaje de OpenAI. La mayor parte está en las redes feed-forward. «Todo lo demás» es sobre todo la tabla que convierte cada token en una lista de números."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Cómo escribir una red feed-forward y ponerla en un transformer"
@@ -30,7 +23,7 @@ og_image_alt: "Red feed-forward en un transformer y qué guarda dentro"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/feed-forward.liquid %}
 
 ## En qué lugar del modelo está
 
@@ -133,4 +126,4 @@ Después cambiaron los pesos de una de esas redes, y el modelo empezó a respond
 | Llama 2 7B | 4096 | 11 008 | [SwiGLU](/glossary/swiglu/), tres tablas |
 | Qwen3 0.6B | 1024 | 3072 | SwiGLU, tres tablas |
 
-Algunos modelos grandes tienen muchas redes feed-forward en una capa y envían cada token solo a unas pocas. Esto se llama [mezcla de expertos](/blog/2026/mixture-of-experts/).
+Algunos modelos grandes tienen muchas redes feed-forward en una capa y envían cada token solo a unas pocas. Esto se llama [mezcla de expertos](/glossary/mixture-of-experts/).

@@ -7,14 +7,6 @@ aka: "Linear transformers, fast weight programmers"
 seo_title: "Linear attention, how it works and what it forgets"
 seo_description: "How moving a pair of brackets makes attention hundreds of times cheaper, why the memory then has a fixed size and how many facts fit in it. Formulas and code."
 answer: "Linear attention gathers everything it has read into one table of a fixed size. Every new word therefore takes the same time, and the time for the whole text grows in proportion to its length, that is linearly. The drawback is that the room in the table is limited, and when there is too much in it, the model starts to mix things up."
-draw:
-  label: "How many stored pairs a memory of 64 by 64 numbers returns correctly. All of them at 16 and at 64 pairs, 75% at 256, 9% at 1,024."
-  rows:
-    - { name: "16 pairs", width: 100, text: "100%" }
-    - { name: "64 pairs", width: 100, text: "100%" }
-    - { name: "256 pairs", width: 75, text: "75%" }
-    - { name: "1,024 pairs", width: 9, text: "9%" }
-  note: "A model stores every word as a pair. The key helps to find the word, and the value is what it passes on. We stored such pairs in a table of 64 × 64 numbers and then asked for every value by its key. The bars show how many values came back right. The more pairs in the table, the harder it is to tell them apart."
 lessons:
   - url: /blog/2026/hybrid-attention/
     why: "From linear attention to Qwen3-Next and Kimi Linear, with experiments"
@@ -31,7 +23,7 @@ og_image_alt: "Linear attention, how it works and what it forgets"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/linear-attention.liquid %}
 
 ## Moving the brackets
 
@@ -109,4 +101,4 @@ The third way is to leave a few layers of ordinary attention in the model. They 
 
 ## How it differs from similar methods
 
-[FlashAttention](/glossary/flash-attention/) saves memory too, but it computes ordinary attention and compares every word with every other. [A sliding window](/glossary/sliding-window-attention/) remembers the last words exactly and doesn’t see the earlier ones at all. Linear attention keeps something of the whole text, but only approximately. [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity) is close to it. It also has a memory of constant size, which is arranged in another way.
+[FlashAttention](/glossary/flash-attention/) saves memory too, but it computes ordinary attention and compares every word with every other. [A sliding window](/glossary/sliding-window-attention/) remembers the last words exactly and doesn’t see the earlier ones at all. Linear attention keeps something of the whole text, but only approximately. [Mamba](/glossary/mamba/) is close to it. It also has a memory of constant size, which is arranged in another way.

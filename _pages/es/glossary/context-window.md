@@ -72,7 +72,7 @@ for length in (1024, 1025):
 
 La primera línea dice que un texto de 1024 tokens pasó. Los números entre paréntesis describen la respuesta del modelo, un texto, 1024 lugares en él y, para cada lugar, un puntaje para cada uno de los 50 257 tokens del vocabulario. En la segunda línea el texto tiene un token más, y el programa se detiene con un error.
 
-GPT-2 aprendió una lista de números distinta para cada uno de sus 1024 lugares, y por ella reconoce el lugar. Para el lugar siguiente no hay lista. La mayoría de los modelos nuevos no tiene listas así, y no habrá ningún error. Pero en un texto mucho más largo que los de su entrenamiento adivinan mucho peor la palabra siguiente.
+GPT-2 aprendió una lista de números distinta para cada uno de sus 1024 lugares, y por ella reconoce el lugar. Para el lugar siguiente no hay lista. La mayoría de los modelos nuevos no tiene listas así, y no habrá ningún error. Pero en un texto mucho más largo que los de su entrenamiento predicen mucho peor la palabra siguiente.
 
 Los servicios se comportan de distintas maneras. Si un programa trabaja con los modelos Claude directamente, a través de su API, recibe un error, y no se recorta nada. Los programas de chat normalmente no quieren interrumpir la conversación, así que descartan los mensajes más antiguos o los sustituyen por un resumen breve. Así descarta un programa los mensajes antiguos en el caso más sencillo.
 
@@ -127,7 +127,7 @@ Si hay algo que deba recordarse hasta el final, escríbalo en los ajustes del ch
 
 La primera razón es la memoria de la computadora. Por cada token leído, el modelo [guarda los números que ya calculó](/glossary/kv-cache/), para no volver a calcularlos con cada palabra nueva. Llama 3.1, con ocho mil millones de parámetros, que son los números que el modelo aprendió, necesita 128 kilobytes por token. Una ventana completa de 131 072 tokens ocupa 16 gigabytes, más o menos lo mismo que el propio modelo.
 
-La segunda razón es el entrenamiento. En textos mucho más largos que los de su entrenamiento, el modelo adivina mucho peor la palabra siguiente. Hay métodos que le ayudan a leer textos más largos, por ejemplo [YaRN](/glossary/yarn/), pero también tienen un límite.
+La segunda razón es el entrenamiento. En textos mucho más largos que los de su entrenamiento, el modelo predice mucho peor la palabra siguiente. Hay métodos que le ayudan a leer textos más largos, por ejemplo [YaRN](/glossary/yarn/), pero también tienen un límite.
 
 La tercera razón es el tiempo y el dinero. Antes de la primera palabra de la respuesta, el modelo tiene que leer todo lo que hay en la ventana. Y quienes conectan un modelo a su propio programa suelen pagar por cada token leído.
 

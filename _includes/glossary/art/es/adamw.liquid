@@ -1,0 +1,65 @@
+<figure class="gl-play gl-draw gl-art">
+  <svg class="is-wide" viewBox="0 0 636 196" role="img" aria-label="Dos pesos empiezan en 1. La reducción por sí sola debería llevar los dos a 0,61. Con Adam el primero queda en 0,86 y el segundo cae a 0,01. Con AdamW llegan a 0,53 y 0,63.">
+    <text x="0" y="51" text-anchor="start" class="t-bad">Adam</text>
+    <path d="M150 46L610 46" class="s-ink"/>
+    <path d="M150 41L150 51" class="s-ink"/>
+    <path d="M610 41L610 51" class="s-ink"/>
+    <circle cx="610" cy="46" r="5" class="f-ink"/>
+    <path d="M607 40Q577.8 12 549.6 37" class="s-bad"/>
+    <path d="M555 35.8L549.6 37L551.5 31.8" class="s-bad"/>
+    <path d="M607 52Q382.3 90 158.6 55" class="s-bad"/>
+    <path d="M163 58.4L158.6 55L163.8 53.1" class="s-bad"/>
+    <circle cx="545.6" cy="46" r="6" class="f-bad"/>
+    <circle cx="154.6" cy="46" r="6" class="f-bad"/>
+    <text x="539.6" y="32" text-anchor="end" class="is-small">primero</text>
+    <text x="158.6" y="82" text-anchor="start" class="is-small">segundo</text>
+    <text x="0" y="145" text-anchor="start" class="t-hot is-strong">AdamW</text>
+    <path d="M150 140L610 140" class="s-ink"/>
+    <path d="M150 135L150 145" class="s-ink"/>
+    <path d="M610 135L610 145" class="s-ink"/>
+    <circle cx="610" cy="140" r="5" class="f-ink"/>
+    <path d="M607 134Q501.9 106 397.8 131" class="s-hot"/>
+    <path d="M403.1 132.4L397.8 131L401.9 127.3" class="s-hot"/>
+    <path d="M607 146Q524.9 184 443.8 149" class="s-hot"/>
+    <path d="M447.2 153.3L443.8 149L449.3 148.5" class="s-hot"/>
+    <circle cx="393.8" cy="140" r="6" class="f-hot"/>
+    <circle cx="439.8" cy="140" r="6" class="f-hot"/>
+    <text x="383.8" y="126" text-anchor="end" class="is-small">primero</text>
+    <text x="425.8" y="162" text-anchor="end" class="is-small">segundo</text>
+    <path d="M430.6 24L430.6 174" class="s-ink dash"/>
+    <text x="430.6" y="190" class="is-small">ambos deberían estar aquí, 0,61</text>
+    <text x="150" y="190" class="is-small">0</text>
+    <text x="610" y="190" class="is-small">1</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 228" role="img" aria-label="Dos pesos empiezan en 1. La reducción por sí sola debería llevar los dos a 0,61. Con Adam el primero queda en 0,86 y el segundo cae a 0,01. Con AdamW llegan a 0,53 y 0,63.">
+    <text x="16" y="22" text-anchor="start" class="t-bad">Adam</text>
+    <path d="M16 56L314 56" class="s-ink"/>
+    <path d="M16 51L16 61" class="s-ink"/>
+    <path d="M314 51L314 61" class="s-ink"/>
+    <circle cx="314" cy="56" r="5" class="f-ink"/>
+    <path d="M311 50Q293.1 22 276.3 47" class="s-bad"/>
+    <path d="M281.2 44.5L276.3 47L276.8 41.5" class="s-bad"/>
+    <path d="M311 62Q166.5 100 23 65" class="s-bad"/>
+    <path d="M27 68.7L23 65L28.3 63.6" class="s-bad"/>
+    <circle cx="272.3" cy="56" r="6" class="f-bad"/>
+    <circle cx="19" cy="56" r="6" class="f-bad"/>
+    <text x="266.3" y="42" text-anchor="end" class="is-small">primero</text>
+    <text x="23" y="92" text-anchor="start" class="is-small">segundo</text>
+    <text x="16" y="138" text-anchor="start" class="t-hot is-strong">AdamW</text>
+    <path d="M16 172L314 172" class="s-ink"/>
+    <path d="M16 167L16 177" class="s-ink"/>
+    <path d="M314 167L314 177" class="s-ink"/>
+    <circle cx="314" cy="172" r="5" class="f-ink"/>
+    <path d="M311 166Q244 138 177.9 163" class="s-hot"/>
+    <path d="M183.4 163.8L177.9 163L181.5 158.8" class="s-hot"/>
+    <path d="M311 178Q258.9 216 207.7 181" class="s-hot"/>
+    <path d="M210.2 185.9L207.7 181L213.2 181.6" class="s-hot"/>
+    <circle cx="173.9" cy="172" r="6" class="f-hot"/>
+    <circle cx="203.7" cy="172" r="6" class="f-hot"/>
+    <text x="163.9" y="158" text-anchor="end" class="is-small">primero</text>
+    <text x="189.7" y="194" text-anchor="end" class="is-small">segundo</text>
+    <path d="M197.8 34L197.8 206" class="s-ink dash"/>
+    <text x="197.8" y="222" class="is-small">ambos deberían estar aquí, 0,61</text>
+  </svg>
+  <figcaption>Dos pesos empiezan en 1, a la derecha. Sus correcciones son aleatorias y en promedio no llevan a ninguna parte, así que la reducción debería llevar los dos a la línea discontinua. Adam cambia también la fuerza de la reducción, distinta para cada peso, y los dos acaban muy separados. AdamW reduce los dos en la misma proporción, y quedan cerca de la línea discontinua. La diferencia que queda viene de las correcciones aleatorias.</figcaption>
+</figure>

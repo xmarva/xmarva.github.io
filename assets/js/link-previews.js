@@ -93,10 +93,13 @@
     title.className = "link-card-title";
     title.textContent = post.title;
     card.appendChild(title);
-    const text = document.createElement("p");
-    text.className = "link-card-text";
-    text.textContent = post.description;
-    card.appendChild(text);
+    // every sentence is a paragraph (_plugins/sentences.rb)
+    post.description.split("\n").forEach(function (sentence) {
+      const text = document.createElement("p");
+      text.className = "link-card-text";
+      text.textContent = sentence;
+      card.appendChild(text);
+    });
     card.hidden = false;
     place(link);
     link.setAttribute("aria-describedby", "link-card");

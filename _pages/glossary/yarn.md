@@ -7,14 +7,6 @@ aka: "Yet another RoPE extension method"
 seo_title: "YaRN, how a model reads texts longer than in training"
 seo_description: "Why a language model breaks down in a text longer than those it was trained on, what YaRN changes, how much it helps, and how to switch it on in Qwen3."
 answer: "YaRN lets a language model read texts several times longer than those it was trained on, with little or no extra training. Many models mark the place of a word by a turn. The numbers that describe the word are turned like the hands of a clock, and the further the word is from the beginning of the text, the larger the angle. In a very long text there are angles the model never saw in training. YaRN turns the hands more slowly, and the angles stay familiar."
-draw:
-  label: "The error of TinyLlama in guessing the next token. In the first 1,024 tokens it is 2.25 without YaRN and 2.36 with it. After 8,192 tokens it is 8.92 without YaRN and 3.00 with it."
-  rows:
-    - { name: "First 1,024 tokens", width: 25, text: "2.25", rest: true }
-    - { name: "the same with YaRN", width: 26, text: "2.36" }
-    - { name: "After 8,192 tokens", width: 100, text: "8.92", rest: true }
-    - { name: "the same with YaRN", width: 34, text: "3.00" }
-  note: "How the small language model TinyLlama reads passages from eight books. Each passage is 16,384 tokens long (tokens are words and pieces of words), and in training the model saw no more than 2,048 at once. The bars show how badly it guesses the next token, so a short bar is better. At the start of a passage YaRN changes almost nothing, and far from the start it brings the error down to a third."
 lessons:
   - url: /blog/2026/transformer-architectures-09-long/
     why: "YaRN and other methods in code, with a comparison"
@@ -29,7 +21,7 @@ og_image_alt: "YaRN, how a model reads texts longer than in training"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/yarn.liquid %}
 
 ## What goes wrong in a long text
 

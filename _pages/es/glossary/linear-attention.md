@@ -7,14 +7,6 @@ aka: "Linear attention, transformers lineales"
 seo_title: "Linear attention, cómo funciona la atención lineal"
 seo_description: "Cómo mover unos paréntesis hace la atención cientos de veces más barata, por qué su memoria es de tamaño fijo y cuántos datos caben en ella. Con código."
 answer: "La atención lineal reúne todo lo leído en una sola tabla de tamaño fijo. Por eso cada palabra nueva exige el mismo tiempo, y el tiempo para todo el texto crece en proporción a su longitud, es decir, de forma lineal. El inconveniente es que el espacio de la tabla es limitado, y cuando hay demasiada información el modelo empieza a confundirla."
-draw:
-  label: "Cuántos de los pares guardados devuelve bien una memoria de 64 por 64 números. Todos con 16 y con 64 pares, el 75% con 256 y el 9% con 1024."
-  rows:
-    - { name: "16 pares", width: 100, text: "100%" }
-    - { name: "64 pares", width: 100, text: "100%" }
-    - { name: "256 pares", width: 75, text: "75%" }
-    - { name: "1024 pares", width: 9, text: "9%" }
-  note: "El modelo guarda cada palabra como un par. La clave ayuda a encontrarla, y el valor es lo que transmite. Guardamos esos pares en una tabla de 64 × 64 números y después pedimos cada valor por su clave. Las barras muestran cuántos valores volvieron correctos. Cuantos más pares hay en la tabla, más cuesta distinguirlos."
 lessons:
   - url: /blog/2026/hybrid-attention/
     why: "De la atención lineal a Qwen3-Next y Kimi Linear, con experimentos"
@@ -31,7 +23,7 @@ og_image_alt: "Linear attention, cómo funciona la atención lineal"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/linear-attention.liquid %}
 
 ## Mover los paréntesis
 
@@ -109,4 +101,4 @@ La tercera es dejar en el modelo unas pocas capas de atención común, que lo re
 
 ## En qué se diferencia de métodos parecidos
 
-[FlashAttention](/glossary/flash-attention/) también ahorra memoria, pero calcula la atención común y compara cada palabra con todas las demás. [La ventana deslizante](/glossary/sliding-window-attention/) recuerda con exactitud las últimas palabras y no ve en absoluto las anteriores. La atención lineal conserva algo de todo el texto, pero de forma aproximada. [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity) se le parece. También tiene una memoria de tamaño constante, organizada de otra manera.
+[FlashAttention](/glossary/flash-attention/) también ahorra memoria, pero calcula la atención común y compara cada palabra con todas las demás. [La ventana deslizante](/glossary/sliding-window-attention/) recuerda con exactitud las últimas palabras y no ve en absoluto las anteriores. La atención lineal conserva algo de todo el texto, pero de forma aproximada. [Mamba](/glossary/mamba/) se le parece. También tiene una memoria de tamaño constante, organizada de otra manera.

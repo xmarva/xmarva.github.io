@@ -6,12 +6,12 @@ title: Máscara causal
 aka: Causal mask, look-ahead mask, en PyTorch el argumento tgt_mask
 seo_title: La máscara causal y tgt_mask en PyTorch
 seo_description: "Cómo definir tgt_mask en nn.Transformer: forma, 0 y −∞ o True y False, y una prueba de que el futuro no se filtra. Con código y una imagen para probar."
-answer: La máscara causal le oculta a cada palabra todo lo que está a su derecha. Durante el entrenamiento el modelo recibe todo el texto a la vez, y sin la máscara espiaría la palabra que tiene que adivinar. Con ella ve solo lo que está antes.
+answer: La máscara causal le oculta a cada palabra todo lo que está a su derecha. Durante el entrenamiento el modelo recibe todo el texto a la vez, y sin la máscara espiaría la palabra que tiene que predecir. Con ella ve solo lo que está antes.
 play:
   words: [Ella, dijo, que, estaba, agotada, hoy]
   hides: bool, nn.Transformer
   shows: bool, F.scaled_dot_product_attention
-  says: "El modelo leyó «{seen}» y adivina lo que sigue. Sigue «{next}»."
+  says: "El modelo leyó «{seen}» y predice lo que sigue. Sigue «{next}»."
   note: Cada fila es de la palabra de la izquierda, y las columnas muestran a cuáles puede mirar. Pase a otra fila. Los botones escriben la misma máscara de tres maneras. En la segunda, True oculta una palabra; en la tercera, la deja ver.
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
