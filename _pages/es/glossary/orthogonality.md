@@ -8,6 +8,8 @@ seo_title: "Vectores ortogonales y para qué sirve un ángulo recto"
 seo_description: "Dos vectores son ortogonales cuando forman un ángulo recto. Por qué las direcciones al azar en un espacio grande casi lo son, comprobado en Python."
 answer: "Dos vectores son ortogonales cuando forman un ángulo recto, y entonces su producto escalar es cero. Eso significa que moverse a lo largo de uno no cambia nada a lo largo del otro. En una hoja de papel solo caben dos direcciones en ángulo recto entre sí, en una habitación caben tres, y en el espacio de un modelo de lenguaje, cientos. Las direcciones elegidas al azar en un espacio así también resultan casi ortogonales, y eso permite a la red guardar muchos significados a la vez."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "Por qué los vectores aleatorios forman un ángulo recto cuando hay muchas dimensiones"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Cómo se descompone cualquier tabla en giros y estiramientos"
 sources:

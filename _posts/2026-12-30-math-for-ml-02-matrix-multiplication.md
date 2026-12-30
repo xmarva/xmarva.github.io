@@ -281,7 +281,7 @@ The rest of the model has no shortcut as good as this one. When a vector of 1,02
 2,048 × 1,024 weights, every weight takes part in exactly one multiplication. So to get the price of a token, count
 the weights.
 
-The table below does it for one layer. The first four rows belong to attention: they make the queries, the keys and the values, which section 4 explains, and bring the result back to 1,024 numbers.
+The table below does it for one layer. The first four rows belong to attention: they make the queries and keys of lesson 1 and the values, which section 4 explains, and bring the result back to 1,024 numbers.
 
 The other three belong to the [feed-forward](https://modelsofmind.com/glossary/feed-forward/) part, which works on every token by itself. After the last layer the embedding table is used a second time. The model takes the dot product of the vector with each of its 151,936 rows, and every token of the vocabulary gets a score.
 

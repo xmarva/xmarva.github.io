@@ -8,6 +8,8 @@ seo_title: "Norma de un vector, la diferencia entre L1 y L2"
 seo_description: "La norma dice cuán largo es un vector. Cómo miden L1, L2 y el máximo un mismo vector, por qué L1 lleva a ceros y dónde se usan al entrenar redes."
 answer: "La norma de un vector es su longitud, un solo número que dice cuán grande es toda la lista. Se puede medir de varias maneras. L2 es la línea recta de siempre entre dos puntos. L1 suma todos los números sin su signo, como un paseo por las calles de una ciudad. En el aprendizaje automático las normas mantienen pequeños los pesos de una red e impiden que el entrenamiento dé un paso demasiado grande."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "Qué le pasa a la atención cuando las consultas y las claves se vuelven demasiado largas"
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Cómo se limita la longitud del gradiente mientras se entrena un modelo"
 sources:

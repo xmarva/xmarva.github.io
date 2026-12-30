@@ -8,6 +8,8 @@ seo_title: "Matrix multiplication with an example, row by column"
 seo_description: "Matrix multiplication makes a new table out of two. How a row meets a column, why the order matters and why graphics cards spend their time on it. With Python."
 answer: "Matrix multiplication makes a new table out of two. Every number in it is the dot product of a row of the first table and a column of the second, that is, they are multiplied in pairs and added up. The first table must be as wide as the second is high. The order matters, so A times B and B times A usually give different answers. Neural networks spend most of their time on this one operation."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "Four ways to read a matrix product, and what one pair of brackets changes"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "What a matrix does to a vector, in pictures"
 sources:

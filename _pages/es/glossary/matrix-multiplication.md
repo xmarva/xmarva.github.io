@@ -8,6 +8,8 @@ seo_title: "Multiplicación de matrices con ejemplo, fila por columna"
 seo_description: "La multiplicación de matrices forma una tabla nueva a partir de dos. Cómo se cruzan fila y columna, por qué importa el orden y qué hacen las tarjetas gráficas."
 answer: "La multiplicación de matrices forma una tabla nueva a partir de dos. Cada número de ella es el producto escalar de una fila de la primera tabla y una columna de la segunda, es decir, se multiplican por parejas y se suman. La primera tabla debe ser tan ancha como alta es la segunda. El orden importa, así que A por B y B por A suelen dar respuestas distintas. Las redes neuronales pasan la mayor parte del tiempo en esta única operación."
 lessons:
+  - url: /blog/2026/math-for-ml-02-matrix-multiplication/
+    why: "Cuatro maneras de leer un producto de matrices y lo que cambia un par de paréntesis"
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Qué le hace una matriz a un vector, con imágenes"
 sources:

@@ -8,6 +8,8 @@ seo_title: "What the dot product is and why attention is built on it"
 seo_description: "The dot product turns two lists of numbers into one that shows how well they agree. With films and tastes in Python, the shadow of an arrow and attention."
 answer: "The dot product turns two lists of numbers into one number. The numbers are multiplied in pairs, the first by the first, the second by the second and so on, and then the products are added up. The result is large when two vectors point the same way, zero when they are at a right angle and negative when they point in opposite directions. So it works as a quick measure of agreement. Attention, the main part of today’s language models, is built on it."
 lessons:
+  - url: /blog/2026/math-for-ml-01-dot-products/
+    why: "The dot product as a shadow, and how it behaves in 4,096 dimensions"
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "How a word compares itself with the others through dot products"
 sources:
