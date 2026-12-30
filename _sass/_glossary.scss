@@ -334,6 +334,11 @@ html[data-theme="dark"] {
     margin-top: 0.4rem;
   }
 
+  > ol:not([class]) li:has(p) + li,
+  > ul:not([class]) li:has(p) + li {
+    margin-top: 1rem;
+  }
+
   > p:not([class]) + ul:not([class]) {
     margin-top: 0.5rem;
   }
