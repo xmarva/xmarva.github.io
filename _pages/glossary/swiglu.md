@@ -144,6 +144,6 @@ A year later Sharan Narang and colleagues tested dozens of changes to the transf
 | Qwen3 0.6B | 1,024 | 3,072 |
 | DeepSeek-V3, first three layers | 7,168 | 18,432 |
 
-Two thirds is not a strict rule. Llama 3.1 and Mistral take a longer list, 14,336 numbers, and their networks have more weights. After its third layer DeepSeek-V3 has a [mixture of experts](/blog/2026/mixture-of-experts/), many small SwiGLU networks, of which a few are chosen for each token.
+Two thirds is not a strict rule. Llama 3.1 and Mistral take a longer list, 14,336 numbers, and their networks have more weights. After its third layer DeepSeek-V3 has a [mixture of experts](/glossary/mixture-of-experts/), many small SwiGLU networks, of which a few are chosen for each token.
 
 The same network with [GELU](/glossary/gelu/) in place of SiLU is called GEGLU. ModernBERT, a newer version of the BERT model, uses it.

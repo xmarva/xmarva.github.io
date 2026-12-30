@@ -114,7 +114,7 @@ GPT-2 was trained with LayerNorm and depends on it. A model can also be trained 
 
 Language models are built on the transformer. In the first one, in 2017, LayerNorm stood after the addition, where the result of a layer is added to the vector. This is called post-norm. The model BERT is built the same way.
 
-GPT-2 and most later models normalize the numbers before the calculation. This is called pre-norm. In 2020 Ruibin Xiong and colleagues showed what is gained by it. With post-norm the weights may be changed only a little at the beginning of training, otherwise it fails. This is called [warm-up](/blog/2026/transformers-from-scratch-05-llama/#first-warm-up). With pre-norm the training can do without it.
+GPT-2 and most later models normalize the numbers before the calculation. This is called pre-norm. In 2020 Ruibin Xiong and colleagues showed what is gained by it. With post-norm the weights may be changed only a little at the beginning of training, otherwise it fails. This is called [warm-up](/glossary/warmup/). With pre-norm the training can do without it.
 
 ## LayerNorm and BatchNorm
 

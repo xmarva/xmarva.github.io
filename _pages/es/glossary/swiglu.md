@@ -144,6 +144,6 @@ Un año después, Sharan Narang y sus colegas probaron decenas de cambios del tr
 | Qwen3 0.6B | 1024 | 3072 |
 | DeepSeek-V3, tres primeras capas | 7168 | 18 432 |
 
-Los dos tercios no son una regla estricta. Llama 3.1 y Mistral usan una lista más larga, de 14 336 números, y sus redes tienen más pesos. Después de la tercera capa, DeepSeek-V3 tiene una [mezcla de expertos](/blog/2026/mixture-of-experts/), muchas redes SwiGLU pequeñas de las que se eligen unas pocas para cada token.
+Los dos tercios no son una regla estricta. Llama 3.1 y Mistral usan una lista más larga, de 14 336 números, y sus redes tienen más pesos. Después de la tercera capa, DeepSeek-V3 tiene una [mezcla de expertos](/glossary/mixture-of-experts/), muchas redes SwiGLU pequeñas de las que se eligen unas pocas para cada token.
 
 La misma red con [GELU](/glossary/gelu/) en lugar de SiLU se llama GEGLU. La usa ModernBERT, una versión más nueva del modelo BERT.

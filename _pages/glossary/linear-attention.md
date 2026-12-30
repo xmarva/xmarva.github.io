@@ -109,4 +109,4 @@ The third way is to leave a few layers of ordinary attention in the model. They 
 
 ## How it differs from similar methods
 
-[FlashAttention](/glossary/flash-attention/) saves memory too, but it computes ordinary attention and compares every word with every other. [A sliding window](/glossary/sliding-window-attention/) remembers the last words exactly and doesn’t see the earlier ones at all. Linear attention keeps something of the whole text, but only approximately. [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity) is close to it. It also has a memory of constant size, which is arranged in another way.
+[FlashAttention](/glossary/flash-attention/) saves memory too, but it computes ordinary attention and compares every word with every other. [A sliding window](/glossary/sliding-window-attention/) remembers the last words exactly and doesn’t see the earlier ones at all. Linear attention keeps something of the whole text, but only approximately. [Mamba](/glossary/mamba/) is close to it. It also has a memory of constant size, which is arranged in another way.

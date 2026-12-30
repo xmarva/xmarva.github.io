@@ -3760,11 +3760,15 @@ html[data-theme="dark"] .gl-digits canvas {
     margin-top: 0;
 
     p {
-      grid-template-columns: minmax(5.4rem, 9rem) 1fr 4.6rem;
+      grid-template-columns: minmax(6.6rem, 9rem) 1fr 4.6rem;
     }
 
+    // a long name goes on to a second line
     span {
       white-space: normal;
+      text-overflow: clip;
+      overflow-wrap: anywhere;
+      hyphens: auto;
     }
   }
 

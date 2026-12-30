@@ -62,7 +62,7 @@ La primera línea (*share*) es la proporción para cada uno de los nueve número
 
 ## De dónde salió la idea
 
-GELU la propusieron en 2016 Dan Hendrycks y Kevin Gimpel. Partieron del [dropout](/blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer), un método en el que, durante el entrenamiento, algunos números de la red se cambian al azar por ceros.
+GELU la propusieron en 2016 Dan Hendrycks y Kevin Gimpel. Partieron del [dropout](/glossary/dropout/), un método en el que, durante el entrenamiento, algunos números de la red se cambian al azar por ceros.
 
 Propusieron decidir al azar si un número se conserva o se cambia por cero, y conservarlo con probabilidad $$\Phi(x)$$. El número 1 se conserva entonces en el 84% de los casos y en los demás pasa a cero, lo que da 0,84 en promedio. Ese promedio es GELU.
 

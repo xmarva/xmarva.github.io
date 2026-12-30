@@ -225,17 +225,19 @@
     - id: encoder
       name: { en: Encoder, ru: Энкодер, es: Codificador }
       line:
-        en: "Reads the whole text at once, in both directions, and returns vectors."
-        ru: "Читает весь текст сразу, в обе стороны, и превращает его в векторы."
-        es: "Lee todo el texto a la vez, en ambos sentidos, y devuelve vectores."
-      lesson: /blog/2026/transformer-architectures-05-t5/#2-two-stacks-and-a-bridge
+        en: "A network that reads a whole text at once and turns each word into a list of numbers."
+        ru: "Сеть, которая читает весь текст сразу и превращает каждое слово в список чисел."
+        es: "Una red que lee todo el texto a la vez y convierte cada palabra en una lista de números."
+      still: true
+      match: { en: "(?<!speech )(?<!vision )(?<!image )(?<!text )(?<!bi-)(?<!cross-)encoders?(?! model)", ru: "(?<!би-)(?<!кросс-)энкодер\\p{L}*", es: "(?<!bi)(?<!cross-)codificador(?:es)?(?! cruzado)" }
     - id: decoder
       name: { en: Decoder, ru: Декодер, es: Decodificador }
       line:
-        en: Writes token by token and sees only what has already been written.
-        ru: Пишет токен за токеном и видит только уже написанное.
-        es: Escribe token a token y solo ve lo que ya está escrito.
-      lesson: /blog/2026/transformer-architectures-06-modern/#2-the-decoder-block-they-share
+        en: "A network that writes a text piece by piece and sees only what is already written."
+        ru: "Сеть, которая пишет текст по кусочкам и видит только уже написанное."
+        es: "Una red que escribe un texto trozo a trozo y solo ve lo que ya está escrito."
+      still: true
+      match: { en: "decoders?", ru: "декодер\\p{L}*", es: "decodificador(?:es)?" }
     - id: feed-forward
       name: { en: Feed-forward network, ru: Полносвязная сеть, es: Red feed-forward }
       also: FFN, MLP, feed-forward
@@ -311,63 +313,71 @@
       name: { en: Mixture of experts, ru: Смесь экспертов, es: Mezcla de expertos }
       also: MoE
       line:
-        en: "A layer has many networks inside, and only a few of them handle each token."
-        ru: "Внутри слоя много сетей, и каждый токен обрабатывают лишь несколько из них."
-        es: "La capa contiene muchas redes, y solo unas pocas procesan cada token."
-      lesson: /blog/2026/mixture-of-experts/
+        en: "A model with many small networks in each layer. Only a few of them work on each word."
+        ru: "Модель, в слоях которой много небольших сетей, а над словом работают лишь несколько."
+        es: "Un modelo con muchas redes pequeñas por capa. En cada palabra trabajan solo unas pocas."
+      still: true
+      match: { en: "mixtures?[- ]of[- ]experts|MoE", ru: "смес\\p{L}+ экспертов|MoE", es: "mezclas? de expertos|MoE" }
     - id: expert-router
       name: { en: Router, ru: Маршрутизатор, es: Enrutador }
       also: "router, load balancing"
       line:
-        en: "Decides which of the expert networks will handle a token."
-        ru: "Решает, какие из сетей-экспертов будут обрабатывать токен."
-        es: "Decide qué redes expertas procesarán cada token."
-      lesson: /blog/2026/mixture-of-experts/#keeping-the-experts-busy
+        en: "The part of a mixture of experts that decides which experts will process a word."
+        ru: "Часть смеси экспертов, которая решает, какие эксперты обработают слово."
+        es: "La parte de una mezcla de expertos que decide qué expertos procesarán una palabra."
+      still: true
+      match: { en: "(?:expert )?routers?", ru: "маршрутизатор\\p{L}*", es: "enrutador(?:es)?" }
     - id: mamba
       name: { en: Mamba, ru: Mamba, es: Mamba }
       also: state space model, SSM
       line:
-        en: Reads text with a memory of fixed size in place of attention.
-        ru: Читает текст без внимания, с памятью постоянного размера.
-        es: Lee el texto sin atención, con una memoria de tamaño fijo.
-      lesson: /blog/2026/transformer-architectures-10-mamba/#3-selectivity
+        en: "A language model that keeps a summary of fixed size and reads long texts cheaply."
+        ru: "Языковая модель, которая хранит краткую запись и дёшево читает длинные тексты."
+        es: "Un modelo de lenguaje con un resumen de tamaño fijo, que lee barato textos largos."
+      still: true
+      match: { en: "Mamba(?:-\\d)?", ru: "Mamba(?:-\\d)?", es: "Mamba(?:-\\d)?" }
     - id: state-space-model
       name: { en: State space model, ru: Модель пространства состояний, es: Modelo de espacio de estados }
       also: SSM
       line:
-        en: "Keeps a compressed state of what it has read, in which old things fade."
-        ru: "Хранит сжатое состояние прочитанного, в котором старое постепенно слабеет."
-        es: "Guarda un estado comprimido de lo leído, en el que lo antiguo se debilita."
-      lesson: /blog/2026/transformer-architectures-10-mamba/#2-from-an-equation-to-a-layer
+        en: "Keeps a few numbers as a memory of the past, and what is old in them fades step by step."
+        ru: "Хранит несколько чисел как память о прошлом, и старое в них с каждым шагом слабеет."
+        es: "Guarda unos pocos números como memoria del pasado, y lo antiguo se debilita paso a paso."
+      still: true
+      match: { en: "state[- ]space models?|SSMs?", ru: "модел\\p{L}+ пространства состояний|SSM", es: "modelos? de espacio de estados|SSM" }
     - id: bert
       name: { en: BERT, ru: BERT, es: BERT }
       line:
-        en: An encoder that learned the language by filling in blanks.
-        ru: "Энкодер, который выучил язык, вставляя пропущенные слова."
-        es: Un codificador que aprendió el idioma rellenando huecos.
-      lesson: /blog/2026/transformer-architectures-01-bert/#1-reading-in-both-directions
+        en: "A Google model that learned a language by guessing hidden words, made for reading texts."
+        ru: "Модель Google для чтения текстов, которая выучила язык, угадывая скрытые слова."
+        es: "Un modelo de Google para leer textos. Aprendió el idioma completando palabras ocultas."
+      still: true
+      match: { en: "BERT", ru: "BERT", es: "BERT" }
     - id: gpt
       name: { en: GPT, ru: GPT, es: GPT }
       line:
-        en: "A decoder trained to guess the next token."
-        ru: "Декодер, который обучили угадывать следующий токен."
-        es: "Un decodificador entrenado para adivinar el token siguiente."
-      lesson: /blog/2026/transformer-architectures-04-gpt/#1-one-rule-predict-the-next-token
+        en: "OpenAI’s language models, which write by guessing the next word again and again."
+        ru: "Языковые модели OpenAI, которые пишут, раз за разом угадывая следующее слово."
+        es: "Los modelos de lenguaje de OpenAI, que escriben adivinando la palabra siguiente."
+      still: true
+      match: { en: "GPT(?![-\\w])", ru: "GPT(?![-\\w])", es: "GPT(?![-\\w])" }
     - id: logit-lens
       name: { en: Logit lens, ru: Логит-линза, es: Lente de logits }
       line:
-        en: "Shows what the model would answer after each of its middle layers."
-        ru: "Показывает, что ответила бы модель после каждого из промежуточных слоёв."
-        es: "Muestra qué respondería el modelo después de cada capa intermedia."
-      lesson: /blog/2026/transformer-architectures-04-gpt/#6-the-logit-lens-gpt-2-changing-its-mind
+        en: "Shows which word a language model would say if it stopped at one of its middle layers."
+        ru: "Показывает, какое слово сказала бы модель, если бы остановилась на промежуточном слое."
+        es: "Muestra qué palabra diría un modelo si se detuviera en una de sus capas intermedias."
+      still: true
+      match: { en: "logit lens", ru: "логит-линз\\p{L}+", es: "lentes? de logits" }
     - id: linear-probe
       name: { en: Linear probe, ru: Линейный пробник, es: Sonda lineal }
       also: probing
       line:
-        en: A simple classifier that checks what is written in a layer of the model.
-        ru: "Простой классификатор, который проверяет, что записано в слое модели."
-        es: Un clasificador sencillo que comprueba qué hay escrito en una capa.
-      lesson: /blog/2026/transformer-architectures-04-gpt/#11-where-is-the-board
+        en: "A simple classifier that checks what can be read from the numbers inside a network."
+        ru: "Простой классификатор, который проверяет, что можно прочитать по числам внутри сети."
+        es: "Un clasificador sencillo que comprueba qué se puede leer en los números de una red."
+      still: true
+      match: { en: "linear prob(?:es?|ing)", ru: "линейн\\p{L}+ пробник\\p{L}*", es: "sondas? lineal(?:es)?" }
 
 - id: training
   name: { en: Training and fine-tuning, ru: Обучение и дообучение, es: Entrenamiento y ajuste }
@@ -375,40 +385,45 @@
     - id: pretraining
       name: { en: Pretraining, ru: Предобучение, es: Preentrenamiento }
       line:
-        en: The long first stage. The model reads the internet and guesses what’s next.
-        ru: "Долгий первый этап, на котором модель читает интернет и угадывает, что дальше."
-        es: La larga primera etapa. El modelo lee internet y adivina qué sigue.
-      lesson: /blog/2024/llms-for-those-who-missed-out/#stage-one-pretraining
+        en: "The first, longest stage. A model reads a huge amount of text and predicts what’s next."
+        ru: "Первый и самый долгий этап. Модель читает тексты и предсказывает, что дальше."
+        es: "La primera etapa y la más larga. El modelo lee textos y predice qué sigue."
+      still: true
+      match: { en: "pre-?training", ru: "предобучени\\p{L}+", es: "preentrenamiento" }
     - id: masked-language-modelling
-      name: { en: Masked language modelling, ru: Маскированное языковое моделирование, es: Modelado de lenguaje enmascarado }
-      also: MLM, masked language modeling
+      name: { en: Masked language modelling, ru: Обучение на скрытых словах, es: Modelado de lenguaje enmascarado }
+      also: MLM, masked language modeling, маскированное языковое моделирование
       line:
-        en: Some words are hidden and the model learns to fill them in, as BERT did.
-        ru: Часть слов прячут, и модель учится их угадывать. Так учили BERT.
-        es: Se ocultan palabras y el modelo aprende a adivinarlas, como BERT.
-      lesson: /blog/2026/transformer-architectures-01-bert/#5-filling-in-the-blanks
+        en: "Some words of a text are hidden, and the model learns to restore them. BERT did this."
+        ru: "Часть слов в тексте прячут, и модель учится их восстанавливать. Так учили BERT."
+        es: "Se ocultan palabras de un texto y el modelo aprende a restituirlas, como BERT."
+      still: true
+      match: { en: "masked language modell?ing", ru: "обучени\\p{L}+ на скрытых словах|маскированн\\p{L}+ языков\\p{L}+ моделировани\\p{L}+", es: "modelado de lenguaje enmascarado" }
     - id: contrastive-learning
       name: { en: Contrastive learning, ru: Контрастивное обучение, es: Aprendizaje contrastivo }
       also: InfoNCE
       line:
-        en: "Moves the vectors of matching pairs together and the rest apart."
-        ru: "Сближает векторы подходящих пар и разводит все остальные."
-        es: "Acerca los vectores de los pares que se corresponden y separa los demás."
-      lesson: /blog/2026/transformer-architectures-12-clip/#4-the-loss-by-hand-on-a-real-batch
+        en: "Teaches a network to give alike lists of numbers to things that belong together."
+        ru: "Учит сеть давать похожие списки чисел тому, что подходит друг другу."
+        es: "Enseña a una red a dar listas de números parecidas a lo que va junto."
+      still: true
+      match: { en: "contrastive learning", ru: "контрастивн\\p{L}+ обучени\\p{L}+", es: "aprendizaje contrastivo" }
     - id: cross-entropy
       name: { en: Cross-entropy, ru: Кросс-энтропия, es: Entropía cruzada }
       line:
-        en: "A measure of error. The surer the model was of a wrong answer, the larger."
-        ru: "Мера ошибки. Чем увереннее модель в неверном ответе, тем она больше."
-        es: "Una medida del error. Crece cuanto más segura es la respuesta equivocada."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed
+        en: "How wrong a model was, by the chance it gave to the right answer."
+        ru: "Насколько ошиблась модель, по вероятности, которую она дала верному ответу."
+        es: "Cuánto se equivocó un modelo, por la probabilidad que dio a lo correcto."
+      still: true
+      match: { en: "cross-entropy", ru: "кросс-энтропи\\p{L}+", es: "entropía cruzada" }
     - id: label-smoothing
       name: { en: Label smoothing, ru: Сглаживание меток, es: Suavizado de etiquetas }
       line:
-        en: Asks a model for a little less than full certainty.
-        ru: Отучает модель от стопроцентной уверенности.
-        es: Le pide al modelo un poco menos que una certeza total.
-      lesson: /blog/2026/transformers-from-scratch-03-training/#4-the-loss-smoothed
+        en: "Teaches a model to be a little less than fully certain of its answers."
+        ru: "Учит модель не быть уверенной в ответе на все сто процентов."
+        es: "Enseña a un modelo a no estar seguro al cien por cien de su respuesta."
+      still: true
+      match: { en: "label smoothing", ru: "сглаживани\\p{L}+ меток", es: "suavizado de etiquetas" }
     - id: gradient-descent
       name: { en: Gradient descent, ru: Градиентный спуск, es: Descenso de gradiente }
       line:
@@ -420,18 +435,20 @@
       name: { en: Backpropagation, ru: Обратное распространение ошибки, es: Retropropagación }
       also: backprop
       line:
-        en: Sends the error back through the layers and finds each weight’s share in it.
-        ru: Прогоняет ошибку назад по слоям и находит долю вины каждого веса.
-        es: Devuelve el error capa por capa y halla cuánta culpa tiene cada peso.
-      lesson: /blog/2026/cognitive-science-02-biological-neuron/#9-learning-without-backpropagation
+        en: "Finds how each weight should change, going from the error back to the start."
+        ru: "Находит поправку для каждого веса, двигаясь от ошибки назад к началу сети."
+        es: "Halla la corrección de cada peso yendo del error hacia el comienzo de la red."
+      still: true
+      match: { en: "backpropagation", ru: "обратн\\p{L}+ распространени\\p{L}+(?: ошибки)?", es: "retropropagación" }
     - id: adam
       name: { en: Adam, ru: Adam, es: Adam }
       also: adaptive moment estimation
       line:
-        en: "An optimizer that finds its own step size for every weight."
-        ru: "Оптимизатор, который сам подбирает длину шага для каждого веса."
-        es: "Un optimizador que ajusta el tamaño del paso para cada peso."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#adam
+        en: "A way of training that chooses its own step for every weight."
+        ru: "Способ обучения, который сам выбирает шаг для каждого веса."
+        es: "Una forma de entrenar que elige un paso propio para cada peso."
+      still: true
+      match: { en: "Adam", ru: "Adam", es: "Adam" }
     - id: adamw
       name: { en: AdamW, ru: AdamW, es: AdamW }
       also: "weight decay, decoupled weight decay"
@@ -439,7 +456,8 @@
         en: "Adam that also makes every weight a little smaller at each step."
         ru: "Adam, который вдобавок на каждом шаге немного уменьшает все веса."
         es: "Adam que además reduce un poco todos los pesos en cada paso."
-      lesson: /glossary/muon/#adamw
+      still: true
+      match: { en: "AdamW", ru: "AdamW", es: "AdamW" }
     - id: muon
       name: { en: Muon, ru: Muon, es: Muon }
       also: "Muon optimizer, оптимизатор Muon, MuonClip"
@@ -452,10 +470,11 @@
       name: { en: Learning rate, ru: Скорость обучения, es: Tasa de aprendizaje }
       also: "step size, learning rate schedule"
       line:
-        en: "The size of a training step. Too large ruins the model, too small is slow."
-        ru: "Длина шага при обучении. Слишком большой портит модель, маленький её тормозит."
-        es: "El tamaño del paso. Si es muy grande arruina el modelo; si es pequeño, tarda."
-      lesson: /blog/2026/transformers-from-scratch-06-sweeps/#3-the-learning-rate-first
+        en: "How strongly a network changes after each portion of examples."
+        ru: "Насколько сильно сеть меняется после каждой порции примеров."
+        es: "Con qué fuerza cambia una red después de cada grupo de ejemplos."
+      still: true
+      match: { en: "learning rates?", ru: "скорост\\p{L}+ обучения", es: "tasas? de aprendizaje" }
     - id: warmup
       name: { en: Warm-up, ru: Разогрев, es: Calentamiento }
       also: "learning rate warmup, learning rate schedule"
@@ -463,15 +482,17 @@
         en: "At the start of training the steps are small and grow little by little."
         ru: "В начале обучения шаги маленькие, и их постепенно увеличивают."
         es: "Al comienzo del entrenamiento los pasos son pequeños y crecen poco a poco."
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#first-warm-up
+      still: true
+      match: { en: "warm-?up", ru: "разогрев\\p{L}*", es: "calentamiento" }
     - id: gradient-clipping
       name: { en: Gradient clipping, ru: Обрезка градиента, es: Recorte de gradiente }
       also: "clip_grad_norm, exploding gradients"
       line:
-        en: "Shortens the training step when the gradient suddenly gets too large."
-        ru: "Укорачивает шаг обучения, когда градиент внезапно становится слишком большим."
-        es: "Acorta el paso de entrenamiento cuando el gradiente crece demasiado de golpe."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#the-learning-rate-schedule
+        en: "Shortens a training step that has come out too large."
+        ru: "Укорачивает шаг обучения, если он получился слишком большим."
+        es: "Acorta un paso del entrenamiento que ha salido demasiado grande."
+      still: true
+      match: { en: "gradient clipping", ru: "ограничени\\p{L}+ градиента", es: "recorte del gradiente" }
     - id: mixed-precision
       name: { en: Mixed precision, ru: Смешанная точность, es: Precisión mixta }
       also: "half precision, AMP"
@@ -479,14 +500,16 @@
         en: "Most of the arithmetic runs in 16 bits, the most sensitive part in 32."
         ru: "Большая часть вычислений идёт в 16 битах, самая чувствительная в 32."
         es: "La mayor parte del cálculo usa 16 bits; la más delicada, 32."
-      lesson: /blog/2026/transformers-from-scratch-03-training/#6-half-precision
+      still: true
+      match: { en: "mixed[- ]precision", ru: "смешанн\\p{L}+ точност\\p{L}+", es: "precisión mixta" }
     - id: dropout
       name: { en: Dropout, ru: Дропаут, es: Dropout }
       line:
         en: "Sets random numbers to zero in training, so that the network memorises less."
         ru: "При обучении обнуляет случайные числа, чтобы сеть меньше заучивала примеры."
         es: "Pone a cero números al azar al entrenar, para que la red memorice menos."
-      lesson: /blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer
+      still: true
+      match: { en: "dropout", ru: "дропаут\\p{L}*", es: "dropout" }
     - id: overfitting
       name: { en: Overfitting, ru: Переобучение, es: Sobreajuste }
       line:
@@ -497,26 +520,29 @@
     - id: ablation
       name: { en: Ablation, ru: Абляция, es: Ablación }
       line:
-        en: "Change one part, train again and see how much it mattered."
-        ru: "Меняют одну деталь, обучают заново и смотрят, много ли она значила."
-        es: "Se cambia una sola pieza, se entrena de nuevo y se mira cuánto importaba."
-      lesson: /blog/2026/transformers-from-scratch-05-llama/#10-the-ablation-ladder
+        en: "One part of a model is removed, and one looks at how much worse it works without it."
+        ru: "Из модели убирают одну часть и смотрят, насколько хуже она работает без неё."
+        es: "Se quita una parte del modelo y se mira cuánto peor funciona sin ella."
+      still: true
+      match: { en: "ablation(?: study| studies|s)?", ru: "абляци\\p{L}+", es: "(?:estudios? de )?ablaci(?:ón|ones)" }
     - id: fine-tuning
       name: { en: Fine-tuning, ru: Дообучение, es: Ajuste fino }
       also: fine-tuning
       line:
-        en: "A finished model is trained a little more for one particular task."
-        ru: "Готовую модель немного доучивают под одну конкретную задачу."
-        es: "Un modelo ya entrenado se entrena un poco más para una tarea concreta."
-      lesson: /blog/2026/transformer-architectures-01-bert/#8-fine-tuning-and-what-pre-training-is-worth
+        en: "A finished model is trained a little more on examples of a new task."
+        ru: "Готовую модель ещё немного обучают на примерах новой задачи."
+        es: "Un modelo terminado se entrena un poco más con ejemplos de una tarea nueva."
+      still: true
+      match: { en: "(?<!supervised )fine-tuning", ru: "дообучени\\p{L}+", es: "ajuste fino(?! supervisado)" }
     - id: supervised-fine-tuning
       name: { en: SFT, ru: SFT, es: SFT }
       also: "supervised fine-tuning, instruction tuning, дообучение на инструкциях"
       line:
-        en: The model is shown good answers and imitates them.
-        ru: "Модели показывают хорошие ответы, и она им подражает."
-        es: "Se le muestran buenas respuestas al modelo, y él las imita."
-      lesson: /blog/2024/llms-for-those-who-missed-out/#stage-two-from-a-document-completer-to-an-assistant
+        en: "A language model is shown questions with good answers and learns to reply like that."
+        ru: "Языковой модели показывают вопросы с хорошими ответами, и она учится отвечать так же."
+        es: "Se muestran al modelo preguntas con buenas respuestas y aprende a contestar igual."
+      still: true
+      match: { en: "supervised fine-tuning|SFT", ru: "SFT|обучени\\p{L}+ на примерах ответов", es: "ajuste fino supervisado|SFT" }
     - id: lora
       name: { en: LoRA, ru: LoRA, es: LoRA }
       also: low-rank adaptation, PEFT
@@ -529,10 +555,11 @@
       name: { en: QLoRA, ru: QLoRA, es: QLoRA }
       also: PEFT
       line:
-        en: LoRA on top of a model squeezed to 4 bits per weight.
-        ru: LoRA поверх модели, ужатой до 4 бит на вес.
-        es: LoRA sobre un modelo reducido a 4 bits por peso.
-      lesson: /blog/2025/adapters/#qlora
+        en: "Squeezes a model to 4 bits per weight and trains a small addition beside it."
+        ru: "Сжимает модель до 4 бит на вес и обучает рядом небольшую добавку."
+        es: "Comprime un modelo a 4 bits por peso y entrena a su lado un pequeño añadido."
+      still: true
+      match: { en: "QLoRA", ru: "QLoRA", es: "QLoRA" }
     - id: adapter
       name: { en: Adapter, ru: Адаптер, es: Adaptador }
       also: PEFT, adapter modules, bottleneck adapter
@@ -542,29 +569,32 @@
         es: Una capa pequeña, estrecha en el centro, dentro de un modelo congelado.
       match: { en: "adapters?", ru: "адаптер\\p{L}*", es: "adaptador(?:es)?" }
     - id: ia3
-      name: { en: IA³, ru: IA³, es: IA³ }
+      name: { en: (IA)³, ru: (IA)³, es: (IA)³ }
       also: IA3, PEFT
       line:
-        en: Rescales keys, values and feed-forward activations with learned vectors.
-        ru: Умножает ключи, значения и активации на несколько выученных векторов.
-        es: Multiplica claves, valores y activaciones por unos pocos vectores aprendidos.
-      lesson: /blog/2025/adapters/#ia-rescaling-instead-of-adding
+        en: "Teaches a model a new task by multiplying some of its inner numbers by trained factors."
+        ru: "Учит модель новой задаче, умножая часть её внутренних чисел на выученные множители."
+        es: "Enseña una tarea nueva multiplicando números internos del modelo por factores."
+      still: true
+      match: { en: "\\(IA\\)³|IA3", ru: "\\(IA\\)³|IA3", es: "\\(IA\\)³|IA3" }
     - id: prompt-tuning
       name: { en: Prompt tuning, ru: Настройка промпта, es: Ajuste del prompt }
       also: soft prompt, prefix tuning, PEFT
       line:
-        en: Learns a few vectors placed before the text and leaves the model alone.
-        ru: Учит несколько векторов перед текстом, а саму модель не трогает.
-        es: Aprende unos vectores que van delante del texto y no toca el modelo.
-      lesson: /blog/2025/adapters/#prompt-tuning-and-prefix-tuning
+        en: "Puts a few trained lists of numbers before the text and doesn’t change the model."
+        ru: "Ставит перед текстом несколько выученных списков чисел, а саму модель не меняет."
+        es: "Pone unas listas de números entrenadas delante del texto y no cambia el modelo."
+      still: true
+      match: { en: "prompt tuning", ru: "настройк\\p{L}+ промпта|prompt tuning", es: "ajuste del prompt|prompt tuning" }
     - id: svd
       name: { en: Singular value decomposition, ru: Сингулярное разложение, es: Descomposición en valores singulares }
       also: SVD
       line:
-        en: "Takes a matrix apart into a turn, a stretch and another turn."
-        ru: "Раскладывает матрицу на поворот, растяжение и ещё один поворот."
-        es: "Descompone una matriz en un giro, un estiramiento y otro giro."
-      lesson: /blog/2024/lora-algorithm-for-llms/#what-a-matrix-does
+        en: "Takes a table of numbers apart into simple ones, from the most important to the least."
+        ru: "Раскладывает таблицу чисел на простые таблицы, от самой важной к наименее важной."
+        es: "Separa una tabla de números en tablas simples, de la más importante a la menos."
+      still: true
+      match: { en: "singular value decomposition|SVD", ru: "сингулярн\\p{L}+ разложени\\p{L}+|SVD", es: "descomposición en valores singulares|SVD" }
     - id: knowledge-distillation
       name: { en: Knowledge distillation, ru: Дистилляция знаний, es: Destilación de conocimiento }
       also: "model distillation, teacher and student, дистилляция модели"
@@ -581,18 +611,20 @@
       name: { en: Chain of thought, ru: Цепочка рассуждений, es: Cadena de pensamiento }
       also: "CoT, chain-of-thought prompting"
       line:
-        en: "The model first writes its reasoning step by step, then the answer."
-        ru: "Модель сначала пишет рассуждение по шагам, а потом ответ."
-        es: "El modelo escribe primero el razonamiento paso a paso y después la respuesta."
-      lesson: /blog/2024/llms-for-those-who-missed-out/#thinking-slowly
+        en: "The reasoning that a language model writes down step by step before its answer."
+        ru: "Рассуждение, которое языковая модель записывает по шагам до ответа."
+        es: "El razonamiento que un modelo de lenguaje escribe paso a paso antes de contestar."
+      still: true
+      match: { en: "chains? of thought|chain-of-thought", ru: "цепочк\\p{L}+ рассуждений|chain[- ]of[- ]thought", es: "cadenas? de pensamiento|chain[- ]of[- ]thought" }
     - id: reasoning-model
       name: { en: Reasoning model, ru: Рассуждающая модель, es: Modelo de razonamiento }
       also: "reasoning effort, thinking tokens, o1, DeepSeek-R1"
       line:
-        en: Trained to think at length before it says anything.
-        ru: "Обучена долго думать, прежде чем что-нибудь сказать."
-        es: Entrenado para pensar largo rato antes de decir algo.
-      lesson: /glossary/test-time-compute/#reasoning-models
+        en: "A language model trained to write a long draft before it answers."
+        ru: "Языковая модель, которую научили писать длинный черновик до ответа."
+        es: "Un modelo de lenguaje entrenado para escribir un borrador largo antes de contestar."
+      still: true
+      match: { en: "reasoning models?", ru: "рассуждающ\\p{L}+ модел\\p{L}+", es: "modelos? de razonamiento" }
     - id: test-time-compute
       name: { en: Test-time compute, ru: Вычисления во время ответа, es: Cómputo en inferencia }
       also: "test-time scaling, inference-time compute, best-of-n"
@@ -605,18 +637,20 @@
       name: { en: Self-consistency, ru: Голосование решений, es: Autoconsistencia }
       also: "majority voting, self-consistency decoding"
       line:
-        en: Solve it many times and keep the answer that comes up most often.
-        ru: "Решить много раз и взять ответ, который выпадает чаще всех."
-        es: Resolver muchas veces y quedarse con la respuesta que más se repite.
-      lesson: /glossary/test-time-compute/#votes
+        en: "One problem is solved many times and the most frequent answer is kept."
+        ru: "Одну задачу решают много раз и берут самый частый ответ."
+        es: "Un problema se resuelve muchas veces y se toma la respuesta más frecuente."
+      still: true
+      match: { en: "self-consistency|majority vot\\p{L}+", ru: "self-consistency|голосовани\\p{L}+ решений", es: "autoconsistencia|self-consistency" }
     - id: reward-model
       name: { en: Reward model, ru: Модель награды, es: Modelo de recompensa }
       also: "RM, preference model"
       line:
-        en: "A model that scores answers the way people would."
-        ru: "Модель, которая оценивает ответы так, как их оценили бы люди."
-        es: "Un modelo que puntúa las respuestas como lo harían las personas."
-      lesson: /blog/2024/llms-for-those-who-missed-out/#stage-three-comparing-instead-of-writing
+        en: "A network that grades answers the way people would."
+        ru: "Нейросеть, которая оценивает ответы так, как их оценили бы люди."
+        es: "Una red que puntúa las respuestas como lo harían las personas."
+      still: true
+      match: { en: "reward models?", ru: "модел\\p{L}+ награды", es: "modelos? de recompensa" }
     - id: rlhf
       name: { en: RLHF, ru: RLHF, es: RLHF }
       also: reinforcement learning from human feedback
@@ -629,18 +663,20 @@
       name: { en: PPO, ru: PPO, es: PPO }
       also: proximal policy optimization
       line:
-        en: "Learning from rewards in small steps, so that the model isn’t spoiled."
-        ru: "Обучение на награде маленькими шагами, чтобы не испортить модель."
-        es: "Aprendizaje por recompensas en pasos pequeños, para no estropear el modelo."
-      lesson: /glossary/grpo/#ppo
+        en: "Teaching by rewards in which the model may change only a little at a time."
+        ru: "Обучение на наградах, при котором модель за один раз меняется лишь немного."
+        es: "Aprendizaje con recompensas en el que el modelo cambia solo un poco cada vez."
+      still: true
+      match: { en: "PPO", ru: "PPO", es: "PPO" }
     - id: dpo
       name: { en: DPO, ru: DPO, es: DPO }
       also: direct preference optimization
       line:
-        en: "Trains a model directly on pairs of answers, without a reward model."
-        ru: "Обучает модель прямо на парах ответов, без отдельной модели награды."
-        es: "Entrena un modelo directamente con pares de respuestas, sin modelo de recompensa."
-      lesson: /glossary/rlhf/#rlhf-vs-dpo
+        en: "Teaches a model from pairs of answers in which the better one is marked."
+        ru: "Обучает модель на парах ответов, в которых отмечен лучший."
+        es: "Enseña a un modelo con pares de respuestas en los que está marcada la mejor."
+      still: true
+      match: { en: "DPO", ru: "DPO", es: "DPO" }
     - id: grpo
       name: { en: GRPO, ru: GRPO, es: GRPO }
       also: "group relative policy optimization, DAPO, GSPO"
@@ -653,18 +689,20 @@
       name: { en: RLVR, ru: RLVR, es: RLVR }
       also: reinforcement learning with verifiable rewards
       line:
-        en: "Learning in which a check gives the reward, for example a passed test."
-        ru: "Обучение, где награду даёт проверка, например пройденный тест."
-        es: "Aprendizaje en que la recompensa la da una comprobación, como un test superado."
-      lesson: /glossary/grpo/#rlvr
+        en: "Training in which a program checks each answer and gives the reward."
+        ru: "Обучение, при котором программа проверяет каждый ответ и даёт награду."
+        es: "Entrenamiento en el que un programa comprueba cada respuesta y da la recompensa."
+      still: true
+      match: { en: "RLVR", ru: "RLVR", es: "RLVR" }
     - id: reward-hacking
       name: { en: Reward hacking, ru: Взлом награды, es: Trampa a la recompensa }
       also: "specification gaming, Goodhart’s law"
       line:
-        en: "The model gets a high score without doing what was asked of it."
+        en: "A model gets a high score without doing what people wanted from it."
         ru: "Модель получает высокую оценку, не сделав того, что от неё хотели."
-        es: "El modelo obtiene una nota alta sin hacer lo que se le pedía."
-      lesson: /glossary/grpo/#reward-hacking
+        es: "Un modelo obtiene una nota alta sin hacer lo que se quería de él."
+      still: true
+      match: { en: "reward hacking", ru: "взлом\\p{L}* награды|reward hacking", es: "trampas? a la recompensa|reward hacking" }
 
 - id: generation
   name: { en: Generation and speed, ru: Генерация и скорость, es: Generación y velocidad }
@@ -681,10 +719,11 @@
       name: { en: Greedy decoding, ru: Жадное декодирование, es: Decodificación voraz }
       also: greedy
       line:
-        en: Takes the likeliest token every time and never looks back.
-        ru: Каждый раз берёт самый вероятный токен и назад не оглядывается.
-        es: Toma siempre el token más probable y nunca mira atrás.
-      lesson: /blog/2026/transformers-from-scratch-03-training/#8-decoding-by-search
+        en: "A model takes the likeliest token at every step and never changes the choice."
+        ru: "Модель на каждом шаге берёт самый вероятный токен и выбор уже не меняет."
+        es: "El modelo toma en cada paso el token más probable y ya no cambia la elección."
+      still: true
+      match: { en: "greedy decoding|greedy search", ru: "жадн\\p{L}+ (?:декодировани\\p{L}+|поиск\\p{L}*)", es: "(?:decodificación|búsqueda) voraz" }
     - id: beam-search
       name: { en: Beam search, ru: Лучевой поиск, es: Búsqueda en haz }
       line:
@@ -711,25 +750,28 @@
       name: { en: In-context learning, ru: Обучение по примерам в запросе, es: Aprendizaje en contexto }
       also: "few-shot, zero-shot prompting"
       line:
-        en: "The model picks up a task from examples in the prompt, without training."
-        ru: "Модель понимает задачу по примерам в запросе, без дообучения."
-        es: "El modelo entiende la tarea por los ejemplos del prompt, sin entrenarse."
-      lesson: /blog/2026/transformer-architectures-04-gpt/#2-three-gpts
+        en: "A model understands a task from examples in the prompt, without training."
+        ru: "Модель понимает задачу по примерам в запросе, без обучения."
+        es: "Un modelo entiende la tarea por los ejemplos del prompt, sin entrenarse."
+      still: true
+      match: { en: "in-context learning|few-shot(?: prompting| learning)?", ru: "in-context learning|few-shot|обучени\\p{L}+ по примерам в запросе", es: "aprendizaje en contexto|in-context learning|few-shot" }
     - id: jailbreak
       name: { en: Jailbreak, ru: Джейлбрейк, es: Jailbreak }
       line:
-        en: A prompt that talks a model into breaking its own rules.
-        ru: "Запрос, который уговаривает модель нарушить её же правила."
-        es: Una petición que convence al modelo de romper sus propias reglas.
-      lesson: /blog/2024/llms-for-those-who-missed-out/#attacks
+        en: "A prompt that makes a language model break its own rules."
+        ru: "Запрос, из-за которого языковая модель нарушает свои правила."
+        es: "Una petición que hace que un modelo de lenguaje rompa sus propias reglas."
+      still: true
+      match: { en: "jailbreaks?", ru: "джейлбрейк\\p{L}*", es: "jailbreaks?" }
     - id: prefill
       name: { en: Prefill, ru: Prefill, es: Prefill }
       also: prompt processing
       line:
-        en: "The model reads the whole prompt before the first word of the answer."
-        ru: "Модель читает весь запрос, прежде чем выдать первое слово ответа."
-        es: "El modelo lee todo el prompt antes de dar la primera palabra de la respuesta."
-      lesson: /blog/2025/inference-optimization/#two-phases-of-one-request
+        en: "The stage at which a model reads the whole prompt before its first word."
+        ru: "Этап, на котором модель читает весь запрос до первого слова ответа."
+        es: "La etapa en la que el modelo lee toda la petición antes de la primera palabra."
+      still: true
+      match: { en: "prefill", ru: "prefill", es: "prefill" }
     - id: kv-cache
       name: { en: KV cache, ru: KV-кэш, es: Caché KV }
       also: key–value cache
@@ -741,10 +783,11 @@
     - id: speculative-decoding
       name: { en: Speculative decoding, ru: Спекулятивное декодирование, es: Decodificación especulativa }
       line:
-        en: A small model guesses a few tokens ahead, a large one checks them at once.
-        ru: Маленькая модель забегает на несколько токенов вперёд, большая проверяет.
-        es: Un modelo pequeño adelanta varios tokens y el grande los comprueba de una vez.
-      lesson: /blog/2025/inference-optimization/#guessing-ahead-speculative-decoding
+        en: "A cheap draft of several tokens that a large model checks in one run."
+        ru: "Дешёвый черновик из нескольких токенов, который большая модель проверяет за один запуск."
+        es: "Un borrador barato de varios tokens que el modelo grande revisa en una ejecución."
+      still: true
+      match: { en: "speculative (?:decoding|sampling)", ru: "спекулятивн\\p{L}+ декодировани\\p{L}+", es: "decodificación especulativa" }
 
 - id: running
   name: { en: Running models, ru: Запуск моделей, es: Modelos en marcha }
@@ -753,10 +796,11 @@
       name: { en: Quantization, ru: Квантование, es: Cuantización }
       also: int8, 4-bit
       line:
-        en: Writes the weights in fewer bits, so a model gets smaller and faster.
-        ru: Записывает веса меньшим числом битов, и модель становится легче и быстрее.
-        es: Escribe los pesos con menos bits, y el modelo ocupa menos y va más rápido.
-      lesson: /blog/2025/inference-optimization/#fewer-bytes-per-weight-quantization
+        en: "Weights are stored in fewer bits, so a model takes less memory."
+        ru: "Веса хранят в меньшем числе битов, и модель занимает меньше памяти."
+        es: "Los pesos se guardan con menos bits, y el modelo ocupa menos memoria."
+      still: true
+      match: { en: "quanti[sz]ation|quanti[sz]ed", ru: "квантовани\\p{L}+", es: "cuantización" }
     - id: number-formats
       name: { en: Number formats, ru: Форматы чисел, es: Formatos numéricos }
       also: "floating point, FP32, FP16, числа с плавающей точкой"
@@ -764,47 +808,52 @@
         en: "How numbers are stored in 8 or 16 bits, and what is lost."
         ru: "Как числа хранят в 8 или 16 битах и что при этом теряется."
         es: "Cómo se guardan los números en 8 o 16 bits y qué se pierde."
-      match: { en: "BF16|bfloat16|FP16|FP8", ru: "BF16|bfloat16|FP16|FP8", es: "BF16|bfloat16|FP16|FP8" }
+      match: { en: "FP16|float16", ru: "FP16|float16", es: "FP16|float16" }
     - id: bf16
       name: { en: BF16, ru: BF16, es: BF16 }
       also: "bfloat16, brain floating point, FP16"
       line:
-        en: "16 bits per number. The range is as wide as with 32 bits, the precision lower."
-        ru: "16 бит на число. Диапазон такой же широкий, как у 32 бит, точность ниже."
-        es: "16 bits por número. El rango es tan amplio como con 32 bits; la precisión, menor."
-      lesson: /glossary/number-formats/#bf16
+        en: "A number in 16 bits with a wide range and two or three exact digits."
+        ru: "Число в 16 битах с широким диапазоном и двумя-тремя точными цифрами."
+        es: "Un número en 16 bits con un rango amplio y dos o tres cifras exactas."
+      still: true
+      match: { en: "BF16|bfloat16", ru: "BF16|bfloat16", es: "BF16|bfloat16" }
     - id: fp8
       name: { en: FP8, ru: FP8, es: FP8 }
       also: "E4M3, E5M2, 8-bit floating point"
       line:
-        en: "One byte per number, enough to train a large model."
-        ru: "Один байт на число, и этого хватает, чтобы обучить большую модель."
-        es: "Un byte por número, y alcanza para entrenar un modelo grande."
-      lesson: /glossary/number-formats/#fp8
+        en: "A fractional number written in a single byte."
+        ru: "Дробное число, записанное одним байтом."
+        es: "Un número con decimales escrito en un solo byte."
+      still: true
+      match: { en: "FP8", ru: "FP8", es: "FP8" }
     - id: nvfp4
       name: { en: NVFP4, ru: NVFP4, es: NVFP4 }
       also: "FP4, MXFP4, E2M1"
       line:
-        en: Four bits per number and a shared scale for every sixteen.
-        ru: Четыре бита на число и общий масштаб на каждые шестнадцать.
-        es: Cuatro bits por número y una escala común para cada dieciséis.
-      lesson: /glossary/number-formats/#nvfp4
+        en: "Four bits per number and a common scale for every sixteen numbers."
+        ru: "Четыре бита на число и общий масштаб на каждые шестнадцать чисел."
+        es: "Cuatro bits por número y una escala común para cada dieciséis números."
+      still: true
+      match: { en: "NVFP4", ru: "NVFP4", es: "NVFP4" }
     - id: gptq
       name: { en: GPTQ, ru: GPTQ, es: GPTQ }
       also: "post-training quantization, PTQ"
       line:
-        en: Rounds the weights one by one and lets the rest make up for the error.
-        ru: "Округляет веса по очереди, а остальные подправляет, чтобы загладить ошибку."
-        es: Redondea los pesos uno a uno y corrige los demás para compensar el error.
-      lesson: /blog/2025/inference-optimization/#fewer-bytes-per-weight-quantization
+        en: "Rounds the weights in turn and corrects the rest to make up for the error."
+        ru: "Округляет веса по очереди и поправляет остальные, чтобы возместить ошибку."
+        es: "Redondea los pesos por turno y corrige los demás para compensar el error."
+      still: true
+      match: { en: "GPTQ", ru: "GPTQ", es: "GPTQ" }
     - id: awq
       name: { en: AWQ, ru: AWQ, es: AWQ }
       also: activation-aware weight quantization
       line:
-        en: Finds the few weights that matter most and rounds them with care.
-        ru: Находит немногие самые важные веса и округляет их бережно.
-        es: Encuentra los pocos pesos que más importan y los redondea con cuidado.
-      lesson: /glossary/gguf/#gptq-and-awq
+        en: "Finds the few weights that affect the answer most and rounds them with care."
+        ru: "Находит немногие веса, от которых ответ зависит сильнее всего, и бережёт их."
+        es: "Encuentra los pocos pesos que más influyen en la respuesta y los cuida."
+      still: true
+      match: { en: "AWQ", ru: "AWQ", es: "AWQ" }
     - id: gguf
       name: { en: GGUF, ru: GGUF, es: GGUF }
       also: "llama.cpp, Q4_K_M, Q8_0, GGML"
@@ -817,50 +866,56 @@
       name: { en: vLLM, ru: vLLM, es: vLLM }
       also: "SGLang, inference engine, движок инференса"
       line:
-        en: "A program that lets one model answer many users at once."
-        ru: "Программа, с которой одна модель отвечает сразу многим пользователям."
-        es: "Un programa con el que un modelo responde a muchos usuarios a la vez."
-      lesson: /blog/2025/inference-optimization/#batching-that-never-waits
+        en: "A free program with which one model answers many people at once."
+        ru: "Бесплатная программа, с которой одна модель отвечает сразу многим людям."
+        es: "Un programa gratuito con el que un modelo contesta a mucha gente a la vez."
+      still: true
+      match: { en: "vLLM", ru: "vLLM", es: "vLLM" }
     - id: continuous-batching
       name: { en: Continuous batching, ru: Непрерывный батчинг, es: Lotes continuos }
       also: continuous batching
       line:
-        en: A new request takes the first free seat without waiting for the others.
-        ru: "Новый запрос садится на освободившееся место, не дожидаясь остальных."
-        es: Cada petición nueva ocupa el primer lugar libre sin esperar a las demás.
-      lesson: /blog/2025/inference-optimization/#batching-that-never-waits
+        en: "A new request takes a free place at once, without waiting for the others."
+        ru: "Новый запрос сразу занимает свободное место, не дожидаясь остальных."
+        es: "Una petición nueva ocupa enseguida un lugar libre, sin esperar a las demás."
+      still: true
+      match: { en: "continuous batching", ru: "непрерывн\\p{L}+ батчинг\\p{L}*", es: "lotes continuos" }
     - id: paged-attention
       name: { en: PagedAttention, ru: PagedAttention, es: PagedAttention }
       also: paged attention
       line:
-        en: "The cache is handed out in small pages, as memory is in an operating system."
-        ru: "Кэш выдают мелкими страницами, как память в операционной системе."
-        es: "La caché se reparte en páginas pequeñas, como la memoria en un sistema operativo."
-      lesson: /blog/2025/inference-optimization/#paging-the-cache
+        en: "A model’s memory of a text is given out in small pages as the text grows."
+        ru: "Память о тексте выдают модели маленькими страницами, пока текст растёт."
+        es: "La memoria de cada texto se reparte en páginas pequeñas a medida que crece."
+      still: true
+      match: { en: "PagedAttention|paged attention", ru: "PagedAttention", es: "PagedAttention" }
     - id: time-to-first-token
       name: { en: Time to first token, ru: Время до первого токена, es: Tiempo hasta el primer token }
       also: "TTFT, TPOT, inter-token latency, tokens per second"
       line:
-        en: "The time between sending a prompt and the first word of the answer."
-        ru: "Время между отправкой запроса и первым словом ответа."
-        es: "El tiempo entre el envío del prompt y la primera palabra de la respuesta."
-      lesson: /blog/2025/inference-optimization/#two-phases-of-one-request
+        en: "How long a person waits for the first word of an answer."
+        ru: "Сколько человек ждёт первого слова ответа."
+        es: "Cuánto espera una persona la primera palabra de la respuesta."
+      still: true
+      match: { en: "time to first token|TTFT", ru: "врем\\p{L}+ до первого токена|TTFT", es: "tiempo hasta el primer token|TTFT" }
     - id: memory-wall
       name: { en: Memory wall, ru: Стена памяти, es: Muro de memoria }
       also: memory bandwidth
       line:
-        en: "The processor computes fast, but it waits for data from memory."
-        ru: "Процессор считает быстро, но подолгу ждёт данных из памяти."
-        es: "El procesador calcula rápido, pero espera los datos de la memoria."
-      lesson: /blog/2025/inference-optimization/#why-decoding-is-slow-the-memory-wall
+        en: "A processor calculates faster than memory can bring it numbers."
+        ru: "Процессор считает быстрее, чем память успевает приносить ему числа."
+        es: "El procesador calcula más rápido de lo que la memoria le trae números."
+      still: true
+      match: { en: "memory wall", ru: "стен\\p{L}+ памяти", es: "muro de memoria" }
     - id: onnx
       name: { en: ONNX, ru: ONNX, es: ONNX }
       also: "Open Neural Network Exchange, ONNX Runtime"
       line:
-        en: "A model format that runs in many programs, even in a browser."
-        ru: "Формат модели, который работает во многих программах, даже в браузере."
-        es: "Un formato de modelo que funciona en muchos programas, incluso en el navegador."
-      lesson: /blog/2026/transformers-from-scratch-09-docker/#8-the-same-model-in-a-browser
+        en: "A file with a whole neural network that many programs can run."
+        ru: "Файл с целой нейросетью, который умеют запускать многие программы."
+        es: "Un archivo con una red neuronal entera que muchos programas pueden ejecutar."
+      still: true
+      match: { en: "ONNX(?: Runtime)?", ru: "ONNX(?: Runtime)?", es: "ONNX(?: Runtime)?" }
 
 - id: agents
   name: { en: RAG and agents, ru: RAG и агенты, es: RAG y agentes }
@@ -877,26 +932,29 @@
       name: { en: Chunking, ru: Нарезка на фрагменты, es: División en fragmentos }
       also: "chunking, chunk size, чанкинг"
       line:
-        en: Documents are cut so that the piece found holds a whole thought.
-        ru: "Документы режут так, чтобы в найденный кусок попала целая мысль."
-        es: Los documentos se cortan de modo que en cada trozo quepa una idea entera.
-      lesson: /glossary/rag/#chunking
+        en: "Long documents are cut into pieces that make sense by themselves."
+        ru: "Длинные документы режут на куски, понятные сами по себе."
+        es: "Los documentos largos se cortan en trozos que se entienden solos."
+      still: true
+      match: { en: "chunking", ru: "чанкинг\\p{L}*|нарезк\\p{L}+ на фрагменты", es: "chunking|división en fragmentos" }
     - id: hybrid-search
       name: { en: Hybrid search, ru: Гибридный поиск, es: Búsqueda híbrida }
       also: "reciprocal rank fusion, RRF"
       line:
-        en: "Searches by words and by meaning, then merges the two lists."
+        en: "Searches by words and by meaning, then joins the two lists."
         ru: "Ищет и по словам, и по смыслу, а потом объединяет два списка."
         es: "Busca por palabras y por significado, y después une las dos listas."
-      lesson: /blog/2026/transformer-architectures-03-search/#8-a-search-engine
+      still: true
+      match: { en: "hybrid search", ru: "гибридн\\p{L}+ поиск\\p{L}*", es: "búsqueda híbrida" }
     - id: vector-database
       name: { en: Vector database, ru: Векторная база данных, es: Base de datos vectorial }
       also: "pgvector, Qdrant, FAISS, Milvus"
       line:
-        en: Stores texts as points and answers which of them lie nearest.
-        ru: "Хранит тексты точками и отвечает, какие из них лежат ближе всего."
-        es: Guarda textos como puntos y responde cuáles quedan más cerca.
-      lesson: /glossary/hnsw/#vector-database
+        en: "Stores texts as lists of numbers and finds the ones similar in meaning."
+        ru: "Хранит тексты как списки чисел и находит похожие по смыслу."
+        es: "Guarda textos como listas de números y halla los de significado parecido."
+      still: true
+      match: { en: "vector databases?", ru: "векторн\\p{L}+ баз\\p{L}+(?: данных)?", es: "bases? (?:de datos )?vectorial(?:es)?" }
     - id: hnsw
       name: { en: HNSW, ru: HNSW, es: HNSW }
       also: "hierarchical navigable small world, approximate nearest neighbor search"
@@ -917,10 +975,11 @@
       name: { en: Tool calling, ru: Вызов инструментов, es: Llamada a herramientas }
       also: "function calling, tool use"
       line:
-        en: "The model writes down which function to run, and the program runs it."
+        en: "The model writes down which function to run, and a program runs it."
         ru: "Модель пишет, какую функцию запустить, а запускает её программа."
-        es: "El modelo escribe qué función ejecutar, y el programa la ejecuta."
-      lesson: /glossary/mcp/#tool-calling
+        es: "El modelo escribe qué función ejecutar, y un programa la ejecuta."
+      still: true
+      match: { en: "tool calling|function calling", ru: "вызов\\p{L}* инструментов", es: "llamadas? a herramientas" }
     - id: mcp
       name: { en: MCP, ru: MCP, es: MCP }
       also: "Model Context Protocol, MCP server, MCP-сервер, servidor MCP"
@@ -941,26 +1000,29 @@
       name: { en: Context engineering, ru: Инженерия контекста, es: Ingeniería de contexto }
       also: "prompt engineering, промпт-инжиниринг"
       line:
-        en: Choosing what the model should see right now and clearing away the rest.
-        ru: "Отобрать то, что модели нужно видеть сейчас, и убрать то, что ей мешает."
-        es: Elegir qué debe ver el modelo ahora mismo y quitar lo que le estorba.
-      lesson: /glossary/ai-agent/#context
+        en: "Choosing what the model sees at each step and leaving out the rest."
+        ru: "Выбор того, что модель видит на каждом шаге, без лишнего."
+        es: "Elegir qué ve el modelo en cada paso y dejar fuera lo demás."
+      still: true
+      match: { en: "context engineering", ru: "инженери\\p{L}+ контекста", es: "ingeniería de contexto" }
     - id: agent-harness
       name: { en: Agent harness, ru: Обвязка агента, es: Arnés del agente }
       also: "harness engineering, scaffolding"
       line:
-        en: "Everything around the model, such as the loop, tools, memory and limits."
-        ru: "Всё, что окружает модель, то есть цикл, инструменты, память и ограничения."
-        es: "Todo lo que rodea al modelo, como el bucle, las herramientas, la memoria y los límites."
-      lesson: /glossary/ai-agent/#harness
+        en: "The program around a model, with its tools, memory and limits."
+        ru: "Программа вокруг модели, с инструментами, памятью и ограничениями."
+        es: "El programa que rodea al modelo, con herramientas, memoria y límites."
+      still: true
+      match: { en: "agent harness", ru: "обвязк\\p{L}+ агента", es: "arnés del agente" }
     - id: prompt-injection
       name: { en: Prompt injection, ru: Промпт-инъекция, es: Inyección de prompts }
       also: indirect prompt injection
       line:
-        en: An order hidden in a page that the model was only asked to read.
-        ru: "Приказ, спрятанный в странице, которую модель просили только прочесть."
-        es: Una orden escondida en una página que el modelo solo debía leer.
-      lesson: /blog/2024/llms-for-those-who-missed-out/#attacks
+        en: "An instruction hidden in a text that the model was only asked to read."
+        ru: "Приказ, спрятанный в тексте, который модель просили только прочитать."
+        es: "Una orden escondida en un texto que el modelo solo debía leer."
+      still: true
+      match: { en: "prompt injections?", ru: "промпт-инъекц\\p{L}+", es: "inyección de prompts|inyecciones de prompts" }
     - id: prompt-caching
       name: { en: Prompt caching, ru: Кэширование промпта, es: Caché de prompts }
       also: "prefix caching, context caching, кэш префикса"
@@ -984,97 +1046,109 @@
     - id: cosine-similarity
       name: { en: Cosine similarity, ru: Косинусное сходство, es: Similitud del coseno }
       line:
-        en: Compares two texts by the angle between their vectors.
-        ru: Сравнивает два текста по углу между их векторами.
-        es: Compara dos textos por el ángulo entre sus vectores.
-      lesson: /blog/2026/transformer-architectures-03-search/#3-an-encoders-own-vectors-a-crowd-in-a-narrow-cone
+        en: "A number that shows how alike two texts are, by the angle between vectors."
+        ru: "Число, которое показывает похожесть двух текстов по углу между векторами."
+        es: "Un número que mide el parecido de dos textos por el ángulo entre vectores."
+      still: true
+      match: { en: "cosine similarity", ru: "косинусн\\p{L}+ (?:сходств\\p{L}+|близост\\p{L}+)", es: "similitud del coseno" }
     - id: bi-encoder
       name: { en: Bi-encoder, ru: Би-энкодер, es: Bicodificador }
       also: "Sentence-BERT, SBERT"
       line:
-        en: "Reads question and document apart, with the documents read in advance."
-        ru: "Читает вопрос и документ порознь, причём документы заранее."
-        es: "Lee la pregunta y el documento por separado, y el documento de antemano."
-      lesson: /blog/2026/transformer-architectures-03-search/#4-sentence-bert-teaching-an-encoder-to-compare
+        en: "Reads a question and a document apart, with the documents read in advance."
+        ru: "Читает вопрос и документ отдельно, причём документы прочитаны заранее."
+        es: "Lee por separado la pregunta y el documento, ya leído de antemano."
+      still: true
+      match: { en: "bi-encoders?", ru: "би-энкодер\\p{L}*", es: "bicodificador(?:es)?" }
     - id: vector-index
       name: { en: Vector index, ru: Векторный индекс, es: Índice vectorial }
       also: vector search
       line:
-        en: "A catalogue where texts are found by meaning, among the nearest vectors."
-        ru: "Каталог, где тексты ищут по смыслу, среди ближайших векторов."
-        es: "Un catálogo donde los textos se buscan por el sentido, entre vectores vecinos."
-      lesson: /blog/2026/transformer-architectures-03-search/#5-what-a-billion-pairs-buy
+        en: "Finds the nearest vectors without checking every one of them."
+        ru: "Находит ближайшие векторы, не проверяя все подряд."
+        es: "Halla los vectores más cercanos sin revisarlos todos."
+      still: true
+      match: { en: "vector index(?:es)?", ru: "векторн\\p{L}+ индекс\\p{L}*", es: "índices? vectorial(?:es)?" }
     - id: cross-encoder
       name: { en: Cross-encoder, ru: Кросс-энкодер, es: Codificador cruzado }
       also: reranker
       line:
-        en: Reads the question and the document together and scores the pair.
-        ru: Читает вопрос и документ вместе и ставит паре оценку.
-        es: Lee la pregunta y el documento juntos y puntúa el par.
-      lesson: /blog/2026/transformer-architectures-03-search/#6-the-cross-encoder-reading-the-question-and-the-paper-together
+        en: "Reads a question and a document together and scores the pair."
+        ru: "Читает вопрос и документ вместе и ставит паре оценку."
+        es: "Lee juntos la pregunta y el documento y puntúa el par."
+      still: true
+      match: { en: "cross-encoders?", ru: "кросс-энкодер\\p{L}*", es: "codificador(?:es)? cruzados?" }
     - id: reranking
       name: { en: Reranking, ru: Переранжирование, es: Reordenamiento }
       also: reranker
       line:
-        en: "A slower and more accurate model puts the search results in a new order."
+        en: "A slower and more exact model puts the search results in a new order."
         ru: "Более медленная и точная модель заново упорядочивает результаты поиска."
-        es: "Un modelo más lento y preciso vuelve a ordenar los resultados de la búsqueda."
-      lesson: /blog/2026/transformer-architectures-03-search/#8-a-search-engine
+        es: "Un modelo más lento y exacto ordena de nuevo los resultados de la búsqueda."
+      still: true
+      match: { en: "reranking", ru: "переранжировани\\p{L}+", es: "reranking|reordenamiento" }
     - id: colbert
       name: { en: ColBERT, ru: ColBERT, es: ColBERT }
       also: late interaction
       line:
-        en: "Compares a question with a document token by token, with a vector for each."
-        ru: "Сравнивает вопрос с документом по токенам, у каждого токена свой вектор."
-        es: "Compara la pregunta con el documento token por token, con un vector para cada uno."
-      lesson: /blog/2026/transformer-architectures-03-search/#7-colbert-a-vector-for-every-token
+        en: "A search in which every word of a document has a vector of its own."
+        ru: "Поиск, при котором у каждого слова документа есть свой вектор."
+        es: "Una búsqueda en la que cada palabra del documento tiene su vector."
+      still: true
+      match: { en: "ColBERT(?:v2)?", ru: "ColBERT(?:v2)?", es: "ColBERT(?:v2)?" }
     - id: named-entity-recognition
       name: { en: Named entity recognition, ru: Распознавание именованных сущностей, es: Reconocimiento de entidades nombradas }
       also: NER
       line:
-        en: "Finds the names, addresses and account numbers in a text."
-        ru: "Находит в тексте имена, адреса и номера счетов."
-        es: "Encuentra en un texto los nombres, las direcciones y los números de cuenta."
-      lesson: /blog/2026/transformer-architectures-01-bert/#7-a-job-for-bert-personal-data-in-financial-documents
+        en: "Finds people, places, companies and dates in a text."
+        ru: "Находит в тексте людей, места, компании и даты."
+        es: "Halla personas, lugares, empresas y fechas en un texto."
+      still: true
+      match: { en: "named entity recognition|NER", ru: "распознавани\\p{L}+ именованных сущностей|NER", es: "reconocimiento de entidades nombradas|NER" }
     - id: vision-transformer
       name: { en: Vision Transformer, ru: Vision Transformer, es: Vision Transformer }
       also: ViT
       line:
-        en: Cuts an image into patches and reads them like words.
-        ru: Режет картинку на квадратики и читает их, как слова.
-        es: Corta una imagen en cuadrados y los lee como palabras.
-      lesson: /blog/2026/transformer-architectures-11-vit/#2-from-pixels-to-a-sequence-step-by-step
+        en: "Cuts a picture into squares and reads them like words."
+        ru: "Режет картинку на квадраты и читает их как слова."
+        es: "Corta una imagen en cuadrados y los lee como palabras."
+      still: true
+      match: { en: "Vision Transformers?|ViT", ru: "Vision Transformer|ViT", es: "Vision Transformers?|ViT" }
     - id: clip
       name: { en: CLIP, ru: CLIP, es: CLIP }
       also: contrastive language–image pretraining
       line:
-        en: Puts images and captions in one space, each picture close to its own caption.
-        ru: Размещает картинки и подписи в одном пространстве, каждую рядом со своей.
-        es: Pone imágenes y leyendas en un mismo espacio, cada una cerca de la suya.
-      lesson: /blog/2026/transformer-architectures-12-clip/#2-a-photo-and-a-caption-step-by-step
+        en: "Compares a picture with a text, so photos can be found by description."
+        ru: "Сравнивает картинку с текстом, и фото можно искать по описанию."
+        es: "Compara una imagen con un texto, y así se buscan fotos por descripción."
+      still: true
+      match: { en: "CLIP", ru: "CLIP", es: "CLIP" }
     - id: siglip
       name: { en: SigLIP, ru: SigLIP, es: SigLIP }
       also: "sigmoid loss, SigLIP 2"
       line:
-        en: "Like CLIP, but it decides for each pair separately whether it matches."
-        ru: "Похож на CLIP, но решает для каждой пары отдельно, подходит ли она."
-        es: "Parecido a CLIP, pero decide por separado si cada par se corresponde."
-      lesson: /blog/2026/transformer-architectures-12-clip/#9-siglip-asks-every-pair-for-a-yes-or-a-no
+        en: "Like CLIP, but it judges each pair of picture and text separately."
+        ru: "Как CLIP, но о каждой паре из картинки и текста судит отдельно."
+        es: "Como CLIP, pero juzga por separado cada par de imagen y texto."
+      still: true
+      match: { en: "SigLIP(?: 2)?", ru: "SigLIP(?: 2)?", es: "SigLIP(?: 2)?" }
     - id: zero-shot
       name: { en: Zero-shot, ru: Zero-shot, es: Zero-shot }
       also: zero-shot classification
       line:
-        en: The model copes with a task without a single labelled example.
-        ru: "Модель справляется с задачей, не увидев ни одного размеченного примера."
-        es: El modelo resuelve la tarea sin haber visto un solo ejemplo etiquetado.
-      lesson: /blog/2026/transformer-architectures-12-clip/#5-where-was-this-photo-taken
+        en: "A model copes with a task without a single example of it."
+        ru: "Модель справляется с задачей без единого примера."
+        es: "Un modelo resuelve una tarea sin un solo ejemplo de ella."
+      still: true
+      match: { en: "zero-shot", ru: "zero-shot", es: "zero-shot" }
     - id: typographic-attack
       name: { en: Typographic attack, ru: Типографическая атака, es: Ataque tipográfico }
       line:
-        en: "A written word in a photo makes the model misread what is shown."
-        ru: "Надпись на фотографии заставляет модель ошибиться в том, что на ней."
-        es: "Una palabra escrita en la foto hace que el modelo se equivoque sobre lo que hay."
-      lesson: /blog/2026/transformer-architectures-12-clip/#8-a-word-on-the-photo
+        en: "A word written on a photo makes a model misread what is shown."
+        ru: "Слово, написанное на фотографии, заставляет модель увидеть не то."
+        es: "Una palabra escrita en una foto hace que el modelo vea otra cosa."
+      still: true
+      match: { en: "typographic attacks?", ru: "типографическ\\p{L}+ атак\\p{L}*", es: "ataques? tipográficos?" }
     - id: diffusion-model
       name: { en: Diffusion model, ru: Диффузионная модель, es: Modelo de difusión }
       also: "DDPM, DDIM, Stable Diffusion, диффузия"
@@ -1087,42 +1161,47 @@
       name: { en: Latent diffusion, ru: Латентная диффузия, es: Difusión latente }
       also: "Stable Diffusion, VAE"
       line:
-        en: "Diffusion on a compressed picture, which is unpacked at the end."
-        ru: "Диффузия на сжатой картинке, которую в конце разворачивают."
-        es: "Difusión sobre una imagen comprimida, que al final se descomprime."
-      lesson: /glossary/diffusion-model/#latent-diffusion
+        en: "Makes a picture from noise in a small compressed copy and unpacks it at the end."
+        ru: "Делает картинку из шума в маленькой сжатой копии и распаковывает её в конце."
+        es: "Crea la imagen en una copia comprimida y la descomprime al final."
+      still: true
+      match: { en: "latent diffusion", ru: "латентн\\p{L}+ диффузи\\p{L}+", es: "difusión latente" }
     - id: flow-matching
       name: { en: Flow matching, ru: Flow matching, es: Flow matching }
       also: "rectified flow, сопоставление потоков"
       line:
         en: "Learns in which direction to move noise so that it becomes a picture."
-        ru: "Учится, в какую сторону сдвигать шум, чтобы он стал картинкой."
-        es: "Aprende en qué dirección mover el ruido para que se convierta en imagen."
-      lesson: /glossary/diffusion-model/#flow-matching
+        ru: "Учится, в какую сторону двигать шум, чтобы он стал картинкой."
+        es: "Aprende hacia dónde mover el ruido para que se vuelva una imagen."
+      still: true
+      match: { en: "flow matching", ru: "flow matching", es: "flow matching" }
     - id: classifier-free-guidance
       name: { en: Classifier-free guidance, ru: Усиление подсказки, es: Guía sin clasificador }
       also: "CFG, guidance scale, classifier-free guidance"
       line:
-        en: "A setting for how closely the picture follows the text of the prompt."
-        ru: "Настройка, от которой зависит, насколько точно картинка следует запросу."
-        es: "Un ajuste que fija con qué fidelidad la imagen sigue el texto del prompt."
-      lesson: /glossary/diffusion-model/#guidance
+        en: "Sets how closely a generated picture follows the request."
+        ru: "Задаёт, насколько точно созданная картинка следует запросу."
+        es: "Fija cuánto se ajusta a la petición una imagen generada."
+      still: true
+      match: { en: "classifier-free guidance|CFG", ru: "classifier-free guidance|CFG|усилени\\p{L}+ подсказки", es: "classifier-free guidance|CFG|guía sin clasificador" }
     - id: vision-language-model
       name: { en: Vision-language model, ru: Модель зрения и языка, es: Modelo de visión y lenguaje }
       also: VLM
       line:
-        en: "A language model that is also given pictures, turned into vectors."
-        ru: "Языковая модель, которая получает и картинки, превращённые в векторы."
-        es: "Un modelo de lenguaje que también recibe imágenes convertidas en vectores."
-      lesson: /blog/2026/transformer-architectures-13-vlm/#2-three-ways-to-give-a-language-model-an-image
+        en: "A language model that can also be shown a picture."
+        ru: "Языковая модель, которой можно показать и картинку."
+        es: "Un modelo de lenguaje al que también se le puede mostrar una imagen."
+      still: true
+      match: { en: "vision-language models?|VLM", ru: "модел\\p{L}+ зрения и языка|VLM", es: "modelos? de visión y lenguaje|VLM" }
     - id: mel-spectrogram
       name: { en: Mel spectrogram, ru: Мел-спектрограмма, es: Espectrograma mel }
       also: log-mel
       line:
         en: "A picture of sound, with time across and pitch upwards."
-        ru: "Картинка звука, на которой время идёт по горизонтали, а высота тона вверх."
-        es: "Una imagen del sonido, con el tiempo en horizontal y la altura del tono hacia arriba."
-      lesson: /blog/2026/transformer-architectures-14-whisper/#2-from-sound-to-a-picture
+        ru: "Картинка звука, где время идёт вправо, а высота вверх."
+        es: "Una imagen del sonido, con el tiempo a lo ancho y el tono hacia arriba."
+      still: true
+      match: { en: "mel spectrograms?", ru: "мел-спектрограмм\\p{L}*", es: "espectrogramas? mel" }
 
 - id: measuring
   name: { en: Measuring, ru: Измерения, es: Mediciones }
@@ -1137,49 +1216,55 @@
     - id: bleu
       name: { en: BLEU, ru: BLEU, es: BLEU }
       line:
-        en: Scores a translation by the runs of words it shares with a reference.
-        ru: Оценивает перевод по цепочкам слов, которые совпали с эталоном.
-        es: Mide cuántas palabras seguidas comparte una traducción con la de referencia.
-      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#4-bleu
+        en: "Marks a translation by the runs of words it shares with a human one."
+        ru: "Оценивает перевод по цепочкам слов, общим с переводом человека."
+        es: "Puntúa una traducción por las cadenas de palabras que comparte con una humana."
+      still: true
+      match: { en: "BLEU", ru: "BLEU", es: "BLEU" }
     - id: chrf
       name: { en: chrF, ru: chrF, es: chrF }
       also: chrF++
       line:
-        en: Scores a translation by the runs of characters it shares with a reference.
-        ru: Оценивает перевод по цепочкам букв, которые совпали с эталоном.
-        es: Mide cuántas letras seguidas comparte una traducción con la de referencia.
-      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#5-chrf
+        en: "Marks a translation by the pieces of words it shares with a human one."
+        ru: "Оценивает перевод по кусочкам слов, общим с переводом человека."
+        es: "Puntúa una traducción por los trozos de palabra que comparte con una humana."
+      still: true
+      match: { en: "chrF(?:\\+\\+)?", ru: "chrF(?:\\+\\+)?", es: "chrF(?:\\+\\+)?" }
     - id: comet
       name: { en: COMET, ru: COMET, es: COMET }
       line:
-        en: A neural network that marks translations and tries to judge as people do.
-        ru: "Нейросеть, которая ставит переводам оценки и старается судить как люди."
-        es: Una red neuronal que califica traducciones y procura juzgar como la gente.
-      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#7-comet
+        en: "A neural network trained to mark translations the way people do."
+        ru: "Нейросеть, которую научили оценивать переводы так, как это делают люди."
+        es: "Una red neuronal entrenada para puntuar traducciones como las personas."
+      still: true
+      match: { en: "COMET", ru: "COMET", es: "COMET" }
     - id: word-error-rate
       name: { en: Word error rate, ru: Доля ошибок в словах, es: Tasa de error por palabra }
       also: WER
       line:
-        en: "How many words the transcript mangled, lost or made up."
-        ru: "Сколько слов расшифровка переврала, потеряла или придумала."
-        es: "Cuántas palabras cambió, perdió o inventó la transcripción."
-      lesson: /blog/2026/transformer-architectures-14-whisper/#6-counting-the-mistakes
+        en: "The share of words that a speech recognition program got wrong."
+        ru: "Доля слов, в которых ошиблась программа распознавания речи."
+        es: "La proporción de palabras que falló un programa de reconocimiento del habla."
+      still: true
+      match: { en: "word error rate|WER", ru: "WER|дол\\p{L}+ ошибочных слов", es: "WER|tasa de error de palabras" }
     - id: recall
       name: { en: Recall, ru: Полнота, es: Exhaustividad }
       also: "recall@k"
       line:
-        en: How much of what was worth finding has been found.
-        ru: Какую долю нужного удалось найти.
-        es: Qué parte de lo que hacía falta se logró encontrar.
-      lesson: /blog/2026/transformer-architectures-03-search/#1-the-task-597-questions-64183-papers
+        en: "The share of everything needed that was really found."
+        ru: "Какую долю всего нужного действительно нашли."
+        es: "Qué proporción de todo lo necesario se encontró de verdad."
+      still: true
+      match: { en: "recall@\\d+", ru: "recall@\\d+", es: "recall@\\d+" }
     - id: f1
       name: { en: F1 score, ru: F1, es: F1 }
       also: "F1-score, precision"
       line:
-        en: "One score that counts both what was missed and what was found by mistake."
-        ru: "Одна оценка, которая учитывает и пропущенное, и найденное по ошибке."
-        es: "Una sola nota que cuenta tanto lo que faltó como lo que sobró."
-      lesson: /blog/2026/transformer-architectures-01-bert/#9-bert-against-regular-expressions
+        en: "One number that is high only when little is missed and few marks are wrong."
+        ru: "Одно число, которое велико, только если мало пропущено и мало лишнего."
+        es: "Un número que es alto solo si falta poco y sobra poco."
+      still: true
+      match: { en: "F1", ru: "F1", es: "F1" }
     - id: paired-bootstrap
       name: { en: Paired bootstrap, ru: Парный бутстрэп, es: Bootstrap pareado }
       also: bootstrap resampling
@@ -1187,29 +1272,33 @@
         en: "Checks whether the difference between two models may be a matter of chance."
         ru: "Проверяет, не случайна ли разница между двумя моделями."
         es: "Comprueba si la diferencia entre dos modelos puede deberse al azar."
-      lesson: /blog/2026/transformers-from-scratch-04-evaluation/#10-the-paired-bootstrap-which-differences-are-real
+      still: true
+      match: { en: "paired bootstrap", ru: "парн\\p{L}+ бутстр[эе]п\\p{L}*", es: "bootstrap pareado" }
     - id: needle-in-a-haystack
       name: { en: Needle in a haystack, ru: Иголка в стоге сена, es: La aguja en el pajar }
       also: NIAH
       line:
-        en: One sentence is hidden in a whole book to see whether the model finds it.
-        ru: "Одну фразу прячут в целой книге и смотрят, найдёт ли её модель."
-        es: Se esconde una frase en un libro entero para ver si el modelo la encuentra.
-      lesson: /blog/2026/transformer-architectures-09-long/#8-a-needle-in-a-book
+        en: "A sentence is hidden in a long text to see whether a model finds it."
+        ru: "Фразу прячут в длинном тексте и смотрят, найдёт ли её модель."
+        es: "Se esconde una frase en un texto largo para ver si el modelo la encuentra."
+      still: true
+      match: { en: "needle in a haystack", ru: "игол\\p{L}+ в стоге сена", es: "aguja en (?:el|un) pajar" }
     - id: data-leakage
       name: { en: Data leakage, ru: Утечка данных, es: Fuga de datos }
       line:
-        en: "The answers of a test have got into the training data by mistake."
-        ru: "Ответы из теста по ошибке попали в обучающие данные."
-        es: "Las respuestas de la prueba entraron por error en los datos de entrenamiento."
-      lesson: /blog/2026/transformers-from-scratch-01-tokenization/#a-validation-split-that-doesnt-leak
+        en: "Something from the test has got into training, and the result is too good."
+        ru: "Что-то из теста попало в обучение, и результат завышен."
+        es: "Algo de la prueba entró en el entrenamiento, y el resultado sale demasiado bueno."
+      still: true
+      match: { en: "data leakage", ru: "утечк\\p{L}+ данных", es: "fugas? de datos" }
     - id: noise-ceiling
       name: { en: Noise ceiling, ru: Потолок шума, es: Techo de ruido }
       line:
-        en: "The best score that the noise in the data allows any model to reach."
-        ru: "Лучший результат, который позволяет получить шум в самих данных."
-        es: "El mejor resultado que permite el ruido de los propios datos."
-      lesson: /blog/2026/cognitive-science-01-fmri-encoding/#4-how-much-of-the-signal-is-noise
+        en: "The best result that noisy data allow any model to reach."
+        ru: "Лучший результат, которого на шумных данных может достичь любая модель."
+        es: "El mejor resultado que los datos ruidosos permiten a cualquier modelo."
+      still: true
+      match: { en: "noise ceiling", ru: "поток\\p{L}+ шума", es: "techo de ruido" }
     - id: brier-score
       name: { en: Brier score, ru: Оценка Брайера, es: Puntuación de Brier }
       line:
@@ -1225,17 +1314,19 @@
       name: { en: fMRI, ru: фМРТ, es: fMRI }
       also: "BOLD, haemodynamic response"
       line:
-        en: "Shows which parts of the brain are active by the flow of blood to them."
+        en: "Shows which parts of the brain are at work by the flow of blood to them."
         ru: "Показывает, какие участки мозга работают, по притоку крови к ним."
-        es: "Muestra qué zonas del cerebro trabajan por la sangre que llega a ellas."
-      lesson: /blog/2026/cognitive-science-01-fmri-encoding/#3-what-fmri-measures-the-bold-signal-and-the-haemodynamic-response
+        es: "Muestra qué partes del cerebro trabajan por la sangre que les llega."
+      still: true
+      match: { en: "fMRI", ru: "фМРТ", es: "fMRI" }
     - id: encoding-model
       name: { en: Encoding model, ru: Модель кодирования, es: Modelo de codificación }
       line:
-        en: Predicts from a story how each point of the brain will respond to it.
-        ru: "По рассказу, который слышит человек, предсказывает отклик каждой точки мозга."
-        es: "Predice, a partir de un relato, la respuesta de cada punto del cerebro."
-      lesson: /blog/2026/cognitive-science-01-fmri-encoding/#1-encoding-and-decoding-in-fmri
+        en: "Predicts how each point of the brain will respond to a sound or a picture."
+        ru: "Предсказывает, как каждая точка мозга ответит на звук или картинку."
+        es: "Predice cómo responderá cada punto del cerebro a un sonido o una imagen."
+      still: true
+      match: { en: "encoding models?", ru: "модел\\p{L}+ кодирования", es: "modelos? de codificación" }
     - id: integrate-and-fire
       name: { en: Leaky integrate-and-fire neuron, ru: Нейрон с утечкой, es: Neurona de integración y disparo }
       also: "LIF, leaky integrate-and-fire"
@@ -1248,58 +1339,65 @@
       name: { en: Hebb’s rule, ru: Правило Хебба, es: Regla de Hebb }
       also: Hebbian learning
       line:
-        en: Neurons that are active together connect more strongly.
-        ru: Нейроны, которые срабатывают вместе, связываются крепче.
-        es: Las neuronas que se activan juntas refuerzan su conexión.
-      lesson: /blog/2026/cognitive-science-02-biological-neuron/#10-hebbs-rule-finds-the-structure-of-the-input
+        en: "A link between two nerve cells grows stronger when they are active together."
+        ru: "Связь между двумя нервными клетками крепнет, когда они активны вместе."
+        es: "El enlace entre dos células nerviosas se refuerza cuando están activas a la vez."
+      still: true
+      match: { en: "Hebb[’\\']s rule|Hebbian learning", ru: "правил\\p{L}+ Хебба", es: "regla de Hebb" }
     - id: reward-prediction-error
       name: { en: Reward prediction error, ru: Ошибка предсказания награды, es: Error de predicción de recompensa }
       also: "dopamine, temporal difference"
       line:
-        en: Dopamine answers to the gap between the reward and what was expected.
-        ru: Дофамин откликается на разницу между наградой и ожиданием.
-        es: La dopamina responde a la diferencia entre el premio y lo esperado.
-      lesson: /blog/2026/brain-and-ai-models/#dopamine-and-reinforcement-learning
+        en: "The difference between the reward that came and the one expected."
+        ru: "Разница между полученной наградой и той, которую ожидали."
+        es: "La diferencia entre la recompensa que llegó y la que se esperaba."
+      still: true
+      match: { en: "reward prediction errors?", ru: "ошибк\\p{L}+ предсказания награды", es: "errores? de predicción de (?:la )?recompensa" }
     - id: grid-cells
       name: { en: Grid cells, ru: Клетки решётки, es: Células de rejilla }
       also: place cells
       line:
-        en: "Neurons that fire at the points of an imaginary grid laid over a place."
-        ru: "Нейроны, которые срабатывают в узлах воображаемой сетки на местности."
-        es: "Neuronas que se activan en los nudos de una cuadrícula imaginaria del lugar."
-      lesson: /blog/2026/brain-and-ai-models/#place-cells-grid-cells-and-the-hippocampus
+        en: "Nerve cells that mark evenly spaced points of a room and so show where you are."
+        ru: "Нервные клетки, которые отмечают равноудалённые точки комнаты и помогают понять, где ты."
+        es: "Células nerviosas que marcan puntos equidistantes y ayudan a saber dónde se está."
+      still: true
+      match: { en: "grid cells?", ru: "клет\\p{L}+ решётки", es: "células de rejilla" }
     - id: ventral-stream
       name: { en: Ventral stream, ru: Вентральный путь, es: Vía ventral }
       also: what pathway
       line:
-        en: "The path in the brain along which vision recognises objects."
-        ru: "Путь в мозге, на котором зрение узнаёт предметы."
-        es: "La vía del cerebro por la que la visión reconoce los objetos."
-      lesson: /blog/2026/cognitive-science-04-ventral-stream/#1-the-ventral-stream
+        en: "The path in the brain along which we recognise what we see."
+        ru: "Путь в мозге, на котором мы узнаём, что видим."
+        es: "El camino del cerebro por el que reconocemos lo que vemos."
+      still: true
+      match: { en: "ventral stream", ru: "вентральн\\p{L}+ пут\\p{L}+", es: "v[íi]a ventral" }
     - id: receptive-field
       name: { en: Receptive field, ru: Рецептивное поле, es: Campo receptivo }
       also: simple cells
       line:
-        en: "The part of the scene to which a neuron responds."
-        ru: "Участок поля зрения, на который отвечает нейрон."
-        es: "La parte del campo visual a la que responde una neurona."
-      lesson: /blog/2026/cognitive-science-04-ventral-stream/#2-hubel-and-wiesels-experiment-on-a-network
+        en: "The part of a picture to which one nerve cell responds."
+        ru: "Часть картинки, на которую отвечает одна нервная клетка."
+        es: "La parte de una imagen a la que responde una célula nerviosa."
+      still: true
+      match: { en: "receptive fields?", ru: "рецептивн\\p{L}+ пол\\p{L}+", es: "campos? receptivos?" }
     - id: face-cells
       name: { en: Face cells, ru: Нейроны лиц, es: Células de caras }
       also: fusiform face area
       line:
-        en: "Neurons that respond to faces more strongly than to anything else."
-        ru: "Нейроны, которые отвечают на лица сильнее, чем на всё остальное."
-        es: "Neuronas que responden a las caras más que a cualquier otra cosa."
-      lesson: /blog/2026/cognitive-science-04-ventral-stream/#5-face-units-in-a-network-that-never-learned-faces
+        en: "Nerve cells that respond to faces much more strongly than to other things."
+        ru: "Нервные клетки, которые отвечают на лица намного сильнее, чем на всё остальное."
+        es: "Células nerviosas que responden a las caras mucho más que a otras cosas."
+      still: true
+      match: { en: "face cells?", ru: "(?:нейрон\\p{L}*|клет\\p{L}+) лиц", es: "células de caras" }
     - id: texture-bias
       name: { en: Texture bias, ru: Склонность к текстуре, es: Sesgo de textura }
       also: shape bias
       line:
-        en: "Networks tend to go by the surface of an object, people by its shape."
-        ru: "Нейросети чаще узнают предмет по поверхности, а люди по форме."
-        es: "Las redes suelen guiarse por la superficie del objeto; las personas, por la forma."
-      lesson: /blog/2026/cognitive-science-04-ventral-stream/#7-shape-or-texture
+        en: "Neural networks often go by the surface of a thing, and people by its shape."
+        ru: "Нейросети часто узнают предмет по поверхности, а люди по форме."
+        es: "Las redes suelen guiarse por la superficie de un objeto, y las personas, por la forma."
+      still: true
+      match: { en: "texture bias|shape bias", ru: "склонност\\p{L}+ к (?:текстуре|форме)", es: "sesgo (?:de|hacia la) (?:textura|forma)" }
     - id: visual-search
       name: { en: Visual search, ru: Зрительный поиск, es: Búsqueda visual }
       also: "pop-out, feature integration theory"
@@ -1312,24 +1410,27 @@
       name: { en: Binding problem, ru: Проблема связывания, es: Problema de la integración }
       also: illusory conjunctions
       line:
-        en: How the brain knows which colour belongs to which shape.
-        ru: Откуда мозг знает, какой цвет к какой форме относится.
-        es: Cómo sabe el cerebro qué color va con qué forma.
-      lesson: /blog/2026/cognitive-science-05-attention-binding/#8-illusory-conjunctions
+        en: "How the brain knows which colour belongs to which shape."
+        ru: "Как мозг понимает, какой цвет относится к какой форме."
+        es: "Cómo sabe el cerebro qué color va con qué forma."
+      still: true
+      match: { en: "binding problem", ru: "проблем\\p{L}+ связывания", es: "problema de la integración" }
     - id: working-memory
       name: { en: Working memory, ru: Рабочая память, es: Memoria de trabajo }
       line:
-        en: What you are holding in mind right now. There isn’t much room.
-        ru: "То, что держится в голове прямо сейчас. Места там немного."
-        es: Lo que uno tiene en mente ahora mismo. Cabe poco.
-      lesson: /blog/2026/cognitive-science-05-attention-binding/#9-swap-errors-in-working-memory
+        en: "What a person holds in mind right now, usually about four things."
+        ru: "То, что человек держит в уме прямо сейчас, обычно около четырёх вещей."
+        es: "Lo que una persona tiene en mente ahora mismo, por lo general unas cuatro cosas."
+      still: true
+      match: { en: "working memory", ru: "рабоч\\p{L}+ памят\\p{L}+", es: "memoria de trabajo" }
     - id: language-network
       name: { en: Language network, ru: Языковая сеть, es: Red del lenguaje }
       line:
-        en: "Areas of the brain busy with language and hardly with arithmetic or music."
-        ru: "Области мозга, которые заняты языком и почти не отвечают на счёт и музыку."
-        es: "Zonas del cerebro dedicadas al lenguaje y casi nada a la aritmética o la música."
-      lesson: /blog/2026/brain-and-ai-models/#language-models-and-the-brains-language-network
+        en: "Areas of the brain that work when we read, listen and speak."
+        ru: "Области мозга, которые работают, когда мы читаем, слушаем и говорим."
+        es: "Áreas del cerebro que trabajan cuando leemos, escuchamos y hablamos."
+      still: true
+      match: { en: "language network", ru: "языков\\p{L}+ сет\\p{L}+ мозга", es: "red del lenguaje" }
 
 - id: mind
   name: { en: Theories of the mind, ru: Теории разума, es: Teorías de la mente }
@@ -1354,92 +1455,104 @@
       name: { en: Symbol grounding, ru: Заземление символов, es: Anclaje de los símbolos }
       also: symbol grounding problem
       line:
-        en: Where a sign gets its meaning if all around it are only other signs.
-        ru: "Откуда у знака берётся смысл, если вокруг него одни другие знаки."
-        es: De dónde saca su sentido un signo rodeado solo de otros signos.
-      lesson: /blog/2025/minds-as-computers/#where-do-symbols-get-their-meaning
+        en: "Where words get their meaning if a dictionary explains them only by other words."
+        ru: "Откуда у слов смысл, если словарь объясняет их только другими словами."
+        es: "De dónde sale el significado si un diccionario explica palabras con palabras."
+      still: true
+      match: { en: "symbol grounding(?: problem)?", ru: "заземлени\\p{L}+ символов", es: "anclaje de los símbolos" }
     - id: language-of-thought
       name: { en: Language of thought, ru: Язык мысли, es: Lenguaje del pensamiento }
       also: Mentalese
       line:
-        en: Fodor’s idea that we think in sentences of an inner language.
-        ru: "Идея Фодора, по которой мы думаем фразами внутреннего языка."
-        es: La idea de Fodor de que pensamos con frases de un idioma interior.
-      lesson: /blog/2025/minds-as-computers/#a-language-of-thought
+        en: "The idea that thoughts are built like sentences, from parts and by rules."
+        ru: "Идея, что мысли устроены как предложения, из частей и по правилам."
+        es: "La idea de que los pensamientos se construyen como oraciones, con partes y reglas."
+      still: true
+      match: { en: "language of thought|Mentalese", ru: "язык\\p{L}* мысли", es: "lenguaje del pensamiento" }
     - id: marrs-levels
       name: { en: Marr’s three levels, ru: Три уровня Марра, es: Los tres niveles de Marr }
       line:
-        en: "Three questions to any mind. What it computes, how, and out of what."
-        ru: "Три вопроса к любому уму. Что он вычисляет, как и на чём."
-        es: "Tres preguntas a cualquier mente. Qué calcula, cómo y con qué."
-      lesson: /blog/2025/minds-as-computers/#the-same-question-at-three-levels
+        en: "Three questions about any mind, what it computes, how, and what it is made of."
+        ru: "Три вопроса к любому разуму, что он вычисляет, как и из чего сделан."
+        es: "Tres preguntas sobre cualquier mente, qué calcula, cómo y de qué está hecha."
+      still: true
+      match: { en: "Marr[’\\']s (?:three )?levels", ru: "(?:тр\\p{L}+ )?уровн\\p{L}+ Марра", es: "(?:tres )?niveles de Marr" }
     - id: moravecs-paradox
       name: { en: Moravec’s paradox, ru: Парадокс Моравека, es: Paradoja de Moravec }
       line:
-        en: Chess comes easier to a machine than what a one-year-old does.
-        ru: Машине шахматы даются легче, чем умения годовалого ребёнка.
-        es: A una máquina le cuesta menos el ajedrez que lo que hace un niño de un año.
-      lesson: /blog/2026/brain-and-ai-models/#intuitive-physics-robots-and-moravecs-paradox
+        en: "What is hard for people is often easy for a machine, and the other way round."
+        ru: "Трудное для человека часто легко для машины, и наоборот."
+        es: "Lo difícil para las personas suele ser fácil para una máquina, y al revés."
+      still: true
+      match: { en: "Moravec[’\\']s paradox", ru: "парадокс\\p{L}* Моравека", es: "paradoja de Moravec" }
     - id: bayesian-brain
       name: { en: Bayesian brain, ru: Байесовский мозг, es: Cerebro bayesiano }
       line:
-        en: "The idea that the brain combines what it senses with what it expected."
-        ru: "Идея, что мозг соединяет ощущения с тем, чего он ожидал."
-        es: "La idea de que el cerebro combina lo que percibe con lo que esperaba."
-      lesson: /blog/2026/cognitive-science-03-bayesian-brain/#1-seeing-is-inference
+        en: "We see the world by joining the signals of the senses with what we expected."
+        ru: "Мы видим мир, соединяя сигналы чувств с тем, чего ждали."
+        es: "Vemos el mundo uniendo las señales de los sentidos con lo que esperábamos."
+      still: true
+      match: { en: "Bayesian brain", ru: "байесовск\\p{L}+ мозг\\p{L}*", es: "cerebro bayesiano" }
     - id: prior
       name: { en: Prior, ru: Априорное ожидание, es: Expectativa previa }
       also: "prior, Bayes"
       line:
-        en: What you believed before you looked.
-        ru: "То, во что вы верили ещё до того, как посмотрели."
-        es: Lo que uno creía antes de mirar.
-      lesson: /blog/2026/cognitive-science-03-bayesian-brain/#3-weak-evidence-leans-on-the-prior
+        en: "How likely something seemed before new evidence came."
+        ru: "Насколько вероятным казалось событие до новых данных."
+        es: "Lo probable que parecía algo antes de recibir datos nuevos."
+      still: true
+      match: { en: "prior beliefs?|prior probabilit(?:y|ies)|\\bpriors\\b", ru: "априорн\\p{L}+ (?:ожидани\\p{L}+|вероятност\\p{L}+)", es: "expectativas? previas?|probabilidad(?:es)? a priori" }
     - id: predictive-coding
       name: { en: Predictive coding, ru: Предиктивное кодирование, es: Codificación predictiva }
       also: predictive processing
       line:
-        en: The brain predicts what comes in and passes on only the surprises.
-        ru: Мозг предсказывает, что ему покажут, и передаёт дальше одни неожиданности.
-        es: El cerebro predice lo que va a llegar y transmite solo las sorpresas.
-      lesson: /blog/2026/free-energy-principle/#predictive-coding-and-precision
+        en: "The brain guesses what comes next and passes on only the errors of the guess."
+        ru: "Мозг угадывает, что будет дальше, и передаёт только ошибки."
+        es: "El cerebro calcula lo que vendrá y transmite solo los errores."
+      still: true
+      match: { en: "predictive coding", ru: "предиктивн\\p{L}+ кодировани\\p{L}+", es: "codificación predictiva" }
     - id: free-energy-principle
       name: { en: Free energy principle, ru: Принцип свободной энергии, es: Principio de energía libre }
       also: active inference
       line:
-        en: Friston’s idea that living things act and perceive to keep surprise low.
-        ru: Живое, по Фристону, действует и воспринимает так, чтобы реже удивляться.
-        es: Según Friston, lo vivo actúa y percibe para sorprenderse menos.
-      lesson: /blog/2026/free-energy-principle/
+        en: "Friston’s idea that everything living keeps to the states usual for it."
+        ru: "Идея Фристона, что всё живое держится привычных для себя состояний."
+        es: "La idea de Friston de que lo vivo se mantiene en sus estados habituales."
+      still: true
+      match: { en: "free[- ]energy principle", ru: "принцип\\p{L}* свободной энергии", es: "principio de (?:la )?energía libre" }
     - id: surprisal
       name: { en: Surprisal, ru: Неожиданность, es: Sorpresa }
       also: "surprisal, self-information"
       line:
-        en: "A measure of surprise. The rarer the event, the larger it is."
-        ru: "Мера неожиданности. Чем реже событие, тем она больше."
-        es: "Una medida de la sorpresa. Cuanto más raro es el suceso, mayor es."
-      lesson: /blog/2026/free-energy-principle/#surprisal-and-why-living-things-keep-it-low
+        en: "How unexpected an event is, as a number of bits."
+        ru: "Насколько событие неожиданно, числом в битах."
+        es: "Lo inesperado que es un suceso, como un número de bits."
+      still: true
+      match: { en: "surprisal", ru: "неожиданност\\p{L}+ в битах|собственн\\p{L}+ информаци\\p{L}+", es: "sorpresa en bits|autoinformación" }
     - id: markov-blanket
       name: { en: Markov blanket, ru: Марковское одеяло, es: Manta de Markov }
       line:
-        en: The boundary through which a thing and its surroundings affect each other.
-        ru: Граница, через которую нечто и мир вокруг влияют друг на друга.
-        es: La frontera por la que una cosa y su entorno se influyen.
-      lesson: /blog/2026/free-energy-principle/#markov-blankets
+        en: "What is enough to know about a thing so that all the rest adds nothing."
+        ru: "То, что достаточно знать, чтобы всё остальное ничего не добавляло."
+        es: "Lo que basta saber para que todo lo demás no añada nada."
+      still: true
+      match: { en: "Markov blankets?", ru: "марковск\\p{L}+ одеял\\p{L}+", es: "mantas? de Markov" }
     - id: active-inference
       name: { en: Active inference, ru: Активный вывод, es: Inferencia activa }
       line:
-        en: "When the world differs from the forecast, one can act and change the world."
-        ru: "Если мир разошёлся с прогнозом, можно действовать и изменить сам мир."
-        es: "Si el mundo no coincide con el pronóstico, se puede actuar y cambiar el mundo."
-      lesson: /blog/2026/free-energy-principle/#active-inference-and-expected-free-energy
+        en: "We act so that what we expect comes true."
+        ru: "Мы действуем так, чтобы наши ожидания сбылись."
+        es: "Actuamos para que se cumpla lo que esperamos."
+      still: true
+      match: { en: "active inference", ru: "активн\\p{L}+ вывод\\p{L}*", es: "inferencia activa" }
     - id: somatic-marker
       name: { en: Somatic marker, ru: Соматический маркер, es: Marcador somático }
       line:
-        en: Damasio’s bodily signal that marks an option as good or bad.
-        ru: Телесный сигнал, который, по Дамасио, метит выбор как удачный или дурной.
-        es: La señal del cuerpo que, según Damasio, marca una opción como buena o mala.
-      lesson: /blog/2025/antonio-damasio/#the-hypothesis
+        en: "A bodily feeling that helps to choose before we have thought it all over."
+        ru: "Телесное ощущение, которое помогает выбрать раньше, чем мы всё обдумали."
+        es: "Una sensación del cuerpo que ayuda a elegir antes de haberlo pensado todo."
+      still: true
+      match: { en: "somatic markers?", ru: "соматическ\\p{L}+ маркер\\p{L}*", es: "marcador(?:es)? somáticos?" }
     - id: iowa-gambling-task
       name: { en: Iowa Gambling Task, ru: Игровая задача Айовы, es: Tarea de apuestas de Iowa }
       also: "Iowa Gambling Task, IGT"
@@ -1463,110 +1576,124 @@
     - id: qualia
       name: { en: Qualia, ru: Квалиа, es: Qualia }
       line:
-        en: "How an experience feels from the inside, for example seeing red."
-        ru: "То, как переживание ощущается изнутри, например каково видеть красное."
-        es: "Cómo se siente una experiencia por dentro, por ejemplo ver el rojo."
-      lesson: /blog/2026/theories-of-consciousness/#fading-and-dancing-qualia
+        en: "How an experience feels from the inside, for example what red looks like."
+        ru: "То, как переживание ощущается изнутри, например как выглядит красный."
+        es: "Cómo se siente una experiencia por dentro, por ejemplo cómo se ve el rojo."
+      still: true
+      match: { en: "qualia|\\bquale\\b", ru: "квалиа", es: "qualia" }
     - id: what-it-is-like
       name: { en: What it is like to be a bat, ru: Каково быть летучей мышью, es: Qué se siente al ser un murciélago }
       also: Nagel
       line:
-        en: "The question of how someone else’s experience feels, for example a bat’s."
-        ru: "Вопрос о том, как ощущается чужой опыт, например опыт летучей мыши."
-        es: "La pregunta de cómo se siente la experiencia ajena, por ejemplo la de un murciélago."
-      lesson: /blog/2026/theories-of-consciousness/#what-is-it-like-to-be-a-bat
+        en: "Nagel’s question of how someone else’s experience feels, for example a bat’s."
+        ru: "Вопрос Нагеля о том, как ощущается чужой опыт, например опыт летучей мыши."
+        es: "La pregunta de Nagel sobre cómo es la experiencia ajena, por ejemplo la de un murciélago."
+      still: true
+      match: { en: "what it is like to be a bat|What is it like to be a bat", ru: "каково быть летучей мышью", es: "qué se siente al ser un murciélago" }
     - id: philosophical-zombie
       name: { en: Philosophical zombie, ru: Философский зомби, es: Zombi filosófico }
       also: p-zombie
       line:
-        en: A copy of you, atom for atom, that feels nothing.
-        ru: Ваша копия, атом в атом, которая ничего не чувствует.
-        es: Una copia de usted, átomo por átomo, que no siente nada.
-      lesson: /blog/2026/theories-of-consciousness/#philosophical-zombies
+        en: "An imaginary exact copy of a person that feels nothing."
+        ru: "Воображаемая точная копия человека, которая ничего не чувствует."
+        es: "Una copia imaginaria y exacta de una persona que no siente nada."
+      still: true
+      match: { en: "philosophical zombies?|p-zombies?", ru: "философск\\p{L}+ зомби", es: "zombis? filosóficos?" }
     - id: marys-room
       name: { en: Mary’s room, ru: Комната Мэри, es: La habitación de Mary }
       also: knowledge argument
       line:
-        en: "A thought experiment about a scientist who knows all about colour but never saw it."
+        en: "A thought experiment about a scientist who knows all about colour but has never seen it."
         ru: "Мысленный опыт об учёной, которая знает о цвете всё, но никогда его не видела."
         es: "Un experimento mental sobre una científica que lo sabe todo del color sin haberlo visto."
-      lesson: /blog/2026/theories-of-consciousness/#marys-room
+      still: true
+      match: { en: "Mary[’\\']s room", ru: "комнат\\p{L}+ Мэри", es: "habitación de Mary" }
     - id: inverted-spectrum
       name: { en: Inverted spectrum, ru: Перевёрнутый спектр, es: Espectro invertido }
       line:
-        en: "A thought experiment. What if my red looks to you as green looks to me?"
-        ru: "Мысленный опыт. Вдруг вы видите красное таким, каким я вижу зелёное?"
-        es: "Un experimento mental. ¿Y si usted ve el rojo como yo veo el verde?"
-      lesson: /blog/2026/theories-of-consciousness/#the-inverted-spectrum
+        en: "A thought experiment in which one person sees red the way another sees green."
+        ru: "Мысленный опыт, в котором один видит красный так, как другой видит зелёный."
+        es: "Un experimento mental en el que alguien ve el rojo como otra persona ve el verde."
+      still: true
+      match: { en: "inverted spectrum", ru: "перев[её]рнут\\p{L}+ спектр\\p{L}*", es: "espectro invertido" }
     - id: china-brain
       name: { en: China brain, ru: Китайский мозг, es: El cerebro de China }
       also: Block
       line:
-        en: "A billion people with radios act out one brain. Does it feel anything?"
-        ru: "Миллиард человек с рациями изображает один мозг. Чувствует ли он что-нибудь?"
-        es: "Mil millones de personas con radios imitan un cerebro. ¿Siente algo?"
-      lesson: /blog/2026/theories-of-consciousness/#the-china-brain
+        en: "A billion people with radios do the work of one brain. Does it feel anything?"
+        ru: "Миллиард людей с рациями выполняет работу одного мозга. Чувствует ли он что-нибудь?"
+        es: "Mil millones de personas con radios hacen el trabajo de un cerebro. ¿Siente algo?"
+      still: true
+      match: { en: "China brain", ru: "китайск\\p{L}+ мозг\\p{L}*", es: "cerebro de China" }
     - id: physicalism
       name: { en: Physicalism, ru: Физикализм, es: Fisicalismo }
       also: materialism
       line:
-        en: The view that whoever has fixed the physics has fixed the mind as well.
-        ru: "Взгляд, по которому вместе с физикой мира задано и всё сознание."
-        es: "La idea de que, una vez fijada la física, también queda fijada la mente."
-      lesson: /blog/2026/theories-of-consciousness/#is-consciousness-just-what-the-brain-does
+        en: "The view that everything in the world is physical, thoughts and feelings included."
+        ru: "Взгляд, по которому всё в мире физическое, в том числе мысли и чувства."
+        es: "La idea de que todo en el mundo es físico, también los pensamientos y las sensaciones."
+      still: true
+      match: { en: "physicalis[mt]s?", ru: "физикали(?:зм|ст)\\p{L}*", es: "fisicalis(?:mo|tas?)" }
     - id: functionalism
       name: { en: Functionalism, ru: Функционализм, es: Funcionalismo }
       line:
-        en: "A mind is what it does, whatever it happens to be made of."
-        ru: "Ум определяется тем, что он делает, из чего бы ни был сделан."
-        es: "La mente es lo que hace, esté hecha de lo que esté hecha."
-      lesson: /blog/2026/theories-of-consciousness/#identity-theory-functionalism-and-the-phenomenal-concept-strategy
+        en: "The view that a mind is defined by what it does, whatever it is made of."
+        ru: "Взгляд, по которому ум определяется тем, что он делает, из чего бы ни был сделан."
+        es: "La idea de que la mente se define por lo que hace, esté hecha de lo que esté hecha."
+      still: true
+      match: { en: "functionalis[mt]s?", ru: "функционали(?:зм|ст)\\p{L}*", es: "funcionalis(?:mo|tas?)" }
     - id: dualism
       name: { en: Dualism, ru: Дуализм, es: Dualismo }
       also: property dualism
       line:
-        en: Experience exists alongside matter and can’t be reduced to it.
-        ru: Переживания существуют наравне с материей и к ней не сводятся.
-        es: La experiencia existe junto a la materia y no se reduce a ella.
-      lesson: /blog/2026/theories-of-consciousness/#dualism
+        en: "The view that the mind isn’t reducible to the body."
+        ru: "Взгляд, по которому разум не сводится к телу."
+        es: "La idea de que la mente no se reduce al cuerpo."
+      still: true
+      match: { en: "(?:property |substance )?dualis[mt]s?", ru: "дуали(?:зм|ст)\\p{L}*", es: "dualis(?:mo|tas?)" }
     - id: panpsychism
       name: { en: Panpsychism, ru: Панпсихизм, es: Panpsiquismo }
       line:
-        en: A grain of mind is already there in the particles. A rock may feel nothing.
-        ru: "Крупица душевного есть уже в частицах, хотя камень ничего и не чувствует."
-        es: "Hay una pizca de mente ya en las partículas, aunque la piedra no sienta nada."
-      lesson: /blog/2026/theories-of-consciousness/#panpsychism-russellian-monism-and-idealism
+        en: "The view that something like experience is already present in matter itself."
+        ru: "Взгляд, по которому нечто похожее на переживание есть уже в самой материи."
+        es: "La idea de que en la propia materia ya hay algo parecido a la experiencia."
+      still: true
+      match: { en: "panpsychis[mt]s?", ru: "панпсихи(?:зм|ст)\\p{L}*", es: "panpsiquis(?:mo|tas?)" }
     - id: illusionism
       name: { en: Illusionism, ru: Иллюзионизм, es: Ilusionismo }
       line:
-        en: "The view that experience only seems to have special inner qualities."
-        ru: "Взгляд, по которому особые внутренние качества опыта нам только кажутся."
-        es: "La idea de que las cualidades internas de la experiencia solo son aparentes."
-      lesson: /blog/2026/theories-of-consciousness/#illusionism-and-eliminativism
+        en: "The view that the special inner quality of feelings only seems to exist."
+        ru: "Взгляд, по которому особое внутреннее качество ощущений нам только кажется."
+        es: "La idea de que la cualidad interior de las sensaciones solo parece existir."
+      still: true
+      match: { en: "illusionis[mt]s?", ru: "иллюзиони(?:зм|ст)\\p{L}*", es: "ilusionis(?:mo|tas?)" }
     - id: global-workspace
       name: { en: Global workspace, ru: Глобальное рабочее пространство, es: Espacio de trabajo global }
       also: GNW
       line:
-        en: "The theory that a thought is conscious when the whole brain can use it."
-        ru: "Теория, по которой мысль осознана, если ею может пользоваться весь мозг."
-        es: "La teoría de que un pensamiento es consciente si todo el cerebro puede usarlo."
-      lesson: /blog/2026/theories-of-consciousness/#scientific-theories-of-consciousness
+        en: "The theory that we are conscious of what the whole brain gets to know at once."
+        ru: "Теория, по которой мы осознаём то, о чём узнаёт сразу весь мозг."
+        es: "La teoría de que somos conscientes de lo que llega a todo el cerebro a la vez."
+      still: true
+      match: { en: "global (?:neuronal )?workspace(?: theory)?", ru: "глобальн\\p{L}+ (?:нейронн\\p{L}+ )?рабоч\\p{L}+ пространств\\p{L}+", es: "espacio de trabajo (?:neuronal )?global" }
     - id: integrated-information
       name: { en: Integrated information theory, ru: Теория интегрированной информации, es: Teoría de la información integrada }
       also: IIT
       line:
-        en: The theory that measures consciousness by how far a system is one whole.
-        ru: Теория, которая мерит сознание тем, насколько система составляет одно целое.
-        es: La teoría que mide la conciencia por lo unido que está un sistema.
-      lesson: /blog/2026/theories-of-consciousness/#testing-global-workspace-theory-against-integrated-information-theory
+        en: "The theory that links consciousness with how far a system acts as one whole."
+        ru: "Теория, которая связывает сознание с тем, насколько система действует как одно целое."
+        es: "La teoría que relaciona la conciencia con cuánto actúa un sistema como un todo."
+      still: true
+      match: { en: "integrated information(?: theory)?", ru: "теори\\p{L}+ интегрированной информации", es: "teoría de la información integrada" }
     - id: covert-consciousness
       name: { en: Covert consciousness, ru: Скрытое сознание, es: Conciencia oculta }
       also: cognitive motor dissociation
       line:
-        en: "A patient doesn’t respond, but a brain scan shows that they follow requests."
-        ru: "Пациент не отвечает, но сканер мозга показывает, что он выполняет просьбы."
-        es: "El paciente no responde, pero el escáner muestra que sigue las instrucciones."
-      lesson: /blog/2026/theories-of-consciousness/#covert-consciousness-in-unresponsive-patients
+        en: "A patient doesn’t respond, but brain recordings show that they understand."
+        ru: "Пациент ни на что не отвечает, но записи мозга показывают, что он понимает."
+        es: "El paciente no responde, pero los registros del cerebro muestran que entiende."
+      still: true
+      match: { en: "covert consciousness", ru: "скрыт\\p{L}+ сознани\\p{L}+", es: "conciencia oculta" }
 
 - id: games
   name: { en: Games and forecasts, ru: Игры и прогнозы, es: Juegos y pronósticos }
@@ -1581,61 +1708,69 @@
     - id: nash-equilibrium
       name: { en: Nash equilibrium, ru: Равновесие Нэша, es: Equilibrio de Nash }
       line:
-        en: A state of play in which nobody gains by changing their move alone.
-        ru: "Положение, в котором никому не выгодно менять ход в одиночку."
-        es: La situación en la que a nadie le conviene cambiar de jugada solo.
-      lesson: /blog/2026/game-theory-ethics/#1-the-prisoners-dilemma
+        en: "A state of a game in which nobody gains by changing their choice alone."
+        ru: "Положение в игре, при котором никому не выгодно менять свой выбор в одиночку."
+        es: "Una situación de un juego en la que nadie gana si cambia su elección por su cuenta."
+      still: true
+      match: { en: "Nash equilibri(?:um|a)", ru: "равновеси\\p{L}+ Нэша", es: "equilibrios? de Nash" }
     - id: tit-for-tat
       name: { en: Tit for tat, ru: Око за око, es: Toma y daca }
       also: tit for tat
       line:
         en: "A strategy. Cooperate first, then repeat the other player’s last move."
-        ru: "Стратегия. Сначала сотрудничать, потом повторять последний ход другого."
+        ru: "Стратегия. Сначала сотрудничать, потом повторять последний ход партнёра."
         es: "Una estrategia. Primero cooperar y después repetir la última jugada del otro."
-      lesson: /blog/2026/game-theory-ethics/#5-which-character-is-rational
+      still: true
+      match: { en: "tit for tat", ru: "ок\\p{L}+ за око", es: "toma y daca" }
     - id: shadow-of-the-future
       name: { en: Shadow of the future, ru: Тень будущего, es: La sombra del futuro }
       also: repeated game
       line:
-        en: "If you are to meet again tomorrow, it pays to be decent today."
-        ru: "Если завтра снова встречаться, сегодня выгоднее быть порядочным."
-        es: "Si mañana hay que volver a verse, hoy conviene portarse bien."
-      lesson: /blog/2026/game-theory-ethics/#4-the-shadow-of-the-future
+        en: "How much coming meetings influence what we do today."
+        ru: "Влияние будущих встреч на то, что мы делаем сегодня."
+        es: "Cuánto influyen los encuentros por venir en lo que hacemos hoy."
+      still: true
+      match: { en: "shadow of the future", ru: "тен\\p{L}+ будущего", es: "sombra del futuro" }
     - id: stag-hunt
       name: { en: Stag hunt, ru: Охота на оленя, es: Caza del ciervo }
       line:
-        en: A game in which trust pays more and caution is safer.
-        ru: Игра, в которой доверие выгоднее, а осторожность надёжнее.
-        es: Un juego en el que confiar rinde más y desconfiar es más seguro.
-      lesson: /blog/2026/game-theory-ethics/#7-the-stag-hunt-and-the-social-contract
+        en: "A game in which working together pays most, but only if you trust the others."
+        ru: "Игра, в которой вместе выгоднее всего, но только если доверять другим."
+        es: "Un juego en el que lo mejor es actuar juntos, pero solo si se confía en los demás."
+      still: true
+      match: { en: "stag hunt", ru: "охот\\p{L}+ на оленя", es: "caza del ciervo" }
     - id: social-contract
       name: { en: Social contract, ru: Общественный договор, es: Contrato social }
       also: "Hobbes, Rousseau"
       line:
-        en: Everyone gives up a little freedom so that all can trust each other.
-        ru: "Каждый уступает немного свободы, чтобы все могли друг другу доверять."
-        es: Cada uno cede un poco de libertad para que todos puedan confiar.
-      lesson: /blog/2026/game-theory-ethics/#7-the-stag-hunt-and-the-social-contract
+        en: "The idea that power and laws rest on the agreement of people."
+        ru: "Идея, что власть и законы держатся на согласии людей."
+        es: "La idea de que el poder y las leyes se apoyan en el acuerdo de las personas."
+      still: true
+      match: { en: "social contract", ru: "общественн\\p{L}+ договор\\p{L}*", es: "contrato social" }
     - id: prediction-market
       name: { en: Prediction market, ru: Рынок предсказаний, es: Mercado de predicción }
       also: Polymarket
       line:
-        en: "People bet on what will happen, and the price becomes a probability."
-        ru: "На события делают ставки, и цена превращается в вероятность."
-        es: La gente apuesta por lo que pasará y el precio se vuelve una probabilidad.
-      lesson: /blog/2026/polymarket-accuracy/#what-a-polymarket-price-is-and-why-it-should-be-a-probability
+        en: "An exchange where people bet on future events, and the price reads as a probability."
+        ru: "Биржа, где ставят на будущие события, и цена читается как вероятность."
+        es: "Una bolsa donde se apuesta a sucesos futuros y el precio se lee como probabilidad."
+      still: true
+      match: { en: "prediction markets?", ru: "рын(?:ок|к\\p{L}+) предсказаний", es: "mercados? de predicción" }
     - id: calibration
       name: { en: Calibration, ru: Калибровка, es: Calibración }
       line:
-        en: Of the things a forecaster calls 70% likely, about 70% happen.
-        ru: Из событий, которым прогнозист дал 70 %, сбывается примерно 70 %.
-        es: De lo que alguien anuncia con un 70%, se cumple más o menos el 70%.
-      lesson: /blog/2026/polymarket-accuracy/#calibration
+        en: "Of the things a forecaster calls 70% likely, about 70% should happen."
+        ru: "Из всего, чему прогнозист дал 70 %, должно сбываться примерно 70 %."
+        es: "De todo a lo que alguien da un 70%, debería cumplirse cerca del 70%."
+      still: true
+      match: { en: "\\bcalibration\\b", ru: "калибровк\\p{L}+", es: "calibración" }
     - id: longshot-bias
-      name: { en: Favorite–longshot bias, ru: Переоценка аутсайдеров, es: Sesgo favorito-longshot }
+      name: { en: Favourite–longshot bias, ru: Переоценка аутсайдеров, es: Sesgo favorito-longshot }
       also: favorite-longshot bias
       line:
-        en: Bettors pay too much for the outsider and too little for the favorite.
-        ru: За аутсайдера игроки платят слишком много, за фаворита слишком мало.
-        es: Se paga de más por lo improbable y de menos por el favorito.
-      lesson: /blog/2026/polymarket-accuracy/#longshots-lose-favourites-earn-a-little
+        en: "Bettors pay too much for unlikely winners and too little for favourites."
+        ru: "За маловероятных победителей игроки платят слишком много, за фаворитов — слишком мало."
+        es: "Los apostadores pagan de más por los ganadores improbables y de menos por los favoritos."
+      still: true
+      match: { en: "favou?rite[–-]longshot bias|longshot bias", ru: "переоценк\\p{L}+ аутсайдеров", es: "sesgo favorito-longshot" }

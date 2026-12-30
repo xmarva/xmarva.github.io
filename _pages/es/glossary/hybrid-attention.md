@@ -37,7 +37,7 @@ last_modified_at: 2026-12-29
 
 Después de leer una novela, uno recuerda de qué trata. Si necesita las palabras exactas de una carta del capítulo cinco, tiene que volver a abrir el libro.
 
-Un modelo híbrido tiene las dos formas de recordar. La mayoría de sus capas comprime lo leído en una memoria de tamaño constante, con [atención lineal](/glossary/linear-attention/) o con [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity). Esa memoria ocupa el mismo espacio pequeño con un texto de cualquier longitud y conserva bien el sentido general, pero puede confundir las cifras de un número de teléfono. Unas pocas capas usan [la atención común](/glossary/self-attention/). Guarda cada palabra y encontrará el número, pero cuanto más largo es el texto, más memoria necesita.
+Un modelo híbrido tiene las dos formas de recordar. La mayoría de sus capas comprime lo leído en una memoria de tamaño constante, con [atención lineal](/glossary/linear-attention/) o con [Mamba](/glossary/mamba/). Esa memoria ocupa el mismo espacio pequeño con un texto de cualquier longitud y conserva bien el sentido general, pero puede confundir las cifras de un número de teléfono. Unas pocas capas usan [la atención común](/glossary/self-attention/). Guarda cada palabra y encontrará el número, pero cuanto más largo es el texto, más memoria necesita.
 
 ¿Por qué bastan unas pocas capas? Simran Arora y sus colegas compararon modelos con atención común y modelos sin ella. El 82% de la diferencia de calidad se debía a una sola cosa. A los modelos sin atención les costaba más repetir algo que ya se había mencionado en el texto. Unas pocas capas capaces de hacerlo compensan la mayor parte de la diferencia.
 

@@ -37,7 +37,7 @@ last_modified_at: 2026-12-29
 
 After reading a novel you remember what it is about. If you need the exact words of a letter in chapter five, you have to open the book again.
 
-A hybrid model has both ways of remembering. Most of its layers compress what they have read into a memory of constant size, with [linear attention](/glossary/linear-attention/) or [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity). Such a memory takes the same small space for a text of any length and keeps the general sense well, but it may mix up the digits of a phone number. A few layers use [ordinary attention](/glossary/self-attention/). It stores every word and will find the number, but the longer the text, the more memory it needs.
+A hybrid model has both ways of remembering. Most of its layers compress what they have read into a memory of constant size, with [linear attention](/glossary/linear-attention/) or [Mamba](/glossary/mamba/). Such a memory takes the same small space for a text of any length and keeps the general sense well, but it may mix up the digits of a phone number. A few layers use [ordinary attention](/glossary/self-attention/). It stores every word and will find the number, but the longer the text, the more memory it needs.
 
 Why are a few layers enough? Simran Arora and colleagues compared models with ordinary attention and models without it. It turned out that 82% of the difference in quality came from one thing. The models without attention were worse at repeating what had already been mentioned in the text. A few layers that can do this make up for most of the difference.
 

@@ -95,7 +95,7 @@ print(gpt2.tokenize(typed, split_special_tokens=True))
 
 En la primera línea, los caracteres escritos se convirtieron en la marca real de fin de texto. En la segunda se dividieron en siete trozos comunes, porque lo pedimos con `split_special_tokens=True`.
 
-La primera opción es peligrosa. Con las marcas adecuadas, un visitante puede cerrar su mensaje y abrir otro, como si lo hubiera escrito el sitio, con nuevas instrucciones para el modelo. Es una de las formas de la [inyección de prompts](/blog/2024/llms-for-those-who-missed-out/#attacks), un ataque en el que un texto ajeno le da órdenes al modelo. En tiktoken, el programa de OpenAI que corta textos en tokens, un texto con una marca así produce un error por defecto, precisamente para evitar estos ataques.
+La primera opción es peligrosa. Con las marcas adecuadas, un visitante puede cerrar su mensaje y abrir otro, como si lo hubiera escrito el sitio, con nuevas instrucciones para el modelo. Es una de las formas de la [inyección de prompts](/glossary/prompt-injection/), un ataque en el que un texto ajeno le da órdenes al modelo. En tiktoken, el programa de OpenAI que corta textos en tokens, un texto con una marca así produce un error por defecto, precisamente para evitar estos ataques.
 
 ## No ponga la misma marca dos veces
 

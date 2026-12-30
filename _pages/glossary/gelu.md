@@ -62,7 +62,7 @@ The first line is the share for each of the nine numbers, rounded to three digit
 
 ## Where the idea came from
 
-Dan Hendrycks and Kevin Gimpel proposed GELU in 2016. They started from [dropout](/blog/2026/transformers-from-scratch-02-transformer/#9-the-rest-of-a-layer), a method in which some of the numbers inside a network are replaced with zeros at random during training.
+Dan Hendrycks and Kevin Gimpel proposed GELU in 2016. They started from [dropout](/glossary/dropout/), a method in which some of the numbers inside a network are replaced with zeros at random during training.
 
 They proposed to decide at random whether to keep a number or replace it with zero, and to keep it with probability $$\Phi(x)$$. The number 1 is then kept in 84% of cases and becomes zero in the rest, which gives 0.84 on average. This average is GELU.
 

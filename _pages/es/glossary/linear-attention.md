@@ -109,4 +109,4 @@ La tercera es dejar en el modelo unas pocas capas de atención común, que lo re
 
 ## En qué se diferencia de métodos parecidos
 
-[FlashAttention](/glossary/flash-attention/) también ahorra memoria, pero calcula la atención común y compara cada palabra con todas las demás. [La ventana deslizante](/glossary/sliding-window-attention/) recuerda con exactitud las últimas palabras y no ve en absoluto las anteriores. La atención lineal conserva algo de todo el texto, pero de forma aproximada. [Mamba](/blog/2026/transformer-architectures-10-mamba/#3-selectivity) se le parece. También tiene una memoria de tamaño constante, organizada de otra manera.
+[FlashAttention](/glossary/flash-attention/) también ahorra memoria, pero calcula la atención común y compara cada palabra con todas las demás. [La ventana deslizante](/glossary/sliding-window-attention/) recuerda con exactitud las últimas palabras y no ve en absoluto las anteriores. La atención lineal conserva algo de todo el texto, pero de forma aproximada. [Mamba](/glossary/mamba/) se le parece. También tiene una memoria de tamaño constante, organizada de otra manera.

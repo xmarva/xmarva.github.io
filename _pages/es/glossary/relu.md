@@ -64,7 +64,7 @@ En 2012 Alex Krizhevsky, Ilya Sutskever y Geoffrey Hinton usaron ReLU en AlexNet
 
 Una neurona es uno de los números que hay dentro de una capa. Si es negativa en todos los ejemplos, ReLU siempre da cero, y la pendiente también es cero. A los pesos de esa neurona ya no les llega ninguna corrección. Se dice que está muerta.
 
-Suele ocurrir cuando la [tasa de aprendizaje](/blog/2026/transformers-from-scratch-06-sweeps/#3-the-learning-rate-first) es demasiado alta, es decir, cuando en un paso del entrenamiento los pesos se mueven demasiado. Comprobémoslo con una red pequeña de 128 neuronas que aprende a reconocer cifras escritas a mano.
+Suele ocurrir cuando la [tasa de aprendizaje](/glossary/learning-rate/) es demasiado alta, es decir, cuando en un paso del entrenamiento los pesos se mueven demasiado. Comprobémoslo con una red pequeña de 128 neuronas que aprende a reconocer cifras escritas a mano.
 
 ```python
 import torch

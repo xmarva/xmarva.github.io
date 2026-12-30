@@ -95,7 +95,7 @@ print(gpt2.tokenize(typed, split_special_tokens=True))
 
 In the first line the typed characters became the real mark of the end of a text. In the second they fell into seven ordinary pieces, because we asked for it with `split_special_tokens=True`.
 
-The first way is dangerous. With the right marks a visitor can close their own message and open another one, as if your site had written it, with new instructions for the model. This is one of the forms of [prompt injection](/blog/2024/llms-for-those-who-missed-out/#attacks), an attack in which someone else’s text gives orders to the model. In tiktoken, OpenAI’s program for cutting texts into tokens, a text with such a mark causes an error by default, and that is done to prevent such attacks.
+The first way is dangerous. With the right marks a visitor can close their own message and open another one, as if your site had written it, with new instructions for the model. This is one of the forms of [prompt injection](/glossary/prompt-injection/), an attack in which someone else’s text gives orders to the model. In tiktoken, OpenAI’s program for cutting texts into tokens, a text with such a mark causes an error by default, and that is done to prevent such attacks.
 
 ## Don’t put the same mark twice
 

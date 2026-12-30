@@ -131,4 +131,4 @@ Then they changed the weights in one of these networks, and the model began to a
 | Llama 2 7B | 4,096 | 11,008 | [SwiGLU](/glossary/swiglu/), three tables |
 | Qwen3 0.6B | 1,024 | 3,072 | SwiGLU, three tables |
 
-Some large models keep many feed-forward networks in one layer and send each token to only a few of them. This is called a [mixture of experts](/blog/2026/mixture-of-experts/).
+Some large models keep many feed-forward networks in one layer and send each token to only a few of them. This is called a [mixture of experts](/glossary/mixture-of-experts/).

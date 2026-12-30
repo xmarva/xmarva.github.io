@@ -133,4 +133,4 @@ Después cambiaron los pesos de una de esas redes, y el modelo empezó a respond
 | Llama 2 7B | 4096 | 11 008 | [SwiGLU](/glossary/swiglu/), tres tablas |
 | Qwen3 0.6B | 1024 | 3072 | SwiGLU, tres tablas |
 
-Algunos modelos grandes tienen muchas redes feed-forward en una capa y envían cada token solo a unas pocas. Esto se llama [mezcla de expertos](/blog/2026/mixture-of-experts/).
+Algunos modelos grandes tienen muchas redes feed-forward en una capa y envían cada token solo a unas pocas. Esto se llama [mezcla de expertos](/glossary/mixture-of-experts/).

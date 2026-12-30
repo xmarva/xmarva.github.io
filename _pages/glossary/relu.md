@@ -64,7 +64,7 @@ In 2012 Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton used ReLU in AlexNet
 
 A neuron is one of the numbers inside a layer. If it is negative on every example, ReLU always gives zero, and the slope is zero too. No correction reaches the weights of this neuron any more. It is called dead.
 
-This often happens when the [learning rate](/blog/2026/transformers-from-scratch-06-sweeps/#3-the-learning-rate-first) is too high, that is, when the weights are moved too far in one step of training. Let us check this on a small network with 128 neurons that learns to recognise handwritten digits.
+This often happens when the [learning rate](/glossary/learning-rate/) is too high, that is, when the weights are moved too far in one step of training. Let us check this on a small network with 128 neurons that learns to recognise handwritten digits.
 
 ```python
 import torch
