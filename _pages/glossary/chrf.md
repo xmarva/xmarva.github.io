@@ -7,12 +7,6 @@ aka: "chrF++, character n-gram F-score"
 seo_title: "chrF, a translation score that counts letters"
 seo_description: "chrF marks a machine translation by the pieces of words it shares with a human one. Why this suits German, Russian or Finnish, the formula and Python code."
 answer: "chrF is a score for machine translation that compares it with a human translation by letters. A program takes all the pieces from one to six letters long and looks at how many of them are the same in both texts. If the right word has the wrong ending, chrF takes away only a little, while a count by words treats it as a complete miss. This is why it is used for languages where words change a lot, for example Russian, German, Finnish or Turkish."
-draw:
-  label: "The score of a German sentence with one wrong word ending. By letters 86, by words 65."
-  rows:
-    - { name: "by letters", width: 86, text: "86" }
-    - { name: "by words", width: 65, text: "65", rest: true }
-  note: "One German sentence in which a single letter of a verb is missing. A count by letters gives it 86 points of 100, and a count by whole words 65."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "chrF and BLEU counted by hand on Russian words with different endings"
@@ -24,7 +18,7 @@ og_image_alt: "chrF, a translation score that counts letters"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/chrf.liquid %}
 
 ## Why count letters
 

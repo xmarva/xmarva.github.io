@@ -7,14 +7,6 @@ aka: "Multi-head latent attention, MLA"
 seo_title: "Multi-head latent attention (MLA), DeepSeek’s small cache"
 seo_description: "How DeepSeek stores 576 numbers per token where ordinary attention would need 32,768. Multi-head latent attention in plain words, with formulas and code."
 answer: "Latent attention stores one short vector for every token (a word or a piece of a word) and works out the keys and values of all the heads from it. This is why DeepSeek-V3, a huge model with 128 heads, needs about half the memory per token of the small Llama 3.1 8B."
-draw:
-  label: "Cache per token. DeepSeek 67B keeps 380 KiB, Llama 3.1 8B 128, DeepSeek-V3 69, MiniCPM3 4B 35."
-  rows:
-    - { name: "DeepSeek 67B", width: 100, text: "380 KiB" }
-    - { name: "Llama 3.1 8B", width: 33.7, text: "128 KiB" }
-    - { name: "DeepSeek-V3", width: 18, text: "69 KiB" }
-    - { name: "MiniCPM3 4B", width: 9.2, text: "35 KiB" }
-  note: "How much memory the model has to add for every token it reads, counted from the models’ config files. DeepSeek-V3 and MiniCPM3 use latent attention. In the other two, groups of heads share keys and values. One KiB is 1,024 bytes."
 lessons:
   - url: /blog/2026/transformer-architectures-08-kv/
     why: "Latent attention written in code, on the model MiniCPM3"
@@ -30,7 +22,7 @@ og_image_alt: "Multi-head latent attention (MLA), DeepSeek’s small cache"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/latent-attention.liquid %}
 
 ## One summary for 128 readers
 
@@ -89,7 +81,7 @@ Usually the place of a word is written into its key with [RoPE](/glossary/rope/)
 | DeepSeek-V3 | 128 | 576 | 61 |
 | MiniCPM3 4B | 40 | 288 | 62 |
 
-To get the memory for one token, multiply the number of numbers by the number of layers and by the two bytes that each number takes. For DeepSeek-V3 this is 576 × 61 × 2, about 69 KiB. The picture at the top of the page shows the same values.
+To get the memory for one token, multiply the number of numbers by the number of layers and by the two bytes that each number takes. For DeepSeek-V3 this is 576 × 61 × 2, about 69 KiB.
 
 With groups of heads in place of latent attention, DeepSeek-V3 would have to divide its 128 heads into just two groups to get by with so little memory. In the experiments of its authors, the quality with latent attention was even better than with ordinary attention, where every head has keys and values of its own.
 

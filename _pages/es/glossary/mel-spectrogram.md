@@ -7,12 +7,6 @@ aka: "Mel spectrogram, log-mel"
 seo_title: "Espectrograma mel, una imagen del sonido para una red"
 seo_description: "Un espectrograma mel convierte el sonido en una imagen, con el tiempo a lo ancho y el tono en vertical. Cómo se calcula y por qué su escala es desigual."
 answer: "Un espectrograma mel es una imagen del sonido. El tiempo va de izquierda a derecha, abajo están los sonidos graves y arriba los agudos, y el brillo muestra con qué fuerza suena cada tono en cada momento. El tono se marca como lo oye una persona, con más lugar para los sonidos graves y menos para los agudos. Los programas de reconocimiento del habla, por ejemplo Whisper, leen esta imagen en lugar del propio sonido."
-draw:
-  label: "Cuántos números describen dos segundos de sonido. 32 000 en la propia grabación, 2376 en el espectrograma mel de nuestro ejemplo."
-  rows:
-    - { name: "grabación", width: 100, text: "32 000", rest: true }
-    - { name: "imagen", width: 7, text: "2376" }
-  note: "Cuántos números describen dos segundos de sonido, en la propia grabación y en el espectrograma mel del ejemplo de abajo, con 198 momentos y 12 bandas de tonos."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Cómo el habla se vuelve una imagen y cómo la lee Whisper"
@@ -25,7 +19,7 @@ og_image_alt: "Espectrograma mel, una imagen del sonido para una red"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/mel-spectrogram.liquid %}
 
 ## Por qué no darle a la red el propio sonido
 

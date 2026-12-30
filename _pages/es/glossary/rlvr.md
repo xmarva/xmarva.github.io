@@ -7,14 +7,6 @@ aka: "Reinforcement learning with verifiable rewards, recompensas verificables"
 seo_title: "RLVR, entrenar un modelo con respuestas verificables"
 seo_description: "En RLVR un modelo de lenguaje resuelve problemas y un programa comprueba las respuestas y da la recompensa. Cómo funciona, una prueba en Python y fallos."
 answer: "RLVR es una forma de entrenar un modelo de lenguaje en la que la recompensa la da un programa. El modelo resuelve un problema, por ejemplo de matemáticas o de programación, y el programa comprueba si la respuesta es correcta. Los intentos correctos se vuelven más probables, y los incorrectos, menos. Nadie tiene que poner notas, así que puede haber millones de intentos. Así se entrenaron muchos modelos que razonan antes de contestar."
-draw:
-  label: "Con qué frecuencia el modelo eligió la forma correcta de sumar fracciones tras 0, 160, 400 y 1600 intentos. 25, 67, 92 y 99%."
-  rows:
-    - { name: "0 intentos", width: 25, text: "25%", rest: true }
-    - { name: "160 intentos", width: 67, text: "67%" }
-    - { name: "400 intentos", width: 92, text: "92%" }
-    - { name: "1600 intentos", width: 99, text: "99%" }
-  note: "Con qué frecuencia un modelo diminuto eligió, entre cuatro, la forma correcta de sumar fracciones. Nadie le dijo cuál era. Tras cada intento solo se enteraba de si la respuesta era correcta."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Qué se le enseña a un modelo de chat antes de las recompensas"
@@ -27,7 +19,7 @@ og_image_alt: "RLVR, entrenar un modelo con respuestas verificables"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/rlvr.liquid %}
 
 ## Cómo es una comprobación
 

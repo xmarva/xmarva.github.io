@@ -7,12 +7,6 @@ aka: "Procesamiento del prompt, fase de prefill"
 seo_title: "Prefill, qué hace un modelo antes de la primera palabra"
 seo_description: "El prefill es la etapa en la que un modelo de lenguaje lee toda la petición antes de escribir. Por qué es rápida y por qué hay que esperar, medido en Python."
 answer: "El prefill es la primera etapa del trabajo de un modelo de lenguaje con una petición. El modelo lee todo el prompt, el texto de la petición, y guarda los números que necesitará para la respuesta. Solo después aparece la primera palabra. Todas las palabras del prompt se procesan a la vez, así que leer es mucho más rápido que escribir. Pero cuanto más largo es el prompt, más se espera la primera palabra."
-draw:
-  label: "Tiempo de lectura de 400 tokens. Todos juntos 0,20 segundos, uno por uno 7,23 segundos."
-  rows:
-    - { name: "todos juntos", width: 3, text: "0,20 s" }
-    - { name: "uno por uno", width: 100, text: "7,23 s", rest: true }
-  note: "Cuánto tardó GPT-2, un modelo de lenguaje pequeño, en leer en una computadora normal un texto de 400 tokens, es decir, palabras y trozos de palabras. Primero todos a la vez y después uno tras otro."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Dos etapas de una petición y por qué el servidor las trata distinto"
@@ -25,7 +19,7 @@ og_image_alt: "Prefill, qué hace un modelo antes de la primera palabra"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/prefill.liquid %}
 
 ## Dos etapas de una respuesta
 

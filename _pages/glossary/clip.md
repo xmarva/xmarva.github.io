@@ -7,14 +7,6 @@ aka: "Contrastive language–image pretraining"
 seo_title: "CLIP, a model that matches pictures with words"
 seo_description: "CLIP turns pictures and texts into vectors of one space, so a photo can be compared with a caption. How it was trained, what it can do and where it is mistaken."
 answer: "CLIP is a pair of neural networks from OpenAI that can compare a picture with a text. One network turns a picture into a list of numbers, the other does the same with a text, and if the picture suits the text, the lists come out alike. So photos can be searched by a description and sorted into classes that are simply named in words. CLIP learned this in 2021 on 400 million pictures with captions from the internet."
-draw:
-  label: "Share of photos for which CLIP named the right country out of 211. At random 0.5%, from the bare name of a country 14%, from the sentence a photo i took in 15.5%, from five sentences 17.2%."
-  rows:
-    - { name: "at random", width: 3, text: "0.5%", rest: true }
-    - { name: "country name", width: 81, text: "14%" }
-    - { name: "a sentence", width: 90, text: "15.5%" }
-    - { name: "five sentences", width: 100, text: "17.2%" }
-  note: "For what share of photos CLIP named the right country out of 211. The country was written as a bare name, as the sentence “a photo i took in Italy” or as five similar sentences together. The model wasn’t trained for this task. We measured it in our lesson."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "CLIP from the inside, and an experiment with photos from 211 countries"
@@ -26,7 +18,7 @@ og_image_alt: "CLIP, a model that matches pictures with words"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/clip.liquid %}
 
 ## How it is built
 

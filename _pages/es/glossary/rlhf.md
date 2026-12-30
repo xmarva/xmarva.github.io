@@ -16,7 +16,7 @@ play:
     - El azul de 450 nm se dispersa casi seis veces más que el rojo de 700 nm.
   start: ¿Qué respuesta le gusta más? Presiónela.
   first: Ya hay una primera elección. Antes, el modelo no sabía nada de usted.
-  even: Aquí el modelo solo podía adivinar, las probabilidades eran iguales.
+  even: Aquí el modelo solo podía predecir, las probabilidades eran iguales.
   right: "El modelo lo esperaba, con una probabilidad del {n}."
   wrong: "Sorpresa. El modelo le daba a esta elección una probabilidad del {n}."
   done: El modelo está listo. De las ocho respuestas posibles, para usted elegiría esta.

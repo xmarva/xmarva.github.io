@@ -7,12 +7,6 @@ aka: "Cosine similarity, distancia del coseno"
 seo_title: "Similitud del coseno, cuánto se parecen dos textos"
 seo_description: "La similitud del coseno compara dos vectores por el ángulo entre ellos. La fórmula con un cálculo a mano, por qué no importa la longitud y qué indica un 0,8."
 answer: "La similitud del coseno es un número que muestra cuánto se parecen dos vectores, es decir, dos listas de números. En listas así se convierten los textos para buscarlos y compararlos. Un vector se puede imaginar como una flecha. Si las dos flechas apuntan en la misma dirección, el coseno es 1. Si no tienen nada en común, es 0, y si son opuestas, −1. No importa si los números son grandes o pequeños, solo la proporción entre ellos, así que una nota corta y un artículo largo sobre lo mismo resultan parecidos."
-draw:
-  label: "Coseno entre una nota corta sobre café con leche y dos textos. 1,00 con un artículo largo sobre café, 0 con un horario de trenes."
-  rows:
-    - { name: "artículo de café", width: 100, text: "1,00" }
-    - { name: "horario de trenes", width: 0, text: "0,00", rest: true }
-  note: "Cuánto se parece una nota corta sobre café con leche a un artículo largo sobre café y a un horario de trenes. Los textos se compararon por las veces que aparecen en ellos cuatro palabras."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cómo se encuentran artículos con el coseno y por qué los vectores ya hechos suelen parecerse demasiado"
@@ -24,7 +18,7 @@ og_image_alt: "Similitud del coseno, cuánto se parecen dos textos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/cosine-similarity.liquid %}
 
 ## La fórmula
 

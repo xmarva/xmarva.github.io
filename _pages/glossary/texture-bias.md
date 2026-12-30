@@ -7,13 +7,6 @@ aka: "Shape bias, cue conflict"
 seo_title: "Texture bias, why a network takes a cat for an elephant"
 seo_description: "Texture bias is the habit of neural networks to recognise things by surface, while people go by shape. The cat with elephant skin, how it is measured, code."
 answer: "Texture bias is the habit of a neural network to recognise things by their surface, by the pattern of fur, bark or scales, while people go mostly by shape. If a picture of a cat is repainted so that its skin looks like an elephant’s, a person will still say that it is a cat, and many networks will say that it is an elephant. The habit does no harm while the photos are ordinary, but the network makes mistakes when the surface changes, for example in fog or in a drawing."
-draw:
-  label: "Share of answers by shape on pictures where shape and texture disagree. People 96 percent, a very large vision transformer 87, ResNet-50 22."
-  rows:
-    - { name: "people", width: 96, text: "96%" }
-    - { name: "ViT-22B", width: 87, text: "87%", rest: true }
-    - { name: "ResNet-50", width: 22, text: "22%", rest: true }
-  note: "The share of answers by shape among all that named the shape or the texture, when the two disagreed. ResNet-50 is a common network of 2015 for recognising photos, and ViT-22B is a very large one from 2023."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "People and a network look at the same 1,280 repainted pictures"
@@ -26,7 +19,7 @@ og_image_alt: "Texture bias, why a network takes a cat for an elephant"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/texture-bias.liquid %}
 
 ## A cat with the skin of an elephant
 

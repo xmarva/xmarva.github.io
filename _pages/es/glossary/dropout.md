@@ -7,14 +7,6 @@ aka: "Abandono, regularización por dropout"
 seo_title: "Dropout, por qué se entrena con partes apagadas"
 seo_description: "El dropout pone a cero una parte de los números de una red neuronal al entrenarla, para que memorice menos. Cómo funciona, un experimento y código en Python."
 answer: "El dropout es una forma de entrenar una red neuronal, un programa que aprende con ejemplos. En cada paso, una parte de los números con los que calcula, elegida al azar, se sustituye por ceros. La red no puede confiar en ninguno en particular y tiene que repartir lo que sabe entre muchos. Así aprende menos ejemplos de memoria y suele equivocarse menos con los nuevos. Al terminar el entrenamiento, el dropout se apaga y participan todos los números."
-draw:
-  label: "Ocho números dentro de una red en tres pasos del entrenamiento con un dropout de la mitad, y en la red terminada. Al entrenar, cerca de la mitad son ceros, y en uso participan los ocho."
-  cells:
-    - { name: "paso 1", cells: ["+4", "-0", "-0", "+6", "-0", "+4", "-0", "+3"] }
-    - { name: "paso 2", cells: ["+4", "-0", "+1", "+6", "+2", "-0", "-0", "-0"] }
-    - { name: "paso 3", cells: ["+4", "-0", "+1", "+6", "-0", "-0", "-0", "-0"] }
-    - { name: "en uso", cells: ["+2", "+1", "+0,5", "+3", "+1", "+2", "+4", "+1,5"] }
-  note: "Los mismos ocho números en tres pasos del entrenamiento y en la red terminada. Al entrenar, cada uno se vuelve cero con una probabilidad de un medio, y los que quedan se duplican para que la suma sea más o menos la misma."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Cómo se nota el dropout en los errores durante el entrenamiento"
@@ -30,7 +22,7 @@ og_image_alt: "Dropout, por qué se entrena con partes apagadas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/dropout.liquid %}
 
 ## Cómo funciona
 

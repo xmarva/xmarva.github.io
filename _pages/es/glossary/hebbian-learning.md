@@ -7,14 +7,6 @@ aka: "Aprendizaje hebbiano, plasticidad sináptica"
 seo_title: "Regla de Hebb, cómo se refuerza un enlace entre neuronas"
 seo_description: "La regla de Hebb dice que el enlace entre dos células nerviosas se refuerza cuando están activas a la vez. Qué confirmaron los experimentos y un ejemplo."
 answer: "La regla de Hebb describe cómo pueden aprender las células nerviosas, llamadas también neuronas. Si una célula ayuda una y otra vez a excitar a otra, el enlace entre ellas se refuerza, y la próxima vez la primera excita a la segunda con más facilidad. Lo propuso el psicólogo Donald Hebb en 1949. Para aprender así no hace falta un maestro ni conocer la respuesta correcta, basta con que dos cosas ocurran a la vez. En el cerebro los enlaces cambian de un modo parecido, aunque las reglas reales son más complicadas."
-draw:
-  label: "Fuerza del enlace entre una campana y una célula nerviosa tras distinto número de repeticiones. Es 0,05 tras la primera; 0,43 tras 10; 0,61 tras 20 y 0,70 tras 40."
-  rows:
-    - { name: "1 vez", width: 5, text: "0,05", rest: true }
-    - { name: "10 veces", width: 43, text: "0,43", rest: true }
-    - { name: "20 veces", width: 61, text: "0,61" }
-    - { name: "40 veces", width: 70, text: "0,70" }
-  note: "La campana suena siempre junto con la comida. Las barras muestran con qué fuerza responde a la campana sola, tras ese número de repeticiones, una célula que al principio solo respondía a la comida."
 lessons:
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "Una neurona que aprende de fotografías con la regla de Hebb"
@@ -27,7 +19,7 @@ og_image_alt: "Regla de Hebb, cómo se refuerza un enlace entre neuronas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/hebbian-learning.liquid %}
 
 ## Qué propuso Hebb
 

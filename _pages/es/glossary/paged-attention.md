@@ -7,12 +7,6 @@ aka: "Paged attention, caché KV paginada"
 seo_title: "PagedAttention, cómo caben más respuestas en memoria"
 seo_description: "PagedAttention reparte la memoria de un modelo de lenguaje en páginas pequeñas a medida que crece la respuesta. Por qué cabe más gente, simulado en Python."
 answer: "PagedAttention es una forma de guardar lo que un modelo de lenguaje recuerda de los textos que escribe. Para cada texto tiene una caché, tablas de números que crecen con cada palabra. Antes se reservaba de una vez espacio para el texto más largo posible, y casi todo quedaba vacío. PagedAttention corta la memoria en páginas pequeñas y las entrega una a una a medida que el texto crece. Así caben varias veces más respuestas en la misma memoria."
-draw:
-  label: "Cuántos textos caben a la vez en la misma memoria. 19 si se reserva espacio para el más largo, 88 con páginas de 16 tokens."
-  rows:
-    - { name: "para el más largo", width: 22, text: "19", rest: true }
-    - { name: "páginas", width: 100, text: "88" }
-  note: "Cuántos textos de 50 a 800 tokens, es decir, palabras y trozos de palabras, caben en una memoria para 40 000. Primero se reservaban 2048 para cada texto, y después se entregaban páginas de 16 según hacían falta."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Cómo se corta la caché en páginas y qué se puede calcular con eso"
@@ -24,7 +18,7 @@ og_image_alt: "PagedAttention, cómo caben más respuestas en memoria"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/paged-attention.liquid %}
 
 ## Adónde va la memoria
 

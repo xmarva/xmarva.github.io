@@ -7,14 +7,6 @@ aka: "SVD, singular value decomposition"
 seo_title: "SVD, cómo descomponer una tabla de números"
 seo_description: "La descomposición en valores singulares separa una tabla de números en tablas simples, de la más importante a la menos. Con una foto comprimida en Python."
 answer: "La descomposición en valores singulares, o SVD, separa una tabla de números en una suma de tablas muy simples y las ordena por importancia. Si se conservan solo las más importantes, se obtiene una tabla casi igual que ocupa mucho menos. Así se comprimen imágenes y se encuentran parecidos ocultos en los datos. En aprendizaje automático, la misma idea de una tabla simple está detrás de LoRA, una forma barata de ajustar modelos grandes."
-draw:
-  label: "Cuánto espacio hace falta y qué tan bien se restaura la foto. 5 partes ocupan el 2% y dan un error de 20,7, 20 partes el 8% y 14,7, 50 partes el 20% y 11,2, 100 partes el 39% y 8,4."
-  rows:
-    - { name: "5 partes", width: 2, text: "2%" }
-    - { name: "20 partes", width: 8, text: "8%" }
-    - { name: "50 partes", width: 20, text: "20%" }
-    - { name: "100 partes", width: 39, text: "39%", rest: true }
-  note: "Una foto en blanco y negro es una tabla de 427 × 640 números, de 0 para el negro a 255 para el blanco. Las barras muestran qué proporción de los números originales hay que guardar. El brillo de un punto difiere del verdadero, de media, en 20,7 con 5 partes, en 11,2 con 50 y en 8,4 con 100."
 lessons:
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "Qué hace una matriz, con imágenes, y cómo sustituye LoRA una tabla grande por dos estrechas"
@@ -27,7 +19,7 @@ og_image_alt: "SVD, cómo descomponer una tabla de números"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/svd.liquid %}
 
 ## Una tabla simple
 

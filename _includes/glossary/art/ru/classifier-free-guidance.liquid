@@ -1,0 +1,43 @@
+<figure class="gl-play gl-draw gl-art">
+  <svg class="is-wide" viewBox="0 0 636 206" role="img" aria-label="Три стрелки из одной точки. Первая — шаг без запроса, вторая — шаг с запросом «кот в шляпе». Маленькая красная стрелка между их концами повторена три раза, и третья, длинная стрелка ведёт к её концу.">
+    <path d="M110 176L226 52" class="s-ink"/>
+    <path d="M220.8 53.7L226 52L224.6 57.3" class="s-ink"/>
+    <path d="M110 176L300 68" class="s-soft fat"/>
+    <path d="M294.5 68.1L300 68L297.1 72.7" class="s-soft fat"/>
+    <path d="M110 176L448 100" class="s-hot fat"/>
+    <path d="M442.7 98.5L448 100L443.9 103.6" class="s-hot fat"/>
+    <path d="M229 52L297 68" class="s-bad"/>
+    <path d="M292.9 64.3L297 68L291.7 69.5" class="s-bad"/>
+    <path d="M303 68L371 84" class="s-bad"/>
+    <path d="M366.9 80.3L371 84L365.7 85.5" class="s-bad"/>
+    <path d="M377 84L445 100" class="s-bad"/>
+    <path d="M440.9 96.3L445 100L439.7 101.5" class="s-bad"/>
+    <circle cx="110" cy="176" r="7" class="f-ink"/>
+    <text x="110" y="200" class="is-small">картинка сейчас</text>
+    <text x="216" y="54" text-anchor="end">без запроса</text>
+    <text x="304" y="48" text-anchor="start" class="t-hot">кот в шляпе</text>
+    <text x="462" y="104" text-anchor="start" class="is-strong t-hot">запрос усилен</text>
+    <text x="462" y="122" text-anchor="start" class="is-strong t-hot">в 3 раза</text>
+  </svg>
+  <svg class="is-narrow" viewBox="0 0 330 216" role="img" aria-label="Три стрелки из одной точки. Первая — шаг без запроса, вторая — шаг с запросом «кот в шляпе». Маленькая красная стрелка между их концами повторена три раза, и третья, длинная стрелка ведёт к её концу.">
+    <path d="M26 186L92 52" class="s-ink"/>
+    <path d="M87.5 55.2L92 52L92.2 57.5" class="s-ink"/>
+    <path d="M26 186L142 72" class="s-soft fat"/>
+    <path d="M136.7 73.5L142 72L140.4 77.3" class="s-soft fat"/>
+    <path d="M26 186L242 112" class="s-hot fat"/>
+    <path d="M236.6 111.1L242 112L238.3 116.1" class="s-hot fat"/>
+    <path d="M95 52L139 72" class="s-bad"/>
+    <path d="M135.7 67.6L139 72L133.5 72.4" class="s-bad"/>
+    <path d="M145 72L189 92" class="s-bad"/>
+    <path d="M185.7 87.6L189 92L183.5 92.4" class="s-bad"/>
+    <path d="M195 92L239 112" class="s-bad"/>
+    <path d="M235.7 107.6L239 112L233.5 112.4" class="s-bad"/>
+    <circle cx="26" cy="186" r="7" class="f-ink"/>
+    <text x="12" y="210" text-anchor="start" class="is-small">картинка сейчас</text>
+    <text x="82" y="38">без запроса</text>
+    <text x="146" y="48" text-anchor="start" class="t-hot">кот в шляпе</text>
+    <text x="326" y="144" text-anchor="end" class="is-strong t-hot">запрос усилен</text>
+    <text x="326" y="162" text-anchor="end" class="is-strong t-hot">в 3 раза</text>
+  </svg>
+  <figcaption>На каждом шаге сеть дважды говорит, куда изменить картинку, без запроса и с ним. Красная стрелка — разница, то, что добавляют слова «кот в шляпе». Она маленькая, поэтому шляпа может и не появиться. Генератор повторяет её три раза и уходит в эту сторону дальше. Мы проверили это на обычных числах вместо картинок. С таким усилением запрос выполнялся в 100 % случаев, а без него в 88 %, зато результаты стали больше похожи друг на друга.</figcaption>
+</figure>

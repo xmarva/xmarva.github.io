@@ -7,14 +7,6 @@ aka: "Ventral stream, vía visual ventral, la vía del «qué»"
 seo_title: "Vía ventral, cómo reconoce las cosas el cerebro"
 seo_description: "La vía ventral es el camino del cerebro por el que reconocemos lo que vemos. Sus etapas, de las líneas a los rostros, y qué comparte con las redes neuronales."
 answer: "La vía ventral es el camino del cerebro por el que reconocemos lo que tenemos delante, una taza, una palabra o el rostro de un amigo. Empieza en la parte posterior de la cabeza y va hacia delante por la cara inferior del cerebro. En el comienzo de ese camino las células responden a cosas sencillas, como una línea con cierto ángulo, y en su final, a objetos enteros y rostros, estén donde estén. Todo el recorrido dura una o dos décimas de segundo. Otro camino, la vía dorsal, ayuda a alargar la mano y tomar el objeto."
-draw:
-  label: "Áreas de la vía ventral por orden. V1 líneas, V2 textura, V4 curvas de un contorno, IT objetos enteros y rostros."
-  cells:
-    - { name: "V1", cells: ["+líneas con ángulo"] }
-    - { name: "V2", cells: ["+textura"] }
-    - { name: "V4", cells: ["+curvas del contorno"] }
-    - { name: "IT", cells: ["+objetos, rostros"] }
-  note: "A qué responden las células en las áreas de la vía ventral, de la primera (V1, en la parte posterior de la cabeza) a la última (IT, en la sien). Cada área siguiente mira un trozo mayor de la imagen."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Experimentos clásicos con la visión de gatos y monos, repetidos en una red neuronal"
@@ -28,7 +20,7 @@ og_image_alt: "Vía ventral, cómo reconoce las cosas el cerebro"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/ventral-stream.liquid %}
 
 ## De las líneas a los rostros
 

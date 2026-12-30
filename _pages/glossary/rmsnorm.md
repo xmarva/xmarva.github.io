@@ -7,13 +7,6 @@ aka: "Root mean square normalization"
 seo_title: "RMSNorm, a simpler LayerNorm in Llama and Qwen"
 seo_description: "How RMSNorm differs from LayerNorm, why a model can do without subtracting the mean, what happens in 16 bits, and a check on GPT-2 with code."
 answer: "RMSNorm brings a list of numbers inside a neural network to a standard size. Every number is divided by the same value, which shows how large the numbers in the list are. Without this the numbers grow from layer to layer until the calculation breaks down. LayerNorm, the older method, also subtracts the mean first. RMSNorm skips this step, so it is quicker to compute, and the quality of the model stays about the same. The language models Llama, Qwen, Mistral and DeepSeek use it."
-draw:
-  label: "The list 2, 4, 6, 8. After RMSNorm it is 0.37, 0.73, 1.10, 1.46. After LayerNorm it is minus 1.34, minus 0.45, 0.45, 1.34."
-  cells:
-    - { name: "list", cells: ["-2", "-4", "-6", "-8"] }
-    - { name: "RMSNorm", cells: ["+0.37", "+0.73", "+1.10", "+1.46"] }
-    - { name: "LayerNorm", cells: ["-−1.34", "-−0.45", "-0.45", "-1.34"] }
-  note: "One list of numbers after RMSNorm and after LayerNorm. RMSNorm only made the numbers smaller, and the last is still four times the first. LayerNorm also moved them, so that their mean became zero."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "RMSNorm in code and its place in Llama"
@@ -29,7 +22,7 @@ og_image_alt: "RMSNorm, a simpler LayerNorm in Llama and Qwen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/rmsnorm.liquid %}
 
 ## The formula
 

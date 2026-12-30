@@ -7,14 +7,6 @@ aka: "Recall, recall@k, sensibilidad, cobertura"
 seo_title: "Exhaustividad (recall) y recall@k, cuánto se encontró"
 seo_description: "La exhaustividad, recall, es la proporción de todo lo necesario que una búsqueda o un modelo encontró. Qué es recall@k, su diferencia con la precisión y código."
 answer: "La exhaustividad, en inglés recall, muestra qué proporción de todo lo que había que encontrar se encontró. Si hay cuatro documentos útiles sobre un viaje y la búsqueda mostró tres, la exhaustividad es del 75%. En una búsqueda suele calcularse solo con los primeros resultados, por ejemplo los cinco o los diez primeros, y se escribe recall@5 o recall@10. No dice cuánto material inútil vino junto con lo útil. Para eso está la precisión, la proporción de lo útil dentro de lo encontrado."
-draw:
-  label: "Exhaustividad entre los primeros resultados de una búsqueda de documentos para un viaje. El primero 25%, los tres primeros 50%, los cinco 75%, los diez 100%."
-  rows:
-    - { name: "primero", width: 25, text: "25%", rest: true }
-    - { name: "primeros 3", width: 50, text: "50%", rest: true }
-    - { name: "primeros 5", width: 75, text: "75%" }
-    - { name: "primeros 10", width: 100, text: "100%" }
-  note: "Qué proporción de los cuatro documentos útiles está en el primer resultado y en los tres, cinco y diez primeros. Cuanto más larga es la lista, más se encuentra, pero más hay que revisar."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "El recall@5 de dieciséis formas de buscar entre 58 mil artículos"
@@ -26,7 +18,7 @@ og_image_alt: "Exhaustividad (recall) y recall@k, cuánto se encontró"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/recall.liquid %}
 
 ## Exhaustividad y precisión
 

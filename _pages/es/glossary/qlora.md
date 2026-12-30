@@ -7,13 +7,6 @@ aka: "Quantized LoRA, ajuste fino en 4 bits"
 seo_title: "QLoRA, ajustar un modelo grande en una sola tarjeta"
 seo_description: "QLoRA comprime a 4 bits los pesos de un modelo y entrena junto a ellos un pequeño añadido. Cuánta memoria ahorra y cómo son los números de 4 bits."
 answer: "QLoRA es una forma de enseñar una tarea nueva a un modelo grande ya terminado con una sola tarjeta gráfica. Los números del propio modelo, sus pesos, se comprimen de los 16 bits habituales a 4, con lo que ocupan cuatro veces menos, y ya no se cambian. A su lado se pone un pequeño añadido con números normales, y solo se entrena ese añadido. Así se ajustó un modelo de 65 000 millones de pesos en una tarjeta con 48 GB de memoria."
-draw:
-  label: "Memoria para ajustar un modelo de 70 000 millones de pesos. Todos los pesos 847 GB, LoRA 142 GB, QLoRA 38 GB."
-  rows:
-    - { name: "todos los pesos", width: 100, text: "847 GB", rest: true }
-    - { name: "LoRA", width: 17, text: "142 GB", rest: true }
-    - { name: "QLoRA", width: 5, text: "38 GB" }
-  note: "Cuánta memoria hace falta, más o menos, para seguir entrenando un modelo de 70 000 millones de pesos. En el primer caso se cambian todos, en el segundo solo un pequeño añadido, y en el tercero además se comprime a 4 bits el propio modelo."
 lessons:
   - url: /blog/2025/adapters/
     why: "QLoRA junto a otras formas de entrenar solo una pequeña parte de un modelo"
@@ -28,7 +21,7 @@ og_image_alt: "QLoRA, ajustar un modelo grande en una sola tarjeta"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/qlora.liquid %}
 
 ## En qué se va la memoria
 

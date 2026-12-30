@@ -7,13 +7,6 @@ aka: "Bootstrap resampling, paired bootstrap test"
 seo_title: "Paired bootstrap, is one model really better"
 seo_description: "The paired bootstrap checks whether the difference between two models may be chance. How it works, how to read the interval, and an example in NumPy."
 answer: "The paired bootstrap is a way to check whether one model is really better than another or was only lucky with the questions of the test. From the test one has, a computer makes thousands of new ones by drawing questions from it at random, so that some come twice and some not at all. On each of them both models are compared. If the first one wins almost always, the difference can be trusted. If it sometimes wins and sometimes loses, the models are almost equal or there are too few questions."
-draw:
-  label: "In what share of the redrawn tests model A was better than model B. With 100 questions 64%, with 1,000 and 10,000 questions 100%."
-  rows:
-    - { name: "100 questions", width: 64, text: "64%", rest: true }
-    - { name: "1,000", width: 100, text: "100%" }
-    - { name: "10,000", width: 100, text: "100%" }
-  note: "How often model A turned out better than model B in 2,000 redrawn tests. With a hundred questions nothing can be said for certain, though A is ahead by two points."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "The bootstrap for three metrics and three translation systems"
@@ -26,7 +19,7 @@ og_image_alt: "Paired bootstrap, is one model really better"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/paired-bootstrap.liquid %}
 
 ## Why one test may not be enough
 

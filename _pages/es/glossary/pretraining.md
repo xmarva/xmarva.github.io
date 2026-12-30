@@ -7,14 +7,6 @@ aka: "Pretraining, entrenamiento previo"
 seo_title: "Preentrenamiento, cómo un modelo aprende de los textos"
 seo_description: "Qué es el preentrenamiento de un modelo de lenguaje, por qué no necesita datos etiquetados y qué viene después. Con un modelo entrenado en Python."
 answer: "El preentrenamiento es la primera etapa en la vida de un modelo de lenguaje, y la más larga. El modelo lee una cantidad enorme de texto y en cada lugar predice qué viene después. La respuesta correcta siempre está en el propio texto, así que nadie tiene que prepararla. De este modo aprende ortografía, gramática, datos y formas de razonar. Después sabe continuar cualquier texto, pero todavía no contesta preguntas como un asistente."
-draw:
-  label: "El error de un modelo pequeño que lee el manual de Python. 4,95 al principio, 1,96 tras 100 pasos, 1,26 tras 300 y 1,09 tras 1000."
-  rows:
-    - { name: "al principio", width: 100, text: "4,95", rest: true }
-    - { name: "100 pasos", width: 40, text: "1,96" }
-    - { name: "300 pasos", width: 25, text: "1,26" }
-    - { name: "1000 pasos", width: 22, text: "1,09" }
-  note: "Cómo baja el error mientras un modelo pequeño lee el manual de Python y predice el carácter siguiente. Cuanto menor es el error, más probabilidad dio el modelo al carácter que venía en realidad."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Cómo funciona el preentrenamiento de los modelos grandes y cuánto cuesta"
@@ -30,7 +22,7 @@ og_image_alt: "Preentrenamiento, cómo un modelo aprende de los textos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/pretraining.liquid %}
 
 ## Un ejercicio a partir de cualquier texto
 

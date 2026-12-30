@@ -7,14 +7,6 @@ aka: "Self-consistency, voto por mayoría"
 seo_title: "Autoconsistencia, cómo una votación mejora un modelo"
 seo_description: "Con la autoconsistencia un problema se resuelve muchas veces y se toma la respuesta más frecuente. Cuándo ayuda la votación y cuándo perjudica, en Python."
 answer: "La autoconsistencia, o self-consistency, es una forma de obtener una respuesta más fiable de un modelo de lenguaje. El mismo problema se resuelve muchas veces, cada vez de una manera algo distinta, y se toma la respuesta que más se repite. Funciona porque la respuesta correcta suele ser una sola, mientras que los errores salen distintos y rara vez coinciden. El modelo no cambia, solo se gasta más cálculo en la pregunta."
-draw:
-  label: "Con qué frecuencia la votación da la respuesta correcta si un intento acierta en el 40% de los casos y los errores son distintos. 1 intento 39%, 5 intentos 58%, 20 intentos 89%, 40 intentos 98%."
-  rows:
-    - { name: "1 intento", width: 39, text: "39%", rest: true }
-    - { name: "5 intentos", width: 58, text: "58%" }
-    - { name: "20 intentos", width: 89, text: "89%" }
-    - { name: "40 intentos", width: 98, text: "98%" }
-  note: "Con qué frecuencia una votación da la respuesta correcta cuando un solo intento acierta en el 40% de los casos y los errores se reparten entre cinco respuestas distintas. Es una simulación, con 5000 votaciones para cada número de intentos."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Un rompecabezas en el que votar entre 100 intentos dio solo un 9%, y qué ayudó más"
@@ -26,7 +18,7 @@ og_image_alt: "Autoconsistencia, cómo una votación mejora un modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/self-consistency.liquid %}
 
 ## De dónde salen soluciones distintas
 

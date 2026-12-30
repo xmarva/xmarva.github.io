@@ -7,13 +7,6 @@ aka: "Reranker model"
 seo_title: "Cross-encoder, reading a question and a text together"
 seo_description: "A cross-encoder reads a question together with a document and scores how well they match. Why it is more exact than comparing vectors and why it is slow."
 answer: "A cross-encoder is a neural network that reads a question and a document together, as one text, and gives a score of how well the document answers the question. Every word of the question can be matched with every word of the document, so such a network notices who did what to whom. But nothing can be calculated in advance. For each new question the network has to read every document again, so it is given only a few dozen of the best ones."
-draw:
-  label: "What the two kinds of networks read. A cross-encoder reads the question and the text in one run. A bi-encoder reads them in two separate runs."
-  cells:
-    - { name: "cross-encoder", cells: ["+question + text"] }
-    - { name: "bi-encoder, 1", cells: ["-question"] }
-    - { name: "bi-encoder, 2", cells: ["-text"] }
-  note: "A cross-encoder gets the question and the text in one run and can match their words. A bi-encoder reads them one at a time, and only two finished lists of numbers are compared."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How a cross-encoder works inside and what it added to a search over papers"
@@ -25,7 +18,7 @@ og_image_alt: "Cross-encoder, reading a question and a text together"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/cross-encoder.liquid %}
 
 ## Who bit whom
 

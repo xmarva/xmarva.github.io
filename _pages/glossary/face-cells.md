@@ -7,14 +7,6 @@ aka: "Face-selective neurons, face patches, fusiform face area"
 seo_title: "Face cells, neurons that respond to faces"
 seo_description: "Face cells are nerve cells that respond to faces much more strongly than to other things. How they were found, what happens without them, and a check in code."
 answer: "Face cells are nerve cells that respond to faces much more strongly than to houses, hands or cups. In monkeys and in people they are gathered in several small areas of the brain, and one of them in people is called the fusiform face area. If it is damaged, a person may stop recognising even close relatives by their faces, though they see everything else well and recognise people by voice. Something similar can be found in neural networks that were never specially taught to recognise faces."
-draw:
-  label: "Share of digits recognised by a small network. The digit 4 falls from 92 percent to 70 without its twenty units, the digit 0 stays at 97."
-  rows:
-    - { name: "4 before", width: 92, text: "92%", rest: true }
-    - { name: "4 after", width: 70, text: "70%" }
-    - { name: "0 before", width: 97, text: "97%", rest: true }
-    - { name: "0 after", width: 97, text: "97%" }
-  note: "A small network recognises handwritten digits. The bars show how well it recognises the digits 4 and 0 before and after the twenty units that answered most strongly to the digit 4 were switched off."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Units for faces in a network trained on photos, and what happens when they are switched off"
@@ -28,7 +20,7 @@ og_image_alt: "Face cells, neurons that respond to faces"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/face-cells.liquid %}
 
 ## How they were found
 

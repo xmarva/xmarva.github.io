@@ -7,12 +7,6 @@ aka: "Latent diffusion, Stable Diffusion, VAE"
 seo_title: "Difusión latente, dibujar en una imagen comprimida"
 seo_description: "La difusión latente crea una imagen a partir de ruido en una copia comprimida y la descomprime al final. Por qué usa 48 veces menos números y qué se pierde."
 answer: "La difusión latente es una forma de generar imágenes en la que el trabajo principal se hace en una copia comprimida de la imagen. Primero una red neuronal aprende a comprimir imágenes en un conjunto pequeño de números, llamado latente, es decir, oculto, y a descomprimirlas. Después otra red hace un conjunto así a partir de ruido aleatorio, quitando el ruido paso a paso. Al final se descomprime y sale una imagen. La copia comprimida tiene decenas de veces menos números que la propia imagen. Por eso Stable Diffusion, un generador de imágenes hecho así, funciona incluso en una computadora doméstica."
-draw:
-  label: "Cuántos números hay que limpiar de ruido para una imagen de 512 por 512 puntos. 786 432 si se trabaja con los puntos, 16 384 en la copia comprimida."
-  rows:
-    - { name: "completa", width: 100, text: "786 432", rest: true }
-    - { name: "latente", width: 2, text: "16 384" }
-  note: "Cuántos números hay que limpiar de ruido en cada paso para hacer una imagen de 512 × 512 puntos. En Stable Diffusion la copia comprimida es de 64 × 64 × 4."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "CLIP, la red que le indica a Stable Diffusion qué dibujar"
@@ -24,7 +18,7 @@ og_image_alt: "Difusión latente, dibujar en una imagen comprimida"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/latent-diffusion.liquid %}
 
 ## Por qué trabajar con una imagen comprimida
 

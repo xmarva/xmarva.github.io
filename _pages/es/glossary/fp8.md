@@ -7,13 +7,6 @@ aka: "Coma flotante de 8 bits, E4M3, E5M2"
 seo_title: "FP8, un número en un byte y para qué lo usa la IA"
 seo_description: "FP8 escribe un número con decimales en un solo byte. Qué admiten sus versiones E4M3 y E5M2, por qué hacen falta escalas y qué modelos se entrenaron así."
 answer: "FP8 es una forma de escribir un número con decimales en un byte, es decir, en ocho bits. En un byte caben solo 256 combinaciones, así que hay muy pocos números. Por ejemplo, de 1 a 2 hay ocho o incluso cuatro, según la versión. Todos los demás se redondean al más cercano. Para las redes neuronales resultó suficiente. En las tarjetas gráficas que lo admiten, los cálculos en FP8 van más o menos el doble de rápido que en 16 bits, y ya se entrenan modelos grandes con él."
-draw:
-  label: "Cuántos números hay de 1 a 2 en distintos formatos. E5M2 4, E4M3 8, BF16 128."
-  rows:
-    - { name: "E5M2", width: 3, text: "4" }
-    - { name: "E4M3", width: 6, text: "8" }
-    - { name: "BF16", width: 100, text: "128", rest: true }
-  note: "Cuántos números distintos hay de 1 a 2 en las dos versiones de FP8 y en el formato de 16 bits BF16."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué dan los números más cortos cuando un modelo contesta"
@@ -26,7 +19,7 @@ og_image_alt: "FP8, un número en un byte y para qué lo usa la IA"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/fp8.liquid %}
 
 ## Dos versiones de un byte
 

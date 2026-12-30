@@ -37,7 +37,7 @@ last_modified_at: 2026-12-29
 |---|---|---|
 | [CLS] | aquí empieza el texto. Cuando BERT debe juzgar el texto entero, por ejemplo, si una reseña es buena o mala, la respuesta se toma de este lugar | BERT |
 | [SEP] | aquí termina una frase o un texto | BERT |
-| [MASK] | aquí hay una palabra oculta, y el modelo debe adivinarla | BERT |
+| [MASK] | aquí hay una palabra oculta, y el modelo debe predecirla | BERT |
 | [PAD] | un lugar vacío con el que [un texto corto se completa hasta la longitud de los demás](/glossary/padding-mask/) | muchos modelos |
 | [UNK] | aquí había algo que no está en el vocabulario | BERT |
 | BOS, *beginning of sequence* | el texto empieza | Llama, DeepSeek |

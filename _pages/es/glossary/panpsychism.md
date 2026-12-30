@@ -7,13 +7,6 @@ aka: "Panpsychism, monismo russelliano, problema de la combinación"
 seo_title: "Panpsiquismo, ¿puede sentir algo la materia?"
 seo_description: "El panpsiquismo sostiene que en la propia materia hay algo parecido a la experiencia. Argumentos, por qué las piedras no sufren y la dificultad principal."
 answer: "El panpsiquismo es la idea de que algo parecido a la experiencia está ya en la propia materia, hasta en sus partes más pequeñas. No dice que las piedras piensen ni que un electrón se aburra. Dice que la conciencia no surge de repente de algo que no la tiene en absoluto, y que en todas partes hay ya una forma muy simple de ella. Suena extraño, pero lo defienden filósofos serios, porque las otras respuestas también tienen dificultades. La dificultad principal del panpsiquismo es explicar cómo muchas experiencias diminutas forman la experiencia de una sola persona."
-draw:
-  label: "Proporción de filósofos que eligieron el panpsiquismo en 2020, 8 por ciento, junto al funcionalismo, 33, y el dualismo, 22."
-  rows:
-    - { name: "funcionalismo", width: 100, text: "33%", rest: true }
-    - { name: "dualismo", width: 67, text: "22%", rest: true }
-    - { name: "panpsiquismo", width: 24, text: "8%" }
-  note: "Respuestas de filósofos profesionales a la pregunta de qué es la conciencia, de la encuesta PhilPapers de 2020. El panpsiquismo lo elige una parte pequeña pero notable."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Los argumentos a favor del panpsiquismo y su relación con la física según Russell"
@@ -28,7 +21,7 @@ og_image_alt: "Panpsiquismo, ¿puede sentir algo la materia?"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/panpsychism.liquid %}
 
 ## Cómo se llega al panpsiquismo
 
@@ -54,4 +47,4 @@ Se llama *problema de la combinación*. Mi cerebro está hecho de un número eno
 
 A veces se llama panpsiquismo a la [teoría de la información integrada](/glossary/integrated-information/), porque admite una conciencia pequeña incluso en sistemas muy simples. Pero pone una condición, que las partes influyan unas en otras, y según esa regla un montón de arena, como conjunto, no siente nada.
 
-El [dualismo](/glossary/dualism/), la idea de que la mente no se reduce al cuerpo, también considera la experiencia una propiedad básica del mundo, pero suele relacionarla solo con cosas complejas como un cerebro.
+El [dualismo](/glossary/dualism/), la idea de que la mente no se reduce al cuerpo, también considera la experiencia una propiedad básica del mundo, pero suele relacionarla solo con cosas complejas como un cerebro. Tiene más partidarios. En la encuesta PhilPapers de 2020, a la pregunta de qué es la conciencia, el 22% de los filósofos eligió el dualismo y el 8% el panpsiquismo.

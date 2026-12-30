@@ -7,13 +7,6 @@ aka: "Speculative sampling, assisted generation"
 seo_title: "Speculative decoding, faster text from the same model"
 seo_description: "In speculative decoding a draft is written cheaply and the large model checks it at once. Why the text stays the same, with a working example in Python."
 answer: "Speculative decoding makes a language model write faster without making its text worse. Usually a large model has to run once for every new word. Here several words are first suggested in some cheap way, for example by a small model, and the large one checks them all in a single run. The words it would have chosen itself stay, and everything after the first mistake is thrown away. In practice this often gives an answer two or three times sooner."
-draw:
-  label: "How many runs of the model 60 tokens took. 60 without a draft, 27 with a draft for a manual and 38 for a story."
-  rows:
-    - { name: "without a draft", width: 100, text: "60", rest: true }
-    - { name: "manual", width: 45, text: "27" }
-    - { name: "story", width: 63, text: "38" }
-  note: "How many times GPT-2 had to run to write 60 tokens, that is, words and pieces of words. The manual and the story were continued with a draft, and the text came out exactly the same as without one."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Where the speed comes from and who writes the drafts"
@@ -26,7 +19,7 @@ og_image_alt: "Speculative decoding, faster text from the same model"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/speculative-decoding.liquid %}
 
 ## Why there is something to save
 

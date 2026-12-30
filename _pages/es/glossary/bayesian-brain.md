@@ -7,13 +7,6 @@ aka: "Bayesian brain, hipótesis del cerebro bayesiano"
 seo_title: "Cerebro bayesiano, por qué vemos lo que esperamos"
 seo_description: "El cerebro bayesiano es la idea de que percibir une lo que dicen los sentidos con lo que esperábamos. Cómo se unen, qué muestran los experimentos y código."
 answer: "El cerebro bayesiano es la idea de que vemos el mundo uniendo dos cosas, lo que informan los sentidos y lo que esperábamos ver. Si la imagen es clara, nos fiamos de los ojos. Si está oscuro o hay niebla, se impone lo esperado, y entonces es fácil tomar un abrigo en una silla por una persona. La idea lleva el nombre de Thomas Bayes, un matemático del siglo XVIII cuya regla muestra cómo unir las dos cosas correctamente. En muchos experimentos las personas se comportan de forma cercana a esa regla, aunque no en todos."
-draw:
-  label: "Cuánto conviene fiarse de los ojos según la luz. De día 94 por ciento, al anochecer 50, a oscuras 10."
-  rows:
-    - { name: "de día", width: 94, text: "94%" }
-    - { name: "al anochecer", width: 50, text: "50%" }
-    - { name: "a oscuras", width: 10, text: "10%", rest: true }
-  note: "Cuánto se fía de sus ojos un observador imaginario que sigue la regla de Bayes cuando calcula la altura de un escalón. El resto corresponde a lo que sabe de los escalones en general. Los números son del programa de abajo."
 lessons:
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
     why: "Siete experimentos e ilusiones explicados por una sola regla"
@@ -27,7 +20,7 @@ og_image_alt: "Cerebro bayesiano, por qué vemos lo que esperamos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/bayesian-brain.liquid %}
 
 ## Un escalón en la oscuridad
 

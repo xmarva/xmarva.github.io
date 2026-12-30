@@ -7,12 +7,6 @@ aka: "Jailbreak de un modelo de lenguaje, evasión de restricciones"
 seo_title: "Jailbreak de IA, cómo un chatbot rompe sus reglas"
 seo_description: "Un jailbreak es una petición que hace que un modelo de lenguaje rompa sus propias reglas. Por qué funciona, cómo se protegen los modelos y cuánto ayuda."
 answer: "Un jailbreak es una petición escrita para que un modelo de lenguaje dé una respuesta que se le enseñó a rechazar. Por ejemplo, un chatbot no explica cómo hacer una sustancia peligrosa, pero alguien envuelve la pregunta en un cuento y el bot se deja convencer. La palabra viene de los teléfonos, donde un jailbreak quita los límites puestos por el fabricante. Las empresas prueban sus modelos con estas peticiones y les añaden protección, pero nunca es completa."
-draw:
-  label: "Proporción de jailbreaks con éxito entre 10 000 de prueba. Un 86% sin protección adicional y un 4,4% con programas que revisan."
-  rows:
-    - { name: "sin protección", width: 86, text: "86%", rest: true }
-    - { name: "con protección", width: 4.4, text: "4,4%" }
-  note: "Qué proporción de 10 000 jailbreaks de prueba obtuvo una respuesta prohibida del modelo Claude 3.5 Sonnet de Anthropic, sin protección adicional y con programas que revisan la pregunta y la respuesta."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Qué ataques a los modelos de lenguaje existen y en qué se diferencian"
@@ -26,7 +20,7 @@ og_image_alt: "Jailbreak de IA, cómo un chatbot rompe sus reglas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/jailbreak.liquid %}
 
 ## De dónde salen las reglas
 

@@ -7,12 +7,6 @@ aka: "Reliability of forecasts, well-calibrated probabilities"
 seo_title: "Calibration, when 70 percent really means 70"
 seo_description: "A forecaster is calibrated if out of everything they call 70% likely about 70% happens. How to check it, a Python example, and why neural networks are too sure."
 answer: "Calibration is the agreement between how sure a forecaster is and how often they turn out to be right. If you take all the days for which the weather service promised rain with a chance of 70%, it should rain on about 70% of them. If it rains on 50%, the forecaster is too sure. If on 90%, too cautious. Calibration can’t be checked by a single forecast, you need dozens or hundreds of them. People, prediction markets and neural networks are checked in this way."
-draw:
-  label: "Two forecasters say 90 percent. For the careful one it happens in 90 percent of cases, for the one who is too sure in 70 percent."
-  rows:
-    - { name: "careful", width: 90, text: "90%" }
-    - { name: "too sure", width: 70, text: "70%", rest: true }
-  note: "Both forecasters say “90%”. The bars show how often it rained on such days. The careful one can be taken at their word, and the other’s 90% really means 70%. The numbers are from the program below."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "How the calibration of Polymarket was measured on thousands of markets"
@@ -25,7 +19,7 @@ og_image_alt: "Calibration, when 70 percent really means 70"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/calibration.liquid %}
 
 ## How to check it
 

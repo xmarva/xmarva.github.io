@@ -7,13 +7,6 @@ aka: "Hybrid search, reciprocal rank fusion, RRF"
 seo_title: "Búsqueda híbrida, por palabras y por significado"
 seo_description: "La búsqueda híbrida une la búsqueda por palabras y la búsqueda por significado. Qué se le escapa a cada una y cómo la fórmula RRF junta las dos listas."
 answer: "La búsqueda híbrida busca documentos de dos maneras a la vez y une los resultados. Una busca las mismas palabras que hay en la pregunta. La otra compara el significado y puede hallar un texto donde lo mismo está dicho de otra forma. La primera es fuerte en nombres y números exactos, y la segunda, en paráfrasis. Juntas encuentran por lo general el documento adecuado más a menudo que cada una por separado, y por eso la búsqueda para modelos de lenguaje suele construirse de este modo."
-draw:
-  label: "Con qué frecuencia el artículo adecuado estaba entre los cinco primeros. Palabras 45%, significado 51%, ambas 56%."
-  rows:
-    - { name: "palabras", width: 80, text: "45%", rest: true }
-    - { name: "significado", width: 91, text: "51%", rest: true }
-    - { name: "ambas", width: 100, text: "56%" }
-  note: "Con qué frecuencia el artículo adecuado quedó entre los cinco primeros resultados en nuestra lección. Se hicieron 593 preguntas y se buscó en 57 986 artículos. Las palabras se buscaron con la fórmula BM25, y el significado lo comparó una red pequeña entrenada con artículos así."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cómo se construyó y se midió una búsqueda híbrida en 57 986 artículos"
@@ -25,7 +18,7 @@ og_image_alt: "Búsqueda híbrida, por palabras y por significado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/hybrid-search.liquid %}
 
 ## Qué se le escapa a cada una
 
@@ -103,7 +96,7 @@ Las preguntas eran «E-4012, ¿es peligroso?», «El tambor huele», «La pantal
 
 El programa no cuenta palabras auxiliares como *the* («el» o «la») e *is* («es» o «está»). «La pantalla está negra» no tiene ninguna otra palabra en común con la nota «El visor queda oscuro si el cable está suelto», y ahí solo ayudó el significado. Lo mismo pasó con «Salta y tiembla» y la nota «La máquina vibra si el suelo no está nivelado». La búsqueda híbrida puso la nota correcta en primer lugar en los cuatro casos.
 
-No siempre es así. Si una de las dos maneras falla mucho, el buen resultado puede bajar un poco tras la unión. Pero en promedio, con muchas preguntas, se gana, como muestra la figura de arriba.
+No siempre es así. Si una de las dos maneras falla mucho, el buen resultado puede bajar un poco tras la unión. Pero en promedio, con muchas preguntas, se gana, como muestran los números que están bajo el dibujo del comienzo.
 
 ## Cuándo conviene
 

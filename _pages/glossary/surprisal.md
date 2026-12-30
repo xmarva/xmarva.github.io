@@ -7,13 +7,6 @@ aka: "Self-information, information content, surprise in bits"
 seo_title: "Surprisal, how to measure surprise in bits"
 seo_description: "Surprisal turns the probability of an event into a number. The rarer the event, the larger it is. The formula, bread with socks in GPT-2 and reading time."
 answer: "Surprisal is a number that shows how unexpected an event was. If something was almost certain to happen, it is close to zero, and the rarer the event, the larger it is. It is usually measured in bits. One bit is the surprise of heads in a coin toss, and ten bits is an event that happens about once in a thousand times. The number depends on who makes the forecast. What is news to a stranger may be no surprise at all to those who live there."
-draw:
-  label: "Surprisal of the last word for the model GPT-2. Bread with butter 4.3 bits, with honey 9.7, with socks 13.9."
-  rows:
-    - { name: "with butter", width: 31, text: "4.3 bits", rest: true }
-    - { name: "with honey", width: 70, text: "9.7 bits" }
-    - { name: "with socks", width: 100, text: "13.9 bits" }
-  note: "How surprised the language model GPT-2 was by the last word of the sentence “In the kitchen he spread the warm bread with…”. The more bits, the more unexpected the word."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "Why Friston thinks that living things avoid surprise"
@@ -27,7 +20,7 @@ og_image_alt: "Surprisal, how to measure surprise in bits"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/surprisal.liquid %}
 
 ## From probability to bits
 

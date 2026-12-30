@@ -7,13 +7,6 @@ aka: "Gradient norm clipping"
 seo_title: "Gradient clipping, a limit on the steps of training"
 seo_description: "Gradient clipping shortens a correction that has become too large, so that one bad batch doesn’t ruin a neural network. The formula, an experiment and Python."
 answer: "Gradient clipping is a limit on the size of the correction that a neural network, a program that learns from examples, gets in one step of training. A correction larger than the limit is made shorter, but its direction stays the same. It is done because now and then the network meets a strange or spoiled portion of examples, gets a huge correction and can lose in one step what it learned over many."
-draw:
-  label: "Right answers after one spoiled portion of examples. 92% before it, 12% after it without a limit, 89% after it with a limit."
-  rows:
-    - { name: "before", width: 92, text: "92%", rest: true }
-    - { name: "after, no limit", width: 12, text: "12%" }
-    - { name: "after, with a limit", width: 89, text: "89%" }
-  note: "One portion of examples was spoiled on purpose. The share of right answers of the network is shown before that portion and right after it, without a limit and with one."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Gradient clipping in the training loop of a translator"
@@ -28,7 +21,7 @@ og_image_alt: "Gradient clipping, a limit on the steps of training"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/gradient-clipping.liquid %}
 
 ## The formula
 

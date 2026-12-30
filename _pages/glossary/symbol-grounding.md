@@ -7,13 +7,6 @@ aka: "Symbol grounding problem, Harnad’s problem"
 seo_title: "Symbol grounding, where words get their meaning"
 seo_description: "The symbol grounding problem asks how a word can mean something if it is explained only by other words. The dictionary example, language models and Python code."
 answer: "Symbol grounding is the question of how words get their meaning. A dictionary explains each word by other words, and those by others again. A person who knew none of them could turn its pages forever and never learn what a horse is. So at least some words must be tied to something besides words, to what we see, touch and do. The question is asked about language models too, since many of them learn only from text."
-draw:
-  label: "How many of the 11 words of a small dictionary become clear. 0 with nothing shown, 2 after one word is shown in life, all 11 after three words."
-  rows:
-    - { name: "nothing shown", width: 1, text: "0 of 11", rest: true }
-    - { name: "1 word shown", width: 18, text: "2 of 11", rest: true }
-    - { name: "3 words shown", width: 100, text: "11 of 11" }
-  note: "In a small dictionary of 11 words each word is explained by the others. The bars show how many of them can be understood if the meaning of none, one or three words has been shown in life."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "Whether a model that has never seen colours knows that teal lies between green and blue"
@@ -27,7 +20,7 @@ og_image_alt: "Symbol grounding, where words get their meaning"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/symbol-grounding.liquid %}
 
 ## A dictionary that leads in a circle
 

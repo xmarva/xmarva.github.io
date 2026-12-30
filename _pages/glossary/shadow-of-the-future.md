@@ -7,13 +7,6 @@ aka: "Discount parameter, repeated games"
 seo_title: "Shadow of the future, why we keep our word"
 seo_description: "The shadow of the future is how much coming meetings influence what we do today. When honesty begins to pay, a small calculation, and a truce in the trenches."
 answer: "The shadow of the future is the influence of coming meetings on what we do today. It is easier to cheat a person you will never see again than a neighbour, because the neighbour will remember. The more likely the next meeting is, the more a betrayal costs, and at some point it becomes more profitable to be honest even for someone who thinks only of themselves. Robert Axelrod brought the expression into use in the 1980s, when he was studying how people come to cooperate without a boss or a judge."
-draw:
-  label: "Points earned over the whole acquaintance if the next meeting comes with a probability of 90 percent. Honest 30, betraying every other time 26.3, always betraying 14."
-  rows:
-    - { name: "always honest", width: 100, text: "30" }
-    - { name: "by turns", width: 88, text: "26.3", rest: true }
-    - { name: "always betrays", width: 47, text: "14", rest: true }
-  note: "How many points a player earns on average during the whole acquaintance if after each meeting there is another one with a probability of 90%. The partner answers betrayal with betrayal."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Hume’s farmers, the trenches of the First World War, and why repetition only makes cooperation possible"
@@ -27,7 +20,7 @@ og_image_alt: "Shadow of the future, why we keep our word"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/shadow-of-the-future.liquid %}
 
 ## Two farmers
 

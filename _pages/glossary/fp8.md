@@ -7,13 +7,6 @@ aka: "8-bit floating point, E4M3, E5M2"
 seo_title: "FP8, a number in one byte and how AI models use it"
 seo_description: "FP8 writes a fractional number in a single byte. What its versions E4M3 and E5M2 can hold, why scales are needed and which models were trained in it."
 answer: "FP8 is a way of writing a fractional number in one byte, that is, in eight bits. Only 256 combinations fit into a byte, so there are very few numbers. From 1 up to 2, for example, there are eight or even four of them, depending on the version. All others are rounded to the nearest one. For neural networks this turned out to be enough. On graphics cards that support FP8 calculations go about twice as fast as in 16 bits, and large models are already trained in it."
-draw:
-  label: "How many numbers different formats have from 1 up to 2. E5M2 4, E4M3 8, BF16 128."
-  rows:
-    - { name: "E5M2", width: 3, text: "4" }
-    - { name: "E4M3", width: 6, text: "8" }
-    - { name: "BF16", width: 100, text: "128", rest: true }
-  note: "How many different numbers there are from 1 up to 2 in the two versions of FP8 and in the 16-bit format BF16."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "What fewer bytes per number give when a model answers"
@@ -26,7 +19,7 @@ og_image_alt: "FP8, a number in one byte and how AI models use it"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/fp8.liquid %}
 
 ## Two versions of one byte
 

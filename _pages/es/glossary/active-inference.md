@@ -7,12 +7,6 @@ aka: "Active inference, energía libre esperada"
 seo_title: "Inferencia activa, actuar para que se cumpla lo esperado"
 seo_description: "La inferencia activa dice que actuamos para que se cumpla lo que esperamos. Un ejemplo con una lagartija, la curiosidad y en qué difiere de las recompensas."
 answer: "La inferencia activa es la idea de Karl Friston sobre por qué actuamos. Cuando el mundo no coincide con lo esperado, se pueden hacer dos cosas, corregir la expectativa o cambiar el mundo para que se cumpla. Lo segundo es la inferencia activa. Una lagartija «espera» sentir calor y por eso se arrastra hasta el sol. En esta teoría no hay una recompensa aparte. Un objetivo se describe como un pronóstico que el ser vivo intenta cumplir con sus propias acciones."
-draw:
-  label: "Qué temperatura sienten al final dos lagartijas. La que solo mira se queda en 23 grados, la que puede moverse llega a 38."
-  rows:
-    - { name: "solo mira", width: 61, text: "23°", rest: true }
-    - { name: "se mueve", width: 100, text: "38°" }
-  note: "Las dos lagartijas del programa esperan 38 grados y están a la sombra, donde hay 23. Una solo puede cambiar lo que espera. La otra se arrastra hacia el sol hasta que se cumple lo esperado."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "Cómo elige un ser vivo entre buscar comida y buscar información"
@@ -25,7 +19,7 @@ og_image_alt: "Inferencia activa, actuar para que se cumpla lo esperado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/active-inference.liquid %}
 
 ## Dos lagartijas
 

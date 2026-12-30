@@ -7,13 +7,6 @@ aka: "Gradient clipping"
 seo_title: "Recorte del gradiente, un límite para cada paso"
 seo_description: "El recorte del gradiente acorta una corrección demasiado grande para que un mal grupo de datos no arruine una red neuronal. Fórmula, experimento y Python."
 answer: "El recorte del gradiente es un límite al tamaño de la corrección que una red neuronal, un programa que aprende con ejemplos, recibe en un paso del entrenamiento. Si la corrección supera ese límite, se acorta, pero su dirección no cambia. Se hace porque de vez en cuando la red se encuentra con un grupo de ejemplos raro o dañado, recibe una corrección enorme y puede perder en un solo paso lo que aprendió en muchos."
-draw:
-  label: "Respuestas correctas tras un grupo de ejemplos dañado. 92% antes, 12% después sin límite, 89% después con límite."
-  rows:
-    - { name: "antes", width: 92, text: "92%", rest: true }
-    - { name: "después, sin límite", width: 12, text: "12%" }
-    - { name: "después, con límite", width: 89, text: "89%" }
-  note: "Un grupo de ejemplos se dañó a propósito. Se muestra la proporción de respuestas correctas de la red antes de ese grupo y justo después, sin límite y con él."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "El recorte del gradiente en el entrenamiento de un traductor"
@@ -28,7 +21,7 @@ og_image_alt: "Recorte del gradiente, un límite para cada paso"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/gradient-clipping.liquid %}
 
 ## La fórmula
 

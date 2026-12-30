@@ -7,13 +7,6 @@ aka: "IIT, Φ, phi, integrated information"
 seo_title: "Integrated information theory, consciousness and phi"
 seo_description: "Integrated information theory says a system is conscious as far as its parts act as one whole. What Φ measures, a small example in Python, and the dispute."
 answer: "Integrated information theory links consciousness with how strongly the parts of a system act as a whole. If a system can be cut into two halves and nothing changes, it has no consciousness of its own. If any cut destroys something, there is consciousness, and the more is lost, the more of it there is. This amount is denoted by the Greek letter Φ, “phi”. The theory was proposed by the neuroscientist Giulio Tononi in 2004. It has loyal supporters and equally determined opponents, because some of its conclusions are very strange."
-draw:
-  label: "How many signals are lost at the weakest cut in three systems of three lamps. In a chain 0, in a ring 1, if all are linked with all 2."
-  rows:
-    - { name: "a chain", width: 3, text: "0", rest: true }
-    - { name: "a ring", width: 50, text: "1" }
-    - { name: "all with all", width: 100, text: "2" }
-  note: "Three lamps send signals to one another. How many signals are lost if the system is cut at its weakest place. This is a simplified calculation, the real Φ is worked out in a much more complicated way."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The predictions of the theory, how they were tested, and the letter of 124 scientists"
@@ -29,7 +22,7 @@ og_image_alt: "Integrated information theory, consciousness and phi"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/integrated-information.liquid %}
 
 ## Why a camera doesn’t see
 

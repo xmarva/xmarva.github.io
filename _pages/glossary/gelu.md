@@ -7,13 +7,6 @@ aka: "Gaussian error linear unit"
 seo_title: "GELU, the smooth activation function of BERT and GPT-2"
 seo_description: "How GELU works, how it differs from ReLU, why it has three versions, and what happens to GPT-2 if its curve is replaced with a similar one. With code."
 answer: "GELU is an activation function, a curve through which a neural network passes every number between two layers. Without such a curve two layers in a row could do no more than one. Large positive numbers go through GELU almost unchanged, large negative ones become almost zero, and near zero the curve bends smoothly. The language models BERT and GPT-2 use it, and so do many models that work with images and sound."
-draw:
-  label: "Four numbers after ReLU and after GELU. Minus 3 becomes 0 and minus 0.004, minus 1 becomes 0 and minus 0.16, 1 becomes 1 and 0.84, 3 becomes 3 and 2.996."
-  cells:
-    - { name: "before", cells: ["-−3", "-−1", "-1", "-3"] }
-    - { name: "ReLU", cells: ["-0", "-0", "+1", "+3"] }
-    - { name: "GELU", cells: ["-−0.004", "+−0.16", "+0.84", "+2.996"] }
-  note: "Four numbers before the curve, after ReLU and after GELU. ReLU, the simpler function, makes every negative number zero. GELU turned −1 into −0.16, so a part of it got through. Filled cells show where a noticeable part of the number got through."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "Where GELU stands in BERT"
@@ -29,7 +22,7 @@ og_image_alt: "GELU, the smooth activation function of BERT and GPT-2"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/gelu.liquid %}
 
 ## The formula
 

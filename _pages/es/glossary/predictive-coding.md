@@ -7,14 +7,6 @@ aka: "Predictive coding, procesamiento predictivo"
 seo_title: "Codificación predictiva, el cerebro avisa de lo inesperado"
 seo_description: "La codificación predictiva es la idea de que el cerebro calcula lo que vendrá y transmite solo los errores. Un ejemplo con notas y qué muestran las pruebas."
 answer: "La codificación predictiva es la idea de que el cerebro calcula por adelantado qué señales le van a llegar. Las áreas que procesan lo más complejo envían un pronóstico a las que reciben las señales, y estas devuelven solo lo que no coincidió con él, el error. Si todo va como se esperaba, casi no hay nada que transmitir. Por eso dejamos de notar el zumbido del refrigerador y notamos enseguida cuando se apaga. La idea es popular y explica muchas cosas, pero no está demostrado que todo el cerebro funcione así."
-draw:
-  label: "Tamaño del error transmitido en cuatro notas. La primera nota 110 hercios, la tercera, igual, 28, la séptima, igual, 2, y una nota distinta 219."
-  rows:
-    - { name: "1.ª nota", width: 50, text: "110" }
-    - { name: "3.ª, igual", width: 13, text: "28", rest: true }
-    - { name: "7.ª, igual", width: 1, text: "2", rest: true }
-    - { name: "otra nota", width: 100, text: "219" }
-  note: "Cuánto se apartó el pronóstico de la nota que sonó, en hercios, es decir, en vibraciones por segundo. Mientras la nota se repite, el error se apaga. Una nota inesperada lo vuelve a hacer grande."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "Cómo se relaciona esta idea con el principio de energía libre y un ejemplo con cálculos"
@@ -27,7 +19,7 @@ og_image_alt: "Codificación predictiva, el cerebro avisa de lo inesperado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/predictive-coding.liquid %}
 
 ## Una nota que se repite
 

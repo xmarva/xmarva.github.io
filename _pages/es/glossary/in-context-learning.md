@@ -7,14 +7,6 @@ aka: "In-context learning, few-shot"
 seo_title: "Aprendizaje en contexto, una tarea a partir de ejemplos"
 seo_description: "Con el aprendizaje en contexto un modelo entiende una tarea por los ejemplos del prompt, sin entrenarse. Una prueba en GPT-2 con código y consejos."
 answer: "El aprendizaje en contexto, o in-context learning, es la capacidad de un modelo de lenguaje de entender una tarea nueva por los ejemplos que se dan en el propio prompt, el texto de la petición. Nadie vuelve a entrenar el modelo, y sus pesos, los números que aprendió antes, no cambian. Ve unos cuantos pares de pregunta y respuesta y continúa de la misma forma. Cuando la conversación termina, lo aprendido de los ejemplos se pierde."
-draw:
-  label: "Respuestas correctas de GPT-2 sobre las capitales de 20 países. Sin ejemplos 0, con un ejemplo 18, con ocho 13."
-  rows:
-    - { name: "sin ejemplos", width: 0, text: "0 de 20", rest: true }
-    - { name: "1 ejemplo", width: 90, text: "18 de 20" }
-    - { name: "2 ejemplos", width: 85, text: "17 de 20" }
-    - { name: "8 ejemplos", width: 65, text: "13 de 20" }
-  note: "Para cuántos países de 20 el pequeño modelo de lenguaje GPT-2 nombró la capital. En la primera fila el prompt contenía solo el nombre del país. En las demás había antes uno, dos u ocho ejemplos como <em>France: Paris</em>."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "Cómo tres modelos GPT seguidos aprendieron a trabajar con ejemplos"
@@ -27,7 +19,7 @@ og_image_alt: "Aprendizaje en contexto, una tarea a partir de ejemplos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/in-context-learning.liquid %}
 
 ## Una tarea sin explicación
 

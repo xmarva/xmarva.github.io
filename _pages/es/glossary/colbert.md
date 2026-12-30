@@ -7,14 +7,6 @@ aka: "Interacción tardía, late interaction, MaxSim"
 seo_title: "ColBERT, una búsqueda con un vector por palabra"
 seo_description: "ColBERT guarda un vector para cada palabra de un documento y busca pareja a cada palabra de la pregunta. Cómo se calcula MaxSim y cuánta memoria cuesta."
 answer: "ColBERT es una forma de búsqueda por significado en la que cada palabra de un documento recibe su propio vector, una lista de números. Lo habitual es un solo vector para todo el texto. Al llegar una pregunta, para cada palabra suya se halla la más parecida del documento, y esos parecidos se suman. Así la búsqueda ve detalles que se pierden en un único vector común, y los vectores de los documentos se pueden seguir calculando de antemano, antes de cualquier pregunta. El precio es la memoria, porque hay cien veces más vectores."
-draw:
-  label: "Parejas que las palabras de la pregunta vuelos baratos a Roma hallaron en el texto Precios bajos en boletos de avión a Roma. cheap y Low, 0,63; flights y plane, 0,76; to y to, 0,93; Rome y Rome, 0,98."
-  rows:
-    - { name: "cheap → Low", width: 63, text: "0,63", rest: true }
-    - { name: "flights → plane", width: 76, text: "0,76" }
-    - { name: "to → to", width: 93, text: "0,93", rest: true }
-    - { name: "Rome → Rome", width: 98, text: "0,98" }
-  note: "Qué palabras del texto «Low prices on plane tickets to Rome» («Precios bajos en boletos de avión a Roma») resultaron más parecidas a las de la pregunta «cheap flights to Rome» («vuelos baratos a Roma»). La suma de los cuatro números es la nota del texto, 3,31 (los números de la figura están redondeados)."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cómo busca ColBERT entre 58 000 artículos y cuánta memoria necesita"
@@ -27,7 +19,7 @@ og_image_alt: "ColBERT, una búsqueda con un vector por palabra"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/colbert.liquid %}
 
 ## Cómo se calcula la nota
 

@@ -7,14 +7,6 @@ aka: "Contrastive language–image pretraining"
 seo_title: "CLIP, un modelo que relaciona imágenes con palabras"
 seo_description: "CLIP convierte imágenes y textos en vectores de un mismo espacio, y así una foto se compara con una frase. Cómo se entrenó, qué sabe hacer y dónde se equivoca."
 answer: "CLIP es un par de redes neuronales de OpenAI que saben comparar una imagen con un texto. Una red convierte la imagen en una lista de números, la otra hace lo mismo con el texto, y si la imagen encaja con el texto, las listas salen parecidas. Por eso se pueden buscar fotos por su descripción y repartirlas en clases con solo escribir el nombre de cada clase. CLIP lo aprendió en 2021 con 400 millones de imágenes con sus textos, tomadas de internet."
-draw:
-  label: "Proporción de fotos en las que CLIP dijo el país correcto entre 211. Al azar 0,5%, con el nombre del país 14%, con la frase «una foto que hice en…», 15,5%; con cinco frases, 17,2%."
-  rows:
-    - { name: "al azar", width: 3, text: "0,5%", rest: true }
-    - { name: "nombre del país", width: 81, text: "14%" }
-    - { name: "una frase", width: 90, text: "15,5%" }
-    - { name: "cinco frases", width: 100, text: "17,2%" }
-  note: "En qué proporción de fotos CLIP dijo bien el país, uno entre 211. El país se escribió con su nombre solo, con la frase «una foto que hice en Italia» o con cinco frases parecidas a la vez. El modelo no se entrenó para esta tarea. Lo medimos en nuestra lección."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "CLIP por dentro y un experimento con fotos de 211 países"
@@ -26,7 +18,7 @@ og_image_alt: "CLIP, un modelo que relaciona imágenes con palabras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/clip.liquid %}
 
 ## Cómo está hecho
 

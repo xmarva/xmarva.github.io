@@ -7,14 +7,6 @@ aka: "Dropout regularization"
 seo_title: "Dropout, why a network trains with parts switched off"
 seo_description: "Dropout sets randomly chosen numbers in a neural network to zero in training, so that it memorises less. How it works, a test with wrong labels, Python code."
 answer: "Dropout is a way of training a neural network, a program that learns from examples. At every step some of the numbers it is computing with, chosen at random, are replaced with zeros. The network can’t rely on any single one of them and has to spread what it knows over many. This way it learns fewer examples by heart and usually makes fewer mistakes on new ones. When training is over, dropout is switched off and all the numbers take part."
-draw:
-  label: "Eight numbers inside a network at three training steps with dropout of one half, and at work. In training about half of them are zeros, at work all eight are used."
-  cells:
-    - { name: "step 1", cells: ["+4", "-0", "-0", "+6", "-0", "+4", "-0", "+3"] }
-    - { name: "step 2", cells: ["+4", "-0", "+1", "+6", "+2", "-0", "-0", "-0"] }
-    - { name: "step 3", cells: ["+4", "-0", "+1", "+6", "-0", "-0", "-0", "-0"] }
-    - { name: "at work", cells: ["+2", "+1", "+0.5", "+3", "+1", "+2", "+4", "+1.5"] }
-  note: "The same eight numbers at three steps of training and in the finished network. In training each of them becomes zero with a probability of one half, and those that remain are doubled so that the sum stays about the same."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "How dropout shows itself in the errors during training"
@@ -30,7 +22,7 @@ og_image_alt: "Dropout, why a network trains with parts switched off"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/dropout.liquid %}
 
 ## How it works
 

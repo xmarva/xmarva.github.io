@@ -7,13 +7,6 @@ aka: "Quale, propiedades fenoménicas"
 seo_title: "Qualia, cómo se siente el rojo de un tomate"
 seo_description: "Los qualia son lo que se siente por dentro al ver el rojo, probar el café o tener dolor de muelas. Ejemplos sencillos, por qué se discuten y qué pasa con la IA."
 answer: "Los qualia son lo que se siente por dentro al tener una experiencia, el rojo de un tomate, el olor del café, un dolor de muelas. Todo lo que los rodea se puede medir, la longitud de onda de la luz, las señales de los nervios, las palabras que usted dice. La sensación misma solo la conoce quien la tiene. Una sola de esas sensaciones se llama quale. Todavía se discute si la ciencia puede explicar los qualia y si existen tal como los describen los filósofos."
-draw:
-  label: "Qué ocurre cuando usted mira un tomate. La luz y las señales de las células nerviosas se pueden medir, y cómo se ve el rojo para usted no se puede medir directamente."
-  cells:
-    - { name: "luz", cells: ["+una onda de unos 650 nanómetros"] }
-    - { name: "ojo y cerebro", cells: ["+señales de células nerviosas"] }
-    - { name: "sensación", cells: ["-cómo se ve el rojo para usted"] }
-  note: "Usted mira un tomate. Las dos primeras cosas se pueden medir con instrumentos. La tercera es un quale, y los demás solo saben de ella por lo que usted les cuenta."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Los experimentos mentales sobre la conciencia y las posturas de los filósofos sobre los qualia"
@@ -27,7 +20,7 @@ og_image_alt: "Qualia, cómo se siente el rojo de un tomate"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/qualia.liquid %}
 
 ## Cómo notar los qualia
 

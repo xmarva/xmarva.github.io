@@ -7,12 +7,6 @@ aka: "Inverted qualia, Locke’s inverted spectrum"
 seo_title: "Inverted spectrum, is my red the same as yours"
 seo_description: "What if my red looks to me the way green looks to you? Why nobody would notice, what this proves about the mind, and a small Python model of two people."
 answer: "The inverted spectrum is a thought experiment about whether two people can see colours differently and never find out. Suppose red looks to me the way green looks to you. I still learned to call a tomato red, I stop at red lights and like the same pictures as you do. It seems that nothing in my behaviour would give away the difference. The idea was described by John Locke in 1690, and it is used to argue that experience can’t be reduced to behaviour."
-draw:
-  label: "Two people see red light. In Ann it switches on cell 1, in Bob cell 2, and both say red."
-  cells:
-    - { name: "Ann", cells: ["+red light → cell 1 → “red”"] }
-    - { name: "Bob", cells: ["-red light → cell 2 → “red”"] }
-  note: "Two made-up people from the program below. Inside, one and the same red light switches on different cells, but both say the same word."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Which theories of the mind this experiment threatens and how scientists answer"
@@ -24,7 +18,7 @@ og_image_alt: "Inverted spectrum, is my red the same as yours"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/inverted-spectrum.liquid %}
 
 ## Why nobody would notice
 

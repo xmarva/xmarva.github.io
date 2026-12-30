@@ -7,15 +7,6 @@ aka: "Generative pre-trained transformer"
 seo_title: "GPT, что значат эти буквы и как работает модель"
 seo_description: "Как расшифровывается GPT, как она угадывает следующее слово, как модели росли от GPT-1 до GPT-3 и чем ChatGPT отличается от GPT. С примерами и кодом."
 answer: "GPT — это семейство языковых моделей компании OpenAI. Буквы расшифровываются как generative pre-trained transformer. Generative, «порождающий», значит, что модель пишет тексты. Pre-trained, «предобученный», — что сначала она училась на огромном количестве текстов, и только потом её приспосабливали к конкретным задачам. Transformer, трансформер, — это вид нейросети, на котором она построена. Делает GPT одно. Она угадывает следующее слово или кусочек слова, добавляет его к тексту и угадывает снова."
-draw:
-  label: "Как GPT-2 продолжает «She poured the coffee into a». Cup 9 %, glass 8 %, small 8 %, bowl 6 %."
-  rows:
-    - { name: "cup (чашка)", width: 9, text: "9 %" }
-    - { name: "glass (стакан)", width: 8, text: "8 %", rest: true }
-    - { name: "small (маленький)", width: 8, text: "8 %", rest: true }
-    - { name: "bowl (миска)", width: 6, text: "6 %", rest: true }
-    - { name: "все другие слова", width: 68, text: "68 %", rest: true }
-  note: "Четыре самых вероятных продолжения фразы <em>She poured the coffee into a</em>, «Она налила кофе в…», по мнению GPT-2. Остальные 68 % распределены между тысячами других слов."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "GPT-2, написанная на PyTorch, и GPT, которая играет в шахматы"
@@ -33,7 +24,7 @@ og_image_alt: "GPT, что значат эти буквы и как работа
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/ru/gpt.liquid %}
 
 ## Угадать следующее слово
 

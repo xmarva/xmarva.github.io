@@ -7,14 +7,6 @@ aka: "Activation-aware weight quantization, cuantización según activaciones"
 seo_title: "AWQ, comprimir un modelo cuidando sus pesos clave"
 seo_description: "AWQ comprime un modelo de lenguaje a 4 bits y cuida los pocos pesos que más influyen en la respuesta. Cómo se encuentran, con una prueba en GPT-2 y código."
 answer: "AWQ es un método para comprimir un modelo de lenguaje ya entrenado a unos cuatro bits por peso. Los pesos son los números que el modelo aprendió. AWQ se apoya en la observación de que una pequeña parte de ellos, alrededor del uno por ciento, influye en las respuestas mucho más que el resto. Esos pesos se reconocen por sus entradas, los números por los que se multiplican. Las de los pesos importantes son mucho mayores que las del resto. AWQ los protege de un redondeo tosco, así que la calidad casi no baja."
-draw:
-  label: "Perplejidad de GPT-2 con los pesos redondeados a 3 bits. Sin conservar nada 127, 1% al azar 124, 1% con los pesos mayores 114, 1% con las entradas mayores 82,5."
-  rows:
-    - { name: "todo redondeado", width: 100, text: "127", rest: true }
-    - { name: "1% al azar", width: 98, text: "124", rest: true }
-    - { name: "1% por pesos", width: 89, text: "114", rest: true }
-    - { name: "1% por entradas", width: 65, text: "82,5" }
-  note: "Perplejidad del modelo de lenguaje GPT-2 tras redondear sus pesos a tres bits. Cuanto menor, mejor. El uno por ciento de las entradas de cada capa conservó sus pesos exactos, y lo que importa es cómo se eligió ese porcentaje."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué dan cuatro bits por peso cuando el modelo está en marcha"
@@ -26,7 +18,7 @@ og_image_alt: "AWQ, comprimir un modelo cuidando sus pesos clave"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/awq.liquid %}
 
 ## Qué pesos importan
 

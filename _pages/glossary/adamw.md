@@ -7,14 +7,6 @@ aka: "Adam with decoupled weight decay"
 seo_title: "AdamW, how it differs from Adam"
 seo_description: "AdamW is Adam with weight decay done separately, so that every weight shrinks by the same share. Why ordinary Adam gets it wrong, with a short Python example."
 answer: "AdamW is a way of training neural networks, a slightly changed version of Adam, which chooses its own step for every weight. The weights are the numbers the network learns. At every step AdamW also makes all of them a tiny bit smaller, so that those the network doesn’t need come close to zero. Adam could do this before as well, but the weights shrank very unevenly, some almost to zero and others hardly at all. In AdamW all of them shrink by the same share. Many large language models were trained this way."
-draw:
-  label: "Two weights that started from 1 after 5,000 steps. Adam 0.86 and 0.01. AdamW 0.53 and 0.63."
-  rows:
-    - { name: "Adam, first", width: 86, text: "0.86", rest: true }
-    - { name: "Adam, second", width: 1, text: "0.01", rest: true }
-    - { name: "AdamW, first", width: 53, text: "0.53" }
-    - { name: "AdamW, second", width: 63, text: "0.63" }
-  note: "Two weights started from 1, and the training task gave neither of them a reason to grow or shrink. The shrinking alone would have brought both to 0.61. With Adam they went in very different ways, and with AdamW both are near 0.61."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "A small GPT that plays chess, trained with AdamW"
@@ -30,7 +22,7 @@ og_image_alt: "AdamW, how it differs from Adam"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/adamw.liquid %}
 
 ## What weight decay is
 

@@ -7,12 +7,6 @@ aka: "Strategic equilibrium"
 seo_title: "Nash equilibrium in simple words, with examples"
 seo_description: "A Nash equilibrium is a state in which nobody gains by changing their choice alone. Traffic, rock-paper-scissors, betrayal, and a search for it in Python."
 answer: "A Nash equilibrium is a state of a game in which nobody gains by changing their choice alone while the others keep to theirs. For example, everyone drives on the right. For any one driver it makes no sense to move to the left, so the order holds without a police officer on every corner. An equilibrium isn’t always good. Sometimes everybody is stuck in a bad state from which nobody can get out alone. The mathematician John Nash proved in 1950 that such a state exists in any game with a finite number of players and moves, if choosing at random is allowed."
-draw:
-  label: "Two cars meet on a narrow road. Left and left is an equilibrium, right and right is an equilibrium, left and right is not."
-  cells:
-    - { name: "stable", cells: ["+each on their left", "+each on their right"] }
-    - { name: "not stable", cells: ["-one left, the other right"] }
-  note: "Two cars drive towards each other. They pass each other safely if each driver keeps to their own left, or each to their own right. Then neither of them wants to change sides alone."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "How this state looks in the prisoner’s dilemma and in the stag hunt"
@@ -25,7 +19,7 @@ og_image_alt: "Nash equilibrium in simple words, with examples"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/nash-equilibrium.liquid %}
 
 ## How to find it
 

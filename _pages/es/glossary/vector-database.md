@@ -7,12 +7,6 @@ aka: "Vector database, pgvector, Qdrant, Milvus"
 seo_title: "Base de datos vectorial, buscar por significado"
 seo_description: "Una base de datos vectorial guarda textos e imágenes como listas de números y halla los parecidos. Cómo filtra, qué más sabe hacer y cuándo no hace falta."
 answer: "Una base de datos vectorial es un almacén que sabe hallar lo que se parece por su significado. Una red neuronal convierte antes los textos, imágenes o sonidos en vectores, listas de cientos de números, y las cosas parecidas reciben listas parecidas. La base las guarda junto con los originales y encuentra deprisa las más cercanas a una pregunta. Una base normal busca coincidencias exactas, y esta busca lo más parecido. Se usa sobre todo para hallar documentos para un modelo de lenguaje."
-draw:
-  label: "Cuántos de diez resultados quedaron cuando solo hacían falta correos de marzo. Primero la búsqueda y luego el filtro, 0. Primero el filtro y luego la búsqueda, 10."
-  rows:
-    - { name: "primero buscar", width: 0, text: "0 de 10", rest: true }
-    - { name: "primero filtrar", width: 100, text: "10 de 10" }
-  note: "Hacían falta los diez correos más cercanos, pero solo de marzo. Si primero se hallan los diez más cercanos de todos y luego se descartan los otros meses, en nuestro ejemplo no queda ninguno. Si primero se elige marzo, se hallan los diez."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Una búsqueda en 57 986 artículos sin ninguna base, comparando todos los vectores"
@@ -25,7 +19,7 @@ og_image_alt: "Base de datos vectorial, buscar por significado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/vector-database.liquid %}
 
 ## Qué se guarda en ella
 

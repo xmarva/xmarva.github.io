@@ -7,13 +7,6 @@ aka: "Bidirectional Encoder Representations from Transformers"
 seo_title: "BERT, the model that learned by filling in blanks"
 seo_description: "How BERT learned a language by guessing hidden words, what it understands and where it goes wrong, how it differs from GPT, and what it is used for."
 answer: "BERT is a language model that Google published in 2018. It reads a text as a whole and gives every word a list of numbers that depends on the words around it. It learned this by guessing hidden words in books and in Wikipedia. BERT doesn’t write texts. It is used to search for documents, to sort texts by topic and to find names, dates and other details in them."
-draw:
-  label: "BERT’s guesses for the hidden word in \"You cut bread with a ...\". Knife 72%, stick 8%, fork 4%."
-  rows:
-    - { name: "knife", width: 72, text: "72%" }
-    - { name: "stick", width: 8, text: "8%", rest: true }
-    - { name: "fork", width: 4, text: "4%", rest: true }
-  note: "A word is hidden in the sentence <em>You cut bread with a ___</em>. These are BERT’s three best guesses and the probability it gives to each."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "BERT in PyTorch, trained for a real task"
@@ -30,7 +23,7 @@ og_image_alt: "BERT, the model that learned by filling in blanks"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/bert.liquid %}
 
 ## How it was taught
 

@@ -7,13 +7,6 @@ aka: "NVIDIA’s version of FP4, 4-bit floating point"
 seo_title: "NVFP4, how four bits per number can be enough"
 seo_description: "NVFP4 is NVIDIA’s 4-bit number format for AI. Only eight sizes of number and a common scale for every sixteen, with a check on GPT-2 weights in Python."
 answer: "NVFP4 is a format of numbers from NVIDIA that spends only four bits on each. With so few bits one can write just eight sizes of number, 0, 0.5, 1, 1.5, 2, 3, 4 and 6, with a plus or a minus. So the numbers are taken in groups of sixteen, and every group gets a common factor, a scale. A model in this format takes about 3.5 times less memory than in 16 bits, and new graphics cards calculate with it faster."
-draw:
-  label: "Error of rounding to four bits for a table of GPT-2 weights. One scale for the whole table 76%, for a row 15.9%, for 16 numbers 8.9%."
-  rows:
-    - { name: "whole table", width: 100, text: "76%", rest: true }
-    - { name: "one row", width: 21, text: "15.9%", rest: true }
-    - { name: "16 numbers", width: 12, text: "8.9%" }
-  note: "How far weights of the language model GPT-2 are from the original ones on average after rounding to four bits. The scale was common to the whole table, to a row of it or to every sixteen numbers, as in NVFP4."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Why a model answers faster when each number takes fewer bytes"
@@ -25,7 +18,7 @@ og_image_alt: "NVFP4, how four bits per number can be enough"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/nvfp4.liquid %}
 
 ## Eight sizes of number
 

@@ -7,14 +7,6 @@ aka: "Fine-tuning, afinado, transferencia de aprendizaje"
 seo_title: "Ajuste fino, enseñar una tarea nueva a un modelo"
 seo_description: "Qué es el ajuste fino de un modelo, en qué se diferencia de entrenar desde cero, qué olvida el modelo y cuándo basta una buena petición. Con GPT-2."
 answer: "El ajuste fino consiste en entrenar un poco más un modelo terminado, por ejemplo uno de lenguaje, con ejemplos propios. El modelo ya ha leído una enorme cantidad de textos y conoce el idioma, así que para una tarea nueva le bastan cientos o miles de ejemplos, mientras que entrenar desde cero exigiría miles de millones de palabras. Así un modelo general se convierte en uno que clasifica correos, escribe con cierto estilo o conoce los términos de un campo."
-draw:
-  label: "Error en el manual de Python tras el mismo entrenamiento corto. GPT-2, que ya había leído muchos textos, pasó de 2,68 a 1,89, y un GPT-2 vacío, de 10,57 a 5,13."
-  rows:
-    - { name: "terminado, antes", width: 25, text: "2,68", rest: true }
-    - { name: "terminado, después", width: 18, text: "1,89" }
-    - { name: "vacío, antes", width: 100, text: "10,57", rest: true }
-    - { name: "vacío, después", width: 49, text: "5,13" }
-  note: "El error de dos modelos en el manual de Python antes y después del mismo entrenamiento corto. El terminado había leído muchos textos antes, y el vacío empezó con números al azar. Cuanto menor es el error, mejor predice el modelo la palabra siguiente."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "El ajuste fino de un modelo que encuentra datos personales en documentos, paso a paso"
@@ -29,7 +21,7 @@ og_image_alt: "Ajuste fino, enseñar una tarea nueva a un modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/fine-tuning.liquid %}
 
 ## Terminado y vacío
 

@@ -7,13 +7,6 @@ aka: "MLM, masked language modeling, cloze task"
 seo_title: "Masked language modelling, learning by filling gaps"
 seo_description: "Masked language modelling hides some words of a text and asks a model to restore them from both sides. Why it suits BERT and doesn’t suit chatbots, with Python."
 answer: "Masked language modelling is a way of teaching a language model in which some words of a text are hidden and the model has to restore them. It may look at the words on both sides of the gap. The answers are in the text itself, so any text can be used without preparation. BERT, a model that reads texts and helps to search and sort them, was trained in this way."
-draw:
-  label: "How often the hidden word is restored. 14% from one word before it, 17% from two words before it, 21% from one word on each side."
-  rows:
-    - { name: "one word before", width: 67, text: "14%", rest: true }
-    - { name: "two words before", width: 81, text: "17%", rest: true }
-    - { name: "both sides", width: 100, text: "21%" }
-  note: "How often a simple program restores a hidden word in Python’s manual. It sees one word before the gap, then two words before it, then one word on each side."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "BERT fills in the blanks, with probabilities for each guess"
@@ -28,7 +21,7 @@ og_image_alt: "Masked language modelling, learning by filling gaps"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/masked-language-modelling.liquid %}
 
 ## An exercise from language courses
 

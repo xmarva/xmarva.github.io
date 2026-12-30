@@ -7,14 +7,6 @@ aka: "Working memory, memoria a corto plazo"
 seo_title: "Memoria de trabajo, cuánto cabe en la mente a la vez"
 seo_description: "La memoria de trabajo guarda lo que una persona necesita ahora mismo, por lo general unas cuatro cosas. Cómo se mide con cuadrados y en qué se distingue la IA."
 answer: "La memoria de trabajo es lo que una persona tiene en mente ahora mismo para hacer algo con ello, por ejemplo las cifras de un teléfono mientras lo marca o el resultado intermedio de un cálculo mental. Tiene poco espacio, en la mayoría de las personas tres o cuatro cosas, y si no se repiten, se borran en unos segundos. La memoria a largo plazo, donde están los nombres de los amigos y el camino a casa, no tiene un límite tan estrecho."
-draw:
-  label: "Proporción de pruebas en las que se recordó el color según el número de cuadrados. Con un cuadrado 99 por ciento, con dos 92, con cuatro 71 y con seis 56."
-  rows:
-    - { name: "1 cuadrado", width: 99, text: "99%" }
-    - { name: "2 cuadrados", width: 92, text: "92%" }
-    - { name: "4 cuadrados", width: 71, text: "71%" }
-    - { name: "6 cuadrados", width: 56, text: "56%", rest: true }
-  note: "Datos de un experimento de 2009. Se mostraban cuadrados de colores y después había que elegir en una rueda de colores el de uno de ellos. Esta tarea exige más que notar un cambio, y los errores aparecen ya con dos cuadrados. Las barras muestran en qué proporción de las pruebas se había recordado el color, según el número de cuadrados."
 lessons:
   - url: /blog/2026/cognitive-science-05-attention-binding/
     why: "Cómo la memoria confunde colores y lugares en las personas y en un modelo"
@@ -28,7 +20,7 @@ og_image_alt: "Memoria de trabajo, cuánto cabe en la mente a la vez"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/working-memory.liquid %}
 
 ## Cuánto cabe en la memoria de trabajo
 
@@ -71,7 +63,7 @@ Hasta cuatro cuadrados (*squares*) no hay errores, con ocho es correcto el 74% d
 
 ## Errores de la memoria
 
-A veces un color se recuerda bien, pero se asigna al cuadrado equivocado. En el experimento de Paul Bays y sus colegas, el del dibujo de arriba, con seis cuadrados las personas daban el color de otro cuadrado en cerca de una cuarta parte de las respuestas. Es de nuevo el [problema de la integración](/glossary/binding-problem/), ahora en la memoria.
+A veces un color se recuerda bien, pero se asigna al cuadrado equivocado. En el experimento de Paul Bays y sus colegas, con seis cuadrados las personas daban el color de otro cuadrado en cerca de una cuarta parte de las respuestas. Es de nuevo el [problema de la integración](/glossary/binding-problem/), ahora en la memoria.
 
 Cómo funciona todo esto se discute. Unos creen que en la memoria hay varios lugares separados, como en nuestro programa. Otros piensan que hay una reserva común de atención, y que cuantas más cosas hay, con menos exactitud se recuerda cada una. En los datos reales se ven las dos cosas, un límite de número y una pérdida de exactitud.
 

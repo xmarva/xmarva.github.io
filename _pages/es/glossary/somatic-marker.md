@@ -7,12 +7,6 @@ aka: "Somatic marker, hipótesis de Damasio"
 seo_title: "Marcador somático, cómo el cuerpo ayuda a decidir"
 seo_description: "El marcador somático es la idea de Antonio Damasio de que el cuerpo nos ayuda a elegir. El paciente que no podía decidir, un juego de cartas y las críticas."
 answer: "Un marcador somático es una sensación del cuerpo unida a una elección concreta, por ejemplo un nudo en el estómago al pensar en un paso peligroso. El neurólogo Antonio Damasio propuso que esas sensaciones nos ayudan a decidir. Vienen de la experiencia pasada y descartan las peores opciones antes de que terminemos de pensar. La idea surgió de pacientes que, tras una lesión cerebral, conservaban la inteligencia pero habían perdido la capacidad de tomar decisiones. Los experimentos que la apoyaban han recibido críticas serias."
-draw:
-  label: "Qué ocurre antes de tomar una carta de un mazo malo. A las personas sanas les sudan las manos, a los pacientes no."
-  cells:
-    - { name: "personas sanas", cells: ["+sudan las manos antes de la carta mala"] }
-    - { name: "pacientes", cells: ["-las manos siguen secas"] }
-  note: "Lo que vieron Antoine Bechara y Antonio Damasio en un juego de cartas con mazos buenos y malos. Los pacientes tenían dañada la parte inferior interna de los lóbulos frontales, justo encima de los ojos."
 lessons:
   - url: /blog/2025/antonio-damasio/
     why: "Dos pacientes, un juego de cartas y qué queda de la hipótesis"
@@ -27,7 +21,7 @@ og_image_alt: "Marcador somático, cómo el cuerpo ayuda a decidir"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/somatic-marker.liquid %}
 
 ## Un hombre inteligente que no podía elegir
 

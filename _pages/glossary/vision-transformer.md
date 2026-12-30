@@ -7,12 +7,6 @@ aka: "ViT"
 seo_title: "Vision Transformer, a network that reads a picture"
 seo_description: "A Vision Transformer (ViT) cuts a picture into squares and reads them like the words of a sentence. How it works, why places matter, and code in PyTorch."
 answer: "A Vision Transformer, or ViT, is a neural network that reads a picture as if it were a sentence. The picture is cut into small squares, and each square becomes a “word”, a list of numbers. Then the words go into a transformer, the same kind of network that language models are made of. Every square can be compared with every other one at once, even if they are in opposite corners. ViT is the “eye” of most models that understand both pictures and text."
-draw:
-  label: "Share of right answers on new handwritten digits. 87% when the network is told the place of each square, 64% when it isn’t."
-  rows:
-    - { name: "places known", width: 87, text: "87%" }
-    - { name: "places unknown", width: 64, text: "64%", rest: true }
-  note: "How often a small Vision Transformer recognised a handwritten digit. In the second case it saw the same squares but didn’t know where each had been in the picture."
 lessons:
   - url: /blog/2026/transformer-architectures-11-vit/
     why: "How ViT is built, step by step, on a photo of a bear"
@@ -24,7 +18,7 @@ og_image_alt: "Vision Transformer, a network that reads a picture"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/vision-transformer.liquid %}
 
 ## From a picture to a sentence
 

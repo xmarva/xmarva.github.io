@@ -5,17 +5,8 @@ term: gpt
 title: "GPT"
 aka: "Generative pre-trained transformer"
 seo_title: "GPT, qué significan las siglas y cómo funciona el modelo"
-seo_description: "Qué significa GPT, cómo adivina la palabra siguiente, cómo crecieron los modelos de GPT-1 a GPT-3 y en qué se distingue ChatGPT. Con ejemplos y código."
-answer: "GPT es una familia de modelos de lenguaje de OpenAI. Las siglas corresponden a generative pre-trained transformer. Generative, «generativo», quiere decir que el modelo escribe textos. Pre-trained, «preentrenado», que primero aprendió de una enorme cantidad de textos, antes de entrenarse para una tarea concreta. El transformer es el tipo de red neuronal en el que se basa. Un GPT hace una sola cosa. Adivina la palabra siguiente, o un trozo de ella, la añade al texto y vuelve a adivinar."
-draw:
-  label: "Cómo continúa GPT-2 \"She poured the coffee into a\". Cup 9%, glass 8%, small 8%, bowl 6%."
-  rows:
-    - { name: "cup (taza)", width: 9, text: "9%" }
-    - { name: "glass (vaso)", width: 8, text: "8%", rest: true }
-    - { name: "small (pequeño)", width: 8, text: "8%", rest: true }
-    - { name: "bowl (cuenco)", width: 6, text: "6%", rest: true }
-    - { name: "las demás palabras", width: 68, text: "68%", rest: true }
-  note: "Las cuatro continuaciones más probables de <em>She poured the coffee into a</em>, «Sirvió el café en…», según GPT-2. El 68% restante se reparte entre miles de otras palabras."
+seo_description: "Qué significa GPT, cómo predice la palabra siguiente, cómo crecieron los modelos de GPT-1 a GPT-3 y en qué se distingue ChatGPT. Con ejemplos y código."
+answer: "GPT es una familia de modelos de lenguaje de OpenAI. Las siglas corresponden a generative pre-trained transformer. Generative, «generativo», quiere decir que el modelo escribe textos. Pre-trained, «preentrenado», que primero aprendió de una enorme cantidad de textos, antes de entrenarse para una tarea concreta. El transformer es el tipo de red neuronal en el que se basa. Un GPT hace una sola cosa. Predice la palabra siguiente, o un trozo de ella, la añade al texto y vuelve a predecir."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "GPT-2 escrito en PyTorch, y un GPT que juega al ajedrez"
@@ -33,9 +24,9 @@ og_image_alt: "GPT, qué significan las siglas y cómo funciona el modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/gpt.liquid %}
 
-## Adivinar la palabra siguiente
+## Predecir la palabra siguiente
 
 GPT trabaja con [tokens](/glossary/token/), es decir, palabras y trozos de palabras. Para cualquier texto da una probabilidad a cada token de su vocabulario, la lista de tokens que conoce. GPT-2 tiene 50 257. Tomemos tres frases sin terminar y veamos los cuatro tokens más probables para cada una.
 
@@ -69,7 +60,7 @@ Para escribir un texto entero, el modelo toma uno de los tokens probables, lo a�
 
 ## Por qué basta con una sola tarea
 
-Para adivinar bien la palabra siguiente hay que saber mucho. «La capital de Japón es…» exige un dato, «Las llaves del armario…» exige gramática («están», porque son varias), y el final de una novela policíaca exige entender la trama. Un modelo que aprende a adivinar mejor adquiere todo esto por el camino.
+Para predecir bien la palabra siguiente hay que saber mucho. «La capital de Japón es…» exige un dato, «Las llaves del armario…» exige gramática («están», porque son varias), y el final de una novela policíaca exige entender la trama. Un modelo que aprende a predecir mejor adquiere todo esto por el camino.
 
 En 2020 los autores de GPT-3 mostraron algo más. El modelo puede hacer una tarea nueva después de ver unos pocos ejemplos en la petición, el texto que recibe, sin ningún cambio en sus pesos, los números que ha aprendido. En su ejemplo la petición tiene varias líneas como `sea otter => loutre de mer` (la nutria marina en inglés y en francés) y termina en `cheese =>`, «queso». Por los ejemplos queda claro que debe seguir una palabra francesa, *fromage*. Esto se llama [aprendizaje en contexto](/glossary/in-context-learning/).
 
@@ -108,6 +99,6 @@ OpenAI no ha publicado el tamaño de GPT-4 ni el de los modelos posteriores de C
 
 GPT-3 solo continuaba textos. OpenAI dio un ejemplo. Cuando le pedían explicar a un niño de seis años la llegada a la Luna, GPT-3 escribía más peticiones del mismo tipo, explicarle la gravedad y el Big Bang. Una lista de peticiones parecidas también es una continuación natural.
 
-ChatGPT, publicado el 30 de noviembre de 2022, es un programa de conversación con un GPT dentro. El modelo se entrenó además con ejemplos de buenas respuestas y con las puntuaciones que las personas daban a las respuestas. Esto se llama [RLHF](/glossary/rlhf/), aprendizaje a partir de opiniones humanas. Sigue adivinando el token siguiente, solo que ahora la continuación más probable de una pregunta es una respuesta.
+ChatGPT, publicado el 30 de noviembre de 2022, es un programa de conversación con un GPT dentro. El modelo se entrenó además con ejemplos de buenas respuestas y con las puntuaciones que las personas daban a las respuestas. Esto se llama [RLHF](/glossary/rlhf/), aprendizaje a partir de opiniones humanas. Sigue prediciendo el token siguiente, solo que ahora la continuación más probable de una pregunta es una respuesta.
 
 Llama, Qwen y DeepSeek, modelos de otras empresas, funcionan igual, pero con el nombre GPT se suele hablar de los modelos de OpenAI.

@@ -7,13 +7,6 @@ aka: "Levels of analysis, computational, algorithmic and implementational levels
 seo_title: "Marr’s three levels, what, how and out of what"
 seo_description: "Marr’s three levels are three questions about any mind or machine. What does it compute, by what method, and what is it made of. Examples and Python code."
 answer: "Marr’s three levels are three questions that can be asked about any device or mind. What task does it solve and why, by what method does it solve it, and what is it made of. They were set out by David Marr, who studied vision, in a book published in 1982. The answers hardly depend on each other. The same task can be solved in different ways, and the same method can be carried out by a brain, a processor or a person with a pencil. So it helps in an argument to agree first which of the questions is being discussed."
-draw:
-  label: "The three levels on the example of a cash register. What, adds prices. How, in columns with a carry. Out of what, wheels or a chip."
-  cells:
-    - { name: "what", cells: ["+adds up prices"] }
-    - { name: "how", cells: ["+in columns, with a carry"] }
-    - { name: "out of what", cells: ["+wheels or a chip"] }
-  note: "The three questions asked about a cash register in a shop. Its task has stayed the same for more than a hundred years, while the method and the parts have changed."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "What exactly people mean when they say that the mind is a computer"
@@ -25,7 +18,7 @@ og_image_alt: "Marr’s three levels, what, how and out of what"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/marrs-levels.liquid %}
 
 ## A cash register in a shop
 

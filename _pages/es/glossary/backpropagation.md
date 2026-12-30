@@ -7,12 +7,6 @@ aka: "Backpropagation, propagación hacia atrás"
 seo_title: "Retropropagación, explicada con una red de dos pesos"
 seo_description: "La retropropagación halla cuánta culpa tiene cada peso de una red neuronal en un error. Una red diminuta calculada a mano y comprobada con PyTorch."
 answer: "La retropropagación es la forma en que una red neuronal, un programa que aprende con ejemplos, averigua cómo corregirse. La red da una respuesta, se compara con la correcta y después el cálculo va desde el final hasta el principio. Por el camino halla para cada peso, es decir, para cada número que la red ha aprendido, cómo cambiaría el error si ese peso creciera un poco. Puede haber miles de millones de pesos, y esto se halla para todos en un solo recorrido."
-draw:
-  label: "Tiempo para hallar las correcciones de un millón de pesos. 26 minutos probando los pesos uno por uno, 4,9 milisegundos con la retropropagación."
-  rows:
-    - { name: "uno por uno", width: 100, text: "26 min", rest: true }
-    - { name: "retropropagación", width: 1, text: "0,005 s" }
-  note: "Cuánto se tarda en hallar las correcciones de todos los pesos de una red que tiene un millón. En el primer caso cada peso se cambia un poco por turno y se calcula el error otra vez. El tiempo del primer caso está calculado a partir de lo que dura un solo intento."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Un paso del entrenamiento de un traductor, del error a los pesos nuevos"
@@ -27,7 +21,7 @@ og_image_alt: "Retropropagación, explicada con una red de dos pesos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/backpropagation.liquid %}
 
 ## Dos pesos a mano
 

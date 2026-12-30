@@ -7,13 +7,6 @@ aka: "Ceiling of explainable variance, reliability ceiling"
 seo_title: "Noise ceiling, the best score the data allows"
 seo_description: "The noise ceiling is the best result any model can reach on noisy data. How it is estimated by repeating a measurement, why it matters, with an example."
 answer: "The noise ceiling is the best result that even a perfect model could reach on the data there is. Measurements always have random errors in them, which no model can predict. A brain scanner, for example, gives a slightly different picture each time, even if a person listens to the same story. The ceiling is found by repeating the measurement and seeing how well the repeats agree with each other. Without it one can’t tell whether a model’s result is weak or almost the best possible."
-draw:
-  label: "The best possible correlation with the recording. One listening 0.45, two 0.58, ten 0.84."
-  rows:
-    - { name: "1 listening", width: 45, text: "0.45", rest: true }
-    - { name: "2 listenings", width: 58, text: "0.58", rest: true }
-    - { name: "10 listenings", width: 84, text: "0.84" }
-  note: "A made-up example in which the noise is twice as strong as the signal. The bars show how closely a perfect model could match the recording after one, two or ten listenings. 1 would be a full match. The more repeats are averaged, the less noise is left and the higher the ceiling."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "The noise ceiling for each point of the brain in a real recording"
@@ -25,7 +18,7 @@ og_image_alt: "Noise ceiling, the best score the data allows"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/noise-ceiling.liquid %}
 
 ## An example with a school mark
 

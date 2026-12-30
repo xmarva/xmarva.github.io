@@ -7,12 +7,6 @@ aka: "Markov blanket, frontera de Markov"
 seo_title: "Manta de Markov, dónde acaba un cuerpo y empieza el mundo"
 seo_description: "La manta de Markov es lo que basta saber para que todo lo demás no añada nada. Un ejemplo con la piel y el frío, código en Python y la idea de Friston."
 answer: "La manta de Markov es un conjunto de cantidades que separa una parte de un sistema de todo lo demás. Si se sabe qué ocurre en la manta, los datos sobre el resto ya no añaden nada. En una célula viva ese papel podría hacerlo su envoltura, la membrana, porque lo de fuera influye en lo de dentro solo a través de ella. El término lo introdujo Judea Pearl en 1988 para cálculos con probabilidades. Más tarde Karl Friston propuso definir así el límite de lo vivo, y todavía se discute."
-draw:
-  label: "Relación entre el tiempo que hace y el interior de un cuerpo. 0,69 por sí sola y 0,00 cuando se conoce el estado de la piel."
-  rows:
-    - { name: "por sí sola", width: 69, text: "0,69", rest: true }
-    - { name: "con la piel conocida", width: 1, text: "0,00" }
-  note: "Con qué fuerza se relaciona el interior de un cuerpo inventado con el tiempo que hace, de 0 a 1. Cuando se sabe cómo estaban la piel y el interior un momento antes, saber qué tiempo hace no añade nada."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "Para qué necesita Friston la manta y qué le objetan los filósofos"
@@ -25,7 +19,7 @@ og_image_alt: "Manta de Markov, dónde acaba un cuerpo y empieza el mundo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/markov-blanket.liquid %}
 
 ## Un ejemplo con la piel
 

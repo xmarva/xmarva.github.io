@@ -7,14 +7,6 @@ aka: "Query, key, value, QKV"
 seo_title: "Query, key y value en un transformer, con un ejemplo"
 seo_description: "Qué son la consulta, la clave y el valor en la atención. Un ejemplo con un menú y sus precios, los vectores de GPT-2 y código en Python con su salida."
 answer: "La consulta, la clave y el valor son tres vectores, es decir, tres conjuntos de números que un modelo de lenguaje calcula para cada palabra. La consulta dice qué busca la palabra, la clave dice cómo pueden encontrarla las demás, y el valor es lo que les transmite."
-draw:
-  label: "Cómo se reparte la pregunta “espresso” entre los platos del menú. El café recibe el 96%, la pizza el 3%, la sopa y la torta el 1% cada una."
-  rows:
-    - { name: "café", width: 96, text: "96%" }
-    - { name: "pizza", width: 3, text: "3%" }
-    - { name: "sopa", width: 1, text: "1%" }
-    - { name: "torta", width: 1, text: "1%" }
-  note: "En el menú no hay espresso. Las barras muestran qué parte de la atención recibe cada línea del menú cuando se pregunta por “espresso”. Las partes están redondeadas, y por eso suman 101%. Casi todo va al café. Las proporciones salen de los vectores de palabras de GPT-2; el código está más abajo."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "La atención paso a paso en Python, hasta llegar a un pequeño traductor"
@@ -31,7 +23,7 @@ og_image_alt: "Query, key y value en un transformer, con un ejemplo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/query-key-value.liquid %}
 
 ## Un diccionario que entiende el significado
 

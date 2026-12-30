@@ -7,12 +7,6 @@ aka: "Mind-body dualism, substance dualism, property dualism"
 seo_title: "Dualism, the view that mind and body are different"
 seo_description: "Dualism holds that the mind isn’t reducible to the body. Descartes and Princess Elisabeth’s question, today’s property dualism, and the main objection."
 answer: "Dualism is the view that the mind isn’t reducible to the body. In its old form, that of René Descartes, there are two different kinds of thing in the world, bodies, which take up space, and minds, which think. In the modern form there is one kind of thing, but it has two kinds of properties, physical ones and experiences. Dualism fits the feeling that “I” am something other than my brain. Its main difficulty is to explain how something non-physical can move a hand."
-draw:
-  label: "Descartes’ two things. The body has a size and a place, the mind thinks but has no size."
-  cells:
-    - { name: "body", cells: ["+has a size, a weight and a place"] }
-    - { name: "mind", cells: ["-thinks and feels, has no size"] }
-  note: "How René Descartes divided the world in the 17th century. He thought that body and mind are different things, although they are closely joined in a person."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The modern forms of dualism and the difficulties of each"
@@ -27,7 +21,7 @@ og_image_alt: "Dualism, the view that mind and body are different"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/dualism.liquid %}
 
 ## Where the idea comes from
 

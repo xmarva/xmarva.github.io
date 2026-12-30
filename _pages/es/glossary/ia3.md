@@ -7,13 +7,6 @@ aka: "IA3, Infused Adapter by Inhibiting and Amplifying Inner Activations"
 seo_title: "IA3, ajuste fino con unos miles de multiplicadores"
 seo_description: "(IA)³ enseña una tarea nueva a un modelo terminado multiplicando algunos de sus números internos. Cómo funciona, qué poco entrena y qué tal frente a LoRA."
 answer: "(IA)³, o IA3, es una forma muy económica de enseñar una tarea nueva a un modelo ya terminado. El modelo en sí no se cambia. Algunos de los números que calcula de camino a la respuesta se multiplican por factores, y solo se entrenan esos factores. Un factor mayor que 1 refuerza su número, uno menor lo debilita, y el cero lo apaga. En BERT, un modelo que lee textos, hay 55 mil factores para 110 millones de números propios."
-draw:
-  label: "Cuántos números se entrenan con tres formas de enseñar a BERT una tarea nueva. Todos los pesos 110 millones, LoRA 294 912, IA3 55 296."
-  rows:
-    - { name: "todos los pesos", width: 100, text: "110 millones", rest: true }
-    - { name: "LoRA", width: 2, text: "294 912" }
-    - { name: "IA3", width: 1, text: "55 296" }
-  note: "Cuántos números hay que entrenar para enseñar una tarea nueva a BERT, un modelo que lee textos. En el primer caso son todos los números del modelo, y en los otros dos, solo pequeños añadidos."
 lessons:
   - url: /blog/2025/adapters/
     why: "Cómo añadir los factores a BERT en Python, con una comparación de diez métodos"
@@ -25,7 +18,7 @@ og_image_alt: "IA3, ajuste fino con unos miles de multiplicadores"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/ia3.liquid %}
 
 ## Cuatro números y cuatro factores
 

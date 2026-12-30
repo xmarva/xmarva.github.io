@@ -7,14 +7,6 @@ aka: "Linear probe, probing"
 seo_title: "Sonda lineal, qué está escrito en las capas de un modelo"
 seo_description: "Cómo muestra un clasificador sencillo qué ha averiguado un modelo de lenguaje en cada capa, una prueba con GPT-2 y cómo saber si la sonda es de fiar."
 answer: "Una sonda lineal es una forma de averiguar qué guarda una red neuronal en sus números. Se toman los números de una capa de la red y se entrena un clasificador, un programa muy sencillo que aprende con ejemplos a distinguir dos casos. Tiene que averiguar con esos números alguna propiedad, por ejemplo si el sujeto de una frase está en plural. Si acierta con ejemplos nuevos, esa propiedad se puede leer en esos números. La red no cambia."
-draw:
-  label: "Con qué frecuencia acierta una sonda en GPT-2. Antes de la primera capa, el 51%. Tras la capa 4, el 85%. Tras la capa 8, el 98%. Tras la capa 12, el 100%."
-  rows:
-    - { name: "antes de la capa 1", width: 51, text: "51%", rest: true }
-    - { name: "tras la capa 4", width: 85, text: "85%" }
-    - { name: "tras la capa 8", width: 98, text: "98%" }
-    - { name: "tras la capa 12", width: 100, text: "100%" }
-  note: "El modelo de lenguaje GPT-2 leyó <em>The keys near the door</em>, «Las llaves junto a la puerta». Con los números de la última palabra, <em>door</em>, la sonda debe decir si el primer sustantivo era <em>key</em> («llave») o <em>keys</em> («llaves»). Hay dos respuestas, así que un 50% equivale a responder al azar."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "Una sonda que encuentra un tablero de ajedrez dentro de un modelo"
@@ -29,7 +21,7 @@ og_image_alt: "Sonda lineal, qué está escrito en las capas de un modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/linear-probe.liquid %}
 
 ## Cómo funciona
 

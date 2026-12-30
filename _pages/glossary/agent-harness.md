@@ -7,12 +7,6 @@ aka: "Agent scaffolding, harness engineering"
 seo_title: "Agent harness, the program around a language model"
 seo_description: "An agent harness runs the tools, keeps the memory and asks for permission while a language model decides. Why the same model works better in a good one."
 answer: "An agent harness is an ordinary program in which a language model works when it carries out a task by itself. The model decides what to do next, and the harness does it. It runs the tools, shows the model their results and errors, keeps notes, asks a person for permission and stops the work if it has dragged on. An agent is a model together with its harness, and the result depends on both."
-draw:
-  label: "Share of tasks solved by the same model GPT-4 Turbo. 11% with an ordinary terminal and 18% with the harness SWE-agent."
-  rows:
-    - { name: "ordinary terminal", width: 61, text: "11%", rest: true }
-    - { name: "SWE-agent", width: 100, text: "18%" }
-  note: "What share of 300 tasks was solved by one and the same model, GPT-4 Turbo. The tasks were real bugs in programs. In the first case the model worked in an ordinary terminal, in the second in the harness SWE-agent."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How a language model got its first tools"
@@ -26,7 +20,7 @@ og_image_alt: "Agent harness, the program around a language model"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/agent-harness.liquid %}
 
 ## What a harness does
 

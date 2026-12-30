@@ -7,13 +7,6 @@ aka: "Integrated information theory, IIT, Φ, phi"
 seo_title: "Teoría de la información integrada y qué es phi"
 seo_description: "La teoría de la información integrada une la conciencia con cuánto actúan las partes como un todo. Qué mide Φ, un ejemplo en Python y la discusión."
 answer: "La teoría de la información integrada relaciona la conciencia con la fuerza con que las partes de un sistema actúan como un todo. Si un sistema se puede cortar en dos y nada cambia, no tiene conciencia propia. Si cualquier corte destruye algo, hay conciencia, y hay más cuanto más se pierde. Esa cantidad se escribe con la letra griega Φ, «fi». La teoría la propuso el neurocientífico Giulio Tononi en 2004. Tiene partidarios fieles y adversarios igual de decididos, porque algunas de sus conclusiones son muy extrañas."
-draw:
-  label: "Cuántas señales se pierden en el corte más débil en tres sistemas de tres lámparas. En una cadena 0, en un anillo 1, si todas están unidas con todas 2."
-  rows:
-    - { name: "cadena", width: 3, text: "0", rest: true }
-    - { name: "anillo", width: 50, text: "1" }
-    - { name: "todas unidas", width: 100, text: "2" }
-  note: "Tres lámparas se envían señales. Cuántas señales se pierden si se corta el sistema por su punto más débil. Es un cálculo simplificado, la Φ real se calcula de forma mucho más complicada."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Las predicciones de la teoría, cómo se comprobaron y la carta de 124 científicos"
@@ -29,7 +22,7 @@ og_image_alt: "Teoría de la información integrada y qué es phi"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/integrated-information.liquid %}
 
 ## Por qué una cámara no ve
 

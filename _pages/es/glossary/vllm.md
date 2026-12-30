@@ -7,13 +7,6 @@ aka: "Servidor para modelos de lenguaje, LLM inference server"
 seo_title: "vLLM, un programa para servir un modelo de lenguaje"
 seo_description: "vLLM es un programa gratuito que ejecuta un modelo de lenguaje en un servidor y atiende a muchos a la vez. Qué lo hace rápido, cómo iniciarlo y alternativas."
 answer: "vLLM es un programa gratuito que ejecuta un modelo de lenguaje en un servidor y contesta a mucha gente al mismo tiempo. Se le da el nombre de un modelo abierto, lo carga en una tarjeta gráfica y acepta peticiones por la red. Su mayor mérito es que casi no deja memoria vacía y mantiene la tarjeta siempre ocupada. Por eso una computadora atiende a varias veces más gente que con un programa sencillo que contesta de uno en uno."
-draw:
-  label: "Cuántas veces más peticiones atendía vLLM con el mismo tiempo de espera. Sistemas anteriores 1, vLLM de 2 a 4."
-  rows:
-    - { name: "sistemas previos", width: 25, text: "1×", rest: true }
-    - { name: "vLLM, mínimo", width: 50, text: "2×" }
-    - { name: "vLLM, máximo", width: 100, text: "4×" }
-  note: "Cuántas veces más peticiones atendía vLLM en 2023 que los mejores sistemas de entonces, con el mismo tiempo de espera. La ganancia dependía del modelo y de la longitud de los textos, entre dos y cuatro veces."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué hace vLLM con la memoria y las peticiones, y qué ajustes tiene"
@@ -26,7 +19,7 @@ og_image_alt: "vLLM, un programa para servir un modelo de lenguaje"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/vllm.liquid %}
 
 ## Para qué hace falta
 

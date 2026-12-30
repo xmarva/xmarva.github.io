@@ -7,13 +7,6 @@ aka: "Reasoning model, reasoning LLM, modelo que piensa"
 seo_title: "Modelo de razonamiento, una IA que piensa y contesta"
 seo_description: "Qué es un modelo de razonamiento, cómo se entrena con recompensas por respuestas correctas, cuánto mejor resuelve problemas y cuándo no hace falta."
 answer: "Un modelo de razonamiento es un modelo de lenguaje al que se le ha enseñado a escribir un borrador largo antes de contestar. En él prueba distintos caminos, nota sus propios errores y vuelve atrás, y después da un resultado breve. Estos modelos resuelven los problemas difíciles de matemáticas y programación mucho mejor que los normales. El precio es tiempo y dinero, porque el borrador puede ser muchas veces más largo que la respuesta."
-draw:
-  label: "Proporción de respuestas correctas en un concurso de matemáticas para estudiantes, AIME 2024. GPT-4o 12%, o1 con un intento 74%, o1 con una votación de 64 intentos 83%."
-  rows:
-    - { name: "GPT-4o", width: 12, text: "12%", rest: true }
-    - { name: "o1, un intento", width: 74, text: "74%" }
-    - { name: "o1, 64 intentos", width: 83, text: "83%" }
-  note: "Cuántos problemas de AIME 2024, un difícil concurso de matemáticas para estudiantes de secundaria, resolvieron dos modelos de OpenAI. GPT-4o contesta casi de inmediato, y o1 escribe antes un borrador. En la última fila se tomó la más frecuente de 64 respuestas."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "El pensamiento lento en los modelos unos meses antes del primer modelo de razonamiento"
@@ -26,7 +19,7 @@ og_image_alt: "Modelo de razonamiento, una IA que piensa y contesta"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/reasoning-model.liquid %}
 
 ## Cómo es un borrador
 

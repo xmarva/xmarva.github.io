@@ -7,14 +7,6 @@ aka: "Scaled dot-product attention, division by √d"
 seo_title: "Scaled dot-product attention and why it divides by √d"
 seo_description: "Why attention divides its scores by the square root of d. What softmax does without the division, a measurement, the formula and the function in PyTorch."
 answer: "The dot product says how well two vectors match. The more numbers the vectors have, the larger the result gets, and with large results softmax, the function that shares out the attention, gives almost all of it to a single word. This is why attention divides them by the square root of d, where d is how many numbers there are in a vector."
-draw:
-  label: "The share of the best matching key among sixteen random ones. 43% with vectors of 4 numbers, 84% with 64, 96% with 1,024, and 25% at any length after the division."
-  rows:
-    - { name: "4 numbers", width: 43, text: "43%" }
-    - { name: "64 numbers", width: 84, text: "84%" }
-    - { name: "1,024 numbers", width: 96, text: "96%" }
-    - { name: "after division", width: 25, text: "25%", rest: true }
-  note: "How much attention the best matching of sixteen random keys gets. The keys are random, so none of them deserves to stand out. Without the division one of them still gets almost everything, and the more numbers in a vector, the more it gets. After the division its share is a quarter, however many numbers a vector has."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Attention written from scratch, with the same check for five vector lengths"
@@ -31,7 +23,7 @@ og_image_alt: "Scaled dot-product attention and why it divides by √d"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/scaled-dot-product.liquid %}
 
 ## Why the scores grow
 

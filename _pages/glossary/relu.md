@@ -7,12 +7,6 @@ aka: "Rectified linear unit"
 seo_title: "ReLU, the simplest activation function and dead neurons"
 seo_description: "What ReLU does to numbers inside a neural network, why it replaced the sigmoid, and how a learning rate that is too high kills neurons. With code."
 answer: "ReLU is a simple function inside a neural network. It turns negative numbers into zero and leaves positive ones as they are. A network is made of layers, and each layer multiplies numbers by its weights and adds them up. Two such layers in a row can do no more than one, and with ReLU between them they can do more. Functions that stand between layers are called activation functions. ReLU is the simplest of them, and networks with it learn fast."
-draw:
-  label: "Six numbers before and after ReLU. Minus 3, minus 2 and minus 1 became zeros, and 1, 2 and 3 stayed the same."
-  cells:
-    - { name: "before", cells: ["-−3", "-−2", "-−1", "+1", "+2", "+3"] }
-    - { name: "after", cells: ["-0", "-0", "-0", "+1", "+2", "+3"] }
-  note: "Six numbers before ReLU and after it. The positive numbers (filled cells) stayed the same, and the negative ones became zeros."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Where ReLU stands in the transformer of 2017"
@@ -29,7 +23,7 @@ og_image_alt: "ReLU, the simplest activation function and dead neurons"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/relu.liquid %}
 
 ## The formula
 

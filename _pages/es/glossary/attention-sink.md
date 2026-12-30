@@ -7,23 +7,6 @@ aka: "Attention sink, StreamingLLM"
 seo_title: "Attention sink, por qué el modelo mira el primer token"
 seo_description: "Por qué un modelo de lenguaje da casi toda su atención al primer token, aunque no signifique nada. Una prueba con GPT-2, las causas y qué pasa sin él."
 answer: "Un sumidero de atención es un token (una palabra o un trozo de palabra), casi siempre el primero del texto, al que el modelo da la mayor parte de su atención aunque no contenga nada útil. Ocurre porque toda la atención debe repartirse, incluso cuando no hay nada que mirar."
-draw:
-  label: "Cuánta atención recibe la primera palabra en las doce capas de GPT-2. 18% en la primera, alrededor de 70% o más a partir de la sexta y 82% en la undécima."
-  rows:
-    - { name: "capa 1", width: 18, text: "18%" }
-    - { name: "capa 2", width: 33, text: "33%" }
-    - { name: "capa 3", width: 32, text: "32%" }
-    - { name: "capa 4", width: 48, text: "48%" }
-    - { name: "capa 5", width: 54, text: "54%" }
-    - { name: "capa 6", width: 72, text: "72%" }
-    - { name: "capa 7", width: 70, text: "70%" }
-    - { name: "capa 8", width: 79, text: "79%" }
-    - { name: "capa 9", width: 71, text: "71%" }
-    - { name: "capa 10", width: 78, text: "78%" }
-    - { name: "capa 11", width: 82, text: "82%" }
-    - { name: "capa 12", width: 68, text: "68%" }
-    - { name: "por igual", width: 13, text: "13%", rest: true }
-  note: "Qué parte de su atención dan las demás palabras de una frase a la primera, “The”, en cada una de las doce capas de GPT-2. La atención de cada capa tiene varias partes independientes, llamadas cabezas, y los números son promedios de todas las cabezas y todas las palabras. La última barra muestra cuánto recibiría la primera palabra si cada palabra repartiera su atención por igual entre ella misma y todas las anteriores."
 lessons:
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "Qué le ocurre a Qwen3-0.6B cuando no ve los primeros tokens"
@@ -39,7 +22,7 @@ og_image_alt: "Attention sink, por qué el modelo mira el primer token"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/attention-sink.liquid %}
 
 ## Una prueba con GPT-2
 

@@ -7,14 +7,6 @@ aka: "Predictive processing, prediction error"
 seo_title: "Predictive coding, the brain passes on surprises"
 seo_description: "Predictive coding is the idea that the brain keeps guessing what comes next and passes on only the errors of the guess. A Python example and what tests show."
 answer: "Predictive coding is the idea that the brain keeps guessing its signals in advance. Some areas send a forecast to others that are closer to the senses, and those send back only what didn’t agree with it, the error. If everything goes as expected, there is almost nothing to pass on. This is why we stop noticing the hum of a fridge and notice at once when it stops. The idea is popular and explains a lot, but it hasn’t been proved that the whole brain works like this."
-draw:
-  label: "The size of the error passed on for four notes. The first la 110 hertz, the third 28, the seventh 2, and a different note 219."
-  rows:
-    - { name: "1st note", width: 50, text: "110" }
-    - { name: "3rd, the same", width: 13, text: "28", rest: true }
-    - { name: "7th, the same", width: 1, text: "2", rest: true }
-    - { name: "another note", width: 100, text: "219" }
-  note: "How far the guess was from the note that came, in hertz, that is, vibrations a second. While the same note is repeated, the error dies away. An unexpected note makes it large again."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "How this idea is linked with the free energy principle, and an example with calculation"
@@ -27,7 +19,7 @@ og_image_alt: "Predictive coding, the brain passes on surprises"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/predictive-coding.liquid %}
 
 ## A note that repeats
 

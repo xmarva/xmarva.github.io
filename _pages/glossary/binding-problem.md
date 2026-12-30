@@ -7,13 +7,6 @@ aka: "Feature binding, illusory conjunctions"
 seo_title: "Binding problem, how the brain joins colour and shape"
 seo_description: "The binding problem asks how the brain knows that red belongs to the square and green to the circle. An experiment with letters, theories and a Python example."
 answer: "The binding problem is the question of how the brain puts the features of a thing back together. Colour, shape and movement are handled by different cells in different places, and yet we see a red square and a green circle, each with its own colour. Sometimes the brain does make a mistake, and a person who has seen something for a moment is sure that it was the circle that was red. How exactly the features are joined isn’t fully known."
-draw:
-  label: "Answers after a flash of 0.15 seconds. Right colour 51 percent, the colour of another letter 26, a colour that wasn’t there 23."
-  rows:
-    - { name: "right colour", width: 51, text: "51%" }
-    - { name: "of another letter", width: 26, text: "26%" }
-    - { name: "wasn’t shown", width: 23, text: "23%", rest: true }
-  note: "Three coloured letters were shown for 0.15 seconds, and people were asked what colour one of them was. In 26% of the answers they gave it the colour of a letter next to it."
 lessons:
   - url: /blog/2026/cognitive-science-05-attention-binding/
     why: "The experiment with coloured letters, with people and with a model that sees"
@@ -26,7 +19,7 @@ og_image_alt: "Binding problem, how the brain joins colour and shape"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/binding-problem.liquid %}
 
 ## What the difficulty is
 

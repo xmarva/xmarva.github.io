@@ -7,14 +7,6 @@ aka: "Rectified flow, emparejamiento de flujos"
 seo_title: "Flow matching, cómo se lleva el ruido a una imagen"
 seo_description: "En flow matching una red aprende hacia dónde mover el ruido para que se vuelva una imagen. Cómo se entrena, por qué necesita menos pasos, con código."
 answer: "Flow matching, «emparejamiento de flujos», es una forma de enseñar a una red neuronal a convertir ruido aleatorio en imágenes, sonido u otros datos. Para la computadora una imagen es un conjunto de números, y la red aprende a decir en qué dirección hay que cambiar ahora cada uno. En el entrenamiento el ruido se convierte en una imagen real de manera uniforme, como en línea recta, y la dirección de ese cambio es la respuesta correcta. Para hacer una imagen nueva se empieza con ruido y se dan unos pasos hacia donde indica la red. Así funcionan el generador de imágenes Stable Diffusion 3 y muchos modelos de video."
-draw:
-  label: "Proporción de puntos que llegaron a uno de los dos montones según el número de pasos. 1 paso 0%, 2 pasos 44%, 4 pasos 86%, 8 pasos 94%."
-  rows:
-    - { name: "1 paso", width: 0, text: "0%", rest: true }
-    - { name: "2 pasos", width: 44, text: "44%", rest: true }
-    - { name: "4 pasos", width: 86, text: "86%" }
-    - { name: "8 pasos", width: 94, text: "94%" }
-  note: "Una red pequeña convertía números aleatorios en números cercanos a −2 y a 2. Las barras muestran qué proporción quedó cerca de uno de esos valores cuando los movía en un paso, dos, cuatro u ocho."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "De dónde sacan los modelos de difusión lo que se les pide dibujar"
@@ -27,7 +19,7 @@ og_image_alt: "Flow matching, cómo se lleva el ruido a una imagen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/flow-matching.liquid %}
 
 ## Cómo se entrena
 

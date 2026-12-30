@@ -7,15 +7,6 @@ aka: "Mixed-precision training, half precision, AMP"
 seo_title: "Mixed precision, training a network in 16 bits"
 seo_description: "Mixed precision stores most numbers of a neural network in 16 bits and the delicate ones in 32. Why pure 16-bit training stops learning, with PyTorch code."
 answer: "Mixed precision is a way of training neural networks in which most calculations are done with short numbers of 16 bits, and those where accuracy matters with long numbers of 32 bits. Short numbers take half the memory, and graphics processors multiply them much faster. But some corrections during training are so small that adding them to a short number changes nothing. So the weights, the numbers the network learns, are kept in 32 bits."
-draw:
-  label: "Which numbers have 32 bits in training with mixed precision and which have 16. Weights, error and gradients have 32. Results of multiplication and scores have 16."
-  rows:
-    - { name: "weights", width: 100, text: "32 bits" }
-    - { name: "multiplication", width: 50, text: "16 bits", rest: true }
-    - { name: "scores", width: 50, text: "16 bits", rest: true }
-    - { name: "error", width: 100, text: "32 bits" }
-    - { name: "gradient", width: 100, text: "32 bits" }
-  note: "How many bits the numbers take in one training step of a small network. Multiplications, which take most of the time, are done in 16 bits. The weights and their corrections, called the gradient, have 32."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Half precision in the training of a translator, with a chart of its gradients"
@@ -30,7 +21,7 @@ og_image_alt: "Mixed precision, training a network in 16 bits"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/mixed-precision.liquid %}
 
 ## What a short number loses
 

@@ -7,12 +7,6 @@ aka: "Agent harness, andamiaje del agente"
 seo_title: "Arnés del agente, el programa que rodea a un modelo de IA"
 seo_description: "El arnés del agente ejecuta las herramientas, guarda la memoria y pide permiso mientras el modelo decide. Por qué el mismo modelo rinde más con un buen arnés."
 answer: "El arnés del agente, o agent harness, es un programa normal dentro del cual un modelo de lenguaje lleva a cabo una tarea por sí mismo. El modelo decide qué hacer a continuación, y el arnés lo hace. Ejecuta las herramientas, le muestra al modelo sus resultados y errores, guarda notas, pide permiso a una persona y detiene el trabajo si se ha alargado demasiado. Un agente es un modelo junto con su arnés, y el resultado depende de ambos."
-draw:
-  label: "Proporción de tareas resueltas por el mismo modelo GPT-4 Turbo. 11% en una terminal normal y 18% en el arnés SWE-agent."
-  rows:
-    - { name: "terminal normal", width: 61, text: "11%", rest: true }
-    - { name: "SWE-agent", width: 100, text: "18%" }
-  note: "Qué proporción de 300 tareas resolvió un mismo modelo, GPT-4 Turbo. Cada tarea consistía en corregir un error real de un programa. En el primer caso el modelo trabajó en una terminal normal, la ventana donde se escriben órdenes para la computadora, y en el segundo, en el arnés SWE-agent."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Cómo un modelo de lenguaje obtuvo sus primeras herramientas"
@@ -26,7 +20,7 @@ og_image_alt: "Arnés del agente, el programa que rodea a un modelo de IA"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/agent-harness.liquid %}
 
 ## Qué hace un arnés
 

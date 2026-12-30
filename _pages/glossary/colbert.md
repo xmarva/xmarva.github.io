@@ -7,14 +7,6 @@ aka: "Late interaction, MaxSim"
 seo_title: "ColBERT, a search with a vector for every word"
 seo_description: "ColBERT keeps a vector for every word of a document and finds the best partner for each word of the question. How MaxSim is calculated and what memory it needs."
 answer: "ColBERT is a way of search by meaning in which every word of a document gets its own vector, a list of numbers. Usually there is one vector for the whole text. When a question arrives, for each of its words the most similar word of the document is found, and these similarities are added up. So the search sees details that get lost in one common vector, and the vectors of the documents can still be calculated in advance, before any question. The price is memory, there are a hundred times more vectors."
-draw:
-  label: "Partners that the words of the question cheap flights to Rome found in the text Low prices on plane tickets to Rome. cheap and Low 0.63, flights and plane 0.76, to and to 0.93, Rome and Rome 0.98."
-  rows:
-    - { name: "cheap → Low", width: 63, text: "0.63", rest: true }
-    - { name: "flights → plane", width: 76, text: "0.76" }
-    - { name: "to → to", width: 93, text: "0.93", rest: true }
-    - { name: "Rome → Rome", width: 98, text: "0.98" }
-  note: "Which words of the text “Low prices on plane tickets to Rome” turned out to be most similar to the words of the question “cheap flights to Rome”. The sum of the four numbers is the score of the text, 3.31 (the numbers shown are rounded)."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How ColBERT searches 58,000 papers and how much memory it needs"
@@ -27,7 +19,7 @@ og_image_alt: "ColBERT, a search with a vector for every word"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/colbert.liquid %}
 
 ## How the score is calculated
 

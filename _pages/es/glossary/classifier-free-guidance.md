@@ -7,14 +7,6 @@ aka: "Classifier-free guidance, CFG, guidance scale"
 seo_title: "Guía sin clasificador (CFG), que la imagen siga las palabras"
 seo_description: "La guía sin clasificador (CFG) fija cuánto se ajusta una imagen a la petición. Qué hace la guidance scale y por qué un valor alto estropea las imágenes."
 answer: "La guía sin clasificador, classifier-free guidance o CFG, es una forma de hacer que un generador de imágenes siga con más exactitud las palabras de la petición. El generador parte de ruido aleatorio y lo quita paso a paso, y en cada paso la red contesta dos veces, con la petición y sin ella. La diferencia entre las respuestas muestra qué añade la petición, y se aumenta varias veces. En los programas de dibujo la fuerza se fija con un número llamado guidance scale o CFG scale. Si es muy pequeño, la imagen no hace caso de las palabras, y si es muy grande, las imágenes salen iguales y poco naturales."
-draw:
-  label: "Proporción de puntos que obedecieron la petición con distinta fuerza. Con w = 0, el 52%; con w = 1, el 88%; con w = 3 y con w = 8, el 100%."
-  rows:
-    - { name: "w = 0", width: 52, text: "52%", rest: true }
-    - { name: "w = 1", width: 88, text: "88%", rest: true }
-    - { name: "w = 3", width: 100, text: "100%" }
-    - { name: "w = 8", width: 100, text: "100%" }
-  note: "Qué proporción de números quedó a la derecha del cero cuando a una red pequeña se le pidió «derecha». La letra w es la fuerza de la guía. Con w igual a 0 la petición no influye. Con w igual a 3 obedece siempre, pero los números se vuelven menos variados."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "Cómo el texto de una petición se vuelve números que entiende una red de dibujo"
@@ -26,7 +18,7 @@ og_image_alt: "Guía sin clasificador (CFG), que la imagen siga las palabras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/classifier-free-guidance.liquid %}
 
 ## Dos respuestas en lugar de una
 

@@ -7,13 +7,6 @@ aka: "Encoding model, modelo de codificación por vóxeles"
 seo_title: "Modelo de codificación, predecir la respuesta del cerebro"
 seo_description: "Un modelo de codificación predice cómo responderá cada punto del cerebro a un sonido, una imagen o un cuento. Cómo se entrena y se comprueba, con un ejemplo."
 answer: "Un modelo de codificación es un programa que predice cómo responderá el cerebro a lo que una persona ve u oye. Recibe una descripción en números de un cuento o de una imagen y da la actividad esperada de cada punto del cerebro. Se entrena con horas de mediciones de una sola persona. Si predice bien la respuesta a un cuento nuevo, los números que recibió describen algo a lo que esa parte del cerebro reacciona de verdad."
-draw:
-  label: "Cuánto coincidió la predicción con la medición en tres puntos de un cerebro inventado. 0,65 en un punto que escucha el sonido, 0,60 en uno que responde a personas y lugares, −0,12 en uno ajeno al cuento."
-  rows:
-    - { name: "sonido", width: 65, text: "0,65" }
-    - { name: "personas", width: 60, text: "0,60" }
-    - { name: "ajeno", width: 0, text: "−0,12", rest: true }
-  note: "Cuánto coincidió la predicción con una medición nueva en tres puntos de un cerebro inventado. 1 es la coincidencia completa, y los valores cercanos a 0, también los negativos, indican que no se pudo predecir nada."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "Un modelo de codificación basado en GPT-2 para una medición real del cerebro"
@@ -27,7 +20,7 @@ og_image_alt: "Modelo de codificación, predecir la respuesta del cerebro"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/encoding-model.liquid %}
 
 ## Cómo se hace
 

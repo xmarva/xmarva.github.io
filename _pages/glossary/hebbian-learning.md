@@ -7,14 +7,6 @@ aka: "Hebbian learning, synaptic plasticity"
 seo_title: "Hebb’s rule, cells that fire together wire together"
 seo_description: "Hebb’s rule says that a link between two nerve cells grows stronger when they are active together. What experiments confirmed, and an example with a bell."
 answer: "Hebb’s rule says how nerve cells may learn. If one cell keeps helping to excite another, the link between them grows stronger, and next time the first one excites the second more easily. The psychologist Donald Hebb suggested this in 1949. Such learning needs no teacher and no right answer. It is enough that two things happen at the same time. In the brain links do change in this way, though the real rules are more complicated."
-draw:
-  label: "Strength of the link between a bell and a nerve cell after different numbers of trials. 0.05 after the first, 0.43 after 10, 0.61 after 20, 0.70 after 40."
-  rows:
-    - { name: "1 time", width: 5, text: "0.05", rest: true }
-    - { name: "10 times", width: 43, text: "0.43", rest: true }
-    - { name: "20 times", width: 61, text: "0.61" }
-    - { name: "40 times", width: 70, text: "0.70" }
-  note: "The bell always rings together with food. The bars show how strongly the nerve cell that answers to food answers to the bell alone after so many repeats."
 lessons:
   - url: /blog/2026/cognitive-science-02-biological-neuron/
     why: "A neuron that learns from photographs by Hebb’s rule"
@@ -27,7 +19,7 @@ og_image_alt: "Hebb’s rule, cells that fire together wire together"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/hebbian-learning.liquid %}
 
 ## What Hebb suggested
 

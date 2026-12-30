@@ -7,14 +7,6 @@ aka: "Few-shot prompting, few-shot learning"
 seo_title: "In-context learning, a task from examples in the prompt"
 seo_description: "In-context learning means a language model picks up a task from examples in the prompt, without training. A test on GPT-2 with code and advice on examples."
 answer: "In-context learning is the ability of a language model to understand a new task from examples given right in the prompt, the text of the request. Nobody trains the model again, and its weights, the numbers it learned earlier, don’t change. It sees a few pairs of a question and an answer and continues in the same way. When the conversation ends, what it has learned from the examples is gone."
-draw:
-  label: "Right answers of GPT-2 about the capitals of 20 countries. Without examples 0, with one example 18, with eight 13."
-  rows:
-    - { name: "no examples", width: 0, text: "0 of 20", rest: true }
-    - { name: "1 example", width: 90, text: "18 of 20" }
-    - { name: "2 examples", width: 85, text: "17 of 20" }
-    - { name: "8 examples", width: 65, text: "13 of 20" }
-  note: "For how many countries out of 20 the small language model GPT-2 named the capital. In the first row the prompt contained only the name of the country. In the others there were first one, two or eight examples such as <em>France: Paris</em>."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "How three GPT models in a row learned to work from examples"
@@ -27,7 +19,7 @@ og_image_alt: "In-context learning, a task from examples in the prompt"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/in-context-learning.liquid %}
 
 ## A task without an explanation
 

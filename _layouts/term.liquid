@@ -18,7 +18,7 @@ layout: default
   <nav class="gl-path" aria-label="{{ w.breadcrumbs }}"><a href="{{ '/glossary/' | relative_url }}">{{ g.title }}</a><i aria-hidden="true">/</i><a href="{{ '/glossary/#' | append: topic.id | relative_url }}">{{ topic.name[lang] }}</a></nav>
   <h1 class="gl-title">{{ page.title }}</h1>
   <p class="gl-aka">{{ page.aka }}</p>
-  <p class="gl-answer">{{ page.answer }}</p>
+  <div class="gl-answer">{{ page.answer | sentence_lines }}</div>
 
   {{ content }}
 

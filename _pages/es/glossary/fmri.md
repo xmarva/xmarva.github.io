@@ -7,14 +7,6 @@ aka: "Resonancia magnética funcional, RMf, señal BOLD"
 seo_title: "fMRI, cómo ve un escáner el trabajo del cerebro"
 seo_description: "La fMRI muestra, por la sangre que les llega, qué partes del cerebro trabajan. Qué mide el escáner, por qué se retrasa cinco segundos y qué no puede decir."
 answer: "La fMRI, o resonancia magnética funcional, permite ver qué partes del cerebro de una persona viva están más ocupadas de lo normal, sin cirugía y sin inyecciones. La persona está acostada en un escáner magnético y mira imágenes, escucha o resuelve problemas. Donde las células nerviosas trabajan más, llega más sangre fresca, y el escáner lo nota. Solo ve la sangre y no tiene acceso directo a los pensamientos ni a cada célula por separado. Por eso la imagen se retrasa unos cinco segundos y describe millones de células a la vez."
-draw:
-  label: "Fuerza de la señal de fMRI tras un sonido corto. En el momento del sonido es cero, a los 2 segundos 21 por ciento, a los 5 segundos la máxima, a los 8 segundos 51 por ciento."
-  rows:
-    - { name: "0 segundos", width: 0, text: "0%", rest: true }
-    - { name: "2 segundos", width: 21, text: "21%", rest: true }
-    - { name: "5 segundos", width: 100, text: "100%" }
-    - { name: "8 segundos", width: 51, text: "51%", rest: true }
-  note: "Qué fuerza tiene la señal después de un sonido corto, en porcentaje de la máxima. El sonido termina enseguida, y la respuesta de la sangre llega a su punto más alto a los cinco segundos."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "Mediciones de un cerebro durante dieciséis horas de cuentos y qué se puede saber por ellas"
@@ -27,7 +19,7 @@ og_image_alt: "fMRI, cómo ve un escáner el trabajo del cerebro"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/fmri.liquid %}
 
 ## Qué mide el escáner
 

@@ -7,13 +7,6 @@ aka: "FP4 de NVIDIA, coma flotante de 4 bits"
 seo_title: "NVFP4, cómo le bastan a la IA cuatro bits por número"
 seo_description: "NVFP4 es el formato de números de 4 bits de NVIDIA para IA. Ocho tamaños posibles y una escala común para cada dieciséis, probado con pesos de GPT-2."
 answer: "NVFP4 es un formato de números de NVIDIA que gasta solo cuatro bits en cada uno. Con ellos se pueden escribir solo ocho tamaños (0; 0,5; 1; 1,5; 2; 3; 4 y 6), con un más o un menos. Por eso los números se toman en grupos de dieciséis, y cada grupo tiene un factor común, una escala. Un modelo en este formato ocupa unas 3,5 veces menos memoria que en 16 bits, y las tarjetas gráficas nuevas calculan con él más rápido."
-draw:
-  label: "Error de redondear a cuatro bits una tabla de pesos de GPT-2. Una escala para toda la tabla 76%, para una fila 15,9%, para 16 números 8,9%."
-  rows:
-    - { name: "toda la tabla", width: 100, text: "76%", rest: true }
-    - { name: "una fila", width: 21, text: "15,9%", rest: true }
-    - { name: "16 números", width: 12, text: "8,9%" }
-  note: "Cuánto se alejan de los originales, de media, los pesos del modelo de lenguaje GPT-2 tras redondearlos a cuatro bits. La escala era común a toda la tabla, a una fila o a cada dieciséis números, como en NVFP4."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Por qué un modelo contesta más rápido cuando cada número ocupa menos bytes"
@@ -25,7 +18,7 @@ og_image_alt: "NVFP4, cómo le bastan a la IA cuatro bits por número"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/nvfp4.liquid %}
 
 ## Ocho tamaños de número
 

@@ -7,13 +7,6 @@ aka: "Word error rate, WER"
 seo_title: "WER, la tasa de error de palabras al reconocer el habla"
 seo_description: "La tasa de error de palabras (WER) es la proporción de palabras en las que falló un programa que pasa el habla a texto. Cómo se cuenta y qué trampas tiene."
 answer: "La tasa de error de palabras, WER, muestra lo bien que un programa convirtió el habla en texto. Su texto se compara con lo que se dijo en realidad, se cuentan las palabras cambiadas, perdidas y sobrantes, y el total se divide entre el número de palabras que se dijeron. Con una WER del 5% hay en promedio cinco errores por cada cien palabras. Cuanto más baja, mejor. Todos los errores pesan lo mismo, así que un «no» perdido cuesta igual que un «bueno» perdido."
-draw:
-  label: "Tasa de error en tres transcripciones de una indicación. Todo bien 0%, «diez» en lugar de «dos» 20%, dos palabras de más 40%."
-  rows:
-    - { name: "todo bien", width: 0, text: "0%", rest: true }
-    - { name: "otro número", width: 20, text: "20%" }
-    - { name: "sobran 2", width: 40, text: "40%" }
-  note: "Tres transcripciones de la indicación «tome dos tabletas después de la cena». La segunda, con diez en lugar de dos, es peligrosa, y a la tercera solo le sobran palabras, pero su tasa de error es el doble."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Los errores de Whisper contados en grabaciones reales en dos idiomas"
@@ -25,7 +18,7 @@ og_image_alt: "WER, la tasa de error de palabras al reconocer el habla"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/word-error-rate.liquid %}
 
 ## Cómo se calcula la tasa de error
 

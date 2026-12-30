@@ -7,18 +7,6 @@ aka: "Router, gating network"
 seo_title: "Enrutador en una mezcla de expertos, cómo los elige"
 seo_description: "Cómo puntúa a los expertos el enrutador de una mezcla de expertos, por qué tiende a preferir siempre a los mismos y cómo reparte el trabajo DeepSeek-V3."
 answer: "Un enrutador es una parte pequeña de un modelo de lenguaje construido como mezcla de expertos. En un modelo así cada capa, es decir, cada paso del procesamiento, contiene muchas redes, los expertos, y cada token, una palabra o un trozo de palabra, lo procesan solo unos pocos. El enrutador decide cuáles. Da a cada experto una puntuación para ese token y elige las más altas. Aprende a hacerlo junto con el resto del modelo."
-draw:
-  label: "Las probabilidades de ocho expertos para un token. El experto 4 tiene un 38% y el experto 6 un 28%, y son los elegidos. Los demás tienen entre un 2 y un 9%."
-  rows:
-    - { name: "experto 1", width: 8, text: "8%", rest: true }
-    - { name: "experto 2", width: 2, text: "2%", rest: true }
-    - { name: "experto 3", width: 6, text: "6%", rest: true }
-    - { name: "experto 4", width: 38, text: "38%" }
-    - { name: "experto 5", width: 9, text: "9%", rest: true }
-    - { name: "experto 6", width: 28, text: "28%" }
-    - { name: "experto 7", width: 3, text: "3%", rest: true }
-    - { name: "experto 8", width: 7, text: "7%", rest: true }
-  note: "Las probabilidades que un enrutador da a ocho expertos para un token. Los números son inventados y están redondeados. Los dos expertos con la probabilidad más alta procesan el token, y los otros seis no hacen nada."
 lessons:
   - url: /blog/2026/mixture-of-experts/
     why: "Cómo se comportan los enrutadores cuando el trabajo se reparte por igual y cuando no"
@@ -35,7 +23,7 @@ og_image_alt: "Enrutador en una mezcla de expertos, cómo los elige"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/expert-router.liquid %}
 
 ## Cómo elige
 

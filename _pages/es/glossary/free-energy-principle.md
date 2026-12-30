@@ -7,14 +7,6 @@ aka: "Free energy principle, FEP, principio de Friston"
 seo_title: "Principio de energía libre de Friston, en pocas palabras"
 seo_description: "El principio de energía libre dice que los seres vivos evitan lo inesperado. Qué es la energía libre, un cálculo en Python y las críticas."
 answer: "El principio de energía libre es la idea de Karl Friston de que todo ser vivo procura quedarse en los estados que son habituales para él. Un pez se mantiene en el agua, y una persona conserva una temperatura de unos 37 grados. Para eso hay que evitar sorpresas, pero un ser vivo no puede calcular directamente lo sorprendente que es lo que ocurre. Según Friston, reduce otra cantidad, la energía libre, que sí se puede calcular y nunca es menor que la sorpresa. El nombre viene de la física, pero aquí se trata de una cantidad de la estadística."
-draw:
-  label: "Energía libre con cuatro grados de seguridad en que llovió. Con el 5 por ciento 1,74, con el 30 por ciento 1,16, con el 66 por ciento 0,89, la menor, y con el 95 por ciento 1,14."
-  rows:
-    - { name: "5%", width: 100, text: "1,74", rest: true }
-    - { name: "30%", width: 67, text: "1,16", rest: true }
-    - { name: "66%", width: 51, text: "0,89" }
-    - { name: "95%", width: 66, text: "1,14", rest: true }
-  note: "Usted ve la calle mojada y se pregunta si ha llovido. A la izquierda está la probabilidad que usted da a que haya llovido, y la barra muestra la energía libre. Es menor con el 66%, que es también la respuesta correcta según la regla de Bayes."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "El principio completo, con fórmulas, experimentos y objeciones"
@@ -28,7 +20,7 @@ og_image_alt: "Principio de energía libre de Friston, en pocas palabras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/free-energy-principle.liquid %}
 
 ## Tres maneras de sorprenderse menos
 

@@ -7,12 +7,6 @@ aka: "Assurance game, trust dilemma"
 seo_title: "Stag hunt, the game about trusting others"
 seo_description: "The stag hunt is a game where working together pays most, but only if the others join in. Rousseau’s story, a table, and a village simulated in Python."
 answer: "The stag hunt is a game about trust. Two hunters can catch a stag only together, while each can catch a hare alone. The stag is better for both. But if you go for the stag and your partner turns aside after a hare, you go home with nothing. So the choice depends on what you expect of the other person. In another well-known game, the prisoner’s dilemma, betraying a partner pays. Here nobody gains by it, and people fail to cooperate only because they aren’t sure of each other. The story was told by Jean-Jacques Rousseau in 1755."
-draw:
-  label: "How many of 100 villagers go for the stag year by year. If 80 begin, then 90, 100, 100, 100. If 70 begin, then 60, 50, 40, 30."
-  cells:
-    - { name: "80 at first", cells: ["+90", "+100", "+100", "+100"] }
-    - { name: "70 at first", cells: ["-60", "-50", "-40", "-30"] }
-  note: "How many of a hundred villagers go for the stag in each of the next four years. Each year ten people move over to what pays better. A small difference at the beginning leads to opposite results."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Why Brian Skyrms sees a model of the social contract in the stag hunt"
@@ -25,7 +19,7 @@ og_image_alt: "Stag hunt, the game about trusting others"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/stag-hunt.liquid %}
 
 ## The table
 

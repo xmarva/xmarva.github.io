@@ -7,13 +7,6 @@ aka: "Surprisal, autoinformación, sorpresa en bits"
 seo_title: "Sorpresa en bits, cómo se mide lo inesperado"
 seo_description: "La sorpresa convierte la probabilidad de un suceso en un número. Cuanto más raro, mayor es. La fórmula, un ejemplo con GPT-2 y el tiempo de lectura."
 answer: "La sorpresa es un número que muestra lo inesperado que fue un suceso. Si algo iba a ocurrir casi con seguridad, es cercana a cero, y cuanto más raro es el suceso, mayor es. Suele medirse en bits. Un bit es la sorpresa de que salga cara al lanzar una moneda, y diez bits corresponden a un suceso que ocurre más o menos una vez de cada mil. El número depende de quién hace el pronóstico. Lo que para un recién llegado es una novedad puede no sorprender nada a quienes viven allí."
-draw:
-  label: "Sorpresa de la última palabra para el modelo GPT-2. Pan con mantequilla 4,3 bits, con miel 9,7, con calcetines 13,9."
-  rows:
-    - { name: "mantequilla", width: 31, text: "4,3 bits", rest: true }
-    - { name: "miel", width: 70, text: "9,7 bits" }
-    - { name: "calcetines", width: 100, text: "13,9 bits" }
-  note: "Cuánto sorprendió al modelo de lenguaje GPT-2 la última palabra de la frase inglesa «En la cocina untó el pan caliente con…». Cuantos más bits, más inesperada es la palabra."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "Por qué Friston cree que los seres vivos evitan la sorpresa"
@@ -27,7 +20,7 @@ og_image_alt: "Sorpresa en bits, cómo se mide lo inesperado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/surprisal.liquid %}
 
 ## De la probabilidad a los bits
 

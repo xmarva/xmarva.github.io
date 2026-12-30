@@ -7,12 +7,6 @@ aka: "Greedy decoding, búsqueda voraz"
 seo_title: "Decodificación voraz, tomar siempre lo más probable"
 seo_description: "La decodificación voraz toma en cada paso la palabra más probable. Por qué es cómoda, por qué cae en bucles y pierde frases mejores, con código en GPT-2."
 answer: "La decodificación voraz, o greedy decoding, es la forma más sencilla de obtener un texto de un modelo de lenguaje. En cada paso el modelo da una probabilidad a cada continuación posible, y se toma la más probable. La elección ya no se cambia después. Por eso la misma pregunta da normalmente la misma respuesta, lo que es cómodo en cálculos y código. En los textos largos suele caer en un bucle y repetir una frase."
-draw:
-  label: "Dos continuaciones de She put the letter in. La forma voraz encuentra the mail, con una probabilidad del 3,3%, y front of tiene un 5,4%."
-  rows:
-    - { name: "the mail", width: 62, text: "3,3%", rest: true }
-    - { name: "front of", width: 100, text: "5,4%" }
-  note: "Dos continuaciones de <em>She put the letter in</em> («puso la carta…») y sus probabilidades para el modelo GPT-2. La forma voraz elige <em>the mail</em> («en el correo»), aunque <em>front of</em> («delante de») es más probable en conjunto."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "La forma voraz junto a una búsqueda que guarda varias opciones"
@@ -24,7 +18,7 @@ og_image_alt: "Decodificación voraz, tomar siempre lo más probable"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/greedy-decoding.liquid %}
 
 ## Cómo funciona
 

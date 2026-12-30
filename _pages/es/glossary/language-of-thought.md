@@ -7,12 +7,6 @@ aka: "Language of thought, mentalés"
 seo_title: "Lenguaje del pensamiento, si pensamos con oraciones"
 seo_description: "El lenguaje del pensamiento es la idea de Jerry Fodor de que los pensamientos se construyen como oraciones, con partes y reglas. Argumentos y un ejemplo."
 answer: "El lenguaje del pensamiento es la idea de que los pensamientos se construyen como oraciones. Tienen partes pequeñas, por ejemplo Juan, María y «ama», y reglas para unirlas. El filósofo Jerry Fodor la expuso en 1975, y a ese lenguaje interior se lo suele llamar mentalés. No es español ni inglés, y podría tenerlo un animal o un bebé antes de conocer palabras. La idea explica por qué quien puede pensar que Juan ama a María puede pensar también que María ama a Juan."
-draw:
-  label: "Proporción de órdenes nuevas que unas redes neuronales cumplieron bien en la prueba SCAN. 99,8 por ciento si se parecían a las del entrenamiento, 1,2 por ciento si había que poner la palabra «salta» en combinaciones nuevas."
-  rows:
-    - { name: "parecidas", width: 99.8, text: "99,8%", rest: true }
-    - { name: "combinación nueva", width: 1.2, text: "1,2%" }
-  note: "En 2018 unas redes neuronales, programas que aprenden con ejemplos, aprendieron órdenes como «salta dos veces y camina a la izquierda». Con órdenes de una clase conocida casi no fallaban. Cuando había que poner en combinaciones nuevas la palabra «salta», que solo habían visto suelta, fallaban casi siempre."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "Una pequeña máquina lógica en código y la discusión sobre si la mente es una computadora"
@@ -27,7 +21,7 @@ og_image_alt: "Lenguaje del pensamiento, si pensamos con oraciones"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/language-of-thought.liquid %}
 
 ## Dos argumentos a favor
 

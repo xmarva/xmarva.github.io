@@ -7,13 +7,6 @@ aka: "Physicalism, materialismo en la filosofía de la mente"
 seo_title: "Fisicalismo, la idea de que todo es físico"
 seo_description: "El fisicalismo afirma que todo en el mundo es físico, también la mente. Qué significa, qué clases hay, qué se dice en contra y cuántos filósofos lo aceptan."
 answer: "El fisicalismo es la idea de que todo en el mundo es físico, incluidos los pensamientos y los sentimientos. Si alguien hiciera una copia exacta de nuestro mundo, átomo por átomo, no habría que añadirle nada para que las personas pensaran, amaran y sufrieran en ella. De ahí no se deduce que el amor sea «solo química» y no importe. Solo se deduce que detrás no hay nada que no sea físico, por ejemplo un alma que exista aparte del cuerpo. Cerca de la mitad de los filósofos se inclina por esta postura, y nadie ha explicado todavía del todo cómo surgen los sentimientos de la materia."
-draw:
-  label: "Qué respondieron los filósofos sobre la mente en 2020. Fisicalismo 52 por ciento, en contra 32, otras respuestas 16."
-  rows:
-    - { name: "fisicalismo", width: 52, text: "52%" }
-    - { name: "en contra", width: 32, text: "32%", rest: true }
-    - { name: "otras", width: 16, text: "16%", rest: true }
-  note: "¿Es física la mente? Respuestas de filósofos profesionales en la encuesta PhilPapers de 2020."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Por qué la frase «la conciencia es lo que hace el cerebro» no cierra la discusión"
@@ -27,7 +20,7 @@ og_image_alt: "Fisicalismo, la idea de que todo es físico"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/physicalism.liquid %}
 
 ## Qué afirma exactamente el fisicalismo
 
@@ -61,4 +54,4 @@ La dificultad principal son las sensaciones. Se puede saber todo sobre la luz y 
 
 Los fisicalistas responden de distintas maneras. Unos creen que aquí no hay ningún misterio y que la impresión de misterio pasará cuando sepamos más. Otros aceptan que hay un hueco, pero solo en nuestra comprensión. El agua es H₂O, aunque por su aspecto no se pueda saber.
 
-Es curioso que en la encuesta PhilPapers de 2020, la misma del gráfico, el 62% de los filósofos dijera que existe el [problema difícil de la conciencia](/glossary/hard-problem/), es decir, la pregunta de por qué el trabajo del cerebro se siente de alguna manera. Así que una parte de los filósofos cree las dos cosas, que la mente es física y que todavía no entendemos cómo aparecen los sentimientos.
+En la encuesta PhilPapers de 2020 se preguntó a filósofos profesionales si la mente es física. El 52% se inclinó por el sí, el 32% por el no, y los demás respondieron de otra manera. Es curioso que en la misma encuesta el 62% dijera que existe el [problema difícil de la conciencia](/glossary/hard-problem/), es decir, la pregunta de por qué el trabajo del cerebro se siente de alguna manera. Así que una parte de los filósofos cree las dos cosas, que la mente es física y que todavía no entendemos cómo aparecen los sentimientos.

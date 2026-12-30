@@ -7,12 +7,6 @@ aka: "Prompt processing, prefill phase"
 seo_title: "Prefill in LLMs, what happens before the first word"
 seo_description: "Prefill is the stage when a language model reads the whole prompt before it writes. Why it is fast, why long prompts make you wait, measured on GPT-2 in Python."
 answer: "Prefill is the first stage of a language model’s work on a request. The model reads the whole prompt, the text of the request, and stores the numbers it will need for the answer. Only after that does the first word appear. All the words of the prompt are processed at the same time, so reading goes much faster than writing. But the longer the prompt, the longer the wait for the first word."
-draw:
-  label: "Time to read 400 tokens. All together 0.20 seconds, one by one 7.23 seconds."
-  rows:
-    - { name: "all together", width: 3, text: "0.20 s" }
-    - { name: "one by one", width: 100, text: "7.23 s", rest: true }
-  note: "How long GPT-2, a small language model, took on an ordinary computer to read a text of 400 tokens, that is, words and pieces of words. First it read them all at the same time, then one after another."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Two stages of one request and why a server treats them differently"
@@ -25,7 +19,7 @@ og_image_alt: "Prefill in LLMs, what happens before the first word"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/prefill.liquid %}
 
 ## Two stages of one answer
 

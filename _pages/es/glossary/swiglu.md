@@ -7,13 +7,6 @@ aka: "Swish-gated linear unit, GLU"
 seo_title: "SwiGLU, la red feed-forward de Llama y Qwen"
 seo_description: "En qué se distingue SwiGLU de una red feed-forward corriente, qué hace su compuerta, por qué sus listas en Llama 2 tienen 11 008 números, y código en PyTorch."
 answer: "SwiGLU es una forma de construir la red feed-forward, la parte de un modelo de lenguaje que procesa los tokens (palabras o trozos de palabras) de uno en uno. La lista de números que describe un token se multiplica por dos tablas de números aprendidos, los pesos. El primer resultado pasa por una curva suave y se llama compuerta. Se multiplica por el segundo resultado. Donde la compuerta es casi cero, casi nada sigue adelante. Así están hechos los modelos Llama, Qwen, Mistral y DeepSeek."
-draw:
-  label: "Cuatro números dentro de SwiGLU. La compuerta es 2, 0, 1, 0, el contenido es 3, 5, menos 4, 6, y su producto es 6, 0, menos 4, 0."
-  cells:
-    - { name: "compuerta", cells: ["+2", "-0", "+1", "-0"] }
-    - { name: "contenido", cells: ["-3", "-5", "-−4", "-6"] }
-    - { name: "producto", cells: ["+6", "-0", "+−4", "-0"] }
-  note: "Cuatro números dentro de SwiGLU, redondos para el ejemplo. La compuerta se multiplica por el contenido, número a número. Donde la compuerta es cero no pasa nada, y donde es mayor que uno el número aumenta."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "Qué le dio SwiGLU al modelo de traducción del curso"
@@ -30,7 +23,7 @@ og_image_alt: "SwiGLU, la red feed-forward de Llama y Qwen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/swiglu.liquid %}
 
 ## La fórmula
 

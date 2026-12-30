@@ -7,12 +7,6 @@ aka: "Vector store, pgvector, Qdrant, Milvus"
 seo_title: "Vector database, a store that searches by meaning"
 seo_description: "A vector database stores texts and pictures as lists of numbers and finds similar ones. What else it can do, how filters work and when it isn’t needed."
 answer: "A vector database is a store that can find what is similar in meaning. Texts, pictures or sounds are turned beforehand by a neural network into vectors, lists of several hundred numbers, and similar things get similar lists. The database stores them together with the originals and quickly finds the ones closest to a question. An ordinary database looks for exact matches, and this one for the nearest. It is most often used to find documents for a language model."
-draw:
-  label: "How many of ten results were left when only March emails were needed. Search first and then the filter, 0. Filter first and then the search, 10."
-  rows:
-    - { name: "search first", width: 0, text: "0 of 10", rest: true }
-    - { name: "filter first", width: 100, text: "10 of 10" }
-  note: "We needed the ten nearest emails, but only from March. If the ten nearest of all are found first and the others are then thrown out, not one is left in our example. If March is chosen first, all ten are found."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "A search over 57,986 papers without any database, by comparing all the vectors"
@@ -25,7 +19,7 @@ og_image_alt: "Vector database, a store that searches by meaning"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/vector-database.liquid %}
 
 ## What is stored in it
 

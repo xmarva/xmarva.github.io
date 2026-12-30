@@ -7,12 +7,6 @@ aka: "Nash equilibrium"
 seo_title: "Equilibrio de Nash en palabras sencillas y ejemplos"
 seo_description: "En un equilibrio de Nash nadie gana si cambia su elección por su cuenta. El tráfico, la traición, el juego de piedra, papel o tijera y cómo buscarlo con Python."
 answer: "Un equilibrio de Nash es una situación de un juego en la que nadie gana si cambia su elección por su cuenta mientras los demás mantienen la suya. Por ejemplo, todos conducen por la derecha. A un solo conductor no le conviene pasarse a la izquierda, así que el orden se mantiene sin un policía en cada esquina. Un equilibrio no siempre es bueno. A veces todos se quedan atascados en una mala situación de la que nadie puede salir solo. El matemático John Nash demostró en 1950 que cualquier juego con un número finito de jugadores y jugadas tiene al menos un equilibrio, si se permite elegir al azar."
-draw:
-  label: "Dos autos se encuentran de frente. Si cada uno va por su izquierda, hay equilibrio, y si cada uno va por su derecha, también. Si uno va por su izquierda y el otro por su derecha, no lo hay."
-  cells:
-    - { name: "estable", cells: ["+los dos por su izquierda", "+los dos por su derecha"] }
-    - { name: "inestable", cells: ["-uno por su izquierda, otro no"] }
-  note: "Dos autos avanzan uno hacia el otro. Pueden pasar si cada uno va por su izquierda o si cada uno va por su derecha. En una situación estable ningún conductor quiere cambiar de lado por su cuenta."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Cómo es esta situación en el dilema del prisionero y en la caza del ciervo"
@@ -25,7 +19,7 @@ og_image_alt: "Equilibrio de Nash en palabras sencillas y ejemplos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/nash-equilibrium.liquid %}
 
 ## Cómo encontrar un equilibrio de Nash
 

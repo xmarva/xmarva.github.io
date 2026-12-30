@@ -7,13 +7,6 @@ aka: "LLM inference server, LLM serving engine"
 seo_title: "vLLM, a program that serves a language model to many"
 seo_description: "vLLM is a free program that runs a language model on a server and answers many people at once. What makes it fast, how to start it and when to choose another."
 answer: "vLLM is a free program that runs a language model on a server and answers many people at the same time. You give it the name of an open model, it loads the model onto a graphics card and accepts requests over the network. Its main merit is that it leaves almost no memory empty and keeps the card busy all the time. So one computer serves several times more people than with a simple program that answers in turn."
-draw:
-  label: "How many more requests vLLM handled with the same waiting time, compared with earlier systems. Earlier systems 1, vLLM from 2 to 4."
-  rows:
-    - { name: "earlier systems", width: 25, text: "1×", rest: true }
-    - { name: "vLLM, at least", width: 50, text: "2×" }
-    - { name: "vLLM, at most", width: 100, text: "4×" }
-  note: "How many more requests vLLM handled in 2023 than the best systems of that time, with the same waiting time. The gain depended on the model and on the length of texts, from two to four times."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "What vLLM does with memory and requests, and which settings it has"
@@ -26,7 +19,7 @@ og_image_alt: "vLLM, a program that serves a language model to many"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/vllm.liquid %}
 
 ## What it is needed for
 

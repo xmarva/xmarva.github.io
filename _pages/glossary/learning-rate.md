@@ -7,16 +7,6 @@ aka: "Step size"
 seo_title: "Learning rate, how large the steps of training should be"
 seo_description: "What the learning rate of a neural network is, what happens when it is too high or too low, how it is changed during training and how to choose it."
 answer: "The learning rate is a number that says how strongly a neural network, a program that learns from examples, changes after each portion of them. The network makes a prediction, compares it with the right answer and corrects its weights, the numbers it works with. If the corrections are too large, it keeps jumping past a good solution, and if they are too small, training takes far too long. It is usually the first setting people choose when they train a network."
-draw:
-  label: "Right answers after the same training at different learning rates. 10% at 0.0001, 14% at 0.001, 66% at 0.01, 93% at 0.1, 97% at 1 and 10% at 10."
-  rows:
-    - { name: "0.0001", width: 10, text: "10%", rest: true }
-    - { name: "0.001", width: 14, text: "14%", rest: true }
-    - { name: "0.01", width: 66, text: "66%", rest: true }
-    - { name: "0.1", width: 93, text: "93%" }
-    - { name: "1", width: 97, text: "97%" }
-    - { name: "10", width: 10, text: "10%", rest: true }
-  note: "On the left are six learning rates, on the right the share of right answers of the same network after the same training. It learns to read handwritten digits, and there are ten of them, so 10% is what one gets by answering at random."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "The learning rate of a translator, and why it changes along the way"
@@ -32,7 +22,7 @@ og_image_alt: "Learning rate, how large the steps of training should be"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/learning-rate.liquid %}
 
 ## The formula
 

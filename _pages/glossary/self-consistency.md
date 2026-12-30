@@ -7,14 +7,6 @@ aka: "Majority vote, self-consistency decoding"
 seo_title: "Self-consistency, how a vote makes a model more accurate"
 seo_description: "Self-consistency solves one problem many times and keeps the most frequent answer. When a vote helps, when it does harm, with a simulation in Python."
 answer: "Self-consistency is a way of getting a more reliable answer from a language model. The same problem is solved many times, each time a little differently, and the answer that comes up most often is kept. It works because there is usually one right answer, while mistakes come out different and rarely agree. The model itself stays the same, only more computation is spent on the question."
-draw:
-  label: "How often the vote gives the right answer if one attempt is right in 40% of cases and the mistakes are scattered. 1 attempt 39%, 5 attempts 58%, 20 attempts 89%, 40 attempts 98%."
-  rows:
-    - { name: "1 attempt", width: 39, text: "39%", rest: true }
-    - { name: "5 attempts", width: 58, text: "58%" }
-    - { name: "20 attempts", width: 89, text: "89%" }
-    - { name: "40 attempts", width: 98, text: "98%" }
-  note: "How often a vote gives the right answer when a single attempt is right in 40% of cases and the mistakes are spread over five different answers. This is a simulation, 5,000 votes for each number of attempts."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "A puzzle in which a vote of 100 attempts gave only 9%, and what helped more"
@@ -26,7 +18,7 @@ og_image_alt: "Self-consistency, how a vote makes a model more accurate"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/self-consistency.liquid %}
 
 ## Where different solutions come from
 

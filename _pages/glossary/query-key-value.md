@@ -7,14 +7,6 @@ aka: "QKV, the three vectors of attention"
 seo_title: "Query, key and value in attention, with an example"
 seo_description: "What query, key and value mean in attention. An example with a menu and its prices, the word vectors of GPT-2 and code in Python with its output."
 answer: "Query, key and value are three vectors, three sets of numbers that a language model computes for every word. The query says what the word is looking for. The key says how other words can find it. The value is what the word passes on to them."
-draw:
-  label: "How the question “espresso” is shared out over the menu. Coffee gets 96%, pizza 3%, soup and cake 1% each."
-  rows:
-    - { name: "coffee", width: 96, text: "96%" }
-    - { name: "pizza", width: 3, text: "3%" }
-    - { name: "soup", width: 1, text: "1%" }
-    - { name: "cake", width: 1, text: "1%" }
-  note: "There is no espresso on the menu. The bars show what share of attention each line of the menu gets when we ask for “espresso”. The shares are rounded, so they add up to 101%. Almost everything goes to coffee. The shares come from GPT-2’s word vectors, the code is below."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Attention built step by step in Python, up to a small translator"
@@ -31,7 +23,7 @@ og_image_alt: "Query, key and value in attention, with an example"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/query-key-value.liquid %}
 
 ## A dictionary that understands meaning
 

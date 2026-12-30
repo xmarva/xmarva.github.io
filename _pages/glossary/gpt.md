@@ -7,15 +7,6 @@ aka: "Generative pre-trained transformer"
 seo_title: "GPT, what the letters mean and how the model works"
 seo_description: "What GPT stands for, how it guesses the next word, how the models grew from GPT-1 to GPT-3 and how ChatGPT differs from GPT. With examples and code."
 answer: "GPT is a family of language models made by OpenAI. The letters stand for generative pre-trained transformer. Generative means that the model writes texts. Pre-trained means that it first learned from a huge number of texts, before it was trained for any particular task. The transformer is the kind of neural network it is built on. A GPT does one thing. It guesses the next word or piece of a word, adds it to the text and guesses again."
-draw:
-  label: "How GPT-2 continues \"She poured the coffee into a\". Cup 9%, glass 8%, small 8%, bowl 6%."
-  rows:
-    - { name: "cup", width: 9, text: "9%" }
-    - { name: "glass", width: 8, text: "8%", rest: true }
-    - { name: "small", width: 8, text: "8%", rest: true }
-    - { name: "bowl", width: 6, text: "6%", rest: true }
-    - { name: "all other words", width: 68, text: "68%", rest: true }
-  note: "The four most probable continuations of <em>She poured the coffee into a</em> according to GPT-2. The remaining 68% is spread over thousands of other words."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "GPT-2 written in PyTorch, and a GPT that plays chess"
@@ -33,7 +24,7 @@ og_image_alt: "GPT, what the letters mean and how the model works"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/gpt.liquid %}
 
 ## Guessing the next word
 

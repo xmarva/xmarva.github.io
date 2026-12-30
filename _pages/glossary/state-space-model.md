@@ -7,14 +7,6 @@ aka: "SSM"
 seo_title: "State space model, a memory in which the old fades"
 seo_description: "What the state of a state space model is, how it fades at several speeds, why such a model trains quickly, and how it led to S4 and Mamba. With code."
 answer: "A state space model is a way to describe something that changes over time with a few numbers, its state. At every step a part of the state is kept and the new input is added, so what is old gradually fades. Engineers have used such models since the 1960s, for example to follow a moving aircraft. In language models the state serves as a memory of the text that has been read. The best known language model of this kind is Mamba."
-draw:
-  label: "What is left of one signal in three memories. In the fast one 0.37 after one step and nothing after ten. In the slow one 0.97 after one step and 0.55 after twenty."
-  cells:
-    - { name: "steps", cells: ["-1", "-5", "-10", "-20"] }
-    - { name: "fast", cells: ["+0.37", "-0.01", "-0.00", "-0.00"] }
-    - { name: "medium", cells: ["+0.74", "+0.22", "-0.05", "-0.00"] }
-    - { name: "slow", cells: ["+0.97", "+0.86", "+0.74", "+0.55"] }
-  note: "What is left of one signal of size 1 after 1, 5, 10 and 20 steps in three memories that fade at different speeds. Filled cells still hold a noticeable part of it."
 lessons:
   - url: /blog/2026/transformer-architectures-10-mamba/
     why: "From the equation to a layer of a language model"
@@ -31,7 +23,7 @@ og_image_alt: "State space model, a memory in which the old fades"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/state-space-model.liquid %}
 
 ## The state, step by step
 

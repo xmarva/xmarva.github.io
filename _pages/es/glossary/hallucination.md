@@ -23,7 +23,7 @@ lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Whisper desde cero y el experimento completo con el silencio"
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
-    why: "El cerebro también adivina lo que ve y oye, y a veces se equivoca"
+    why: "El cerebro también predice lo que ve y oye, y a veces se equivoca"
 sources:
   - "Kalai, A. T., Nachum, O., Vempala, S. S., & Zhang, E. (2025). [Why language models hallucinate](https://arxiv.org/abs/2509.04664). arXiv."
   - "Barański, M., Jasiński, J., Bartolewska, J., Kacprzak, S., Witkowski, M., & Kowalczyk, K. (2025). [Investigation of Whisper ASR hallucinations induced by non-speech audio](https://arxiv.org/abs/2501.11378). ICASSP."

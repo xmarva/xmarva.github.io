@@ -7,12 +7,6 @@ aka: "Learning rate warmup, linear warmup"
 seo_title: "Learning rate warm-up, why training starts slowly"
 seo_description: "Why the training of a neural network starts with tiny steps, how long the warm-up lasts, and what large steps do to a small transformer without it. With code."
 answer: "Warm-up is the beginning of training, when a neural network, a program that learns from examples, is corrected by tiny steps that grow little by little to their full size. A new network is filled with random numbers, and a few large steps at the start can spoil it so badly that it never recovers. Transformers, the networks behind today’s language models, are especially sensitive to this, so they are nearly always trained with a warm-up."
-draw:
-  label: "Right answers of a small transformer trained from six random beginnings with large steps. Without warm-up 10, 10, 10, 83, 80 and 35%. With warm-up 93, 93, 90, 90, 92 and 91%."
-  cells:
-    - { name: "without", cells: ["-10%", "-10%", "-10%", "+83%", "+80%", "-35%"] }
-    - { name: "with", cells: ["+93%", "+93%", "+90%", "+90%", "+92%", "+91%"] }
-  note: "The same small transformer learned to read handwritten digits six times with large steps, each time from different random numbers. The shares of right answers are shown. Without warm-up three attempts of six gave 10%, the same as one gets by answering at random."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "A translator trained without warm-up, with a chart"
@@ -30,7 +24,7 @@ og_image_alt: "Learning rate warm-up, why training starts slowly"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/warmup.liquid %}
 
 ## The formula
 

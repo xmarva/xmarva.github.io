@@ -7,13 +7,6 @@ aka: "Shadow of the future, juegos repetidos"
 seo_title: "La sombra del futuro, por qué cumplimos la palabra"
 seo_description: "La sombra del futuro es cuánto influyen los encuentros por venir en lo que hacemos hoy. Cuándo conviene ser honesto, un cálculo y una tregua en las trincheras."
 answer: "La sombra del futuro es la influencia de los encuentros por venir en lo que hacemos hoy. Es más fácil engañar a una persona a la que no se volverá a ver que a un vecino, porque el vecino se acordará. Cuanto más probable es el próximo encuentro, más cara sale una traición, y llega un momento en que conviene ser honesto incluso a quien solo piensa en sí mismo. La expresión la popularizó Robert Axelrod en los años ochenta, cuando estudiaba cómo las personas empiezan a cooperar sin un jefe ni un juez."
-draw:
-  label: "Puntos que se ganan en toda la relación si el próximo encuentro ocurre con una probabilidad del 90 por ciento. Quien siempre es honesto 30, quien traiciona una vez sí y otra no 26,3, quien siempre traiciona 14."
-  rows:
-    - { name: "honesto", width: 100, text: "30" }
-    - { name: "por turnos", width: 88, text: "26,3", rest: true }
-    - { name: "traidor", width: 47, text: "14", rest: true }
-  note: "Cuántos puntos gana en promedio un jugador en toda la relación si después de cada encuentro hay otro con una probabilidad del 90%. «Por turnos» es quien traiciona una vez sí y otra no. El compañero responde a la traición con traición."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Los campesinos de Hume, las trincheras de la Primera Guerra Mundial y por qué repetir solo hace posible la cooperación"
@@ -27,7 +20,7 @@ og_image_alt: "La sombra del futuro, por qué cumplimos la palabra"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/shadow-of-the-future.liquid %}
 
 ## Dos campesinos
 

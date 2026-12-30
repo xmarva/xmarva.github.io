@@ -7,12 +7,6 @@ aka: "VLM, multimodal model"
 seo_title: "Vision-language model, how a chatbot sees a picture"
 seo_description: "A vision-language model (VLM) reads pictures as well as text. How a picture becomes tokens, what the connecting layer does, and an experiment with GPT-2."
 answer: "A vision-language model is a language model that can also be shown a picture. You can send it a photo of a receipt and ask how much the coffee cost. Inside there is a separate neural network that reads the picture and gives out several hundred lists of numbers. A small connecting layer turns them into the same kind of lists that words have. After this the language model reads the picture and the question as one text and writes the answer."
-draw:
-  label: "Share of right answers of the language model GPT-2 to what digit is in the picture. 0% before the connecting layer was trained, 89% after."
-  rows:
-    - { name: "before", width: 0, text: "0%", rest: true }
-    - { name: "after", width: 89, text: "89%" }
-  note: "How often the language model GPT-2 named the handwritten digit in a picture. GPT-2 itself wasn’t changed. Only a small layer that turns a picture into “words” for it was trained."
 lessons:
   - url: /blog/2026/transformer-architectures-13-vlm/
     why: "The full path of a receipt photo through a pretrained model"
@@ -25,7 +19,7 @@ og_image_alt: "Vision-language model, how a chatbot sees a picture"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/vision-language-model.liquid %}
 
 ## Three parts
 

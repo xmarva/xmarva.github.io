@@ -7,12 +7,6 @@ aka: "Log-mel spectrogram"
 seo_title: "Mel spectrogram, a picture of sound for a network"
 seo_description: "A mel spectrogram turns sound into a picture where time runs across and pitch goes up. How it is calculated, why the scale is uneven, and code in NumPy."
 answer: "A mel spectrogram is a picture of sound. Time runs from left to right, the pitch goes from low sounds at the bottom to high ones at the top, and the brightness shows how loud each pitch is at each moment. The pitch is marked as people hear it, with more room for low sounds and less for high ones. Speech recognition programs, for example Whisper, read this picture in place of the sound itself."
-draw:
-  label: "How many numbers describe two seconds of sound. 32,000 in the recording itself, 2,376 in the mel spectrogram of our example."
-  rows:
-    - { name: "recording", width: 100, text: "32,000", rest: true }
-    - { name: "spectrogram", width: 7, text: "2,376" }
-  note: "How many numbers describe two seconds of sound, in the recording itself and in the mel spectrogram from the example below with its 198 moments and 12 pitches."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "How speech becomes a picture and how Whisper reads it"
@@ -25,7 +19,7 @@ og_image_alt: "Mel spectrogram, a picture of sound for a network"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/mel-spectrogram.liquid %}
 
 ## Why not give the network the sound itself
 

@@ -7,14 +7,6 @@ aka: "Un método de cuantización posterior al entrenamiento (PTQ)"
 seo_title: "GPTQ, cómo redondear pesos para que el error se anule"
 seo_description: "GPTQ comprime los pesos de un modelo ya entrenado a 3–4 bits. Los redondea uno por uno y corrige los demás para compensar el error. Ejemplo y código."
 answer: "GPTQ es un método para comprimir un modelo de lenguaje ya entrenado guardando sus pesos en tres o cuatro bits. Los pesos son los números que el modelo aprendió, y al redondearlos aparecen errores. GPTQ los redondea uno por uno y después de cada uno cambia un poco los que aún no están redondeados, para que compensen el error. Algunos pesos se alejan del original más que con el redondeo normal, pero las respuestas del modelo quedan más cerca de las de antes."
-draw:
-  label: "Cuánto se aleja la salida de una capa de la exacta tras el redondeo. 4 bits, redondeo simple 8%, GPTQ 5%. 3 bits, simple 20%, GPTQ 11%."
-  rows:
-    - { name: "simple, 4 bits", width: 40, text: "8%", rest: true }
-    - { name: "GPTQ, 4 bits", width: 25, text: "5%" }
-    - { name: "simple, 3 bits", width: 100, text: "20%", rest: true }
-    - { name: "GPTQ, 3 bits", width: 55, text: "11%" }
-  note: "Cuánto se alejan de los exactos los números que da una capa, una etapa de procesamiento, del modelo de lenguaje GPT-2 después de redondear sus pesos de la forma normal y con GPTQ. Cuanto menor, mejor."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué otras formas hay de guardar los pesos en menos bytes"
@@ -26,7 +18,7 @@ og_image_alt: "GPTQ, cómo redondear pesos para que el error se anule"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/gptq.liquid %}
 
 ## Un ejemplo con dos pesos
 

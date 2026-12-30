@@ -7,14 +7,6 @@ aka: "SigLIP 2, sigmoid loss"
 seo_title: "SigLIP, a model that judges every pair separately"
 seo_description: "SigLIP compares pictures with texts like CLIP, but asks about each pair separately whether it fits. What this changes, with both ways calculated in Python."
 answer: "SigLIP is a pair of neural networks from Google that compares pictures with texts, like CLIP. The difference is in how it was trained. CLIP chooses for each picture the best caption out of all of them. SigLIP answers a separate question about each pair, does this picture fit this text, yes or no. The answers don’t compete, so several texts can fit one picture, and training is easier to spread over many computers."
-draw:
-  label: "What the two models answer about a picture that two captions with the same meaning fit. CLIP gives 50 and 50%, SigLIP gives 95 and 95%."
-  rows:
-    - { name: "CLIP, text 1", width: 50, text: "50%", rest: true }
-    - { name: "CLIP, text 2", width: 50, text: "50%", rest: true }
-    - { name: "SigLIP, text 1", width: 95, text: "95%" }
-    - { name: "SigLIP, text 2", width: 95, text: "95%" }
-  note: "Two captions with the same meaning fit one picture. In CLIP they have to share 100% between them. SigLIP says “fits” about each. This is a calculation with made-up similarities."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "SigLIP’s loss on real photos, and a comparison with CLIP"
@@ -27,7 +19,7 @@ og_image_alt: "SigLIP, a model that judges every pair separately"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/siglip.liquid %}
 
 ## One choice or many questions
 

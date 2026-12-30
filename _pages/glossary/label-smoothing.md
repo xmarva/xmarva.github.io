@@ -7,14 +7,6 @@ aka: "Label smoothing regularization, LSR"
 seo_title: "Label smoothing, why a model shouldn’t be fully certain"
 seo_description: "Label smoothing asks a model for 91% certainty in place of 100%. The formula, a small experiment with handwritten digits, and when it does harm."
 answer: "Label smoothing is a small change in the training of a model that chooses one of several answers. Usually the model is taught to give the right answer 100% and all the others 0. With label smoothing it is taught to give the right one a little less, for example 91%, and to divide the rest among the others. The model becomes less sure of itself and often makes fewer mistakes on new examples."
-draw:
-  label: "What a model that recognises ten digits is asked for. Without smoothing 100% for the right digit and 0 for the others. With smoothing 91% for the right one and 1% for each of the others."
-  rows:
-    - { name: "right one", width: 100, text: "100%", rest: true }
-    - { name: "every other", width: 0, text: "0%", rest: true }
-    - { name: "right one, smoothed", width: 91, text: "91%" }
-    - { name: "every other, smoothed", width: 1, text: "1%" }
-  note: "What a model is asked for when it has to tell which of the ten digits is in the picture. The two upper lines are ordinary training, the two lower ones are training with smoothing of 0.1."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Label smoothing in the training of a translator"
@@ -30,7 +22,7 @@ og_image_alt: "Label smoothing, why a model shouldn’t be fully certain"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/label-smoothing.liquid %}
 
 ## The formula
 

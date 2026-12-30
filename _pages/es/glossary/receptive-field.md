@@ -7,15 +7,6 @@ aka: "Receptive field, campo de visión de una neurona"
 seo_title: "Campo receptivo, lo que ve una sola célula nerviosa"
 seo_description: "Un campo receptivo es la parte de una imagen a la que responde una célula nerviosa o una unidad de una red. Cómo se halló en gatos y cómo se calcula."
 answer: "Un campo receptivo es la parte de la imagen a la que responde una célula nerviosa. Una célula del ojo o del cerebro ve solo una pequeña zona de lo que tenemos delante, y la luz fuera de esa zona casi no le afecta. También tienen zonas así las unidades, es decir, los pequeños elementos de cálculo de las redes neuronales que trabajan con imágenes. Cuanto más lejos está una célula o una unidad del principio del camino que recorre la imagen, mayor es su zona y más complejo aquello a lo que responde."
-draw:
-  label: "Ancho de la zona que ve una unidad a distinta profundidad de la red ResNet-50. 7 puntos tras la primera capa, y 35, 91, 267 y 427 puntos tras las cuatro etapas."
-  rows:
-    - { name: "primera capa", width: 2, text: "7", rest: true }
-    - { name: "etapa 1", width: 8, text: "35", rest: true }
-    - { name: "etapa 2", width: 21, text: "91" }
-    - { name: "etapa 3", width: 63, text: "267" }
-    - { name: "etapa 4", width: 100, text: "427" }
-  note: "Cuántos puntos de ancho tiene la zona que puede ver una unidad de ResNet-50, una red que reconoce fotos y las procesa en cuatro etapas, una tras otra. La foto mide 224 puntos de ancho, así que las últimas unidades pueden abarcarla entera."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Campos receptivos de una red entrenada, medidos como se midieron en animales"
@@ -28,7 +19,7 @@ og_image_alt: "Campo receptivo, lo que ve una sola célula nerviosa"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/receptive-field.liquid %}
 
 ## Una mancha de luz y una célula
 

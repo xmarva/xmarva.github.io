@@ -7,13 +7,6 @@ aka: "Root mean square normalization"
 seo_title: "RMSNorm, упрощённая LayerNorm в Llama и Qwen"
 seo_description: "Чем RMSNorm отличается от LayerNorm, почему модель обходится без вычитания среднего, что происходит в 16 битах, и проверка на GPT-2 с кодом."
 answer: "RMSNorm приводит список чисел внутри нейросети к стандартному размеру. Каждое число делят на одну и ту же величину, которая показывает, насколько велики числа в этом списке. Без этого числа от слоя к слою растут, пока вычисление не сломается. LayerNorm, способ постарше, сначала ещё вычитает среднее. RMSNorm этот шаг пропускает, поэтому считается быстрее, а качество модели остаётся примерно таким же. Она стоит в языковых моделях Llama, Qwen, Mistral и DeepSeek."
-draw:
-  label: "Список 2, 4, 6, 8. После RMSNorm это 0,37, 0,73, 1,10, 1,46. После LayerNorm это минус 1,34, минус 0,45, 0,45, 1,34."
-  cells:
-    - { name: "список", cells: ["-2", "-4", "-6", "-8"] }
-    - { name: "RMSNorm", cells: ["+0,37", "+0,73", "+1,10", "+1,46"] }
-    - { name: "LayerNorm", cells: ["-−1,34", "-−0,45", "-0,45", "-1,34"] }
-  note: "Один список чисел после RMSNorm и после LayerNorm. RMSNorm только уменьшила числа, и последнее по-прежнему вчетверо больше первого. LayerNorm ещё и сдвинула их, чтобы среднее стало нулём."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "RMSNorm в коде и её место в Llama"
@@ -29,7 +22,7 @@ og_image_alt: "RMSNorm, упрощённая LayerNorm в Llama и Qwen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/ru/rmsnorm.liquid %}
 
 ## Формула
 

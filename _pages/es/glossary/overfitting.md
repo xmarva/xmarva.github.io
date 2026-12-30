@@ -81,7 +81,7 @@ degree 13: seen 0.00, new 10,719.83</code></pre>
 
 La curva de grado trece pasa exactamente por los catorce puntos. Error cero, lista para enseñársela al jefe. Con datos nuevos se equivoca por diez mil, aunque la onda misma nunca pasa de uno.
 
-La mejor resultó ser la de grado tres, que con sus propios puntos dista mucho de ser perfecta. Perdió un poco en lo conocido y adivinó la regla.
+La mejor resultó ser la de grado tres, que con sus propios puntos dista mucho de ser perfecta. Perdió un poco en lo conocido y predijo la regla.
 
 ## Cómo notarlo
 

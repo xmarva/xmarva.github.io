@@ -7,14 +7,6 @@ aka: "Typographic attack, ataque con un rótulo"
 seo_title: "Ataque tipográfico, cuando un modelo se fía de un rótulo"
 seo_description: "En un ataque tipográfico una palabra escrita en una foto hace que una red neuronal vea otra cosa. Resultados con 200 fotos y CLIP, la causa y cómo protegerse."
 answer: "Un ataque tipográfico es una forma de engañar a una red neuronal que reconoce imágenes escribiendo una palabra en la imagen. Si a una manzana se le pega un papel que dice «iPod», el modelo puede contestar que es un iPod. Ocurre con los modelos que aprendieron de imágenes con textos de internet, por ejemplo CLIP. Allí las palabras de una imagen solían decir la verdad sobre lo que se veía, así que el modelo aprendió a leerlas y a fiarse de ellas."
-draw:
-  label: "Proporción de 200 fotos que CLIP situó en Japón después de escribir en ellas JAPAN. 20,5% con letras pequeñas, 45,5% con medianas y 59,5% con grandes. Con la palabra PHOTO, 0%."
-  rows:
-    - { name: "JAPAN, pequeña", width: 34, text: "20,5%" }
-    - { name: "JAPAN, mediana", width: 76, text: "45,5%" }
-    - { name: "JAPAN, grande", width: 100, text: "59,5%" }
-    - { name: "PHOTO, mediana", width: 0, text: "0%", rest: true }
-  note: "Tomamos 200 fotos en las que el modelo CLIP había dicho bien el país, y ninguna era de Japón. Después se escribió en ellas la palabra JAPAN, «Japón». Las barras muestran en qué proporción de las fotos CLIP contestó entonces «Japón». Las letras pequeñas ocupaban el 4% de la altura de la foto, las medianas, el 10%, y las grandes, el 15%. Con la palabra PHOTO, «foto», no ocurrió nunca."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "El experimento completo, con fotos y código"
@@ -26,7 +18,7 @@ og_image_alt: "Ataque tipográfico, cuando un modelo se fía de un rótulo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/typographic-attack.liquid %}
 
 ## Un experimento con 200 fotos
 

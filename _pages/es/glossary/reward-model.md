@@ -7,14 +7,6 @@ aka: "Reward model, RM, modelo de preferencias"
 seo_title: "Modelo de recompensa, una red que puntúa respuestas"
 seo_description: "Un modelo de recompensa lee una respuesta y le pone una nota, como haría una persona. Cómo aprende de comparaciones, un ejemplo con GPT-2 y sus fallos."
 answer: "Un modelo de recompensa es una red neuronal, un programa que aprende con ejemplos, cuyo trabajo es puntuar las respuestas de otro modelo. Lee una pregunta con su respuesta y devuelve un número, y cuanto mayor sea, mejor es la respuesta. Aprende de comparaciones en las que una persona eligió la mejor de dos respuestas. Después sustituye a la persona durante el entrenamiento, porque un modelo de lenguaje da millones de respuestas y nadie podría leerlas todas."
-draw:
-  label: "Notas de un pequeño modelo de recompensa para las respuestas a cuatro preguntas nuevas. La respuesta útil supera a la grosera en 3,8, 2,1, 2,7 y 1,2."
-  rows:
-    - { name: "la sartén", width: 100, text: "3,8" }
-    - { name: "capital del Perú", width: 55, text: "2,1" }
-    - { name: "las hojas", width: 71, text: "2,7" }
-    - { name: "el maratón", width: 32, text: "1,2" }
-  note: "Cuánto supera la nota de la respuesta útil a la de la grosera en cuatro preguntas que no se usaron en el entrenamiento. El modelo aprendió de ocho comparaciones."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "De dónde salen las comparaciones y qué se hace con ellas"
@@ -28,7 +20,7 @@ og_image_alt: "Modelo de recompensa, una red que puntúa respuestas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/reward-model.liquid %}
 
 ## Por qué comparar
 

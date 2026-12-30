@@ -7,14 +7,6 @@ aka: "Ablation, ablation test"
 seo_title: "Ablation study, finding out what a part is for"
 seo_description: "An ablation study removes one part of a model at a time and measures what gets worse. How it is done, a test on GPT-2, and how to read the results."
 answer: "An ablation study is a test in which one part of a system is removed and one looks at how much worse the system works without it. If the result hardly changes, the system can do without this part as long as the others are in place. In machine learning, new models usually have several new details at once, and this test helps to find out which of them really helped. The word came from medicine and biology, where ablation means the removal of tissue."
-draw:
-  label: "The error of GPT-2 without one of its layers. All 12 layers 3.41, without layer 1 7.46, without layer 6 3.47, without layer 12 4.51."
-  rows:
-    - { name: "all layers", width: 46, text: "3.41", rest: true }
-    - { name: "without 1", width: 100, text: "7.46" }
-    - { name: "without 6", width: 47, text: "3.47", rest: true }
-    - { name: "without 12", width: 60, text: "4.51" }
-  note: "The error of the whole language model GPT-2 and of the same model without one of its twelve layers, that is, stages of processing. It is measured on a short story. The smaller the error, the better it predicts the next word."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "A ladder of ablations on the way from the first transformer to Llama"
@@ -29,7 +21,7 @@ og_image_alt: "Ablation study, finding out what a part is for"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/ablation.liquid %}
 
 ## Twelve layers, removed one at a time
 

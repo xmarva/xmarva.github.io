@@ -7,14 +7,6 @@ aka: "Probing, diagnostic classifier"
 seo_title: "Linear probe, what is written in the layers of a model"
 seo_description: "How a simple classifier shows what a language model has worked out at each layer, a test on GPT-2 with code, and how to check that the probe can be trusted."
 answer: "A linear probe is a way to find out what a neural network keeps in its numbers. One takes the numbers from a chosen layer of the network and trains a classifier, a very simple program that learns from examples to tell two cases apart. It has to find out some property from these numbers, for example whether the subject of a sentence is plural. If it is right on new examples, the property can be read from these numbers. The network itself doesn’t change."
-draw:
-  label: "How often a probe is right about GPT-2. Before the first layer 51%, after layer 4 85%, after layer 8 98%, after layer 12 100%."
-  rows:
-    - { name: "before layer 1", width: 51, text: "51%", rest: true }
-    - { name: "after layer 4", width: 85, text: "85%" }
-    - { name: "after layer 8", width: 98, text: "98%" }
-    - { name: "after layer 12", width: 100, text: "100%" }
-  note: "The language model GPT-2 has read <em>The keys near the door</em>. From the numbers of the last word, <em>door</em>, a probe has to tell whether the first noun was <em>key</em> or <em>keys</em>. There are two answers, so 50% is the same as guessing."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "A probe that finds a chessboard inside a language model"
@@ -29,7 +21,7 @@ og_image_alt: "Linear probe, what is written in the layers of a model"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/linear-probe.liquid %}
 
 ## How it works
 

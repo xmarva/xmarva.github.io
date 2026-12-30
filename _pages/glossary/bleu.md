@@ -7,13 +7,6 @@ aka: "BLEU score, bilingual evaluation understudy"
 seo_title: "BLEU score, how a translation is marked by counting words"
 seo_description: "BLEU compares a machine translation with a human one by the word sequences they share. How the score is calculated, what it can’t see, and code in Python."
 answer: "BLEU is a score for machine translation from 0 to 100. A program compares the translation with one made by a person and counts how many words and runs of two, three and four words are the same in both. The more there are, the higher the score. BLEU is quick and gives the same result every time, so translation systems have been compared by it since 2002. It doesn’t understand meaning, so a good translation in other words gets few points."
-draw:
-  label: "BLEU of three translations of one sentence. The same words 100, Monday in place of Friday 81, other words with the same meaning 0."
-  rows:
-    - { name: "same words", width: 100, text: "100" }
-    - { name: "wrong day", width: 81, text: "81" }
-    - { name: "synonyms", width: 0, text: "0", rest: true }
-  note: "The score of three translations of one sentence about a doctor. In the second the day of the week is wrong, and it gets 81 points. In the third the meaning is right but some words are different, and it gets 0."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "BLEU written from scratch and checked against the standard program"
@@ -26,7 +19,7 @@ og_image_alt: "BLEU score, how a translation is marked by counting words"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/bleu.liquid %}
 
 ## How BLEU is calculated
 

@@ -7,14 +7,6 @@ aka: "Time to first token, TTFT"
 seo_title: "Tiempo hasta el primer token, por qué la IA tarda"
 seo_description: "El tiempo hasta el primer token es la espera entre la pregunta y la primera palabra de la respuesta. De qué se compone y por qué crece, con una simulación."
 answer: "El tiempo hasta el primer token, o TTFT, es cuánto espera una persona desde que envía una petición hasta la primera palabra de la respuesta de un modelo de lenguaje. Un token es una palabra o un trozo de palabra. En ese tiempo la petición espera en la cola, y después el modelo la lee entera. Luego las palabras salen una a una y ya se pueden leer. Por eso la primera palabra es lo que más pesa en la sensación de rapidez, y la duración de toda la respuesta se mide aparte."
-draw:
-  label: "Cuánto espera la mitad de la gente hasta la primera palabra con distinta carga del servidor. 30% 0,2 segundos, 50% 0,3, 80% 0,7, 95% 2,5 segundos."
-  rows:
-    - { name: "ocupado 30%", width: 8, text: "0,2 s", rest: true }
-    - { name: "ocupado 50%", width: 12, text: "0,3 s", rest: true }
-    - { name: "ocupado 80%", width: 28, text: "0,7 s", rest: true }
-    - { name: "ocupado 95%", width: 100, text: "2,5 s" }
-  note: "Cuánto hay que esperar la primera palabra si leer una petición lleva 0,2 segundos de media y el servidor está ocupado el 30, 50, 80 o 95% del tiempo. La mitad de la gente espera menos de lo indicado, y la otra mitad, más."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué hace un modelo antes de la primera palabra y después de ella"
@@ -26,7 +18,7 @@ og_image_alt: "Tiempo hasta el primer token, por qué la IA tarda"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/time-to-first-token.liquid %}
 
 ## De qué se compone
 

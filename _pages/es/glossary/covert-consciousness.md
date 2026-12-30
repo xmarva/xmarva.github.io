@@ -7,12 +7,6 @@ aka: "Covert consciousness, disociación cognitivo-motora"
 seo_title: "Conciencia oculta en pacientes que no responden"
 seo_description: "La conciencia oculta es la de quien no responde a nada pero entiende lo que le dicen. Cómo se detecta por la actividad del cerebro y con qué frecuencia ocurre."
 answer: "La conciencia oculta es un estado en el que una persona está consciente y puede oír y entender a los demás, pero no es capaz de mostrarlo con una palabra, una mirada ni un movimiento. Tras una lesión cerebral grave los médicos juzgan la conciencia por las reacciones. Piden al paciente que apriete la mano o siga un objeto con la vista. Si no hay respuesta, es fácil concluir que el paciente no es consciente. Los registros del cerebro han mostrado que a veces es un error. En un estudio de 2024 cerca de uno de cada cuatro pacientes que no respondían cumplía las peticiones con el pensamiento."
-draw:
-  label: "De 241 pacientes que no respondían a las peticiones, 60 las cumplían con el pensamiento, el 25 por ciento. En 181 no se hallaron signos, el 75 por ciento."
-  rows:
-    - { name: "con signos", width: 25, text: "60" }
-    - { name: "sin signos", width: 75, text: "181", rest: true }
-  note: "241 pacientes no respondían con movimientos a las peticiones. En 60 de ellos los registros del cerebro mostraron que cumplían la petición con el pensamiento. Datos de un estudio en seis centros médicos, 2024."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Qué dicen de estos pacientes distintas teorías de la conciencia"
@@ -27,7 +21,7 @@ og_image_alt: "Conciencia oculta en pacientes que no responden"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/covert-consciousness.liquid %}
 
 ## Tenis en el escáner
 

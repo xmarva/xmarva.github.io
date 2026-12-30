@@ -7,12 +7,6 @@ aka: "Chinese nation, Ned Block’s China brain"
 seo_title: "China brain, a billion people acting as one mind"
 seo_description: "Ned Block asked in 1978 whether a mind would appear if a billion people with radios did the work of a brain. The argument, the replies and a crowd in Python."
 answer: "The China brain is a thought experiment in which a billion people do the work of a brain. Each gets a radio and a simple rule, for example “if you hear such a signal, send this one”. Together they reproduce everything that happens in the head of one person. Will such a crowd feel pain or joy? The philosopher Ned Block came up with it in 1978. If you think that it won’t feel anything, you doubt that doing the work of a mind, whoever does it, is enough to have one."
-draw:
-  label: "Number of people in China, about 1.4 billion, against the number of nerve cells in a brain, about 86 billion."
-  rows:
-    - { name: "people in China", width: 1.6, text: "1.4 billion", rest: true }
-    - { name: "cells in a brain", width: 100, text: "86 billion" }
-  note: "In fact there wouldn’t be enough people, a brain has about sixty times more nerve cells. For the argument this doesn’t matter, one may imagine that each person plays the part of several cells."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The experiment next to its neighbours and what it says about machines"
@@ -25,7 +19,7 @@ og_image_alt: "China brain, a billion people acting as one mind"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/china-brain.liquid %}
 
 ## What it is aimed at
 

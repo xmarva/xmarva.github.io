@@ -7,13 +7,6 @@ aka: "Language areas of the brain, Broca’s and Wernicke’s areas"
 seo_title: "Language network, brain areas for speech and reading"
 seo_description: "The language network is a set of brain areas that work when we read, listen and speak. Where it is, why it isn’t the same as thinking, and a check on GPT-2."
 answer: "The language network is a set of areas in the brain that switch on when a person listens, reads, speaks or writes. In most people it lies mainly in the left half, on the side of the head above the ear and in front of it. The areas work together and hardly take part in arithmetic, music or solving puzzles. So the ability to speak and the ability to think are joined in the brain less closely than it seems from the inside."
-draw:
-  label: "How badly GPT-2 predicts a text. The whole model 2.67, without 92 random units 2.74, without 92 language units 3.90."
-  rows:
-    - { name: "whole model", width: 68, text: "2.67", rest: true }
-    - { name: "92 random off", width: 70, text: "2.74", rest: true }
-    - { name: "92 for language off", width: 100, text: "3.90" }
-  note: "How badly the language model GPT-2 predicts the next word, the lower the better. If we switch off 92 units of 9,216 that answer to sentences more strongly than to nonsense, it gets much worse. If we switch off 92 random ones, almost nothing changes."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "What is alike and what is different in language areas and language models"
@@ -27,7 +20,7 @@ og_image_alt: "Language network, brain areas for speech and reading"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/language-network.liquid %}
 
 ## How it was found
 

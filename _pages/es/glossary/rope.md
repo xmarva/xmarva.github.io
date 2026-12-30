@@ -106,7 +106,7 @@ Hay dos maneras de formar los pares. En nuestro código forman un par los vecino
 
 Las dos maneras funcionan igual de bien si el modelo se entrena y se ejecuta con la misma. Pero puede ocurrir que los pesos del modelo, es decir, los números que aprendió, vengan de un programa y el código, de otro. Entonces no habrá ningún mensaje de error, y las respuestas serán mucho peores.
 
-Lo probamos con el pequeño modelo de lenguaje Pythia-160m. Su error al adivinar el token siguiente subió de 2,54 a 5,38. El primer número significa que el modelo duda como si eligiera entre trece tokens igual de probables, y el segundo, como si eligiera entre doscientos. Por eso el script que convierte los pesos de Llama al formato de Hugging Face también cambia de orden los números.
+Lo probamos con el pequeño modelo de lenguaje Pythia-160m. Su error al predecir el token siguiente subió de 2,54 a 5,38. El primer número significa que el modelo duda como si eligiera entre trece tokens igual de probables, y el segundo, como si eligiera entre doscientos. Por eso el script que convierte los pesos de Llama al formato de Hugging Face también cambia de orden los números.
 
 ## Dónde se usa
 
@@ -114,4 +114,4 @@ RoPE lo propusieron en 2021 Jianlin Su y sus colegas. Hoy se usa en Llama, Mistr
 
 También sirve para imágenes. Para el modelo, una imagen se corta en pequeños cuadrados, y cada uno tiene una fila y una columna. Por eso en el modelo Qwen2-VL una parte de las manecillas gira según la fila, otra según la columna y una tercera según el momento, si se trata de un video. Lo construimos en la [lección sobre modelos que ven](/blog/2026/transformer-architectures-13-vlm/).
 
-Con todo, RoPE no permite leer textos de cualquier longitud. En un texto mucho más largo que los del entrenamiento, las manecillas lentas llegan a ángulos que el modelo nunca ha visto, y adivina mucho peor la palabra siguiente. Cómo se corrige esto se cuenta en la página sobre [YaRN](/glossary/yarn/).
+Con todo, RoPE no permite leer textos de cualquier longitud. En un texto mucho más largo que los del entrenamiento, las manecillas lentas llegan a ángulos que el modelo nunca ha visto, y predice mucho peor la palabra siguiente. Cómo se corrige esto se cuenta en la página sobre [YaRN](/glossary/yarn/).

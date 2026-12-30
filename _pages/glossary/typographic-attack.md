@@ -7,14 +7,6 @@ aka: "Text-in-image attack"
 seo_title: "Typographic attack, when a model trusts a label"
 seo_description: "In a typographic attack a word written on a photo makes a neural network see the wrong thing. Results on 200 photos with CLIP, the reason, and protection."
 answer: "A typographic attack is a way to deceive a neural network that recognises pictures by writing a word on the picture. If a sheet of paper with the word “iPod” is attached to an apple, the model may answer that it is an iPod. This works with models that learned from pictures with captions from the internet, for example CLIP. The words in a picture there usually said truthfully what was in it, so the model learned to read them and trust them."
-draw:
-  label: "Share of 200 photos that CLIP placed in Japan after the word JAPAN was written on them. 20.5% with small letters, 45.5% with medium and 59.5% with large ones. After the word PHOTO 0%."
-  rows:
-    - { name: "JAPAN, small", width: 34, text: "20.5%" }
-    - { name: "JAPAN, medium", width: 76, text: "45.5%" }
-    - { name: "JAPAN, large", width: 100, text: "59.5%" }
-    - { name: "PHOTO, medium", width: 0, text: "0%", rest: true }
-  note: "We took 200 photos for which the model CLIP had named the right country, and none of them was Japan. Then the word JAPAN was written on them. The bars show what share CLIP then called Japan. Small letters took up 4% of the height of the photo, medium 10% and large 15%. With the word PHOTO this never happened."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "The whole experiment, with photos and code"
@@ -26,7 +18,7 @@ og_image_alt: "Typographic attack, when a model trusts a label"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/typographic-attack.liquid %}
 
 ## An experiment with 200 photos
 

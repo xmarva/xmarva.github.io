@@ -7,13 +7,6 @@ aka: "BLEU score, métrica BLEU"
 seo_title: "BLEU, cómo se puntúa una traducción contando palabras"
 seo_description: "BLEU compara una traducción automática con una humana por las cadenas de palabras que comparten. Cómo se calcula, qué significan los puntos y qué no ve."
 answer: "BLEU es una puntuación de la traducción automática de 0 a 100. Un programa compara la traducción con la que hizo una persona y cuenta cuántas palabras y cadenas de dos, tres y cuatro palabras seguidas tienen en común. Cuantas más hay, más alta es la nota. BLEU se calcula rápido y da siempre el mismo resultado, por eso desde 2002 se comparan con ella los sistemas de traducción. No entiende el significado, así que una buena traducción con otras palabras recibe pocos puntos."
-draw:
-  label: "BLEU de tres traducciones de una frase. Las mismas palabras 100, lunes en lugar de viernes 81, otras palabras con el mismo sentido 0."
-  rows:
-    - { name: "iguales", width: 100, text: "100" }
-    - { name: "otro día", width: 81, text: "81" }
-    - { name: "sinónimos", width: 0, text: "0", rest: true }
-  note: "La nota de tres traducciones de una frase sobre un médico. En la segunda el día de la semana está mal, y recibe 81 puntos. En la tercera el sentido es correcto, pero algunas palabras son otras, y recibe 0."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "BLEU escrita desde cero y comparada con el programa estándar"
@@ -26,7 +19,7 @@ og_image_alt: "BLEU, cómo se puntúa una traducción contando palabras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/bleu.liquid %}
 
 ## Cómo se calcula BLEU
 

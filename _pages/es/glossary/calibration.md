@@ -7,12 +7,6 @@ aka: "Calibration, fiabilidad de los pronósticos"
 seo_title: "Calibración, cuando un 70% es de verdad un 70%"
 seo_description: "Un pronóstico está calibrado si lo que anuncia con un 70% ocurre cerca del 70% de las veces. Cómo comprobarlo, un ejemplo en Python y el exceso de confianza."
 answer: "La calibración es la correspondencia entre lo segura que está una persona de sus pronósticos y la frecuencia con que acierta. Si se toman todos los días para los que el servicio meteorológico anunció lluvia con una probabilidad del 70%, debería llover en cerca del 70% de ellos. Si llueve en el 50%, el pronóstico peca de exceso de confianza. Si llueve en el 90%, de exceso de prudencia. La calibración no se puede comprobar con un solo pronóstico, hacen falta decenas o cientos. Así se evalúa a personas, mercados de predicción y redes neuronales."
-draw:
-  label: "Dos meteorólogos dicen 90 por ciento. Cuando lo dice el cuidadoso, llueve en el 90 por ciento de los casos, y cuando lo dice el demasiado seguro, en el 70."
-  rows:
-    - { name: "cuidadoso", width: 90, text: "90%" }
-    - { name: "muy seguro", width: 70, text: "70%", rest: true }
-  note: "Los dos meteorólogos dicen «90%». Las barras muestran con qué frecuencia llovió en esos días. Al cuidadoso se le puede creer, y el 90% del otro significa en realidad un 70%. Los números son del programa de abajo."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "Cómo se midió la calibración de Polymarket con miles de mercados"
@@ -25,7 +19,7 @@ og_image_alt: "Calibración, cuando un 70% es de verdad un 70%"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/calibration.liquid %}
 
 ## Cómo se comprueba
 

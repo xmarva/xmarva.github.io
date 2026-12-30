@@ -7,12 +7,6 @@ aka: "Leakage, train–test contamination"
 seo_title: "Data leakage, when a model has already seen the answers"
 seo_description: "Data leakage is when something from the test gets into training and the score comes out too high. Common ways it happens, how to notice it, and code."
 answer: "Data leakage is a mistake in which a model learns from something it won’t have in real work, most often from the questions or answers of its own test. The result on the test comes out excellent, and in use the model fails. It is like an exam whose questions were handed out the day before. Leakage is easy to overlook, because nothing breaks and the numbers only look better. The main protection is to set the test apart before any work with the data."
-draw:
-  label: "Share of right answers on data where there is nothing to learn. With leakage 88%, without it 52%."
-  rows:
-    - { name: "with leakage", width: 88, text: "88%", rest: true }
-    - { name: "without it", width: 52, text: "52%" }
-  note: "A program tells “sick” from “healthy” by random numbers, though the diagnosis was decided by a coin. A mistake in the order of the steps gives 88% of right answers. When it is corrected, 52% are left, about as many as by guessing."
 lessons:
   - url: /blog/2026/transformers-from-scratch-01-tokenization/
     why: "How to divide sentence pairs so that the test doesn’t repeat the training data"
@@ -24,7 +18,7 @@ og_image_alt: "Data leakage, when a model has already seen the answers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/data-leakage.liquid %}
 
 ## How answers get into training
 

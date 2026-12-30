@@ -7,13 +7,6 @@ aka: "NIAH, needle test"
 seo_title: "Needle in a haystack, a test for long texts in AI"
 seo_description: "In the needle in a haystack test one sentence is hidden in a long text and the model is asked about it. What the test shows, why it is too easy, and code."
 answer: "Needle in a haystack is a test that shows whether a language model can find one sentence in a very long text. An unrelated sentence, for example “Anna will go to Rome”, is put into a book, and the model is asked where Anna will go. The test is repeated with books of different length and with the sentence in different places. In this way one can see how much text the model really takes in. Passing the test doesn’t yet mean that it understands long documents well."
-draw:
-  label: "Share of right answers of GPT-2 in a text of 800 tokens. The question in the same words 100%, three similar notes 69%, the question in other words 44%."
-  rows:
-    - { name: "same words", width: 100, text: "100%" }
-    - { name: "three notes", width: 69, text: "69%", rest: true }
-    - { name: "other words", width: 44, text: "44%", rest: true }
-  note: "The small model GPT-2 looks for a hidden sentence among 800 tokens, that is, words and pieces of words. It always finds it when the question repeats its words. When the question is put in other words, or the text holds three similar notes about different people, there are far fewer right answers."
 lessons:
   - url: /blog/2026/transformer-architectures-09-long/
     why: "Qwen3 looks for a hidden sentence in a whole book"
@@ -26,7 +19,7 @@ og_image_alt: "Needle in a haystack, a test for long texts in AI"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/needle-in-a-haystack.liquid %}
 
 ## Why the test was needed
 

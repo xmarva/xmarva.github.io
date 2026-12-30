@@ -7,14 +7,6 @@ aka: "CFG, guidance scale"
 seo_title: "Classifier-free guidance, making a picture obey words"
 seo_description: "Classifier-free guidance (CFG) sets how closely a picture follows the request. What the guidance scale does, why a high one spoils pictures, with Python code."
 answer: "Classifier-free guidance, or CFG, is a way to make an image generator follow the words of the request more closely. The generator makes a picture out of random noise, removing it step by step, and at each step the network answers twice, with the request and without it. The difference between the two answers shows what exactly the request adds, and this difference is made several times larger. In programs for drawing the strength is set by a number called guidance scale or CFG scale. If it is too small, the picture ignores the words, and if it is too large, the pictures come out alike and unnatural."
-draw:
-  label: "Share of points that obeyed the request with different strengths of guidance. w = 0 52%, w = 1 88%, w = 3 100%, w = 8 100%."
-  rows:
-    - { name: "w = 0", width: 52, text: "52%", rest: true }
-    - { name: "w = 1", width: 88, text: "88%", rest: true }
-    - { name: "w = 3", width: 100, text: "100%" }
-    - { name: "w = 8", width: 100, text: "100%" }
-  note: "What share of numbers ended up on the right when a small network was asked for “right”. The letter w is the strength of the guidance. With w equal to 0 the network ignores the request. With w equal to 3 it always obeys, but the numbers become less varied."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "How the text of a request becomes numbers that a network for drawing understands"
@@ -26,7 +18,7 @@ og_image_alt: "Classifier-free guidance, making a picture obey words"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/classifier-free-guidance.liquid %}
 
 ## Two answers in place of one
 

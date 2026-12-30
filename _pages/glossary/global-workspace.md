@@ -7,14 +7,6 @@ aka: "Global workspace theory, GWT, global neuronal workspace, GNWT"
 seo_title: "Global workspace theory of consciousness"
 seo_description: "Global workspace theory says we become conscious of what the whole brain gets to know at once. Ignition, a small simulation in Python, and what tests showed."
 answer: "Global workspace theory says that we become conscious of whatever the whole brain gets to know at once. Many processes run in the brain side by side without our noticing. One recognises faces, another watches our balance, a third picks words. When one of the messages gets into a common “space” and is sent to all the others, we can talk about it, remember it and act on it. This, according to the theory, is consciousness. The idea was proposed by Bernard Baars in 1988 and applied to the brain by Stanislas Dehaene and Jean-Pierre Changeux."
-draw:
-  label: "How strongly the common workspace is active depending on how bright the word is. At 0.6 and 0.7 there is nothing, at 0.8 and 1.0 it is fully active."
-  rows:
-    - { name: "brightness 0.6", width: 0, text: "0", rest: true }
-    - { name: "brightness 0.7", width: 0, text: "0", rest: true }
-    - { name: "brightness 0.8", width: 100, text: "1" }
-    - { name: "brightness 1.0", width: 100, text: "1" }
-  note: "How active the common workspace is in the small program below when a word is flashed for a moment. A slightly brighter word switches it on completely. There is no “halfway”."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The global workspace beside five other theories and a big test of 2025"
@@ -28,7 +20,7 @@ og_image_alt: "Global workspace theory of consciousness"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/global-workspace.liquid %}
 
 ## A noticeboard for the whole office
 

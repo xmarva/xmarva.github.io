@@ -7,12 +7,6 @@ aka: "Pearl’s blanket, Friston’s blanket"
 seo_title: "Markov blanket, where a thing ends and the world starts"
 seo_description: "A Markov blanket is the set of things you need to know so that everything else adds nothing. An example with skin and weather, Python code and Friston’s use."
 answer: "A Markov blanket is a set of quantities that separates one part of a system from all the rest. If you know what is happening in the blanket, information about the rest will add nothing. For a living cell this role could be played by its outer layer, the membrane, because the outside affects the inside only through it. The term was introduced by Judea Pearl in 1988 for calculations with probabilities. Later Karl Friston suggested marking off living things in this way, and an argument about it is still going on."
-draw:
-  label: "The link between the weather and the inside of a body. 0.69 by itself and 0.00 when the state of the skin is known."
-  rows:
-    - { name: "as it is", width: 69, text: "0.69", rest: true }
-    - { name: "skin is known", width: 1, text: "0.00" }
-  note: "How strongly the state inside a made-up body is linked with the weather, from 0 to 1. When it is known what the skin and the inside were like a moment before, the weather adds nothing."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "What Friston needs the blanket for and why philosophers object"
@@ -25,7 +19,7 @@ og_image_alt: "Markov blanket, where a thing ends and the world starts"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/markov-blanket.liquid %}
 
 ## An example with skin
 

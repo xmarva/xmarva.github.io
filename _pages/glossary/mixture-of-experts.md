@@ -7,14 +7,6 @@ aka: "MoE"
 seo_title: "Mixture of experts, why a model uses few of its weights"
 seo_description: "How a mixture of experts works, how many of its weights DeepSeek-V3 uses for one token, what the experts specialise in, and a layer in PyTorch."
 answer: "A mixture of experts is a way to build a language model that holds a lot and computes little. Its layers contain many small networks, called experts. For each token, that is, a word or a piece of a word, the model chooses a few of them, and the others do nothing. So it can have many more learned numbers than an ordinary model without needing more time for each word. Mixtral, OLMoE and DeepSeek-V3 are built this way."
-draw:
-  label: "Mixtral has 47 billion weights and uses 13 billion for one token. DeepSeek-V3 has 671 billion and uses 37 billion for one token."
-  rows:
-    - { name: "Mixtral", width: 100, text: "47 billion", rest: true }
-    - { name: "for a token", width: 28, text: "13 billion" }
-    - { name: "DeepSeek-V3", width: 100, text: "671 billion", rest: true }
-    - { name: "for a token", width: 6, text: "37 billion" }
-  note: "How many weights, that is, learned numbers, two models have in all (grey) and how many of them they use for one token."
 lessons:
   - url: /blog/2026/mixture-of-experts/
     why: "We train mixtures and ordinary models and compare them"
@@ -32,7 +24,7 @@ og_image_alt: "Mixture of experts, why a model uses few of its weights"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/mixture-of-experts.liquid %}
 
 ## What is inside a layer
 

@@ -7,14 +7,6 @@ aka: "Adam con reducción de pesos separada, decoupled weight decay"
 seo_title: "AdamW, en qué se diferencia de Adam"
 seo_description: "AdamW es Adam con la reducción de pesos hecha aparte, para que todos pierdan la misma proporción. Qué fallaba en Adam, la fórmula y un ejemplo en Python."
 answer: "AdamW es una forma de entrenar redes neuronales, una versión ligeramente modificada de Adam, que elige un paso propio para cada peso. Los pesos son los números que la red aprende. En cada paso AdamW reduce además un poquito todos ellos, y los que la red no necesita se acercan a cero. Adam ya podía hacerlo antes, pero los pesos se reducían de forma muy desigual, unos casi hasta cero y otros casi nada. En AdamW todos pierden la misma proporción. Así se entrenaron muchos grandes modelos de lenguaje."
-draw:
-  label: "Dos pesos que empezaron en 1, después de 5000 pasos. Adam 0,86 y 0,01. AdamW 0,53 y 0,63."
-  rows:
-    - { name: "Adam, primero", width: 86, text: "0,86", rest: true }
-    - { name: "Adam, segundo", width: 1, text: "0,01", rest: true }
-    - { name: "AdamW, primero", width: 53, text: "0,53" }
-    - { name: "AdamW, segundo", width: 63, text: "0,63" }
-  note: "Dos pesos empezaron en 1, y la tarea no les daba motivo para crecer ni para disminuir. La reducción por sí sola los habría llevado a 0,61. Con Adam acabaron muy lejos uno del otro, y con AdamW los dos están cerca de 0,61."
 lessons:
   - url: /blog/2026/transformer-architectures-04-gpt/
     why: "Un GPT pequeño que juega al ajedrez, entrenado con AdamW"
@@ -30,7 +22,7 @@ og_image_alt: "AdamW, en qué se diferencia de Adam"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/adamw.liquid %}
 
 ## Qué es la reducción de pesos
 

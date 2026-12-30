@@ -7,13 +7,6 @@ aka: "Bayesian brain hypothesis, perception as inference"
 seo_title: "Bayesian brain, why we see what we expect"
 seo_description: "The Bayesian brain is the idea that perception joins what the senses say with what we expected. How the two are weighed, what experiments show, Python code."
 answer: "The Bayesian brain is the idea that we see the world by joining two things, what the senses report and what we expected to see. If the picture is clear, we trust our eyes. If it is dark or misty, expectation takes over, and then it is easy to take a coat on a chair for a person. The idea is named after Thomas Bayes, an 18th-century mathematician whose rule shows how to join the two correctly. In many experiments people behave close to this rule, though not in all."
-draw:
-  label: "How much the eyes are trusted in different light. In daylight 94 percent, at dusk 50, in the dark 10."
-  rows:
-    - { name: "daylight", width: 94, text: "94%" }
-    - { name: "dusk", width: 50, text: "50%" }
-    - { name: "dark", width: 10, text: "10%", rest: true }
-  note: "How much one should rely on the eyes by Bayes’ rule when judging the height of a step. The rest is what one knows about steps in general. The numbers are from the program below."
 lessons:
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
     why: "Seven experiments and illusions explained by one rule"
@@ -27,7 +20,7 @@ og_image_alt: "Bayesian brain, why we see what we expect"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/bayesian-brain.liquid %}
 
 ## A step in the dark
 

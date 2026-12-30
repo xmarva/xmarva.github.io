@@ -7,13 +7,6 @@ aka: "Reward prediction error, RPE, señal de dopamina"
 seo_title: "Error de predicción de recompensa y dopamina"
 seo_description: "El error de predicción de recompensa es la diferencia entre la recompensa que llegó y la esperada. Cómo lo muestran las células de dopamina y cómo lo usa la IA."
 answer: "El error de predicción de recompensa es la diferencia entre la recompensa que llegó y la que se esperaba. Si salió mejor de lo esperado, el error es mayor que cero, si salió como se esperaba, es cero, y si salió peor, menor que cero. Gracias a esa diferencia, tanto los animales como los programas aprenden qué lleva a algo bueno. En el cerebro la transmite una parte de las células que liberan dopamina, una sustancia con la que unas células nerviosas envían señales a otras. Por eso algo agradable que se esperaba del todo casi no excita a esas células."
-draw:
-  label: "La señal de una célula de dopamina en el momento del jugo. Un jugo inesperado más 1, uno esperado 0, un jugo prometido que no llegó menos 1."
-  cells:
-    - { name: "jugo que nadie esperaba", cells: ["++1,0"] }
-    - { name: "jugo esperado", cells: ["+0,0"] }
-    - { name: "el jugo prometido no llegó", cells: ["-−1,0"] }
-  note: "El error de predicción en el momento en que se dio el jugo o se debía dar. Los números son del programa de abajo."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "Qué tienen en común las células de dopamina y el aprendizaje de los programas"
@@ -27,7 +20,7 @@ og_image_alt: "Error de predicción de recompensa y dopamina"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/reward-prediction-error.liquid %}
 
 ## Un experimento con jugo
 

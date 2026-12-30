@@ -7,14 +7,6 @@ aka: "RM, preference model"
 seo_title: "Reward model, how a network learns to grade answers"
 seo_description: "A reward model reads an answer and gives it a score, as a person would. How it learns from comparisons, a working example with GPT-2 and where it errs."
 answer: "A reward model is a neural network, a program that learns from examples, whose job is to grade the answers of another model. It reads a question and an answer and returns one number, the higher the better. It learns from comparisons in which a person has chosen the better of two answers. Then it replaces the person during training, because a language model gives millions of answers and people couldn’t read them all."
-draw:
-  label: "Scores of a small reward model for the answers to four new questions. The helpful answer is ahead of the rude one by 3.8, 2.1, 2.7 and 1.2."
-  rows:
-    - { name: "clean a pan", width: 100, text: "3.8" }
-    - { name: "capital of Peru", width: 55, text: "2.1" }
-    - { name: "falling leaves", width: 71, text: "2.7" }
-    - { name: "marathon", width: 32, text: "1.2" }
-  note: "How far the score of the helpful answer is above the score of the rude one for four questions that weren’t used in training. The model learned from eight comparisons."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Where the comparisons come from and what is done with them"
@@ -28,7 +20,7 @@ og_image_alt: "Reward model, how a network learns to grade answers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/reward-model.liquid %}
 
 ## Why compare
 

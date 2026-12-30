@@ -7,14 +7,6 @@ aka: "A method of post-training quantization (PTQ)"
 seo_title: "GPTQ, rounding weights so that the errors cancel out"
 seo_description: "GPTQ compresses the weights of a finished model to 3–4 bits. It rounds them in turn and corrects the rest to make up for the error. An example in Python."
 answer: "GPTQ is a method of compressing a finished language model by storing its weights in three or four bits. The weights are the numbers the model learned, and rounding them brings in errors. GPTQ rounds them in turn, and after each one it slightly changes those that aren’t rounded yet, so that they make up for the error. Some weights end up further from the original than with ordinary rounding, but the answers of the model are closer to what they were."
-draw:
-  label: "How far the output of a layer is from the exact one after rounding. 4 bits, simple rounding 8%, GPTQ 5%. 3 bits, simple 20%, GPTQ 11%."
-  rows:
-    - { name: "simple, 4 bits", width: 40, text: "8%", rest: true }
-    - { name: "GPTQ, 4 bits", width: 25, text: "5%" }
-    - { name: "simple, 3 bits", width: 100, text: "20%", rest: true }
-    - { name: "GPTQ, 3 bits", width: 55, text: "11%" }
-  note: "How far the numbers given out by one layer, a stage of processing, of the language model GPT-2 are from the exact ones after its weights were rounded in the ordinary way and with GPTQ. The smaller, the better."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Which other ways there are of storing weights in fewer bytes"
@@ -26,7 +18,7 @@ og_image_alt: "GPTQ, rounding weights so that the errors cancel out"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/gptq.liquid %}
 
 ## An example with two weights
 

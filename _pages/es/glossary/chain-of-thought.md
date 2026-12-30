@@ -6,13 +6,7 @@ title: "Cadena de pensamiento"
 aka: "Chain of thought, CoT, razonamiento paso a paso"
 seo_title: "Cadena de pensamiento, por qué razonar paso a paso"
 seo_description: "Con la cadena de pensamiento un modelo de lenguaje escribe su razonamiento antes de la respuesta. Por qué acierta más, probado con una red pequeña."
-answer: "Una cadena de pensamiento es el razonamiento que un modelo de lenguaje escribe antes de su respuesta. En lugar de dar el resultado de inmediato, resuelve el problema paso a paso y deja en el texto cada resultado intermedio. Después puede mirar esos resultados, como una persona mira sus notas en un papel. En los problemas de varios pasos hay así muchas más respuestas correctas. A menudo basta con pedir ese razonamiento en el prompt, el texto de la petición."
-draw:
-  label: "Respuestas correctas de la misma red pequeña al sumar ocho cifras. Un 12% si contesta de inmediato, un 100% si escribe cada paso."
-  rows:
-    - { name: "de inmediato", width: 12, text: "12%", rest: true }
-    - { name: "paso a paso", width: 100, text: "100%" }
-  note: "La misma red pequeña aprendió a sumar ocho cifras de dos maneras. En la primera daba solo el resultado. En la segunda sumaba las cifras de una en una y cada vez escribía la última cifra de la suma."
+answer: "Una cadena de pensamiento es el razonamiento que un modelo de lenguaje escribe antes de su respuesta. Resuelve el problema paso a paso y deja en el texto cada resultado intermedio. Después puede mirar esos resultados, como una persona mira sus notas en un papel. En los problemas de varios pasos hay así muchas más respuestas correctas. A menudo basta con pedir ese razonamiento en el prompt, el texto de la petición."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Qué aportaron las palabras «paso a paso» y cómo un modelo buscó entre varios caminos"
@@ -26,7 +20,7 @@ og_image_alt: "Cadena de pensamiento, por qué razonar paso a paso"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/chain-of-thought.liquid %}
 
 ## Por qué ayudan las notas
 

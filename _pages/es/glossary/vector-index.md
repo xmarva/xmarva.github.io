@@ -7,14 +7,6 @@ aka: "Vector index, búsqueda aproximada de vecinos, IVF"
 seo_title: "Índice vectorial, buscar rápido entre millones de vectores"
 seo_description: "Un índice vectorial halla los vectores más cercanos sin revisarlos todos. Cómo funcionan los estantes (IVF), los grafos (HNSW) y la compresión (PQ), con código."
 answer: "Un índice vectorial es una estructura que ayuda a hallar deprisa los vectores más cercanos a uno dado. Los vectores son listas de números en las que se convierten textos e imágenes, de modo que las cosas parecidas reciben listas parecidas. Sin un índice habría que comparar la pregunta con cada uno. El índice los reparte de antemano, y solo hay que revisar una parte pequeña. El precio es que a veces se pasa por alto alguno de los vectores más cercanos, que se llaman vecinos."
-draw:
-  label: "Proporción de vecinos verdaderos hallados al revisar solo una parte de los vectores. Revisado el 1%, hallado el 37%. Revisado el 6%, hallado el 67%. Revisado el 23%, hallado el 89%."
-  rows:
-    - { name: "1% revisado", width: 37, text: "37%", rest: true }
-    - { name: "6% revisado", width: 67, text: "67%", rest: true }
-    - { name: "23% revisado", width: 89, text: "89%" }
-    - { name: "todos", width: 100, text: "100%" }
-  note: "Qué proporción de las diez palabras más cercanas se halló al revisar solo una parte de los vectores. Se buscó entre 49 754 palabras del vocabulario de GPT-2, repartidas en 200 grupos."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cuándo se pueden revisar todos los vectores sin ningún índice"
@@ -27,7 +19,7 @@ og_image_alt: "Índice vectorial, buscar rápido entre millones de vectores"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/vector-index.liquid %}
 
 ## Estantes con vectores parecidos
 

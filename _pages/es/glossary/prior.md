@@ -7,13 +7,6 @@ aka: "Prior, probabilidad a priori, tasa base"
 seo_title: "Expectativa previa, lo que creía antes de mirar"
 seo_description: "La expectativa previa es lo que usted creía antes de los nuevos datos. Por qué el mismo ruido en un parque y en un bosque significa cosas distintas. Con código."
 answer: "La expectativa previa, o probabilidad a priori, es lo probable que usted consideraba algo antes de recibir datos nuevos. Los datos nuevos cambian esa expectativa, pero no la borran. Por eso una misma señal puede llevar a conclusiones distintas. Un ruido entre los arbustos de un parque es casi con seguridad el viento, y en un bosque donde viven osos conviene tener cuidado. La palabra se usa en estadística, en medicina y en el estudio de la percepción, y la regla de Bayes dice cuánto cambiar de opinión."
-draw:
-  label: "Probabilidad de que haya un oso tras un ruido entre los arbustos. En un parque 0,02 por ciento, en un bosque 14, junto a la guarida de un oso 94."
-  rows:
-    - { name: "parque", width: 0.5, text: "0,02%", rest: true }
-    - { name: "bosque", width: 14, text: "14%" }
-    - { name: "junto a la guarida", width: 94, text: "94%" }
-  note: "Qué probable es que haya un oso entre los arbustos tras un mismo ruido en tres lugares distintos. Los datos de partida son inventados, y el resultado se calculó con la regla de Bayes."
 lessons:
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
     why: "Experimentos en los que lo esperado cambia lo que las personas ven"
@@ -25,7 +18,7 @@ og_image_alt: "Expectativa previa, lo que creía antes de mirar"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/prior.liquid %}
 
 ## Un mismo ruido en tres lugares
 

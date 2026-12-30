@@ -7,12 +7,6 @@ aka: "Stag hunt, dilema de la confianza"
 seo_title: "Caza del ciervo, el juego de confiar en los demás"
 seo_description: "En la caza del ciervo lo mejor es actuar juntos, pero solo si se confía en los demás. El relato de Rousseau, una tabla y una aldea simulada en Python."
 answer: "La caza del ciervo es un juego sobre la confianza. Dos cazadores solo pueden atrapar un ciervo juntos, y una liebre la puede atrapar cada uno por su cuenta. El ciervo es mejor para los dos. Pero si usted va por el ciervo y su compañero se distrae con una liebre, volverá a casa sin nada. Por eso la elección depende de lo que espere del otro. En otro juego conocido, el dilema del prisionero, conviene traicionar aunque el otro coopere. Aquí, si el otro coopera, lo mejor es cooperar también. Lo único que impide cooperar es que las personas no están seguras unas de otras. El relato es de Rousseau, de 1755."
-draw:
-  label: "Cuántos de 100 habitantes van por el ciervo año tras año. Si empiezan 80, después 90, 100, 100, 100. Si empiezan 70, después 60, 50, 40, 30."
-  cells:
-    - { name: "empiezan 80", cells: ["+90", "+100", "+100", "+100"] }
-    - { name: "empiezan 70", cells: ["-60", "-50", "-40", "-30"] }
-  note: "Cuántos de los cien habitantes de una aldea van por el ciervo en cada uno de los cuatro años siguientes. Cada año diez personas se pasan a lo que más conviene. Una pequeña diferencia al principio lleva a resultados opuestos."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Por qué Brian Skyrms ve en la caza del ciervo un modelo del contrato social"
@@ -25,7 +19,7 @@ og_image_alt: "Caza del ciervo, el juego de confiar en los demás"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/stag-hunt.liquid %}
 
 ## La tabla
 

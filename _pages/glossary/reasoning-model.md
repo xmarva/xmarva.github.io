@@ -7,13 +7,6 @@ aka: "Reasoning LLM, thinking model"
 seo_title: "Reasoning model, an AI that thinks before it answers"
 seo_description: "What a reasoning model is, how it is trained with rewards for right answers, how much better it solves problems and when an ordinary model is enough."
 answer: "A reasoning model is a language model that has been trained to write a long draft before its answer. In the draft it tries different ways, notices its own mistakes and goes back, and then it gives a short result. Such models solve hard problems in mathematics and programming much better than ordinary ones. The price is time and money, because the draft may be many times longer than the answer."
-draw:
-  label: "Share of right answers in a mathematics competition for school students, AIME 2024. GPT-4o 12%, o1 with one attempt 74%, o1 with a vote of 64 attempts 83%."
-  rows:
-    - { name: "GPT-4o", width: 12, text: "12%", rest: true }
-    - { name: "o1, one attempt", width: 74, text: "74%" }
-    - { name: "o1, 64 attempts", width: 83, text: "83%" }
-  note: "How many problems of AIME 2024, a hard mathematics competition for school students, two models of OpenAI solved. GPT-4o answers almost at once, o1 first writes a draft. In the last row the most frequent of 64 answers was taken."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Slow thinking in language models a few months before the first reasoning model"
@@ -26,7 +19,7 @@ og_image_alt: "Reasoning model, an AI that thinks before it answers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/reasoning-model.liquid %}
 
 ## What a draft looks like
 

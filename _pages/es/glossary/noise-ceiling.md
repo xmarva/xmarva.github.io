@@ -7,13 +7,6 @@ aka: "Noise ceiling, límite de lo predecible"
 seo_title: "Techo de ruido, el mejor resultado que permiten los datos"
 seo_description: "El techo de ruido es el mejor resultado que puede alcanzar cualquier modelo con datos ruidosos. Cómo se estima repitiendo la medición, para qué sirve y código."
 answer: "El techo de ruido es el mejor resultado que podría alcanzar incluso un modelo perfecto con los datos que hay. En las mediciones siempre hay errores aleatorios, y nadie puede predecirlos. Un escáner del cerebro, por ejemplo, da cada vez una imagen un poco distinta, aunque la persona escuche el mismo cuento. Para hallar el techo se repite la medición y se mira cuánto coinciden las repeticiones entre sí. Sin él no se puede saber si el resultado de un modelo es flojo o casi el mejor posible."
-draw:
-  label: "La mayor correlación posible con la medición del cerebro. Con una escucha, 0,45; con dos, 0,58; con diez, 0,84."
-  rows:
-    - { name: "1 vez", width: 45, text: "0,45", rest: true }
-    - { name: "2 veces", width: 58, text: "0,58", rest: true }
-    - { name: "10 veces", width: 84, text: "0,84" }
-  note: "Un ejemplo inventado, en el que el ruido es dos veces más fuerte que la señal. Cuánto podría acercarse un modelo perfecto a una medición ruidosa del cerebro si la persona escuchó el cuento una vez, dos o diez. La coincidencia completa sería 1. Cuantas más repeticiones se promedian, menos ruido queda y más alto es el techo."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "El techo de ruido de cada punto del cerebro en mediciones reales"
@@ -25,7 +18,7 @@ og_image_alt: "Techo de ruido, el mejor resultado que permiten los datos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/noise-ceiling.liquid %}
 
 ## Un ejemplo con notas escolares
 

@@ -7,13 +7,6 @@ aka: "COMET metric, métrica neuronal de traducción"
 seo_title: "COMET, una red neuronal que puntúa traducciones"
 seo_description: "COMET es una red entrenada para puntuar traducciones como lo hacen las personas. Cómo funciona, qué detecta que BLEU no ve, dónde falla y cómo usarla."
 answer: "COMET es una red neuronal que puntúa la traducción automática. Recibe la oración original, la traducción y una traducción humana, y contesta con un número, por lo general de 0 a 1. Aprendió a hacerlo con muchos miles de notas que las personas pusieron a traducciones. COMET compara el significado, así que una buena traducción con otras palabras recibe una nota alta. Coincide con los traductores profesionales más a menudo que los conteos de palabras iguales."
-draw:
-  label: "Cuántos pares de sistemas de traducción de 105 puso cada métrica en el mismo orden que los traductores profesionales. BLEU 82, chrF 89, COMET 93."
-  rows:
-    - { name: "BLEU", width: 78, text: "82", rest: true }
-    - { name: "chrF", width: 85, text: "89", rest: true }
-    - { name: "COMET", width: 89, text: "93" }
-  note: "Tomamos 15 sistemas de traducción, que forman 105 pares. Las barras muestran en cuántos pares cada métrica eligió como mejor el mismo sistema que los traductores profesionales. BLEU y chrF cuentan palabras y letras iguales."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "COMET por dentro y su ejecución con un conjunto real de traducciones"
@@ -26,7 +19,7 @@ og_image_alt: "COMET, una red neuronal que puntúa traducciones"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/comet.liquid %}
 
 ## Cómo está hecha la red COMET
 

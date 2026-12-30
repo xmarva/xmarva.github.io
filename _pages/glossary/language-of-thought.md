@@ -7,12 +7,6 @@ aka: "Mentalese, language of thought hypothesis"
 seo_title: "Language of thought, do we think in sentences"
 seo_description: "The language of thought is Jerry Fodor’s idea that thoughts are built like sentences, from parts and by rules. Arguments for and against, and a Python example."
 answer: "The language of thought is the idea that thoughts are built like sentences. There are small parts in them, such as John, Mary and loves, and rules by which the parts are put together. The philosopher Jerry Fodor set out the idea in 1975, and this inner language is often called Mentalese. It isn’t English or Russian, and an animal or a baby could have it before any words. The idea explains why a person who can think that John loves Mary can also think that Mary loves John."
-draw:
-  label: "Share of new commands carried out correctly by neural networks in the test SCAN. 99.8 percent when the commands were like the ones in training, 1.2 percent when the word “jump” had to be put into new combinations."
-  rows:
-    - { name: "familiar kind", width: 99.8, text: "99.8%", rest: true }
-    - { name: "new mixture", width: 1.2, text: "1.2%" }
-  note: "In 2018 neural networks learned commands such as “jump twice and walk left”. On commands of a familiar kind they made almost no mistakes. When the word “jump”, which they had seen only by itself, had to be put into new combinations, they were almost always wrong."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "The dispute about whether the mind is a computer, with a small logic machine"
@@ -27,7 +21,7 @@ og_image_alt: "Language of thought, do we think in sentences"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/language-of-thought.liquid %}
 
 ## Two arguments for it
 

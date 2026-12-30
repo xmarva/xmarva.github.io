@@ -7,14 +7,6 @@ aka: "Face cells, neuronas de rostros, área fusiforme de las caras"
 seo_title: "Células de caras, neuronas que responden a las caras"
 seo_description: "Las células de caras responden a las caras con mucha más fuerza que a otras cosas. Cómo se hallaron, qué pasa sin ellas y una comprobación en una red."
 answer: "Las células de caras son células nerviosas que responden a las caras con mucha más fuerza que a casas, manos o tazas. En los monos y en las personas están reunidas en varias zonas pequeñas del cerebro, y una de ellas se llama en las personas área fusiforme de las caras. Si se daña, una persona puede dejar de reconocer por la cara incluso a sus familiares, aunque ve bien todo lo demás y reconoce a la gente por la voz. Algo parecido se encuentra en redes neuronales a las que nadie enseñó expresamente a reconocer rostros."
-draw:
-  label: "Proporción de cifras reconocidas por una red pequeña. La cifra 4 baja del 92 por ciento al 70 sin sus veinte unidades, la cifra 0 se queda en el 97."
-  rows:
-    - { name: "4 antes", width: 92, text: "92%", rest: true }
-    - { name: "4 después", width: 70, text: "70%" }
-    - { name: "0 antes", width: 97, text: "97%", rest: true }
-    - { name: "0 después", width: 97, text: "97%" }
-  note: "Una red pequeña reconoce cifras escritas a mano. Las barras muestran cómo reconoce las cifras 4 y 0 antes y después de apagar las veinte unidades que más respondían a la cifra 4."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Unidades para rostros en una red entrenada con fotos y qué pasa cuando se apagan"
@@ -28,7 +20,7 @@ og_image_alt: "Células de caras, neuronas que responden a las caras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/face-cells.liquid %}
 
 ## Cómo se hallaron
 

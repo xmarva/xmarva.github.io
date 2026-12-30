@@ -7,13 +7,6 @@ aka: "Masked language modeling, MLM, prueba cloze"
 seo_title: "Modelado de lenguaje enmascarado, cómo aprendió BERT"
 seo_description: "En el modelado de lenguaje enmascarado se ocultan palabras y el modelo las restituye por ambos lados. Por qué sirve para BERT y no para los chatbots."
 answer: "El modelado de lenguaje enmascarado es una forma de enseñar a un modelo de lenguaje en la que se ocultan algunas palabras de un texto y el modelo debe restituirlas. Puede mirar las palabras de los dos lados del hueco. Las respuestas están en el propio texto, así que sirve cualquier texto, sin preparación previa. Así se entrenó BERT, un modelo que lee textos y ayuda a buscarlos y clasificarlos."
-draw:
-  label: "Con qué frecuencia se acierta la palabra oculta. Un 14% con una palabra anterior, un 17% con dos palabras anteriores, un 21% con una palabra a cada lado."
-  rows:
-    - { name: "una palabra antes", width: 67, text: "14%", rest: true }
-    - { name: "dos palabras antes", width: 81, text: "17%", rest: true }
-    - { name: "ambos lados", width: 100, text: "21%" }
-  note: "Con qué frecuencia un programa sencillo acierta una palabra oculta del manual de Python. Primero ve una palabra anterior al hueco, después dos palabras anteriores y después una a cada lado."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "BERT completa los huecos, con la probabilidad de cada respuesta"
@@ -28,7 +21,7 @@ og_image_alt: "Modelado de lenguaje enmascarado, cómo aprendió BERT"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/masked-language-modelling.liquid %}
 
 ## Un ejercicio de los cursos de idiomas
 

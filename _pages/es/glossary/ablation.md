@@ -7,14 +7,6 @@ aka: "Ablación, ablation study"
 seo_title: "Estudio de ablación, para qué sirve cada parte"
 seo_description: "Un estudio de ablación quita una parte del modelo cada vez y mide qué empeora. Cómo se hace, una prueba con GPT-2 sin una capa y cómo leer los resultados."
 answer: "Un estudio de ablación es una prueba en la que se quita una parte de un sistema y se observa cuánto peor funciona sin ella. Si el resultado casi no cambia, el sistema puede prescindir de esa parte mientras las demás sigan en su sitio. En aprendizaje automático los modelos nuevos suelen traer varias novedades a la vez, y esta prueba ayuda a saber cuáles sirvieron de verdad. La palabra viene de la medicina y la biología, donde la ablación es la extirpación de un tejido."
-draw:
-  label: "El error de GPT-2 sin una de sus capas. Las 12 capas 3,41, sin la capa 1 7,46, sin la capa 6 3,47, sin la capa 12 4,51."
-  rows:
-    - { name: "todas", width: 46, text: "3,41", rest: true }
-    - { name: "sin la 1", width: 100, text: "7,46" }
-    - { name: "sin la 6", width: 47, text: "3,47", rest: true }
-    - { name: "sin la 12", width: 60, text: "4,51" }
-  note: "El error del modelo de lenguaje GPT-2 entero y del mismo modelo sin una de sus doce capas, es decir, etapas de procesamiento. Se mide con un cuento corto. Cuanto menor es el error, mejor predice la palabra siguiente."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "Una escalera de ablaciones en el camino del primer transformer a Llama"
@@ -29,7 +21,7 @@ og_image_alt: "Estudio de ablación, para qué sirve cada parte"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/ablation.liquid %}
 
 ## Doce capas, quitadas una por una
 

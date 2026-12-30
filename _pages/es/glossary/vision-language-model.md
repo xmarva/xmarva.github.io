@@ -7,12 +7,6 @@ aka: "Vision-language model, VLM, modelo multimodal"
 seo_title: "Modelo de visión y lenguaje, cómo ve un chatbot una imagen"
 seo_description: "Un modelo de visión y lenguaje (VLM) lee imágenes además de texto. Cómo una imagen se vuelve tokens, qué hace la capa de enlace y un experimento con GPT-2."
 answer: "Un modelo de visión y lenguaje es un modelo de lenguaje al que también se le puede mostrar una imagen. Usted puede enviarle la foto de un recibo y preguntar cuánto costó el café. Dentro hay una red neuronal aparte que lee la imagen y da varios cientos de listas de números. Una pequeña capa de enlace las convierte en listas como las que tienen las palabras. Después el modelo de lenguaje lee la imagen y la pregunta como un solo texto y escribe la respuesta."
-draw:
-  label: "Proporción de aciertos del modelo de lenguaje GPT-2 sobre qué cifra hay en la imagen. 0% antes de entrenar la capa de enlace, 89% después."
-  rows:
-    - { name: "antes", width: 0, text: "0%", rest: true }
-    - { name: "después", width: 89, text: "89%" }
-  note: "Con qué frecuencia el modelo de lenguaje GPT-2 nombró bien la cifra manuscrita de una imagen. GPT-2 no se cambió. Solo se entrenó una capa pequeña que convierte la imagen en «palabras» para él."
 lessons:
   - url: /blog/2026/transformer-architectures-13-vlm/
     why: "Todo el camino de la foto de un recibo por un modelo ya hecho"
@@ -25,7 +19,7 @@ og_image_alt: "Modelo de visión y lenguaje, cómo ve un chatbot una imagen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/vision-language-model.liquid %}
 
 ## Tres partes
 

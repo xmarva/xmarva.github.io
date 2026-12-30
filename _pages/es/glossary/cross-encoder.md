@@ -7,13 +7,6 @@ aka: "Cross-encoder, reranker"
 seo_title: "Codificador cruzado, leer juntos la pregunta y el texto"
 seo_description: "Un codificador cruzado lee la pregunta junto con un documento y puntúa cuánto encajan. Por qué es más exacto que comparar vectores, y por qué es lento."
 answer: "Un codificador cruzado, o cross-encoder, es una red neuronal que lee juntos una pregunta y un documento, como un solo texto, y da una nota de lo bien que el documento contesta a la pregunta. Puede relacionar cada palabra de la pregunta con cada palabra del documento, así que advierte quién hizo qué a quién. Pero nada se puede calcular de antemano. Para cada pregunta nueva la red vuelve a leer cada documento, y por eso solo se le dan unas decenas de documentos, elegidos antes con una búsqueda rápida."
-draw:
-  label: "Qué leen los dos tipos de redes. Un codificador cruzado lee la pregunta y el texto en una sola pasada. Un bicodificador los lee en dos pasadas separadas."
-  cells:
-    - { name: "cruzado", cells: ["+pregunta + texto"] }
-    - { name: "bicodificador, 1", cells: ["-pregunta"] }
-    - { name: "bicodificador, 2", cells: ["-texto"] }
-  note: "Un codificador cruzado recibe la pregunta y el texto en una sola pasada y puede relacionar sus palabras. Un bicodificador los lee de uno en uno, y solo se comparan dos listas de números ya terminadas."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cómo es un codificador cruzado por dentro y qué aportó a una búsqueda de artículos"
@@ -25,7 +18,7 @@ og_image_alt: "Codificador cruzado, leer juntos la pregunta y el texto"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/cross-encoder.liquid %}
 
 ## Quién mordió a quién
 

@@ -7,12 +7,6 @@ aka: "Sentence-BERT, SBERT, dual encoder"
 seo_title: "Bi-encoder, the network behind search by meaning"
 seo_description: "A bi-encoder turns a question and every document into vectors separately, so a search takes a moment. How it works, where it fails and what Sentence-BERT gave."
 answer: "A bi-encoder is a neural network that reads a question and a document separately and turns each into a vector, a list of numbers. If the lists are alike, the document suits the question. The main gain is that the documents can be read once, in advance. When a question arrives, only the question has to be read, and comparing ready lists takes a fraction of a second even for tens of thousands of documents. This is how search by meaning works."
-draw:
-  label: "How long it takes to find the most similar pair among 10,000 sentences. 65 hours if a network reads each pair together, 5 seconds with a bi-encoder."
-  rows:
-    - { name: "reads pairs", width: 100, text: "65 hours", rest: true }
-    - { name: "bi-encoder", width: 1, text: "5 seconds" }
-  note: "How long it takes to find the most similar pair among 10,000 sentences. If a network reads both sentences together, there are 50 million pairs to go through. A bi-encoder reads each sentence once. The figures are from the article about Sentence-BERT."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How such a network is trained to search papers"
@@ -24,7 +18,7 @@ og_image_alt: "Bi-encoder, the network behind search by meaning"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/bi-encoder.liquid %}
 
 ## Read in advance, compare later
 
@@ -82,7 +76,7 @@ An ordinary language network has vectors for words, but their mean says little a
 
 Such training is called [contrastive](/glossary/contrastive-learning/). The network is given pairs of texts that belong together and corrected so that their vectors come closer and the vectors of texts that don’t belong together move apart.
 
-In 2019 Nils Reimers and Iryna Gurevych turned the well-known network BERT into a bi-encoder and called it Sentence-BERT. They trained it on pairs of sentences for which people had marked whether one follows from the other. They published ready models and a library, and search by meaning became much easier to build.
+In 2019 Nils Reimers and Iryna Gurevych turned the well-known network BERT into a bi-encoder and called it Sentence-BERT. They trained it on pairs of sentences for which people had marked whether one follows from the other. To find the most similar pair among 10,000 sentences, a network that reads sentences two at a time would need about 65 hours, they wrote, and Sentence-BERT needed about 5 seconds. They published ready models and a library, and search by meaning became much easier to build.
 
 ## Where it is weaker
 

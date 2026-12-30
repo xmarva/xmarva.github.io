@@ -7,13 +7,6 @@ aka: "Prior probability, prior belief, base rate"
 seo_title: "Prior, what you believed before the evidence"
 seo_description: "A prior is what you believed before you looked. Why the same rustle in the bushes means different things in a park and in a forest. Bayes’ rule and Python code."
 answer: "A prior is how likely you thought something was before you received new evidence. New evidence changes this belief and doesn’t replace it. So the same sign may lead to different conclusions. A rustle in the bushes in a city park is almost certainly the wind, and in a forest where bears live it is worth being careful. The word is used in statistics, in medicine and in the science of perception, and Bayes’ rule tells how much to change your mind."
-draw:
-  label: "Probability of a bear after a rustle in the bushes. In a city park 0.02 percent, in a forest 14 percent, next to a den 94 percent."
-  rows:
-    - { name: "city park", width: 0.5, text: "0.02%", rest: true }
-    - { name: "forest", width: 14, text: "14%" }
-    - { name: "next to a den", width: 94, text: "94%" }
-  note: "How likely it is that there is a bear in the bushes after one and the same rustle in three different places. The starting numbers are made up, and the results are calculated by Bayes’ rule."
 lessons:
   - url: /blog/2026/cognitive-science-03-bayesian-brain/
     why: "Experiments in which expectation changes what people see"
@@ -25,7 +18,7 @@ og_image_alt: "Prior, what you believed before the evidence"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/prior.liquid %}
 
 ## One rustle in three places
 

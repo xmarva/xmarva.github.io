@@ -7,16 +7,6 @@ aka: "Learning rate, tamaño del paso"
 seo_title: "Tasa de aprendizaje, qué tamaño deben tener los pasos"
 seo_description: "Qué es la tasa de aprendizaje de una red neuronal, qué pasa cuando es demasiado alta o baja, cómo cambia durante el entrenamiento y cómo elegirla."
 answer: "La tasa de aprendizaje es un número que dice con qué fuerza cambia una red neuronal, un programa que aprende con ejemplos, después de cada grupo de ellos. La red da una respuesta, la compara con la correcta y corrige sus pesos, los números con los que trabaja. Si las correcciones son demasiado grandes, se salta una y otra vez una buena solución, y si son demasiado pequeñas, el entrenamiento tarda demasiado. Suele ser el primer ajuste que se elige."
-draw:
-  label: "Respuestas correctas tras el mismo entrenamiento con distintas tasas. 10% con 0,0001, 14% con 0,001, 66% con 0,01, 93% con 0,1, 97% con 1 y 10% con 10."
-  rows:
-    - { name: "0,0001", width: 10, text: "10%", rest: true }
-    - { name: "0,001", width: 14, text: "14%", rest: true }
-    - { name: "0,01", width: 66, text: "66%", rest: true }
-    - { name: "0,1", width: 93, text: "93%" }
-    - { name: "1", width: 97, text: "97%" }
-    - { name: "10", width: 10, text: "10%", rest: true }
-  note: "A la izquierda hay seis tasas de aprendizaje, y a la derecha, la proporción de respuestas correctas de la misma red tras el mismo entrenamiento. Aprende a leer dígitos escritos a mano, y son diez, así que respondiendo al azar se obtiene un 10%."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "La tasa de aprendizaje de un traductor y por qué cambia por el camino"
@@ -32,7 +22,7 @@ og_image_alt: "Tasa de aprendizaje, qué tamaño deben tener los pasos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/learning-rate.liquid %}
 
 ## La fórmula
 

@@ -7,13 +7,6 @@ aka: "Root mean square normalization"
 seo_title: "RMSNorm, una LayerNorm más sencilla en Llama y Qwen"
 seo_description: "En qué se distingue RMSNorm de LayerNorm, por qué un modelo puede no restar la media, qué pasa en 16 bits y una prueba con GPT-2 y código."
 answer: "RMSNorm lleva una lista de números de una red neuronal a un tamaño estándar. Cada número se divide entre un mismo valor, que muestra lo grandes que son los números de la lista. Sin esto, los números crecen de una capa a otra hasta que el cálculo falla. LayerNorm, el método anterior, además les resta antes la media. RMSNorm se salta ese paso, así que se calcula más rápido, y la calidad del modelo queda más o menos igual. La usan los modelos de lenguaje Llama, Qwen, Mistral y DeepSeek."
-draw:
-  label: "La lista 2, 4, 6, 8. Con RMSNorm queda en 0,37, 0,73, 1,10, 1,46. Con LayerNorm queda en menos 1,34, menos 0,45, 0,45, 1,34."
-  cells:
-    - { name: "lista", cells: ["-2", "-4", "-6", "-8"] }
-    - { name: "RMSNorm", cells: ["+0,37", "+0,73", "+1,10", "+1,46"] }
-    - { name: "LayerNorm", cells: ["-−1,34", "-−0,45", "-0,45", "-1,34"] }
-  note: "Una lista de números después de RMSNorm y después de LayerNorm. RMSNorm solo hizo los números más pequeños, y el último sigue siendo cuatro veces el primero. LayerNorm además los desplazó para que su media fuera cero."
 lessons:
   - url: /blog/2026/transformers-from-scratch-05-llama/
     why: "RMSNorm en código y su lugar en Llama"
@@ -29,7 +22,7 @@ og_image_alt: "RMSNorm, una LayerNorm más sencilla en Llama y Qwen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/rmsnorm.liquid %}
 
 ## La fórmula
 

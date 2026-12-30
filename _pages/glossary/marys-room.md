@@ -7,12 +7,6 @@ aka: "Knowledge argument, Mary the colour scientist"
 seo_title: "Mary’s room, knowing all about red without seeing it"
 seo_description: "Mary knows everything about colour but has lived in a black-and-white room. Does she learn something when she sees red? Jackson’s argument and the answers."
 answer: "Mary’s room is a thought experiment about the scientist Mary, who has lived all her life in a black-and-white room and has learned from books everything there is to know about colour. One day she goes out and sees a red tomato. Does she learn anything new? If she does, then the full physical description of the world left something out. The philosopher Frank Jackson invented the story in 1982, and later came to think that his own conclusion was wrong."
-draw:
-  label: "What Mary knows. In the room she knows light, the eye and the brain, and outside she sees red for the first time."
-  cells:
-    - { name: "in the room", cells: ["+all about light, the eye and the brain"] }
-    - { name: "outside", cells: ["-what red looks like"] }
-  note: "In her black-and-white room Mary has learned all the facts of the first line. The question is whether the second line is a new fact or only a new way to meet an old one."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The three main answers to Jackson and the story of how he changed his mind"
@@ -26,7 +20,7 @@ og_image_alt: "Mary’s room, knowing all about red without seeing it"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/marys-room.liquid %}
 
 ## The story
 

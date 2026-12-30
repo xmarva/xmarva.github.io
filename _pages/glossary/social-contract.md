@@ -7,13 +7,6 @@ aka: "Social contract theory, contractarianism"
 seo_title: "Social contract, why we agree to obey rules"
 seo_description: "The social contract is the idea that people accept common rules because life is worse without them. Hobbes, Locke and Rousseau, and an example with numbers."
 answer: "The social contract is the idea that power and laws rest on the agreement of people. Each gives up a part of their freedom, for example the freedom to take what belongs to others, and in return gets safety and the help of the rest. Nobody signed a real contract. Today the idea is mostly used to test whether rules are fair, by asking whether free people would accept them if they were starting from scratch. The best-known versions belong to Thomas Hobbes, John Locke and Jean-Jacques Rousseau."
-draw:
-  label: "How many coins one of ten neighbours has. If everyone gives to the common well 20, if they alone don’t give 28, if nobody gives 10."
-  rows:
-    - { name: "everyone gives", width: 71, text: "20" }
-    - { name: "I alone don’t", width: 100, text: "28", rest: true }
-    - { name: "nobody gives", width: 36, text: "10", rest: true }
-  note: "How many coins one of ten neighbours ends up with while there are no rules. It pays each of them not to give. If everybody thinks so, each ends up with 10 coins, although they could have had 20."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Hobbes through the eyes of game theory, and what a contract can’t explain"
@@ -29,7 +22,7 @@ og_image_alt: "Social contract, why we agree to obey rules"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/social-contract.liquid %}
 
 ## Ten neighbours and a well
 

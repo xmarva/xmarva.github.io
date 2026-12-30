@@ -7,13 +7,6 @@ aka: "Philosophical zombie, p-zombi, argumento de los zombis"
 seo_title: "Zombi filosófico, una copia suya sin sentimientos"
 seo_description: "Un zombi filosófico es una copia exacta de una persona que no siente nada. Qué se intenta demostrar con él, qué respondieron los filósofos en 2020 y la IA."
 answer: "Un zombi filosófico es una copia exacta imaginaria de una persona, igual hasta el último átomo, que no siente nada. Habla, se ríe, grita si se golpea y asegura que es consciente, pero detrás de todo eso no hay ninguna sensación. Nadie piensa que existan seres así. Se discute si son posibles en principio. Si lo son, la conciencia es algo añadido a la materia, y ni la física completa bastaría para explicarla."
-draw:
-  label: "Qué respondieron los filósofos sobre los zombis en 2020. Concebibles pero imposibles 37 por ciento, posibles 24, inconcebibles 16."
-  rows:
-    - { name: "concebibles, pero imposibles", width: 37, text: "37%", rest: true }
-    - { name: "posibles", width: 24, text: "24%" }
-    - { name: "inconcebibles", width: 16, text: "16%", rest: true }
-  note: "Respuestas de filósofos profesionales a la pregunta sobre los zombis en la encuesta PhilPapers de 2020. «Concebible» es lo que se puede imaginar sin contradicción. Los demás eligieron otra respuesta o no lo tenían claro."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Todas las respuestas al argumento de los zombis y su lugar entre los demás"
@@ -27,7 +20,7 @@ og_image_alt: "Zombi filosófico, una copia suya sin sentimientos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/philosophical-zombie.liquid %}
 
 ## En qué se distingue un zombi filosófico de los del cine
 

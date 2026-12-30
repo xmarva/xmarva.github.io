@@ -7,14 +7,6 @@ aka: "Functional magnetic resonance imaging, BOLD signal"
 seo_title: "fMRI, how a scanner sees the brain at work"
 seo_description: "fMRI shows which parts of the brain are at work by the flow of blood to them. What the scanner measures, why it is late by five seconds, and what it can’t say."
 answer: "fMRI is a way to see which parts of a living person’s brain are busier than usual, without surgery and without injections. The person lies in a magnetic scanner and looks at pictures, listens or solves problems. Where nerve cells work harder, more fresh blood flows in, and the scanner notices this. It sees blood and has no direct access to thoughts or to single cells, so the picture is late by about five seconds and covers millions of cells at once."
-draw:
-  label: "Strength of the fMRI signal in the seconds after one short sound. At 0 seconds nothing, at 2 seconds 21 percent, at 5 seconds the maximum, at 8 seconds 51 percent, at 14 seconds almost nothing."
-  rows:
-    - { name: "0 seconds", width: 0, text: "0%", rest: true }
-    - { name: "2 seconds", width: 21, text: "21%", rest: true }
-    - { name: "5 seconds", width: 100, text: "100%" }
-    - { name: "8 seconds", width: 51, text: "51%", rest: true }
-  note: "How strong the signal is after one short sound, in per cent of its maximum. The sound is over at once, and the answer of the blood reaches its peak only in five seconds."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "Recordings of a brain during sixteen hours of stories and what can be got out of them"
@@ -27,7 +19,7 @@ og_image_alt: "fMRI, how a scanner sees the brain at work"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/fmri.liquid %}
 
 ## What the scanner measures
 

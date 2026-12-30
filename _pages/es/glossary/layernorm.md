@@ -7,13 +7,6 @@ aka: "Layer normalization, normalización de capa"
 seo_title: "LayerNorm, qué hace la normalización en un modelo"
 seo_description: "Qué hace LayerNorm con los números de un modelo, qué le pasa a GPT-2 sin ella, en qué lugar de la capa está y en qué se distingue de BatchNorm."
 answer: "LayerNorm lleva una lista de números de una red neuronal a una forma estándar. Les resta su media y los divide entre su dispersión. Después la media es cero y el tamaño habitual de un número es uno. En un modelo de lenguaje esto se hace en cada capa. Sin ello, los números crecen de una capa a otra hasta que el cálculo falla."
-draw:
-  label: "Dos listas de números, 2, 4, 6, 8 y 200, 400, 600, 800. Después de LayerNorm las dos quedan en menos 1,34, menos 0,45, 0,45, 1,34."
-  cells:
-    - { name: "lista", cells: ["-2", "-4", "-6", "-8"] }
-    - { name: "100 veces mayor", cells: ["-200", "-400", "-600", "-800"] }
-    - { name: "con LayerNorm", cells: ["+−1,34", "+−0,45", "+0,45", "+1,34"] }
-  note: "Dos listas, la segunda cien veces mayor que la primera. Después de LayerNorm las dos se convierten en la misma, que está en la fila de abajo."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "LayerNorm en un transformer escrito desde cero"
@@ -30,7 +23,7 @@ og_image_alt: "LayerNorm, qué hace la normalización en un modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/layernorm.liquid %}
 
 ## La fórmula
 

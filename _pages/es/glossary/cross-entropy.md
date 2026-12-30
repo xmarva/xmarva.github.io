@@ -7,15 +7,6 @@ aka: "Cross-entropy, pérdida logarítmica"
 seo_title: "Entropía cruzada, cómo se mide el error de un modelo"
 seo_description: "La entropía cruzada mide cuánto se equivocó un modelo por la probabilidad que dio a la respuesta correcta. La fórmula explicada, con GPT-2 y Python."
 answer: "La entropía cruzada es un número que muestra cuánto se equivocó un modelo. El modelo da una probabilidad a cada respuesta posible, y la entropía cruzada mira la que recibió la correcta. Si fue casi del 100%, el error es casi cero. Cuanto menor fue, mayor es el error. Los modelos de lenguaje y la mayoría de los programas que eligen una respuesta entre varias se entrenan para reducir este número."
-draw:
-  label: "El error según la probabilidad de la respuesta correcta. 0,01 con el 99%, 0,11 con el 90%, 0,69 con el 50%, 2,30 con el 10%, 4,61 con el 1%."
-  rows:
-    - { name: "le dio el 99%", width: 1, text: "0,01", rest: true }
-    - { name: "le dio el 90%", width: 2, text: "0,11", rest: true }
-    - { name: "le dio el 50%", width: 15, text: "0,69", rest: true }
-    - { name: "le dio el 10%", width: 50, text: "2,30" }
-    - { name: "le dio el 1%", width: 100, text: "4,61" }
-  note: "A la izquierda está la probabilidad que el modelo dio a la respuesta correcta, y a la derecha, su error. Si el modelo casi no creía en la respuesta correcta, el error es mucho mayor."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "La entropía cruzada en el entrenamiento de un traductor"
@@ -30,7 +21,7 @@ og_image_alt: "Entropía cruzada, cómo se mide el error de un modelo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/cross-entropy.liquid %}
 
 ## La fórmula
 

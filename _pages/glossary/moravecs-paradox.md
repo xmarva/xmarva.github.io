@@ -7,13 +7,6 @@ aka: "Moravec paradox"
 seo_title: "Moravec’s paradox, why the easy is hard for AI"
 seo_description: "Moravec’s paradox says that chess and exams are easier for machines than walking, seeing or folding a towel. Why it is so, and a check with a small program."
 answer: "Moravec’s paradox is the observation that what is hard for people is often easy for a machine, and the other way round. A computer has long beaten the champions at chess and does sums in an instant, but a robot still finds it hard to clear a table that a five-year-old would clear without a thought. The roboticist Hans Moravec described this in 1988. He explained it by evolution. Sight and movement have been improving for hundreds of millions of years, and we don’t notice how much work they take."
-draw:
-  label: "How often a small neural network recognises a handwritten digit. In place 93 percent, moved by one dot 55, by two dots 16."
-  rows:
-    - { name: "digit in place", width: 93, text: "93%", rest: true }
-    - { name: "1 dot away", width: 55, text: "55%" }
-    - { name: "2 dots away", width: 16, text: "16%" }
-  note: "How often a small neural network recognises a handwritten digit if it is moved aside by one or two dots. The whole picture is eight dots wide. Such a shift would hardly trouble a person."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "What robots and video models can do, and what a baby knows about falling objects"
@@ -26,7 +19,7 @@ og_image_alt: "Moravec’s paradox, why the easy is hard for AI"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/moravecs-paradox.liquid %}
 
 ## What Moravec noticed
 

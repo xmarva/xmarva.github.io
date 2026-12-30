@@ -7,12 +7,6 @@ aka: "chrF++, métrica chrF"
 seo_title: "chrF, una nota de traducción que cuenta letras"
 seo_description: "chrF puntúa una traducción automática por los trozos de palabra que comparte con una humana. Por qué conviene a lenguas con muchas terminaciones, y código."
 answer: "chrF es una puntuación de la traducción automática que se fija en las letras que comparte con una traducción humana. Un programa toma todos los trozos de una a seis letras y mira cuántos están en los dos textos. Si la palabra correcta lleva una terminación equivocada, chrF quita poco, mientras que un conteo por palabras lo considera un fallo completo. Por eso se usa con lenguas en las que las palabras cambian mucho, como el ruso, el alemán, el finés o el turco."
-draw:
-  label: "La nota de una frase alemana con una terminación equivocada. Por letras 86, por palabras 65."
-  rows:
-    - { name: "por letras", width: 86, text: "86" }
-    - { name: "por palabras", width: 65, text: "65", rest: true }
-  note: "Una frase alemana en la que a un verbo le falta una letra. El conteo por letras le da 86 puntos de 100, y el conteo por palabras enteras, 65."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "chrF y BLEU calculadas a mano con palabras rusas de distinta terminación"
@@ -24,7 +18,7 @@ og_image_alt: "chrF, una nota de traducción que cuenta letras"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/chrf.liquid %}
 
 ## Por qué contar letras
 

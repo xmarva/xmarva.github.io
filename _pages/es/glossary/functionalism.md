@@ -7,14 +7,6 @@ aka: "Functionalism, funcionalismo de máquina"
 seo_title: "Funcionalismo, la mente es lo que hace"
 seo_description: "El funcionalismo dice que un estado mental se define por su función, la cumpla quien la cumpla. El dolor en personas, pulpos y máquinas, y las objeciones."
 answer: "El funcionalismo es la idea de que un estado mental se define por la función que cumple. Un reloj es cualquier cosa que indique la hora, tenga dentro un resorte o un chip. Del mismo modo, el dolor es cualquier estado que aparezca por una lesión, nos haga proteger la zona dañada y nos ponga de mal humor. No importa quién cumpla esa función, células nerviosas u otra cosa. De ahí sale una consecuencia muy discutida hoy. Una máquina bien organizada podría pensar y sentir."
-draw:
-  label: "Qué creen los filósofos que es la conciencia, 2020. Funcionalismo 33 por ciento, dualismo 22, teoría de la identidad 13, panpsiquismo 8."
-  rows:
-    - { name: "funcionalismo", width: 100, text: "33%" }
-    - { name: "dualismo", width: 67, text: "22%", rest: true }
-    - { name: "identidad", width: 39, text: "13%", rest: true }
-    - { name: "panpsiquismo", width: 24, text: "8%", rest: true }
-  note: "Respuestas de filósofos profesionales a la pregunta de qué es la conciencia, de la encuesta PhilPapers de 2020. El dualismo dice que la mente no se reduce al cuerpo, la teoría de la identidad, que una sensación es un proceso concreto del cerebro, y el panpsiquismo, que en toda la materia hay algo parecido a la experiencia. Los demás eligieron otras respuestas."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Cómo surgió el funcionalismo y qué responde al problema difícil"
@@ -29,7 +21,7 @@ og_image_alt: "Funcionalismo, la mente es lo que hace"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/functionalism.liquid %}
 
 ## El dolor de un pulpo
 
@@ -61,4 +53,4 @@ De esto no se deduce que los programas actuales sientan algo. Un chatbot imita l
 - **Colores cambiados.** Dos personas pueden tener las mismas relaciones entre estados y ver el rojo de forma distinta. Es el [espectro invertido](/glossary/inverted-spectrum/).
 - **Comprensión.** En la [habitación china](/glossary/chinese-room/) una persona que no sabe chino contesta notas en chino con un libro de reglas. Ejecuta todos los pasos de un programa sin entender una palabra.
 
-El funcionalismo se suele considerar una clase de [fisicalismo](/glossary/physicalism/), la idea de que todo en el mundo es físico. Pero por sí solo únicamente dice que importa el papel, y no aclara de qué tiene que estar hecho lo que lo cumple.
+El funcionalismo se suele considerar una clase de [fisicalismo](/glossary/physicalism/), la idea de que todo en el mundo es físico. Pero por sí solo únicamente dice que importa el papel, y no aclara de qué tiene que estar hecho lo que lo cumple. Entre los filósofos es la respuesta más popular. En la encuesta PhilPapers de 2020 la eligió el 33% cuando se les preguntó qué es la conciencia, más que cualquier otra postura.

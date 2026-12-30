@@ -7,14 +7,6 @@ aka: "SVD"
 seo_title: "SVD, taking a table of numbers apart into simple ones"
 seo_description: "Singular value decomposition takes a table of numbers apart into simple tables, from the most important to the least. With a photo squeezed in Python."
 answer: "Singular value decomposition, or SVD, takes a table of numbers apart into a sum of very simple tables and puts them in order of importance. If only the most important ones are kept, one gets a table that is almost the same but takes much less space. This is used to squeeze pictures and to find hidden similarities in data. In machine learning the same idea of a simple table is behind LoRA, a way of teaching large models cheaply."
-draw:
-  label: "How much of the space is needed and how well the photo is restored. 5 parts take 2% and give an error of 20.7, 20 parts take 8% and give 14.7, 50 take 20% and give 11.2, 100 take 39% and give 8.4."
-  rows:
-    - { name: "5 parts", width: 2, text: "2%" }
-    - { name: "20 parts", width: 8, text: "8%" }
-    - { name: "50 parts", width: 20, text: "20%" }
-    - { name: "100 parts", width: 39, text: "39%", rest: true }
-  note: "A black-and-white photo is a table of 427 × 640 numbers from 0 for black to 255 for white. The bars show what share of the original numbers has to be stored. The error is how much the brightness of a dot differs from the real one on average, 20.7 with 5 parts, 11.2 with 50 and 8.4 with 100."
 lessons:
   - url: /blog/2024/lora-algorithm-for-llms/
     why: "What a matrix does, in pictures, and how LoRA replaces a large table with two narrow ones"
@@ -27,7 +19,7 @@ og_image_alt: "SVD, taking a table of numbers apart into simple ones"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/svd.liquid %}
 
 ## A simple table
 

@@ -7,16 +7,6 @@ aka: "Adaptive moment estimation, Adam optimizer"
 seo_title: "Adam optimizer, a step size for every weight"
 seo_description: "How the Adam optimizer works, in plain words. Why it remembers past gradients, what its settings mean, and how it compares with plain gradient descent."
 answer: "Adam, together with its variants, is the most common way of training neural networks, programs that learn from examples. A network learns by correcting its weights, the numbers it works with, and Adam chooses how large each correction should be. It remembers for every weight in which direction it has been corrected lately and how strongly. A weight that is always corrected the same way moves at full speed, and one corrected back and forth moves much more slowly."
-draw:
-  label: "Right answers of one network trained by plain descent and by Adam at three rates each. Plain descent 22, 50 and 38%. Adam 58, 87 and 85%."
-  rows:
-    - { name: "descent, 0.03", width: 22, text: "22%", rest: true }
-    - { name: "descent, 0.3", width: 50, text: "50%", rest: true }
-    - { name: "descent, 3", width: 38, text: "38%", rest: true }
-    - { name: "Adam, 0.001", width: 58, text: "58%" }
-    - { name: "Adam, 0.01", width: 87, text: "87%" }
-    - { name: "Adam, 0.1", width: 85, text: "85%" }
-  note: "Shares of right answers of the same network after the same number of steps, trained by plain gradient descent and by Adam. The numbers on the left are learning rates, three were tried for each method."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Adam in the training of a translator"
@@ -31,7 +21,7 @@ og_image_alt: "Adam optimizer, a step size for every weight"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/adam.liquid %}
 
 ## How it works
 

@@ -7,13 +7,6 @@ aka: "Needle in a haystack, NIAH"
 seo_title: "La aguja en el pajar, una prueba de textos largos para IA"
 seo_description: "En la prueba de la aguja en el pajar se esconde una frase en un texto largo y se pregunta por ella al modelo. Qué muestra, por qué es muy fácil, y código."
 answer: "La aguja en el pajar es una prueba que muestra si un modelo de lenguaje puede encontrar una frase en un texto muy largo. En un libro se pone una frase que no tiene nada que ver con él, por ejemplo «Anna irá a Roma», y se le pregunta al modelo adónde irá Anna. La prueba se repite con libros de distinta longitud y con la frase en distintos lugares. Así se ve cuánto texto tiene en cuenta de verdad el modelo. Superar la prueba no garantiza que el modelo entienda bien los documentos largos."
-draw:
-  label: "Proporción de aciertos de GPT-2 en un texto de 800 tokens. Pregunta con las mismas palabras 100%, tres notas parecidas 69%, pregunta con otras palabras 44%."
-  rows:
-    - { name: "mismas", width: 100, text: "100%" }
-    - { name: "tres notas", width: 69, text: "69%", rest: true }
-    - { name: "otras", width: 44, text: "44%", rest: true }
-  note: "El pequeño modelo GPT-2 busca una frase escondida entre 800 tokens, es decir, palabras y trozos de palabras. La encuentra siempre cuando la pregunta repite sus mismas palabras. Cuando la pregunta usa otras palabras o hay tres notas parecidas sobre personas distintas, acierta mucho menos."
 lessons:
   - url: /blog/2026/transformer-architectures-09-long/
     why: "Cómo busca Qwen3 una frase escondida en un libro entero"
@@ -26,7 +19,7 @@ og_image_alt: "La aguja en el pajar, una prueba de textos largos para IA"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/needle-in-a-haystack.liquid %}
 
 ## Por qué hizo falta esta prueba
 

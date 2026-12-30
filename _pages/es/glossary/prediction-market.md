@@ -7,13 +7,6 @@ aka: "Prediction market, mercado de pronósticos"
 seo_title: "Mercado de predicción, el precio como pronóstico"
 seo_description: "En un mercado de predicción se negocian participaciones en sucesos futuros, y el precio se lee como probabilidad. Cómo funciona, qué acierta y cuándo falla."
 answer: "Un mercado de predicción es una bolsa en la que se apuesta dinero a sucesos futuros. Por ejemplo, una participación «el partido ganará las elecciones» paga 100 centavos si gana y nada si pierde. Si se compra a 70 centavos, el mercado da a la victoria una probabilidad de cerca del 70%. El precio reúne lo que saben muchas personas, porque quien vea un error en el precio puede ganar dinero si tiene razón. Los más conocidos son Polymarket y Kalshi. Pronostican bastante bien, pero se equivocan, y en algunos países se consideran juego de azar y están prohibidos."
-draw:
-  label: "Cuántos puntos falla en promedio un pronóstico. Una opinión 14,7, el precio tras 50 participantes 3,6, tras 200 participantes 2,7."
-  rows:
-    - { name: "una opinión", width: 100, text: "14,7", rest: true }
-    - { name: "50 personas", width: 24, text: "3,6" }
-    - { name: "200 personas", width: 18, text: "2,7" }
-  note: "Cuántos puntos porcentuales falla en promedio el pronóstico de un suceso inventado. Cuantas más personas han movido el precio hacia su opinión, más cerca está de la verdad. Los números son del programa de abajo."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "Una comprobación de Polymarket con miles de mercados, con gráficos y errores"
@@ -26,7 +19,7 @@ og_image_alt: "Mercado de predicción, el precio como pronóstico"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/prediction-market.liquid %}
 
 ## Por qué el precio se parece a una probabilidad
 

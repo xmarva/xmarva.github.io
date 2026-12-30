@@ -7,13 +7,6 @@ aka: "WER"
 seo_title: "Word error rate (WER), how speech recognition is marked"
 seo_description: "Word error rate (WER) is the share of words a speech recognition program got wrong. How it is counted, why it can exceed 100%, common traps and Python code."
 answer: "Word error rate, or WER, shows how well a program turned speech into text. The program’s text is compared with what was really said, the changed, lost and extra words are counted, and their number is divided by the number of words said. With a WER of 5% there are on average five errors in a hundred words. The lower it is, the better. All errors weigh the same, and so a lost “not” costs as much as a lost “well”."
-draw:
-  label: "Word error rate of three transcripts of one instruction. All right 0%, “ten” in place of “two” 20%, two extra words 40%."
-  rows:
-    - { name: "all right", width: 0, text: "0%", rest: true }
-    - { name: "ten for two", width: 20, text: "20%" }
-    - { name: "extra words", width: 40, text: "40%" }
-  note: "Three transcripts of the instruction “take two tablets after dinner”. The second, with “ten” in place of “two”, is dangerous, and the third is only wordy, but its error rate is twice as high."
 lessons:
   - url: /blog/2026/transformer-architectures-14-whisper/
     why: "Whisper’s errors counted on real recordings in two languages"
@@ -25,7 +18,7 @@ og_image_alt: "Word error rate (WER), how speech recognition is marked"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/word-error-rate.liquid %}
 
 ## How word error rate is counted
 

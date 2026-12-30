@@ -7,13 +7,6 @@ aka: "Bidirectional Encoder Representations from Transformers"
 seo_title: "BERT, модель, которая училась вставлять пропущенные слова"
 seo_description: "Как BERT выучила язык, угадывая скрытые слова, что она понимает и где ошибается, чем отличается от GPT и для чего её используют. С примерами."
 answer: "BERT — это языковая модель, которую Google опубликовала в 2018 году. Она читает текст целиком и даёт каждому слову список чисел, который зависит от слов вокруг. Этому она научилась, угадывая скрытые слова в книгах и в Википедии. Сама BERT текстов не пишет. С её помощью ищут документы, раскладывают тексты по темам и находят в них имена, даты и другие подробности."
-draw:
-  label: "Догадки BERT о скрытом слове в предложении «You cut bread with a ...». Knife 72 %, stick 8 %, fork 4 %."
-  rows:
-    - { name: "knife (нож)", width: 72, text: "72 %" }
-    - { name: "stick (палка)", width: 8, text: "8 %", rest: true }
-    - { name: "fork (вилка)", width: 4, text: "4 %", rest: true }
-  note: "В предложении <em>You cut bread with a ___</em>, «Хлеб режут …», скрыто одно слово. Это три лучшие догадки BERT и вероятность, которую она даёт каждой."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "BERT на PyTorch, доученная для настоящей задачи"
@@ -30,7 +23,7 @@ og_image_alt: "BERT, модель, которая училась вставля�
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/ru/bert.liquid %}
 
 ## Как её учили
 

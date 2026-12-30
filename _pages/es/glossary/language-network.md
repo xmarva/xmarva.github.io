@@ -7,13 +7,6 @@ aka: "Language network, áreas de Broca y de Wernicke"
 seo_title: "Red del lenguaje, las áreas del cerebro que entienden"
 seo_description: "La red del lenguaje es un conjunto de áreas del cerebro que trabajan cuando leemos, escuchamos y hablamos. Dónde está y en qué se distingue del pensamiento."
 answer: "La red del lenguaje es un conjunto de áreas del cerebro que se activan cuando una persona escucha, lee, habla o escribe. En la mayoría de las personas está sobre todo en la mitad izquierda, a un lado de la cabeza, encima de la oreja y por delante de ella. Estas áreas trabajan juntas y casi no participan en el cálculo, la música o los acertijos. Así que la capacidad de hablar y la de pensar están menos unidas en el cerebro de lo que solemos creer."
-draw:
-  label: "Lo mal que GPT-2 predice un texto. El modelo entero da 2,67; sin 92 unidades al azar, 2,74; sin 92 unidades del lenguaje, 3,90."
-  rows:
-    - { name: "modelo entero", width: 68, text: "2,67", rest: true }
-    - { name: "sin 92 al azar", width: 70, text: "2,74", rest: true }
-    - { name: "sin 92 del lenguaje", width: 100, text: "3,90" }
-  note: "Lo mal que el modelo de lenguaje GPT-2 predice la palabra siguiente. Cuanto menor es el número, mejor predice. Si se apagan 92 de sus 9216 unidades de cálculo, las que responden a las oraciones más que a textos sin sentido, empeora mucho. Si se apagan 92 al azar, casi nada cambia."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "En qué se parecen y en qué se diferencian las áreas del lenguaje y los modelos de lenguaje"
@@ -27,7 +20,7 @@ og_image_alt: "Red del lenguaje, las áreas del cerebro que entienden"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/language-network.liquid %}
 
 ## Cómo se halló
 

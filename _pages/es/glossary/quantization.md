@@ -7,14 +7,6 @@ aka: "Quantization, int8, modelos de 4 bits"
 seo_title: "Cuantización, cómo aligerar varias veces un modelo de IA"
 seo_description: "La cuantización guarda los pesos de un modelo en 8 o 4 bits en lugar de 16 o 32. Cómo se redondean y cuánta calidad se pierde, medido en GPT-2 con código."
 answer: "La cuantización es una forma de aligerar una red neuronal guardando sus pesos con menos precisión. Los pesos son los números que la red ha aprendido, y hay miles de millones. Normalmente cada uno ocupa 16 o 32 bits. Si se dejan 8 o 4, el modelo ocupa varias veces menos memoria, arranca en una computadora normal y a menudo contesta más rápido. Los números se vuelven más toscos, pero hasta unos cuatro bits las respuestas casi no empeoran."
-draw:
-  label: "Tamaño de GPT-2 con distinta precisión. 32 bits 494 MB, 8 bits 131, 4 bits 89, 3 bits 78 MB."
-  rows:
-    - { name: "32 bits", width: 100, text: "494 MB", rest: true }
-    - { name: "8 bits", width: 27, text: "131 MB" }
-    - { name: "4 bits", width: 18, text: "89 MB" }
-    - { name: "3 bits", width: 16, text: "78 MB", rest: true }
-  note: "Cuánta memoria ocupa el pequeño modelo de lenguaje GPT-2 con pesos de distinta precisión. La tabla de palabras se guarda siempre con 8 bits como mínimo. Con 8 y 4 bits el modelo funciona casi como antes, con 3 su calidad cae mucho."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Qué se ahorra con menos bytes por peso y qué métodos hay"
@@ -29,7 +21,7 @@ og_image_alt: "Cuantización, cómo aligerar varias veces un modelo de IA"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/quantization.liquid %}
 
 ## Cómo se aligera un número
 

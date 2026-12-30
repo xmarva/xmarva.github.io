@@ -7,13 +7,6 @@ aka: "Texture bias, shape bias, sesgo hacia la textura"
 seo_title: "Sesgo de textura, la red que toma un gato por un elefante"
 seo_description: "El sesgo de textura es la costumbre de las redes de reconocer las cosas por su superficie, mientras que las personas miran la forma. Cómo se mide y un ejemplo."
 answer: "El sesgo de textura es la costumbre de una red neuronal, un programa que aprende de ejemplos, de reconocer las cosas por su superficie, por el dibujo del pelo, de la corteza de un árbol o de las escamas, mientras que las personas se fijan sobre todo en la forma. Si la imagen de un gato se repinta de modo que su piel parezca la de un elefante, una persona seguirá diciendo que es un gato, y muchas redes dirán que es un elefante. Con fotos normales esa costumbre no causa problemas, pero la red se equivoca cuando la superficie cambia, por ejemplo con niebla o en un dibujo."
-draw:
-  label: "Proporción de respuestas según la forma en imágenes donde la forma y la textura no coinciden. Personas 96 por ciento, el mayor transformer de visión 87, ResNet-50 22."
-  rows:
-    - { name: "personas", width: 96, text: "96%" }
-    - { name: "ViT-22B", width: 87, text: "87%", rest: true }
-    - { name: "ResNet-50", width: 22, text: "22%", rest: true }
-  note: "Proporción de respuestas según la forma entre todas las que nombraron la forma o la textura, cuando las dos no coincidían. ResNet-50 es una red común de 2015 para reconocer fotos, y ViT-22B, una muy grande de 2023."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Personas y una red miran las mismas 1280 imágenes repintadas"
@@ -26,7 +19,7 @@ og_image_alt: "Sesgo de textura, la red que toma un gato por un elefante"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/texture-bias.liquid %}
 
 ## Un gato con piel de elefante
 

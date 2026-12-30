@@ -7,14 +7,6 @@ aka: "Mixture of experts, MoE"
 seo_title: "Mezcla de expertos, por qué un modelo usa pocos de sus pesos"
 seo_description: "Cómo funciona una mezcla de expertos, cuántos de sus pesos usa DeepSeek-V3 para un token, en qué se especializan los expertos y una capa en PyTorch."
 answer: "Una mezcla de expertos es una forma de construir un modelo de lenguaje que guarda mucho y calcula poco. Sus capas contienen muchas redes pequeñas, llamadas expertos. Para cada token, es decir, una palabra o un trozo de palabra, el modelo elige unas pocas, y las demás no hacen nada. Así puede tener muchos más números aprendidos que un modelo corriente sin tardar más en cada palabra. Mixtral, OLMoE y DeepSeek-V3 están hechos de esta manera."
-draw:
-  label: "Mixtral tiene 47 000 millones de pesos y usa 13 000 millones para un token. DeepSeek-V3 tiene 671 000 millones y usa 37 000 millones para un token."
-  rows:
-    - { name: "Mixtral", width: 100, text: "47 000", rest: true }
-    - { name: "por token", width: 28, text: "13 000" }
-    - { name: "DeepSeek-V3", width: 100, text: "671 000", rest: true }
-    - { name: "por token", width: 6, text: "37 000" }
-  note: "Cuántos pesos, es decir, números aprendidos, tienen en total dos modelos (en gris) y cuántos usan para un token, en millones."
 lessons:
   - url: /blog/2026/mixture-of-experts/
     why: "Entrenamos mezclas y modelos corrientes y los comparamos"
@@ -32,7 +24,7 @@ og_image_alt: "Mezcla de expertos, por qué un modelo usa pocos de sus pesos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/mixture-of-experts.liquid %}
 
 ## Qué hay dentro de una capa
 

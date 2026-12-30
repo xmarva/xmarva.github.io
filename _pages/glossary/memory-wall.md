@@ -7,13 +7,6 @@ aka: "Memory bandwidth bottleneck, memory-bound computation"
 seo_title: "Memory wall, why a processor stands idle and waits"
 seo_description: "The memory wall means that a processor calculates faster than memory can bring it numbers. Why this limits language models, with a measurement in Python."
 answer: "The memory wall is the name for a situation in which a processor calculates much faster than memory can bring it numbers. The processor does its work in a moment and then waits for the next portion. For language models this is the main limit on speed. To write each word, a model has to read all its weights, the numbers it learned, from memory, and there are gigabytes of them. So faster memory helps to write an answer sooner, and a faster processor changes almost nothing."
-draw:
-  label: "Operations per second on one computer. A table of 4 MB 69 billion, a table of 1,600 MB 25 billion, the same table and 32 lists at once 324 billion."
-  rows:
-    - { name: "small table", width: 21, text: "69" }
-    - { name: "large table", width: 8, text: "25", rest: true }
-    - { name: "large, 32 lists", width: 100, text: "324" }
-  note: "How many billion operations a second one computer does when it multiplies a table by a list. The small table lies next to the processor. The large one has to be fetched from memory, and the processor waits. If the large table is multiplied by 32 lists at once, each number that has been fetched is used 32 times."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "How the speed of a model’s answer is calculated from the speed of memory"
@@ -26,7 +19,7 @@ og_image_alt: "Memory wall, why a processor stands idle and waits"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/memory-wall.liquid %}
 
 ## How to see it on your own computer
 

@@ -7,14 +7,6 @@ aka: "Skip connection, shortcut connection"
 seo_title: "Residual connection, how very deep networks learn"
 seo_description: "What a residual connection is, why a network of 20 layers learns nothing without it, and what the residual stream in a language model is. With code."
 answer: "A neural network is a chain of layers. Each takes a list of numbers and makes a new one from it. A residual connection adds to the result of a layer the same numbers that came to its input. The layer then only has to work out what to add, and everything that was there before is kept. This is what makes it possible to train networks with dozens and hundreds of layers. Without it such networks often learn nothing at all."
-draw:
-  label: "Share of handwritten digits recognised by a small network. 2 layers without the connection 87%, with it 88%. 20 layers without it 10%, with it 92%."
-  rows:
-    - { name: "2 layers without it", width: 87, text: "87%", rest: true }
-    - { name: "2 layers with it", width: 88, text: "88%" }
-    - { name: "20 layers without it", width: 10, text: "10%", rest: true }
-    - { name: "20 layers with it", width: 92, text: "92%" }
-  note: "How many handwritten digits a small network recognises, without the residual connection and with it. The network has 2 or 20 layers. There are ten possible digits, so 10% is the same as guessing."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "Residual connections in a transformer written from scratch"
@@ -30,7 +22,7 @@ og_image_alt: "Residual connection, how very deep networks learn"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/residual-connection.liquid %}
 
 ## The formula
 

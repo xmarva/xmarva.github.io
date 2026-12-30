@@ -7,14 +7,6 @@ aka: "State space model, SSM"
 seo_title: "Modelo de espacio de estados, una memoria que se desvanece"
 seo_description: "Qué es el estado en un modelo de espacio de estados, a qué velocidad se debilita, por qué se entrena rápido y cómo llevó a S4 y a Mamba. Con código."
 answer: "Un modelo de espacio de estados describe algo que cambia con el tiempo mediante unos pocos números, su estado. En cada paso se conserva una parte del estado y se le suma lo nuevo, así que lo antiguo se debilita poco a poco. Los ingenieros usan estos modelos desde los años sesenta, por ejemplo para seguir un avión en vuelo. En los modelos de lenguaje el estado sirve de memoria del texto leído. El modelo de lenguaje más conocido de este tipo es Mamba."
-draw:
-  label: "Qué queda de una señal en tres memorias. En la rápida, 0,37 tras un paso y nada tras diez. En la lenta, 0,97 tras un paso y 0,55 tras veinte."
-  cells:
-    - { name: "pasos", cells: ["-1", "-5", "-10", "-20"] }
-    - { name: "rápida", cells: ["+0,37", "-0,01", "-0,00", "-0,00"] }
-    - { name: "media", cells: ["+0,74", "+0,22", "-0,05", "-0,00"] }
-    - { name: "lenta", cells: ["+0,97", "+0,86", "+0,74", "+0,55"] }
-  note: "Qué queda de una señal de tamaño 1 tras 1, 5, 10 y 20 pasos en tres memorias que se debilitan a distinta velocidad. Las celdas en color conservan todavía una parte apreciable."
 lessons:
   - url: /blog/2026/transformer-architectures-10-mamba/
     why: "De la ecuación a una capa de un modelo de lenguaje"
@@ -31,7 +23,7 @@ og_image_alt: "Modelo de espacio de estados, una memoria que se desvanece"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/state-space-model.liquid %}
 
 ## El estado, paso a paso
 

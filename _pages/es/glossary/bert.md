@@ -5,15 +5,8 @@ term: bert
 title: "BERT"
 aka: "Bidirectional Encoder Representations from Transformers"
 seo_title: "BERT, el modelo que aprendió rellenando huecos"
-seo_description: "Cómo aprendió BERT un idioma adivinando palabras ocultas, qué entiende y dónde se equivoca, en qué se distingue de GPT y para qué se usa. Con ejemplos."
-answer: "BERT es un modelo de lenguaje que Google publicó en 2018. Lee un texto entero y da a cada palabra una lista de números que depende de las palabras de alrededor. Lo aprendió adivinando palabras ocultas en libros y en Wikipedia. BERT no escribe textos. Se usa para buscar documentos, clasificar textos por temas y encontrar en ellos nombres, fechas y otros detalles."
-draw:
-  label: "Las respuestas de BERT para la palabra oculta en \"You cut bread with a ...\". Knife 72%, stick 8%, fork 4%."
-  rows:
-    - { name: "knife (cuchillo)", width: 72, text: "72%" }
-    - { name: "stick (palo)", width: 8, text: "8%", rest: true }
-    - { name: "fork (tenedor)", width: 4, text: "4%", rest: true }
-  note: "En la frase <em>You cut bread with a ___</em>, «El pan se corta con un …», hay una palabra oculta. Estas son las tres mejores respuestas de BERT y la probabilidad que da a cada una."
+seo_description: "Cómo aprendió BERT un idioma prediciendo palabras ocultas, qué entiende y dónde se equivoca, en qué se distingue de GPT y para qué se usa. Con ejemplos."
+answer: "BERT es un modelo de lenguaje que Google publicó en 2018. Lee un texto entero y da a cada palabra una lista de números que depende de las palabras de alrededor. Lo aprendió prediciendo palabras ocultas en libros y en Wikipedia. BERT no escribe textos. Se usa para buscar documentos, clasificar textos por temas y encontrar en ellos nombres, fechas y otros detalles."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "BERT en PyTorch, entrenado para una tarea real"
@@ -30,13 +23,13 @@ og_image_alt: "BERT, el modelo que aprendió rellenando huecos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/bert.liquid %}
 
 ## Cómo se le enseñó
 
 Tomemos un texto, ocultemos algunas palabras y pidamos al modelo que las recupere. Nadie tiene que preparar las respuestas de este ejercicio, porque están en el propio texto. Por eso un modelo puede aprender de miles de millones de palabras.
 
-BERT trabaja con [tokens](/glossary/token/), es decir, palabras y trozos de palabras. En cada texto se elige el 15% de ellos para adivinarlos. La mayoría de los elegidos, el 80%, se sustituye por la marca `[MASK]`. Otro 10% se sustituye por un token al azar, y el último 10% se deja como estaba. Así el modelo aprende a comprobar también las palabras que ve y no espera preguntas solo donde aparece `[MASK]`.
+BERT trabaja con [tokens](/glossary/token/), es decir, palabras y trozos de palabras. En cada texto se elige el 15% de ellos para predecirlos. La mayoría de los elegidos, el 80%, se sustituye por la marca `[MASK]`. Otro 10% se sustituye por un token al azar, y el último 10% se deja como estaba. Así el modelo aprende a comprobar también las palabras que ve y no espera preguntas solo donde aparece `[MASK]`.
 
 ```python
 import random
@@ -65,7 +58,7 @@ print("to guess:", asked)
 <pre class="gl-out gl-told" markdown="0"><code>The [MASK] closes [MASK] six, so Maria took the books [MASK] and read the longest one until midnight.
 to guess: ['library', 'at', 'home']</code></pre>
 
-El programa prepara un ejercicio de este tipo con la frase «La biblioteca cierra a las seis, así que María se llevó los libros a casa y leyó el más largo hasta la medianoche». Aquí las tres palabras elegidas se convirtieron en `[MASK]`. La segunda línea, *to guess*, contiene las respuestas. Para adivinar *library*, «biblioteca», hay que seguir leyendo, porque las pistas *closes*, «cierra», y *books*, «libros», vienen después. Para adivinar *home*, «a casa», hacen falta las palabras anteriores. Por eso BERT tiene en cuenta las palabras de ambos lados. La primera letra de su nombre es la de *bidirectional*, «bidireccional».
+El programa prepara un ejercicio de este tipo con la frase «La biblioteca cierra a las seis, así que María se llevó los libros a casa y leyó el más largo hasta la medianoche». Aquí las tres palabras elegidas se convirtieron en `[MASK]`. La segunda línea, *to guess*, contiene las respuestas. Para predecir *library*, «biblioteca», hay que seguir leyendo, porque las pistas *closes*, «cierra», y *books*, «libros», vienen después. Para predecir *home*, «a casa», hacen falta las palabras anteriores. Por eso BERT tiene en cuenta las palabras de ambos lados. La primera letra de su nombre es la de *bidirectional*, «bidireccional».
 
 Había un segundo ejercicio. El modelo recibía dos frases y tenía que decir si la segunda seguía a la primera en un texto real. En 2019 los autores de RoBERTa, una versión mejorada de BERT, mostraron que sin él los resultados son iguales o un poco mejores.
 
@@ -90,7 +83,7 @@ Los modelos que leen un texto y lo describen con números se llaman codificadore
 | | BERT | [GPT](/glossary/gpt/) |
 |---|---|---|
 | Qué ve | las palabras de ambos lados | solo las palabras anteriores |
-| Cómo aprendió | recuperando palabras ocultas | adivinando la palabra siguiente |
+| Cómo aprendió | recuperando palabras ocultas | prediciendo la palabra siguiente |
 | Qué da | una lista de números para cada palabra | un texto |
 | Tipo de modelo | [codificador](/glossary/encoder/) | [decodificador](/glossary/decoder/) |
 

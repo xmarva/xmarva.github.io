@@ -7,18 +7,6 @@ aka: "Expert router, gating network"
 seo_title: "Router in a mixture of experts, how it picks the experts"
 seo_description: "How the router of a mixture of experts scores the experts, why it tends to favour the same few, and how DeepSeek-V3 keeps the load even. With code."
 answer: "A router is a small part of a language model that is built as a mixture of experts. In such a model every layer, that is, every step of processing, contains many networks, the experts, and each token, a word or a piece of a word, is processed by only a few of them. The router decides which ones. It gives every expert a score for this token and chooses the highest scores. It learns to do this together with the rest of the model."
-draw:
-  label: "The chances of eight experts for one token. Expert 4 has 38% and expert 6 has 28%, these two are chosen. The others have from 2 to 9%."
-  rows:
-    - { name: "expert 1", width: 8, text: "8%", rest: true }
-    - { name: "expert 2", width: 2, text: "2%", rest: true }
-    - { name: "expert 3", width: 6, text: "6%", rest: true }
-    - { name: "expert 4", width: 38, text: "38%" }
-    - { name: "expert 5", width: 9, text: "9%", rest: true }
-    - { name: "expert 6", width: 28, text: "28%" }
-    - { name: "expert 7", width: 3, text: "3%", rest: true }
-    - { name: "expert 8", width: 7, text: "7%", rest: true }
-  note: "The chances a router gives to eight experts for one token. The numbers are made up and rounded. The two experts with the highest chances process the token, and the other six do nothing."
 lessons:
   - url: /blog/2026/mixture-of-experts/
     why: "How routers behave when the work is shared evenly and when it isn’t"
@@ -35,7 +23,7 @@ og_image_alt: "Router in a mixture of experts, how it picks the experts"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/expert-router.liquid %}
 
 ## How it chooses
 

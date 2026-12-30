@@ -7,15 +7,6 @@ aka: "Field of view of a neuron"
 seo_title: "Receptive field, the part of a picture one cell sees"
 seo_description: "A receptive field is the part of a picture that one nerve cell or one unit of a neural network responds to. How it was found in cats, how to calculate it, code."
 answer: "A receptive field is the part of the picture to which one nerve cell responds. A cell in the eye or in the brain sees only a small patch of the view in front of us, and light outside this patch hardly affects it. Units of neural networks that work with pictures have such patches too. The further a cell or a unit is from the beginning of the path, the larger its patch and the more complicated the things it responds to."
-draw:
-  label: "Width of the patch seen by a unit at different depths of the network ResNet-50. 7 dots after the first layer, 35, 91, 267 and 427 dots after the four stages."
-  rows:
-    - { name: "first layer", width: 2, text: "7", rest: true }
-    - { name: "stage 1", width: 8, text: "35", rest: true }
-    - { name: "stage 2", width: 21, text: "91" }
-    - { name: "stage 3", width: 63, text: "267" }
-    - { name: "stage 4", width: 100, text: "427" }
-  note: "How many dots wide the patch seen by one unit is in ResNet-50, a network for recognising photos whose layers are grouped into four stages. The photo itself is 224 dots wide, so the last units can take in all of it."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Receptive fields of a trained network, measured as they were measured in animals"
@@ -28,7 +19,7 @@ og_image_alt: "Receptive field, the part of a picture one cell sees"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/receptive-field.liquid %}
 
 ## A spot of light and a cell
 

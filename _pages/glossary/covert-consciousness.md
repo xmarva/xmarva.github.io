@@ -7,12 +7,6 @@ aka: "Cognitive motor dissociation, hidden awareness"
 seo_title: "Covert consciousness in patients who don’t respond"
 seo_description: "Covert consciousness is when a person doesn’t respond to anything but understands what is said. How it is found with brain scans and how common it is."
 answer: "Covert consciousness is a state in which a person is conscious, and may hear and understand others, but can’t show it by a word, a look or a movement. After a severe brain injury doctors judge consciousness by reactions. They ask the patient to squeeze a hand or follow an object with their eyes. If there is no response, it is easy to conclude that the patient isn’t conscious. Recordings of brain activity have shown that this is sometimes a mistake. In a study of 2024 about one in four of the patients who didn’t respond carried out requests in their thoughts."
-draw:
-  label: "Of 241 patients who did not respond to requests, 60 carried them out in their thoughts, 25 percent. In 181 no signs were found, 75 percent."
-  rows:
-    - { name: "signs found", width: 25, text: "60" }
-    - { name: "not found", width: 75, text: "181", rest: true }
-  note: "241 patients didn’t respond to requests by movement. In 60 of them brain recordings showed that they were carrying out the request in their thoughts. Data of a study in six medical centres, 2024."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "What different theories of consciousness say about such patients"
@@ -27,7 +21,7 @@ og_image_alt: "Covert consciousness in patients who don’t respond"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/covert-consciousness.liquid %}
 
 ## Tennis in the scanner
 

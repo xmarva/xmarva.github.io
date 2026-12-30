@@ -7,12 +7,6 @@ aka: "China brain, la nación china, el cerebro chino de Block"
 seo_title: "El cerebro de China, mil millones hacen de neuronas"
 seo_description: "En 1978 Ned Block preguntó si surgiría una mente si mil millones de personas con radios hicieran el trabajo de un cerebro. Las respuestas y un programa."
 answer: "El cerebro de China es un experimento mental en el que mil millones de personas hacen el trabajo de un cerebro. Cada una recibe una radio y una regla sencilla, por ejemplo «si oye tal señal, envíe esta otra». Entre todas repiten lo que ocurre en la cabeza de una sola persona. ¿Sentirá esa multitud dolor o alegría? Lo ideó el filósofo Ned Block en 1978. Si usted cree que no sentirá nada, entonces duda de que para tener una mente baste con repetir el trabajo de un cerebro, lo haga quien lo haga."
-draw:
-  label: "Número de habitantes de China, unos 1400 millones, y número de células nerviosas de un cerebro, unos 86 000 millones."
-  rows:
-    - { name: "personas", width: 1.6, text: "1,4", rest: true }
-    - { name: "células", width: 100, text: "86" }
-  note: "Cuántas personas viven en China y cuántas células nerviosas tiene un cerebro, en miles de millones. En realidad no habría suficientes personas, hay unas sesenta veces más células. Para el argumento no importa, se puede imaginar que cada una hace el papel de varias células."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Este experimento junto a los otros y qué dice de las máquinas"
@@ -25,7 +19,7 @@ og_image_alt: "El cerebro de China, mil millones hacen de neuronas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/china-brain.liquid %}
 
 ## Contra qué idea va dirigido el experimento
 

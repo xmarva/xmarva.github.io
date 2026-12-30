@@ -7,14 +7,6 @@ aka: "Prompt engineering, context management"
 seo_title: "Context engineering, what a model should see now"
 seo_description: "Context engineering decides what to put into a request to a language model and what to leave out. Why extra facts lead to mistakes, with a measurement on GPT-2."
 answer: "Context engineering is the choice of what a language model sees in each request. The model has no other memory of your task. Everything it knows about it is in the context, the text it was given, that is, the instructions, the documents, the earlier messages and the results of programs. If something needed is missing, the model may make it up, and if there is too much, it may get confused. So only what is needed for this step is chosen for each step."
-draw:
-  label: "Share of right answers of GPT-2 about one person’s city. 95% when only this person is in the context, 50% with one more, 32% with three more, 16% with seven more."
-  rows:
-    - { name: "needed line", width: 95, text: "95%" }
-    - { name: "+ 1 other", width: 50, text: "50%", rest: true }
-    - { name: "+ 3 others", width: 32, text: "32%", rest: true }
-    - { name: "+ 7 others", width: 16, text: "16%", rest: true }
-  note: "How often the small language model GPT-2 named the right city of a person when the context held facts about this person alone and about other people too. Large models get confused later and less."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How tools were added to language models, and their results to the context"
@@ -26,7 +18,7 @@ og_image_alt: "Context engineering, what a model should see now"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/context-engineering.liquid %}
 
 ## Why more isn’t better
 

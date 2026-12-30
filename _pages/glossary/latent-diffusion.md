@@ -7,12 +7,6 @@ aka: "Stable Diffusion, VAE"
 seo_title: "Latent diffusion, drawing in a compressed picture"
 seo_description: "Latent diffusion makes a picture out of noise in a compressed record and unpacks it at the end. Why this is 48 times fewer numbers, and what is lost, in Python."
 answer: "Latent diffusion is a way to generate pictures in which the main work goes on in a compressed copy of the picture. First one neural network learns to pack pictures into a small set of numbers, called latent, that is, hidden, and to unpack them. Then another network makes such a set out of random noise, removing the noise step by step. At the end it is unpacked, and a picture comes out. The compressed copy has dozens of times fewer numbers than the picture itself. That is why Stable Diffusion, an image generator built this way, works even on a home computer."
-draw:
-  label: "How many numbers have to be cleaned of noise for one picture of 512 by 512 dots. 786,432 if it is done with the dots, 16,384 in the compressed record."
-  rows:
-    - { name: "full picture", width: 100, text: "786,432", rest: true }
-    - { name: "latent", width: 2, text: "16,384" }
-  note: "How many numbers have to be cleaned of noise at each step to make a picture of 512 × 512 dots. In Stable Diffusion the compressed record is 64 × 64 × 4."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "CLIP, the network that tells Stable Diffusion what to draw"
@@ -24,7 +18,7 @@ og_image_alt: "Latent diffusion, drawing in a compressed picture"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/latent-diffusion.liquid %}
 
 ## Why work with a compressed picture
 

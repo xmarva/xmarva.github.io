@@ -7,12 +7,6 @@ aka: "Warm-up, learning rate warmup"
 seo_title: "Calentamiento, por qué el entrenamiento empieza despacio"
 seo_description: "Por qué el entrenamiento de una red neuronal empieza con pasos diminutos, cuánto dura el calentamiento y qué hacen los pasos grandes a un transformer sin él."
 answer: "El calentamiento es el comienzo del entrenamiento, cuando una red neuronal, un programa que aprende con ejemplos, se corrige con pasos diminutos que crecen poco a poco hasta su tamaño completo. Una red nueva está llena de números al azar, y unos pocos pasos grandes al principio pueden estropearla tanto que ya no se recupera. Los transformers, las redes de los modelos de lenguaje actuales, son muy sensibles a esto, y casi siempre se entrenan con calentamiento."
-draw:
-  label: "Respuestas correctas de un transformer pequeño entrenado con pasos grandes desde seis comienzos al azar. Sin calentamiento 10, 10, 10, 83, 80 y 35%. Con calentamiento 93, 93, 90, 90, 92 y 91%."
-  cells:
-    - { name: "sin él", cells: ["-10%", "-10%", "-10%", "+83%", "+80%", "-35%"] }
-    - { name: "con él", cells: ["+93%", "+93%", "+90%", "+90%", "+92%", "+91%"] }
-  note: "El mismo transformer pequeño aprendió seis veces, con pasos grandes, a leer dígitos escritos a mano, cada vez a partir de otros números al azar. Se muestra la proporción de respuestas correctas. Sin calentamiento, tres de los seis intentos dieron un 10%, lo mismo que se obtiene respondiendo al azar."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Un traductor entrenado sin calentamiento, con un gráfico"
@@ -30,7 +24,7 @@ og_image_alt: "Calentamiento, por qué el entrenamiento empieza despacio"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/warmup.liquid %}
 
 ## La fórmula
 

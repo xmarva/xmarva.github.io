@@ -7,12 +7,6 @@ aka: "Paged attention, paged KV cache"
 seo_title: "PagedAttention, how a server fits in more answers"
 seo_description: "PagedAttention gives out the memory of a language model in small pages as an answer grows. Why it holds several times more people, with a simulation in Python."
 answer: "PagedAttention is a way of storing what a language model remembers about the texts it is writing. For each text it keeps a cache, tables of numbers that grow with every word. Formerly room was set aside at once for the longest possible text, and most of it stood empty. PagedAttention cuts the memory into small pages and gives them out one by one as the text grows. So several times more answers fit into the same memory."
-draw:
-  label: "How many texts fit into the same memory at once. 19 if room is kept for the longest text, 88 with pages of 16 tokens."
-  rows:
-    - { name: "room for the longest", width: 22, text: "19", rest: true }
-    - { name: "pages", width: 100, text: "88" }
-  note: "How many texts of 50 to 800 tokens, that is, words and pieces of words, fit into a memory for 40,000. First 2,048 were set aside for each text, then pages of 16 were given out as needed."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "How the cache is cut into pages and what one can calculate from this"
@@ -24,7 +18,7 @@ og_image_alt: "PagedAttention, how a server fits in more answers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/paged-attention.liquid %}
 
 ## Where the memory goes
 

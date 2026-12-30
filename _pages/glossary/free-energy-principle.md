@@ -7,14 +7,6 @@ aka: "FEP, Karl Friston’s principle"
 seo_title: "Free energy principle, Friston’s idea in plain words"
 seo_description: "The free energy principle says that living things avoid surprises. What free energy is, how it is linked with Bayes’ rule, a small sum and the criticism."
 answer: "The free energy principle is Karl Friston’s idea that everything living tries to stay in states that are usual for it. A fish stays in water, and a person keeps a temperature of about 37 degrees. To do this one must avoid surprises, but a creature can’t work out directly how surprising its situation is. According to Friston it reduces another quantity, free energy, which can be calculated and is never smaller than the surprise. This is a term from statistics, linked with energy in physics only by a similar formula."
-draw:
-  label: "Free energy for four beliefs about rain. With a belief of 5 percent it is 1.74, with 30 percent 1.16, with 66 percent 0.89, the smallest, and with 95 percent 1.14."
-  rows:
-    - { name: "belief 5%", width: 100, text: "1.74", rest: true }
-    - { name: "belief 30%", width: 67, text: "1.16", rest: true }
-    - { name: "belief 66%", width: 51, text: "0.89" }
-    - { name: "belief 95%", width: 66, text: "1.14", rest: true }
-  note: "You see a wet street and wonder whether it has rained. The bars show the free energy for different degrees of belief in rain. It is smallest at 66%, and this is also the right answer by Bayes’ rule."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "The whole principle with formulas, experiments and objections"
@@ -28,7 +20,7 @@ og_image_alt: "Free energy principle, Friston’s idea in plain words"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/free-energy-principle.liquid %}
 
 ## Three ways to be surprised less
 

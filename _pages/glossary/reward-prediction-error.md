@@ -7,13 +7,6 @@ aka: "RPE, temporal difference error, dopamine signal"
 seo_title: "Reward prediction error, what dopamine tells the brain"
 seo_description: "Reward prediction error is the difference between the reward that came and the one that was expected. How dopamine cells show it and how AI uses it, with code."
 answer: "Reward prediction error is the difference between the reward that came and the one that was expected. If something turned out better than expected, the error is above zero, if it came out as expected, it is zero, and if worse, below zero. From this difference both animals and computer programs learn what leads to good things. In the brain it is signalled by some of the cells that release dopamine. So a pleasant thing that is fully expected hardly excites these cells."
-draw:
-  label: "The signal of a dopamine cell at the moment of the juice. An unexpected juice plus 1, an expected one 0, a promised juice that didn’t come minus 1."
-  cells:
-    - { name: "juice nobody expected", cells: ["++1.0"] }
-    - { name: "expected juice", cells: ["+0.0"] }
-    - { name: "promised juice didn’t come", cells: ["-−1.0"] }
-  note: "The prediction error at the moment when juice was given or should have been given. The numbers are from the program below."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "What dopamine cells and the learning of computer programs have in common"
@@ -27,7 +20,7 @@ og_image_alt: "Reward prediction error, what dopamine tells the brain"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/reward-prediction-error.liquid %}
 
 ## An experiment with juice
 

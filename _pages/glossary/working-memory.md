@@ -7,14 +7,6 @@ aka: "Short-term memory, memory span"
 seo_title: "Working memory, how much a mind can hold at once"
 seo_description: "Working memory holds what a person needs right now, usually about four things. How it is measured with coloured squares, why it fails, and how AI differs."
 answer: "Working memory is what a person keeps in mind right now to do something with it, for example the digits of a phone number while dialling it or an intermediate result in mental arithmetic. There is little room in it, for most people three or four things, and without repeating them they fade in a few seconds. Long-term memory, where the names of friends and the way home are kept, has no such narrow limit."
-draw:
-  label: "Share of answers in which people correctly remembered the colour, by the number of squares. One 99 percent, two 92, four 71, six 56."
-  rows:
-    - { name: "1 square", width: 99, text: "99%" }
-    - { name: "2 squares", width: 92, text: "92%" }
-    - { name: "4 squares", width: 71, text: "71%" }
-    - { name: "6 squares", width: 56, text: "56%", rest: true }
-  note: "In an experiment by Paul Bays and colleagues people saw coloured squares and then had to find the colour of one of them on a colour wheel. The bars show in what share of the trials the colour had been remembered, worked out from how exact the answers were. This is harder than noticing a change of colour, as in the experiment below."
 lessons:
   - url: /blog/2026/cognitive-science-05-attention-binding/
     why: "How memory mixes up colours and places in people and in a model"
@@ -28,7 +20,7 @@ og_image_alt: "Working memory, how much a mind can hold at once"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/working-memory.liquid %}
 
 ## How much fits in it
 

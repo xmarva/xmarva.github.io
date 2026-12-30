@@ -7,14 +7,6 @@ aka: "Scaled dot-product attention, división entre √d"
 seo_title: "Scaled dot-product attention, por qué se divide entre √d"
 seo_description: "Por qué la atención divide sus puntuaciones entre la raíz de d. Qué hace softmax sin esa división, una medición, la fórmula y la función de PyTorch."
 answer: "El producto escalar indica cuánto se corresponden dos vectores. Cuantos más números tienen los vectores, mayor es el resultado, y con resultados grandes softmax, la función que reparte la atención, la da casi toda a una sola palabra. Por eso la atención los divide entre la raíz de d, donde d es la cantidad de números de un vector."
-draw:
-  label: "La parte que recibe la mejor de dieciséis claves aleatorias. 43% con vectores de 4 números, 84% con 64, 96% con 1024 y 25% con cualquier longitud después de dividir."
-  rows:
-    - { name: "4 números", width: 43, text: "43%" }
-    - { name: "64 números", width: 84, text: "84%" }
-    - { name: "1024 números", width: 96, text: "96%" }
-    - { name: "tras dividir", width: 25, text: "25%", rest: true }
-  note: "Cuánta atención recibe la mejor de dieciséis claves aleatorias. Las claves son aleatorias, así que ninguna debería destacar. Sin la división, una de ellas recibe de todos modos casi todo, y recibe más cuantos más números tiene el vector. Después de dividir le toca un cuarto, tenga los números que tenga el vector."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "La atención escrita desde cero, con la misma prueba para cinco longitudes"
@@ -31,7 +23,7 @@ og_image_alt: "Scaled dot-product attention, por qué se divide entre √d"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/scaled-dot-product.liquid %}
 
 ## Por qué crecen las puntuaciones
 

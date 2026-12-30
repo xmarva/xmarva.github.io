@@ -7,14 +7,6 @@ aka: "Ventral visual pathway, the “what” pathway"
 seo_title: "Ventral stream, how the brain recognises things"
 seo_description: "The ventral stream is the path in the brain along which we recognise what we see. Its stages from edges to faces, and what it shares with neural networks."
 answer: "The ventral stream is the path in the brain along which we recognise what is in front of us, a cup, a word or a friend’s face. It begins at the back of the head and goes forward along the lower side of the brain. At its beginning cells answer to simple things, such as a line at a certain angle, and at its end to whole objects and faces, wherever they are. The whole way takes one or two tenths of a second. Another path, the dorsal stream, helps to reach for the object and pick it up."
-draw:
-  label: "Areas of the ventral stream in order. V1 edges and lines, V2 texture, V4 bends of an outline, IT whole objects and faces."
-  cells:
-    - { name: "V1", cells: ["+lines at an angle"] }
-    - { name: "V2", cells: ["+texture"] }
-    - { name: "V4", cells: ["+bends of an outline"] }
-    - { name: "IT", cells: ["+objects, faces"] }
-  note: "What the cells answer to in the areas of the ventral stream, from the first (V1, at the back of the head) to the last (IT, in the temple). Each next area looks at a larger part of the picture."
 lessons:
   - url: /blog/2026/cognitive-science-04-ventral-stream/
     why: "Hubel and Wiesel’s experiment and recordings of monkey cells repeated on a neural network"
@@ -28,7 +20,7 @@ og_image_alt: "Ventral stream, how the brain recognises things"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/ventral-stream.liquid %}
 
 ## From lines to faces
 

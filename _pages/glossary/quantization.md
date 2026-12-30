@@ -7,14 +7,6 @@ aka: "Weight quantization, int8, 4-bit models"
 seo_title: "Quantization, how an AI model is made several times lighter"
 seo_description: "Quantization stores the weights of a model in 8 or 4 bits in place of 16 or 32. How numbers are rounded, how much quality is lost, measured on GPT-2 in Python."
 answer: "Quantization is a way of making a neural network lighter by storing its weights less precisely. Weights are the numbers a network has learned, and there are billions of them. Usually each takes 16 or 32 bits. If 8 or 4 are left, the model takes several times less memory, starts on an ordinary computer and often answers faster. The numbers become rougher, but down to about four bits the answers hardly get worse."
-draw:
-  label: "Size of GPT-2 with different precision. 32 bits 494 MB, 8 bits 131, 4 bits 89, 3 bits 78 MB."
-  rows:
-    - { name: "32 bits", width: 100, text: "494 MB", rest: true }
-    - { name: "8 bits", width: 27, text: "131 MB" }
-    - { name: "4 bits", width: 18, text: "89 MB" }
-    - { name: "3 bits", width: 16, text: "78 MB", rest: true }
-  note: "How much memory the small language model GPT-2 takes with weights of different precision. The table of words is kept in at least 8 bits everywhere. With 8 and 4 bits the model works almost as before, with 3 its quality falls sharply."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "What is saved by fewer bytes per weight and which methods there are"
@@ -29,7 +21,7 @@ og_image_alt: "Quantization, how an AI model is made several times lighter"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/quantization.liquid %}
 
 ## How a number becomes lighter
 

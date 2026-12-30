@@ -7,14 +7,6 @@ aka: "Context engineering, ingeniería de prompts"
 seo_title: "Ingeniería de contexto, qué mostrarle al modelo en cada paso"
 seo_description: "La ingeniería de contexto decide qué poner en una petición a un modelo de lenguaje y qué quitar. Por qué los datos de más causan errores, medido en GPT-2."
 answer: "La ingeniería de contexto es la elección de lo que un modelo de lenguaje ve en cada petición. El modelo no tiene otra memoria de su tarea. Todo lo que sabe de ella está en el contexto, el texto que se le ha dado. Son las instrucciones, los documentos, los mensajes anteriores y los resultados de programas. Si falta algo necesario, el modelo puede inventárselo, y si hay demasiado, puede confundirse. Por eso para cada paso se elige solo lo que hace falta en él."
-draw:
-  label: "Proporción de respuestas correctas de GPT-2 sobre la ciudad de una persona. 95% si en el contexto está solo esa persona, 50% con una más, 32% con tres más, 16% con siete más."
-  rows:
-    - { name: "una persona", width: 95, text: "95%" }
-    - { name: "+ 1 de más", width: 50, text: "50%", rest: true }
-    - { name: "+ 3 de más", width: 32, text: "32%", rest: true }
-    - { name: "+ 7 de más", width: 16, text: "16%", rest: true }
-  note: "Con qué frecuencia el pequeño modelo de lenguaje GPT-2 nombró bien la ciudad de una persona cuando el contexto hablaba solo de ella y cuando hablaba también de otras. Los modelos grandes se confunden menos y con contextos más largos."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Cómo se añadieron herramientas a los modelos de lenguaje, y sus resultados al contexto"
@@ -26,7 +18,7 @@ og_image_alt: "Ingeniería de contexto, qué mostrarle al modelo en cada paso"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/context-engineering.liquid %}
 
 ## Por qué más no es mejor
 

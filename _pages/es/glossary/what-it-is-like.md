@@ -7,12 +7,6 @@ aka: "What is it like to be a bat, el murciélago de Nagel"
 seo_title: "Qué se siente al ser un murciélago, la idea de Nagel"
 seo_description: "En 1974 Thomas Nagel preguntó qué se siente al ser un murciélago. Por qué saberlo todo sobre el eco no basta y qué se deduce para los animales y la IA."
 answer: "«¿Qué se siente al ser un murciélago?» es un artículo que el filósofo Thomas Nagel publicó en 1974 y la pregunta que plantea en él. Un murciélago se orienta por el sonido, emite chillidos y escucha el eco. Se pueden estudiar sus oídos y su cerebro con todo detalle y seguir sin saber qué siente el propio murciélago al hacerlo. Nagel propuso un criterio sencillo. Un organismo es consciente si se siente algo al ser ese organismo, es decir, si él mismo vive por dentro lo que le pasa."
-draw:
-  label: "Qué se sabe de un murciélago. Se sabe cómo se orienta por el eco, y no se sabe qué siente él."
-  cells:
-    - { name: "se sabe", cells: ["+chillidos, ecos, actividad del cerebro"] }
-    - { name: "no se sabe", cells: ["-qué siente el propio murciélago"] }
-  note: "La ciencia puede estudiar cómo se orienta un murciélago por el eco. La pregunta de Nagel trata de la segunda línea, de lo que vive el propio animal."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "El lugar de esta pregunta entre los demás experimentos mentales"
@@ -25,7 +19,7 @@ og_image_alt: "Qué se siente al ser un murciélago, la idea de Nagel"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/what-it-is-like.liquid %}
 
 ## Por qué un murciélago
 

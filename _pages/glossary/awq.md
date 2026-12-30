@@ -7,14 +7,6 @@ aka: "Activation-aware weight quantization"
 seo_title: "AWQ, compressing a model by sparing its key weights"
 seo_description: "AWQ compresses a language model to 4 bits, treating with care the few weights that affect the answer most. How they are found, with a check on GPT-2 in Python."
 answer: "AWQ is a method of compressing a finished language model to about four bits per weight. The weights are the numbers the model learned. AWQ rests on the observation that a small part of them, about one percent, affects the answers far more than the rest. These weights can be recognised by their inputs, the numbers they are multiplied by. The inputs of important weights are much larger than those of the rest. AWQ protects them from rough rounding, so the quality hardly falls."
-draw:
-  label: "Perplexity of GPT-2 with weights rounded to 3 bits. Nothing kept 127, 1% kept at random 124, 1% with the largest weights 114, 1% with the largest inputs 82.5."
-  rows:
-    - { name: "nothing kept", width: 100, text: "127", rest: true }
-    - { name: "1% at random", width: 98, text: "124", rest: true }
-    - { name: "1% by weights", width: 89, text: "114", rest: true }
-    - { name: "1% by inputs", width: 65, text: "82.5" }
-  note: "Perplexity of the language model GPT-2 after its weights were rounded to three bits. The smaller, the better. One percent of the inputs of each layer kept its exact weights, and what matters is how this percent was chosen."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "What four bits per weight give when a model is running"
@@ -26,7 +18,7 @@ og_image_alt: "AWQ, compressing a model by sparing its key weights"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/awq.liquid %}
 
 ## Which weights matter
 

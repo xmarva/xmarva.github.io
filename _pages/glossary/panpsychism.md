@@ -7,13 +7,6 @@ aka: "Russellian monism, combination problem"
 seo_title: "Panpsychism, does matter have a drop of feeling"
 seo_description: "Panpsychism holds that something like experience is present in matter itself. The case for it, why stones don’t suffer, and the combination problem."
 answer: "Panpsychism is the view that something like experience is already present in matter itself, down to its smallest parts. It doesn’t say that stones think or that an electron is bored. It says that consciousness doesn’t arise suddenly from what has none of it, and that there is a very simple beginning of it everywhere. The idea seems strange, but serious philosophers defend it, because the other answers have difficulties too. Its own main difficulty is to explain how one person comes out of many tiny experiences."
-draw:
-  label: "Share of philosophers who chose panpsychism in 2020, 8 percent, against functionalism 33 and dualism 22."
-  rows:
-    - { name: "functionalism", width: 100, text: "33%", rest: true }
-    - { name: "dualism", width: 67, text: "22%", rest: true }
-    - { name: "panpsychism", width: 24, text: "8%" }
-  note: "Answers of professional philosophers to the question what consciousness is, from the PhilPapers survey of 2020. Functionalism defines a feeling by its role in the mind, dualism holds that it can’t be reduced to physics. Panpsychism is the choice of a small but noticeable group."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "The arguments for panpsychism and how it is linked with Russell’s view of physics"
@@ -28,7 +21,7 @@ og_image_alt: "Panpsychism, does matter have a drop of feeling"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/panpsychism.liquid %}
 
 ## How people come to it
 
@@ -54,4 +47,4 @@ This is called the *combination problem*. My brain is made of a huge number of p
 
 Sometimes [integrated information theory](/glossary/integrated-information/) is called panpsychism, since it allows a small consciousness even in very simple systems. But it has a condition, the parts must influence each other, and by this rule a heap of sand as a whole feels nothing.
 
-Modern [dualism](/glossary/dualism/) also takes experience to be a basic property of the world, but usually links it only with complicated things such as a brain.
+Modern [dualism](/glossary/dualism/) also takes experience to be a basic property of the world, but usually links it only with complicated things such as a brain. It has more supporters. In the PhilPapers survey of 2020, 22% of philosophers chose dualism as the answer to what consciousness is, and 8% chose panpsychism.

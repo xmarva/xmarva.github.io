@@ -7,12 +7,6 @@ aka: "ViT, transformer visual"
 seo_title: "Vision Transformer (ViT), una red que lee una imagen"
 seo_description: "Un Vision Transformer (ViT) corta una imagen en cuadrados y los lee como palabras de una oración. Cómo funciona y por qué importa el lugar, con código."
 answer: "Un Vision Transformer, o ViT, es una red neuronal que lee una imagen como si fuera una oración. La imagen se corta en cuadrados pequeños, y cada uno se convierte en una «palabra», una lista de números. Después esas palabras entran en un transformer, el mismo tipo de red del que están hechos los modelos de lenguaje. Cada cuadrado se puede comparar directamente con cualquier otro, aunque estén en esquinas opuestas. ViT es la parte que lee las imágenes en la mayoría de los modelos que entienden imágenes y texto."
-draw:
-  label: "Proporción de aciertos con cifras manuscritas nuevas. 87% cuando se le dice a la red el lugar de cada cuadrado, 64% cuando no."
-  rows:
-    - { name: "con lugares", width: 87, text: "87%" }
-    - { name: "sin lugares", width: 64, text: "64%", rest: true }
-  note: "Con qué frecuencia un Vision Transformer pequeño reconoció una cifra manuscrita. En el segundo caso veía los mismos cuadrados, pero no sabía dónde había estado cada uno en la imagen."
 lessons:
   - url: /blog/2026/transformer-architectures-11-vit/
     why: "Cómo está hecho ViT, paso a paso, con la foto de un oso"
@@ -24,7 +18,7 @@ og_image_alt: "Vision Transformer (ViT), una red que lee una imagen"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/vision-transformer.liquid %}
 
 ## De una imagen a una oración
 

@@ -6,13 +6,7 @@ title: "Chain of thought"
 aka: "Chain-of-thought prompting, CoT"
 seo_title: "Chain of thought, why a model should show its work"
 seo_description: "Chain of thought makes a language model write its reasoning step by step before the answer. Why this raises accuracy, tested on a small network in Python."
-answer: "A chain of thought is the reasoning that a language model writes down before its answer. In place of naming the result at once, it solves the problem step by step and leaves each intermediate result in the text. Then it can look at these results, as a person looks at notes on paper. In problems with several steps this gives many more right answers. To get such reasoning it is often enough to ask for it in the prompt, the text of the request."
-draw:
-  label: "Right answers of the same small network in adding up eight digits. 12% when it answers at once, 100% when it writes down each step."
-  rows:
-    - { name: "at once", width: 12, text: "12%", rest: true }
-    - { name: "step by step", width: 100, text: "100%" }
-  note: "The same small network learned to add up eight digits in two ways. In the first case it named only the result. In the second it added the digits one at a time and wrote down the last digit of the sum each time."
+answer: "A chain of thought is the reasoning that a language model writes down before its answer. It solves the problem step by step and leaves each intermediate result in the text. Then it can look at these results, as a person looks at notes on paper. In problems with several steps this gives many more right answers. To get such reasoning it is often enough to ask for it in the prompt, the text of the request."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "What the words “step by step” gave and how a model searched through several ways"
@@ -26,7 +20,7 @@ og_image_alt: "Chain of thought, why a model should show its work"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/chain-of-thought.liquid %}
 
 ## Why notes help
 

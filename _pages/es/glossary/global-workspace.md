@@ -7,14 +7,6 @@ aka: "Global workspace theory, GWT, espacio de trabajo neuronal global, GNWT"
 seo_title: "Espacio de trabajo global, teoría de la conciencia"
 seo_description: "La teoría del espacio de trabajo global dice que somos conscientes de lo que llega a todo el cerebro a la vez. La ignición, un modelo en Python y las pruebas."
 answer: "La teoría del espacio de trabajo global dice que somos conscientes de aquello que llega a todo el cerebro a la vez. En el cerebro ocurren al mismo tiempo muchos procesos que no notamos. Uno reconoce caras, otro cuida el equilibrio, un tercero busca palabras. Cuando uno de los mensajes entra en un «espacio» común y se envía a todos los demás, podemos hablar de él, recordarlo y actuar. Según la teoría, eso es la conciencia. La idea la propuso Bernard Baars en 1988, y Stanislas Dehaene y Jean-Pierre Changeux la aplicaron al cerebro."
-draw:
-  label: "Actividad del espacio común según el brillo de la palabra. Con 0,6 y 0,7 no hay nada, con 0,8 y 1,0 la actividad es completa."
-  rows:
-    - { name: "brillo 0,6", width: 0, text: "0", rest: true }
-    - { name: "brillo 0,7", width: 0, text: "0", rest: true }
-    - { name: "brillo 0,8", width: 100, text: "1" }
-    - { name: "brillo 1,0", width: 100, text: "1" }
-  note: "Actividad del espacio común en el pequeño programa de abajo cuando se muestra una palabra por un instante. Una palabra algo más brillante lo activa por completo. No hay término medio."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "El espacio de trabajo global junto a otras cinco teorías y una gran prueba de 2025"
@@ -28,7 +20,7 @@ og_image_alt: "Espacio de trabajo global, teoría de la conciencia"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/global-workspace.liquid %}
 
 ## Un tablón de anuncios para toda la oficina
 

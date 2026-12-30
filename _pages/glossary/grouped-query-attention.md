@@ -7,13 +7,6 @@ aka: "GQA, and its extreme case, multi-query attention (MQA)"
 seo_title: "Grouped-query attention (GQA) and what it saves"
 seo_description: "How several heads of attention share one set of keys and values, how many gigabytes that saves in Llama 3.1, and why a trained model can’t just be converted."
 answer: "The attention of a language model has several heads, and each head usually has keys and values of its own. In grouped-query attention several heads share one set. The model then needs several times less memory while it writes, and the quality hardly changes."
-draw:
-  label: "The KV cache of Llama 3.1 70B for 128,000 tokens. 336 GB with a set per head, 42 GB with eight sets as in the real model, 5 GB with a single set."
-  rows:
-    - { name: "64 sets", width: 100, text: "336 GB" }
-    - { name: "8 sets", width: 12.5, text: "42 GB" }
-    - { name: "1 set", width: 1.6, text: "5 GB" }
-  note: "The model stores the keys and values of everything it has read in a memory called the KV cache. The bars show how much of it Llama 3.1 70B needs for one conversation of 128,000 tokens. The real model has 64 heads and eight sets of keys and values. The other two bars show what it would need with a set for every head and with one set for all."
 lessons:
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "Grouped-query attention in code, and what ten modern models use"
@@ -29,7 +22,7 @@ og_image_alt: "Grouped-query attention (GQA) and what it saves"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/grouped-query-attention.liquid %}
 
 ## An archive with too many catalogues
 

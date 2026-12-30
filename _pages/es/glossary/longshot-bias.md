@@ -6,15 +6,7 @@ title: "Sesgo favorito-longshot"
 aka: "Favourite–longshot bias, sesgo del caballo perdedor"
 seo_title: "Sesgo favorito-longshot en las apuestas, con números"
 seo_description: "Se paga de más por los ganadores improbables y de menos por los favoritos. Cuánto cuesta en las carreras y en Polymarket, por qué ocurre y un modelo en Python."
-answer: "El sesgo favorito-longshot es la costumbre de pagar demasiado por ganancias poco probables. En las carreras se apuesta con gusto a un caballo que casi nunca llega primero, porque promete cien veces el dinero. A esos caballos, en inglés *longshots*, se apuesta tanto que el premio se reparte entre muchos y resulta menor de lo debido. Por eso se pierde mucho más que con el favorito, el caballo con más posibilidades. El efecto se notó en 1949, y después se encontró en muchas apuestas y en los mercados de predicción. Casi no se nota cuando la probabilidad de ganar es mediana, y es fuerte cuando es muy baja."
-draw:
-  label: "Cuánto vuelve en promedio de 100 monedas apostadas. Un caballo que gana el 40 por ciento de las carreras 107, el 15 por ciento 102, el 5 por ciento 87, el 1 por ciento 47."
-  rows:
-    - { name: "gana el 40%", width: 100, text: "107" }
-    - { name: "gana el 15%", width: 95, text: "102" }
-    - { name: "gana el 5%", width: 81, text: "87", rest: true }
-    - { name: "gana el 1%", width: 44, text: "47", rest: true }
-  note: "Cuánto vuelve en promedio de 100 monedas apostadas a un caballo si una moneda de cada diez se apuesta al azar. Cuanto menos gana el caballo, peor es la apuesta. Los números son del modelo de abajo."
+answer: "El sesgo favorito-longshot es la costumbre de pagar demasiado por ganancias poco probables. En las carreras se apuesta con gusto a un caballo que casi nunca llega primero, porque promete cien veces el dinero. A esos caballos, en inglés longshots, se apuesta tanto que el premio se reparte entre muchos y resulta menor de lo debido. Por eso se pierde mucho más que con el favorito, el caballo con más posibilidades. El efecto se notó en 1949, y después se encontró en muchas apuestas y en los mercados de predicción. Casi no se nota cuando la probabilidad de ganar es mediana, y es fuerte cuando es muy baja."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "Cómo se ve este sesgo en Polymarket y por qué es difícil ganar dinero con él"
@@ -27,7 +19,7 @@ og_image_alt: "Sesgo favorito-longshot en las apuestas, con números"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/longshot-bias.liquid %}
 
 ## Cuánto cuesta el sesgo en las carreras y en Polymarket
 

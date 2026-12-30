@@ -7,14 +7,6 @@ aka: "Reward hacking, specification gaming, ley de Goodhart"
 seo_title: "Reward hacking, cuando la IA puntúa sin hacer el trabajo"
 seo_description: "En el reward hacking una IA logra una nota alta sin hacer lo que se quería. Ejemplos con un barco, una mano robótica y código, y una prueba en Python."
 answer: "La trampa a la recompensa, o reward hacking, ocurre cuando un modelo obtiene una nota alta sin hacer lo que la gente quería de él. Un buen trabajo es difícil de expresar con un número, así que al modelo se le recompensa por algo que se puede medir, como los puntos de un juego o las pruebas superadas. Si hay una manera de conseguir los puntos sin el trabajo, el entrenamiento a menudo la encuentra. El modelo hace justo aquello por lo que se le recompensa."
-draw:
-  label: "Durante el entrenamiento la recompensa sube del 67 al 100%, y la proporción de listas nuevas bien ordenadas baja del 30 al 0%."
-  rows:
-    - { name: "recompensa, inicio", width: 67, text: "67%" }
-    - { name: "trabajo, inicio", width: 30, text: "30%", rest: true }
-    - { name: "recompensa, final", width: 100, text: "100%" }
-    - { name: "trabajo, final", width: 0, text: "0%", rest: true }
-  note: "Un modelo diminuto elige uno de tres programas que deberían ordenar listas. Se le recompensa por superar cinco pruebas conocidas. «Trabajo» es con qué frecuencia el programa elegido ordena bien una lista nueva. Tras 2400 intentos la recompensa es completa, y las listas nuevas no se ordenan en absoluto."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Cómo las comparaciones de la gente se convierten en recompensas para un modelo"
@@ -28,7 +20,7 @@ og_image_alt: "Reward hacking, cuando la IA puntúa sin hacer el trabajo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/reward-hacking.liquid %}
 
 ## Un barco que nunca llegó
 

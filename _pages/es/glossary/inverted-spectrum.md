@@ -7,12 +7,6 @@ aka: "Inverted spectrum, qualia invertidos"
 seo_title: "Espectro invertido, ¿es mi rojo igual que el suyo?"
 seo_description: "¿Y si mi rojo se ve para mí como para usted el verde? Por qué nadie lo notaría, qué se demuestra con eso y un pequeño modelo en Python de dos personas."
 answer: "El espectro invertido es un experimento mental sobre si dos personas pueden ver los colores de forma distinta y no enterarse nunca. Supongamos que el rojo se ve para mí como para usted el verde. Aun así aprendí a llamar rojo al tomate, me detengo ante la luz roja y me gustan los mismos cuadros que a usted. Parece que nada en mi conducta delataría la diferencia. La idea la describió John Locke en 1690, y se usa para defender que la experiencia no se reduce a la conducta."
-draw:
-  label: "Dos personas ven una luz roja. En Ann se activa la célula 1, en Bob la célula 2, y las dos dicen rojo."
-  cells:
-    - { name: "Ann", cells: ["+luz → célula 1 → «rojo»"] }
-    - { name: "Bob", cells: ["-luz → célula 2 → «rojo»"] }
-  note: "Dos personas inventadas, las del programa de abajo. Una misma luz roja activa en su interior células distintas, pero las dos dicen la misma palabra."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "A qué teorías de la conciencia amenaza este experimento y qué responden los científicos"
@@ -24,7 +18,7 @@ og_image_alt: "Espectro invertido, ¿es mi rojo igual que el suyo?"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/inverted-spectrum.liquid %}
 
 ## Por qué nadie lo notaría
 

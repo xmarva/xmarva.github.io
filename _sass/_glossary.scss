@@ -297,6 +297,10 @@ html[data-theme="dark"] {
     font-size: 1.32rem;
     line-height: 1.55;
     text-wrap: pretty;
+
+    p + p {
+      margin-top: 0.6rem;
+    }
   }
 
   > h2 {
@@ -318,7 +322,16 @@ html[data-theme="dark"] {
 
   > p:not([class]) + p:not([class]),
   > ul:not([class]) + p:not([class]) {
-    margin-top: 0.9rem;
+    margin-top: 1.45rem;
+  }
+
+  // the sentences of one paragraph (_plugins/sentences.rb) stand closer together than two paragraphs
+  > p:not([class]) + p[data-next] {
+    margin-top: 0.6rem;
+  }
+
+  li p + p {
+    margin-top: 0.4rem;
   }
 
   > p:not([class]) + ul:not([class]) {
@@ -516,6 +529,10 @@ html[data-theme="dark"] {
     line-height: 1.55;
     text-align: left;
     text-wrap: pretty;
+
+    p + p {
+      margin-top: 0.4rem;
+    }
   }
 
   i {
@@ -2905,6 +2922,10 @@ html[data-theme="dark"] .gl-digits canvas {
 
   .link-card-text {
     grid-column: 2;
+
+    + .link-card-text {
+      margin-top: 0.5rem;
+    }
   }
 }
 
@@ -3418,6 +3439,163 @@ html[data-theme="dark"] .gl-digits canvas {
   figcaption em {
     color: inherit;
     font-style: italic;
+  }
+}
+
+// ---- drawings made by glossary/art (a picture shows how the thing works): s- is a line, f- a fill, t- a colour of a text
+.gl .gl-play.gl-draw.gl-art {
+  .s-ink {
+    stroke: color-mix(in srgb, var(--g-ink) 45%, transparent);
+  }
+
+  .s-pale {
+    stroke: color-mix(in srgb, var(--g-ink) 17%, transparent);
+  }
+
+  .s-hot {
+    stroke: var(--gl-chosen);
+    stroke-width: 2;
+  }
+
+  .s-soft {
+    stroke: color-mix(in srgb, var(--gl-chosen) 45%, var(--global-bg-color));
+    stroke-width: 1.5;
+  }
+
+  .s-leaf {
+    stroke: #3f8f5b;
+    fill: none;
+    stroke-width: 1.6;
+  }
+
+  .s-bad {
+    stroke: var(--g-accent);
+    stroke-width: 2;
+  }
+
+  .dash {
+    stroke-dasharray: 4 4;
+  }
+
+  .fat {
+    stroke-width: 4;
+  }
+
+  .thin {
+    stroke-width: 1.2;
+  }
+
+  path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .f-hot,
+  .f-mid,
+  .f-soft,
+  .f-bad,
+  .f-blush,
+  .f-ink,
+  .f-grey,
+  .f-gray {
+    stroke: none;
+  }
+
+  .f-hot {
+    fill: var(--gl-chosen);
+  }
+
+  .f-mid {
+    fill: color-mix(in srgb, var(--gl-chosen) 48%, var(--global-bg-color));
+  }
+
+  .f-soft {
+    fill: color-mix(in srgb, var(--gl-chosen) 16%, var(--global-bg-color));
+  }
+
+  .f-bad {
+    fill: var(--g-accent);
+  }
+
+  .f-blush {
+    fill: color-mix(in srgb, var(--g-accent) 13%, var(--global-bg-color));
+  }
+
+  .f-ink {
+    fill: color-mix(in srgb, var(--g-ink) 48%, var(--global-bg-color));
+  }
+
+  .f-grey {
+    fill: color-mix(in srgb, var(--g-ink) 22%, var(--global-bg-color));
+  }
+
+  .f-gray {
+    fill: color-mix(in srgb, var(--g-ink) 7%, var(--global-bg-color));
+  }
+
+  .f-none {
+    fill: var(--global-bg-color);
+    stroke: color-mix(in srgb, var(--g-ink) 30%, transparent);
+  }
+
+  .f-empty {
+    fill: var(--global-bg-color);
+    stroke: var(--gl-chosen);
+    stroke-width: 1.6;
+  }
+
+  .f-paper {
+    fill: var(--global-bg-color);
+    stroke: color-mix(in srgb, var(--g-ink) 45%, transparent);
+    stroke-width: 1;
+  }
+
+  .f-lost {
+    fill: var(--global-bg-color);
+    stroke: color-mix(in srgb, var(--g-ink) 50%, transparent);
+    stroke-width: 1.2;
+  }
+
+  .f-page {
+    fill: var(--global-card-bg-color, var(--global-bg-color));
+  }
+
+  .f-leaf {
+    fill: #3f8f5b;
+  }
+
+  .f-shelf {
+    fill: color-mix(in srgb, var(--gl-chosen) 14%, var(--global-bg-color));
+    stroke: color-mix(in srgb, var(--gl-chosen) 55%, var(--global-bg-color));
+    stroke-width: 1.4;
+  }
+
+  .f-shut {
+    fill: none;
+    stroke: color-mix(in srgb, var(--g-ink) 14%, transparent);
+    stroke-width: 1;
+  }
+
+  .f-window {
+    fill: color-mix(in srgb, var(--global-bg-color) 75%, transparent);
+    stroke: none;
+  }
+
+  .s-window {
+    stroke: color-mix(in srgb, var(--global-bg-color) 80%, transparent);
+    stroke-width: 2;
+  }
+
+  .t-hot {
+    fill: var(--gl-chosen);
+  }
+
+  .t-bad {
+    fill: var(--g-accent);
+  }
+
+  .t-on {
+    fill: var(--global-bg-color);
   }
 }
 

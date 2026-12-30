@@ -7,12 +7,6 @@ aka: "Illusionism, problema de la ilusión"
 seo_title: "Ilusionismo, ¿es la conciencia una ilusión?"
 seo_description: "El ilusionismo dice que la cualidad interior y misteriosa de las sensaciones solo nos parece real. Qué se considera ilusión, qué no se niega y las críticas."
 answer: "El ilusionismo es la idea de que la misteriosa cualidad interior de las sensaciones solo parece existir. Los ilusionistas no niegan que usted vea, sienta dolor y se alegre. Creen que el cerebro se describe a sí mismo su propio trabajo de forma simplificada, y por eso nos parece que dentro hay algo privado e inexplicable, más allá de la física. Entonces lo que hay que explicar es otra cosa, por qué estamos tan seguros de ello. Sus defensores más conocidos son Daniel Dennett y Keith Frankish."
-draw:
-  label: "¿Existe el problema difícil de la conciencia? En 2020 el 62 por ciento de los filósofos dijo que sí y el 30 por ciento que no."
-  rows:
-    - { name: "existe", width: 62, text: "62%", rest: true }
-    - { name: "no existe", width: 30, text: "30%" }
-  note: "El problema difícil es la pregunta de por qué el trabajo del cerebro va acompañado de sensaciones. Aquí están las respuestas de los filósofos a si ese problema existe, de la encuesta PhilPapers de 2020. Los ilusionistas están entre los que dicen que no."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "El lugar del ilusionismo entre las respuestas y la objeción de Chalmers"
@@ -27,7 +21,7 @@ og_image_alt: "Ilusionismo, ¿es la conciencia una ilusión?"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/illusionism.liquid %}
 
 ## Un ejemplo con la pantalla de una computadora
 
@@ -58,6 +52,8 @@ La objeción principal es corta. Tener una ilusión significa que algo me *parec
 Los ilusionistas responden que aquí «parecer» significa otra cosa, una creencia falsa. Para creer algo falso no hace falta ninguna imagen interior especial. En un programa también puede haber un dato erróneo, «la puerta está abierta», aunque el programa no sienta nada.
 
 Galen Strawson dijo que negar la experiencia es lo más extraño que ha ocurrido en la historia del pensamiento humano. David Chalmers no está de acuerdo con el ilusionismo, pero dijo que, si creyera que todo es físico, elegiría esta postura.
+
+Los ilusionistas son minoría. En la encuesta PhilPapers de 2020 el 62% de los filósofos aceptó que existe el problema difícil, es decir, que de verdad hay que explicar por qué el trabajo del cerebro se siente de alguna manera. El 30% dijo que no existe, y entre ellos están los ilusionistas.
 
 ## Qué cambia con el ilusionismo
 

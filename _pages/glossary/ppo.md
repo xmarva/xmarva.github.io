@@ -6,15 +6,7 @@ title: "PPO"
 aka: "Proximal policy optimization"
 seo_title: "PPO in reinforcement learning, why the steps are small"
 seo_description: "PPO teaches a model with rewards and doesn’t let it change too much at once. The clipped objective in plain words, with numbers and a short PyTorch example."
-answer: "PPO is a method of teaching a neural network by rewards. The network makes attempts, the attempts are graded, and the actions from the good ones become more likely. What makes PPO special is a limit on how much the probabilities may change in one update. Without the limit the network quickly forgets everything except one lucky action. PPO was used to teach language models to give answers that people like."
-draw:
-  label: "Probabilities of four answers after one update. Without a limit 99, 1, 0 and 0%. With PPO’s limit 31, 31, 19 and 19%."
-  rows:
-    - { name: "A, no limit", width: 99, text: "99%", rest: true }
-    - { name: "B, no limit", width: 1, text: "1%", rest: true }
-    - { name: "A, with a limit", width: 31, text: "31%" }
-    - { name: "B, with a limit", width: 31, text: "31%" }
-  note: "There are four answers, A, B, C and D, each with a probability of 25%. In one batch of attempts A turned out to be the best and B good. The picture shows how probable A and B became after the update."
+answer: "PPO is a method of teaching a neural network by rewards. The network makes attempts, the attempts are graded, and the actions from the good ones become more likely. What makes PPO special is a limit on how much the probabilities may change in one update. Without the limit the network may quickly narrow down to one lucky action. PPO was used to teach language models to give answers that people like."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "The stage of training a chat model at which PPO is used"
@@ -27,7 +19,7 @@ og_image_alt: "PPO in reinforcement learning, why the steps are small"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/ppo.liquid %}
 
 ## Learning by rewards
 

@@ -7,12 +7,6 @@ aka: "Backprop, backward pass"
 seo_title: "Backpropagation, how a network finds its mistakes"
 seo_description: "Backpropagation finds how much each weight of a neural network is to blame for a mistake. A tiny network worked out by hand, then checked in PyTorch."
 answer: "Backpropagation is the way a neural network, a program that learns from examples, finds out how to correct itself. The network gives an answer, the answer is compared with the right one, and then the calculation goes from the end back to the beginning. On the way it finds for every weight, that is, for every number the network has learned, how the error would change if this weight grew a little. A network may have billions of weights, and this is found for all of them in one such pass."
-draw:
-  label: "Time to find the corrections for a million weights. 26 minutes when trying the weights one by one, 4.9 milliseconds with backpropagation."
-  rows:
-    - { name: "one by one", width: 100, text: "26 min", rest: true }
-    - { name: "backpropagation", width: 1, text: "0.005 s" }
-  note: "The time it takes to find the corrections for all the weights of a network with a million of them. In the first case each weight is changed a little in turn and the error is computed again. The time of the first case is calculated from the time of one such attempt."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "One training step of a translator, from the error to the new weights"
@@ -27,7 +21,7 @@ og_image_alt: "Backpropagation, how a network finds its mistakes"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/backpropagation.liquid %}
 
 ## Two weights by hand
 

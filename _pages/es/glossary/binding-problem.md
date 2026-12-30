@@ -7,13 +7,6 @@ aka: "Binding problem, problema de la unión, conjunciones ilusorias"
 seo_title: "Problema de la integración, cómo une el cerebro los rasgos"
 seo_description: "El problema de la integración pregunta cómo sabe el cerebro que el rojo es del cuadrado y el verde del círculo. Un experimento, hipótesis y un ejemplo."
 answer: "El problema de la integración es la pregunta de cómo el cerebro vuelve a juntar los rasgos de una cosa. Del color, la forma y el movimiento se ocupan células distintas en lugares distintos, y aun así vemos un cuadrado rojo y un círculo verde, cada uno con su color. A veces el cerebro se equivoca, y una persona que vio algo por un instante está segura de que el rojo era el círculo. Cómo se unen exactamente los rasgos no se sabe del todo."
-draw:
-  label: "Respuestas tras un destello de 0,15 segundos. Color correcto 51 por ciento, color de otra letra 26, un color que no estaba 23."
-  rows:
-    - { name: "color correcto", width: 51, text: "51%" }
-    - { name: "de otra letra", width: 26, text: "26%" }
-    - { name: "no estaba", width: 23, text: "23%", rest: true }
-  note: "Se mostraban tres letras de colores durante 0,15 segundos y se preguntaba de qué color era una de ellas. En el 26% de las respuestas se atribuyó a esa letra el color de una vecina."
 lessons:
   - url: /blog/2026/cognitive-science-05-attention-binding/
     why: "El experimento con letras de colores, con personas y con un modelo que ve imágenes"
@@ -26,7 +19,7 @@ og_image_alt: "Problema de la integración, cómo une el cerebro los rasgos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/binding-problem.liquid %}
 
 ## Dónde está la dificultad
 

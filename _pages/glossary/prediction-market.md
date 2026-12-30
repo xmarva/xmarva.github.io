@@ -7,13 +7,6 @@ aka: "Event contracts, information market"
 seo_title: "Prediction market, how a price becomes a forecast"
 seo_description: "On a prediction market people trade shares in future events, and the price reads as a probability. How it works, how accurate it is, and where it goes wrong."
 answer: "A prediction market is an exchange where people bet money on future events. For example, a share “the party will win the election” pays 100 cents if it wins and nothing if it doesn’t. If people buy it at 70 cents, the market gives victory a chance of about 70%. The price gathers what many people know, since anyone who thinks it is wrong can make money by betting against it. The best-known markets are Polymarket and Kalshi. They forecast rather well, but they make mistakes, and in some countries they are treated as gambling and forbidden."
-draw:
-  label: "By how many points a forecast misses on average. One opinion 14.7, the price after 50 traders 3.6, after 200 traders 2.7."
-  rows:
-    - { name: "one opinion", width: 100, text: "14.7", rest: true }
-    - { name: "50 traders", width: 24, text: "3.6" }
-    - { name: "200 traders", width: 18, text: "2.7" }
-  note: "By how many percentage points a forecast of an invented event misses on average. The more traders have moved the price towards their own opinion, the closer it is to the truth. The numbers are from the program below."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "A check of Polymarket on thousands of markets, with charts and mistakes"
@@ -26,7 +19,7 @@ og_image_alt: "Prediction market, how a price becomes a forecast"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/prediction-market.liquid %}
 
 ## Why the price looks like a probability
 

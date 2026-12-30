@@ -7,13 +7,6 @@ aka: "Grouped-query attention, GQA, y su caso extremo, multi-query attention (MQ
 seo_title: "Grouped-query attention (GQA) y cuánta memoria ahorra"
 seo_description: "Cómo varias cabezas de atención comparten claves y valores, cuántos gigabytes ahorra eso en Llama 3.1 y por qué no basta con convertir un modelo ya entrenado."
 answer: "La atención de un modelo de lenguaje tiene varias cabezas, y normalmente cada una tiene sus propias claves y valores. En la atención de consultas agrupadas, varias cabezas comparten un mismo juego. Así el modelo necesita varias veces menos memoria mientras escribe, y la calidad casi no cambia."
-draw:
-  label: "La caché KV de Llama 3.1 70B para 128 000 tokens. 336 GB con un juego por cabeza, 42 GB con ocho juegos, como en el modelo real, y 5 GB con uno solo."
-  rows:
-    - { name: "64 juegos", width: 100, text: "336 GB" }
-    - { name: "8 juegos", width: 12.5, text: "42 GB" }
-    - { name: "1 juego", width: 1.6, text: "5 GB" }
-  note: "El modelo guarda las claves y los valores de todo lo leído en una memoria llamada caché KV. Las barras muestran cuánta necesita Llama 3.1 70B para una conversación de 128 000 tokens. El modelo real tiene 64 cabezas y ocho juegos de claves y valores. Las otras dos barras muestran cuánta haría falta con un juego por cabeza y con uno solo para todas."
 lessons:
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "La atención de consultas agrupadas en código, y qué usan diez modelos modernos"
@@ -29,7 +22,7 @@ og_image_alt: "Grouped-query attention (GQA) y cuánta memoria ahorra"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/grouped-query-attention.liquid %}
 
 ## Un archivo con demasiados catálogos
 

@@ -7,14 +7,6 @@ aka: "recall@k, sensitivity, completeness"
 seo_title: "Recall and recall@k, how much of what you need was found"
 seo_description: "Recall is the share of everything needed that a search or a model really found. What recall@k means, how it differs from precision, with an example and code."
 answer: "Recall shows what share of everything that had to be found was really found. If there are four useful documents about a trip and the search showed three of them, the recall is 75%. For search it is usually calculated on the first few results and written as recall@5 or recall@10. Recall doesn’t say how much rubbish came along with the useful things. For that there is precision, the share of useful things among what was found."
-draw:
-  label: "Recall among the first results of a search for travel documents. First result 25%, first three 50%, first five 75%, first ten 100%."
-  rows:
-    - { name: "first 1", width: 25, text: "25%", rest: true }
-    - { name: "first 3", width: 50, text: "50%", rest: true }
-    - { name: "first 5", width: 75, text: "75%" }
-    - { name: "first 10", width: 100, text: "100%" }
-  note: "What share of the four useful documents is among the first one, three, five and ten results. The longer the list, the more is found, but the more has to be looked through."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Recall@5 of sixteen ways to search among 58 thousand papers"
@@ -26,7 +18,7 @@ og_image_alt: "Recall and recall@k, how much of what you need was found"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/recall.liquid %}
 
 ## Recall and precision
 

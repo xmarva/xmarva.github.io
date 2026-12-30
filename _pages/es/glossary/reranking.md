@@ -7,12 +7,6 @@ aka: "Reranking, reranker, búsqueda en dos etapas"
 seo_title: "Reranking, el segundo paso cuidadoso de una búsqueda"
 seo_description: "El reranking ordena de nuevo los resultados de una búsqueda rápida con un modelo más lento y exacto. Cuántos reordenar, qué cuesta y cuándo no ayuda."
 answer: "El reordenamiento, o reranking, es el segundo paso de una búsqueda. Primero un método rápido recorre todos los documentos y elige unas decenas que parecen adecuados. Después un modelo lento y más exacto lee cada uno junto con la pregunta y los pone en un orden nuevo. Así la búsqueda es más exacta que con el paso rápido solo, y la espera es de una fracción de segundo. Si con lo encontrado contesta un modelo de lenguaje, se le dan solo los primeros documentos tras el reordenamiento."
-draw:
-  label: "Proporción de preguntas con el artículo correcto entre los cinco primeros. 42% tras una búsqueda rápida, 54% tras el reordenamiento."
-  rows:
-    - { name: "búsqueda rápida", width: 42, text: "42%", rest: true }
-    - { name: "+ segundo paso", width: 54, text: "54%" }
-  note: "Con qué frecuencia el artículo correcto estaba entre los cinco primeros resultados antes y después del reordenamiento. 593 preguntas, 57 986 artículos. La búsqueda rápida elegía 50 artículos por pregunta, y una red pequeña los leía de nuevo."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Qué aportó el reordenamiento en una búsqueda real de artículos y cuánto tardó"
@@ -24,7 +18,7 @@ og_image_alt: "Reranking, el segundo paso cuidadoso de una búsqueda"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/reranking.liquid %}
 
 ## Dos pasos
 

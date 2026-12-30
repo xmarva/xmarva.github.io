@@ -7,14 +7,6 @@ aka: "Approximate nearest neighbour search, IVF"
 seo_title: "Vector index, a quick search among millions of vectors"
 seo_description: "A vector index finds the nearest vectors without checking them all. How shelves (IVF), graphs (HNSW) and compression (PQ) work, with a measurement in Python."
 answer: "A vector index is a structure that helps to find quickly the vectors nearest to a given one. Vectors are lists of numbers into which texts and pictures are turned so that similar things get similar lists. Without an index the question has to be compared with each of them. The index sorts them out in advance, and only a small part has to be checked. The price is that a near neighbour is sometimes missed."
-draw:
-  label: "Share of the true neighbours found when only a part of the vectors is checked. 1% checked, 37% found. 6% checked, 67% found. 23% checked, 89% found."
-  rows:
-    - { name: "1% checked", width: 37, text: "37%", rest: true }
-    - { name: "6% checked", width: 67, text: "67%", rest: true }
-    - { name: "23% checked", width: 89, text: "89%" }
-    - { name: "all checked", width: 100, text: "100%" }
-  note: "What share of the ten nearest words was found when only a part of the vectors was checked. The search went over 49,754 words from the vocabulary of GPT-2, sorted into 200 groups."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "When all the vectors can be checked without any index"
@@ -27,7 +19,7 @@ og_image_alt: "Vector index, a quick search among millions of vectors"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/vector-index.liquid %}
 
 ## Shelves with similar vectors
 

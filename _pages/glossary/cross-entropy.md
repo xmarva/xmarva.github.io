@@ -7,15 +7,6 @@ aka: "Cross-entropy loss, log loss"
 seo_title: "Cross-entropy, how a model’s mistakes are measured"
 seo_description: "Cross-entropy measures how wrong a model was by the probability it gave to the right answer. The formula in plain words, with GPT-2 and Python examples."
 answer: "Cross-entropy is a number that shows how wrong a model was. The model gives a probability to every possible answer, and cross-entropy looks at the probability of the right one. If it was close to 100%, the error is close to zero. The smaller it was, the larger the error. Language models and most programs that choose one of several answers are trained to make this number smaller."
-draw:
-  label: "The error for different probabilities of the right answer. 0.01 at 99%, 0.11 at 90%, 0.69 at 50%, 2.30 at 10%, 4.61 at 1%."
-  rows:
-    - { name: "gave it 99%", width: 1, text: "0.01", rest: true }
-    - { name: "gave it 90%", width: 2, text: "0.11", rest: true }
-    - { name: "gave it 50%", width: 15, text: "0.69", rest: true }
-    - { name: "gave it 10%", width: 50, text: "2.30" }
-    - { name: "gave it 1%", width: 100, text: "4.61" }
-  note: "On the left is the probability that the model gave to the right answer, on the right its error. The error of a model that hardly believed in the right answer is much larger."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Cross-entropy in the training of a translator"
@@ -30,7 +21,7 @@ og_image_alt: "Cross-entropy, how a model’s mistakes are measured"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/cross-entropy.liquid %}
 
 ## The formula
 

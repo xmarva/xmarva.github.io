@@ -7,12 +7,6 @@ aka: "Active inference theory, expected free energy"
 seo_title: "Active inference, act so that a forecast comes true"
 seo_description: "Active inference says that we act so that our expectations come true. A lizard in Python, the role of curiosity and how it differs from rewards."
 answer: "Active inference is Karl Friston’s idea of why we act. When the world doesn’t match an expectation, two things can be done, the expectation can be corrected or the world can be changed so that the expectation comes true. The second is active inference. A lizard “expects” to be warm and therefore crawls into the sun. There is no separate reward in this theory. A goal is described as a forecast that the creature tries to fulfil by its own actions."
-draw:
-  label: "What warmth two lizards feel in the end. The one that only looks stays at 23 degrees, the one that can move reaches 38."
-  rows:
-    - { name: "only looks", width: 61, text: "23°", rest: true }
-    - { name: "can move", width: 100, text: "38°" }
-  note: "Both lizards of the program expect 38 degrees and find themselves in the shade, where it is 23. One can only change its expectation. The other crawls towards the sun until the expectation comes true."
 lessons:
   - url: /blog/2026/free-energy-principle/
     why: "How a creature chooses between looking for food and looking for information"
@@ -25,7 +19,7 @@ og_image_alt: "Active inference, act so that a forecast comes true"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/active-inference.liquid %}
 
 ## Two lizards
 

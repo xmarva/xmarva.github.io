@@ -7,15 +7,6 @@ aka: "Mixed precision, AMP"
 seo_title: "Precisión mixta, entrenar una red con 16 bits"
 seo_description: "La precisión mixta guarda en 16 bits casi todos los números de una red neuronal y en 32 los delicados. Por qué solo con 16 bits no se aprende, con PyTorch."
 answer: "La precisión mixta es una forma de entrenar redes neuronales en la que casi todos los cálculos se hacen con números cortos de 16 bits, y donde importa la exactitud, con números largos de 32. Los cortos ocupan la mitad de memoria, y los procesadores gráficos los multiplican mucho más rápido. Pero algunas correcciones son tan pequeñas que, al sumarlas a un número corto, no cambia nada. Por eso los pesos, los números que la red aprende, se guardan en 32 bits."
-draw:
-  label: "Qué números tienen 32 bits en el entrenamiento con precisión mixta y cuáles 16. Los pesos, el error y el gradiente tienen 32. Los resultados de las multiplicaciones y las puntuaciones tienen 16."
-  rows:
-    - { name: "pesos", width: 100, text: "32 bits" }
-    - { name: "multiplicación", width: 50, text: "16 bits", rest: true }
-    - { name: "puntuaciones", width: 50, text: "16 bits", rest: true }
-    - { name: "error", width: 100, text: "32 bits" }
-    - { name: "gradiente", width: 100, text: "32 bits" }
-  note: "Cuántos bits ocupan los números en un paso del entrenamiento de una red pequeña. Las multiplicaciones, que se llevan casi todo el tiempo, se hacen en 16 bits. Los pesos y sus correcciones, es decir, el gradiente, tienen 32."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "La precisión mixta en el entrenamiento de un traductor, con un gráfico de sus gradientes"
@@ -30,7 +21,7 @@ og_image_alt: "Precisión mixta, entrenar una red con 16 bits"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/mixed-precision.liquid %}
 
 ## Qué pierde un número corto
 

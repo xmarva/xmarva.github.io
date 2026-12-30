@@ -7,16 +7,6 @@ aka: "Adaptive moment estimation, optimizador Adam"
 seo_title: "Adam, un optimizador con un paso para cada peso"
 seo_description: "Cómo funciona el optimizador Adam, con palabras sencillas. Por qué recuerda los gradientes, qué significan sus ajustes y cómo se compara con el descenso simple."
 answer: "Adam, junto con sus variantes, es la forma más común de entrenar redes neuronales, programas que aprenden con ejemplos. Una red aprende corrigiendo sus pesos, los números con los que trabaja, y Adam decide de qué tamaño es cada corrección. Para cada peso recuerda en qué dirección se lo ha corregido últimamente y con cuánta fuerza. Un peso corregido siempre hacia el mismo lado avanza a toda velocidad, y uno corregido de un lado a otro se mueve mucho más despacio."
-draw:
-  label: "Respuestas correctas de una red entrenada con descenso simple y con Adam, con tres tasas cada uno. Descenso simple 22, 50 y 38%. Adam 58, 87 y 85%."
-  rows:
-    - { name: "descenso, 0,03", width: 22, text: "22%", rest: true }
-    - { name: "descenso, 0,3", width: 50, text: "50%", rest: true }
-    - { name: "descenso, 3", width: 38, text: "38%", rest: true }
-    - { name: "Adam, 0,001", width: 58, text: "58%" }
-    - { name: "Adam, 0,01", width: 87, text: "87%" }
-    - { name: "Adam, 0,1", width: 85, text: "85%" }
-  note: "Proporción de respuestas correctas de la misma red tras el mismo número de pasos, entrenada con descenso de gradiente simple y con Adam. Los números de la izquierda son tasas de aprendizaje, y con cada método se probaron tres."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Adam en el entrenamiento de un traductor"
@@ -31,7 +21,7 @@ og_image_alt: "Adam, un optimizador con un paso para cada peso"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/adam.liquid %}
 
 ## Cómo funciona
 

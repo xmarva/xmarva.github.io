@@ -7,13 +7,6 @@ aka: "Social contract, contractualismo"
 seo_title: "Contrato social, por qué aceptamos las reglas"
 seo_description: "El contrato social es la idea de que aceptamos reglas comunes porque sin ellas se vive peor. Hobbes, Locke y Rousseau, y un ejemplo con números."
 answer: "El contrato social es la idea de que el poder y las leyes se apoyan en el acuerdo de las personas. Cada una renuncia a una parte de su libertad, por ejemplo la de tomar lo ajeno, y a cambio recibe seguridad y la ayuda de las demás. Nadie firmó un contrato así. La idea sirve para comprobar si unas reglas son justas. Para eso se pregunta si unas personas libres las habrían aceptado al ponerse de acuerdo desde cero. Las versiones más conocidas son las de Thomas Hobbes, John Locke y Jean-Jacques Rousseau."
-draw:
-  label: "Cuántas monedas tiene uno de diez vecinos. Si todos dan para el pozo común 20, si solo él no da 28, si nadie da 10."
-  rows:
-    - { name: "todos dan", width: 71, text: "20" }
-    - { name: "solo yo no doy", width: 100, text: "28", rest: true }
-    - { name: "nadie da", width: 36, text: "10", rest: true }
-  note: "Cuántas monedas le quedan a uno de los diez vecinos mientras no hay reglas. A cada uno le conviene no dar. Si todos piensan así, a cada uno le quedan 10 en lugar de 20."
 lessons:
   - url: /blog/2026/game-theory-ethics/
     why: "Hobbes visto por la teoría de juegos y qué no puede explicar un contrato"
@@ -29,7 +22,7 @@ og_image_alt: "Contrato social, por qué aceptamos las reglas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/social-contract.liquid %}
 
 ## Diez vecinos y un pozo
 

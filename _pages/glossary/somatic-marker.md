@@ -7,12 +7,6 @@ aka: "Somatic marker hypothesis, Damasio’s hypothesis"
 seo_title: "Somatic marker, how the body helps us to decide"
 seo_description: "The somatic marker is Antonio Damasio’s idea that the body helps us choose. The patient who couldn’t decide, a card game with damp palms and the criticism."
 answer: "A somatic marker is a bodily feeling linked with a particular choice, such as a tightness in the stomach at the thought of a dangerous step. The neurologist Antonio Damasio suggested that such feelings help us to decide. They come from past experience and rule out the worst options before we have finished thinking. The idea came from patients who had kept their intelligence after brain damage but had lost the ability to make decisions. The experiments that confirmed it have been seriously criticised."
-draw:
-  label: "What happens before a card is taken from a bad deck. In healthy people the palms sweat, in the patients they stay dry."
-  cells:
-    - { name: "healthy", cells: ["+palms sweat before a bad card"] }
-    - { name: "patients", cells: ["-palms stay dry"] }
-  note: "What Antoine Bechara and Antonio Damasio saw in a card game with good and bad decks. The patients had damage to the lower inner part of the frontal lobes, just above the eyes."
 lessons:
   - url: /blog/2025/antonio-damasio/
     why: "Two patients, a card game and what is left of the hypothesis"
@@ -27,7 +21,7 @@ og_image_alt: "Somatic marker, how the body helps us to decide"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/somatic-marker.liquid %}
 
 ## A clever man who couldn’t choose
 

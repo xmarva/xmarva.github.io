@@ -7,14 +7,6 @@ aka: "Machine functionalism, multiple realisability"
 seo_title: "Functionalism, the mind is what it does"
 seo_description: "Functionalism says that a state of mind is defined by its job, whatever does that job. Pain in people, octopuses and machines, and the main objections."
 answer: "Functionalism is the view that a state of mind is defined by the job it does. A clock is anything that shows the time, whether it has springs or a chip inside. In the same way pain is anything that is caused by damage, makes us protect the sore place and spoils our mood. It makes no difference whether nerve cells or something else does this job. One consequence is much debated today. A machine organised in the right way could think and feel."
-draw:
-  label: "What philosophers think consciousness is, 2020. Functionalism 33 percent, dualism 22, identity theory 13, panpsychism 8."
-  rows:
-    - { name: "functionalism", width: 100, text: "33%" }
-    - { name: "dualism", width: 67, text: "22%", rest: true }
-    - { name: "identity", width: 39, text: "13%", rest: true }
-    - { name: "panpsychism", width: 24, text: "8%", rest: true }
-  note: "Answers of professional philosophers to the question what consciousness is, from the PhilPapers survey of 2020. Identity theory says that a feeling is a particular process in the brain, dualism that it can’t be reduced to physics, panpsychism that something like experience is present in all matter. The rest chose other answers."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "How functionalism appeared and what it answers to the hard problem"
@@ -29,7 +21,7 @@ og_image_alt: "Functionalism, the mind is what it does"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/functionalism.liquid %}
 
 ## An octopus with a sore arm
 
@@ -61,4 +53,4 @@ It doesn’t follow that present-day programs feel anything. A chatbot has learn
 - **Swapped colours.** Two people may have the same links between states and see red differently. This is the [inverted spectrum](/glossary/inverted-spectrum/).
 - **Understanding.** In the [Chinese room](/glossary/chinese-room/) a person who knows no Chinese answers Chinese notes by following a rule book. This person carries out all the steps of a program and doesn’t understand a word.
 
-Functionalism is usually counted as a kind of [physicalism](/glossary/physicalism/), although by itself it only says that the role is important and doesn’t say what plays it.
+Functionalism is usually counted as a kind of [physicalism](/glossary/physicalism/), although by itself it only says that the role is important and doesn’t say what plays it. Among philosophers this is the most popular answer. In the PhilPapers survey of 2020, 33% chose it when they were asked what consciousness is, more than any other view.

@@ -7,12 +7,6 @@ aka: "Zero-shot learning, aprendizaje sin ejemplos"
 seo_title: "Zero-shot, resolver una tarea sin un solo ejemplo"
 seo_description: "Zero-shot significa que un modelo hace una tarea de la que no se le mostró ningún ejemplo. Cómo funciona en CLIP y en los modelos de lenguaje, con código."
 answer: "Zero-shot («sin ningún ejemplo») se dice de un modelo que resuelve una tarea aunque no se le ha dado ningún ejemplo de ella con la respuesta correcta. La tarea simplemente se explica con palabras. Por ejemplo, a un modelo nunca le enseñaron a distinguir reseñas, pero entiende la petición «di si esta reseña es positiva o negativa». Es posible porque en su entrenamiento aprendió mucho sobre el lenguaje o las imágenes, y las palabras de la petición están ligadas a lo que sabe."
-draw:
-  label: "Cuántas palabras de 30 puso un programa en la clase correcta sin ningún entrenamiento. 29 con los vectores de GPT-2, 6 al azar."
-  rows:
-    - { name: "sin ejemplos", width: 97, text: "29 de 30" }
-    - { name: "al azar", width: 20, text: "6 de 30", rest: true }
-  note: "Cuántas palabras de 30 repartió bien un programa entre animales, frutas, instrumentos, vehículos y clima. No se le dio ni un solo ejemplo. Comparaba cada palabra con los nombres de las clases."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "Cómo CLIP reconoce el país de una foto sin haber aprendido países"
@@ -25,7 +19,7 @@ og_image_alt: "Zero-shot, resolver una tarea sin un solo ejemplo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/zero-shot.liquid %}
 
 ## Cómo se puede prescindir de los ejemplos
 

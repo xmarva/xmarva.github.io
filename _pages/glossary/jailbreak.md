@@ -7,12 +7,6 @@ aka: "LLM jailbreak, jailbreaking a chatbot"
 seo_title: "AI jailbreak, how chatbots are talked out of their rules"
 seo_description: "A jailbreak is a prompt that makes a language model break its own rules. Why such prompts work, how models are protected and how well it helps, with numbers."
 answer: "A jailbreak is a request written so that a language model gives an answer it was taught to refuse. For example, a chatbot won’t explain how to make a dangerous substance, but somebody wraps the question in a story, and the bot lets itself be persuaded. The word came from phones, where a jailbreak removes the limits set by the maker. Companies test their models with such requests and build in protection, but it isn’t complete."
-draw:
-  label: "Share of successful jailbreaks out of 10,000 test prompts. 86% without additional protection and 4.4% with checking programs."
-  rows:
-    - { name: "no protection", width: 86, text: "86%", rest: true }
-    - { name: "protection", width: 4.4, text: "4.4%" }
-  note: "What share of 10,000 test jailbreaks got a forbidden answer from Anthropic’s model Claude 3.5 Sonnet without additional protection and with programs that check the question and the answer."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "Which attacks on language models exist and how they differ"
@@ -26,7 +20,7 @@ og_image_alt: "AI jailbreak, how chatbots are talked out of their rules"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/jailbreak.liquid %}
 
 ## Where the rules come from
 

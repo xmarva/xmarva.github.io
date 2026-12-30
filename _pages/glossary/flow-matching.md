@@ -7,14 +7,6 @@ aka: "Rectified flow, conditional flow matching"
 seo_title: "Flow matching, how noise is led to a picture"
 seo_description: "In flow matching a network learns in which direction to move random noise so that it becomes a picture. How it is trained, why it needs fewer steps, and code."
 answer: "Flow matching is a way to teach a neural network to turn random noise into pictures, sound or other data. To a computer a picture is a set of numbers, and the network learns to answer one question, in which direction each of them has to change now. In training, noise is turned into a real picture evenly, as if along a straight line, and the direction of this change is the right answer. To make a new picture, one begins with noise and takes a few steps in the directions the network gives. This is how the image generator Stable Diffusion 3 and many video models work."
-draw:
-  label: "Share of points that got into one of the two heaps after different numbers of steps. 1 step 0%, 2 steps 44%, 4 steps 86%, 8 steps 94%."
-  rows:
-    - { name: "1 step", width: 0, text: "0%", rest: true }
-    - { name: "2 steps", width: 44, text: "44%", rest: true }
-    - { name: "4 steps", width: 86, text: "86%" }
-    - { name: "8 steps", width: 94, text: "94%" }
-  note: "A small network turned random numbers into numbers near −2 and near 2. The bars show what share got close to one of these values when it moved in one step, two, four or eight."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "Where diffusion models get their understanding of a request from"
@@ -27,7 +19,7 @@ og_image_alt: "Flow matching, how noise is led to a picture"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/flow-matching.liquid %}
 
 ## How it is trained
 

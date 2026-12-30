@@ -7,12 +7,6 @@ aka: "Greedy search, argmax decoding"
 seo_title: "Greedy decoding, always taking the likeliest word"
 seo_description: "Greedy decoding takes the likeliest word at every step. Why it is simple and repeatable, why it falls into loops and misses better phrases, with GPT-2 code."
 answer: "Greedy decoding is the simplest way of getting a text out of a language model. At every step the model gives a probability to each possible continuation, and the likeliest one is taken. The choice is never changed afterwards. So the same question normally gives the same answer, which is convenient in calculations and code. In long texts this way often falls into a loop and repeats one phrase."
-draw:
-  label: "Two continuations of She put the letter in. Greedy decoding finds the mail with a probability of 3.3%, and front of has 5.4%."
-  rows:
-    - { name: "the mail", width: 62, text: "3.3%", rest: true }
-    - { name: "front of", width: 100, text: "5.4%" }
-  note: "Two continuations of <em>She put the letter in</em> and their probabilities for GPT-2. Greedy decoding chooses <em>the mail</em>, though <em>front of</em> is likelier as a whole."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "Greedy decoding next to a search that keeps several variants"
@@ -24,7 +18,7 @@ og_image_alt: "Greedy decoding, always taking the likeliest word"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/greedy-decoding.liquid %}
 
 ## How it works
 

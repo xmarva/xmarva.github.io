@@ -7,14 +7,6 @@ aka: "Selective state space model"
 seo_title: "Mamba, a language model with a memory of fixed size"
 seo_description: "How Mamba reads a text without attention, why its memory doesn’t grow, how it chooses what to remember, and what it does worse than a transformer."
 answer: "Mamba is a language model that works without attention, the mechanism with which GPT and similar models look back at all the earlier words. Mamba keeps a summary of what it has read, a list of numbers whose length never changes, and updates it after every word. So a long text takes no more memory than a short one. The price is that Mamba is worse at repeating exact details. Albert Gu and Tri Dao published it in December 2023."
-draw:
-  label: "Memory for a text that has been read. With attention 37 megabytes after 1,000 tokens and 369 after 10,000. Mamba needs 1.5 megabytes in both cases."
-  rows:
-    - { name: "attention, 1,000", width: 10, text: "37 MB", rest: true }
-    - { name: "attention, 10,000", width: 100, text: "369 MB", rest: true }
-    - { name: "Mamba, 1,000", width: 1, text: "1.5 MB" }
-    - { name: "Mamba, 10,000", width: 1, text: "1.5 MB" }
-  note: "How much memory a model needs for a text of 1,000 and of 10,000 tokens (words and pieces of words). <em>Attention</em> is a model of the size of GPT-2, <em>Mamba</em> is the smallest model of that family."
 lessons:
   - url: /blog/2026/transformer-architectures-10-mamba/
     why: "Mamba written in PyTorch, step by step"
@@ -31,7 +23,7 @@ og_image_alt: "Mamba, a language model with a memory of fixed size"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/mamba.liquid %}
 
 ## A summary in place of looking back
 

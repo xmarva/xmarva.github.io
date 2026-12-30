@@ -7,13 +7,6 @@ aka: "Memory wall, límite del ancho de banda de memoria"
 seo_title: "Muro de memoria, por qué el procesador se queda esperando"
 seo_description: "El muro de memoria aparece cuando el procesador calcula más rápido de lo que la memoria le trae números. Por qué limita a los modelos de lenguaje, medido."
 answer: "Se llama muro de memoria a la situación en que un procesador calcula mucho más rápido de lo que la memoria alcanza a traerle números. Hace su trabajo en un instante y después espera la siguiente porción. Para los modelos de lenguaje es el límite principal de la velocidad. Para escribir cada palabra, un modelo tiene que leer de la memoria todos sus pesos, los números que aprendió, y son gigabytes. Por eso para escribir antes una respuesta ayuda una memoria más rápida, y un procesador más rápido casi no cambia nada."
-draw:
-  label: "Operaciones por segundo en una misma computadora. Una tabla de 4 MB 69 000 millones, una de 1600 MB 25 000 millones, la misma tabla y 32 listas a la vez 324 000 millones."
-  rows:
-    - { name: "tabla pequeña", width: 21, text: "69" }
-    - { name: "tabla grande", width: 8, text: "25", rest: true }
-    - { name: "grande, 32 listas", width: 100, text: "324" }
-  note: "Cuántos miles de millones de operaciones por segundo hace una computadora al multiplicar una tabla por una lista. La tabla pequeña está junto al procesador. La grande hay que traerla de la memoria, y el procesador espera. Si la grande se multiplica por 32 listas a la vez, cada número traído se usa 32 veces."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "Cómo se calcula la velocidad de respuesta de un modelo a partir de la velocidad de la memoria"
@@ -26,7 +19,7 @@ og_image_alt: "Muro de memoria, por qué el procesador se queda esperando"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/memory-wall.liquid %}
 
 ## Cómo verlo en su propia computadora
 

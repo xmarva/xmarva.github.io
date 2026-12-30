@@ -7,13 +7,6 @@ aka: "Paired bootstrap, remuestreo bootstrap"
 seo_title: "Bootstrap pareado, cómo saber si un modelo es mejor"
 seo_description: "El bootstrap pareado comprueba si la diferencia entre dos modelos puede deberse al azar. Cómo funciona, cómo leer el intervalo de confianza y un ejemplo."
 answer: "El bootstrap pareado es una forma de comprobar si un modelo es de verdad mejor que otro o si solo tuvo suerte con las preguntas de la prueba. A partir de la prueba que hay, una computadora forma miles de pruebas nuevas sacando preguntas al azar, de modo que unas salen dos veces y otras ninguna. En cada una se comparan los dos modelos. Si el primero gana casi siempre, se puede confiar en la diferencia. Si unas veces gana y otras pierde, los modelos son casi iguales o hay muy pocas preguntas."
-draw:
-  label: "En qué proporción de las pruebas nuevas el modelo A fue mejor que el B. Con 100 preguntas 64%, con 1000 y con 10 000 preguntas 100%."
-  rows:
-    - { name: "100", width: 64, text: "64%", rest: true }
-    - { name: "1000", width: 100, text: "100%" }
-    - { name: "10 000", width: 100, text: "100%" }
-  note: "Con qué frecuencia el modelo A resultó mejor que el B en 2000 pruebas nuevas, hechas con preguntas sacadas al azar de la original, según el número de preguntas. Con cien no se puede decir nada seguro, aunque A lleva dos puntos de ventaja."
 lessons:
   - url: /blog/2026/transformers-from-scratch-04-evaluation/
     why: "El bootstrap con tres métricas y tres sistemas de traducción"
@@ -26,7 +19,7 @@ og_image_alt: "Bootstrap pareado, cómo saber si un modelo es mejor"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/paired-bootstrap.liquid %}
 
 ## Por qué no basta con comparar dos resultados
 

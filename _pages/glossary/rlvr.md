@@ -7,14 +7,6 @@ aka: "Reinforcement learning with verifiable rewards"
 seo_title: "RLVR, training a model on answers a program can check"
 seo_description: "In RLVR a language model solves problems and a program checks the answers and gives the reward. How it works, a small run in Python and where it fails."
 answer: "RLVR is a way of training a language model in which a program gives the reward. The model solves a problem, for example in mathematics or programming, and the program checks whether the answer is right. Right attempts are made more likely, wrong ones less likely. People don’t have to grade anything, so there can be millions of attempts. Many models that reason before they answer were trained in this way."
-draw:
-  label: "How often the model chose the right way of adding fractions after 0, 160, 400 and 1,600 attempts. 25, 67, 92 and 99%."
-  rows:
-    - { name: "0 attempts", width: 25, text: "25%", rest: true }
-    - { name: "160 attempts", width: 67, text: "67%" }
-    - { name: "400 attempts", width: 92, text: "92%" }
-    - { name: "1,600 attempts", width: 99, text: "99%" }
-  note: "How often a tiny model chose the right way of adding fractions out of four. Nobody told it which way was right. It only learned after each attempt whether the answer was correct."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "What a chat model is taught before rewards come in"
@@ -27,7 +19,7 @@ og_image_alt: "RLVR, training a model on answers a program can check"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/rlvr.liquid %}
 
 ## What a check looks like
 

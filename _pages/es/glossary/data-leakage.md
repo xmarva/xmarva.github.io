@@ -7,12 +7,6 @@ aka: "Data leakage, filtración de datos en aprendizaje automático"
 seo_title: "Fuga de datos, cuando el modelo ya vio las respuestas"
 seo_description: "La fuga de datos ocurre cuando algo de la prueba entra en el entrenamiento y la nota sale demasiado alta. Cómo pasa, cómo notarla, cómo evitarla y código."
 answer: "La fuga de datos en el aprendizaje automático es un error en el que un modelo aprende de algo que no tendrá en el trabajo real, casi siempre de las preguntas o respuestas de su propia prueba. En la prueba el resultado sale excelente, y en el trabajo real el modelo falla. Se parece a un examen cuyas preguntas se repartieron la víspera. Es fácil no notarla, porque nada se rompe y los números solo mejoran. La protección principal es apartar la prueba antes de empezar a trabajar con los datos."
-draw:
-  label: "Proporción de aciertos con datos en los que no hay nada que aprender. Con fuga 88%, sin ella 52%."
-  rows:
-    - { name: "con fuga", width: 88, text: "88%", rest: true }
-    - { name: "sin fuga", width: 52, text: "52%" }
-  note: "Un programa distingue «enfermos» de «sanos» por números aleatorios, aunque el diagnóstico se decidió lanzando una moneda. Un error en el orden de los pasos da un 88% de aciertos. Al corregirlo queda un 52%, más o menos como al azar."
 lessons:
   - url: /blog/2026/transformers-from-scratch-01-tokenization/
     why: "Cómo dividir pares de oraciones para que la prueba no repita el entrenamiento"
@@ -24,7 +18,7 @@ og_image_alt: "Fuga de datos, cuando el modelo ya vio las respuestas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/data-leakage.liquid %}
 
 ## Cómo entran las respuestas en el entrenamiento
 

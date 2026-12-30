@@ -7,12 +7,6 @@ aka: "Dualism, dualismo mente-cuerpo, dualismo de propiedades"
 seo_title: "Dualismo, la idea de que mente y cuerpo son distintos"
 seo_description: "El dualismo sostiene que la mente no se reduce al cuerpo. Descartes y la pregunta de la princesa Isabel, el dualismo de propiedades y la objeción principal."
 answer: "El dualismo es la idea de que la mente no se reduce al cuerpo. En su forma antigua, la de René Descartes, hay en el mundo cosas de dos clases, los cuerpos, que ocupan espacio, y las mentes, que piensan. En la forma moderna hay cosas de una sola clase, pero con dos clases de propiedades, las físicas y las experiencias. El dualismo encaja con la sensación de que «yo» soy algo distinto de mi cerebro. Su mayor dificultad es explicar cómo algo no físico puede mover una mano."
-draw:
-  label: "Las dos cosas de Descartes. El cuerpo tiene tamaño y lugar, la mente piensa pero no tiene tamaño."
-  cells:
-    - { name: "cuerpo", cells: ["+tiene tamaño, peso y lugar"] }
-    - { name: "mente", cells: ["-piensa y siente, sin tamaño"] }
-  note: "Así dividía el mundo René Descartes en el siglo XVII. Creía que el cuerpo y la mente son cosas distintas, aunque en una persona están muy unidas."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Las formas modernas del dualismo y las dificultades de cada una"
@@ -27,7 +21,7 @@ og_image_alt: "Dualismo, la idea de que mente y cuerpo son distintos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/dualism.liquid %}
 
 ## De dónde viene el dualismo
 

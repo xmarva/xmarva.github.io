@@ -7,14 +7,6 @@ aka: "Grid cells, corteza entorrinal, navegación del cerebro"
 seo_title: "Células de rejilla, las coordenadas que dibuja el cerebro"
 seo_description: "Las células de rejilla se activan en puntos de una habitación separados por distancias iguales. Cómo ayudan a saber dónde se está, quién las halló y un ejemplo."
 answer: "Las células de rejilla son células nerviosas que ayudan a un animal a entender dónde está. Cada una se activa cuando el animal pasa por ciertos puntos de una habitación. Si se marcan todos esos puntos en un plano, forman un dibujo regular de triángulos por todo el suelo. En unas células esos puntos están más juntos y en otras más separados, y entre todas señalan un solo lugar, como la calle y el número en una dirección. Se hallaron en ratas en 2005, y en 2014 el descubrimiento recibió el Premio Nobel."
-draw:
-  label: "Cuántos lugares quedan tras la respuesta de cada grupo de células. Tras un grupo 20 lugares de 60, tras dos 5, tras tres 1."
-  rows:
-    - { name: "sin respuesta", width: 100, text: "60", rest: true }
-    - { name: "cada 3 lugares", width: 33, text: "20", rest: true }
-    - { name: "y cada 4", width: 8, text: "5", rest: true }
-    - { name: "y cada 5", width: 2, text: "1" }
-  note: "Cuántos de los 60 lugares de un pasillo siguen siendo posibles tras la respuesta de cada grupo de células de rejilla. Cada grupo repite su respuesta cada 3, 4 o 5 lugares, y los tres juntos dejan solo uno."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "Si estas células aparecen por sí solas en las redes neuronales"
@@ -28,7 +20,7 @@ og_image_alt: "Células de rejilla, las coordenadas que dibuja el cerebro"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/grid-cells.liquid %}
 
 ## Cómo se hallaron
 

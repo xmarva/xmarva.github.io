@@ -7,12 +7,6 @@ aka: "Rectified linear unit"
 seo_title: "ReLU, la función de activación y las neuronas muertas"
 seo_description: "Qué hace ReLU con los números de una red neuronal, por qué sustituyó a la sigmoide y cómo una tasa demasiado alta mata neuronas, con código."
 answer: "ReLU es una función sencilla dentro de una red neuronal. Convierte en cero los números negativos y deja los positivos como están. Una red está hecha de capas, y cada una multiplica los números por sus pesos y los suma. Dos capas así seguidas no hacen más que una sola, y con ReLU entre ellas sí. Las funciones que se ponen entre las capas se llaman funciones de activación. ReLU es la más sencilla, y las redes que la usan aprenden rápido."
-draw:
-  label: "Seis números antes y después de ReLU. Menos 3, menos 2 y menos 1 se volvieron ceros, y 1, 2 y 3 no cambiaron."
-  cells:
-    - { name: "antes", cells: ["-−3", "-−2", "-−1", "+1", "+2", "+3"] }
-    - { name: "después", cells: ["-0", "-0", "-0", "+1", "+2", "+3"] }
-  note: "Seis números antes de ReLU y después de ella. Los positivos (celdas en color) no cambiaron y los negativos se volvieron ceros."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "En qué lugar del transformer de 2017 está ReLU"
@@ -29,7 +23,7 @@ og_image_alt: "ReLU, la función de activación y las neuronas muertas"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/relu.liquid %}
 
 ## La fórmula
 

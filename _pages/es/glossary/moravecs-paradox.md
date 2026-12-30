@@ -7,13 +7,6 @@ aka: "Moravec’s paradox"
 seo_title: "Paradoja de Moravec, por qué lo fácil cuesta a la IA"
 seo_description: "La paradoja de Moravec dice que el ajedrez y los exámenes son más fáciles para una máquina que caminar, ver o doblar una toalla. Por qué ocurre, con código."
 answer: "La paradoja de Moravec es la observación de que lo difícil para las personas suele ser fácil para una máquina, y al revés. Las computadoras ganan desde hace tiempo a los campeones de ajedrez y calculan en un instante, pero a un robot todavía le cuesta retirar los platos de una mesa, algo que un niño de cinco años hace sin pensar. La describió en 1988 Hans Moravec, especialista en robots, y la explicó por la evolución. La vista y el movimiento llevan cientos de millones de años mejorando, y no notamos cuánto trabajo hay detrás."
-draw:
-  label: "Con qué frecuencia una red pequeña reconoce una cifra escrita a mano. En su sitio 93 por ciento, movida un punto 55, movida dos puntos 16."
-  rows:
-    - { name: "en su sitio", width: 93, text: "93%", rest: true }
-    - { name: "movida 1 punto", width: 55, text: "55%" }
-    - { name: "movida 2 puntos", width: 16, text: "16%" }
-  note: "Con qué frecuencia una red neuronal pequeña reconoce una cifra escrita a mano si se mueve uno o dos puntos hacia la derecha. La imagen tiene ocho puntos de ancho. A una persona el cambio casi no le estorbaría."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "Qué saben hacer los robots y los modelos de video y qué sabe un bebé sobre los objetos que caen"
@@ -26,7 +19,7 @@ og_image_alt: "Paradoja de Moravec, por qué lo fácil cuesta a la IA"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/moravecs-paradox.liquid %}
 
 ## Qué notó Moravec
 

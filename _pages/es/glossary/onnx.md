@@ -7,12 +7,6 @@ aka: "Open Neural Network Exchange"
 seo_title: "ONNX, un archivo para ejecutar redes en cualquier sitio"
 seo_description: "ONNX es un formato de archivo abierto para redes neuronales. Una red entrenada en Python puede funcionar en un navegador, un teléfono o en C#. Con ejemplo."
 answer: "ONNX es un formato de archivo abierto para redes neuronales. Una red suele entrenarse en Python con una biblioteca como PyTorch, pero tiene que trabajar en otro sitio, en un teléfono, en un navegador o en un programa escrito en otro lenguaje. En un archivo ONNX está la red entera, tanto los números que aprendió como el orden de los cálculos. Puede ejecutarla cualquier programa que sepa leer este formato, y para eso no hacen falta ni Python ni PyTorch."
-draw:
-  label: "De qué se compone un archivo ONNX con una red pequeña. 524 bytes de 961 son números aprendidos, y 437, la descripción de los cálculos."
-  rows:
-    - { name: "números", width: 55, text: "524 bytes" }
-    - { name: "descripción", width: 45, text: "437 bytes", rest: true }
-  note: "De qué se compone el archivo de nuestra red, muy pequeña, con 131 números aprendidos. En una red grande casi todo el espacio lo ocupan los números, y la descripción, una parte diminuta."
 lessons:
   - url: /blog/2026/transformers-from-scratch-09-docker/
     why: "Cómo un modelo de traducción pasó a una página web y funciona en el navegador del visitante"
@@ -25,7 +19,7 @@ og_image_alt: "ONNX, un archivo para ejecutar redes en cualquier sitio"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/onnx.liquid %}
 
 ## Qué hay dentro del archivo
 

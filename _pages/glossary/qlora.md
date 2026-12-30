@@ -7,13 +7,6 @@ aka: "Quantized LoRA, 4-bit fine-tuning"
 seo_title: "QLoRA, fine-tuning a large model on one graphics card"
 seo_description: "QLoRA squeezes the weights of a model to 4 bits and trains a small addition beside them. How much memory it saves and what 4-bit numbers look like, in Python."
 answer: "QLoRA is a way of teaching a finished large model a new task on one graphics card. The numbers of the model itself, its weights, are squeezed from the usual 16 bits to 4, so they take up four times less space, and they are no longer changed. A small addition with ordinary numbers is put beside them, and only it is trained. In this way a model with 65 billion weights was trained on a card with 48 GB of memory."
-draw:
-  label: "Memory needed to train a model with 70 billion weights. All weights 847 GB, LoRA 142 GB, QLoRA 38 GB."
-  rows:
-    - { name: "all weights", width: 100, text: "847 GB", rest: true }
-    - { name: "LoRA", width: 17, text: "142 GB", rest: true }
-    - { name: "QLoRA", width: 5, text: "38 GB" }
-  note: "About how much memory it takes to train a model with 70 billion weights further. In the first case all of them are changed, in the second only a small addition, and in the third the model itself is squeezed to 4 bits as well."
 lessons:
   - url: /blog/2025/adapters/
     why: "QLoRA beside other ways to train only a small part of a model"
@@ -28,7 +21,7 @@ og_image_alt: "QLoRA, fine-tuning a large model on one graphics card"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/qlora.liquid %}
 
 ## Where the memory goes
 

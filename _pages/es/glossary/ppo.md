@@ -6,15 +6,7 @@ title: "PPO"
 aka: "Proximal policy optimization, optimización de política próxima"
 seo_title: "PPO en aprendizaje por refuerzo, por qué pasos cortos"
 seo_description: "PPO enseña a un modelo con recompensas y no lo deja cambiar demasiado de una vez. La fórmula en palabras sencillas, con números y un ejemplo en PyTorch."
-answer: "PPO es un método para enseñar a una red neuronal con recompensas. La red hace intentos, los intentos se puntúan y las acciones de los buenos pasan a ser más probables. Lo particular de PPO es que pone un límite a cuánto pueden cambiar las probabilidades en una actualización. Sin él, la red olvida enseguida todo menos una acción afortunada. Con PPO se enseñó a los modelos de lenguaje a dar respuestas que gustan a la gente."
-draw:
-  label: "Probabilidades de las respuestas tras una actualización. Sin límite, 99, 1, 0 y 0%. Con el límite de PPO, 31, 31, 19 y 19%."
-  rows:
-    - { name: "A, sin límite", width: 99, text: "99%", rest: true }
-    - { name: "B, sin límite", width: 1, text: "1%", rest: true }
-    - { name: "A, con límite", width: 31, text: "31%" }
-    - { name: "B, con límite", width: 31, text: "31%" }
-  note: "Hay cuatro respuestas, A, B, C y D, cada una con una probabilidad del 25%. En una tanda de intentos A resultó la mejor y B, buena. La imagen muestra qué probabilidad tienen A y B después de la actualización."
+answer: "PPO es un método para enseñar a una red neuronal con recompensas. La red hace intentos, los intentos se puntúan y las acciones de los buenos pasan a ser más probables. Lo particular de PPO es que pone un límite a cuánto pueden cambiar las probabilidades en una actualización. Sin él, la red puede reducirse pronto a una sola acción afortunada. Con PPO se enseñó a los modelos de lenguaje a dar respuestas que gustan a la gente."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "La etapa del entrenamiento de un chatbot en la que se usa PPO"
@@ -27,7 +19,7 @@ og_image_alt: "PPO en aprendizaje por refuerzo, por qué pasos cortos"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/ppo.liquid %}
 
 ## Aprender con recompensas
 

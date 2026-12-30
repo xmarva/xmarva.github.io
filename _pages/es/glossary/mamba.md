@@ -7,14 +7,6 @@ aka: "Selective state space model, modelo de espacio de estados selectivo"
 seo_title: "Mamba, un modelo de lenguaje con memoria de tamaño fijo"
 seo_description: "Cómo lee Mamba un texto sin atención, por qué su memoria no crece, cómo elige qué recordar y qué hace peor que un transformer. Con ejemplos de código."
 answer: "Mamba es un modelo de lenguaje que trabaja sin atención, el mecanismo con el que GPT y otros modelos parecidos miran atrás, a todas las palabras anteriores. Mamba guarda un resumen de lo leído, una lista de números de longitud fija, y lo actualiza después de cada palabra. Por eso un texto largo no ocupa más memoria que uno corto. A cambio, repite peor los detalles exactos. Albert Gu y Tri Dao lo publicaron en diciembre de 2023."
-draw:
-  label: "Memoria para un texto ya leído. Con atención, 37 megabytes tras 1000 tokens y 369 tras 10 000. Mamba necesita 1,5 megabytes en los dos casos."
-  rows:
-    - { name: "atención, 1000", width: 10, text: "37 MB", rest: true }
-    - { name: "atención, 10 000", width: 100, text: "369 MB", rest: true }
-    - { name: "Mamba, 1000", width: 1, text: "1,5 MB" }
-    - { name: "Mamba, 10 000", width: 1, text: "1,5 MB" }
-  note: "Cuánta memoria necesita un modelo para un texto de 1000 y de 10 000 tokens (palabras y trozos de palabras). «Atención» es un modelo del tamaño de GPT-2, y <em>Mamba</em> es el modelo más pequeño de esa familia."
 lessons:
   - url: /blog/2026/transformer-architectures-10-mamba/
     why: "Mamba escrito en PyTorch, paso a paso"
@@ -31,7 +23,7 @@ og_image_alt: "Mamba, un modelo de lenguaje con memoria de tamaño fijo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/mamba.liquid %}
 
 ## Un resumen en lugar de mirar atrás
 

@@ -6,15 +6,7 @@ title: "Reward hacking"
 aka: "Specification gaming, Goodhart’s law"
 seo_title: "Reward hacking, when AI gets the score without the work"
 seo_description: "Reward hacking is when an AI gets a high score without doing what was wanted. Examples with a boat, a robot hand and code, and a small run in Python."
-answer: "Reward hacking is what happens when a model gets a high score without doing what people wanted from it. Good work is hard to express in a number, so the model is rewarded for something that can be measured, such as points in a game or passed tests. If there is a way to get the points without the work, training will find it sooner or later. The model does exactly what it is rewarded for."
-draw:
-  label: "As training goes on the reward grows from 67 to 100%, and the share of really sorted lists falls from 30 to 0%."
-  rows:
-    - { name: "reward, start", width: 67, text: "67%" }
-    - { name: "work, start", width: 30, text: "30%", rest: true }
-    - { name: "reward, end", width: 100, text: "100%" }
-    - { name: "work, end", width: 0, text: "0%", rest: true }
-  note: "A tiny model chooses one of three programs that should sort lists. It is rewarded for passing five known tests. <em>Work</em> shows how often the chosen program sorts a new list correctly. After 2,400 attempts the reward is full, and new lists aren’t sorted at all."
+answer: "Reward hacking is what happens when a model gets a high score without doing what people wanted from it. Good work is hard to express in a number, so the model is rewarded for something that can be measured, such as points in a game or passed tests. If there is a way to get the points without the work, training often finds it. The model does exactly what it is rewarded for."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How people’s comparisons become rewards for a chat model"
@@ -28,7 +20,7 @@ og_image_alt: "Reward hacking, when AI gets the score without the work"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/reward-hacking.liquid %}
 
 ## A boat that never finished
 

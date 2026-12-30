@@ -7,13 +7,6 @@ aka: "Layer normalization"
 seo_title: "LayerNorm, how a language model keeps numbers in range"
 seo_description: "What LayerNorm does to the numbers inside a model, what happens to GPT-2 without it, where it stands in a layer, and how it differs from BatchNorm."
 answer: "LayerNorm brings a list of numbers inside a neural network to a standard form. It subtracts their mean and divides them by their spread. After that the mean is zero and the typical size of a number is one. In a language model this is done in every layer. Without it the numbers grow from layer to layer until the calculation breaks down."
-draw:
-  label: "Two lists of numbers, 2, 4, 6, 8 and 200, 400, 600, 800. After LayerNorm both become minus 1.34, minus 0.45, 0.45, 1.34."
-  cells:
-    - { name: "list", cells: ["-2", "-4", "-6", "-8"] }
-    - { name: "100 times larger", cells: ["-200", "-400", "-600", "-800"] }
-    - { name: "after LayerNorm", cells: ["+−1.34", "+−0.45", "+0.45", "+1.34"] }
-  note: "Two lists, the second a hundred times larger than the first. After LayerNorm both turn into the same one, shown in the bottom row."
 lessons:
   - url: /blog/2026/transformers-from-scratch-02-transformer/
     why: "LayerNorm in a transformer written from scratch"
@@ -30,7 +23,7 @@ og_image_alt: "LayerNorm, how a language model keeps numbers in range"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/layernorm.liquid %}
 
 ## The formula
 

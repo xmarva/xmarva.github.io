@@ -7,13 +7,6 @@ aka: "Niveles de análisis de Marr"
 seo_title: "Los tres niveles de Marr, qué, cómo y de qué está hecho"
 seo_description: "Los tres niveles de Marr son tres preguntas sobre cualquier mente o máquina. Qué calcula, con qué método y de qué está hecha. Ejemplos sencillos y código."
 answer: "Los tres niveles de Marr son tres preguntas que se pueden hacer sobre cualquier aparato o mente. Qué tarea resuelve y para qué, con qué método la resuelve y de qué está hecho. Los describió David Marr, que estudiaba la visión, en un libro publicado en 1982. Las respuestas casi no dependen unas de otras. La misma tarea se puede resolver de distintas maneras, y el mismo método lo pueden llevar a cabo un cerebro, un procesador o una persona con un lápiz. Por eso en una discusión conviene acordar primero de cuál de las preguntas se habla."
-draw:
-  label: "Los tres niveles en el ejemplo de una caja registradora. Qué, suma precios. Cómo, en columnas, como en la escuela. De qué, ruedas o un chip."
-  cells:
-    - { name: "qué", cells: ["+suma precios"] }
-    - { name: "cómo", cells: ["+en columnas, como en la escuela"] }
-    - { name: "de qué", cells: ["+ruedas o un chip"] }
-  note: "Las tres preguntas sobre la caja registradora de una tienda. Su tarea es la misma desde hace más de cien años, y el método y las piezas han cambiado."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "Qué se quiere decir exactamente cuando se afirma que la mente es una computadora"
@@ -25,7 +18,7 @@ og_image_alt: "Los tres niveles de Marr, qué, cómo y de qué está hecho"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/marrs-levels.liquid %}
 
 ## La caja de una tienda
 

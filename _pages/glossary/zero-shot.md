@@ -7,12 +7,6 @@ aka: "Zero-shot learning, zero-shot classification"
 seo_title: "Zero-shot, solving a task without a single example"
 seo_description: "Zero-shot means a model does a task it was never shown with answers. How it works in CLIP and language models, how it differs from few-shot, with Python code."
 answer: "A model is called zero-shot when it does a task without having been given a single example of it with the right answer. The task is simply explained in words. For instance, a model has never been taught to tell reviews apart, but it understands the request “say whether this review is good or bad”. This is possible because in training it learned a great deal about language or pictures, and the words of the request are connected with what it knows."
-draw:
-  label: "How many of 30 words a program put into the right class without any training. 29 with the vectors of GPT-2, 6 at random."
-  rows:
-    - { name: "without examples", width: 97, text: "29 of 30" }
-    - { name: "at random", width: 20, text: "6 of 30", rest: true }
-  note: "How many words out of 30 a program sorted correctly into animals, fruit, instruments, vehicles and weather. It wasn’t given a single example. It compared each word with the names of the classes."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "How CLIP tells the country in a photo without having learned countries"
@@ -25,7 +19,7 @@ og_image_alt: "Zero-shot, solving a task without a single example"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/zero-shot.liquid %}
 
 ## How it can work without examples
 

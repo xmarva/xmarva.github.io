@@ -7,12 +7,6 @@ aka: "Bi-encoder, Sentence-BERT, SBERT"
 seo_title: "Bicodificador, la red que busca por significado"
 seo_description: "Un bicodificador convierte por separado la pregunta y cada documento en vectores, y así la búsqueda es inmediata. Cómo funciona, dónde falla y qué aportó SBERT."
 answer: "Un bicodificador, o bi-encoder, es una red neuronal que lee por separado una pregunta y un documento y convierte cada uno en un vector, una lista de números. Si las listas se parecen, es probable que el documento responda a la pregunta. La ventaja principal es que los documentos se pueden leer una sola vez y de antemano. Cuando llega una pregunta solo hay que leerla a ella, y comparar listas ya hechas tarda una fracción de segundo incluso con decenas de miles de documentos. Así funciona la búsqueda por significado."
-draw:
-  label: "Cuánto se tarda en hallar el par más parecido entre 10 000 oraciones. 65 horas si una red lee juntos los dos textos de cada par, 5 segundos con un bicodificador."
-  rows:
-    - { name: "lee por pares", width: 100, text: "65 horas", rest: true }
-    - { name: "bicodificador", width: 1, text: "5 segundos" }
-  note: "Cuánto se tarda en hallar el par más parecido entre 10 000 oraciones. Si una red lee las dos oraciones juntas, hay que recorrer 50 millones de pares. Un bicodificador lee cada oración una vez. Las cifras son del artículo sobre Sentence-BERT."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "Cómo se entrena una red así para buscar artículos"
@@ -24,7 +18,7 @@ og_image_alt: "Bicodificador, la red que busca por significado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/bi-encoder.liquid %}
 
 ## Leer antes, comparar después
 
@@ -84,7 +78,7 @@ Una red de lenguaje corriente tiene vectores para las palabras, pero la media de
 
 Ese entrenamiento se llama [contrastivo](/glossary/contrastive-learning/). Se le dan a la red pares de textos que van juntos y se la corrige para que sus vectores se acerquen y los de textos sin relación se alejen.
 
-En 2019 Nils Reimers e Iryna Gurevych convirtieron en bicodificador la conocida red [BERT](/glossary/bert/), que lee textos, y la llamaron Sentence-BERT. La entrenaron con pares de oraciones en los que unas personas habían anotado si una se deduce de la otra. Publicaron modelos ya hechos y una biblioteca, y así resultó mucho más fácil construir una búsqueda por significado.
+En 2019 Nils Reimers e Iryna Gurevych convirtieron en bicodificador la conocida red [BERT](/glossary/bert/), que lee textos, y la llamaron Sentence-BERT. La entrenaron con pares de oraciones en los que unas personas habían anotado si una se deduce de la otra. Para hallar el par más parecido entre 10 000 oraciones, una red que las lee de dos en dos necesitaría unas 65 horas, escribieron, y a Sentence-BERT le bastaron unos 5 segundos. Publicaron modelos ya hechos y una biblioteca, y así resultó mucho más fácil construir una búsqueda por significado.
 
 ## Dónde es más débil
 

@@ -6,15 +6,7 @@ title: "Favourite–longshot bias"
 aka: "Longshot bias, favorite–longshot bias"
 seo_title: "Favourite–longshot bias in betting, with numbers"
 seo_description: "People overpay for unlikely winners and underpay for favourites. What it costs at the races and on Polymarket, why it happens, and a small model in Python."
-answer: "The favourite–longshot bias is the habit of paying too much for unlikely winnings. At the races people willingly bet on a horse that almost never comes first, because it promises a hundred times the money. So much money is staked on such horses, called *longshots*, that a win has to be shared among many and pays less than it should. That is why these bets lose much more than bets on the favourite, the horse with the best chances. The effect was noticed in 1949 and has since been found in many kinds of betting and on prediction markets. It is small when the chances are middling and strong when they are very low."
-draw:
-  label: "How much comes back on average from 100 coins staked. A horse that wins 40 percent of races 107, 15 percent 102, 5 percent 87, 1 percent 47."
-  rows:
-    - { name: "wins 40%", width: 100, text: "107" }
-    - { name: "wins 15%", width: 95, text: "102" }
-    - { name: "wins 5%", width: 81, text: "87", rest: true }
-    - { name: "wins 1%", width: 44, text: "47", rest: true }
-  note: "How much comes back on average from 100 coins staked on a horse, if one coin in ten is put on at random. The rarer the horse wins, the worse the bet. The numbers are from the model below."
+answer: "The favourite–longshot bias is the habit of paying too much for unlikely winnings. At the races people willingly bet on a horse that almost never comes first, because it promises a hundred times the money. So much money is staked on such horses, called longshots, that a win has to be shared among many and pays less than it should. That is why these bets lose much more than bets on the favourite, the horse with the best chances. The effect was noticed in 1949 and has since been found in many kinds of betting and on prediction markets. It is small when the chances are middling and strong when they are very low."
 lessons:
   - url: /blog/2026/polymarket-accuracy/
     why: "How this bias looks on Polymarket and why it is hard to profit from"
@@ -27,7 +19,7 @@ og_image_alt: "Favourite–longshot bias in betting, with numbers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/longshot-bias.liquid %}
 
 ## What it looks like
 

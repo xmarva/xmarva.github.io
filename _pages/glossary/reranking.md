@@ -7,12 +7,6 @@ aka: "Reranker, two-stage retrieval"
 seo_title: "Reranking, the careful second step of a search"
 seo_description: "Reranking puts the results of a quick search in a new order with a slower and more exact model. How many to rerank, what it costs and when it doesn’t help."
 answer: "Reranking is the second step of a search. First a quick method goes over all the documents and picks a few dozen suitable ones. Then a slow and more exact model reads each of them together with the question and puts them in a new order. In this way the search is more exact than with the quick step alone, and the wait is a fraction of a second. If a language model answers from what was found, it is given only the first few after reranking."
-draw:
-  label: "Share of questions with the right paper among the first five. 42% after a quick search, 54% after reranking."
-  rows:
-    - { name: "quick search", width: 42, text: "42%", rest: true }
-    - { name: "+ reranking", width: 54, text: "54%" }
-  note: "How often the right paper was among the first five results before and after reranking. 593 questions, 57,986 papers. The quick search chose 50 papers for each question, and a small network read them again."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "What reranking gave in a real search over papers and how much time it took"
@@ -24,7 +18,7 @@ og_image_alt: "Reranking, the careful second step of a search"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/reranking.liquid %}
 
 ## Two steps
 

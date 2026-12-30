@@ -7,14 +7,6 @@ aka: "Label smoothing"
 seo_title: "Suavizado de etiquetas, por qué no conviene el 100%"
 seo_description: "El suavizado de etiquetas pide a un modelo un 91% de seguridad en vez del 100%. La fórmula, un experimento con dígitos escritos a mano y cuándo perjudica."
 answer: "El suavizado de etiquetas es un pequeño cambio en el entrenamiento de un modelo que elige una respuesta entre varias. Normalmente se le enseña a dar el 100% a la respuesta correcta y 0 a las demás. Con el suavizado se le enseña a dar a la correcta un poco menos, por ejemplo el 91%, y a repartir el resto entre las otras. El modelo se vuelve menos seguro de sí mismo y a menudo se equivoca menos con ejemplos nuevos."
-draw:
-  label: "Qué se pide a un modelo que reconoce diez dígitos. Sin suavizado, el 100% para el correcto y 0 para los demás. Con suavizado, el 91% para el correcto y el 1% para cada uno de los demás."
-  rows:
-    - { name: "el correcto", width: 100, text: "100%", rest: true }
-    - { name: "cada uno de los otros", width: 0, text: "0%", rest: true }
-    - { name: "el correcto, suavizado", width: 91, text: "91%" }
-    - { name: "los otros, suavizado", width: 1, text: "1%" }
-  note: "Qué se pide a un modelo que debe decir cuál de los diez dígitos hay en la imagen. Las dos líneas de arriba son el entrenamiento habitual, y las dos de abajo, el entrenamiento con un suavizado de 0,1."
 lessons:
   - url: /blog/2026/transformers-from-scratch-03-training/
     why: "El suavizado de etiquetas en el entrenamiento de un traductor"
@@ -30,7 +22,7 @@ og_image_alt: "Suavizado de etiquetas, por qué no conviene el 100%"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/label-smoothing.liquid %}
 
 ## La fórmula
 

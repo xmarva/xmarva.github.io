@@ -7,23 +7,6 @@ aka: "Attention sinks, StreamingLLM"
 seo_title: "Attention sinks, why a model stares at the first token"
 seo_description: "Why a language model gives most of its attention to the first token, even when it means nothing. A test on GPT-2, the reasons, and what happens without it."
 answer: "An attention sink is a token (a word or a piece of a word), usually the very first in the text, to which a model gives most of its attention, although there is nothing useful in it. This happens because all of the attention has to be shared out, even when there is nothing worth looking at."
-draw:
-  label: "How much of the attention the first word gets in the twelve layers of GPT-2. 18% in the first layer, about 70% or more from the sixth on, 82% in the eleventh."
-  rows:
-    - { name: "layer 1", width: 18, text: "18%" }
-    - { name: "layer 2", width: 33, text: "33%" }
-    - { name: "layer 3", width: 32, text: "32%" }
-    - { name: "layer 4", width: 48, text: "48%" }
-    - { name: "layer 5", width: 54, text: "54%" }
-    - { name: "layer 6", width: 72, text: "72%" }
-    - { name: "layer 7", width: 70, text: "70%" }
-    - { name: "layer 8", width: 79, text: "79%" }
-    - { name: "layer 9", width: 71, text: "71%" }
-    - { name: "layer 10", width: 78, text: "78%" }
-    - { name: "layer 11", width: 82, text: "82%" }
-    - { name: "layer 12", width: 68, text: "68%" }
-    - { name: "equal shares", width: 13, text: "13%", rest: true }
-  note: "What share of their attention the other words of a sentence give to its first word, “The”, in each of the twelve layers of GPT-2. Attention in every layer has several independent parts called heads, and the numbers are averages over all the heads and all the words. The last bar shows what the first word would get if every word shared its attention equally between itself and all the words before it."
 lessons:
   - url: /blog/2026/transformer-architectures-06-modern/
     why: "What happens to Qwen3-0.6B when it can’t see the first tokens"
@@ -39,7 +22,7 @@ og_image_alt: "Attention sinks, why a model stares at the first token"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/attention-sink.liquid %}
 
 ## A test on GPT-2
 

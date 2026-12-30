@@ -7,14 +7,6 @@ aka: "SigLIP 2, pérdida sigmoide"
 seo_title: "SigLIP, un modelo que juzga cada par por separado"
 seo_description: "SigLIP compara imágenes con textos como CLIP, pero pregunta por cada par si encaja. Qué cambia con ello, con las dos maneras calculadas en Python."
 answer: "SigLIP es un par de redes neuronales de Google que compara imágenes con textos, como CLIP. La diferencia está en cómo se entrenó. CLIP elige para cada imagen el mejor texto de todos. SigLIP contesta sobre cada par a una pregunta aparte, si esta imagen encaja con este texto, sí o no. Las respuestas no compiten, así que varios textos pueden encajar con una imagen, y el entrenamiento se reparte más fácilmente entre muchas computadoras."
-draw:
-  label: "Qué contestan los dos modelos sobre una imagen con la que encajan dos textos de igual sentido. CLIP da 50 y 50%, SigLIP 95 y 95%."
-  rows:
-    - { name: "CLIP, texto 1", width: 50, text: "50%", rest: true }
-    - { name: "CLIP, texto 2", width: 50, text: "50%", rest: true }
-    - { name: "SigLIP, texto 1", width: 95, text: "95%" }
-    - { name: "SigLIP, texto 2", width: 95, text: "95%" }
-  note: "Con una imagen encajan dos textos que significan lo mismo. En CLIP tienen que repartirse el 100%. SigLIP dice «encaja» de cada uno. Es un cálculo con valores de parecido inventados."
 lessons:
   - url: /blog/2026/transformer-architectures-12-clip/
     why: "Cómo aprende SigLIP con fotos reales y en qué se diferencia de CLIP"
@@ -27,7 +19,7 @@ og_image_alt: "SigLIP, un modelo que juzga cada par por separado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/siglip.liquid %}
 
 ## Una elección o muchas preguntas
 

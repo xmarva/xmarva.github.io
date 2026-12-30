@@ -7,13 +7,6 @@ aka: "Voxelwise encoding model"
 seo_title: "Encoding model, predicting how a brain will respond"
 seo_description: "An encoding model predicts how each point of the brain will respond to a sound, a picture or a story. How it is trained and checked, with a Python example."
 answer: "An encoding model is a program that predicts how a brain will respond to something a person sees or hears. It is given a description of a story or a picture in numbers and gives out the expected activity of each point of the brain. It is trained on hours of recordings of one person. If the model predicts the response to a new story well, the numbers it was given describe something that this part of the brain really reacts to."
-draw:
-  label: "How closely the prediction matched the recording for three points of an invented brain. 0.65 for a point that listens to sound, 0.60 for one that answers to people and places, −0.12 for one that has nothing to do with the story."
-  rows:
-    - { name: "sound", width: 65, text: "0.65" }
-    - { name: "people", width: 60, text: "0.60" }
-    - { name: "unrelated", width: 0, text: "−0.12", rest: true }
-  note: "How closely the prediction matched a new recording for three points of a made-up brain. 1 is a full match, and values around 0 mean that nothing could be predicted."
 lessons:
   - url: /blog/2026/cognitive-science-01-fmri-encoding/
     why: "An encoding model built on GPT-2 for a real recording of a brain"
@@ -27,7 +20,7 @@ og_image_alt: "Encoding model, predicting how a brain will respond"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/encoding-model.liquid %}
 
 ## How it is made
 

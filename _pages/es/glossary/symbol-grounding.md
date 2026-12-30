@@ -7,13 +7,6 @@ aka: "Symbol grounding, problema del anclaje de los símbolos"
 seo_title: "Anclaje de los símbolos, de dónde sale el significado"
 seo_description: "El problema del anclaje de los símbolos pregunta cómo puede significar algo una palabra si solo se explica con otras. El ejemplo del diccionario y código."
 answer: "El anclaje de los símbolos trata de una pregunta, de dónde sacan su significado las palabras y otros signos. Un diccionario explica cada palabra con otras, y esas, con otras más. Quien no conociera ninguna podría pasar sus páginas para siempre sin llegar a saber qué es un caballo. Por eso al menos algunas palabras tienen que estar unidas a algo que no sean palabras, a lo que vemos, tocamos y hacemos. La pregunta se hace también sobre los modelos de lenguaje, porque muchos aprenden solo de textos."
-draw:
-  label: "Cuántas de las 11 palabras de un diccionario pequeño se entienden. 0 si no se muestra nada, 2 tras mostrar una palabra en la vida real, las 11 tras mostrar tres."
-  rows:
-    - { name: "ninguna", width: 1, text: "0 de 11", rest: true }
-    - { name: "una palabra", width: 18, text: "2 de 11", rest: true }
-    - { name: "tres palabras", width: 100, text: "11 de 11" }
-  note: "En un diccionario pequeño de 11 palabras, cada una se explica con las demás. Las barras muestran cuántas se pueden entender cuando en la vida real no se ha mostrado el significado de ninguna, cuando se ha mostrado el de una y cuando se ha mostrado el de tres."
 lessons:
   - url: /blog/2025/minds-as-computers/
     why: "Si un modelo que nunca ha visto colores sabe que el verde azulado está entre el verde y el azul"
@@ -27,7 +20,7 @@ og_image_alt: "Anclaje de los símbolos, de dónde sale el significado"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/symbol-grounding.liquid %}
 
 ## Un diccionario que da vueltas
 

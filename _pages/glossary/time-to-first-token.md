@@ -7,14 +7,6 @@ aka: "TTFT, time to first word"
 seo_title: "Time to first token, why an AI answer starts late"
 seo_description: "Time to first token is the wait between a question and the first word of a model’s answer. What it consists of and why a busy server is slow, with a simulation."
 answer: "Time to first token, or TTFT, is how long a person waits from sending a request to the first word of a language model’s answer. A token is a word or a piece of a word. During this time the request waits in the queue, and then the model reads it whole. After that the words come one by one, and one can read along. So the first word matters most for the feeling of speed, and how long the whole answer takes is measured separately."
-draw:
-  label: "How long half of the people wait for the first word at different loads of a server. 30% 0.2 seconds, 50% 0.3, 80% 0.7, 95% 2.5 seconds."
-  rows:
-    - { name: "busy 30%", width: 8, text: "0.2 s", rest: true }
-    - { name: "busy 50%", width: 12, text: "0.3 s", rest: true }
-    - { name: "busy 80%", width: 28, text: "0.7 s", rest: true }
-    - { name: "busy 95%", width: 100, text: "2.5 s" }
-  note: "How long people wait for the first word if reading a request takes 0.2 seconds on average and the server is busy 30, 50, 80 or 95% of the time. Half of the people wait less than shown, and half wait longer."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "What a model does before the first word and after it"
@@ -26,7 +18,7 @@ og_image_alt: "Time to first token, why an AI answer starts late"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/time-to-first-token.liquid %}
 
 ## What it consists of
 

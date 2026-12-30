@@ -7,12 +7,6 @@ aka: "Thomas Nagel’s bat, subjective character of experience"
 seo_title: "What is it like to be a bat, Nagel’s question"
 seo_description: "Thomas Nagel asked in 1974 what it is like to be a bat. Why knowing everything about echolocation doesn’t answer it, and what follows for animals and AI."
 answer: "“What is it like to be a bat?” is an article published by the philosopher Thomas Nagel in 1974, and the question it asks. A bat finds its way by sound, it cries out and listens to the echo. We can study its ears and brain in every detail and still not know what this feels like to the bat itself. Nagel proposed a simple definition. A being is conscious if there is something it is like to be that being, that is, if its life feels some way to the being itself."
-draw:
-  label: "What is known about a bat. How it finds its way by echo is known, what it feels like to the bat is not."
-  cells:
-    - { name: "known", cells: ["+cries, echoes, the work of the brain"] }
-    - { name: "unknown", cells: ["-what it feels like to the bat"] }
-  note: "Science can study how a bat finds its way by echo. Nagel’s question is about the second line, about what the bat itself experiences."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Where this question stands among the other thought experiments"
@@ -25,7 +19,7 @@ og_image_alt: "What is it like to be a bat, Nagel’s question"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/what-it-is-like.liquid %}
 
 ## Why a bat
 

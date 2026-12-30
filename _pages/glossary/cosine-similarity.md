@@ -7,12 +7,6 @@ aka: "Cosine distance, cosine"
 seo_title: "Cosine similarity, how alike two texts are in numbers"
 seo_description: "Cosine similarity compares two vectors by the angle between them. The formula worked out by hand, why length is ignored, and what a value like 0.8 tells you."
 answer: "Cosine similarity is a number that shows how alike two vectors are, that is, two lists of numbers. Texts are turned into such lists so that they can be searched and compared. Each list can be pictured as an arrow. If two arrows point in the same direction, the cosine is 1. If they have nothing in common, it is 0, and if they are opposite, it is −1. How long the arrows are doesn’t matter, so a short note and a long article about the same thing turn out to be alike."
-draw:
-  label: "Cosine between a short note about coffee with milk and two texts. 1.00 with a long article about coffee, 0 with a train schedule."
-  rows:
-    - { name: "article on coffee", width: 100, text: "1.00" }
-    - { name: "train schedule", width: 0, text: "0.00", rest: true }
-  note: "How alike a short note about coffee with milk is to a long article about coffee and to a train schedule. The texts were compared by how many times four words occur in them."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How papers are found by the cosine, and why ready vectors often come out too much alike"
@@ -24,7 +18,7 @@ og_image_alt: "Cosine similarity, how alike two texts are in numbers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/cosine-similarity.liquid %}
 
 ## The formula
 

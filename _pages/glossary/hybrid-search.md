@@ -7,13 +7,6 @@ aka: "Reciprocal rank fusion, RRF"
 seo_title: "Hybrid search, matching both words and meaning"
 seo_description: "Hybrid search joins a search by words with a search by meaning. Why each misses what the other finds, and how rank fusion (RRF) joins them, in Python."
 answer: "Hybrid search looks for documents in two ways at once and joins the results. One way looks for the same words as in the question. The other compares meaning, and it can find a text in which the same thing is said differently. The first is strong in exact names and numbers, the second in paraphrases. Together they usually find the right document more often than either does alone, so this is how search for language models is usually built."
-draw:
-  label: "How often the right paper was among the first five. Words 45%, meaning 51%, both together 56%."
-  rows:
-    - { name: "words", width: 80, text: "45%", rest: true }
-    - { name: "meaning", width: 91, text: "51%", rest: true }
-    - { name: "both", width: 100, text: "56%" }
-  note: "How often the right paper was among the first five results in our lesson. 593 questions were asked, and the search went over 57,986 papers. Words were searched for with the BM25 formula, and meaning was compared by a small network that had been trained on such papers."
 lessons:
   - url: /blog/2026/transformer-architectures-03-search/
     why: "How a hybrid search over 57,986 papers was built and measured"
@@ -25,7 +18,7 @@ og_image_alt: "Hybrid search, matching both words and meaning"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/hybrid-search.liquid %}
 
 ## What each way misses
 
@@ -101,7 +94,7 @@ The place for a search by words is in the column *words*, for a search by meanin
 
 For the drum the right note is the one about cleaning it once a month, and for the last question the one about a floor that isn’t level. The search by words found the error code and the drum at once, while the search by meaning put the right notes in places 4 and 2. The program skips service words such as *the* and *is*, and *The screen is black* has no other words in common with the note *The display stays dark when the cable is loose*. Here only meaning helped. The hybrid put the right note first in all four cases.
 
-It isn’t always so. If one of the two ways fails badly, the good result may go down a little after joining. On average over many questions there is still a gain, as the picture above shows.
+It isn’t always so. If one of the two ways fails badly, the good result may go down a little after joining. On average over many questions there is still a gain, as the numbers under the picture above show.
 
 ## When it is worth it
 

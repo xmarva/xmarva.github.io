@@ -7,14 +7,6 @@ aka: "Grid cell, entorhinal cortex, brain navigation"
 seo_title: "Grid cells, the coordinates the brain draws in space"
 seo_description: "Grid cells are nerve cells that become active at evenly spaced points of a room. How they help an animal know where it is, who found them, and an example."
 answer: "Grid cells are nerve cells that help an animal understand where it is. Each of them becomes active when the animal passes certain points of a room. If all these points are marked on a plan, they form an even pattern of triangles over the whole floor. Different cells have patterns with different steps, and together they point to one place, like the digits of an address. They were found in rats in 2005, and in 2014 the discovery was given a Nobel Prize."
-draw:
-  label: "Which places suit an animal after the answer of each group of cells. After one group 20 places of 60, after two groups 5, after three groups 1."
-  rows:
-    - { name: "no answer", width: 100, text: "60", rest: true }
-    - { name: "step 3", width: 33, text: "20", rest: true }
-    - { name: "and step 4", width: 8, text: "5", rest: true }
-    - { name: "and step 5", width: 2, text: "1" }
-  note: "How many of 60 places in a corridor are still possible after the answer of each group of grid cells. Each group repeats its answer every 3, 4 or 5 places, and all three together leave only one."
 lessons:
   - url: /blog/2026/brain-and-ai-models/
     why: "Whether such cells appear by themselves in neural networks"
@@ -28,7 +20,7 @@ og_image_alt: "Grid cells, the coordinates the brain draws in space"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/grid-cells.liquid %}
 
 ## How they were found
 

@@ -7,12 +7,6 @@ aka: "Mary’s room, argumento del conocimiento"
 seo_title: "La habitación de Mary, saberlo todo del rojo sin verlo"
 seo_description: "Mary lo sabe todo sobre el color, pero vive en una habitación en blanco y negro. ¿Aprende algo al ver el rojo? El argumento de Jackson y las respuestas."
 answer: "La habitación de Mary es un experimento mental sobre una científica llamada Mary, que ha pasado toda su vida en una habitación en blanco y negro y ha aprendido en los libros todo lo que se puede saber del color. Un día sale y ve un tomate rojo. ¿Aprende algo nuevo? Si es así, la descripción física completa del mundo dejó algo fuera. El filósofo Frank Jackson inventó la historia en 1982, y más tarde él mismo decidió que su conclusión era errónea."
-draw:
-  label: "Qué sabe Mary. En la habitación lo sabe todo sobre la luz, el ojo y el cerebro, y fuera ve el rojo por primera vez."
-  cells:
-    - { name: "en la habitación", cells: ["+todo sobre la luz y el cerebro"] }
-    - { name: "fuera", cells: ["-cómo se ve el rojo"] }
-  note: "En su habitación en blanco y negro Mary aprendió todos los datos de la primera línea. La pregunta es si la segunda es un dato nuevo o solo una manera nueva de conocer un dato que ya tenía."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Las tres respuestas principales a Jackson y cómo él mismo cambió de opinión"
@@ -26,7 +20,7 @@ og_image_alt: "La habitación de Mary, saberlo todo del rojo sin verlo"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/marys-room.liquid %}
 
 ## La historia de Mary
 

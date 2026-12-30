@@ -7,13 +7,6 @@ aka: "Materialism in the philosophy of mind"
 seo_title: "Physicalism, the view that everything is physical"
 seo_description: "Physicalism says that everything in the world, the mind included, is physical. What this means exactly, its kinds, and how many philosophers agree with it."
 answer: "Physicalism is the view that everything in the world is physical, thoughts and feelings included. If someone made an exact copy of our world, atom by atom, nothing would have to be added for the people in it to think, love and suffer. It doesn’t follow that love is “only chemistry” and doesn’t matter. It only follows that there is nothing non-physical behind it, such as a soul that exists apart from the body. About half of philosophers lean towards this view, and nobody has yet explained completely how feelings arise from matter."
-draw:
-  label: "What philosophers answered about the mind in 2020. Physicalism 52 percent, non-physicalism 32, other answers 16."
-  rows:
-    - { name: "physicalism", width: 52, text: "52%" }
-    - { name: "against it", width: 32, text: "32%", rest: true }
-    - { name: "other answers", width: 16, text: "16%", rest: true }
-  note: "Is the mind physical? Answers of professional philosophers in the PhilPapers survey of 2020."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Four steps showing why “consciousness is what the brain does” doesn’t end the argument"
@@ -27,7 +20,7 @@ og_image_alt: "Physicalism, the view that everything is physical"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/physicalism.liquid %}
 
 ## What it says exactly
 
@@ -61,4 +54,4 @@ The main difficulty is feelings. One can know everything about light and the bra
 
 Physicalists have different answers. Some think there is no riddle here and the feeling of it will pass once we know more. Others agree that there is a gap, but only in our understanding. Water is H₂O, though this can’t be guessed from the look of water.
 
-Interestingly, in the same survey 62% of philosophers said that there is a [hard problem of consciousness](/glossary/hard-problem/), the question of why the work of the brain feels like anything at all. This means that some philosophers believe both that the mind is physical and that we don’t yet understand how feelings appear.
+In the PhilPapers survey of 2020 professional philosophers were asked whether the mind is physical. 52% leaned towards yes, 32% towards no, and the rest answered in some other way. Interestingly, in the same survey 62% said that there is a [hard problem of consciousness](/glossary/hard-problem/), the question of why the work of the brain feels like anything at all. This means that some philosophers believe both that the mind is physical and that we don’t yet understand how feelings appear.

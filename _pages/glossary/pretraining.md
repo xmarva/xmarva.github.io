@@ -7,14 +7,6 @@ aka: "Pre-training, base model training"
 seo_title: "Pretraining, how a language model learns from raw text"
 seo_description: "What pretraining of a language model is, why it needs no labelled data, how text turns into exercises and what comes after it. With a model trained in Python."
 answer: "Pretraining is the first and longest stage in the life of a language model. The model reads an enormous amount of text and at every place predicts what comes next. The right answer is always there, in the text itself, so nobody has to prepare it. In this way the model learns spelling, grammar, facts and ways of reasoning. The result can continue any text, but it doesn’t yet know how to answer questions like an assistant."
-draw:
-  label: "The error of a small model that reads Python’s manual. 4.95 at the start, 1.96 after 100 steps, 1.26 after 300 and 1.09 after 1,000."
-  rows:
-    - { name: "at the start", width: 100, text: "4.95", rest: true }
-    - { name: "100 steps", width: 40, text: "1.96" }
-    - { name: "300 steps", width: 25, text: "1.26" }
-    - { name: "1,000 steps", width: 22, text: "1.09" }
-  note: "How the error falls while a small model reads Python’s manual and predicts the next character. The smaller the error, the more probability it gave to the character that really came next."
 lessons:
   - url: /blog/2024/llms-for-those-who-missed-out/
     why: "How the pretraining of large models works and what it costs"
@@ -30,7 +22,7 @@ og_image_alt: "Pretraining, how a language model learns from raw text"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/pretraining.liquid %}
 
 ## An exercise made from any text
 

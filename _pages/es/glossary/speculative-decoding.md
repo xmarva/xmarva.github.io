@@ -7,13 +7,6 @@ aka: "Speculative decoding, generación asistida"
 seo_title: "Decodificación especulativa, más rápido y sin cambios"
 seo_description: "En la decodificación especulativa un borrador se escribe barato y el modelo grande lo revisa de una vez. Por qué el texto no cambia, con un ejemplo en Python."
 answer: "La decodificación especulativa hace que un modelo de lenguaje escriba más rápido sin empeorar su texto. Normalmente un modelo grande tiene que ejecutarse una vez por cada palabra nueva. Aquí varias palabras se proponen antes de una forma barata, por ejemplo con un modelo pequeño, y el grande las revisa todas en una sola ejecución. Las palabras que él mismo habría elegido se quedan, y todo lo que sigue al primer error se descarta. En la práctica la respuesta suele llegar dos o tres veces antes."
-draw:
-  label: "Cuántas ejecuciones del modelo hicieron falta para 60 tokens. 60 sin borrador, 27 con borrador para un manual y 38 para un cuento."
-  rows:
-    - { name: "sin borrador", width: 100, text: "60", rest: true }
-    - { name: "manual", width: 45, text: "27" }
-    - { name: "cuento", width: 63, text: "38" }
-  note: "Cuántas veces hubo que ejecutar GPT-2 para escribir 60 tokens, es decir, palabras y trozos de palabras. El manual y el cuento los continuó con un borrador, y el texto salió exactamente igual que sin él."
 lessons:
   - url: /blog/2025/inference-optimization/
     why: "De dónde sale la velocidad y quién escribe los borradores"
@@ -26,7 +19,7 @@ og_image_alt: "Decodificación especulativa, más rápido y sin cambios"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/speculative-decoding.liquid %}
 
 ## Por qué hay algo que ahorrar
 

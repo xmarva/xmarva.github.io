@@ -7,12 +7,6 @@ aka: "Soft prompt, prefix tuning"
 seo_title: "Prompt tuning, a request made of trained numbers"
 seo_description: "Prompt tuning puts a few trained vectors before the text and leaves the model alone. How five vectors teach GPT-2 to name capitals, with code in Python."
 answer: "Prompt tuning is a way of teaching a language model a new task without changing the model itself. Usually we explain the task to a model in words, in the prompt, that is, the text of the request. Here lists of numbers are put in place of the words, and training finds them by itself. They mean nothing to a person, but the model reacts to them as to a clear instruction. Only a few thousand numbers have to be trained."
-draw:
-  label: "How many of ten new capitals GPT-2 names. None without the trained vectors, all ten with them."
-  rows:
-    - { name: "without vectors", width: 0, text: "0 of 10", rest: true }
-    - { name: "with five vectors", width: 100, text: "10 of 10" }
-  note: "The language model GPT-2 gets the name of a country and a colon. Without trained vectors it doesn’t understand what is wanted. With five vectors trained on twelve other countries it names the capitals of ten new ones."
 lessons:
   - url: /blog/2025/adapters/
     why: "Prompt tuning in Python and its place among ten methods"
@@ -25,7 +19,7 @@ og_image_alt: "Prompt tuning, a request made of trained numbers"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/prompt-tuning.liquid %}
 
 ## Vectors in place of words
 

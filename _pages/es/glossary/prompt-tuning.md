@@ -7,12 +7,6 @@ aka: "Prompt tuning, soft prompt, prefix tuning"
 seo_title: "Ajuste del prompt, una petición de números entrenados"
 seo_description: "El ajuste del prompt pone unos vectores entrenados delante del texto y no toca el modelo. Cómo cinco vectores enseñan a GPT-2 a nombrar capitales."
 answer: "El ajuste del prompt, o prompt tuning, es una forma de enseñar una tarea nueva a un modelo de lenguaje sin cambiar el modelo. Normalmente le explicamos la tarea con palabras en el prompt, es decir, en el texto de la petición. Aquí en lugar de palabras se ponen listas de números, y el entrenamiento las encuentra por sí solo. A una persona no le dicen nada, pero el modelo reacciona a ellas como a una instrucción clara. Solo hay que entrenar unos miles de números."
-draw:
-  label: "Cuántas de diez capitales nuevas nombra GPT-2. Ninguna sin los vectores entrenados, las diez con ellos."
-  rows:
-    - { name: "sin vectores", width: 0, text: "0 de 10", rest: true }
-    - { name: "con cinco vectores", width: 100, text: "10 de 10" }
-  note: "El modelo de lenguaje GPT-2 recibe el nombre de un país y dos puntos. Sin vectores entrenados no entiende qué se le pide. Con cinco vectores entrenados con otros doce países nombra las capitales de diez nuevos."
 lessons:
   - url: /blog/2025/adapters/
     why: "El ajuste del prompt en Python y su lugar entre diez métodos"
@@ -25,7 +19,7 @@ og_image_alt: "Ajuste del prompt, una petición de números entrenados"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/prompt-tuning.liquid %}
 
 ## Vectores en lugar de palabras
 

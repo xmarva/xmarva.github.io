@@ -7,14 +7,6 @@ aka: "Finetuning, transfer learning"
 seo_title: "Fine-tuning, teaching a finished model a new task"
 seo_description: "What fine-tuning of a model is, how it differs from training from scratch, what the model forgets, and when a good prompt is enough. With GPT-2 in Python."
 answer: "Fine-tuning means training a finished model, for example a language model, a little more on your own examples. The model has already read a huge number of texts and knows the language, so a new task takes it hundreds or thousands of examples where training from nothing would take billions of words. In this way a general model is turned into one that sorts emails, writes in a certain style or knows the terms of some field."
-draw:
-  label: "Error on Python’s manual after the same short training. GPT-2 that had read many texts went from 2.68 to 1.89, an empty GPT-2 from 10.57 to 5.13."
-  rows:
-    - { name: "finished, before", width: 25, text: "2.68", rest: true }
-    - { name: "finished, after", width: 18, text: "1.89" }
-    - { name: "empty, before", width: 100, text: "10.57", rest: true }
-    - { name: "empty, after", width: 49, text: "5.13" }
-  note: "The error of two models on Python’s manual before and after the same short training. The finished one had read many texts before, and the empty one started from random numbers. The smaller the error, the better the model predicts the next word."
 lessons:
   - url: /blog/2026/transformer-architectures-01-bert/
     why: "Fine-tuning a model to find personal data in documents, step by step"
@@ -29,7 +21,7 @@ og_image_alt: "Fine-tuning, teaching a finished model a new task"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/fine-tuning.liquid %}
 
 ## Finished and empty
 

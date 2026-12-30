@@ -7,14 +7,6 @@ aka: "Multi-head latent attention, MLA"
 seo_title: "Multi-head latent attention (MLA), la caché de DeepSeek"
 seo_description: "Cómo guarda DeepSeek 576 números por token donde la atención común necesitaría 32 768. La atención latente en palabras sencillas, con fórmulas y código."
 answer: "La atención latente guarda un solo vector corto por cada token (una palabra o un trozo de palabra) y obtiene de él las claves y los valores de todas las cabezas. Por eso DeepSeek-V3, un modelo enorme de 128 cabezas, necesita más o menos la mitad de memoria por token que el pequeño Llama 3.1 8B."
-draw:
-  label: "Caché por token. DeepSeek 67B guarda 380 KiB, Llama 3.1 8B 128, DeepSeek-V3 69, MiniCPM3 4B 35."
-  rows:
-    - { name: "DeepSeek 67B", width: 100, text: "380 KiB" }
-    - { name: "Llama 3.1 8B", width: 33.7, text: "128 KiB" }
-    - { name: "DeepSeek-V3", width: 18, text: "69 KiB" }
-    - { name: "MiniCPM3 4B", width: 9.2, text: "35 KiB" }
-  note: "Cuánta memoria añade el modelo por cada token que lee, según los archivos de configuración. DeepSeek-V3 y MiniCPM3 usan atención latente. En los otros dos, cada grupo de cabezas comparte claves y valores. Un KiB son 1024 bytes."
 lessons:
   - url: /blog/2026/transformer-architectures-08-kv/
     why: "La atención latente en código, con el modelo MiniCPM3"
@@ -30,7 +22,7 @@ og_image_alt: "Multi-head latent attention (MLA), la caché de DeepSeek"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/es/latent-attention.liquid %}
 
 ## Un resumen para 128 lectores
 
@@ -89,7 +81,7 @@ Normalmente la posición de una palabra se escribe en su clave con [RoPE](/gloss
 | DeepSeek-V3 | 128 | 576 | 61 |
 | MiniCPM3 4B | 40 | 288 | 62 |
 
-Para obtener la memoria de un token, la cantidad de números se multiplica por la cantidad de capas y por los dos bytes que ocupa cada número. Para DeepSeek-V3 son 576 × 61 × 2, unos 69 KiB. La imagen del comienzo de la página muestra esos mismos valores.
+Para obtener la memoria de un token, la cantidad de números se multiplica por la cantidad de capas y por los dos bytes que ocupa cada número. Para DeepSeek-V3 son 576 × 61 × 2, unos 69 KiB.
 
 Para arreglarse con tan poca memoria usando grupos, DeepSeek-V3 tendría que dividir sus 128 cabezas en solo dos grupos. Y en los experimentos de sus autores, la calidad con la atención latente fue incluso mejor que con la común, donde cada cabeza tiene sus propias claves y valores.
 

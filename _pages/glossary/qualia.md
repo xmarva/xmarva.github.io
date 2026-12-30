@@ -7,13 +7,6 @@ aka: "Quale, phenomenal properties, raw feels"
 seo_title: "Qualia, what the red of a tomato is like"
 seo_description: "Qualia are the felt side of experience, the redness of red, the taste of coffee, the ache of a tooth. Simple examples, why they are argued about, and AI."
 answer: "Qualia are what experiences feel like from the inside, for example the red of a tomato, the smell of coffee or the ache of a tooth. Everything that goes with them can be measured or recorded, the length of the light wave, the signals in the nerves, the words you say. The feeling itself is known only to the one who has it. One such feeling is called a quale. Whether science can explain qualia, and whether they exist in the form in which philosophers describe them, is still argued about."
-draw:
-  label: "What happens when you look at a tomato. Light and signals of nerve cells can be measured, what red looks like to you cannot be measured directly."
-  cells:
-    - { name: "light", cells: ["+a wave of about 650 nanometres"] }
-    - { name: "eye and brain", cells: ["+signals of nerve cells"] }
-    - { name: "experience", cells: ["-what red looks like to you"] }
-  note: "You are looking at a tomato. The first two things can be measured with instruments. The third is a quale, and other people learn about it only from your words."
 lessons:
   - url: /blog/2026/theories-of-consciousness/
     why: "Thought experiments about consciousness and what philosophers think of qualia"
@@ -27,7 +20,7 @@ og_image_alt: "Qualia, what the red of a tomato is like"
 last_modified_at: 2026-12-29
 ---
 
-{% include glossary/still.liquid %}
+{% include glossary/art/en/qualia.liquid %}
 
 ## How to notice them
 
