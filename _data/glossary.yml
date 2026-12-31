@@ -18,7 +18,7 @@
       name: { en: Self-attention, ru: Самовнимание, es: Autoatención }
       line:
         en: Every token looks at the other tokens of its own text.
-        ru: Каждый токен оглядывается на другие токены своего же текста.
+        ru: "Каждое слово оглядывается на остальные слова своего же текста."
         es: Cada token mira a los demás tokens de su propio texto.
       match: { en: "self-attention", ru: "самовнимани\\p{L}+", es: "autoatención|self-attention" }
     - id: cross-attention
@@ -26,7 +26,7 @@
       also: encoder–decoder attention
       line:
         en: One sequence looks at another, as a translation looks at its original.
-        ru: Один текст смотрит на другой, как перевод на оригинал.
+        ru: "Один текст смотрит на другой, как перевод на оригинал."
         es: Un texto mira a otro, como una traducción mira a su original.
       match: { en: "cross-attention", ru: "перекрёстн\\p{L}+ внимани\\p{L}+", es: "atención cruzada" }
     - id: multi-head-attention
@@ -34,7 +34,7 @@
       also: MHA
       line:
         en: Several attentions side by side, each looking for something of its own.
-        ru: Несколько вниманий сразу, и каждое высматривает что-то своё.
+        ru: "Несколько вниманий сразу, и каждое высматривает что-то своё."
         es: Varias atenciones a la vez, cada una en busca de lo suyo.
       match: { en: "multi-head(?:ed)? attention", ru: "многоголов\\p{L}+ (?:само)?внимани\\p{L}+", es: "atención multicabeza|atención con varias cabezas" }
     - id: query-key-value
@@ -60,7 +60,7 @@
       also: tgt_mask, look-ahead mask, subsequent mask
       line:
         en: Hides the tokens that come later while a model learns to write.
-        ru: Прячет от модели следующие слова, пока та учится писать.
+        ru: "Прячет от модели следующие слова, пока та учится писать."
         es: Oculta los tokens que vienen después mientras el modelo aprende a escribir.
       match: { en: "causal masks?", ru: "каузальн\\p{L}+ маск\\p{L}+", es: "máscaras? causal(?:es)?" }
     - id: padding-mask
@@ -77,7 +77,7 @@
       also: GQA, MQA
       line:
         en: "Several heads of attention share keys and values, which saves memory."
-        ru: "Несколько голов внимания делят одни ключи и значения и экономят память."
+        ru: "Головы внимания пользуются общими ключами и значениями и экономят память."
         es: "Varias cabezas de atención comparten claves y valores, y eso ahorra memoria."
       still: true
       match: { en: "grouped[- ]query attention|grouped queries|GQA", ru: "групп\\p{L}* запросов|grouped-query attention|GQA", es: "consultas agrupadas|grouped-query attention|GQA" }
@@ -86,7 +86,7 @@
       also: "MLA, multi-head latent attention"
       line:
         en: "Stores one short vector per token and works out keys and values from it."
-        ru: "Хранит для токена один короткий вектор и получает из него ключи и значения."
+        ru: "Хранит о слове одну короткую запись вместо ключей и значений всех голов."
         es: "Guarda un vector corto por token y obtiene de él las claves y los valores."
       still: true
       match: { en: "(?:multi-head )?latent attention|MLA", ru: "латентн\\p{L}+ внимани\\p{L}+|MLA", es: "atención latente|MLA" }
@@ -95,7 +95,7 @@
       also: sliding window attention, local attention
       line:
         en: "Every token sees only the few thousand tokens just before it."
-        ru: "Каждый токен видит только несколько тысяч токенов прямо перед собой."
+        ru: "Каждое слово видит только ближайшие слова перед собой, и память не растёт."
         es: "Cada token ve solo los pocos miles de tokens que lo preceden."
       still: true
       match: { en: "sliding[- ]windows?(?: attention)?", ru: "скользящ\\p{L}+ окн\\p{L}+", es: "ventanas? deslizantes?" }
@@ -121,7 +121,7 @@
       name: { en: Linear attention, ru: Линейное внимание, es: Atención lineal }
       line:
         en: "Attention without softmax. It adds up all it has read in one small table."
-        ru: "Внимание без softmax. Всё прочитанное оно складывает в одну небольшую таблицу."
+        ru: "Внимание, которое складывает всё прочитанное в одну небольшую таблицу."
         es: "Atención sin softmax. Suma todo lo leído en una sola tabla pequeña."
       still: true
       match: { en: "linear attention", ru: "линейн\\p{L}+ внимани\\p{L}+", es: "atención lineal" }
@@ -142,7 +142,7 @@
       name: { en: Token, ru: Токен, es: Token }
       line:
         en: "The piece of text a model reads and writes by, often shorter than a word."
-        ru: "Кусочек текста, которым модель читает и пишет. Часто он короче слова."
+        ru: "Кусочек текста, который модель читает и пишет за один раз, часто короче слова."
         es: "El trozo con que el modelo lee y escribe, a menudo más corto que una palabra."
       match: { en: "tokens?", ru: "токен(?:а|у|ом|е|ы|ов|ам|ами|ах)?", es: "tokens?" }
     - id: byte-pair-encoding
@@ -150,7 +150,7 @@
       also: BPE
       line:
         en: Builds a vocabulary by merging the most frequent pairs of pieces.
-        ru: Собирает словарь, раз за разом сливая самую частую пару кусочков.
+        ru: "Собирает словарь модели, раз за разом сливая самую частую пару кусочков."
         es: Forma un vocabulario fusionando una y otra vez el par más frecuente.
       match: { en: "byte-pair encoding|BPE", ru: "BPE", es: "codificación por pares de bytes|BPE" }
     - id: wordpiece
@@ -175,7 +175,7 @@
       also: word embedding, token embedding
       line:
         en: The row of learned numbers that stands for a token inside a model.
-        ru: Строка выученных чисел, которой модель заменяет токен.
+        ru: "Строка выученных чисел, которой модель заменяет токен."
         es: La fila de números aprendidos con que un modelo representa un token.
       match: { en: "embeddings?", ru: "эмбеддинг\\p{L}*", es: "embeddings?" }
     - id: positional-encoding
@@ -183,7 +183,7 @@
       also: sinusoidal positional encoding
       line:
         en: Sines and cosines that tell attention where each word stands.
-        ru: Синусы и косинусы, по которым внимание узнаёт место каждого слова.
+        ru: "Синусы и косинусы, по которым модель узнаёт место каждого слова."
         es: Senos y cosenos que le dicen a la atención dónde está cada palabra.
       match: { en: "positional encodings?", ru: "позиционн\\p{L}+ кодировани\\p{L}+", es: "codificaci(?:ón|ones) posicional(?:es)?" }
     - id: rope
@@ -198,7 +198,7 @@
       name: { en: YaRN, ru: YaRN, es: YaRN }
       line:
         en: "Lets a model read texts several times longer than those it was trained on."
-        ru: "Позволяет модели читать тексты в несколько раз длиннее учебных."
+        ru: "Позволяет модели читать тексты в разы длиннее тех, на которых её обучали."
         es: "Permite leer textos varias veces más largos que los del entrenamiento."
       still: true
       match: { en: "YaRN", ru: "YaRN", es: "YaRN" }
@@ -219,7 +219,7 @@
       name: { en: Transformer, ru: Трансформер, es: Transformer }
       line:
         en: A stack of layers in which attention takes turns with a feed-forward network.
-        ru: "Стопка слоёв, в которых внимание чередуется с полносвязной сетью."
+        ru: "Нейросеть из одинаковых блоков, на которой держатся почти все языковые модели."
         es: Una pila de capas donde se turnan la atención y la red feed-forward.
       match: { en: "(?-i:transformers?|Transformer)", ru: "трансформер\\p{L}*", es: "(?-i:transformers?|Transformer)" }
     - id: encoder
@@ -243,7 +243,7 @@
       also: FFN, MLP, feed-forward
       line:
         en: "The part of a transformer that works on each token by itself, after attention."
-        ru: "Часть трансформера, которая после внимания обрабатывает каждый токен отдельно."
+        ru: "Часть языковой модели, которая обрабатывает каждое слово отдельно от соседей."
         es: "La parte de un transformer que trabaja cada token por separado, tras la atención."
       still: true
       match: { en: "feed-forward (?:networks?|layers?)", ru: "полносвязн\\p{L}+ (?:сет|сло)\\p{L}+", es: "redes? feed-forward" }
@@ -252,7 +252,7 @@
       also: "sigmoid, SiLU, Swish, сигмоида"
       line:
         en: "Nonlinear functions between layers. Without them extra layers add nothing."
-        ru: "Нелинейные функции между слоями. Без них лишние слои ничего не дают."
+        ru: "Кривые между слоями нейросети. Без них сто слоёв работали бы как один."
         es: "Funciones no lineales entre capas. Sin ellas, más capas no aportan nada."
       match: { en: "activation functions?", ru: "функци\\p{L}+ активации", es: "funci(?:ón|ones) de activación" }
     - id: relu
@@ -260,7 +260,7 @@
       also: "rectified linear unit, dying ReLU"
       line:
         en: "An activation function that turns negative numbers into zero."
-        ru: "Функция активации, которая превращает отрицательные числа в ноль."
+        ru: "Превращает отрицательные числа внутри нейросети в ноль, остальные не трогает."
         es: "Función de activación que convierte en cero los números negativos."
       still: true
       match: { en: "ReLU", ru: "ReLU", es: "ReLU" }
@@ -269,7 +269,7 @@
       also: Gaussian error linear unit
       line:
         en: "A smooth activation function, similar to ReLU. BERT and GPT-2 use it."
-        ru: "Плавная функция активации, похожая на ReLU. Стоит в BERT и GPT-2."
+        ru: "Плавная кривая, которая приглушает отрицательные числа. Стоит в BERT и GPT-2."
         es: "Función de activación suave, parecida a ReLU. La usan BERT y GPT-2."
       still: true
       match: { en: "GELU", ru: "GELU", es: "GELU" }
@@ -287,7 +287,7 @@
       also: "skip connection, residual stream"
       line:
         en: "Adds the input of a layer to its output, so that very deep networks can learn."
-        ru: "Прибавляет к выходу слоя его вход, и очень глубокие сети могут учиться."
+        ru: "Обход вокруг слоя, с которым учатся даже очень глубокие нейросети."
         es: "Suma a la salida de una capa su entrada, y así las redes muy profundas aprenden."
       still: true
       match: { en: "residual (?:connections?|streams?)|skip connections?", ru: "остаточн\\p{L}+ (?:связ|поток)\\p{L}*", es: "conexi(?:ón|ones) residual(?:es)?|flujo residual" }
@@ -305,7 +305,7 @@
       also: layer normalization, LayerNorm
       line:
         en: "A simpler LayerNorm that divides the numbers by their typical size."
-        ru: "Упрощённая LayerNorm, которая делит числа на их обычную величину."
+        ru: "Делит числа внутри модели на их обычную величину, проще и быстрее LayerNorm."
         es: "Una LayerNorm más sencilla que divide los números entre su tamaño habitual."
       still: true
       match: { en: "RMSNorm", ru: "RMSNorm", es: "RMSNorm" }
@@ -314,7 +314,7 @@
       also: MoE
       line:
         en: "A model with many small networks in each layer. Only a few of them work on each word."
-        ru: "Модель, в слоях которой много небольших сетей, а над словом работают лишь несколько."
+        ru: "Модель из многих небольших сетей, где над словом работают лишь несколько."
         es: "Un modelo con muchas redes pequeñas por capa. En cada palabra trabajan solo unas pocas."
       still: true
       match: { en: "mixtures?[- ]of[- ]experts|MoE", ru: "смес\\p{L}+ экспертов|MoE", es: "mezclas? de expertos|MoE" }
@@ -323,7 +323,7 @@
       also: "router, load balancing"
       line:
         en: "The part of a mixture of experts that decides which experts will process a word."
-        ru: "Часть смеси экспертов, которая решает, какие эксперты обработают слово."
+        ru: "Решает, каким из многих сетей внутри модели достанется очередное слово."
         es: "La parte de una mezcla de expertos que decide qué expertos procesarán una palabra."
       still: true
       match: { en: "(?:expert )?routers?", ru: "маршрутизатор\\p{L}*", es: "enrutador(?:es)?" }
@@ -332,7 +332,7 @@
       also: state space model, SSM
       line:
         en: "A language model that keeps a summary of fixed size and reads long texts cheaply."
-        ru: "Языковая модель, которая хранит краткую запись и дёшево читает длинные тексты."
+        ru: "Языковая модель, которая хранит краткую запись текста и дёшево читает длинные."
         es: "Un modelo de lenguaje con un resumen de tamaño fijo, que lee barato textos largos."
       still: true
       match: { en: "Mamba(?:-\\d)?", ru: "Mamba(?:-\\d)?", es: "Mamba(?:-\\d)?" }
@@ -341,7 +341,7 @@
       also: SSM
       line:
         en: "Keeps a few numbers as a memory of the past, and what is old in them fades step by step."
-        ru: "Хранит несколько чисел как память о прошлом, и старое в них с каждым шагом слабеет."
+        ru: "Помнит прошлое в нескольких числах, и старое в них с каждым шагом слабеет."
         es: "Guarda unos pocos números como memoria del pasado, y lo antiguo se debilita paso a paso."
       still: true
       match: { en: "state[- ]space models?|SSMs?", ru: "модел\\p{L}+ пространства состояний|SSM", es: "modelos? de espacio de estados|SSM" }
@@ -365,7 +365,7 @@
       name: { en: Logit lens, ru: Логит-линза, es: Lente de logits }
       line:
         en: "Shows which word a language model would say if it stopped at one of its middle layers."
-        ru: "Показывает, какое слово сказала бы модель, если бы остановилась на промежуточном слое."
+        ru: "Показывает, какое слово сказала бы модель, если бы остановилась на полпути."
         es: "Muestra qué palabra diría un modelo si se detuviera en una de sus capas intermedias."
       still: true
       match: { en: "logit lens", ru: "логит-линз\\p{L}+", es: "lentes? de logits" }
@@ -374,7 +374,7 @@
       also: probing
       line:
         en: "A simple classifier that checks what can be read from the numbers inside a network."
-        ru: "Простой классификатор, который проверяет, что можно прочитать по числам внутри сети."
+        ru: "Простая программа, которая проверяет, что записано в числах внутри нейросети."
         es: "Un clasificador sencillo que comprueba qué se puede leer en los números de una red."
       still: true
       match: { en: "linear prob(?:es?|ing)", ru: "линейн\\p{L}+ пробник\\p{L}*", es: "sondas? lineal(?:es)?" }
@@ -386,7 +386,7 @@
       name: { en: Pretraining, ru: Предобучение, es: Preentrenamiento }
       line:
         en: "The first, longest stage. A model reads a huge amount of text and predicts what’s next."
-        ru: "Первый и самый долгий этап. Модель читает тексты и предсказывает, что дальше."
+        ru: "Первый и самый долгий этап обучения, на котором модель угадывает продолжение."
         es: "La primera etapa y la más larga. El modelo lee textos y predice qué sigue."
       still: true
       match: { en: "pre-?training", ru: "предобучени\\p{L}+", es: "preentrenamiento" }
@@ -412,7 +412,7 @@
       name: { en: Cross-entropy, ru: Кросс-энтропия, es: Entropía cruzada }
       line:
         en: "How wrong a model was, by the chance it gave to the right answer."
-        ru: "Насколько ошиблась модель, по вероятности, которую она дала верному ответу."
+        ru: "Мера ошибки. Чем меньше вероятности досталось верному ответу, тем она больше."
         es: "Cuánto se equivocó un modelo, por la probabilidad que dio a lo correcto."
       still: true
       match: { en: "cross-entropy", ru: "кросс-энтропи\\p{L}+", es: "entropía cruzada" }
@@ -436,7 +436,7 @@
       also: backprop
       line:
         en: "Finds how each weight should change, going from the error back to the start."
-        ru: "Находит поправку для каждого веса, двигаясь от ошибки назад к началу сети."
+        ru: "Выясняет, насколько каждый вес виноват в ошибке, двигаясь от ответа к началу."
         es: "Halla la corrección de cada peso yendo del error hacia el comienzo de la red."
       still: true
       match: { en: "backpropagation", ru: "обратн\\p{L}+ распространени\\p{L}+(?: ошибки)?", es: "retropropagación" }
@@ -454,7 +454,7 @@
       also: "weight decay, decoupled weight decay"
       line:
         en: "Adam that also makes every weight a little smaller at each step."
-        ru: "Adam, который вдобавок на каждом шаге немного уменьшает все веса."
+        ru: "Adam, который на каждом шаге ещё и уменьшает все веса на одну и ту же долю."
         es: "Adam que además reduce un poco todos los pesos en cada paso."
       still: true
       match: { en: "AdamW", ru: "AdamW", es: "AdamW" }
@@ -463,7 +463,7 @@
       also: "Muon optimizer, оптимизатор Muon, MuonClip"
       line:
         en: "An optimizer that makes the update equally strong in all directions."
-        ru: "Оптимизатор, который делает обновление одинаково сильным по всем направлениям."
+        ru: "Оптимизатор, который выравнивает силу поправки к весам по всем направлениям."
         es: "Un optimizador que da la misma fuerza a la actualización en todas las direcciones."
       match: { en: "Muon", ru: "Muon", es: "Muon" }
     - id: learning-rate
@@ -485,7 +485,7 @@
       still: true
       match: { en: "warm-?up", ru: "разогрев\\p{L}*", es: "calentamiento" }
     - id: gradient-clipping
-      name: { en: Gradient clipping, ru: Обрезка градиента, es: Recorte de gradiente }
+      name: { en: Gradient clipping, ru: Ограничение градиента, es: Recorte de gradiente }
       also: "clip_grad_norm, exploding gradients"
       line:
         en: "Shortens a training step that has come out too large."
@@ -498,7 +498,7 @@
       also: "half precision, AMP"
       line:
         en: "Most of the arithmetic runs in 16 bits, the most sensitive part in 32."
-        ru: "Большая часть вычислений идёт в 16 битах, самая чувствительная в 32."
+        ru: "Обучение сети, где почти всё считают в 16 битах, а самое чувствительное в 32."
         es: "La mayor parte del cálculo usa 16 bits; la más delicada, 32."
       still: true
       match: { en: "mixed[- ]precision", ru: "смешанн\\p{L}+ точност\\p{L}+", es: "precisión mixta" }
@@ -539,7 +539,7 @@
       also: "supervised fine-tuning, instruction tuning, дообучение на инструкциях"
       line:
         en: "A language model is shown questions with good answers and learns to reply like that."
-        ru: "Языковой модели показывают вопросы с хорошими ответами, и она учится отвечать так же."
+        ru: "Модели показывают вопросы с хорошими ответами, и она учится отвечать так же."
         es: "Se muestran al modelo preguntas con buenas respuestas y aprende a contestar igual."
       still: true
       match: { en: "supervised fine-tuning|SFT", ru: "SFT|обучени\\p{L}+ на примерах ответов", es: "ajuste fino supervisado|SFT" }
@@ -548,7 +548,7 @@
       also: low-rank adaptation, PEFT
       line:
         en: Adapts a frozen matrix by adding the product of two thin ones.
-        ru: Дообучает модель, прибавляя к большой матрице произведение двух тонких.
+        ru: "Дообучает модель, прибавляя к большой матрице произведение двух узких."
         es: Ajusta un modelo sumando a una matriz grande el producto de dos estrechas.
       match: { en: "LoRA", ru: "LoRA", es: "LoRA" }
     - id: qlora
@@ -565,7 +565,7 @@
       also: PEFT, adapter modules, bottleneck adapter
       line:
         en: A small bottleneck layer trained inside a frozen model.
-        ru: Маленький слой с узким горлышком внутри замороженной модели.
+        ru: "Маленькая вставка в готовую модель. Учится только она, сама модель не меняется."
         es: Una capa pequeña, estrecha en el centro, dentro de un modelo congelado.
       match: { en: "adapters?", ru: "адаптер\\p{L}*", es: "adaptador(?:es)?" }
     - id: ia3
@@ -573,7 +573,7 @@
       also: IA3, PEFT
       line:
         en: "Teaches a model a new task by multiplying some of its inner numbers by trained factors."
-        ru: "Учит модель новой задаче, умножая часть её внутренних чисел на выученные множители."
+        ru: "Учит модель новой задаче, умножая часть её внутренних чисел на множители."
         es: "Enseña una tarea nueva multiplicando números internos del modelo por factores."
       still: true
       match: { en: "\\(IA\\)³|IA3", ru: "\\(IA\\)³|IA3", es: "\\(IA\\)³|IA3" }
@@ -591,7 +591,7 @@
       also: SVD
       line:
         en: "Takes a table of numbers apart into simple ones, from the most important to the least."
-        ru: "Раскладывает таблицу чисел на простые таблицы, от самой важной к наименее важной."
+        ru: "Раскладывает таблицу чисел на сумму простых, от самой важной к наименее важной."
         es: "Separa una tabla de números en tablas simples, de la más importante a la menos."
       still: true
       match: { en: "singular value decomposition|SVD", ru: "сингулярн\\p{L}+ разложени\\p{L}+|SVD", es: "descomposición en valores singulares|SVD" }
@@ -630,7 +630,7 @@
       also: "test-time scaling, inference-time compute, best-of-n"
       line:
         en: "A question gets more attempts, and the same model gets better."
-        ru: "На вопрос дают больше попыток, и та же модель отвечает лучше."
+        ru: "Та же модель отвечает лучше, если дать ей больше времени или попыток."
         es: "La pregunta recibe más intentos, y el mismo modelo responde mejor."
       match: { en: "(?:test|inference)-time compute", ru: "test-time compute", es: "cómputo en inferencia|test-time compute" }
     - id: self-consistency
@@ -656,7 +656,7 @@
       also: reinforcement learning from human feedback
       line:
         en: People pick the better of two answers, and the model learns their taste.
-        ru: Люди выбирают лучший из двух ответов, и модель перенимает их вкус.
+        ru: "Люди выбирают лучший из двух ответов, и модель перенимает их вкус."
         es: La gente elige la mejor de dos respuestas y el modelo aprende su gusto.
       match: { en: "RLHF", ru: "RLHF", es: "RLHF" }
     - id: ppo
@@ -682,7 +682,7 @@
       also: "group relative policy optimization, DAPO, GSPO"
       line:
         en: Several attempts at one problem are graded against each other.
-        ru: Несколько попыток решить одну задачу оценивают друг относительно друга.
+        ru: "Несколько попыток решить одну задачу оценивают друг относительно друга."
         es: Varios intentos de un mismo problema se califican unos contra otros.
       match: { en: "GRPO", ru: "GRPO", es: "GRPO" }
     - id: rlvr
@@ -699,7 +699,7 @@
       also: "specification gaming, Goodhart’s law"
       line:
         en: "A model gets a high score without doing what people wanted from it."
-        ru: "Модель получает высокую оценку, не сделав того, что от неё хотели."
+        ru: "Модель получает высокую оценку, не сделав того, чего от неё хотели."
         es: "Un modelo obtiene una nota alta sin hacer lo que se quería de él."
       still: true
       match: { en: "reward hacking", ru: "взлом\\p{L}* награды|reward hacking", es: "trampas? a la recompensa|reward hacking" }
@@ -728,7 +728,7 @@
       name: { en: Beam search, ru: Лучевой поиск, es: Búsqueda en haz }
       line:
         en: Carries several unfinished translations forward and picks the likeliest.
-        ru: Ведёт сразу несколько начатых переводов и выбирает самый вероятный.
+        ru: "Ведёт сразу несколько начатых фраз и выбирает самую вероятную."
         es: Avanza con varias traducciones a medias y se queda con la más probable.
       match: { en: "beam search", ru: "лучев\\p{L}+ поиск\\p{L}*|beam search", es: "búsqueda (?:en|por) haz|beam search" }
     - id: nucleus-sampling
@@ -777,14 +777,14 @@
       also: key–value cache
       line:
         en: Keys and values kept while a model writes, so nothing is computed twice.
-        ru: Ключи и значения, которые модель бережёт, чтобы не считать их заново.
+        ru: "Записи о прочитанных словах, чтобы модель не считала их заново на каждом шаге."
         es: Claves y valores que el modelo guarda para no calcularlos dos veces.
       match: { en: "KV[- ]cache", ru: "KV-кэш\\p{L}*", es: "caché KV" }
     - id: speculative-decoding
       name: { en: Speculative decoding, ru: Спекулятивное декодирование, es: Decodificación especulativa }
       line:
         en: "A cheap draft of several tokens that a large model checks in one run."
-        ru: "Дешёвый черновик из нескольких токенов, который большая модель проверяет за один запуск."
+        ru: "Черновик пишут дёшево, а большая модель проверяет его за один запуск."
         es: "Un borrador barato de varios tokens que el modelo grande revisa en una ejecución."
       still: true
       match: { en: "speculative (?:decoding|sampling)", ru: "спекулятивн\\p{L}+ декодировани\\p{L}+", es: "decodificación especulativa" }
@@ -797,7 +797,7 @@
       also: int8, 4-bit
       line:
         en: "Weights are stored in fewer bits, so a model takes less memory."
-        ru: "Веса хранят в меньшем числе битов, и модель занимает меньше памяти."
+        ru: "Веса модели округляют, чтобы она занимала меньше памяти."
         es: "Los pesos se guardan con menos bits, y el modelo ocupa menos memoria."
       still: true
       match: { en: "quanti[sz]ation|quanti[sz]ed", ru: "квантовани\\p{L}+", es: "cuantización" }
@@ -832,7 +832,7 @@
       also: "FP4, MXFP4, E2M1"
       line:
         en: "Four bits per number and a common scale for every sixteen numbers."
-        ru: "Четыре бита на число и общий масштаб на каждые шестнадцать чисел."
+        ru: "Формат чисел от NVIDIA, четыре бита на каждое и общий масштаб на шестнадцать."
         es: "Cuatro bits por número y una escala común para cada dieciséis números."
       still: true
       match: { en: "NVFP4", ru: "NVFP4", es: "NVFP4" }
@@ -841,7 +841,7 @@
       also: "post-training quantization, PTQ"
       line:
         en: "Rounds the weights in turn and corrects the rest to make up for the error."
-        ru: "Округляет веса по очереди и поправляет остальные, чтобы возместить ошибку."
+        ru: "Способ сжать модель. Ошибку одного веса возмещают те, что ещё не округлены."
         es: "Redondea los pesos por turno y corrige los demás para compensar el error."
       still: true
       match: { en: "GPTQ", ru: "GPTQ", es: "GPTQ" }
@@ -850,7 +850,7 @@
       also: activation-aware weight quantization
       line:
         en: "Finds the few weights that affect the answer most and rounds them with care."
-        ru: "Находит немногие веса, от которых ответ зависит сильнее всего, и бережёт их."
+        ru: "Способ сжать модель, который бережёт самые важные для ответа веса."
         es: "Encuentra los pocos pesos que más influyen en la respuesta y los cuida."
       still: true
       match: { en: "AWQ", ru: "AWQ", es: "AWQ" }
@@ -876,7 +876,7 @@
       also: continuous batching
       line:
         en: "A new request takes a free place at once, without waiting for the others."
-        ru: "Новый запрос сразу занимает свободное место, не дожидаясь остальных."
+        ru: "Модель отвечает многим сразу, и новый запрос тут же занимает свободное место."
         es: "Una petición nueva ocupa enseguida un lugar libre, sin esperar a las demás."
       still: true
       match: { en: "continuous batching", ru: "непрерывн\\p{L}+ батчинг\\p{L}*", es: "lotes continuos" }
@@ -885,7 +885,7 @@
       also: paged attention
       line:
         en: "A model’s memory of a text is given out in small pages as the text grows."
-        ru: "Память о тексте выдают модели маленькими страницами, пока текст растёт."
+        ru: "Память под текст выдают модели маленькими страницами, пока он растёт."
         es: "La memoria de cada texto se reparte en páginas pequeñas a medida que crece."
       still: true
       match: { en: "PagedAttention|paged attention", ru: "PagedAttention", es: "PagedAttention" }
@@ -894,7 +894,7 @@
       also: "TTFT, TPOT, inter-token latency, tokens per second"
       line:
         en: "How long a person waits for the first word of an answer."
-        ru: "Сколько человек ждёт первого слова ответа."
+        ru: "Сколько проходит от отправки запроса до первого слова ответа."
         es: "Cuánto espera una persona la primera palabra de la respuesta."
       still: true
       match: { en: "time to first token|TTFT", ru: "врем\\p{L}+ до первого токена|TTFT", es: "tiempo hasta el primer token|TTFT" }
@@ -993,7 +993,7 @@
       also: "constrained decoding, JSON mode, JSON schema, grammar"
       line:
         en: Tokens that would break the format are forbidden at every step.
-        ru: "На каждом шаге запрещены токены, которые сломали бы формат."
+        ru: "Ответ в заданном формате: всё, что его сломало бы, модели писать запрещено."
         es: En cada paso quedan prohibidos los tokens que romperían el formato.
       match: { en: "structured outputs?|constrained decoding", ru: "структурированн\\p{L}+ вывод\\p{L}*", es: "salidas? estructuradas?" }
     - id: context-engineering
@@ -1065,7 +1065,7 @@
       also: vector search
       line:
         en: "Finds the nearest vectors without checking every one of them."
-        ru: "Находит ближайшие векторы, не проверяя все подряд."
+        ru: "Раскладывает векторы заранее, чтобы ближайшие находились без полной проверки."
         es: "Halla los vectores más cercanos sin revisarlos todos."
       still: true
       match: { en: "vector index(?:es)?", ru: "векторн\\p{L}+ индекс\\p{L}*", es: "índices? vectorial(?:es)?" }
@@ -1128,7 +1128,7 @@
       also: "sigmoid loss, SigLIP 2"
       line:
         en: "Like CLIP, but it judges each pair of picture and text separately."
-        ru: "Как CLIP, но о каждой паре из картинки и текста судит отдельно."
+        ru: "Сравнивает картинки с текстами, как CLIP, но о каждой паре судит отдельно."
         es: "Como CLIP, pero juzga por separado cada par de imagen y texto."
       still: true
       match: { en: "SigLIP(?: 2)?", ru: "SigLIP(?: 2)?", es: "SigLIP(?: 2)?" }
@@ -1162,7 +1162,7 @@
       also: "Stable Diffusion, VAE"
       line:
         en: "Makes a picture from noise in a small compressed copy and unpacks it at the end."
-        ru: "Делает картинку из шума в маленькой сжатой копии и распаковывает её в конце."
+        ru: "Делает из шума сжатую запись картинки и в конце распаковывает её."
         es: "Crea la imagen en una copia comprimida y la descomprime al final."
       still: true
       match: { en: "latent diffusion", ru: "латентн\\p{L}+ диффузи\\p{L}+", es: "difusión latente" }
@@ -1171,7 +1171,7 @@
       also: "rectified flow, сопоставление потоков"
       line:
         en: "Learns in which direction to move noise so that it becomes a picture."
-        ru: "Учится, в какую сторону двигать шум, чтобы он стал картинкой."
+        ru: "Учит сеть показывать, в какую сторону двигать шум, чтобы он стал картинкой."
         es: "Aprende hacia dónde mover el ruido para que se vuelva una imagen."
       still: true
       match: { en: "flow matching", ru: "flow matching", es: "flow matching" }
@@ -1198,7 +1198,7 @@
       also: log-mel
       line:
         en: "A picture of sound, with time across and pitch upwards."
-        ru: "Картинка звука, где время идёт вправо, а высота вверх."
+        ru: "Картинка звука, где время идёт вправо, а высота тона вверх."
         es: "Una imagen del sonido, con el tiempo a lo ancho y el tono hacia arriba."
       still: true
       match: { en: "mel spectrograms?", ru: "мел-спектрограмм\\p{L}*", es: "espectrogramas? mel" }
@@ -1210,7 +1210,7 @@
       name: { en: Perplexity, ru: Перплексия, es: Perplejidad }
       line:
         en: "Shows how hard it is for a model to guess the next token."
-        ru: "Показывает, насколько трудно модели угадать следующий токен."
+        ru: "Показывает, насколько трудно модели угадать следующее слово текста."
         es: "Muestra cuánto le cuesta a un modelo adivinar el token siguiente."
       match: { en: "perplexity", ru: "перплекси\\p{L}+", es: "perplejidad" }
     - id: bleu
@@ -1239,11 +1239,11 @@
       still: true
       match: { en: "COMET", ru: "COMET", es: "COMET" }
     - id: word-error-rate
-      name: { en: Word error rate, ru: Доля ошибок в словах, es: Tasa de error por palabra }
+      name: { en: Word error rate, ru: Доля ошибочных слов, es: Tasa de error por palabra }
       also: WER
       line:
         en: "The share of words that a speech recognition program got wrong."
-        ru: "Доля слов, в которых ошиблась программа распознавания речи."
+        ru: "Сколько ошибок делает программа распознавания речи на каждые сто слов."
         es: "La proporción de palabras que falló un programa de reconocimiento del habla."
       still: true
       match: { en: "word error rate|WER", ru: "WER|дол\\p{L}+ ошибочных слов", es: "WER|tasa de error de palabras" }
@@ -1261,7 +1261,7 @@
       also: "F1-score, precision"
       line:
         en: "One number that is high only when little is missed and few marks are wrong."
-        ru: "Одно число, которое велико, только если мало пропущено и мало лишнего."
+        ru: "Одна оценка вместо двух. Высока, только если мало и пропусков, и лишнего."
         es: "Un número que es alto solo si falta poco y sobra poco."
       still: true
       match: { en: "F1", ru: "F1", es: "F1" }
@@ -1295,7 +1295,7 @@
       name: { en: Noise ceiling, ru: Потолок шума, es: Techo de ruido }
       line:
         en: "The best result that noisy data allow any model to reach."
-        ru: "Лучший результат, которого на шумных данных может достичь любая модель."
+        ru: "Лучший результат, который на шумных данных возможен даже у идеальной модели."
         es: "El mejor resultado que los datos ruidosos permiten a cualquier modelo."
       still: true
       match: { en: "noise ceiling", ru: "поток\\p{L}+ шума", es: "techo de ruido" }
@@ -1303,7 +1303,7 @@
       name: { en: Brier score, ru: Оценка Брайера, es: Puntuación de Brier }
       line:
         en: "The square of the error in a forecast. A perfect forecast gets zero."
-        ru: "Квадрат ошибки в прогнозе. У безошибочного прогноза он равен нулю."
+        ru: "Мера точности прогнозов в процентах. У безошибочных ноль, больше значит хуже."
         es: "El cuadrado del error de un pronóstico. Un pronóstico perfecto obtiene cero."
       match: { en: "Brier scores?", ru: "(?:оценк|мер)\\p{L}+ Брайера", es: "(?:puntuación|puntaje) de Brier" }
 - id: algebra
@@ -1341,7 +1341,7 @@
       also: "scalar product, inner product, producto punto"
       line:
         en: "One number that shows how well two vectors agree."
-        ru: "Одно число, которое показывает, насколько два вектора согласны."
+        ru: "Одно число, которое показывает, насколько два вектора подходят друг другу."
         es: "Un número que muestra cuánto coinciden dos vectores."
       still: true
       match: { en: "\\bdot products?\\b", ru: "скалярн\\p{L}+ произведени\\p{L}+", es: "productos? escalar(?:es)?" }
@@ -1350,7 +1350,7 @@
       also: "matmul"
       line:
         en: "Makes a new table out of two, row by column."
-        ru: "Делает из двух таблиц третью, строка на столбец."
+        ru: "Делает из двух таблиц третью, умножая строки первой на столбцы второй."
         es: "Forma una tabla nueva a partir de dos, fila por columna."
       still: true
       match: { en: "matrix multiplications?", ru: "(?:умножени\\p{L}+|перемножени\\p{L}+) матриц", es: "multiplicaci(?:ón|ones) de matrices" }
@@ -1524,7 +1524,7 @@
       also: "heavy ball, Nesterov"
       line:
         en: "Each step of training keeps a part of the previous one."
-        ru: "Каждый шаг обучения сохраняет часть предыдущего."
+        ru: "Приём, при котором каждый шаг обучения сохраняет часть предыдущего."
         es: "Cada paso del entrenamiento conserva una parte del anterior."
       still: true
       match: { en: "\\bmomentum\\b", ru: "(?:накоплени\\p{L}+|метод\\p{L}*|добавк\\p{L}+) импульса", es: "\\b(?:con|del|el) momento\\b(?= (?:de Nesterov|clásico))" }
@@ -1599,7 +1599,7 @@
       also: "given that"
       line:
         en: "The chance of an event when something else is already known."
-        ru: "Вероятность события, когда что-то ещё уже известно."
+        ru: "Вероятность события, если какой-то факт уже известен."
         es: "La probabilidad de un suceso cuando ya se sabe algo más."
       still: true
       match: { en: "\\bconditional probabilit(?:y|ies)\\b", ru: "условн\\p{L}+ вероятност\\p{L}+", es: "\\bprobabilidad(?:es)? condicional(?:es)?\\b" }
@@ -1653,7 +1653,7 @@
       also: "gambler’s fallacy"
       line:
         en: "The more trials, the closer their mean to the expected value."
-        ru: "Чем больше испытаний, тем ближе среднее к ожиданию."
+        ru: "Чем больше случайных испытаний, тем устойчивее их среднее."
         es: "Cuantas más pruebas, más cerca está la media del valor esperado."
       still: true
       match: { en: "\\blaw of large numbers\\b", ru: "закон\\p{L}* больших чисел", es: "\\bley de los grandes números\\b" }
@@ -1662,7 +1662,7 @@
       also: "CLT"
       line:
         en: "Means of large samples form a bell curve, whatever the data."
-        ru: "Средние больших выборок образуют колокол, какими бы ни были данные."
+        ru: "Средние больших выборок образуют колокол, даже если данные на него не похожи."
         es: "Las medias de muestras grandes forman una campana, sean como sean los datos."
       still: true
       match: { en: "\\bcentral limit theorem\\b", ru: "центральн\\p{L}+ предельн\\p{L}+ теорем\\p{L}+", es: "\\bteorema del límite central\\b" }
@@ -1680,7 +1680,7 @@
       also: "Shannon, bits"
       line:
         en: "How uncertain an answer is, counted in yes-or-no questions."
-        ru: "Насколько неизвестен ответ, если считать в вопросах «да или нет»."
+        ru: "Насколько трудно угадать ответ, если считать в вопросах «да или нет»."
         es: "Cuánta incertidumbre tiene una respuesta, en preguntas de sí o no."
       still: true
       match: { en: "(?<![-\\w])entropy\\b", ru: "(?<![-\\p{L}])энтропи(?:я|и|ю|ей)\\b", es: "\\bentropía\\b(?! cruzada)" }
@@ -1816,7 +1816,7 @@
       also: place cells
       line:
         en: "Nerve cells that mark evenly spaced points of a room and so show where you are."
-        ru: "Нервные клетки, которые отмечают равноудалённые точки комнаты и помогают понять, где ты."
+        ru: "Нервные клетки, которые размечают пространство и помогают понять, где мы."
         es: "Células nerviosas que marcan puntos equidistantes y ayudan a saber dónde se está."
       still: true
       match: { en: "grid cells?", ru: "клет\\p{L}+ решётки", es: "células de rejilla" }
@@ -1825,7 +1825,7 @@
       also: what pathway
       line:
         en: "The path in the brain along which we recognise what we see."
-        ru: "Путь в мозге, на котором мы узнаём, что видим."
+        ru: "Цепочка областей мозга, которая распознаёт, что мы видим."
         es: "El camino del cerebro por el que reconocemos lo que vemos."
       still: true
       match: { en: "ventral stream", ru: "вентральн\\p{L}+ пут\\p{L}+", es: "v[íi]a ventral" }
@@ -2005,7 +2005,7 @@
       also: "spike-timing-dependent plasticity"
       line:
         en: "A signal just before the answer strengthens a contact."
-        ru: "Сигнал прямо перед ответом клетки усиливает контакт."
+        ru: "Сигнал перед ответом клетки усиливает контакт, а сразу после ответа ослабляет."
         es: "Una señal justo antes de la respuesta refuerza el contacto."
       still: true
       match: { en: "\\bspike[- ]timing[- ]dependent plasticity\\b|\\bSTDP\\b", ru: "(?<!\\p{L})STDP(?!\\p{L})", es: "\\bSTDP\\b" }
@@ -2311,7 +2311,7 @@
       also: "слепое зрение, Weiskrantz"
       line:
         en: "Answering about what you say you can’t see."
-        ru: "Способность отвечать о том, чего, по своим словам, не видишь."
+        ru: "Способность угадывать то, чего человек, по его словам, не видит."
         es: "Responder sobre algo que uno dice que no ve."
       still: true
       match: { en: "\\bblindsight\\b", ru: "слепозрени\\p{L}+|слеп\\p{L}+ зрени\\p{L}+", es: "\\bvisión ciega\\b" }
@@ -2320,7 +2320,7 @@
       also: "Broca, Wernicke, Брока, Вернике, stroke, инсульт"
       line:
         en: "The loss of language after damage to the brain."
-        ru: "Потеря языка после повреждения мозга."
+        ru: "Потеря способности пользоваться языком после повреждения мозга."
         es: "La pérdida del lenguaje tras un daño en el cerebro."
       still: true
       match: { en: "\\baphasia\\b", ru: "афази\\p{L}+", es: "\\bafasias?\\b" }
@@ -2347,7 +2347,7 @@
       also: "Sally and Anne, false belief, теория разума"
       line:
         en: "Understanding that others think and know something different."
-        ru: "Понимание того, что другой думает и знает иначе."
+        ru: "Понимание того, что у другого человека свои мысли и знания."
         es: "Entender que los demás pueden pensar y saber cosas distintas."
       still: true
       match: { en: "\\btheory of mind\\b", ru: "модел\\p{L}+ психического|теори\\p{L}+ разума", es: "\\bteoría de la mente\\b" }
@@ -2359,7 +2359,7 @@
       also: PSSH
       line:
         en: Newell and Simon’s claim that intelligence is the handling of symbols.
-        ru: Гипотеза Ньюэлла и Саймона, по которой разум — это работа с символами.
+        ru: "Гипотеза Ньюэлла и Саймона, по которой разум — это работа с символами."
         es: La tesis de Newell y Simon de que la inteligencia es manejo de símbolos.
       match: { en: "physical symbol systems?", ru: "физическ\\p{L}+ символьн\\p{L}+ систем\\p{L}+", es: "sistemas? físicos? de símbolos" }
     - id: chinese-room
@@ -2367,7 +2367,7 @@
       also: Searle
       line:
         en: A man with a rule book answers in Chinese and understands none of it.
-        ru: Человек с книгой правил отвечает по-китайски и ни слова не понимает.
+        ru: "Человек с книгой правил отвечает по-китайски и ни слова не понимает."
         es: Un hombre con un manual contesta en chino sin entender ni una palabra.
       match: { en: "Chinese room", ru: "китайск\\p{L}+ комнат\\p{L}+", es: "habitación china" }
     - id: symbol-grounding
@@ -2392,7 +2392,7 @@
       name: { en: Marr’s three levels, ru: Три уровня Марра, es: Los tres niveles de Marr }
       line:
         en: "Three questions about any mind, what it computes, how, and what it is made of."
-        ru: "Три вопроса к любому разуму, что он вычисляет, как и из чего сделан."
+        ru: "Три вопроса к любому разуму: что он вычисляет, как и из чего сделан."
         es: "Tres preguntas sobre cualquier mente, qué calcula, cómo y de qué está hecha."
       still: true
       match: { en: "Marr[’\\']s (?:three )?levels", ru: "(?:тр\\p{L}+ )?уровн\\p{L}+ Марра", es: "(?:tres )?niveles de Marr" }
@@ -2444,7 +2444,7 @@
       also: "surprisal, self-information"
       line:
         en: "How unexpected an event is, as a number of bits."
-        ru: "Насколько событие неожиданно, числом в битах."
+        ru: "Число в битах, которое показывает, насколько событие неожиданно."
         es: "Lo inesperado que es un suceso, como un número de bits."
       still: true
       match: { en: "surprisal", ru: "неожиданност\\p{L}+ в битах|собственн\\p{L}+ информаци\\p{L}+", es: "sorpresa en bits|autoinformación" }
@@ -2452,7 +2452,7 @@
       name: { en: Markov blanket, ru: Марковское одеяло, es: Manta de Markov }
       line:
         en: "What is enough to know about a thing so that all the rest adds nothing."
-        ru: "То, что достаточно знать, чтобы всё остальное ничего не добавляло."
+        ru: "Набор величин, который достаточно знать, чтобы обо всём остальном забыть."
         es: "Lo que basta saber para que todo lo demás no añada nada."
       still: true
       match: { en: "Markov blankets?", ru: "марковск\\p{L}+ одеял\\p{L}+", es: "mantas? de Markov" }
@@ -2460,7 +2460,7 @@
       name: { en: Active inference, ru: Активный вывод, es: Inferencia activa }
       line:
         en: "We act so that what we expect comes true."
-        ru: "Мы действуем так, чтобы наши ожидания сбылись."
+        ru: "Идея, что мы действуем, чтобы сбылись наши ожидания."
         es: "Actuamos para que se cumpla lo que esperamos."
       still: true
       match: { en: "active inference", ru: "активн\\p{L}+ вывод\\p{L}*", es: "inferencia activa" }
@@ -2489,7 +2489,7 @@
       also: Chalmers
       line:
         en: Why all this work of the brain is felt from the inside at all.
-        ru: Почему вся эта работа мозга вообще ощущается изнутри.
+        ru: "Вопрос, почему работа мозга вообще как-то ощущается изнутри."
         es: Por qué todo ese trabajo del cerebro se siente por dentro.
       match: { en: "hard problem(?: of consciousness)?", ru: "трудн\\p{L}+ проблем\\p{L}+(?: сознания)?", es: "problema difícil(?: de la conciencia)?" }
     - id: qualia
@@ -2540,7 +2540,7 @@
       also: Block
       line:
         en: "A billion people with radios do the work of one brain. Does it feel anything?"
-        ru: "Миллиард людей с рациями выполняет работу одного мозга. Чувствует ли он что-нибудь?"
+        ru: "Миллиард людей с рациями работает как один мозг. Чувствует ли толпа что-нибудь?"
         es: "Mil millones de personas con radios hacen el trabajo de un cerebro. ¿Siente algo?"
       still: true
       match: { en: "China brain", ru: "китайск\\p{L}+ мозг\\p{L}*", es: "cerebro de China" }
@@ -2557,7 +2557,7 @@
       name: { en: Functionalism, ru: Функционализм, es: Funcionalismo }
       line:
         en: "The view that a mind is defined by what it does, whatever it is made of."
-        ru: "Взгляд, по которому ум определяется тем, что он делает, из чего бы ни был сделан."
+        ru: "Взгляд, по которому ум определяется своей работой, из чего бы он ни был сделан."
         es: "La idea de que la mente se define por lo que hace, esté hecha de lo que esté hecha."
       still: true
       match: { en: "functionalis[mt]s?", ru: "функционали(?:зм|ст)\\p{L}*", es: "funcionalis(?:mo|tas?)" }
@@ -2600,7 +2600,7 @@
       also: IIT
       line:
         en: "The theory that links consciousness with how far a system acts as one whole."
-        ru: "Теория, которая связывает сознание с тем, насколько система действует как одно целое."
+        ru: "Теория, по которой сознание есть там, где части действуют как одно целое."
         es: "La teoría que relaciona la conciencia con cuánto actúa un sistema como un todo."
       still: true
       match: { en: "integrated information(?: theory)?", ru: "теори\\p{L}+ интегрированной информации", es: "teoría de la información integrada" }
@@ -2609,7 +2609,7 @@
       also: cognitive motor dissociation
       line:
         en: "A patient doesn’t respond, but brain recordings show that they understand."
-        ru: "Пациент ни на что не отвечает, но записи мозга показывают, что он понимает."
+        ru: "Пациент ни на что не отвечает, но по активности мозга видно, что он понимает."
         es: "El paciente no responde, pero los registros del cerebro muestran que entiende."
       still: true
       match: { en: "covert consciousness", ru: "скрыт\\p{L}+ сознани\\p{L}+", es: "conciencia oculta" }
@@ -2654,7 +2654,7 @@
       name: { en: Stag hunt, ru: Охота на оленя, es: Caza del ciervo }
       line:
         en: "A game in which working together pays most, but only if you trust the others."
-        ru: "Игра, в которой вместе выгоднее всего, но только если доверять другим."
+        ru: "Игра, в которой выгоднее всего действовать вместе, если другие не подведут."
         es: "Un juego en el que lo mejor es actuar juntos, pero solo si se confía en los demás."
       still: true
       match: { en: "stag hunt", ru: "охот\\p{L}+ на оленя", es: "caza del ciervo" }
@@ -2689,7 +2689,7 @@
       also: favorite-longshot bias
       line:
         en: "Bettors pay too much for unlikely winners and too little for favourites."
-        ru: "За маловероятных победителей игроки платят слишком много, за фаворитов — слишком мало."
+        ru: "За маловероятных победителей игроки переплачивают, а фаворитов недооценивают."
         es: "Los apostadores pagan de más por los ganadores improbables y de menos por los favoritos."
       still: true
       match: { en: "favou?rite[–-]longshot bias|longshot bias", ru: "переоценк\\p{L}+ аутсайдеров", es: "sesgo favorito-longshot" }
