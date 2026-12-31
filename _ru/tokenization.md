@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/tokenization/
 title: "Пишем токенизатор BPE на Python"
 date: 2025-02-14 15:00:00
 last_updated: 2026-10-31
-description: "Шаг за шагом пишем BPE на Python, обучаем его на английских и русских предложениях из Tatoeba и сравниваем с готовым токенизатором Hugging Face"
+description: "Прежде чем читать текст, модель делит его на токены, то есть слова и части слов. Делаем это сами на русских и английских фразах и сравниваем с готовым решением"
 tags: [tokenization, bpe, algorithms, nlp]
 categories: machine-learning
 featured: false

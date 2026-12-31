@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-01-bert/
 title: "BERT с нуля и зачем ему понадобилась маска"
 date: 2026-02-27 10:00:00
 last_updated: 2026-11-02
-description: "Пишем BERT на PyTorch, загружаем веса Google и выясняем, что он знает и куда смотрят его головы. А потом ищем с ним персональные данные в документах"
+description: "BERT учили угадывать закрытые слова, и с ним поиск Google стал лучше понимать запросы. Собираем его на PyTorch и ищем с ним персональные данные в документах"
 tags: [transformer-architectures, bert, nlp, transformer, pytorch, ner]
 categories: machine-learning
 thumbnail: /assets/posts/arch/01/ru/cover.png
@@ -1393,6 +1393,6 @@ Date: [DATE]
 10. {:#ref-10} Gretel (2024). [Synthetic PII finance multilingual](https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual). Набор данных на Hugging Face, лицензия Apache 2.0. <a class="ref-back" href="#cite-10" aria-label="Вернуться к тексту">&#8617;</a>
 {: .tfs-refs}
 
-<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-02-modernbert/">Урок 2. Как взрослел BERT от RoBERTa до ModernBERT →</a></p>
+<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-02-modernbert/">Урок 2. Как менялся BERT от RoBERTa до ModernBERT →</a></p>
 
 {% endraw %}

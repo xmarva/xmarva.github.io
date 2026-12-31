@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-10-mamba/
 title: "Как Mamba обходится без внимания"
 date: 2026-10-19 19:00:00
 last_updated: 2026-11-10
-description: "Mamba на PyTorch с нуля и с настоящими весами. Что помнит состояние постоянного размера, чем оно лучше KV-кэша, что забывает и зачем нужны гибриды"
+description: "Сколько бы текста ни прочла Mamba, её память остаётся одного размера. Это дёшево, но часть прочитанного теряется, и мы проверяем, какая"
 tags: [transformer-architectures, mamba, state-space-models, ssm, selective-scan, mamba-2, hybrids, llm]
 categories: machine-learning
 thumbnail: /assets/posts/arch/10/ru/cover.png

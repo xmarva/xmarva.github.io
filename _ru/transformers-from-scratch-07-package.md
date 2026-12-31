@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-07-package/
 title: "Как превратить ноутбук в пакет Python"
 date: 2025-11-04 16:00:00
 last_updated: 2026-11-02
-description: "Собираем из модели в ноутбуке пакет Python с командной строкой, тестами и CI, а в карточке пишем, чего она не умеет"
+description: "Из ноутбуков Jupyter, собранных на GitHub, без ошибок запустился только каждый четвёртый. Делаем пакет с тестами, который сможет установить кто угодно"
 tags: [transformers-from-scratch, python-packaging, pytest, github-actions, mlops]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/07/ru/cover.png

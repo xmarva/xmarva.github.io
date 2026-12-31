@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-03-search/
 title: "Семантический поиск от Sentence-BERT до ColBERT"
 date: 2026-04-08 12:00:00
 last_updated: 2026-11-02
-description: "Пишем с нуля BM25, Sentence-BERT, кросс-энкодер и ColBERT, сверяем с настоящими весами и складываем в поисковик по 58 000 статей о машинном обучении"
+description: "Обычный поиск ищет те же слова, семантический находит тексты, похожие по смыслу. Сравниваем их на 58 000 научных статей, и лучше всего они работают вместе"
 tags: [transformer-architectures, sentence-bert, colbert, embeddings, retrieval, search]
 categories: machine-learning
 thumbnail: /assets/posts/arch/03/ru/cover.png
@@ -1187,6 +1187,6 @@ ColBERT сравнивает токен с токеном уже на перво
 15. {:#ref-15} Ethayarajh, K. (2019). [How contextual are contextualized word representations? Comparing the geometry of BERT, ELMo, and GPT-2 embeddings](https://arxiv.org/abs/1909.00512). *EMNLP-IJCNLP 2019*.
 {: .tfs-refs}
 
-<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-02-modernbert/">← Урок 2. Как взрослел BERT от RoBERTa до ModernBERT</a> <a href="/blog/2026/transformer-architectures-04-gpt/">Урок 4. GPT-2 с нуля и маленький GPT-шахматист →</a></p>
+<p class="tfs-neighbours"><a href="/blog/2026/transformer-architectures-02-modernbert/">← Урок 2. Как менялся BERT от RoBERTa до ModernBERT</a> <a href="/blog/2026/transformer-architectures-04-gpt/">Урок 4. GPT-2 с нуля и маленький GPT-шахматист →</a></p>
 
 {% endraw %}

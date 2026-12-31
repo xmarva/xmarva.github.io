@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/minds-as-computers/
 title: "Компьютер ли наш разум?"
 date: 2025-04-01 15:00:00
 last_updated: 2026-11-02
-description: "Вычислительная теория разума от Мак-Каллока и Питтса до «Китайской комнаты» и то, что подбросили в старый спор языковые модели"
+description: "По вычислительной теории разум — это программа, которая работает на мозге. Доводы за и против, от «Китайской комнаты» до языковых моделей"
 seo_title: "Компьютер ли наш разум? Вычислительная теория разума"
 tags: [cognitive-science, philosophy-of-mind, symbolic-systems, language-of-thought]
 categories: [cognitive-science, philosophy]

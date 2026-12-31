@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/transformer-architectures-13-vlm/
 title: "Языковые модели учатся видеть, от LLaVA до Qwen2-VL"
 date: 2026-11-13 05:00:00
-description: "Как фотография превращается в токены. LLaVA-OneVision шаг за шагом, цена картинки в шести моделях, чеки и диаграммы в Qwen2-VL при скудном бюджете"
+description: "Чтобы языковая модель увидела фотографию, картинку превращают в сотни и тысячи токенов. Чем их больше, тем дороже ответ. Сколько нужно, чтобы прочесть чек?"
 tags: [transformer-architectures, vision-language-models, llava, qwen2-vl, multimodal, ocr, document-ai, computer-vision]
 categories: machine-learning
 thumbnail: /assets/posts/arch/13/ru/cover.png

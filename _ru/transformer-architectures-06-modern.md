@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-06-modern/
 title: "Современная LLM изнутри на примере Qwen3"
 date: 2026-08-06 15:00:00
 last_updated: 2026-11-08
-description: "Что Mistral, Gemma и Qwen изменили после Llama и зачем. Группы запросов, скользящее окно, QK-norm, Qwen3-0.6B с нуля и LoRA для голосовых команд"
+description: "После Llama языковые модели стали экономнее расходовать память и устойчивее обучаться. На маленькой Qwen3 видно, какие изменения для этого понадобились"
 tags: [transformer-architectures, qwen3, gqa, sliding-window-attention, qk-norm, lora, llm, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/06/ru/cover.png

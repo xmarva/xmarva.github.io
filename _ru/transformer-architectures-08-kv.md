@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-08-kv/
 title: "Во что обходится KV-кэш и как на нём экономит DeepSeek"
 date: 2026-09-10 17:00:00
 last_updated: 2026-11-08
-description: "Сколько памяти занимает один токен в KV-кэше десяти моделей и как эту цену сбивает латентное внимание (MLA). Код с нуля, MiniCPM3-4B и замеры на T4"
+description: "Пока модель отвечает, она хранит в памяти данные о каждом прочитанном токене. В длинном разговоре они могут весить больше самой модели, и DeepSeek их сжимает"
 tags: [transformer-architectures, kv-cache, mla, multi-head-latent-attention, deepseek, gqa, minicpm3, llm]
 categories: machine-learning
 thumbnail: /assets/posts/arch/08/ru/cover.png

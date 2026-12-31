@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/cognitive-science-01-fmri-encoding/
 title: "Как GPT-2 предсказывает активность мозга"
 date: 2026-12-23 09:01:00
-description: "Человек в томографе слушает рассказы, GPT-2 читает их же, и одно удаётся предсказать по другому. Модель кодирования фМРТ на Python, написанная с нуля"
+description: "Человек слушает рассказ в томографе, а GPT-2 читает тот же текст. По числам внутри модели удаётся предсказать, какие участки мозга отзовутся и насколько сильно"
 tags: [cognitive-science, fmri, encoding-models, neuroscience, gpt-2, language, ridge-regression, brain-decoding]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/01/ru/cover.png

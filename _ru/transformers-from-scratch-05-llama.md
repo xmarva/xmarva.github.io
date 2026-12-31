@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-05-llama/
 title: "Что Llama изменила в трансформере"
 date: 2025-09-01 14:00:00
 last_updated: 2026-11-02
-description: "Pre-norm, RMSNorm, SwiGLU и RoPE на PyTorch. Вносим их в переводчик по одному и смотрим, больше ли от них пользы, чем от простой смены случайного зерна"
+description: "В Llama заменили несколько деталей трансформера 2017 года. Ставим их в свой переводчик по одной и измеряем, стал ли он переводить лучше"
 tags: [transformers-from-scratch, llama, rope, transformer, pytorch]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/05/ru/cover.png

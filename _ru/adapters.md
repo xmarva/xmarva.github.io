@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/adapters/
 title: "Адаптеры, LoRA и другие способы сэкономить на дообучении"
 date: 2025-04-17 10:00:00
 last_updated: 2026-11-02
-description: "Как научить готовый трансформер новому делу, обучая доли процента его весов. Адаптеры, LoRA, BitFit, (IA)³ и Compacter на PyTorch, все на одной задаче"
+description: "Чтобы научить готовую модель новому делу, хватает пары процентов её параметров, а то и меньше. Сравниваю на одной задаче, какой способ точнее, а какой дешевле"
 tags: [machine-learning, transformers, peft, lora, adapters, fine-tuning]
 categories: machine-learning
 featured: false

@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/math-for-ml-02-matrix-multiplication/
 title: "Умножение матриц и einsum в трансформере"
 date: 2026-12-30 09:02:00
-description: "Почему компьютеру нет дела до рекорда AlphaEvolve, как читать произведение матриц, записать внимание через einsum и ускорить счёт в сто раз парой скобок"
+description: "Одни и те же матрицы можно перемножить в сто раз быстрее, если иначе расставить скобки. Почему так и как записать внимание трансформера через einsum"
 tags: [math-for-ml, linear-algebra, matrix-multiplication, einsum, attention, strassen, alphaevolve, qwen3, gpt-2]
 categories: machine-learning
 thumbnail: /assets/posts/math/02/ru/cover.png

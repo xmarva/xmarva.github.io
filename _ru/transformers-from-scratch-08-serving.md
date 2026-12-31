@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-08-serving/
 title: "Превращаем трансформер в сервис на FastAPI"
 date: 2025-11-21 17:00:00
 last_updated: 2026-11-02
-description: "Переводчик за HTTP API: KV-кэш, int8, который себя не окупил, динамический батчинг и проверка под нагрузкой, сверенная с теорией очередей"
+description: "Теперь переводчику можно прислать текст по сети и получить перевод. Измеряем, сколько приходится ждать, когда запросов много, и что ускоряет ответ"
 tags: [transformers-from-scratch, fastapi, inference, load-testing, queueing-theory]
 categories: [machine-learning, system-design]
 thumbnail: /assets/posts/tfs/08/ru/cover.png

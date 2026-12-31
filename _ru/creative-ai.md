@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/creative-ai/
 title: "Способен ли ИИ на творчество?"
 date: 2025-01-10 15:00:00
 last_updated: 2026-11-02
-description: "Откуда у человека берётся новая мысль, что из этого умеет машина и кто за неё отбирает. От хода 37 в го до тестов GPT-4"
+description: "Языковая модель легко придумывает новое, а отбирать из этого стоящее приходится другим. Как рождаются мысли у людей и у машин, от хода AlphaGo до тестов GPT-4"
 tags: [ai, neuroscience, creativity]
 categories: [cognitive-science, machine-learning]
 featured: true

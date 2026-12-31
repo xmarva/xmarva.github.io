@@ -2,9 +2,9 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/math-for-ml-03-eigenvectors-pca/
-title: "Собственные векторы, PCA и кольцо дней недели внутри языковой модели"
+title: "Собственные векторы и PCA на примере языковой модели"
 date: 2026-12-30 09:03:00
-description: "С какой стороны PCA смотрит на 768 чисел, почему красивые кривые выходят и из случайных данных и что ответит GPT-2, если повернуть её кольцо дней."
+description: "Языковая модель хранит каждое слово как список из сотен чисел. PCA помогает увидеть в них порядок, например, что дни недели внутри GPT-2 стоят по кругу"
 tags: [math-for-ml, linear-algebra, eigenvectors, pca, covariance, power-method, gpt-2, interpretability]
 categories: machine-learning
 thumbnail: /assets/posts/math/03/ru/cover.png

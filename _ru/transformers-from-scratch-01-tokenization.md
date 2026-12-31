@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-01-tokenization/
 title: "Токенизация и BPE с нуля"
 date: 2025-06-19 10:00:00
 last_updated: 2026-11-02
-description: "Что GPT-4o читает вместо ваших слов, почему русский текст стоит дороже английского и как своими руками написать BPE, который режет слова на токены"
+description: "Языковая модель получает вместо букв номера токенов, поэтому и ошибалась, считая r в слове strawberry. Сами пишем BPE, который делит текст на токены"
 tags: [transformers-from-scratch, tokenization, bpe, nlp, llm]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/01/ru/cover.png

@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-06-sweeps/
 title: "Подбираем гиперпараметры за час бесплатной видеокарты"
 date: 2025-09-19 15:00:00
 last_updated: 2026-11-02
-description: "Учёт запусков в Weights & Biases, случайный поиск и последовательный отсев, написанные с нуля, а под конец байесовская оптимизация в W&B Sweeps"
+description: "Настройки обучения приходится подбирать, а бесплатной видеокарты у нас всего час. Как перепробовать за это время побольше и не принять случайную удачу за успех"
 tags: [transformers-from-scratch, hyperparameter-tuning, wandb, pytorch, deep-learning]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/06/ru/cover.png

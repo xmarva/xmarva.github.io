@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-04-gpt/
 title: "GPT-2 с нуля и маленький GPT-шахматист"
 date: 2026-04-28 13:00:00
 last_updated: 2026-11-03
-description: "GPT-2 на PyTorch с весами OpenAI, KV-кэш, логит-линза и маленький GPT, который учится шахматам по чужим партиям с Lichess. Есть ли у него внутри доска?"
+description: "Маленькая GPT учится шахматам по записям партий, правил ей никто не объясняет. Проверяем, следит ли она за тем, что происходит на доске"
 tags: [transformer-architectures, gpt-2, gpt, chess, interpretability, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/04/ru/cover.png

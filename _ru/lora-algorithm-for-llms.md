@@ -5,7 +5,7 @@ permalink: /ru/blog/2024/lora-algorithm-for-llms/
 title: "Алгебра LoRA, или Почему хватает двух узких матриц"
 date: 2024-12-20 15:09:00
 last_updated: 2026-11-02
-description: "Почему LoRA работает, при чём тут ранг и теорема Эккарта–Янга и как множитель α/r прячет пользу высоких рангов. С выводом формул и опытами на BERT"
+description: "LoRA дообучает большую модель, меняя в десятки раз меньше чисел, чем обычно. Почему этого хватает, объясняет линейная алгебра, а я проверяю на BERT"
 tags: [nlp, llm, lora, linear-algebra, fine-tuning]
 categories: machine-learning
 featured: false
