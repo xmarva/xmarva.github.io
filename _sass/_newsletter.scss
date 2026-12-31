@@ -139,6 +139,35 @@
   }
 }
 
+// the band of the first page with a neuron drawn on it: the words and the field on the left, the cell on the right, cut by
+// the edge of the band as a picture is by its frame
+.newsletter-living {
+  position: relative;
+  grid-template-columns: minmax(0, 24.5rem);
+  align-content: center;
+  gap: 0.8rem;
+  min-height: 12rem;
+  overflow: hidden;
+
+  canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  > div {
+    position: relative;
+  }
+
+  .course-button {
+    transition: box-shadow 0.7s ease;
+
+    &.is-lit {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--global-theme-color) 22%, transparent);
+      transition-duration: 0.1s;
+    }
+  }
+}
+
 .newsletter-alone {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.6rem;
@@ -167,6 +196,13 @@
   .newsletter-slim {
     gap: 0.5rem;
     padding: 0.8rem 0.9rem 0.9rem;
+  }
+
+  // the cell lies between the words and the field
+  .newsletter-living {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8.1rem;
+    min-height: 0;
   }
 }
 
