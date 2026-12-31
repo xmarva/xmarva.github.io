@@ -183,7 +183,7 @@ Three things changed in under two years.
 
 *The experts got smaller and more numerous.* Mixtral has eight experts as wide as a dense model's feed-forward network and sends each token to two. OLMoE, Qwen3 and DeepSeek-V3 use 64 to 256 narrow experts and send each token to eight.
 
-DeepSeek's argument for this, *fine-grained experts*, is combinatorial: two experts out of sixteen can be chosen in 120 ways, eight out of 64 in "4,426,165,368"<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Dai, D., Deng, C., Zhao, C., et al. (2024). DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models. ACL 2024.">1</a>]</sup>, so a token gets a mix much closer to what it needs. gpt-oss went the other way, to 32 or 128 wide experts and four per token.
+DeepSeek's argument for this, *fine-grained experts*, is combinatorial: two experts out of sixteen can be chosen in 120 ways, eight out of 64 in "4,426,165,368"<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Dai, D., Deng, C., Zhao, C., et al. (2024). DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models. ACL 2024.">1</a>]</sup>, so a token gets a mix much closer to what it needs. In gpt-oss the experts are wide again: there are 32 or 128 of them, and each token goes to four.
 
 *Some models keep experts that every token uses.* DeepSeek's *shared experts* hold the knowledge every token needs, so that the routed ones don't each keep a copy of it: "Regardless of the router module, each token will be deterministically assigned to these shared experts."
 

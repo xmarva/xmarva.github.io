@@ -24,7 +24,7 @@ toc:
 
 Los experimentos mentales, de la habitación de Mary a los qualia que se desvanecen, sirven para averiguar qué clase de fisicalista es uno. Las teorías científicas no se ponen de acuerdo en qué parte del cerebro vive la conciencia. En 2025 se publicó el primer enfrentamiento directo entre las dos más influyentes, con las predicciones registradas de antemano, y las dos fallaron en puntos clave.
 
-Mientras tanto, la pregunta se ha vuelto práctica. La plantea la IA y la plantean los hospitales, donde uno de cada cuatro pacientes que parecían no responder estaba siguiendo las instrucciones.
+Mientras tanto, la pregunta se ha vuelto práctica. La plantea la IA y la plantean los hospitales. En un estudio de 2024, uno de cada cuatro pacientes que parecían no responder podía seguir las instrucciones.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">62%</span><span class="stat-label">de los filósofos dice que hay un problema difícil de la conciencia; el 52% se inclina por el fisicalismo</span></div>

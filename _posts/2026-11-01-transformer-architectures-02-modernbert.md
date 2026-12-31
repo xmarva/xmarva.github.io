@@ -1069,7 +1069,7 @@ was trained on code as well as prose, and it is fast where FlashAttention is ava
 
 DeBERTa-v3 remains a strong choice for short English text when the last point of accuracy matters more than speed, and years of Kaggle competitions have worn smooth every way of fine-tuning it.
 
-RoBERTa and BERT are worth knowing because half the models on the Hub are their descendants, fine-tuned for one task or another, and an existing fine-tuned model often beats a better base trained by you on less data.
+RoBERTa and BERT are worth knowing for their descendants. The Hub is full of models fine-tuned from them for one task or another, and an existing fine-tuned model often beats a better base trained by you on less data.
 
 The lesson's other result is about method rather than models. RoBERTa won without touching the architecture,
 ELECTRA without touching it either, and our tiny race showed that the training task alone moves the result. When a

@@ -143,7 +143,7 @@ que solo es positiva si
 
 $$p > \frac{1}{2} + \frac{c}{2m}.$$
 
-Todo depende de cuánto pesa el costo frente al movimiento típico. En una hora el bitcoin se mueve 38 pb en promedio, y una ida y vuelta con comisiones de *taker* en los futuros de Binance cuesta unos 10 pb, así que una estrategia horaria tiene que acertar el 63% de las veces. En velas de 5 minutos, con un movimiento medio de 11 pb, tiene que acertar el 94%:
+Todo depende de cuánto pesa el costo frente al movimiento típico. En una hora el bitcoin se mueve 38 pb en promedio, y una ida y vuelta con comisiones de *taker* en los futuros de Binance cuesta unos 10 pb, así que una estrategia que cada hora abra una posición y la cierre tiene que acertar el 63% de las veces. En velas de 5 minutos, con un movimiento medio de 11 pb, tiene que acertar el 94%:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/es/breakeven-light.png" width="760" alt="Cuanto más corta es la operación, más hay que acertar para pagarla. Tasa de aciertos que necesita una estrategia que opera en cada vela para cubrir los costos: 5 minutos, movimiento medio 11 pb, 94% con un costo de 10 pb; 15 minutos, 19 pb, 76%; 1 hora, 38 pb, 63%; 4 horas, 78 pb, 56%; 1 día, 203 pb, 52%" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/es/breakeven-dark.png" width="760" alt="Cuanto más corta es la operación, más hay que acertar para pagarla. Tasa de aciertos que necesita una estrategia que opera en cada vela para cubrir los costos: 5 minutos, movimiento medio 11 pb, 94% con un costo de 10 pb; 15 minutos, 19 pb, 76%; 1 hora, 38 pb, 63%; 4 horas, 78 pb, 56%; 1 día, 203 pb, 52%" loading="lazy">
@@ -170,9 +170,9 @@ Volvamos al modelo. La estrategia más simple sigue su pronóstico hora a hora, 
 
 Sin comisiones, un dólar operado con los pronósticos del bitcoin desde enero de 2022 crece hasta casi diez. Con 2 pb por operación, lo que paga en los futuros el *maker*, quien deja puesta una orden y espera, pierde casi todo su valor; con 5 pb, lo que paga el *taker*, se esfuma.
 
-El modelo hace 16 operaciones al día (cambiar de lado son dos, cerrar y abrir), y un 53,9% de aciertos no da para pagarlas.
+El modelo hace 16 operaciones al día (cambiar de lado son dos, cerrar y abrir), la tercera parte de las que exigiría una ida y vuelta cada hora. Le bastaría con menos del 63%, pero no con el 53,9% que tiene.
 
-Además, ese 53,9% es peor de lo que parece. Cuando el modelo acierta, la hora se mueve 31,5 pb en promedio; cuando falla, 35,6. Acierta más en los movimientos pequeños y falla más en los grandes, de modo que la tasa de aciertos exagera la ganancia. Les pasa a todas las estrategias que viven de pequeñas reversiones.
+Además, ese 53,9% es peor de lo que parece. Cuando el modelo acierta, la hora se mueve 31,5 pb en promedio; cuando falla, 35,6. Acierta más en los movimientos pequeños y falla más en los grandes, de modo que la tasa de aciertos exagera la ganancia. Les pasa a todas las estrategias que viven de pequeñas reversiones. Si se cuenta también eso, el modelo no cubre los costos hasta acertar el 58% de las veces.
 
 El remedio evidente es operar menos, sin tocar la posición hasta que la probabilidad del modelo se salga de una banda alrededor de un medio, digamos por encima de 0,55 o por debajo de 0,45. Cuanto más ancha es la banda, más operaciones y comisiones se ahorran, y más opiniones del modelo se desperdician:
 

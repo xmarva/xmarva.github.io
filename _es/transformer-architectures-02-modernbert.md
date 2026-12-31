@@ -1031,7 +1031,7 @@ Si un proyecto nuevo necesita un codificador, ModernBERT es una buena primera op
 
 DeBERTa-v3 sigue siendo muy buena para textos cortos en inglés cuando el último punto de exactitud importa más que la velocidad, y, tras años de competencias en Kaggle, todas las maneras de ajustarla están más que probadas.
 
-Conviene conocer RoBERTa y BERT porque la mitad de los modelos del Hub descienden de ellos, ajustados para una tarea u otra, y un modelo ya ajustado supera muchas veces a un modelo base mejor que haya que ajustar con menos datos.
+Conviene conocer RoBERTa y BERT por sus descendientes. El Hub está lleno de modelos que salieron de ellos, ajustados para una tarea u otra, y un modelo ya ajustado supera muchas veces a un modelo base mejor que haya que ajustar con menos datos.
 
 El otro resultado de la lección es de método. RoBERTa ganó sin tocar la arquitectura, ELECTRA tampoco la tocó, y en nuestra pequeña carrera bastó con cambiar la tarea de entrenamiento para que cambiara el resultado. Cuando un artículo cuente que una arquitectura nueva le gana a una vieja, pregunte primero si la vieja se entrenó igual de bien.
 

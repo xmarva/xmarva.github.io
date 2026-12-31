@@ -887,7 +887,7 @@ No hay ni una celda equivocada entre las 4096. Todos los pesos están hechos de 
 
 Los pesos son $$\frac12$$, $$\frac12 i$$ y sumas de ambos, con un signo más o menos, donde $$i$$ es la raíz cuadrada de −1. Las multiplicaciones por estos pesos no se cuentan, porque dividir entre dos un bloque grande no cuesta más que sumar dos bloques.
 
-Hay un inconveniente, sin embargo. Con la $$i$$ dentro, los 48 productos son productos de números complejos, y cada uno cuesta al menos tres multiplicaciones normales. Un mes después del anuncio Jean-Guillaume Dumas, Clément Pernet y Alexandre Sedoglavic publicaron una versión [sin $$i$$](https://arxiv.org/abs/2506.13242), también con 48.
+Hay un inconveniente, sin embargo. Con la $$i$$ dentro, los 48 productos son productos de números complejos, y cada uno cuesta al menos tres multiplicaciones normales. Para tablas de números normales son, como mínimo, 144 multiplicaciones, frente a las 64 del método de la escuela. Un mes después del anuncio Jean-Guillaume Dumas, Clément Pernet y Alexandre Sedoglavic publicaron una versión [sin $$i$$](https://arxiv.org/abs/2506.13242), también con 48.
 
 Los siete productos de Strassen se pueden aprender de memoria en una tarde. Aquí están los 48 de AlphaEvolve, dibujados de la misma manera, pero sin los pesos. Cada grupo de tres cuadrados es una multiplicación: qué celdas toma de la primera tabla, cuáles de la segunda y adónde va el producto.
 

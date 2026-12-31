@@ -140,7 +140,7 @@ which is positive only if
 
 $$p > \frac{1}{2} + \frac{c}{2m}.$$
 
-The ratio of cost to typical move decides everything. Bitcoin moves 38 bp in an average hour, and a round trip with taker fees on Binance's futures costs about 10 bp, so an hourly strategy needs to be right 63% of the time. On 5-minute bars, with an average move of 11 bp, it needs 94%:
+The ratio of cost to typical move decides everything. Bitcoin moves 38 bp in an average hour, and a round trip with taker fees on Binance's futures costs about 10 bp, so a strategy that opens a position and closes it every hour needs to be right 63% of the time. On 5-minute bars, with an average move of 11 bp, it needs 94%:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/ai-crypto-trading/breakeven-light.png" width="760" alt="The hit rate a strategy trading every bar needs to cover its costs. 5 min: average move 11 bp, hit rate needed 94% at 10 bp; 15 min: average move 19 bp, hit rate needed 76% at 10 bp; 1 hour: average move 38 bp, hit rate needed 63% at 10 bp; 4 hours: average move 78 bp, hit rate needed 56% at 10 bp; 1 day: average move 203 bp, hit rate needed 52% at 10 bp" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/ai-crypto-trading/breakeven-dark.png" width="760" alt="The hit rate a strategy trading every bar needs to cover its costs. 5 min: average move 11 bp, hit rate needed 94% at 10 bp; 15 min: average move 19 bp, hit rate needed 76% at 10 bp; 1 hour: average move 38 bp, hit rate needed 63% at 10 bp; 4 hours: average move 78 bp, hit rate needed 56% at 10 bp; 1 day: average move 203 bp, hit rate needed 52% at 10 bp" loading="lazy">
@@ -167,9 +167,9 @@ Now the model's trades. The plain strategy is long when the model gives the next
 
 Without fees, a dollar traded on Bitcoin's forecasts from January 2022 grows to about ten. With 2 bp per side, the fee of a market maker on futures, it loses most of its value; with 5 bp, a taker's fee, it is gone.
 
-The model makes 16 trades a day (switching sides takes two, one to close and one to open), and a 53.9% hit rate does not pay for that.
+The model makes 16 trades a day (switching sides takes two, one to close and one to open), a third of what an hourly round trip would take. It can get by with less than 63%, but not with the 53.9% it has.
 
-It is also worse than 53.9% suggests. When the model is right, the hour moves 31.5 bp on average; when it is wrong, 35.6 bp. It is right more often on the small moves and wrong more often on the large ones, so the hit rate overstates the profit, a pattern that every strategy built on small reversals shares.
+It is also worse than 53.9% suggests. When the model is right, the hour moves 31.5 bp on average; when it is wrong, 35.6 bp. It is right more often on the small moves and wrong more often on the large ones, so the hit rate overstates the profit, a pattern that every strategy built on small reversals shares. Count that in as well, and the model breaks even at 58%.
 
 The obvious fix is to trade less: keep the current position unless the model's probability crosses a band around one half, say above 0.55 or below 0.45. A wider band means fewer trades and fewer fees, but also acting on fewer of the model's opinions:
 

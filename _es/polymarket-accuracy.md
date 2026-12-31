@@ -90,7 +90,7 @@ La calibración se dibuja en un *diagrama de fiabilidad*. Se reparten los pronó
 
 Si alguna vez ha entrenado un clasificador y ha querido saber si podía fiarse de sus probabilidades, ya ha dibujado este diagrama. Las redes neuronales modernas tienen fama de salir en él demasiado seguras de sí mismas<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Guo, C., Pleiss, G., Sun, Y., &amp; Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML 2017.">8</a>]</sup>, y la manera de repartir los pronósticos en grupos es una pequeña ciencia aparte<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Dimitriadis, T., Gneiting, T., &amp; Jordan, A. I. (2021). Stable reliability diagrams for probabilistic classifiers. PNAS, 118(8), e2016191118.">9</a>]</sup>.
 
-Con estar calibrado no basta. Un pronosticador que anuncie siempre la *tasa base*, la proporción de todos los hechos que acaban ocurriendo, tiene una calibración perfecta y no sirve para nada. En Polymarket se resuelve con un Sí cerca del 34% de los mercados, así que quien diga «34%» de cada uno de ellos quedará impecable, porque se habrá cumplido, en efecto, el 34%.
+Con estar calibrado no basta. Un pronosticador que anuncie siempre la *tasa base*, la proporción de todos los hechos que acaban ocurriendo, tiene una calibración perfecta y no sirve para nada. En Polymarket gana el primero de los dos resultados en cerca del 34% de los mercados, así que quien le dé siempre un «34%» quedará impecable, porque se habrá cumplido, en efecto, el 34% de las veces.
 
 Lo que aporta un buen pronosticador es la *resolución*, es decir, pronósticos que se apartan de la tasa base hacia donde deben, altos para lo que ocurre y bajos para lo que no.
 
@@ -160,17 +160,19 @@ Con miles, sí.
 
 Polymarket publica todo lo que hace falta para examinarla. Su API Gamma enumera cada evento y cada mercado, con la pregunta, las etiquetas, los dólares negociados y el desenlace; la del libro de órdenes devuelve el historial de precios de cada contrato.
 
-Tomé todos los eventos cerrados entre 2024 y finales de octubre de 2026 con al menos 1000 dólares negociados. Salieron 2 959 534 mercados binarios resueltos limpiamente, con un Sí o con un No. (De antes de 2024 la API solo guarda unos miles de mercados, y no los cuento.)
+Tomé todos los eventos cerrados entre 2024 y finales de octubre de 2026 con al menos 1000 dólares negociados. Salieron 2 959 534 mercados resueltos limpiamente a favor de uno de sus dos resultados. (De antes de 2024 la API solo guarda unos miles de mercados, y no los cuento.)
 
 Cerca del 0,4% de los mercados con más de 10 000 dólares negociados se resolvió en 50-50, que es lo que decide la plataforma cuando la pregunta resulta ambigua. Esos los aparté.
 
 ### En qué se ha convertido Polymarket
 {: id="what-polymarket-has-become"}
 
-<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/es/population-light.png" width="760" alt="En 2026 se cerraron en Polymarket catorce veces más mercados que en 2025, sobre todo de deportes. Mercados resueltos por año de cierre y tema, en barras apiladas: 12 964 en 2024, 193 734 en 2025 y 2 752 836 en 2026. El 34% de todos ellos se resolvió con un Sí" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/es/population-dark.png" width="760" alt="En 2026 se cerraron en Polymarket catorce veces más mercados que en 2025, sobre todo de deportes. Mercados resueltos por año de cierre y tema, en barras apiladas: 12 964 en 2024, 193 734 en 2025 y 2 752 836 en 2026. El 34% de todos ellos se resolvió con un Sí" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/es/population-light.png" width="760" alt="En 2026 se cerraron en Polymarket catorce veces más mercados que en 2025, sobre todo de deportes. Mercados resueltos por año de cierre y tema, en barras apiladas: 12 964 en 2024, 193 734 en 2025 y 2 752 836 en 2026. En el 34% de todos ellos ganó el primero de los dos resultados" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/es/population-dark.png" width="760" alt="En 2026 se cerraron en Polymarket catorce veces más mercados que en 2025, sobre todo de deportes. Mercados resueltos por año de cierre y tema, en barras apiladas: 12 964 en 2024, 193 734 en 2025 y 2 752 836 en 2026. En el 34% de todos ellos ganó el primero de los dos resultados" loading="lazy">
 
 Hoy Polymarket es, sobre todo, una casa de apuestas deportivas. Un solo partido de fútbol puede traer una docena de mercados (el ganador, el hándicap, el total de goles), y los deportes suman el 73% de los mercados cerrados en 2026.
+
+Eso explica también el 34% de «Sí» que aparece en el gráfico. Ahí «Sí» quiere decir el primero de los dos resultados, y casi dos tercios de los mercados preguntan cuál de dos equipos va a ganar, si habrá muchos goles o pocos, si el bitcoin subirá o bajará. Donde de verdad se responde Sí o No, el Sí gana solo el 23% de las veces.
 
 Les siguen, con el 11%, los mercados cortos de criptomonedas, que preguntan si el bitcoin estará más alto al cabo de quince minutos, una hora o un día, y, con el 6%, las preguntas de ciencia y clima. La política, de la que tratan casi todos los artículos sobre mercados de predicción, se queda en el 2%.
 

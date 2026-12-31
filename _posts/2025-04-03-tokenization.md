@@ -27,11 +27,15 @@ In modern NLP, subword tokenization algorithms like [BPE (Byte Pair Encoding)](h
 First, we will import all libraries and functions needed for this notebook.
 
 ```python
+import io
 import re
+import zipfile
+from urllib.request import urlopen
+
 import spacy
 import numpy as np
 import pandas as pd
-from datasets import load_dataset
+from datasets import Dataset, DatasetDict
 
 from dataclasses import dataclass
 from tqdm.notebook import tqdm
@@ -47,7 +51,7 @@ from collections import Counter, defaultdict
 
 ## Loading Data
 
-For demonstration, we will load the parallel English-Russian corpus Tatoeba via the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. The same collection gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
+We will practise on Tatoeba, a parallel corpus where every English sentence comes with its Russian translation. We will download it from [OPUS](https://opus.nlpl.eu/), a collection of parallel texts, and work with the pairs through the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. Tatoeba also gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
 
 [Tatoeba](https://tatoeba.org/en/sentences/index) is a free collection of translated example sentences for language learners, available in over 400 languages. Its name comes from the Japanese phrase «tatoeba» (例えば), meaning "for example." It is written and maintained by a community of volunteers through open collaboration. Individual contributors are known as Tatoebans.
 
@@ -56,14 +60,21 @@ We will use only the English and Russian subsets. All examples in this dataset a
 This format is convenient for training transformers, which work with sequences of limited length. In this notebook, we will not delve into transformer architecture but focus on text data preprocessing.
 
 ```python
+TATOEBA_URL = "https://object.pouta.csc.fi/OPUS-Tatoeba/v2021-07-22/moses/en-ru.txt.zip"
+
 def load_translation_dataset():
     print("Loading Tatoeba en-ru...")
-    try:
-        dataset = load_dataset("Helsinki-NLP/tatoeba", lang1="en", lang2="ru", trust_remote_code=True)
+    with urlopen(TATOEBA_URL) as response:
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
 
-    except Exception as e:
-        print(f"Error while loading dataset: {e}")
-        raise
+    def read_sentences(name):
+        with io.TextIOWrapper(archive.open(name), encoding="utf-8") as file:
+            return [line.strip() for line in file]
+
+    en_sentences = read_sentences("Tatoeba.en-ru.en")
+    ru_sentences = read_sentences("Tatoeba.en-ru.ru")
+    pairs = [{"en": en, "ru": ru} for en, ru in zip(en_sentences, ru_sentences)]
+    dataset = DatasetDict({"train": Dataset.from_dict({"translation": pairs})})
 
     print("\nDataset structure:")
     print(dataset)
@@ -74,8 +85,6 @@ def load_translation_dataset():
         print(f"RU: {dataset['train'][i]['translation']['ru']}\n")
 
     return dataset
-    
-    dataset = load_translation_dataset()
 ```
 
 ```python

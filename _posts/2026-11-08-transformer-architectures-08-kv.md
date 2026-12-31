@@ -178,7 +178,7 @@ DeepSeek's own headline for this is bigger, a cache "reduced by 93.3%" against D
 configs, latent attention alone cuts the cache by about four fifths; the rest of the way to 93.3% comes from storing
 the cache in about six bits per number, which the paper mentions a few sections later.
 
-"10 GB" is roughly what a T4 has left once a 4-billion-parameter model sits in it in 16-bit floats, so the last
+"10 GB" is roughly what a T4 has left once a 3-billion-parameter model sits in it in 16-bit floats, so the last
 column is how many people could talk to such a model at once if it had each architecture's cache.
 
 ## 2. Latent attention
@@ -1074,7 +1074,7 @@ The industry combines all of these. Character.AI, by its own account, cut its ca
 
 Sharing between layers is its own research line, from cross-layer attention<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Brandon, W., Mishra, M., Nrusimha, A., et al. (2024). Reducing Transformer key-value cache size with cross-layer attention. arXiv:2405.12981.">7</a>]</sup> to YOCO, which keeps one cache for the whole model<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Sun, Y., Dong, L., Zhu, Y., et al. (2024). You only cache once: decoder-decoder architectures for language models. NeurIPS 2024.">8</a>]</sup>. And when nothing else is left, the cache can be cut by forgetting: H2O keeps the few tokens that collect most of the attention and drops the rest<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Zhang, Z., Sheng, Y., Zhou, T., et al. (2023). H2O: heavy-hitter oracle for efficient generative inference of large language models. NeurIPS 2023.">9</a>]</sup>.
 
-For a T4 the practical answer is the table of section 1 with the weights subtracted: a 4B model in 16-bit floats
+For a T4 the practical answer is the table of section 1 with the weights subtracted: a 3B model in 16-bit floats
 leaves room for a handful of long conversations with a grouped-query cache, several times more with a latent one,
 and twice as many again with an 8-bit cache.
 

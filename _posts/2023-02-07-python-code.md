@@ -417,9 +417,10 @@ def calculate_average_score(scores):
 We follow the Zen of Python by:
 
 - Writing straightforward code (e.g. the `sort_data` function)
-- Choosing meaningful names for variables and functions (e.g. `calculate_average_score`)
 - Keeping data and code flat where possible (e.g. the `flatten` function, which turns a list of lists into one list)
 - Being explicit and transparent in our code (e.g. using return statements)
+
+The advice on names is mine. The Zen never mentions them, though it does say that readability counts, and `calculate_average_score` is easier to read than `calc`.
 
 ## 🛠 Refactor Your Code Regularly
 

@@ -428,9 +428,10 @@ def calculate_average_score(scores):
 Esos principios se notan en varios detalles del ejemplo:
 
 - El código va directo al grano (la función `sort_data`).
-- Las variables y las funciones tienen nombres que se entienden (`calculate_average_score`).
 - Las estructuras son planas siempre que se puede (`flatten` convierte una lista de listas en una sola).
 - Todo se dice de forma explícita, sin sobrentendidos (los resultados se devuelven con `return`).
+
+El consejo sobre los nombres es mío. El Zen no los menciona, aunque sí dice que la legibilidad cuenta, y `calculate_average_score` se lee mejor que `calc`.
 
 ## Refactorizar con regularidad
 {: id="-refactor-your-code-regularly"}

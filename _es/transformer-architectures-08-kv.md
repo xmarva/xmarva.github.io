@@ -173,7 +173,7 @@ Los modelos latentes son de otra categoría. DeepSeek-V3, con sus 128 cabezas de
 
 DeepSeek anuncia una cifra más vistosa, una caché «reducida en un 93,3%» frente a la de DeepSeek 67B. Según nuestra cuenta, hecha con las configuraciones, la atención latente por sí sola reduce la caché en unas cuatro quintas partes. Lo que falta hasta el 93,3% sale de guardar la caché con unos seis bits por número, detalle que el artículo menciona varias secciones más adelante.
 
-Los 10 GB de la última columna son, más o menos, lo que queda libre en una T4 cuando tiene cargado un modelo de 4 mil millones de parámetros en números de 16 bits. Esa columna dice, por tanto, cuántas personas podrían conversar a la vez con un modelo así si tuviera la caché de cada una de estas arquitecturas.
+Los 10 GB de la última columna son, más o menos, lo que queda libre en una T4 cuando tiene cargado un modelo de 3 mil millones de parámetros en números de 16 bits. Esa columna dice, por tanto, cuántas personas podrían conversar a la vez con un modelo así si tuviera la caché de cada una de estas arquitecturas.
 
 ## 2. La atención latente
 {: id="2-latent-attention"}
@@ -1051,7 +1051,7 @@ En la industria se usa todo a la vez. Character.AI cuenta que redujo su caché �
 
 Compartir la caché entre capas da para una línea de investigación entera, desde la atención entre capas<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Referencia 7: Brandon, W., Mishra, M., Nrusimha, A., et al. (2024). Reducing Transformer key-value cache size with cross-layer attention. arXiv:2405.12981.">7</a>]</sup> hasta YOCO, que tiene una única caché para todo el modelo<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Referencia 8: Sun, Y., Dong, L., Zhu, Y., et al. (2024). You only cache once: decoder-decoder architectures for language models. NeurIPS 2024.">8</a>]</sup>. Y cuando ya no queda de dónde recortar, todavía se puede olvidar. H2O conserva los pocos tokens que acaparan la mayor parte de la atención y descarta los demás<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Referencia 9: Zhang, Z., Sheng, Y., Zhou, T., et al. (2023). H2O: heavy-hitter oracle for efficient generative inference of large language models. NeurIPS 2023.">9</a>]</sup>.
 
-Para una T4 la respuesta práctica está en la tabla de la sección 1, una vez descontados los pesos. Un modelo de 4 mil millones de parámetros en 16 bits deja sitio para un puñado de conversaciones largas si la caché es de consultas agrupadas, para varias veces más si es latente, y para el doble de esas si además es de 8 bits.
+Para una T4 la respuesta práctica está en la tabla de la sección 1, una vez descontados los pesos. Un modelo de 3 mil millones de parámetros en 16 bits deja sitio para un puñado de conversaciones largas si la caché es de consultas agrupadas, para varias veces más si es latente, y para el doble de esas si además es de 8 bits.
 
 Este es el pasaporte de DeepSeek-V2, el modelo que estrenó la atención latente:
 
