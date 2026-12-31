@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/math-for-ml-01-dot-products/
 title: "Скалярное произведение и косинусное сходство в 4096 измерениях"
 date: 2026-12-30 09:01:00
-description: "Почему 0,30 в одной модели стоит почти столько же, сколько 0,78 в другой, какое косинусное сходство хорошее и при чём тут понедельник и чувство вины"
+description: "Сходство 0,78 у одной модели и 0,30 у другой может значить одно и то же. Разбираемся, что измеряет косинус и какое значение считать хорошим"
 tags: [math-for-ml, linear-algebra, cosine-similarity, embeddings, attention, johnson-lindenstrauss, qwen3, kimi-k2]
 categories: machine-learning
 thumbnail: /assets/posts/math/01/ru/cover.png

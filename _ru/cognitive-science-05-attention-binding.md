@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/cognitive-science-05-attention-binding/
 title: "Как люди и нейросети путают цвета и формы"
 date: 2026-12-25 09:05:00
-description: "Проблема связывания у людей и у моделей зрения и языка. Зрительный поиск, иллюзорные сочетания, рабочая память, ошибки подмены и Qwen3-VL на Python"
+description: "Если показать цветные буквы лишь на мгновение, человек может приписать одной цвет другой. Нейросети, которые разбирают картинки, ошибаются так же"
 tags: [cognitive-science, attention, visual-search, binding-problem, working-memory, vision-language-models, illusory-conjunctions, guided-search]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/05/ru/cover.png

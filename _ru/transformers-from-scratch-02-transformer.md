@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-02-transformer/
 title: "Трансформер с нуля на PyTorch"
 date: 2025-07-03 11:00:00
 last_updated: 2026-11-02
-description: "Внимание, маски, головы, позиции и весь трансформер 2017 года. Пишем его на PyTorch и сверяем с настоящими моделями"
+description: "GPT-2, Llama 3 и DeepSeek-V3 собраны из почти одинаковых блоков. Если написать такой блок самому, устройство всех трёх станет понятнее"
 tags: [transformers-from-scratch, attention, pytorch, nlp, deep-learning]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/02/ru/cover.png

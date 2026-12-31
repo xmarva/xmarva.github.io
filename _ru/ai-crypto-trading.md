@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/ai-crypto-trading/
 title: "На что на самом деле способны криптоботы с ИИ"
 date: 2026-11-03 09:00:00
 last_updated: 2026-11-03
-description: "Проверила торговых ботов и LLM на шести годах данных Binance: что удаётся предсказать, сколько съедают комиссии и почему врут бэктесты"
+description: "Я проверила торговые стратегии и языковые модели на данных Binance за шесть лет. Направление цены удаётся угадать чуть лучше монетки, и выигрыш съедают комиссии"
 seo_title: "На что способны торговые боты с ИИ на крипторынке"
 tags: [machine-learning, llm, crypto, trading, ai-agents]
 categories: [finance, machine-learning]

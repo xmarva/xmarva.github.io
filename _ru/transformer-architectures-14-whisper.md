@@ -2,9 +2,9 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformer-architectures-14-whisper/
-title: "Whisper записывает речь, а в тишине сочиняет титры"
+title: "Как Whisper распознаёт речь"
 date: 2026-11-16 09:14:00
-description: "Whisper с нуля на PyTorch, от мел-спектрограммы до текста. Доля ошибок по-русски и по-английски, перевод, метки времени и титры, которых никто не говорил"
+description: "Whisper распознаёт речь на 99 языках, но иногда выдаёт текст, которого никто не говорил. Разбираем, как он устроен и почему так ошибается"
 tags: [transformer-architectures, whisper, speech-recognition, asr, audio, spectrogram, encoder-decoder, openai]
 categories: machine-learning
 thumbnail: /assets/posts/arch/14/ru/cover.png

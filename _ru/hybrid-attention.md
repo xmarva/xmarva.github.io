@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/hybrid-attention/
 title: "Почему новые LLM оставляют полное внимание лишь в нескольких слоях"
 date: 2026-01-15 12:00:00
 last_updated: 2026-11-02
-description: "Гибридное внимание Qwen3-Next и Kimi Linear. Линейное внимание, дельта-правило и Gated DeltaNet на PyTorch, проверка памяти и замеры на видеокарте"
+description: "Обычное внимание хранит в памяти весь разговор, и на длинных текстах это дорого. В Qwen3-Next и Kimi Linear его почти везде заменили более дешёвым"
 tags: [machine-learning, transformers, attention, linear-attention, llm]
 categories: machine-learning
 featured: false

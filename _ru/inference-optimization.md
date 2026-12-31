@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/inference-optimization/
 title: "Куда уходят время и память при инференсе LLM"
 date: 2025-05-07 10:00:00
 last_updated: 2026-11-02
-description: "Видеокарта считает быстрее, чем успевает читать из памяти. Замеры на бесплатной T4 и то, что выручает: KV-кэш, непрерывный батчинг и квантование"
+description: "Когда модель пишет ответ, видеокарта дольше читает веса из памяти, чем считает. Показываю это на замерах и объясняю, что помогает ускорить работу"
 tags: [machine-learning, transformers, production, optimization, high-load]
 categories: [system-design, machine-learning]
 featured: true

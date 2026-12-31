@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/mixture-of-experts/
-title: "Смесь экспертов, или Почему почти все веса больших LLM отдыхают"
+title: "Как устроена смесь экспертов в больших LLM"
 date: 2026-02-06 09:00:00
 last_updated: 2026-11-02
-description: "Слой со смесью экспертов на PyTorch рядом с обычными моделями. Как маршрутизатор заводит любимчиков, чему учатся эксперты и чего стоит их содержать"
+description: "У DeepSeek-V3 671 миллиард параметров, но на каждый токен она тратит только 37 миллиардов. Как модель выбирает, какие из них нужны, и чего стоит хранить все"
 tags: [machine-learning, transformers, mixture-of-experts, llm, deepseek]
 categories: machine-learning
 featured: false

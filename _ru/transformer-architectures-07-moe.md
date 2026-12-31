@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformer-architectures-07-moe/
-title: "Собираем смесь экспертов OLMoE и смотрим, кто чем занят"
+title: "Смесь экспертов OLMoE с нуля на PyTorch"
 date: 2026-08-24 16:00:00
 last_updated: 2026-11-08
-description: "Девять смесей экспертов от Mixtral до gpt-oss, OLMoE на PyTorch с официальными весами, модель, обрезанная под один вид текста, и кэш экспертов"
+description: "В каждом слое OLMoE 64 небольшие сети, но с каждым токеном работают только восемь. Смотрим, какой текст достаётся какой сети и что будет, если часть убрать"
 tags: [transformer-architectures, mixture-of-experts, moe, olmoe, routing, llm, pruning]
 categories: machine-learning
 thumbnail: /assets/posts/arch/07/ru/cover.png

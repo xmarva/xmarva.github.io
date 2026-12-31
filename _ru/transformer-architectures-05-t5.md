@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-05-t5/
 title: "T5 и BART с нуля и перевод с английского на SQL"
 date: 2026-05-15 14:00:00
 last_updated: 2026-11-08
-description: "T5 на PyTorch с весами Google, перекрёстное внимание, относительные позиции, пропуски BART и дообученный T5, чьи запросы SQL проверяет сама база данных"
+description: "T5 сначала читает весь текст, а потом пишет ответ. Учим его превращать вопросы на английском в запросы к базе данных и проверяем их на самой базе"
 tags: [transformer-architectures, t5, bart, encoder-decoder, text-to-sql, spider, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/05/ru/cover.png

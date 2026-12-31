@@ -2,9 +2,9 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/cognitive-science-02-biological-neuron/
-title: "Один живой нейрон стоит целой нейросети"
+title: "Чем живой нейрон отличается от искусственного"
 date: 2026-12-23 09:02:00
-description: "Биологический нейрон рядом с искусственным, на Python. Клетка человека, сеть из семи слоёв вместо нейрона коры, случайная обратная связь и правило Хебба"
+description: "Чтобы повторить поведение одного нейрона коры, понадобилась нейросеть из семи слоёв. Разбираем, что делает живой нейрон и чего не умеет искусственный"
 tags: [cognitive-science, neuroscience, neurons, dendrites, nmda, integrate-and-fire, temporal-convolutional-network, backpropagation, feedback-alignment, hebbian-learning, sparse-coding]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/02/ru/cover.png

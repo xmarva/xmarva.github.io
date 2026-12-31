@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-09-docker/
 title: "Образ Docker, который запустится и через год"
 date: 2025-12-31 18:00:00
 last_updated: 2026-11-02
-description: "Как выпустить модель, которая через год заработает так же. Lock-файл с хешами, две сборки, одинаковые до байта, публикация в реестре GitHub и ONNX в браузере"
+description: "Программа может перестать работать, даже если в ней ничего не меняли, потому что обновилась чужая библиотека. Закрепляем все версии, чтобы этого не случилось"
 tags: [transformers-from-scratch, docker, reproducibility, onnx, mlops]
 categories: [machine-learning, system-design]
 thumbnail: /assets/posts/tfs/09/ru/cover.png

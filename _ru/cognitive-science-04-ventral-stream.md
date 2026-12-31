@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/cognitive-science-04-ventral-stream/
 title: "Видят ли нейросети мир так же, как мы?"
 date: 2026-12-24 09:04:00
-description: "Вентральный путь и модели зрения на Python. Кривые настройки, нейроны лиц, записи из коры макак, форма против текстуры и двадцать сетей от AlexNet до ViT-H"
+description: "Нейросети узнают предметы на фотографиях всё точнее, но на мозг от этого больше похожи не становятся. Сравниваем двадцать моделей с мозгом макак и с людьми"
 tags: [cognitive-science, ventral-stream, inferior-temporal-cortex, vision-models, brain-score, representational-similarity-analysis, shape-bias, convolutional-networks, vision-transformers]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/04/ru/cover.png

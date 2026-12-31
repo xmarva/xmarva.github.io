@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-04-evaluation/
 title: "Как измерить качество машинного перевода"
 date: 2025-08-11 13:00:00
 last_updated: 2026-11-02
-description: "Пишем с нуля BLEU, chrF и COMET, сверяем сами метрики с оценками профессиональных переводчиков и выясняем, не подсматривал ли соперник в тест"
+description: "Люди и программы порой считают лучшими разные переводы. Разбираем, как устроены BLEU, chrF и COMET и какая из этих метрик ближе к мнению переводчиков"
 tags: [transformers-from-scratch, machine-translation, evaluation, bleu, comet]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/04/ru/cover.png

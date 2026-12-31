@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformers-from-scratch-03-training/
 title: "Учим трансформер переводить"
 date: 2025-07-22 12:00:00
 last_updated: 2026-11-02
-description: "Полмиллиона пар предложений, бесплатная видеокарта и трансформер, который учится переводить. Слова он выбирает жадно, лучевым поиском и сэмплированием"
+description: "Обучаем трансформер переводить с английского на русский на бесплатной видеокарте. Заодно станет ясно, почему чат-бот на один вопрос отвечает по-разному"
 tags: [transformers-from-scratch, training, decoding, beam-search, pytorch]
 categories: machine-learning
 thumbnail: /assets/posts/tfs/03/ru/cover.png

@@ -4,7 +4,7 @@ lang: ru
 permalink: /ru/blog/2026/cognitive-science-03-bayesian-brain/
 title: "Байесовский мозг, его иллюзии и галлюцинации"
 date: 2026-12-23 09:03:00
-description: "Почему одно и то же платье видят по-разному, откуда берутся оптические иллюзии и как галлюцинирует сеть с предсказывающим кодированием. Опыты на Python"
+description: "Одно и то же платье одни видели бело-золотым, другие сине-чёрным. Мозг дополняет увиденное своими ожиданиями, и отсюда многие иллюзии и галлюцинации"
 tags: [cognitive-science, bayesian-brain, perception, optical-illusions, predictive-coding, hallucinations, psychophysics, vision-language-models]
 categories: [machine-learning, cognitive-science]
 thumbnail: /assets/posts/cog/03/ru/cover.png

@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-11-vit/
 title: "Vision Transformer читает картинку по кусочкам"
 date: 2026-11-09 20:00:00
 last_updated: 2026-11-10
-description: "Весь путь фотографии внутри ViT, написанного с нуля. Карты внимания, DINO, который находит предметы без разметки, и гонка с CNN на снимках со спутника"
+description: "Трансформер придумали для текста, но он работает и с картинками, если разрезать их на квадраты. Правда, пока примеров мало, свёрточная сеть справляется лучше"
 tags: [transformer-architectures, vision-transformer, vit, image-classification, dino, dinov2, eurosat, computer-vision]
 categories: machine-learning
 thumbnail: /assets/posts/arch/11/ru/cover.png

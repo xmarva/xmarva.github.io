@@ -5,7 +5,7 @@ permalink: /ru/blog/2025/building-a-transformer/
 title: "Собираем трансформер на PyTorch слой за слоем"
 date: 2025-03-07 15:00:00
 last_updated: 2026-10-31
-description: "Трансформер по деталям. Позиционное кодирование, самовнимание, несколько голов, перекрёстное внимание, а в конце энкодер и декодер целиком"
+description: "Трансформер читает всё предложение сразу, а не слово за словом. Собираем его по частям, от внимания до энкодера и декодера, и проверяем каждую"
 tags: [machine-learning, transformers, multihead-attention, positional-encoding, nlp]
 categories: machine-learning
 featured: false

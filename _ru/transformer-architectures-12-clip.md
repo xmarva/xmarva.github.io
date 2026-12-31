@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformer-architectures-12-clip/
-title: "Как CLIP и SigLIP поселили картинки и тексты в одном пространстве"
+title: "Как CLIP и SigLIP сравнивают картинки с текстом"
 date: 2026-11-12 21:00:00
 last_updated: 2026-11-13
-description: "Пишем CLIP с нуля, сравниваем с SigLIP, угадываем страну по фотографии, ищем снимки по описанию и сбиваем модель с толку одним словом на картинке"
+description: "CLIP сравнивает картинки со словами и находит фотографию по описанию, даже если её никто не подписывал. А вот надпись на снимке легко его обманывает"
 tags: [transformer-architectures, clip, siglip, contrastive-learning, zero-shot, image-search, multimodal, computer-vision]
 categories: machine-learning
 thumbnail: /assets/posts/arch/12/ru/cover.png

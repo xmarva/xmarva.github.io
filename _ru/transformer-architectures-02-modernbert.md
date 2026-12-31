@@ -2,10 +2,10 @@
 layout: post
 lang: ru
 permalink: /ru/blog/2026/transformer-architectures-02-modernbert/
-title: "Как взрослел BERT от RoBERTa до ModernBERT"
+title: "Как менялся BERT от RoBERTa до ModernBERT"
 date: 2026-03-20 11:00:00
 last_updated: 2026-11-02
-description: "Рецепт обучения RoBERTa, подменённые слова ELECTRA, внимание DeBERTa и блок ModernBERT на PyTorch. В финале четыре энкодера разбирают обращения на GitHub"
+description: "После BERT вышли RoBERTa, ELECTRA, DeBERTa и ModernBERT. Что исправила каждая из них и какую взять сегодня, например, чтобы разбирать обращения на GitHub"
 tags: [transformer-architectures, roberta, electra, deberta, modernbert, nlp]
 categories: machine-learning
 thumbnail: /assets/posts/arch/02/ru/cover.png

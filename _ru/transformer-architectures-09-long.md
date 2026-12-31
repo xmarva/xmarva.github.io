@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/transformer-architectures-09-long/
 title: "Почему LLM теряется в длинном тексте и чем помогает YaRN"
 date: 2026-09-30 18:00:00
 last_updated: 2026-11-10
-description: "На тексте длиннее обучающих модель ломается, и это лечится. RoPE, YaRN и FlashAttention с нуля, а под конец Qwen3 сдаёт экзамен по морскому роману"
+description: "Если дать модели текст длиннее тех, на которых её учили, она начинает ошибаться. YaRN помогает это исправить, и проверяем мы его на целом романе"
 tags: [transformer-architectures, long-context, rope, yarn, flashattention, position-interpolation, qwen3, llm]
 categories: machine-learning
 thumbnail: /assets/posts/arch/09/ru/cover.png

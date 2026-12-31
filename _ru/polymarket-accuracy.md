@@ -5,7 +5,7 @@ permalink: /ru/blog/2026/polymarket-accuracy/
 title: "Насколько можно верить ценам Polymarket"
 date: 2026-11-05 00:00:00
 last_updated: 2026-11-05
-description: "Я сверила с исходами цены 150 000 рынков Polymarket. Где их можно читать как вероятности, где они сбиваются и почему на этом трудно заработать"
+description: "Я сверила с исходами цены 150 000 рынков Polymarket. Там, где много торгуют, цену можно читать как вероятность, но заработать на её ошибках трудно"
 tags: [prediction-markets, polymarket, calibration, forecasting, trading]
 categories: [finance]
 featured: true
