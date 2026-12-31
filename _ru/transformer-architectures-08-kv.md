@@ -18,34 +18,34 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 8 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-08-kv-cache-and-mla">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a08_kv.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-Пока вы беседуете с языковой моделью, она не забывает ни слова. От каждого прочитанного токена в каждом слое остаются ключ и значение, и лежат они в памяти видеокарты до самого конца разговора: с ними сверяется каждое новое слово, а без них пришлось бы всякий раз перечитывать всё заново. Это и есть KV-кэш.
+Пока вы переписываетесь с языковой моделью, она держит в памяти видеокарты весь разговор. От каждого токена в каждом слое остаются ключ и значение. Они нужны, чтобы написать следующий токен, и если их не сохранить, придётся каждый раз перечитывать всё с самого начала. Это и есть KV-кэш. В длинном разговоре он может занимать больше места, чем сама модель.
 
-В уроке 6 мы видели два способа его убавить: раздать одни и те же ключи и значения нескольким головам запросов и не давать части слоёв заглядывать далеко назад.
+Как его уменьшить? В шестом уроке мы уже видели, что можно дать одни и те же ключи и значения нескольким головам запросов. А можно ограничить часть слоёв окном, и тогда они хранят только последние токены.
 
-Третий способ в 2024 году предложила DeepSeek: ключей и значений не хранить вообще. От токена остаётся короткий вектор, *латент* (latent), по которому в нужную минуту заново вычисляют ключ и значение для любой головы.
+В 2024 году в DeepSeek предложили третий способ: вообще не хранить ключи и значения отдельных голов. Вместо них от токена остаётся один короткий вектор, *латент* (latent). Когда какой-нибудь голове понадобятся ключ и значение, их вычислят из него заново.
 
-У DeepSeek-V3 целых 128 голов запросов и 61 слой, а токен занимает в её кэше примерно вдвое меньше места, чем у Llama 3.1 8B, модели в восемьдесят раз меньшей. Называется приём *многоголовым латентным вниманием* (multi-head latent attention, MLA).
+Называется это *многоголовым латентным вниманием* (multi-head latent attention, MLA). DeepSeek-V3 в восемьдесят раз больше Llama 3.1 8B, у неё 61 слой и целых 128 голов запросов. А токен занимает в её кэше примерно вдвое меньше места, чем у Llama.
 
-Мы напишем его с нуля и измерим на T4, что оно сберегает и чем за это приходится платить. Потом попробуем превратить в латентную модель Qwen3 из урока 6, причём безо всякого обучения. А под конец попробуем записывать числа в кэше покороче, это годится для любой модели.
+Мы напишем такое внимание с нуля и измерим на T4, сколько памяти оно экономит и сколько времени уходит на каждый новый токен. Потом возьмём Qwen3 из шестого урока и попробуем сжать её ключи и значения так же, но вообще без обучения. Ну и в конце попробуем тратить на каждое число в кэше меньше битов, так можно сделать с любой моделью.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/08/ru/hero-light.png" width="760" alt="Сколько чисел один токен оставляет в кэше слоя при четырёх видах внимания. Полосы нарисованы в одном масштабе и посчитаны для 32 голов запросов по 128 чисел. Обычное внимание со многими головами хранит ключ и значение для каждой головы, всего 8192 числа. При восьми группах запросов остаются ключ и значение на группу, 2048 чисел. Внимание со многими запросами обходится одним ключом и одним значением на всех, это 256 чисел. Латентное хранит сжатый вектор из 512 чисел и вращательный ключ из 64, и по этим 576 числам восстанавливаются ключ и значение любой головы" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/08/ru/hero-dark.png" width="760" alt="Сколько чисел один токен оставляет в кэше слоя при четырёх видах внимания. Полосы нарисованы в одном масштабе и посчитаны для 32 голов запросов по 128 чисел. Обычное внимание со многими головами хранит ключ и значение для каждой головы, всего 8192 числа. При восьми группах запросов остаются ключ и значение на группу, 2048 чисел. Внимание со многими запросами обходится одним ключом и одним значением на всех, это 256 чисел. Латентное хранит сжатый вектор из 512 чисел и вращательный ключ из 64, и по этим 576 числам восстанавливаются ключ и значение любой головы" loading="lazy">
 
 **Что мы сделаем**
 
-1. Посчитаем, во что обходится один токен в кэше десяти моделей и сколько разговоров с такими кэшами поместилось бы на T4.
-2. Напишем многоголовое латентное внимание в двух видах, один из которых восстанавливает ключи и значения, а другой обходится без них, и проверим, что ответы у них одинаковые.
-3. Покажем на числах, почему второй вид не уживается с вращательными позициями и как их помирила DeepSeek.
-4. Напишем MiniCPM3-4B, модель с латентным вниманием, которая помещается на T4, загрузим в неё официальные веса и сверимся с Hugging Face.
-5. Измерим, контекст какой длины влезает в память с каждым из двух кэшей и сколько времени уходит на новый токен.
-6. Без обучения, двумя способами, сожмём Qwen3 из урока 6 в латентную модель, а потом урежем биты в её кэше.
+1. Посчитаем, сколько места занимает один токен в кэше десяти моделей и сколько разговоров поместится на T4.
+2. Напишем многоголовое латентное внимание двумя способами. Один восстанавливает ключи и значения, другой обходится без них, а ответ получается одинаковый.
+3. Разберёмся, почему второй способ не работает с вращательными позициями и что с этим сделали в DeepSeek.
+4. Напишем MiniCPM3-4B, модель с латентным вниманием, которая помещается на T4, загрузим официальные веса и сверим результат с Hugging Face.
+5. Измерим, какой длины текст помещается в память с каждым из двух кэшей и сколько времени уходит на новый токен.
+6. Сожмём ключи и значения Qwen3 двумя способами, ничего не обучая, а потом уменьшим число битов в её кэше.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает MiniCPM3-4B (8 ГБ) и Qwen3-0.6B (1,5 ГБ) и проработает на T4 около десяти минут.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает MiniCPM3-4B (8 ГБ) и Qwen3-0.6B (1,5 ГБ). На T4 всё считается минут десять.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Ещё он определяет, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -94,18 +94,18 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-## 1. Сколько стоит один токен
+## 1. Сколько памяти занимает один токен
 {: id="1-what-a-token-costs"}
 
-У моделей с обычным вниманием и с группами запросов цена токена получается простым умножением. Перемножить надо двойку (ключ и значение), число слоёв $$L$$, число голов ключей и значений $$n_{kv}$$, размер головы $$d_h$$ и число байт $$b$$, которое занимает каждое число:
+Если внимание обычное или с группами запросов, посчитать легко. От токена остаются ключ и значение, отсюда двойка в формуле. Умножаем её на число слоёв $$L$$, число голов ключей и значений $$n_{kv}$$, размер головы $$d_h$$ и число байтов $$b$$, которое занимает каждое число:
 
 $$\text{байт на токен} = 2 \cdot L \cdot n_{kv} \cdot d_h \cdot b.$$
 
-Модель с латентным вниманием держит в каждом слое один сжатый вектор из $$d_c$$ чисел и один вращательный ключ из $$d_h^R$$ чисел, общий для всех голов:
+Латентное внимание хранит в каждом слое один сжатый вектор из $$d_c$$ чисел. Ещё ему нужен вращательный ключ из $$d_h^R$$ чисел, один на все головы, о нём поговорим в разделе 3. Получается так:
 
 $$\text{байт на токен} = (d_c + d_h^R) \cdot L \cdot b.$$
 
-Возьмём конфигурации десяти моделей и посчитаем кэш каждой без всяких скидок: все слои идут в счёт целиком.
+Возьмём конфигурации десяти моделей и посчитаем кэш каждой. Локальные слои пока считаем как обычные, хотя хранят они только своё окно.
 
 ```python
 CACHE_MODELS = [  # repository, name; Llama and Gemma from Unsloth's public copies
@@ -165,32 +165,36 @@ table(budget, digits=1)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">layers</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">query heads</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">kept per layer</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">KiB per token</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">GB per 8k chat</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">8k chats in 10 GB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1 8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">8 kv heads</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mistral 7B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">8 kv heads</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3 8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">8 kv heads</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">144.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Gemma 3 27B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">16 kv heads</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">496.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek 67B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">8 kv heads</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">380.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V2-Lite</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent 512 + rope 64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">39</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent 512 + rope 64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">67.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">61</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent 512 + rope 64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Kimi K2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">61</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent 512 + rope 64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniCPM3 4B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent 256 + rope 32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34</td></tr></tbody></table></div>
 
-Llama, Mistral и Qwen укладываются в 128–144 КиБ на токен. DeepSeek 67B и Gemma 3 27B просят в три-четыре раза больше, потому что слоёв у DeepSeek втрое больше, а у Gemma вдвое больше и слоёв, и голов ключей и значений. Правда, Gemma мы посчитали без скидки на локальные слои. На деле они помнят лишь своё окно, и настоящий кэш у неё гораздо меньше.
+У Llama, Mistral и Qwen токен занимает 128–144 КиБ. У DeepSeek 67B и Gemma 3 27B в три-четыре раза больше, потому что у DeepSeek втрое больше слоёв, а у Gemma вдвое больше и слоёв, и голов ключей и значений. Правда, к Gemma мы несправедливы. Большинство слоёв у неё локальные, и настоящий кэш гораздо меньше.
 
-Латентные модели обходятся меньшим. DeepSeek-V3 хранит на токен примерно половину того, что хранит Llama 3.1 8B, а MiniCPM3 обходится четвертью.
+С латентным вниманием памяти нужно меньше. У DeepSeek-V3 токен занимает примерно половину того, что у Llama 3.1 8B, а у MiniCPM3 примерно четверть.
 
-Сама DeepSeek называет число ещё внушительнее: по сравнению с DeepSeek 67B кэш DeepSeek-V2 «уменьшен на 93,3 %». Латентное внимание, по нашей таблице, даёт из них 82 %, остальное добрано короткими числами, примерно по шесть битов вместо шестнадцати.
+Сами авторы DeepSeek-V2 пишут, что её кэш «уменьшен на 93,3 %» по сравнению с DeepSeek 67B. А по нашей таблице выходит только 82 %. Откуда остальное? Мы везде считаем по 16 битов на число, а у них числа короче, примерно по шесть битов.
 
-Последний столбец показывает, сколько разговоров по 8 тысяч токенов поместилось бы в 10 ГБ. Примерно столько остаётся на T4 рядом с моделью на 3 миллиарда параметров в 16-битных числах.
+Последний столбец показывает, сколько разговоров по 8 тысяч токенов поместится в 10 ГБ. Примерно столько остаётся на T4, если запустить на ней модель на 3 миллиарда параметров в 16-битных числах.
 
 ## 2. Латентное внимание
 {: id="2-latent-attention"}
 
-В статье о DeepSeek-V2 латентное внимание расписано на дюжину формул<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: DeepSeek-AI (2024). DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model. arXiv:2405.04434.">1</a>]</sup>, но начинается всё с одной мысли: ключи и значения всех голов можно получить из одного сжатого вектора. Для токена со скрытым состоянием $$h_t$$ это выглядит так:
+В статье о DeepSeek-V2 латентное внимание расписано на дюжину формул<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: DeepSeek-AI (2024). DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model. arXiv:2405.04434.">1</a>]</sup>, но главная мысль в них одна: ключи и значения всех голов можно вычислить из одного сжатого вектора. Для токена со скрытым состоянием $$h_t$$ это выглядит так:
 
 $$c_t^{KV} = W^{DKV} h_t,$$
 
 $$k_t^C = W^{UK} c_t^{KV}, \qquad v_t^C = W^{UV} c_t^{KV},$$
 
-Матрица $$W^{DKV}$$ сжимает состояние токена (D от *down*), а $$W^{UK}$$ и $$W^{UV}$$ разворачивают его обратно в ключ и значение (U от *up*). В сжатом векторе $$c_t^{KV}$$ всего $$d_c$$ чисел, намного меньше, чем $$2 n_h d_h$$ в ключах и значениях всех $$n_h$$ голов. Хранить достаточно его одного. Больше того, замечают авторы, «ключи и значения для внимания можно даже не вычислять»: матрицу $$W^{UK}$$ можно влить в проекцию запроса, а $$W^{UV}$$ в выходную.
+Матрица $$W^{DKV}$$ сжимает состояние токена (D от *down*), а $$W^{UK}$$ и $$W^{UV}$$ вычисляют из сжатого вектора ключ и значение (U от *up*). В самом сжатом векторе $$c_t^{KV}$$ всего $$d_c$$ чисел, намного меньше, чем $$2 n_h d_h$$ в ключах и значениях всех $$n_h$$ голов. Вот его и храним.
 
-Такое вливание называется *поглощением* (absorption), и всё оно умещается в одну строку алгебры. В одной голове оценка для запроса $$q_t$$ и ключа $$k_j = W^{UK} c_j$$ равна
+Причём авторы замечают, что «ключи и значения для внимания можно даже не вычислять». Матрицу $$W^{UK}$$ можно объединить с проекцией запроса, а $$W^{UV}$$ с выходной проекцией.
+
+Это называется *поглощением* (absorption), и вот почему так можно. Оценка для запроса $$q_t$$ и ключа $$k_j = W^{UK} c_j$$ в одной голове равна
 
 $$q_t^\top k_j = q_t^\top W^{UK} c_j = \big((W^{UK})^\top q_t\big)^\top c_j,$$
 
-а значит, восстанавливать ключ каждого токена незачем. Достаточно один раз перенести в латентное пространство сам запрос и сравнить его с сохранёнными латентами напрямую. На выходе из слоя работает тот же приём: смесь значений равна смеси латентов, умноженной на $$W^{UV}$$, поэтому умножить на $$W^{UV}$$ можно уже после смешивания.
+а значит, ключи прошлых токенов восстанавливать не нужно. Один раз умножаем запрос на $$(W^{UK})^\top$$ и сравниваем результат сразу с сохранёнными латентами. На выходе из слоя то же самое: взвешенная сумма значений равна взвешенной сумме латентов, умноженной на $$W^{UV}$$. Поэтому сначала складываем латенты, а умножаем уже потом, тоже один раз.
 
-Позиции хранятся отдельно, а почему, объяснит раздел 3. Каждой голове добавляют ещё несколько измерений запроса, на все головы заводят один общий ключ $$k_t^R$$, и эту добавку поворачивает RoPE. В кэш ложатся $$c_t^{KV}$$ и $$k_t^R$$. Ниже весь слой, написанный так, чтобы одни и те же веса могли работать обоими способами.
+Позиции хранятся отдельно, почему так, увидим в разделе 3. Каждой голове добавляют ещё несколько измерений запроса, а ключ к ним, $$k_t^R$$, один на все головы. RoPE поворачивает только эту добавку. В кэше лежат $$c_t^{KV}$$ и $$k_t^R$$.
+
+Ниже весь слой. Он написан так, чтобы одни и те же веса могли работать обоими способами.
 
 ```python
 class RMSNorm(nn.Module):
@@ -328,7 +332,7 @@ class MLA(nn.Module):
         return self.o_proj(out.transpose(1, 2).reshape(b, t, -1))
 ```
 
-Проверим, что способы и вправду равносильны. Прогоним один и тот же случайный слой дважды: сначала он восстановит ключи и значения, потом поглотит повышающие проекции (up-projections).
+Проверим, что ответ и правда одинаковый. Возьмём слой со случайными весами и дважды прогоним через него одни и те же данные. Сначала он восстановит ключи и значения, а потом поглотит повышающие проекции (up-projections), то есть $$W^{UK}$$ и $$W^{UV}$$.
 
 ```python
 def rope_tables(positions, dim, theta=10000.0, factors=None):
@@ -375,20 +379,22 @@ print("numbers cached per token per layer:", per_token)
 <pre class="tfs-printed" markdown="0"><code>max difference: 9.24e-07
 numbers cached per token per layer: {&#x27;rebuilt keys and values&#x27;: 640, &#x27;latent and rotary key&#x27;: 80}</code></pre>
 
-Расхождение не больше обычного округления 32-битных чисел: арифметика та же, просто проделана в другом порядке. Меняется то, что приходится хранить. В нашем игрушечном слое восстановленные ключи и значения занимают в восемь раз больше памяти, чем латент вместе с вращательным ключом. У настоящей MiniCPM3 из раздела 4 голов больше, и разница там уже в двадцать два раза.
+Разница не больше обычной ошибки округления в 32-битных числах: арифметика та же, просто действия идут в другом порядке.
+
+А вот хранить нужно разное. В нашем маленьком слое восстановленные ключи и значения занимают в восемь раз больше памяти, чем латент с вращательным ключом. У настоящей MiniCPM3 из раздела 4 голов больше, и разница там уже в двадцать два раза.
 
 ## 3. Зачем позициям отдельные измерения
 {: id="3-why-positions-need-their-own-dimensions"}
 
-С вращательными позициями одного $$W^{UK} c_j$$ для ключа токена $$j$$ мало. Его ещё поворачивают, и получается $$R_j W^{UK} c_j$$, где угол поворота $$R_j$$ зависит от $$j$$. Запрос тоже повёрнут, матрицей $$R_t$$. Оценка принимает вид
+С вращательными позициями так просто не получится. Ключ токена $$j$$ теперь равен не $$W^{UK} c_j$$, а $$R_j W^{UK} c_j$$, где $$R_j$$ — поворот на угол, который зависит от позиции $$j$$. Запрос тоже повёрнут, матрицей $$R_t$$. Оценка становится такой:
 
 $$q_t^\top R_t^\top R_j W^{UK} c_j,$$
 
-и между запросом и латентом оказывается матрица, которая зависит сразу от двух позиций. Влить её в запрос раз и навсегда нельзя: для каждого прочитанного токена она своя, и на каждом шаге пришлось бы заново вычислять все ключи.
+и между запросом и латентом оказывается матрица, которая зависит сразу от двух позиций. Для каждого прочитанного токена она своя, поэтому один раз умножить на неё запрос не получится. Пришлось бы на каждом шаге заново вычислять все ключи.
 
-В DeepSeek из сжатой части вращение убрали совсем и отвели ему несколько собственных измерений. Это и есть *отделённые* (decoupled) вращательные запрос и ключ из слоя, который мы только что написали.
+Поэтому в DeepSeek сжатую часть вообще не вращают, а для позиций добавили несколько отдельных измерений. Это и есть *отделённые* (decoupled) вращательные запрос и ключ, в нашем слое они уже есть.
 
-Поломку легко увидеть своими глазами. Сделаем первое, что приходит в голову: повернём ключи, построенные из латентов, а потом как ни в чём не бывало поглотим проекцию.
+Посмотрим, что будет, если про поворот забыть. Повернём ключи, которые получили из латентов, и всё равно поглотим проекцию, как будто никакого поворота не было.
 
 ```python
 torch.manual_seed(1)
@@ -417,14 +423,14 @@ print(
 <pre class="tfs-printed" markdown="0"><code>scores with rotated keys vs absorbed:  max difference 15.72
 the same without RoPE:                  max difference 3.34e-06</code></pre>
 
-Если поглощать проекцию, не глядя на поворот, оценки расходятся с правильными на величину до 15,7. Уберите поворот, и расхождение снова укладывается в миллионные доли. Поэтому вращательная часть мала, одна на все головы и лежит в кэше как есть, а большая сжатая часть никогда не вращается.
+Оценки разошлись с правильными, и сильно: разница доходит до 15,7. А без поворота она снова всего несколько миллионных. Поэтому вращательная часть маленькая, одна на все головы и хранится в кэше как есть, а большую сжатую часть никогда не вращают.
 
 ## 4. MiniCPM3 на PyTorch
 {: id="4-minicpm3-in-pytorch"}
 
-Собственные модели DeepSeek с латентным вниманием на T4 не влезут. Даже DeepSeek-V2-Lite просит в своей карточке «40GB*1 GPU», одну видеокарту на 40 ГБ, и это в 16-битных числах.
+Собственные модели DeepSeek с латентным вниманием на T4 не поместятся. Даже для DeepSeek-V2-Lite в карточке модели просят «40GB*1 GPU», то есть одну видеокарту на 40 ГБ. И это в 16-битных числах.
 
-MiniCPM3-4B от OpenBMB приходится впору. Устроена она так же, даже имена параметров взяты у DeepSeek-V2, а размер скромнее: 62 слоя, 40 голов, латент из 256 чисел и вращательный ключ из 32. Веса вышли под лицензией моделей MiniCPM, для исследований бесплатной. Вот конфигурация:
+Зато поместится MiniCPM3-4B от OpenBMB. Устроена она так же, даже имена параметров взяты у DeepSeek-V2, просто сама модель меньше. У неё 62 слоя, 40 голов, латент из 256 чисел и вращательный ключ из 32. Веса вышли под лицензией моделей MiniCPM, для исследований она бесплатная. Вот конфигурация:
 
 ```python
 REPO = "openbmb/MiniCPM3-4B"
@@ -459,9 +465,11 @@ scale_emb            12
 scale_depth          1.4
 dim_model_base       256</code></pre>
 
-Три последних числа нужны, чтобы обучение одинаково хорошо настраивалось у моделей разного размера; этот подход называется «тензорные программы» (tensor programs). Эмбеддинги умножают на `scale_emb`, каждую остаточную ветвь домножают на `scale_depth`, делённое на корень из числа слоёв, а последнее скрытое состояние перед выходным слоем делят на `hidden_size / dim_model_base`.
+Последние три числа взяты из подхода, который называется «тензорные программы» (tensor programs). Он нужен, чтобы одни и те же настройки обучения подходили моделям разного размера.
 
-Вращательные позиции здесь растянуты, причём каждая частота на свой множитель, и все эти множители перечислены в конфигурации под именем `short_factor`. В остальном перед нами знакомый декодер из урока 6, внутрь которого вставлено внимание, написанное выше.
+Эмбеддинги умножают на `scale_emb`. Выход каждого подслоя, прежде чем прибавить к остаточному потоку, умножают на `scale_depth`, делённое на корень из числа слоёв. А последнее скрытое состояние перед выходным слоем делят на `hidden_size / dim_model_base`.
+
+Вращательные позиции здесь растянуты под длинный контекст: каждую частоту делят на свой множитель, а множители перечислены в конфигурации под именем `short_factor`. Всё остальное мы уже писали в шестом уроке, это тот же декодер, только внимание в нём латентное.
 
 ```python
 class FeedForward(nn.Module):
@@ -541,7 +549,7 @@ def load_minicpm3(source, c, dtype):
     return model.to(device).eval()
 ```
 
-Сверим нашу модель с моделью Hugging Face на одних и тех же токенах. Эталон, как и в уроке 7, отработает первым и в отдельном процессе, чтобы две копии не оказались в памяти вместе.
+Сверим нашу модель с моделью Hugging Face на одних и тех же токенах. Эталон, как и в седьмом уроке, запускаем первым и в отдельном процессе, чтобы не держать в памяти сразу две копии.
 
 ```python
 tok = AutoTokenizer.from_pretrained(REPO)
@@ -616,9 +624,9 @@ largest logit: 30.34
 max difference, keys and values rebuilt: 8.59e-02
 max difference, absorbed: 1.07e-01</code></pre>
 
-Оба вида нашей модели разошлись с эталоном самое большее на 0,1 при наибольшем логите 30: это округление 16-битных чисел, накопившееся за 62 слоя. На маленькой случайной модели в 32-битных числах, на которой ноутбук проверяют перед запуском, расхождение сжимается до нескольких миллионных.
+И с восстановлением, и с поглощением наша модель разошлась с эталоном где-то на 0,1, не больше, а наибольший логит здесь 30. Это ошибка округления 16-битных чисел, которая накопилась за 62 слоя. Перед запуском ноутбук проверяют на маленькой модели со случайными весами, она считает в 32-битных числах, и там разница всего несколько миллионных.
 
-Текст генерирует цикл из урока 4, у которого теперь в каждом слое свой кэш. Функции `generate` сообщают, какой кэш взять и поглощать ли проекции. Одни и те же веса могут работать с латентным кэшем и поглощением, как запускает свои модели DeepSeek, а могут и с кэшем восстановленных ключей и значений, как в коде, опубликованном вместе с MiniCPM3.
+Текст генерирует цикл из четвёртого урока, только теперь у каждого слоя свой кэш. Функции `generate` мы говорим, какой кэш взять и поглощать ли проекции, а веса в обоих случаях одни и те же. С латентным кэшем и поглощением запускают свои модели в DeepSeek. А код, который выложили вместе с MiniCPM3, хранит восстановленные ключи и значения.
 
 ```python
 @torch.no_grad()
@@ -653,14 +661,14 @@ print(f"cache: {cached / 1024:.0f} KiB for {ids.shape[1] + written.shape[1] - 1}
 <pre class="tfs-printed" markdown="0"><code>The sky appears blue because the Earth&#x27;s atmosphere scatters sunlight in all directions. Blue light is scattered more than other colors because it travels as shorter, smaller waves.
 cache: 3453 KiB for 99 tokens</code></pre>
 
-Кэш занял 3453 КиБ на 99 токенов, по 34,9 на каждый, ровно столько, сколько обещала таблица из раздела 1.
+На 99 токенов ушло 3453 КиБ, по 34,9 на каждый. Ровно столько и было в таблице из раздела 1.
 
 ## 5. Сколько помещается на T4
 {: id="5-the-budget-on-a-t4"}
 
-Таблицу из раздела 1 дала чистая арифметика, пора проверить её на железе. Пусть MiniCPM3 читает длинный документ кусками по тысяче токенов, сначала с одним кэшем, потом с другим, пока у видеокарты не кончится память.
+В разделе 1 мы просто умножали числа из конфигураций. Теперь проверим на настоящей видеокарте. Пусть MiniCPM3 читает длинный документ кусками по тысяче токенов, пока не кончится память, сначала с одним кэшем, потом с другим.
 
-Каждый кусок обращает внимание на всё, что было до него. При латентном кэше ключи и значения слоя восстанавливают ради одного этого куска и тут же выбрасывают, а хранить остаются только латенты.
+Каждому куску нужны ключи и значения всех токенов, которые были до него. С латентным кэшем их восстанавливают слой за слоем, только на время этого куска, и сразу удаляют. В кэше остаются только латенты и вращательные ключи.
 
 ```python
 def long_document(n_tokens):
@@ -731,11 +739,11 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>latent cache               read all 32,768 tokens
 rebuilt keys and values    read  7,168 tokens before running out</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/08/ru/output-01.png" alt="С латентным кэшем модель дочитала документ до конца, а с кэшем восстановленных ключей и значений осилила лишь начало. Слева направо растёт число токенов, прочитанных MiniCPM3-4B на одной T4, снизу вверх размер кэша в гигабайтах. Кэш восстановленных ключей и значений круто взмывает почти до шести гигабайт и обрывается вскоре после семи тысяч токенов, латентный полого поднимается и к концу документа чуть превышает один гигабайт" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/08/ru/output-01.png" alt="С латентным кэшем модель дочитала документ до конца, а с кэшем восстановленных ключей и значений только начало. Слева направо растёт число токенов, прочитанных MiniCPM3-4B на одной T4, снизу вверх размер кэша в гигабайтах. Кэш восстановленных ключей и значений быстро растёт почти до шести гигабайт и обрывается вскоре после семи тысяч токенов, латентный растёт медленно и к концу документа чуть превышает один гигабайт" loading="lazy">
 
-Модель та же, веса те же, разница только в том, что мы решили хранить. И второй кэш мы не выдумали: восстановленные ключи и значения держат в памяти и код, опубликованный вместе с MiniCPM3, и её реализация в vLLM.
+Модель та же, веса те же, разница только в том, что мы решили хранить. И кто же станет хранить восстановленные ключи и значения? Да вот хотя бы код, который выложили вместе с MiniCPM3, и её реализация в vLLM.
 
-Кроме памяти есть ещё и время. С латентным кэшем новый токен либо заново восстанавливает в каждом слое ключи и значения всего контекста, либо поглощает проекции и работает с самими латентами. Засечём время одного шага генерации при разной длине контекста и сравним оба способа с кэшем готовых ключей и значений.
+Ну хорошо, память мы сэкономили, а что со временем? С латентным кэшем для каждого нового токена нужно либо заново восстановить в каждом слое ключи и значения всего контекста, либо поглотить проекции и работать с самими латентами. Измерим, сколько длится один шаг генерации при разной длине контекста, и сравним оба способа с кэшем, где ключи и значения уже готовы.
 
 ```python
 @torch.no_grad()
@@ -802,30 +810,36 @@ table(
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">way</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">1024</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">2048</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">4096</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">8192</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent cache, absorbed</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">120.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">120.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">117.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128.5</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">latent cache, rebuilt each step</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">106.7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">104.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">142.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">261.8</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">rebuilt keys and values cached</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">104.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">99.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">125.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">nan</td></tr></tbody></table></div>
 
-В таблице миллисекунды на один новый токен. С поглощением (`absorbed`) он стоит примерно одинаково при любой длине контекста: время уходит на остальную модель, ведь нужно прочесть 8 ГБ весов и пройти 62 слоя. До двух тысяч токенов это даже самый медленный способ, миллисекунд на пятнадцать–двадцать, а к четырём тысячам он выходит вперёд.
+В таблице миллисекунды на один новый токен. С поглощением (`absorbed`) время почти не зависит от длины контекста, потому что уходит оно в основном на остальную модель: нужно прочесть 8 ГБ весов и пройти 62 слоя. До двух тысяч токенов это даже самый медленный способ, он отстаёт миллисекунд на пятнадцать–двадцать. А на четырёх тысячах он уже самый быстрый.
 
-Если восстанавливать ключи и значения на каждом шаге (`rebuilt each step`), то после двух тысяч токенов шаг начинает дорожать, ведь заново вычисляется всё прочитанное, и на восьми тысячах он вдвое дольше, чем с поглощением. Кэш восстановленных ключей и значений (`cached`) на коротком контексте быстрее всех, потому что внимание тогда самое обычное. Но на 8192 токена памяти под него уже не хватает, и вместо времени стоит `nan`.
+Если на каждом шаге восстанавливать ключи и значения (`rebuilt each step`), после двух тысяч токенов шаг становится всё дольше, ведь их вычисляют заново для всего прочитанного текста. На восьми тысячах это вдвое медленнее, чем с поглощением.
 
-У поглощения есть своя цена. На каждый токен в кэше голова считает оценку по 256 + 32 числам вместо 64 + 32 и смешивает по 256 чисел вместо 64, так что арифметики во внимании набирается в три-четыре раза больше.
+Кэш готовых ключей и значений (`cached`) на коротком контексте быстрее всех, потому что внимание тогда самое обычное. Но на 8192 токена памяти под него уже не хватает, и вместо времени стоит `nan`.
 
-На большой видеокарте, когда голов много, эта арифметика и съедает время. В заметках DeepSeek о ядрах (kernels), программах для видеокарты, сказано: «Ядро MLA упирается в вычисления, хотя работает на этапе декодирования» (обычно на этом этапе всё упирается в память).
+У поглощения тоже есть недостаток: считать нужно больше. Для каждого токена в кэше голова вычисляет оценку по 256 + 32 числам вместо 64 + 32, а потом складывает векторы из 256 чисел вместо 64. Арифметики во внимании получается в три-четыре раза больше.
 
-Поэтому для моделей самой DeepSeek движки берут оба вида. По документации vLLM, промпт читают с восстановлением, оно щадит вычисления (compute friendly), а новые токены генерируют с поглощением, оно щадит пересылку данных (data-movement friendly).
+На большой видеокарте, когда голов много, на эту арифметику и уходит время. В DeepSeek писали об этом в заметках о ядрах (kernels), то есть программах для видеокарты: «Ядро MLA упирается в вычисления, хотя работает на этапе декодирования». Декодирование — это когда модель пишет новые токены, и обычно на этом этапе всё упирается в память.
+
+Поэтому модели самой DeepSeek запускают обоими способами. В документации vLLM написано так: промпт читают с восстановлением, потому что вычислений там меньше (compute friendly), а новые токены генерируют с поглощением, потому что меньше пересылать данных (data-movement friendly).
 
 ## 6. Можно ли переделать готовую модель
 {: id="6-a-latent-cache-for-a-model-that-wasnt-trained-with-one"}
 
-Латентное внимание пробовали приделать и к моделям, которые обучались без него. Авторы MHA2MLA раскладывают веса ключей и значений на общие множители с помощью SVD (сингулярного разложения), а потом дообучают модель на «0,6–1 %» данных<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ji, T., Guo, B., Wu, Y., et al. (2025). Towards economical inference: enabling DeepSeek&#x27;s multi-head latent attention in any Transformer-based LLMs. arXiv:2502.14837.">2</a>]</sup>. Авторы TransMLA вместо весов берут ключи и значения, которые модель выдаёт на самом деле, применяют к ним метод главных компонент (PCA) и сообщают, что безо всякого обучения «сжали KV-кэш LLaMA-2 на 68,75 %, а качество просело всего на 1,65 %»<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Meng, F., Tang, P., Yao, Z., et al. (2025). TransMLA: multi-head latent attention is all you need. arXiv:2502.07864.">3</a>]</sup>.
+Латентное внимание пробовали добавить и к моделям, которые обучались без него. Авторы MHA2MLA раскладывают веса ключей и значений на множители с помощью SVD (сингулярного разложения), а потом дообучают модель на «0,6–1 %» данных<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ji, T., Guo, B., Wu, Y., et al. (2025). Towards economical inference: enabling DeepSeek&#x27;s multi-head latent attention in any Transformer-based LLMs. arXiv:2502.14837.">2</a>]</sup>.
 
-Самый простой вариант испытаем на Qwen3-0.6B из урока 6. В каждом слое ключи (до нормализации и поворота) и значения получаются из двух матриц, вместе это 2048 чисел на токен. Поставим на место этих матриц две другие: понижающую проекцию до $$r$$ чисел, то есть до латента, который мы хранили бы в кэше, и повышающую проекцию обратно:
+Авторы TransMLA работают не с весами, а с самими ключами и значениями, которые вычислила модель, и применяют к ним метод главных компонент (PCA). Они сообщают, что безо всякого обучения «сжали KV-кэш LLaMA-2 на 68,75 %, а качество просело всего на 1,65 %»<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Meng, F., Tang, P., Yao, Z., et al. (2025). TransMLA: multi-head latent attention is all you need. arXiv:2502.07864.">3</a>]</sup>.
+
+Попробуем самый простой вариант на Qwen3-0.6B из шестого урока. В каждом слое у неё есть две матрицы, которые вычисляют ключи (до нормализации и поворота) и значения, вместе это 2048 чисел на токен. Заменим их двумя другими. Понижающая проекция сделает из состояния токена $$r$$ чисел, это и есть латент, который мы хранили бы в кэше. А повышающая вычислит из него ключи и значения:
 
 $$\begin{bmatrix} k \\ v \end{bmatrix} = W x \;\approx\; B\,(A x),$$
 
 $$A \in \mathbb{R}^{r \times d}, \qquad B \in \mathbb{R}^{2048 \times r}.$$
 
-Выбрать $$A$$ и $$B$$ можно двояко. *SVD весов* ищет наилучшее приближение ранга $$r$$ для самой матрицы $$W$$. Текста этот способ не видел и считает все направления входа равновероятными. *PCA активаций* смотрит на несколько тысяч токенов настоящего текста, находит $$r$$ направлений, вдоль которых ключи и значения меняются сильнее всего, и проецирует на них. Будем уменьшать $$r$$ и следить за потерей на отложенном тексте.
+Выбрать $$A$$ и $$B$$ можно по-разному. *SVD весов* ищет наилучшее приближение ранга $$r$$ для самой матрицы $$W$$. Текста этот способ не видел, поэтому все направления входа для него одинаково важны.
 
-Поворот по-прежнему приходится делать после повышающей проекции, поэтому хранить латент такая модель может, а поглощать проекции нет. Но нас пока занимает вопрос попроще: насколько ключи и значения вообще поддаются сжатию.
+*PCA активаций* берёт несколько тысяч токенов настоящего текста, находит $$r$$ направлений, вдоль которых ключи и значения меняются сильнее всего, и проецирует на них. Будем уменьшать $$r$$ и смотреть, что происходит с потерей на отложенном тексте.
+
+Поворачивать ключи всё равно приходится после повышающей проекции, поэтому хранить латент такая модель может, а поглощать проекции нет. Но пока мы только смотрим, насколько вообще можно сжать ключи и значения.
 
 ```python
 QWEN = "Qwen/Qwen3-0.6B"
@@ -960,20 +974,24 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/08/ru/output-02.png" alt="Вдвое ужать ключи и значения Qwen3-0.6B удаётся даром, а дальше потеря растёт, и с SVD весов намного быстрее. Слева направо растёт количество чисел, которое слой хранит на токен, снизу вверх потеря на отложенном тексте, пунктиром показана потеря нетронутой модели. При 2048 и 1024 числах оба способа ничего не теряют. При 512 потеря с PCA активаций подходит к четырём, с SVD весов переваливает за восемь, а при 64 первая доходит до восьми с небольшим, вторая превышает шестнадцать" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/08/ru/output-02.png" alt="Если вдвое сжать ключи и значения Qwen3-0.6B, потеря не меняется, а дальше она растёт, и с SVD весов намного быстрее. Слева направо растёт количество чисел, которое слой хранит на токен, снизу вверх потеря на отложенном тексте, пунктиром показана потеря исходной модели. При 2048 и 1024 числах оба способа ничего не теряют. При 512 потеря с PCA активаций подходит к четырём, с SVD весов она больше восьми, а при 64 первая доходит до восьми с небольшим, вторая превышает шестнадцать" loading="lazy">
 
-Половина досталась даром потому, что скрытое состояние Qwen3-0.6B само состоит всего из 1024 чисел. Ключи и значения, все 2048, вычислены из него линейно, и сведений в них не больше, чем в нём самом.
+Половину чисел убрали, а потеря не выросла. Почему? Скрытое состояние Qwen3-0.6B само состоит всего из 1024 чисел. Все 2048 чисел в ключах и значениях вычислены из него линейно, и ничего нового в них нет.
 
-Ниже 1024 чисел дороги расходятся. SVD весов быстро разваливается, PCA активаций сдаёт постепенно, поэтому авторы TransMLA и работают с ключами и значениями, которые модель выдаёт на самом деле. Но и с PCA при четверти исходного кэша потеря уже заметно выше прежней.
+А если оставить меньше 1024 чисел, потеря растёт, и с SVD весов гораздо быстрее, чем с PCA активаций. Поэтому в TransMLA и берут ключи и значения, которые модель вычислила на настоящем тексте. Но и с PCA, если оставить четверть кэша, потеря уже заметно выше прежней.
 
-Так что переделать модель можно, но не даром. После сильного сжатия её дообучают, и к тому же сначала надо отделить вращательные позиции, а за это мы в своём опыте и не брались.
+Так что переделать готовую модель можно, но после сильного сжатия её придётся дообучать. И сначала ещё нужно отделить вращательные позиции, а мы в своём опыте за это даже не брались.
 
 ## 7. Меньше битов на число
 {: id="7-fewer-bits-per-number"}
 
-Записывать числа покороче можно в любой модели. Канал — это одно и то же место в векторе у всех токенов. Округлять по каналам значит подбирать шаг округления для каждого такого места отдельно, а по токенам для каждого вектора целиком. Авторы KIVI обнаружили, что ключам лучше первое, а значениям второе: «в кэше ключей в некоторых каналах, всегда одних и тех же, стоят очень большие числа, а в кэше значений заметной закономерности у выбросов нет»<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Liu, Z., Yuan, J., Jin, H., et al. (2024). KIVI: a tuning-free asymmetric 2bit quantization for KV cache. ICML 2024.">4</a>]</sup>.
+Тратить на число меньше битов можно в любой модели. Вопрос только, как округлять. Можно подобрать шаг округления отдельно для каждого канала, то есть для одного и того же места в векторах всех токенов. А можно для каждого токена, один шаг на весь его вектор.
 
-Испытаем обе группировки на ключах Qwen3 при 8, 4 и 2 битах: будем округлять ключи и значения сразу после проекций и измерять потерю. У ключей по каналам здесь есть фора: шаг подбирается по всей последовательности сразу, а кэшу, который заполняется по одному токену, заглянуть вперёд не дано. В таблице `per channel` означает «по каналам», а `per token` «по токенам».
+Авторы KIVI обнаружили, что ключи лучше округлять по каналам, а значения по токенам: «в кэше ключей в некоторых каналах, всегда одних и тех же, стоят очень большие числа, а в кэше значений заметной закономерности у выбросов нет»<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Liu, Z., Yuan, J., Jin, H., et al. (2024). KIVI: a tuning-free asymmetric 2bit quantization for KV cache. ICML 2024.">4</a>]</sup>.
+
+Проверим это на Qwen3 при 8, 4 и 2 битах. Ключи и значения округляем сразу после проекций и измеряем потерю. Значения всегда округляем по токенам, а ключи и так, и так. В таблице `per channel` означает «по каналам», а `per token` «по токенам».
+
+Правда, с ключами по каналам мы немного жульничаем: подбираем шаг сразу по всей последовательности. А настоящий кэш заполняется по одному токену, и какими будут следующие, ещё неизвестно.
 
 ```python
 def fake_quantize(x, bits, dim):
@@ -1016,35 +1034,35 @@ table(pd.DataFrame(quantization), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">bits</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">grouping</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">loss</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">none</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.403</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per channel, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.403</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per token, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.404</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per channel, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.554</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per token, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.687</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per channel, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10.709</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">keys per token, values per token</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13.827</td></tr></tbody></table></div>
 
-Восемь битов не стоят ничего, что удалось бы измерить. Восьмибитный кэш есть и в готовых движках, включает его одна настройка.
+При восьми битах потеря почти не изменилась, а места нужно вдвое меньше. Восьмибитный кэш есть и в готовых программах для запуска моделей, его включают одной настройкой.
 
-На четырёх битах уже важно, как группировать. Если округлять ключи по каналам, потеря остаётся заметно ближе к исходной, как и предсказывает KIVI.
+При четырёх битах уже важно, как округлять. Если ключи округлять по каналам, потеря остаётся заметно ближе к исходной, как и писали авторы KIVI.
 
-На двух битах у нас рушатся оба варианта. KIVI до двух битов добирается, но и действует осторожнее нашего наброска: ключи округляет небольшими группами токенов и самые свежие токены хранит с полной точностью.
+А на двух битах приехали: потеря больше десяти в обоих вариантах. У KIVI с двумя битами всё получается, но и действуют там осторожнее: ключи округляют небольшими группами токенов, а самые последние токены хранят с полной точностью.
 
-## 8. Чем платить за экономию
+## 8. Какой способ выбрать
 {: id="8-where-each-lever-fits"}
 
-У каждого приёма из этого урока своя цена, но их можно складывать.
+Все способы из этого урока можно сочетать, но у каждого есть свои недостатки.
 
-Группы запросов из урока 6 есть теперь в большинстве новых моделей, а стоят чуть-чуть качества. Локальные слои, тоже из урока 6, урезают кэш большинства слоёв до размеров окна, но модель нужно сразу так и обучать.
+Группы запросов есть теперь в большинстве новых моделей, и качество от них страдает совсем чуть-чуть. Если добавить локальные слои, большинство слоёв будет хранить только своё окно, но модель нужно сразу так и обучать. И то и другое мы разбирали в шестом уроке.
 
-Латентное внимание режет ещё глубже: при тех же размерах от кэша остаётся около четверти того, что хранили бы восемь групп запросов. Цена тут — лишняя арифметика на каждом новом токене, и модель опять же нужно либо обучать с ним с самого начала, либо переделывать и дообучать.
+Латентное внимание экономит ещё больше: при тех же размерах от кэша остаётся около четверти того, что хранили бы восемь групп запросов. Но на каждом новом токене приходится больше считать. Да и модель опять же нужно либо с самого начала обучать с таким вниманием, либо переделывать и дообучать.
 
-Без нового обучения обходятся короткие числа и толковое управление памятью. До появления vLLM, по измерениям её авторов, в существующих системах «лишь 20,4–38,2 % памяти KV-кэша занято настоящими состояниями токенов»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Kwon, W., Li, Z., Zhuang, S., et al. (2023). Efficient memory management for large language model serving with PagedAttention. SOSP 2023.">5</a>]</sup>. Остальное пропадало впустую, потому что место бронировали с запасом, под самый длинный возможный ответ.
+А короткие числа никакого обучения не требуют. И память можно просто расходовать аккуратнее. Авторы vLLM измерили, что в системах до неё «лишь 20,4–38,2 % памяти KV-кэша занято настоящими состояниями токенов»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Kwon, W., Li, Z., Zhuang, S., et al. (2023). Efficient memory management for large language model serving with PagedAttention. SOSP 2023.">5</a>]</sup>. То есть больше половины памяти пустовало: место занимали заранее, под самый длинный ответ, какой только может получиться.
 
-Приём, которым vLLM это исправила, называется PagedAttention. Кэш режут на одинаковые блоки, похожие на страницы памяти в операционной системе, и запросы с общим началом пользуются общими блоками. Это то самое кэширование префикса из урока 6, только теперь о нём заботится сервер.
+В vLLM это исправили, способ называется PagedAttention. Кэш делят на одинаковые блоки, как операционная система делит память на страницы, и запросы с одинаковым началом пользуются общими блоками. Это то самое кэширование префикса из шестого урока, только теперь им занимается сервер.
 
-В промышленности всё это складывают вместе. Character.AI, по её собственному рассказу, сократила кэш «более чем в 20 раз»: у неё внимание со многими запросами, один глобальный слой из шести, общие ключи и значения у соседних слоёв и 8-битные числа<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Character.AI, 2024. web.archive.org.">6</a>]</sup>.
+В больших сервисах всё это используют сразу. В Character.AI рассказывают, что сократили кэш «более чем в 20 раз»<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Character.AI, 2024. web.archive.org.">6</a>]</sup>. В двадцать раз! У них внимание со многими запросами, и глобальный только один слой из шести. Соседние слои делят одни ключи и значения, а сами числа 8-битные.
 
-Одни ключи и значения можно делить и на несколько слоёв<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Brandon, W., Mishra, M., Nrusimha, A., et al. (2024). Reducing Transformer key-value cache size with cross-layer attention. arXiv:2405.12981.">7</a>]</sup>, и на всю модель<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Sun, Y., Dong, L., Zhu, Y., et al. (2024). You only cache once: decoder-decoder architectures for language models. NeurIPS 2024.">8</a>]</sup>. А можно заставить модель забывать: H2O хранит те немногие токены, которые собирают большую часть внимания, и выбрасывает остальные<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Zhang, Z., Sheng, Y., Zhou, T., et al. (2023). H2O: heavy-hitter oracle for efficient generative inference of large language models. NeurIPS 2023.">9</a>]</sup>.
+Общими ключи и значения можно сделать для нескольких слоёв<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Brandon, W., Mishra, M., Nrusimha, A., et al. (2024). Reducing Transformer key-value cache size with cross-layer attention. arXiv:2405.12981.">7</a>]</sup> или сразу для всей модели<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Sun, Y., Dong, L., Zhu, Y., et al. (2024). You only cache once: decoder-decoder architectures for language models. NeurIPS 2024.">8</a>]</sup>. А метод H2O хранит только те немногие токены, на которые приходится большая часть внимания, и удаляет остальные<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Zhang, Z., Sheng, Y., Zhou, T., et al. (2023). H2O: heavy-hitter oracle for efficient generative inference of large language models. NeurIPS 2023.">9</a>]</sup>.
 
-Для T4 счёт такой. Рядом с моделью на 3 миллиарда параметров поместится 8–9 разговоров по 8 тысяч токенов, если кэш у неё с группами запросов, и больше тридцати, если латентный, как у MiniCPM3. С 8-битными числами и то и другое удвоится.
+А что с нашей T4? Рядом с моделью на 3 миллиарда параметров поместится 8–9 разговоров по 8 тысяч токенов, если кэш у неё с группами запросов, как у Llama 3.1 8B или Qwen3 8B. Если латентный, как у MiniCPM3, то больше тридцати. А с 8-битными числами и тех и других будет вдвое больше.
 
-Осталось выписать паспорт DeepSeek-V2, модели, с которой началось латентное внимание:
+И коротко всё о DeepSeek-V2, с которой началось латентное внимание:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/08/ru/passport-light.png" width="760" alt="Паспорт DeepSeek-V2, первой модели с латентным вниманием. Опубликована в мае 2024 года, DeepSeek-AI, веса открыты. Декодер со смесью экспертов, 236 млрд параметров, 21 млрд работают на одном токене, 160 выбираемых экспертов, из которых на токен берут 6, и 2 общих. Предобучение: 8,1 трлн токенов. Внимание многоголовое латентное, 128 голов, на токен и слой латент из 512 чисел и вращательный ключ из 64, запросы сжаты до 1536. Позиции: отделённые вращательные измерения, по 64 на голову. Кэш: 576 чисел на токен в каждом слое, столько же, сколько хранили бы 2,25 группы запросов. Словарь: 102 400 токенов. Хороша для длинных разговоров сразу со многими пользователями. Не годится для одной видеокарты" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/08/ru/passport-dark.png" width="760" alt="Паспорт DeepSeek-V2, первой модели с латентным вниманием. Опубликована в мае 2024 года, DeepSeek-AI, веса открыты. Декодер со смесью экспертов, 236 млрд параметров, 21 млрд работают на одном токене, 160 выбираемых экспертов, из которых на токен берут 6, и 2 общих. Предобучение: 8,1 трлн токенов. Внимание многоголовое латентное, 128 голов, на токен и слой латент из 512 чисел и вращательный ключ из 64, запросы сжаты до 1536. Позиции: отделённые вращательные измерения, по 64 на голову. Кэш: 576 чисел на токен в каждом слое, столько же, сколько хранили бы 2,25 группы запросов. Словарь: 102 400 токенов. Хороша для длинных разговоров сразу со многими пользователями. Не годится для одной видеокарты" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/08/ru/passport-light.png" width="760" alt="Главное о DeepSeek-V2 в одной таблице. Это первая модель с латентным вниманием, опубликована в мае 2024 года, DeepSeek-AI, веса открыты. Декодер со смесью экспертов, 236 млрд параметров, 21 млрд работают на одном токене, 160 выбираемых экспертов, из которых на токен берут 6, и 2 общих. Предобучение: 8,1 трлн токенов. Внимание многоголовое латентное, 128 голов, на токен и слой латент из 512 чисел и вращательный ключ из 64, запросы сжаты до 1536. Позиции: отделённые вращательные измерения, по 64 на голову. Кэш: 576 чисел на токен в каждом слое, столько же, сколько хранили бы 2,25 группы запросов. Словарь: 102 400 токенов. Хороша для длинных разговоров сразу со многими пользователями. Не годится для одной видеокарты" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/08/ru/passport-dark.png" width="760" alt="Главное о DeepSeek-V2 в одной таблице. Это первая модель с латентным вниманием, опубликована в мае 2024 года, DeepSeek-AI, веса открыты. Декодер со смесью экспертов, 236 млрд параметров, 21 млрд работают на одном токене, 160 выбираемых экспертов, из которых на токен берут 6, и 2 общих. Предобучение: 8,1 трлн токенов. Внимание многоголовое латентное, 128 голов, на токен и слой латент из 512 чисел и вращательный ключ из 64, запросы сжаты до 1536. Позиции: отделённые вращательные измерения, по 64 на голову. Кэш: 576 чисел на токен в каждом слое, столько же, сколько хранили бы 2,25 группы запросов. Словарь: 102 400 токенов. Хороша для длинных разговоров сразу со многими пользователями. Не годится для одной видеокарты" loading="lazy">
 
 ## Источники
 {: id="references"}

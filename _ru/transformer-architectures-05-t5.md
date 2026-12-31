@@ -18,38 +18,38 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 5 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-05-t5-bart">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a05_t5.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-Переводить вопросы с английского на язык, понятный машине, пробовали ещё в 1961 году. Четверо исследователей из Лаборатории Линкольна при MIT скармливали компьютеру перфокарты с вопросами вроде «Где „Ред Сокс“ играли 7 июля?». Их программа BASEBALL превращала вопрос в список `Place = ? Team = Red Sox Month = July Day = 7`, искала ответ среди результатов бейсбольной Американской лиги за один сезон и печатала его <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Green, B. F., Wolf, A. K., Chomsky, C., &amp; Laughery, K. (1961). Baseball: an automatic question-answerer. Western Joint IRE-AIEE-ACM Computer Conference, 219–224.">1</a>]</sup>.
+Спрашивать компьютер обычными словами пробовали ещё в 1961 году. Четверо исследователей из Лаборатории Линкольна при MIT давали ему перфокарты с вопросами вроде «Где „Ред Сокс“ играли 7 июля?». Их программа BASEBALL превращала вопрос в список `Place = ? Team = Red Sox Month = July Day = 7`, искала ответ среди результатов бейсбольной Американской лиги за один сезон и печатала его <sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Green, B. F., Wolf, A. K., Chomsky, C., &amp; Laughery, K. (1961). Baseball: an automatic question-answerer. Western Joint IRE-AIEE-ACM Computer Conference, 219–224.">1</a>]</sup>.
 
-Бейсболом авторы ограничиваться не собирались: «Руководителю фирмы, военачальнику и учёному нужно задавать компьютеру вопросы на обыкновенном английском языке».
+Одним бейсболом авторы ограничиваться не собирались: «Руководителю фирмы, военачальнику и учёному нужно задавать компьютеру вопросы на обыкновенном английском языке».
 
-Прошло шестьдесят пять лет, и расспросить базу данных по-английски предлагает теперь множество программ. Успехи мерили на одном тесте, Spider. В 2018 году у лучшей модели с эталоном совпадали 12,4 % запросов, а в 2023-м GPT-4 с тщательно составленным промптом получала верный результат в 86,6 % случаев. Мерили, правда, по-разному: сначала сверяли сам запрос, потом то, что он вернул.
+Прошло шестьдесят пять лет, и спросить базу данных по-английски предлагает теперь множество программ. Сравнивали их на тесте Spider. В 2018 году у лучшей модели с эталоном совпадали 12,4 % запросов, а в 2023-м GPT-4 с тщательно составленным промптом получала верный результат в 86,6 % случаев. Правда, считали по-разному: сначала сверяли сам запрос, а потом то, что он вернул.
 
-Потом вышел Spider 2.0, собранный из настоящих корпоративных баз, где «часто больше 1000 столбцов», и цифры упали: o1-preview решила 21,3 % его задач <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Lei, F., Chen, J., Ye, Y., et al. (2025). Spider 2.0: evaluating language models on real-world enterprise text-to-SQL workflows. ICLR 2025.">2</a>]</sup>.
+А потом вышел Spider 2.0, собранный из настоящих корпоративных баз, где «часто больше 1000 столбцов», и цифры сразу упали: o1-preview решила 21,3 % его задач <sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Lei, F., Chen, J., Ye, Y., et al. (2025). Spider 2.0: evaluating language models on real-world enterprise text-to-SQL workflows. ICLR 2025.">2</a>]</sup>.
 
-Вопрос по-английски и запрос на SQL написаны на двух разных языках, а для перевода с языка на язык и придумали архитектуру из энкодера и декодера. Самый влиятельный её представитель — T5, модель Google 2019 года, которая свела все задачи к одной: на входе текст, на выходе текст.
+Вопрос по-английски и запрос на SQL написаны на двух разных языках, а для перевода с языка на язык и придумали архитектуру из энкодера и декодера. Самой влиятельной такой моделью стал T5, его сделали в Google в 2019 году. Все задачи он решает одинаково: на входе текст, на выходе текст.
 
-Какое-то время энкодеры-декодеры шли первыми и на Spider. Потом вперёд вырвались модели из одного декодера, но T5 никуда не делся: его энкодер превращает ваш промпт в векторы, по которым рисуют Stable Diffusion 3 и FLUX.
+Какое-то время энкодеры-декодеры были первыми и на Spider, потом их обошли модели из одного декодера. Но T5 никуда не делся. Его энкодер превращает ваш промпт в векторы, по которым рисуют Stable Diffusion 3 и FLUX.
 
-Мы сами напишем T5, загрузим в него веса Google и за 20 минут на бесплатной видеокарте дообучим его на Spider. А потом выполним все запросы, какие он сочинит, и узнаем, много ли среди них верных.
+Мы сами напишем T5, загрузим в него веса Google и за 20 минут на бесплатной видеокарте дообучим его на Spider. А потом выполним все запросы, которые он напишет, и узнаем, много ли среди них верных.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/hero-light.png" width="760" alt="В T5 входят вопрос и схема базы, а выходит SQL-запрос. Энкодер читает целиком вопрос и схему, то есть перечень таблиц и столбцов. Декодер пишет запрос токен за токеном и через перекрёстное внимание сверяется с выходом энкодера. Готовый запрос выполняют в SQLite, и строки, которые он вернул, сравнивают со строками верного запроса" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/hero-dark.png" width="760" alt="В T5 входят вопрос и схема базы, а выходит SQL-запрос. Энкодер читает целиком вопрос и схему, то есть перечень таблиц и столбцов. Декодер пишет запрос токен за токеном и через перекрёстное внимание сверяется с выходом энкодера. Готовый запрос выполняют в SQLite, и строки, которые он вернул, сравнивают со строками верного запроса" loading="lazy">
 
 **Что мы сделаем**
 
-1. Одними префиксами заставим самый маленький T5 переводить, судить о грамматике и сравнивать предложения.
-2. Разберём энкодер-декодер на части и посмотрим, как их соединяет перекрёстное внимание.
+1. Попросим самый маленький T5 переводить, проверять грамматику и сравнивать предложения. Какая перед ним задача, он узнаёт из первых слов текста.
+2. Разберём, как устроен энкодер-декодер и как две его половины связывает перекрёстное внимание.
 3. Напишем T5 на PyTorch со всеми его странностями, загрузим веса Google и сверимся с Hugging Face.
-4. Посмотрим, что T5 усвоил о расстояниях между словами и как декодер при переводе отыскивает слова исходного предложения.
-5. Испортим текст так, как его портили при предобучении T5 и BART, и попросим обе модели его починить.
-6. Научим T5 писать SQL для баз данных, которых он никогда не видел, проверим каждый запрос на деле и поручим SQLite выбирать из нескольких попыток.
+4. Посмотрим, что T5 знает о расстояниях между словами и на какие слова исходного предложения смотрит декодер, когда переводит.
+5. Испортим текст так, как его портили при предобучении T5 и BART, и попросим обе модели его восстановить.
+6. Научим T5 писать SQL для баз данных, которых он никогда не видел, и выполним каждый запрос. А потом дадим SQLite выбирать из нескольких попыток.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает t5-small и t5-base (1,1 ГБ), BART (560 МБ) и базы данных Spider (200 МБ), а потом 20 минут будет дообучать T5. На T4 всё вместе занимает около 45 минут.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает t5-small и t5-base (1,1 ГБ), BART (560 МБ) и базы данных Spider (200 МБ), а потом 20 минут будет дообучать T5. На T4 всё вместе займёт около 45 минут.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Ещё он определяет, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -106,17 +106,17 @@ if device == "cuda":
 ## 1. Текст на входе, текст на выходе
 {: id="1-every-task-as-text"}
 
-В октябре 2019 года команда Google выложила исследование, построенное на одной мысли: «Любую задачу, за какую мы берёмся, будь то перевод, ответы на вопросы или классификация, мы решаем так: подаём модели на вход текст и учим её порождать в ответ нужный текст» <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., &amp; Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Research, 21(140), 1–67.">3</a>]</sup>. Модель назвали Text-to-Text Transfer Transformer, пять слов на T, отсюда и T5.
+В октябре 2019 года команда Google опубликовала исследование, в котором всё держится на одной мысли: «Любую задачу, за какую мы берёмся, будь то перевод, ответы на вопросы или классификация, мы решаем так: подаём модели на вход текст и учим её порождать в ответ нужный текст» <sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., &amp; Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Research, 21(140), 1–67.">3</a>]</sup>. Модель назвали Text-to-Text Transfer Transformer. Пять слов на T, вот и T5.
 
-Какую задачу решать, модель узнаёт из префикса, написанного обычными словами. `translate English to German:` велит перевести с английского на немецкий, `cola sentence:` требует проверить грамматику. Класс модель тоже называет словом: *acceptable* («приемлемо») или *not acceptable* («неприемлемо»).
+Какую задачу решать, модель узнаёт из префикса, написанного обычными словами. `translate English to German:` просит перевести с английского на немецкий, `cola sentence:` просит проверить грамматику. Ответ она тоже пишет словами: *acceptable* («приемлемо») или *not acceptable* («неприемлемо»).
 
-Текстом стала даже регрессия, хотя её дело — предсказывать числа. В задаче STS-B нужно оценить по шкале до 5, насколько похожи два предложения. Авторы T5 округлили оценки с шагом 0,2 и записали их строками вроде «3.8».
+Текстом стала даже регрессия, где вообще-то надо предсказывать числа. В задаче STS-B нужно оценить по шкале до 5, насколько похожи два предложения. Авторы T5 округлили оценки с шагом 0,2 и записали их строками вроде «3.8».
 
-Авторы сравнили в одинаковых условиях почти всё, о чём спорили в 2019 году: архитектуры, задачи для предобучения, наборы данных, размер модели. Данные для этих опытов собрали сами. C4 (Colossal Clean Crawled Corpus) — это около 750 ГБ английского текста, вырезанного из архива интернета Common Crawl за один месяц, апрель 2019 года.
+В 2019 году спорили о том, какая архитектура лучше, на чём предобучать модель и какого она должна быть размера. Авторы T5 сравнили почти всё это в одинаковых условиях, и данные для опытов собрали сами. Их набор C4 (Colossal Clean Crawled Corpus) — это около 750 ГБ английского текста из архива интернета Common Crawl за один месяц, апрель 2019 года.
 
-Правила отбора были топорными. Страницу выбрасывали, если в ней набиралось меньше трёх предложений, если на ней попадалось любое слово из «Списка грязных, неприличных, непристойных и прочих нехороших слов» или если на ней стояла хоть одна фигурная скобка: она, объясняют авторы, «встречается во многих языках программирования […], но не в обычном тексте». Программный код в C4 никого не интересовал.
+Отбирали страницы грубо. Страницу выбрасывали, если в ней набиралось меньше трёх предложений или если на ней попадалось любое слово из «Списка грязных, неприличных, непристойных и прочих нехороших слов». А ещё за одну-единственную фигурную скобку: она, объясняют авторы, «встречается во многих языках программирования […], но не в обычном тексте». Программный код им был не нужен.
 
-Первые чекпойнты T5 предобучали на смеси C4 и размеченных задач, среди которых были перевод и краткий пересказ, поэтому префиксы помнит даже самый маленький T5. Проверим его на пяти промптах, без единого слоя под отдельную задачу:
+Первые чекпойнты T5 предобучали на смеси C4 и размеченных задач, среди которых были перевод и краткий пересказ. Поэтому префиксы помнит даже самый маленький T5. Дадим ему пять промптов, причём никаких отдельных слоёв под задачи у него нет:
 
 ```python
 T5_SMALL = "google-t5/t5-small"
@@ -141,41 +141,41 @@ table(pd.DataFrame({"prompt": prompts, "answer": answers}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">prompt</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">answer</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">translate English to German: The guards arrive at the museum at seven in the morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Die Wachen kommen morgens um sieben Uhr im Museum an.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">translate English to French: The night train to Vienna leaves at eleven.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Le train de nuit à Vienne quitte à 11 heures.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">cola sentence: The guards arrives at the museum at seven.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">acceptable</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">stsb sentence1: The night train leaves at eleven. sentence2: At eleven the night train departs.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">5.0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">stsb sentence1: The night train leaves at eleven. sentence2: The museum opens at nine.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">0.0</td></tr></tbody></table></div>
 
-Немецкий перевод верен. Французский понятен, хотя вместо *quitte* там должно быть *part*, а вместо *à Vienne* лучше сказать *pour Vienne*. Оценки сходства приходят текстом: «5.0» за ту же мысль, сказанную иначе, и «0.0» за два предложения, у которых нет ничего общего.
+Немецкий перевод верный. Французский понятен, хотя вместо *quitte* там должно быть *part*, а вместо *à Vienne* лучше сказать *pour Vienne*. Оценки сходства приходят текстом: «5.0», когда та же мысль сказана иначе, и «0.0», когда у предложений нет ничего общего.
 
-А в грамматике модель промахнулась: сочла приемлемым «The guards arrives at the museum at seven», хотя глагол там не согласован с подлежащим. Что ж, это самый маленький T5, всего 60 млн параметров.
+А с грамматикой он не справился. Счёл приемлемым «The guards arrives at the museum at seven», хотя глагол там не согласован с подлежащим. Ну что ж, это самый маленький T5, всего 60 млн параметров.
 
-## 2. Две стопки слоёв и мост между ними
+## 2. Как энкодер соединён с декодером
 {: id="2-two-stacks-and-a-bridge"}
 
-BERT из первого урока был энкодером: каждый токен в нём смотрел на все остальные, а на выходе получались векторы. GPT из четвёртого была декодером: она писала текст по одному токену, и каждый видел только своих предшественников.
+BERT из первого урока был энкодером: каждый токен в нём смотрел на все остальные, а на выходе получались векторы. GPT из четвёртого была декодером: она писала текст по одному токену, и каждый видел только те, что стоят перед ним.
 
-Трансформер 2017 года был энкодером и декодером сразу, потому что строили его для перевода, где на входе один текст, а на выходе другой. BERT и GPT взяли себе по половине, а T5 и BART, похожая модель из Facebook, снова соединили обе.
+А трансформер 2017 года был и энкодером, и декодером сразу. Его строили для перевода, где на входе один текст, а на выходе другой. BERT и GPT взяли от него по половине, а T5 и BART, похожая модель из Facebook, снова соединили обе.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/encdec-light.png" width="760" alt="Энкодер читает вход один раз, а декодер трудится заново ради каждого токена. Слева энкодер, стопка слоёв с самовниманием в обе стороны и полносвязной сетью; вход он превращает в последовательность векторов H. Справа декодер, и в каждом его слое по три части: каузальное самовнимание по уже написанному, перекрёстное внимание, где запросы приходят из декодера, а ключи и значения из H, и полносвязная сеть" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/encdec-dark.png" width="760" alt="Энкодер читает вход один раз, а декодер трудится заново ради каждого токена. Слева энкодер, стопка слоёв с самовниманием в обе стороны и полносвязной сетью; вход он превращает в последовательность векторов H. Справа декодер, и в каждом его слое по три части: каузальное самовнимание по уже написанному, перекрёстное внимание, где запросы приходят из декодера, а ключи и значения из H, и полносвязная сеть" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/encdec-light.png" width="760" alt="Энкодер читает вход один раз, а декодер запускают заново для каждого токена. Слева энкодер, стопка слоёв с самовниманием в обе стороны и полносвязной сетью; вход он превращает в последовательность векторов H. Справа декодер, и в каждом его слое по три части: каузальное самовнимание по уже написанному, перекрёстное внимание, где запросы приходят из декодера, а ключи и значения из H, и полносвязная сеть" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/encdec-dark.png" width="760" alt="Энкодер читает вход один раз, а декодер запускают заново для каждого токена. Слева энкодер, стопка слоёв с самовниманием в обе стороны и полносвязной сетью; вход он превращает в последовательность векторов H. Справа декодер, и в каждом его слое по три части: каузальное самовнимание по уже написанному, перекрёстное внимание, где запросы приходят из декодера, а ключи и значения из H, и полносвязная сеть" loading="lazy">
 
-Энкодер превращает $$S$$ входных токенов в матрицу $$H \in \mathbb{R}^{S \times d}$$. А в каждом слое декодера есть часть, какой не было ни у BERT, ни у GPT: *перекрёстное внимание* (cross-attention). Устроено оно как обычное, только запросы берёт из потока самого декодера $$Y \in \mathbb{R}^{T \times d}$$, а ключи и значения — с выхода энкодера:
+Энкодер превращает $$S$$ входных токенов в матрицу $$H \in \mathbb{R}^{S \times d}$$. А в каждом слое декодера есть часть, которой не было ни у BERT, ни у GPT, *перекрёстное внимание* (cross-attention). Устроено оно как обычное, только запросы берёт из потока самого декодера $$Y \in \mathbb{R}^{T \times d}$$, а ключи и значения с выхода энкодера:
 
 $$\begin{aligned} &\text{CrossAttention}(Y, H) \\ &\quad = \text{softmax}\!\left(\frac{(Y W_Q)(H W_K)^\top}{\sqrt{d_k}}
 \right) H W_V. \end{aligned}$$
 
-Матрица оценок имеет размер $$T \times S$$: каждая из $$T$$ позиций, которые пишет декодер, смотрит на все $$S$$ позиций входа. Каузальная маска тут не нужна, потому что вход готов целиком ещё до первого написанного слова. В самовнимании декодера она остаётся, как в GPT.
+Матрица оценок имеет размер $$T \times S$$: каждая из $$T$$ позиций, которые пишет декодер, смотрит на все $$S$$ позиций входа. Каузальная маска тут не нужна, вход известен целиком ещё до первого написанного слова. А в самовнимании декодера она остаётся, как в GPT.
 
-Сам вход энкодер читает с полным контекстом в обе стороны, как BERT, и всего однажды: чтобы написать $$T$$ токенов, энкодер запускают один раз, а декодер $$T$$ раз. Параметры при этом поделены между двумя стопками. В t5-small по 6 слоёв с каждой стороны, и каждый написанный токен проходит лишь через половину модели.
+Сам вход энкодер читает в обе стороны, как BERT, и всего один раз. Чтобы написать $$T$$ токенов, энкодер запускают однажды, а декодер $$T$$ раз. Параметры при этом поделены между ними. В t5-small по 6 слоёв с каждой стороны, и каждый написанный токен проходит только через половину модели.
 
 ## 3. T5 на PyTorch
 {: id="3-t5-in-pytorch"}
 
-Слой T5 выглядит знакомо: как в GPT-2, перед каждой частью идёт нормализация (pre-norm), а в обход каждой части остаточная связь. Главных отличий четыре.
+Слой T5 вам почти знаком. Как в GPT-2, перед каждой частью стоит нормализация (pre-norm), а вокруг каждой части остаточная связь. Но есть и отличия.
 
-**Нормализация без среднего.** LayerNorm вычитает из вектора среднее, делит его на стандартное отклонение, а потом растягивает и сдвигает. T5 довольствуется одним масштабом:
+**Нормализация без среднего.** LayerNorm вычитает из вектора среднее и делит его на стандартное отклонение, а потом умножает на выученный масштаб и прибавляет выученное смещение. T5 оставил только масштаб:
 
 $$\text{RMSNorm}(x) = g \odot \frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2 + \varepsilon}}.$$
 
-Здесь $$g$$ — выученный вектор масштабов, а $$\varepsilon = 10^{-6}$$ бережёт от деления на ноль. Среднее не вычитается, смещение не прибавляется.
+Здесь $$g$$ — выученный вектор масштабов, а $$\varepsilon = 10^{-6}$$ нужен, чтобы не поделить на ноль. Среднее не вычитается, смещение не прибавляется.
 
-Такая нормализация называется RMSNorm. По мнению авторов статьи о ней <sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Zhang, B., &amp; Sennrich, R. (2019). Root mean square layer normalization. NeurIPS 2019.">4</a>]</sup>, LayerNorm работает благодаря изменению масштаба, а центрирование тут ни при чём. Похоже, им поверили: RMSNorm есть в Llama, в Qwen и почти в каждой модели, вышедшей с тех пор. В PyTorch она уже встроена, по ней мы себя и проверим:
+Такая нормализация называется RMSNorm. По мнению авторов статьи о ней <sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Zhang, B., &amp; Sennrich, R. (2019). Root mean square layer normalization. NeurIPS 2019.">4</a>]</sup>, LayerNorm работает благодаря изменению масштаба, а вычитать среднее необязательно. Похоже, им поверили: RMSNorm есть в Llama, в Qwen и почти в каждой модели, вышедшей с тех пор. В PyTorch она уже встроена, по ней мы себя и проверим:
 
 ```python
 class Norm(nn.Module):
@@ -197,15 +197,17 @@ print("largest difference from nn.RMSNorm:", (mine(x) - builtin(x)).abs().max().
 
 <pre class="tfs-printed" markdown="0"><code>largest difference from nn.RMSNorm: 0.0</code></pre>
 
-**Внимание без $$\sqrt{d_k}$$.** Обычно оценки внимания делят на $$\sqrt{d_k}$$. T5 этого не делает и ничего не теряет. Матрицу запросов Google при инициализации заполняет числами, у которых стандартное отклонение в $$\sqrt{d_k}$$ раз меньше, чем у матрицы ключей. В начале обучения это даёт тот же эффект, а дальше веса подстраиваются сами. Мы возьмём веса Google, и делить нам тоже нельзя: у t5-small $$d_k = 64$$, и каждая оценка вышла бы в восемь раз меньше, чем нужно.
+**Внимание без $$\sqrt{d_k}$$.** Обычно оценки внимания делят на $$\sqrt{d_k}$$. В T5 не делят, и хуже от этого не становится. Матрицу запросов Google при инициализации заполняет числами, у которых стандартное отклонение в $$\sqrt{d_k}$$ раз меньше, чем у матрицы ключей. В начале обучения это даёт тот же эффект, а дальше веса подстраиваются сами.
 
-**Позиции как поправка к оценке.** Эмбеддингов позиций в T5 нет. Вместо них каждая голова внимания $$h$$ прибавляет к каждой оценке выученную поправку $$b_h$$ (bias), и зависит эта поправка только от того, на каком расстоянии от запроса стоит ключ:
+Мы возьмём веса Google, поэтому делить нам тоже нельзя. У t5-small $$d_k = 64$$, и каждая оценка вышла бы в восемь раз меньше, чем нужно.
+
+**Позиции как поправка к оценке.** Эмбеддингов позиций в T5 нет. Вместо них каждая голова внимания $$h$$ прибавляет к каждой оценке выученную поправку $$b_h$$ (bias). Поправка зависит только от того, на каком расстоянии от запроса стоит ключ:
 
 $$s_{ij} = q_i \cdot k_j + b_h\big(\text{bucket}(j - i)\big).$$
 
-Расстояния разложены по 32 корзинам (buckets). Энкодер смотрит в обе стороны, поэтому половина корзин отведена у него ключам слева, а половина ключам справа. Декодер смотрит только назад, и все 32 отданы расстояниям влево.
+Расстояния разложены по 32 корзинам (buckets). Энкодер смотрит в обе стороны, поэтому половина корзин у него для ключей слева, а половина для ключей справа. Декодер смотрит только назад, и все 32 корзины у него для расстояний влево.
 
-В каждой половине у энкодера первые 8 расстояний, от 0 до 7, получают по собственной корзине. Остальные, до 128, поделены на 8 корзин по логарифмической шкале: в первую попадают расстояния с 8 по 11, во вторую с 12 по 15, в третью с 16 по 22, а последняя начинается с 91 и забирает всё, что ещё дальше. О близких словах модель точно знает, где они, а о дальних лишь то, что они «далеко».
+В каждой половине у энкодера первые 8 расстояний, от 0 до 7, получают по собственной корзине. Остальные, до 128, поделены на 8 корзин по логарифмической шкале: в первую попадают расстояния с 8 по 11, во вторую с 12 по 15, в третью с 16 по 22. Последняя начинается с 91, и в неё идёт всё, что ещё дальше. То есть о близких словах модель точно знает, где они, а о дальних только то, что они далеко.
 
 ```python
 def position_bucket(relative, bidirectional, buckets=32, max_distance=128):
@@ -234,7 +236,7 @@ table(pd.DataFrame({"key minus query": relative.tolist(),
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">key minus query</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">encoder bucket</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">decoder bucket</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-128</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">-1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">23</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">31</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td></tr></tbody></table></div>
 
-Расстояния 1 и 7 энкодер различает, а 64 и 90 для него уже одно и то же. Ключи справа от запроса декодер складывает в корзину 0, к самому запросу, но беды в этом нет, потому что каузальная маска их всё равно прячет. Вот вся карта для расстояний до 150 в обе стороны:
+Расстояния 1 и 7 энкодер различает, а 64 и 90 для него уже одно и то же. Ключи справа от запроса декодер складывает в корзину 0, вместе с самим запросом. Но каузальная маска их всё равно закрывает, так что корзина тут не важна. Вот все корзины для расстояний до 150 в обе стороны:
 
 ```python
 distances = torch.arange(-150, 151)
@@ -254,13 +256,13 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/ru/output-01.png" alt="Близким расстояниям отведено по корзине, а дальние собраны по нескольку. Слева направо идёт позиция ключа минус позиция запроса, снизу вверх растёт номер корзины. Энкодер (бирюзовая линия) раскладывает расстояния в обе стороны, декодер (малиновая) только назад, а всё, что стоит впереди, складывает в корзину 0" loading="lazy">
 
-Таблица поправок, где строк 32, по числу корзин, а столбцов столько, сколько голов, хранится в первом слое энкодера и в первом слое декодера. Остальные слои пользуются ею же, поэтому весь t5-small тратит на позиции всего $$2 \times 32 \times 8 = 512$$ чисел. У GPT-2 на эмбеддинги позиций ушло 786 432.
+В таблице поправок 32 строки, по числу корзин, и столько столбцов, сколько голов. Хранится она в первом слое энкодера и в первом слое декодера, остальные слои берут поправки оттуда же. Поэтому на позиции весь t5-small тратит $$2 \times 32 \times 8 = 512$$ чисел. А у GPT-2 на эмбеддинги позиций ушло 786 432.
 
-**Выходной слой.** Чтобы оценить все токены словаря, декодер T5 берёт матрицу входных эмбеддингов (у входа и выхода она общая, как в GPT-2), но сначала умножает скрытое состояние на $$d^{-1/2}$$. Так делает код Google на Mesh TensorFlow, а код Hugging Face за ним повторяет. Забудьте об этом множителе, и все логиты t5-small окажутся в $$\sqrt{512} \approx 23$$ раза больше, чем нужно.
+**Выходной слой.** Чтобы оценить все токены словаря, декодер T5 берёт матрицу входных эмбеддингов (у входа и выхода она общая, как в GPT-2), но сначала умножает скрытое состояние на $$d^{-1/2}$$. Так делает код Google на Mesh TensorFlow, а код Hugging Face за ним повторяет. Если об этом множителе забыть, все логиты t5-small окажутся в $$\sqrt{512} \approx 23$$ раза больше, чем нужно.
 
 У слоя внимания ниже есть необязательный аргумент `source`. Без него получается самовнимание, а с ним ключи и значения приходят из энкодера, и внимание становится перекрёстным.
 
-Второй необязательный аргумент, `cache`, хранит KV-кэш из четвёртого урока. Для перекрёстного внимания он заполняется один раз на весь ответ, потому что выход энкодера, пока декодер пишет, не меняется. Ещё слой умеет отдавать веса внимания для второй картинки раздела 5.
+Второй необязательный аргумент, `cache`, хранит KV-кэш из четвёртого урока. Для перекрёстного внимания его заполняют один раз на весь ответ, потому что выход энкодера не меняется, пока декодер пишет. Ещё слой умеет отдавать веса внимания, по ним мы нарисуем вторую картинку раздела 5.
 
 ```python
 class Attention(nn.Module):
@@ -311,7 +313,7 @@ class Attention(nn.Module):
         return self.o(y), weights
 ```
 
-Полносвязная сеть в первой версии T5 — это две матрицы с ReLU между ними. Смещений нет ни в ней, ни во всём T5.
+Полносвязная сеть в первой версии T5 — это две матрицы с ReLU между ними. Смещений нет ни в ней, ни вообще во всём T5.
 
 ```python
 class FeedForward(nn.Module):
@@ -358,9 +360,9 @@ class DecoderLayer(nn.Module):
         return y + self.drop(self.ff(self.norm3(y))), weights
 ```
 
-Осталось собрать обе стопки в одну модель. Короткие входы в батче дополняют токенами-заполнителями (padding). Чтобы внимание не смотрело на заполнители, к их оценкам и в энкодере, и в перекрёстном внимании прибавляют $$-\infty$$ (на деле самое большое по модулю отрицательное число, какое помещается во float). Декодер прибавляет к поправкам на позицию ещё и каузальную маску.
+Осталось собрать энкодер и декодер в одну модель. Короткие входы в батче дополняют токенами-заполнителями (padding), и внимание не должно на них смотреть. Поэтому к их оценкам и в энкодере, и в перекрёстном внимании прибавляют $$-\infty$$ (в коде это самое большое по модулю отрицательное число, какое помещается во float). Декодер прибавляет к поправкам на позицию ещё и каузальную маску.
 
-`decode` принимает `past`, число уже написанных токенов. По нему единственный новый токен узнаёт своё место и получает верные поправки на позицию, хотя все предыдущие лежат в кэше.
+`decode` принимает `past`, число уже написанных токенов. По нему новый токен узнаёт своё место и получает верные поправки на позицию, хотя все предыдущие лежат в кэше.
 
 ```python
 def padding_bias(mask):
@@ -410,10 +412,10 @@ class T5(nn.Module):
         return (logits, cross) if keep_weights else logits
 ```
 
-## 4. Пересаживаем веса Google
+## 4. Загружаем веса Google
 {: id="4-googles-weights-in-our-code"}
 
-Имена в чекпойнте повторяют устройство кода Google, `block.{i}.layer.{j}`, где части слоя пронумерованы. В декодере это самовнимание (0), перекрёстное внимание (1) и полносвязная сеть (2). Распишем, что куда переносится. Если чего-то не хватит или что-то останется лишним, `load_state_dict` откажется работать.
+Имена в чекпойнте повторяют код Google, `block.{i}.layer.{j}`, где части слоя пронумерованы. В декодере это самовнимание (0), перекрёстное внимание (1) и полносвязная сеть (2). Запишем, что куда загружать. Если чего-то не хватит или что-то останется лишним, `load_state_dict` откажется работать.
 
 ```python
 def transplant(model, state):
@@ -461,7 +463,7 @@ print(f"t5-small: {sum(p.numel() for p in t5.parameters()) / 1e6:.1f} million pa
 
 <pre class="tfs-printed" markdown="0"><code>t5-small: 60.5 million parameters</code></pre>
 
-Проверим, прижились ли веса. Дадим нашей модели и модели из Hugging Face один и тот же вход и один и тот же готовый ответ, который декодер читает вместо собственных догадок (teacher forcing), и сравним сразу все позиции. Первым на вход декодера идёт токен-заполнитель, который у T5 обозначает ещё и начало ответа.
+Проверим, правильно ли загрузились веса. Дадим нашей модели и модели из Hugging Face один и тот же вход и один и тот же готовый ответ. Декодер будет читать его вместо собственных догадок (teacher forcing), поэтому сравнить можно сразу все позиции. Первым на вход декодера идёт токен-заполнитель, который у T5 обозначает ещё и начало ответа.
 
 ```python
 batch = tokenizer(prompts, return_tensors="pt", padding=True).to(device)
@@ -478,7 +480,7 @@ print("largest difference in logits:", (ours - theirs).abs().max().item())
 
 <pre class="tfs-printed" markdown="0"><code>largest difference in logits: 3.814697265625e-05</code></pre>
 
-Логиты совпали с точностью до округления. Генерация повторяет цикл из четвёртого урока, только сначала энкодер кодирует вход. Потом декодер раз за разом получает обратно самый вероятный токен, пока в каждой строке батча не появится токен конца текста `</s>`.
+Логиты совпали с точностью до округления. Пишет ответ такой же цикл, как в четвёртом уроке, только сначала энкодер кодирует вход. Потом декодер раз за разом получает обратно самый вероятный токен, пока в каждой строке батча не появится токен конца текста `</s>`.
 
 ```python
 @torch.no_grad()
@@ -518,7 +520,7 @@ for text in ours[:2]:
 ## 5. Что T5 знает о порядке слов и куда смотрит декодер
 {: id="5-what-the-positions-learned-and-where-the-decoder-looks"}
 
-Всё, что T5 знает о порядке слов, умещается в 32 поправки на каждую голову. Нарисуем их для энкодера t5-small. Каждая строка рисунка отдана одной из восьми голов, каждый столбец расстоянию от запроса, а цвет показывает поправку.
+Всё, что T5 знает о порядке слов, записано в 32 поправках на каждую голову. Нарисуем их для энкодера t5-small. Каждая строка рисунка отдана одной из восьми голов, каждый столбец расстоянию от запроса, а цвет показывает поправку.
 
 ```python
 def bias_by_distance(attention, distances):
@@ -544,11 +546,11 @@ fig.colorbar(image, ax=ax, label="bias added to the score")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/05/ru/output-02.png" alt="Головы поделили между собой стороны и расстояния. Слева направо идёт позиция ключа минус позиция запроса, от −20 до 20, сверху вниз головы с 0 по 7. Малиновые поправки притягивают внимание, бирюзовые отталкивают" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/05/ru/output-02.png" alt="Одни головы сильнее смотрят на токены слева от запроса, другие на токены справа. Слева направо идёт позиция ключа минус позиция запроса, от −20 до 20, сверху вниз головы с 0 по 7. Малиновые поправки увеличивают внимание, бирюзовые уменьшают" loading="lazy">
 
-Одни головы предпочитают левую сторону, другие правую. У одной поправка резко подскакивает на токене прямо перед запросом, у другой на токене сразу после него. Голова 2 отводит внимание токена от него самого, а голове 3 расстояние почти безразлично: она выбирает по содержанию. Дальше десятка токенов поправки меняются мало, ведь корзины там широкие.
+Одни головы предпочитают левую сторону, другие правую. У одной поправка резко растёт на токене прямо перед запросом, у другой на токене сразу после него. Голова 2 почти не даёт токену смотреть на самого себя, а голове 3 расстояние почти безразлично, она выбирает по содержанию. Дальше десятка токенов поправки меняются мало, ведь корзины там широкие.
 
-Перекрёстное внимание тоже можно увидеть. Ещё раз переведём нашей моделью предложение из раздела 1 и усредним веса внимания по восьми головам одного слоя декодера. Строкам рисунка соответствуют немецкие токены, которые пишет модель, столбцам английские токены на входе.
+Перекрёстное внимание тоже можно нарисовать. Ещё раз переведём нашей моделью предложение из раздела 1 и усредним веса внимания по восьми головам одного слоя декодера. В строках немецкие токены, которые пишет модель, в столбцах английские токены на входе.
 
 ```python
 source = tokenizer([prompts[0]], return_tensors="pt").to(device)
@@ -570,29 +572,29 @@ heatmap(weights, rows=german_tokens, cols=source_tokens, cell=0.3)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/05/output-03.png" alt="Тёмные клетки связывают немецкие токены с их английскими источниками. Сверху вниз идут токены перевода, слева направо токены входа вместе с префиксом задачи; чем темнее клетка, тем сильнее внимание" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/05/output-03.png" alt="Тёмные клетки показывают, на какие английские токены смотрит каждый немецкий. Сверху вниз идут токены перевода, слева направо токены входа вместе с префиксом задачи; чем темнее клетка, тем сильнее внимание" loading="lazy">
 
-Большинство немецких токенов находит свой английский источник: *Wach* смотрит на *guard*, *kommen* на *arrive*, *Museum* на *museum*. Приставку глагола *ankommen* («прибывать») немецкий язык уносит в самый конец предложения, и последнее слово, *an*, оглядывается на *arrive*. Какое слово какому соответствует, модели никто не показывал. Она дошла до этого сама, потому что иначе не перевести.
+Большинство немецких токенов смотрит на своё английское слово: *Wach* на *guard*, *kommen* на *arrive*, *Museum* на *museum*. У глагола *ankommen* («прибывать») приставка в немецком уходит в самый конец предложения, и последнее слово, *an*, тоже смотрит на *arrive*. Какое слово какому соответствует, модели никто не показывал. Она дошла до этого сама, потому что иначе не перевести.
 
-Но в большинстве строк заметная доля внимания уходит на префикс задачи, на токен *to* и двоеточие. Веса внимания в строке всегда дают в сумме единицу, поэтому голова, которой нечего прочесть, отдаёт свой вес токену без содержания. Та же привычка порождает стоки внимания из девятого урока.
+Но в большинстве строк заметная доля внимания уходит на префикс задачи, на токен *to* и двоеточие. Веса внимания в строке всегда дают в сумме единицу, поэтому голова, которой нечего прочесть, отдаёт свой вес токену без содержания. Точно так же получаются стоки внимания из девятого урока.
 
-## 6. Как T5 и BART учатся чинить текст
+## 6. Как T5 и BART учатся восстанавливать текст
 {: id="6-pre-training-by-repair-t5-and-bart"}
 
-Энкодеру-декодеру нужна задача, в которой есть вход и выход, а в сыром тексте нет ни того ни другого. T5 и BART выкручиваются одинаково: портят текст, отдают испорченный энкодеру и учат декодер исправлять порчу. Но портит каждый по-своему.
+Чтобы обучать энкодер-декодер, нужны вход и выход, а в сыром тексте нет ни того ни другого. T5 и BART делают одно и то же: портят текст, дают испорченный энкодеру и учат декодер его восстанавливать. Только портят они его по-разному.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/objectives-light.png" width="760" alt="T5 восстанавливает только вырезанное, а BART переписывает заново всё предложение. T5 ставит на место отрезков токены-заглушки extra_id_0 и extra_id_1, и в ответе у него лишь вырезанные отрезки, каждый после своей заглушки, поэтому ответ короткий. BART ставит на место каждого отрезка один токен mask, под которым может прятаться сколько угодно слов, и в ответе у него исходное предложение целиком" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/objectives-dark.png" width="760" alt="T5 восстанавливает только вырезанное, а BART переписывает заново всё предложение. T5 ставит на место отрезков токены-заглушки extra_id_0 и extra_id_1, и в ответе у него лишь вырезанные отрезки, каждый после своей заглушки, поэтому ответ короткий. BART ставит на место каждого отрезка один токен mask, под которым может прятаться сколько угодно слов, и в ответе у него исходное предложение целиком" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/objectives-light.png" width="760" alt="T5 восстанавливает только вырезанное, а BART пишет заново всё предложение. T5 ставит на место отрезков токены-заглушки extra_id_0 и extra_id_1, и в ответе у него лишь вырезанные отрезки, каждый после своей заглушки, поэтому ответ короткий. BART ставит на место каждого отрезка один токен mask, под которым может быть сколько угодно слов, и в ответе у него исходное предложение целиком" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/objectives-dark.png" width="760" alt="T5 восстанавливает только вырезанное, а BART пишет заново всё предложение. T5 ставит на место отрезков токены-заглушки extra_id_0 и extra_id_1, и в ответе у него лишь вырезанные отрезки, каждый после своей заглушки, поэтому ответ короткий. BART ставит на место каждого отрезка один токен mask, под которым может быть сколько угодно слов, и в ответе у него исходное предложение целиком" loading="lazy">
 
-У T5 это называется *порчей отрезков* (span corruption). Из текста вырезают 15 % токенов, отрезками в среднем по 3, и на место каждого отрезка ставят токен-заглушку (sentinel): `<extra_id_0>`, `<extra_id_1>` и так далее. С декодера спрашивают только вырезанное: каждый отрезок после своей заглушки и ещё одну заглушку в конце, знак, что больше ничего не пропало.
+У T5 это называется *порчей отрезков* (span corruption). Из текста вырезают 15 % токенов, отрезками в среднем по 3, и на место каждого отрезка ставят токен-заглушку (sentinel): `<extra_id_0>`, `<extra_id_1>` и так далее. Декодер должен написать только вырезанное, каждый отрезок после своей заглушки. И ещё одну заглушку в конце, она значит, что больше ничего не пропало.
 
-Ответы выходят короткими, ради этого всё и затевалось: авторы хотели «снизить вычислительную стоимость предобучения». Они перепробовали много вариантов порчи, и подробности мало на что влияли. Важно было другое: «задачи на восстановление текста обошли языковое моделирование».
+Ответы получаются короткими, ради этого всё и придумали: авторы хотели «снизить вычислительную стоимость предобучения». Они перепробовали много вариантов порчи, и подробности мало на что влияли. Важно было другое: «задачи на восстановление текста обошли языковое моделирование».
 
-BART, который Facebook AI опубликовал в том же октябре 2019 года, устроен так же: двунаправленный энкодер и декодер, пишущий слева направо <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Lewis, M., Liu, Y., Goyal, N., Ghazvininejad, M., Mohamed, A., Levy, O., Stoyanov, V., &amp; Zettlemoyer, L. (2020). BART: denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. ACL 2020.">5</a>]</sup>. Лучшим видом порчи у него оказалось *заполнение пропусков* (text infilling). Длины отрезков берут из распределения Пуассона со средним 3, и каждый отрезок, даже нулевой длины, превращается в один-единственный токен маски. Модели приходится ещё и «предсказывать, сколько токенов в отрезке пропущено».
+BART вышел у Facebook AI в том же октябре 2019 года и устроен так же: энкодер читает в обе стороны, а декодер пишет слева направо <sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Lewis, M., Liu, Y., Goyal, N., Ghazvininejad, M., Mohamed, A., Levy, O., Stoyanov, V., &amp; Zettlemoyer, L. (2020). BART: denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. ACL 2020.">5</a>]</sup>. Лучшим видом порчи у него оказалось *заполнение пропусков* (text infilling). Длины отрезков берут из распределения Пуассона со средним 3, и каждый отрезок, даже нулевой длины, заменяют одним токеном маски. Так что модели приходится ещё и «предсказывать, сколько токенов в отрезке пропущено».
 
-Декодер BART пишет заново весь документ, и генератор из него вышел сильный: на XSum, наборе для краткого пересказа, он обошёл лучшую из прежних моделей. Словарь BART взял у GPT-2, и работает он с байтами, поэтому токен в нём найдётся для любого символа, в том числе для знака `<`, которого, как мы скоро увидим, нет у T5.
+Декодер BART пишет заново весь документ, и генератор из него вышел сильный: на XSum, наборе для краткого пересказа, он обошёл лучшую из прежних моделей. Словарь BART взял у GPT-2, и работает он с байтами, поэтому токен в нём найдётся для любого символа. Даже для знака `<`. А вот у T5, как мы скоро увидим, его нет.
 
-Испортим текст сами, по рецепту T5. Код Google сначала решает, сколько токенов вырезать и на сколько отрезков их разбить. Потом он делит и вырезанные, и оставшиеся токены на столько же кусков случайной длины и чередует одни с другими. Проделаем это с предложением, на котором показывают порчу сами авторы T5:
+Испортим текст сами, как это делают в T5. Код Google сначала решает, сколько токенов вырезать и на сколько отрезков их разбить. Потом он делит и вырезанные, и оставшиеся токены на столько же кусков случайной длины и чередует одни с другими. Возьмём предложение, на котором показывают порчу сами авторы T5:
 
 ```python
 def random_split(total, parts, rng):
@@ -629,11 +631,11 @@ token_chips([source, target], labels=["encoder reads", "decoder writes"],
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/05/ru/output-04.png" alt="Энкодер читает предложение с дырами, а декодер пишет то, чего в нём не хватает. Токен to заменён на extra_id_0, week и точка на extra_id_1. В ответе декодера за каждой заглушкой стоит то, что она закрыла, а в конце extra_id_2" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/05/ru/output-04.png" alt="Энкодер читает предложение с пропусками, а декодер пишет то, чего в нём не хватает. Токен to заменён на extra_id_0, week и точка на extra_id_1. В ответе декодера за каждой заглушкой стоит то, что она закрыла, а в конце extra_id_2" loading="lazy">
 
-При той доле, что принята в T5, предложение из 11 токенов лишилось бы всего двух, поэтому в нашем примере доля удвоена, а отрезки короче, в среднем по два токена. В отрывке C4 на 512 токенов настоящий рецепт проделывает дюжины две дыр, и в самых разных местах.
+По правилам T5 из этих 11 токенов вырезали бы всего два, поэтому в нашем примере доля удвоена, а отрезки короче, в среднем по два токена. В отрывке C4 на 512 токенов таких пропусков дюжины две, и в самых разных местах.
 
-Умеет ли предобученный T5 чинить текст? Возьмём предложение из статьи и ещё два от нас. Модель на этот раз t5-base: она понадобится и в разделе 8, а самая маленькая заполняет пропуски не так надёжно.
+Умеет ли предобученный T5 восстанавливать текст? Возьмём предложение из статьи и ещё два от нас. Модель на этот раз t5-base: она понадобится и в разделе 8, а самая маленькая заполняет пропуски не так надёжно.
 
 ```python
 T5_BASE = "google-t5/t5-base"
@@ -667,11 +669,11 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">damaged</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">t5-base writes</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">the spans put back</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you &lt;extra_id_0&gt; me to your party &lt;extra_id_1&gt; week.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">&lt;extra_id_0&gt; for inviting&lt;extra_id_1&gt; this&lt;extra…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you [for inviting] me to your party [this] week.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards &lt;extra_id_0&gt; at the museum at &lt;extra_id_1&gt; in the morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">&lt;extra_id_0&gt; arrive&lt;extra_id_1&gt; 8&lt;extra_id_2&gt; ar…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards [arrive] at the museum at [8] in the morning.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to &lt;extra_id_0&gt; leaves at eleven and arrives in &lt;extra_id_1&gt; the next morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">&lt;extra_id_0&gt; London&lt;extra_id_1&gt; London&lt;extra_id_…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to [London] leaves at eleven and arrives in [London] the next morning.</td></tr></tbody></table></div>
 
-t5-base справляется разумно: в предложение из статьи ставит *for inviting* и *this*, охранникам подбирает глагол и время, а поезду город.
+t5-base справляется разумно. В предложение из статьи ставит *for inviting* и *this*, охранникам подбирает глагол и время, а поезду город, оба раза Лондон.
 
-Ответ в среднем столбце должен заканчиваться ещё одной заглушкой, но эта модель проскакивает её, придумывает новые пропуски и повторяется, поэтому мы читаем столько отрезков, сколько в предложении дыр. Скорее всего, одинокого короткого предложения с двумя дырами она ни разу не видела: учили её на длинных отрывках C4 вперемешку с размеченными задачами.
+Ответ в среднем столбце должен заканчиваться ещё одной заглушкой. Но эта модель на ней не останавливается, а придумывает новые пропуски и повторяется, поэтому мы читаем столько отрезков, сколько пропусков в предложении. Скорее всего, одинокого короткого предложения с двумя пропусками она ни разу не видела. Учили её на длинных отрывках C4 вперемешку с размеченными задачами.
 
-Дадим те же предложения модели bart-base, у которой по 6 слоёв с каждой стороны и ширина 768. Каждый отрезок, какой бы длины он ни был, теперь спрятан под одним `<mask>`, а декодер пишет весь текст заново:
+Дадим те же предложения модели bart-base, у которой по 6 слоёв с каждой стороны и ширина 768. Теперь на месте каждого отрезка, какой бы длины он ни был, стоит один `<mask>`, а декодер пишет весь текст заново:
 
 ```python
 BART = "facebook/bart-base"
@@ -690,20 +692,20 @@ table(pd.DataFrame({"masked": masked, "BART writes": written}))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">masked</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">BART writes</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you &lt;mask&gt; me to your party &lt;mask&gt; week.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Thank you for inviting me to your party this week.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards &lt;mask&gt; at the museum at &lt;mask&gt; in the morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The guards were at the museum at about 2:30 in the morning.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to &lt;mask&gt; leaves at eleven and arrives in &lt;mask&gt; the next morning.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The night train to the airport leaves at eleven and arrives in New York the next morning.</td></tr></tbody></table></div>
 
-BART сам решает, какой длины был пропуск: из одной маски выходит одно слово, из другой два. А ночному поезду он сочиняет целый маршрут: в одиннадцать отправиться в аэропорт, наутро прибыть в Нью-Йорк.
+BART сам решает, какой длины был пропуск: на месте одной маски у него одно слово, на месте другой два. А ночной поезд у него в одиннадцать отправляется в аэропорт и наутро прибывает почему-то в Нью-Йорк.
 
-Починка вышла гладкой и правдоподобной, хотя и не обязательно верной. Большего и требовать нельзя: в испорченном тексте ничто не подсказывает, какие слова убрали.
+Текст получился гладкий и правдоподобный, хотя и не обязательно верный. Большего и требовать нельзя: в испорченном тексте ничто не подсказывает, какие слова убрали.
 
 ## 7. Вопросы к незнакомым базам
 {: id="7-spider-questions-about-databases-the-model-has-never-seen"}
 
-Тест Spider («паук») сплели в Йеле в 2018 году. Одиннадцать студентов потратили «в общей сложности 1 000 человеко-часов» и написали «10 181 вопрос и 5 693 уникальных сложных SQL-запроса к 200 базам данных из 138 разных областей, по нескольку таблиц в каждой» <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Yu, T., Zhang, R., Yang, K., et al. (2018). Spider: a large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task. EMNLP 2018. Data: yale-lily.github.io/spider, CC BY-SA 4.0.">6</a>]</sup>.
+Тест Spider («паук») сделали в Йеле в 2018 году. Одиннадцать студентов потратили «в общей сложности 1 000 человеко-часов» и написали «10 181 вопрос и 5 693 уникальных сложных SQL-запроса к 200 базам данных из 138 разных областей, по нескольку таблиц в каждой» <sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Yu, T., Zhang, R., Yang, K., et al. (2018). Spider: a large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task. EMNLP 2018. Data: yale-lily.github.io/spider, CC BY-SA 4.0.">6</a>]</sup>.
 
-Трудным этот тест сделало разделение данных. Базы из тестовой части в обучающей не встречаются, поэтому модель должна читать схему, которой она никогда не видела.
+Трудный он потому, что базы из тестовой части в обучающей не встречаются. Модель должна разобраться в схеме, которой она никогда не видела.
 
-Тяжело было и большим моделям. «12 % SQL-запросов, которые модель T5-3B пишет на валидационной части Spider, заканчиваются ошибкой выполнения», заметили в 2021 году авторы PICARD <sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Scholak, T., Schucher, N., &amp; Bahdanau, D. (2021). PICARD: parsing incrementally for constrained auto-regressive decoding from language models. EMNLP 2021.">7</a>]</sup>. Так они назвали декодер, который отвергает любой токен, если с ним запрос станет недопустимым. Вместе с PICARD T5-3B вернула верный результат на 75,1 % вопросов тестовой части.
+Большие модели тоже ошибались часто. «12 % SQL-запросов, которые модель T5-3B пишет на валидационной части Spider, заканчиваются ошибкой выполнения», заметили в 2021 году авторы PICARD <sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Scholak, T., Schucher, N., &amp; Bahdanau, D. (2021). PICARD: parsing incrementally for constrained auto-regressive decoding from language models. EMNLP 2021.">7</a>]</sup>. Так они назвали декодер, который отвергает любой токен, если с ним запрос станет недопустимым. Вместе с PICARD T5-3B вернула верный результат на 75,1 % вопросов тестовой части.
 
-Базы данных Spider раздают файлами SQLite. Мы берём с Hugging Face копию официального архива, всегда одну и ту же версию, под той же лицензией CC BY-SA 4.0.
+Базы данных Spider раздают файлами SQLite. Возьмём с Hugging Face копию официального архива, всегда одну и ту же версию, под той же лицензией CC BY-SA 4.0.
 
 ```python
 SPIDER = "HAL-9001/spider-databases"
@@ -731,7 +733,7 @@ print("databases in both:", len(train_dbs & dev_dbs))
 development: 1,034 questions on 20 databases
 databases in both: 0</code></pre>
 
-Общих баз у двух частей нет ни одной. Первый валидационный вопрос обращён к базе `concert_singer`. Вот он сам и таблица, о которой в нём спрашивают:
+Общих баз у двух частей нет ни одной. Первый валидационный вопрос задан к базе `concert_singer`. Вот он сам и таблица, о которой в нём спрашивают:
 
 ```python
 example = dev_set[0]
@@ -748,7 +750,7 @@ query:    SELECT count(*) FROM singer</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Singer_ID</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Name</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Country</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Song_Name</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Song_release_year</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Age</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Is_male</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Joe Sharp</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Netherlands</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">1992</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">52</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">F</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Timbaland</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">United States</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Dangerous</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2008</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">T</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Justin Brown</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">France</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Hey Oh</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2013</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">29</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">T</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Rose White</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">France</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Sun</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2003</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">41</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">F</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">John Nizinik</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">France</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Gentleman</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2014</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">T</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tribal King</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">France</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Love</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">2016</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">T</td></tr></tbody></table></div>
 
-Модель получает вопрос и схему одной строкой текста. За вопросом идёт имя базы, за ним все таблицы, каждая со своими столбцами, и имена записаны в точности так, как их требует SQL. Ни строк, ни типов, ни ключей во входе нет, поэтому модель по одним именам догадывается, что `Singer_ID` в `singer_in_concert` указывает на `singer`.
+Модель получает вопрос и схему одной строкой текста. За вопросом идёт имя базы, за ним все таблицы, каждая со своими столбцами, и имена записаны в точности так, как их требует SQL. Ни строк, ни типов, ни ключей во входе нет. О том, что `Singer_ID` в `singer_in_concert` указывает на `singer`, модель должна догадаться по одним именам.
 
 ```python
 def schema_text(db_id, only=None):
@@ -804,16 +806,16 @@ development inputs longer than 512 tokens: 0
 training schemas shortened to the tables of their query: 323
 training inputs still longer than 512 tokens: 0</code></pre>
 
-У нескольких обучающих баз схемы не помещаются в 512 токенов. Если обрезать их, модель научится писать о таблицах, которых ей не показали. Если же выбросить вопросы к таким базам, пропадут одни из самых трудных соединений таблиц (join) во всём наборе.
+У нескольких обучающих баз схемы не помещаются в 512 токенов. Если обрезать их, модель научится писать о таблицах, которых ей не показали. А если выбросить вопросы к таким базам, пропадут одни из самых трудных соединений таблиц (join) во всём наборе.
 
-Поэтому для таких вопросов, и только для них, в схеме оставлены лишь таблицы, нужные эталонному запросу. Все валидационные схемы помещаются целиком, так что при проверке эта уловка не нужна.
+Поэтому для таких вопросов, и только для них, оставим в схеме лишь таблицы, нужные эталонному запросу. Валидационные схемы помещаются все, и при проверке модель такой подсказки не получит.
 
-Дороже всего нам обойдётся отсутствие ключей. В файле `tables.json` из Spider записано, какой столбец на какой указывает, а для соединения таблиц только это и нужно. Но с ключами в 512 токенов не поместились бы ещё сотни обучающих входов, а главное, десятки валидационных, где подсказывать нужные таблицы уже нельзя.
+Дороже всего нам обойдётся то, что ключей во входе нет. В файле `tables.json` из Spider записано, какой столбец на какой указывает, а для соединения таблиц только это и нужно. Но с ключами в 512 токенов не поместились бы ещё сотни обучающих входов. А главное, не поместились бы десятки валидационных, где подсказывать нужные таблицы уже нельзя.
 
 ## 8. Учим T5 писать SQL
 {: id="8-a-t5-that-writes-sql"}
 
-Прежде чем обучать, дадим токенизатору прочесть запрос со сравнением:
+Прежде чем обучать, посмотрим, как токенизатор читает запрос со сравнением:
 
 ```python
 query = "SELECT count(*) FROM singer WHERE Age < 30"
@@ -828,11 +830,11 @@ print(f"training queries with '<': {with_less} of {len(train_set):,}")
 back to text: SELECT count(*) FROM singer WHERE Age  30
 training queries with &#x27;&lt;&#x27;: 320 of 7,000</code></pre>
 
-T5 не умеет писать знак «меньше». Его словарь составляли по прозе, и `<` туда не попал. Токенизатор подставляет вместо этого знака `<unk>`, токен для всего неизвестного, а при обратном переводе в текст и от него не остаётся следа.
+T5 не умеет писать знак «меньше». Его словарь составляли по обычным текстам, и `<` туда не попал. Токенизатор ставит вместо этого знака `<unk>`, токен для всего неизвестного, а при обратном переводе в текст исчезает и он.
 
-Сравнение исчезает из запроса, и никто об этом не сообщает: `Age < 30` превращается в `Age 30`. Модель, дообученная на таких ответах, научилась бы писать невыполнимые запросы на каждый вопрос, где нужно «меньше».
+Было `Age < 30`, стало `Age 30`, и никто об этом не предупредил. Модель, дообученная на таких ответах, научилась бы писать невыполнимые запросы на каждый вопрос, где нужно «меньше».
 
-Починка дешёвая. Строк в матрице эмбеддингов больше, чем токенов у токенизатора: размер словаря округлили вверх до числа, кратного 128, и последними строками никто никогда не пользовался. Добавим `<` в токенизатор. Он получит первый свободный номер, а строка для него в модели уже есть:
+Исправить это легко. Строк в матрице эмбеддингов больше, чем токенов у токенизатора: размер словаря округлили вверх до числа, кратного 128, и последними строками никто никогда не пользовался. Добавим `<` в токенизатор. Он получит первый свободный номер, а строка для него в модели уже есть:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/vocab-light.png" width="760" alt="В матрице эмбеддингов t5-small нашлись свободные строки. Строки с 0 по 31 999 занимает словарь SentencePiece, с 32 000 по 32 099 лежат 100 заглушек, от extra_id_99 до extra_id_0. Последние 28 строк, с 32 100 по 32 127, не нужны ни одному токену. Новый токен для знака «меньше» занимает строку 32 100. Масштаб не соблюдён" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/vocab-dark.png" width="760" alt="В матрице эмбеддингов t5-small нашлись свободные строки. Строки с 0 по 31 999 занимает словарь SentencePiece, с 32 000 по 32 099 лежат 100 заглушек, от extra_id_99 до extra_id_0. Последние 28 строк, с 32 100 по 32 127, не нужны ни одному токену. Новый токен для знака «меньше» занимает строку 32 100. Масштаб не соблюдён" loading="lazy">
@@ -852,9 +854,9 @@ tokens the tokenizer knows:   32100
 id of the new token &#x27;&lt;&#x27;:      32100
 [&#x27;▁&#x27;, &#x27;SEL&#x27;, &#x27;ECT&#x27;, &#x27;▁count&#x27;, &#x27;(&#x27;, &#x27;*&#x27;, &#x27;)&#x27;, &#x27;▁FROM&#x27;, &#x27;▁singer&#x27;, &#x27;▁W&#x27;, &#x27;HER&#x27;, &#x27;E&#x27;, &#x27;▁Age&#x27;, &#x27;&lt;&#x27;, &#x27;▁30&#x27;, &#x27;&lt;/s&gt;&#x27;]</code></pre>
 
-Эту строку никогда не обучали, поэтому поначалу там один шум. Смысл в неё вложит дообучение: знак «меньше» встречается в нескольких сотнях обучающих запросов. Токенизатор у T5 всех размеров один, так что `sql_tokenizer` подойдёт и для t5-base.
+Эту строку никогда не обучали, поэтому поначалу там случайные числа. Нужные появятся при дообучении, ведь знак «меньше» встречается в нескольких сотнях обучающих запросов. Токенизатор у T5 всех размеров один, так что `sql_tokenizer` подойдёт и для t5-base.
 
-Дообучать будем t5-base: слоёв у него с каждой стороны по 12, а ширина 768. Он загружается в тот же наш класс `T5`, и в пересадке весов ничего менять не нужно.
+Дообучать будем t5-base, у него по 12 слоёв с каждой стороны и ширина 768. Он загружается в тот же наш класс `T5`, и менять ничего не нужно.
 
 На каждом шаге берём случайный батч вопросов. Энкодер читает входы. Декодер получает верный запрос, перед которым поставлен стартовый токен, и на каждой позиции угадывает следующий, а мы уменьшаем перекрёстную энтропию по всем токенам запроса, кроме заполнителей.
 
@@ -894,9 +896,9 @@ print(f"loss on development queries before training: {before:.2f}")
 <pre class="tfs-printed" markdown="0"><code>t5-base: 223 million parameters
 loss on development queries before training: 4.94</code></pre>
 
-План такой: 1100 шагов, около 20 минут на T4. В батче до 16 вопросов похожей длины и не больше 4096 входных токенов, чтобы и самые длинные схемы помещались в память T4. Оптимизатор — AdamW, скорость обучения после короткого разогрева постоянна. Через каждые 200 шагов измеряем потерю на 256 отложенных валидационных вопросах.
+Сделаем 1100 шагов, на T4 это около 20 минут. В батче до 16 вопросов похожей длины и не больше 4096 входных токенов, чтобы и самые длинные схемы помещались в память T4. Оптимизатор возьмём AdamW, скорость обучения после короткого разогрева постоянна. Через каждые 200 шагов измеряем потерю на 256 отложенных валидационных вопросах.
 
-Учим в формате float32. Сам T5 обучали на TPU с активациями в bfloat16, а у него диапазон такой же, как у float32. В обычном float16 выходы полносвязной сети переполняются. В 2021 году, пока в библиотеке Hugging Face это не исправили, «t5-small была единственной моделью T5, которая работала в fp16» <sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Hugging Face forum (2021). T5 fp16 issue is fixed.">8</a>]</sup>. В нашем коде такого исправления нет, быстрого bfloat16 у T4 тоже, так что остаётся float32.
+Учить придётся в формате float32. Сам T5 обучали на TPU с активациями в bfloat16, а у него диапазон такой же, как у float32. В обычном float16 выходы полносвязной сети переполняются. В 2021 году, пока в библиотеке Hugging Face это не исправили, «t5-small была единственной моделью T5, которая работала в fp16» <sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Hugging Face forum (2021). T5 fp16 issue is fixed.">8</a>]</sup>. В нашем коде такого исправления нет, быстрого bfloat16 у T4 тоже, так что остаётся float32.
 
 ```python
 STEPS = 3 if SMOKE else 1100  # about 20 minutes on a T4
@@ -984,23 +986,23 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/05/ru/output-05.png" alt="За первые 200 шагов потеря рушится, а дальше две линии расходятся. Слева направо идут шаги, снизу вверх растёт перекрёстная энтропия на токен. На обучающих батчах (бирюзовая линия) она почти всё время снижается и к концу уходит ниже 0,2, а на валидационных вопросах (малиновая) застревает около 0,6" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/05/ru/output-05.png" alt="За первые 200 шагов потеря резко падает, а дальше на обучающих батчах снижается, на валидационных вопросах почти нет. Слева направо идут шаги, снизу вверх растёт перекрёстная энтропия на токен. На обучающих батчах (бирюзовая линия) она почти всё время снижается и к концу уходит ниже 0,2, а на валидационных вопросах (малиновая) остаётся около 0,6" loading="lazy">
 
-Дальше на валидационных вопросах потеря едва движется, а на обучающих продолжает снижаться. Модель всё больше запоминает обучающие запросы, и на новых вопросах это ей не помогает. Так начинается переобучение.
+После первых 200 шагов потеря на валидационных вопросах почти не меняется, а на обучающих продолжает снижаться. Модель всё больше запоминает обучающие запросы, и на новых вопросах ей это не помогает. Так начинается переобучение.
 
-## 9. Запрос проверяют делом
+## 9. Как проверить, верный ли запрос
 {: id="9-checking-by-running"}
 
-Потеря говорит, насколько вероятным модель считает эталонный запрос. Но сама модель может написать другой, на эталон не похожий, и он вернёт те же строки.
+Потеря говорит, насколько вероятным модель считает эталонный запрос. Но сама модель может написать совсем другой, и он вернёт те же строки.
 
-Для SQL есть судья получше: запрос можно выполнить. Мы запустим на одной и той же базе запрос модели и верный запрос и сравним, что они вернут. Такую меру называют *точностью по результату* (execution accuracy).
+К счастью, запрос на SQL можно просто выполнить. Мы запустим на одной и той же базе запрос модели и верный запрос и сравним, что они вернут. Такую меру называют *точностью по результату* (execution accuracy).
 
-Можно сверять и сам текст запроса. Обе проверки ошибаются, но в разные стороны. Два верных запроса могут различаться как строки, `AGE > 34` и `AGE >= 35`, поэтому сверка текста занижает результат.
+Можно сверять и сам текст запроса. Ошибаются обе проверки, но в разные стороны. Два верных запроса бывают записаны по-разному, например `AGE > 34` и `AGE >= 35`, поэтому сверка текста занижает результат.
 
-А неверный запрос может случайно вернуть нужные строки на какой-нибудь одной базе. Поэтому официальная метрика Spider с 2020 года прогоняет каждый запрос на целом наборе баз, составленном так, чтобы подобное везение разоблачать <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Zhong, R., Yu, T., &amp; Klein, D. (2020). Semantic evaluation for text-to-SQL with distilled test suites. EMNLP 2020.">9</a>]</sup>. Мы обойдёмся одной базой, той, которую раздаёт сам Spider.
+А неверный запрос может случайно вернуть нужные строки на какой-нибудь одной базе. Поэтому официальная метрика Spider с 2020 года прогоняет каждый запрос на целом наборе баз, который составили так, чтобы случайные совпадения было видно <sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Zhong, R., Yu, T., &amp; Klein, D. (2020). Semantic evaluation for text-to-SQL with distilled test suites. EMNLP 2020.">9</a>]</sup>. Мы обойдёмся одной базой, той, которую раздаёт сам Spider.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/execmatch-light.png" width="760" alt="Сверка текста бракует верный запрос, а проверка выполнением может пропустить неверный. В таблице для примера четыре человека в возрасте 41, 29, 35 и 52 лет, и эталон ищет тех, у кого AGE больше 34. Запрос «AGE не меньше 35» записан другой строкой, но он верен. Запрос «AGE больше 30» неверен, хотя на этой таблице возвращает тех же троих. Различить их помогла бы вторая таблица, где есть человек 32 лет" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/execmatch-dark.png" width="760" alt="Сверка текста бракует верный запрос, а проверка выполнением может пропустить неверный. В таблице для примера четыре человека в возрасте 41, 29, 35 и 52 лет, и эталон ищет тех, у кого AGE больше 34. Запрос «AGE не меньше 35» записан другой строкой, но он верен. Запрос «AGE больше 30» неверен, хотя на этой таблице возвращает тех же троих. Различить их помогла бы вторая таблица, где есть человек 32 лет" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/execmatch-light.png" width="760" alt="Сверка текста не засчитывает верный запрос, а проверка выполнением может засчитать неверный. В таблице для примера четыре человека в возрасте 41, 29, 35 и 52 лет, и эталон ищет тех, у кого AGE больше 34. Запрос «AGE не меньше 35» записан другой строкой, но он верен. Запрос «AGE больше 30» неверен, хотя на этой таблице возвращает тех же троих. Различить их помогла бы вторая таблица, где есть человек 32 лет" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/execmatch-dark.png" width="760" alt="Сверка текста не засчитывает верный запрос, а проверка выполнением может засчитать неверный. В таблице для примера четыре человека в возрасте 41, 29, 35 и 52 лет, и эталон ищет тех, у кого AGE больше 34. Запрос «AGE не меньше 35» записан другой строкой, но он верен. Запрос «AGE больше 30» неверен, хотя на этой таблице возвращает тех же троих. Различить их помогла бы вторая таблица, где есть человек 32 лет" loading="lazy">
 
 Два результата считаем одинаковыми, если в них одни и те же строки. Порядок важен, только когда в верном запросе есть `ORDER BY`. Запрос, который работает дольше пяти секунд или заканчивается ошибкой, засчитываем как неверный.
 
@@ -1042,7 +1044,7 @@ print(same_result("concert_singer", "SELECT count(*) FROM singers",
 (True, &#x27;ran&#x27;)
 (False, &#x27;no such table: singers&#x27;)</code></pre>
 
-Второй пробный запрос неверен, в нём `<=` вместо `<`, но проверку он прошёл: тридцатилетних певцов в базе нет.
+Второй пробный запрос неверен, в нём `<=` вместо `<`, а проверку он всё-таки прошёл: тридцатилетних певцов в базе нет.
 
 Теперь зададим модели все 1034 валидационных вопроса о 20 базах, которых она никогда не видела. Запросы пишет наша собственная `generate` с KV-кэшем.
 
@@ -1087,13 +1089,13 @@ the same up to spaces, quotes and case: 32.0%
 queries that failed to run: 406
 right only in that both return no rows: 7</code></pre>
 
-Верные строки возвращает чуть больше двух запросов из пяти, и это после 20 минут дообучения модели на 220 млн параметров. Почти два запроса из пяти не выполняются совсем.
+Верные строки возвращает чуть больше двух запросов из пяти, и это после 20 минут дообучения модели на 220 млн параметров. А почти два из пяти вообще не выполняются.
 
-Если сравнивать символ за символом, с эталоном совпадает лишь примерно один запрос из девяти, но виновато в этом большей частью оформление. Токенизатор T5 теряет пробел перед запятой, а разметчики Spider ставили то одни кавычки, то другие и писали то заглавными буквами, то строчными. Когда всё это приведено к одному виду, совпадает около трети.
+Символ в символ с эталоном совпадает примерно один запрос из девяти, но дело тут большей частью в оформлении. Токенизатор T5 теряет пробел перед запятой, а разметчики Spider ставили то одни кавычки, то другие и писали то заглавными буквами, то строчными. Если привести всё это к одному виду, совпадает около трети.
 
-Проверка выполнением засчитывает сверх того ещё примерно десятую часть всех запросов: записаны они иначе, но строки вернули те же. Горстке из них просто повезло: на этой базе ни эталон, ни ответ модели не возвращают ни одной строки.
+Проверка выполнением засчитывает ещё примерно десятую часть всех запросов: записаны они иначе, но строки вернули те же. Некоторым из них, правда, просто повезло. На этой базе ни эталон, ни ответ модели не возвращают ни одной строки.
 
-Где модель ошибается? Разложим вопросы по тому, что есть в верном запросе: соединение таблиц (join), вложенный `SELECT`, `GROUP BY`, `ORDER BY` или ничего из перечисленного. Один запрос может попасть сразу в несколько строк.
+Где модель ошибается? Разложим вопросы по тому, что есть в верном запросе: соединение таблиц (join), вложенный `SELECT`, `GROUP BY`, `ORDER BY` или ничего из этого. Один запрос может попасть сразу в несколько строк.
 
 ```python
 def query_parts(query):
@@ -1132,9 +1134,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/ru/output-06.png" alt="Хуже всего модели даются соединения таблиц. Верный результат возвращают 19 % запросов с join, 28 % с вложенным select, 39 % с group by, 40 % с order by и 63 % там, где ничего этого нет" loading="lazy">
 
-Чтобы соединить две таблицы, нужно знать, какой столбец одной указывает на какой столбец другой. Во входе у нас этого нет, и модель гадает по именам.
+Чтобы соединить две таблицы, нужно знать, какой столбец одной указывает на какой столбец другой. Мы этого модели не сказали, и она гадает по именам.
 
-Теперь сами запросы: сначала верные, хотя и не похожие на эталон, потом невыполнимые, потом такие, которые выполняются, но возвращают не то.
+Теперь сами запросы. Сначала верные, хотя и не похожие на эталон, потом невыполнимые, а потом такие, которые выполняются, но возвращают не то.
 
 ```python
 right_but_different = results[results["correct"] & ~results["exact"]]  # really different
@@ -1190,15 +1192,15 @@ for title, frame in [("right, but not the reference string", right_but_different
   reference: select max(capacity), average from stadium
   model:     SELECT max(capacity), avg(capacity) FROM stadium </code></pre>
 
-Ради первых точность по результату и придумали. Модель группирует по имени вместо id, соединяет таблицы с другого конца или вставляет агрегатную функцию там, где эталон обходится без неё, а строки выходят те же.
+Вот ради первых точность по результату и придумали. Модель группирует по имени вместо id, начинает соединение с другой таблицы или вставляет агрегатную функцию там, где эталон обходится без неё, а строки получаются те же.
 
-Во второй группе запросы построены грамотно, но обращаются к столбцу или таблице, которых не существует, и часто через соединение, которого вопрос и не требовал.
+Во второй группе запросы написаны грамотно, но обращаются к столбцу или таблице, которых не существует. И часто через соединение, которого вопрос и не требовал.
 
-На третьей группе спотыкается уже наша собственная проверка. На вопрос «How many singers are from each country?» («Сколько певцов из каждой страны?») модель ответила `SELECT count(*), Country`, и это верно: числа в ответе те же, только столбцы идут в другом порядке. Наше сравнение придирчиво и к порядку столбцов, поэтому засчитало ошибку. Сколько ещё верных ответов оно забраковало, мы не считали.
+А в третьей группе ошиблась уже наша собственная проверка. На вопрос «How many singers are from each country?» («Сколько певцов из каждой страны?») модель ответила `SELECT count(*), Country`, и это верно: числа в ответе те же, только столбцы идут в другом порядке. Наше сравнение смотрит и на порядок столбцов, поэтому засчитало ошибку. Сколько ещё верных ответов оно забраковало, мы не считали.
 
-Последний пример упирается в разметку. Эталон прочёл «the average» («среднее») как столбец с именем `Average`, модель — как `avg(capacity)`, и человек мог бы понять вопрос и так и этак.
+В последнем примере дело в разметке. Эталон прочёл «the average» («среднее») как столбец с именем `Average`, модель как `avg(capacity)`, и человек мог бы понять вопрос и так и этак.
 
-А вот на что жаловалась SQLite, когда запрос не выполнялся:
+А вот что отвечала SQLite, когда запрос не выполнялся:
 
 ```python
 def error_kind(message):
@@ -1215,9 +1217,9 @@ table(pd.DataFrame(kinds.most_common(), columns=["SQLite says", "queries"]))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">SQLite says</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">queries</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no such column</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">343</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">no such table</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">syntax error</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ambiguous column</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">other</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5</td></tr></tbody></table></div>
 
-Пять неудач из шести одного рода: в запросе назван столбец, которого в таблице нет. Синтаксические ошибки редки. За 20 минут модель освоила грамматику SQL, но надёжно читать схему так и не научилась.
+Пять неудач из шести одинаковые: в запросе назван столбец, которого в таблице нет. Синтаксические ошибки редки. За 20 минут модель выучила грамматику SQL, но надёжно читать схему так и не научилась.
 
-В литературе это умение называют *привязкой к схеме* (schema linking). Ради него лучшие на Spider системы на основе T5 показывали модели, кроме имён, ещё и часть содержимого каждой базы. Вот одна из неудач рядом с настоящей схемой:
+Это умение называют *привязкой к схеме* (schema linking). Ради него лучшие на Spider системы на основе T5 показывали модели, кроме имён, ещё и часть содержимого каждой базы. Вот одна из неудач рядом с настоящей схемой:
 
 ```python
 invented = failed[failed["status"].str.startswith("no such column")]
@@ -1244,16 +1246,16 @@ SQLite:   no such column: T2.singer_id</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/05/ru/output-07.png" alt="Столбца singer_id в таблице concert нет. Сверху вниз перечислены таблицы stadium, singer, concert и singer_in_concert вместе со своими столбцами, а в последней строке тёмным выделено то, что написала модель, T2.singer_id" loading="lazy">
 
-Рассуждение модели можно понять: у певца есть id, в концертах участвуют певцы, значит, `singer` надо соединить с `concert` по `singer_id`. Но в `concert` такого столбца нет. Певцы и концерты встречаются в третьей таблице, `singer_in_concert`. Во входе она есть, но что её столбцы указывают на две другие таблицы, там не сказано.
+Модель можно понять. У певца есть id, в концертах участвуют певцы, значит, `singer` надо соединить с `concert` по `singer_id`. Но в `concert` такого столбца нет. Певцов с концертами связывает третья таблица, `singer_in_concert`. Во входе она есть, но что её столбцы указывают на две другие таблицы, там не сказано.
 
-Внешние ключи, от которых мы отказались, подсказали бы дорогу. Впрочем, соединять тут ничего и не требовалось: песня самого молодого певца записана прямо в `singer`.
+Внешние ключи, от которых мы отказались, здесь бы помогли. Впрочем, соединять тут ничего и не требовалось: песня самого молодого певца записана прямо в `singer`.
 
 ## 10. Пусть выбирает SQLite
 {: id="10-letting-sqlite-choose"}
 
-Дешевле всего поймать запрос, который не выполняется. SQLite сообщает об этом сама, и правильный ответ ей знать не нужно. Ещё до PICARD Ван с соавторами выполняли недописанные запросы прямо по ходу лучевого поиска, где модель ведёт сразу несколько вариантов ответа, и выбрасывали те, на которых выполнение срывалось <sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., &amp; Singh, R. (2018). Robust text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.">10</a>]</sup>. Они назвали это *декодированием с проверкой выполнением* (execution-guided decoding).
+Проще всего поймать запрос, который не выполняется. SQLite сообщает об этом сама, и правильный ответ ей знать не нужно. Ещё до PICARD Ван с соавторами выполняли недописанные запросы прямо во время лучевого поиска, где модель ведёт сразу несколько вариантов ответа, и выбрасывали те, на которых случалась ошибка <sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., &amp; Singh, R. (2018). Robust text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.">10</a>]</sup>. Они назвали это *декодированием с проверкой выполнением* (execution-guided decoding).
 
-Мы возьмём простейший вариант этой идеи. На каждый вопрос сэмплируем ещё четыре запроса при температуре 0,7, ставим впереди жадный и оставляем первый, который SQLite выполнит без ошибки. Если не выполнится ни один, остаётся жадный. В эталонный ответ такой выбор не заглядывает.
+Мы сделаем проще. На каждый вопрос сэмплируем ещё четыре запроса при температуре 0,7, ставим впереди жадный и оставляем первый, который SQLite выполнит без ошибки. Если не выполнится ни один, остаётся жадный. В эталонный ответ мы при этом не заглядываем.
 
 ```python
 SAMPLES = 4
@@ -1309,7 +1311,7 @@ first of 5 that runs:        48.8%
 at least one of 5 is right:  52.8%
 queries that still fail to run: 260</code></pre>
 
-Строка `at least one of 5 is right` («верен хотя бы один из пяти») методом не считается: чтобы её получить, надо подглядеть в эталон. По ней видно, сколько верных ответов нашёл бы среди тех же кандидатов безошибочный судья.
+Строка `at least one of 5 is right` («верен хотя бы один из пяти») — это не метод, для неё надо подглядеть в эталон. Она показывает, сколько верных ответов нашлось бы среди тех же кандидатов, если бы выбор никогда не ошибался.
 
 ```python
 labels = ["greedy", "first of 5\nthat runs", "any of 5\nis right"]
@@ -1327,43 +1329,45 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/05/ru/output-08.png" alt="Если выбирает SQLite, верных ответов становится больше примерно на шесть пунктов. Точность по результату на 1034 валидационных вопросах у жадного запроса 42,6 %, у первого из пяти, который выполняется, 48,8 %. Хотя бы один из пяти верен в 52,8 % случаев" loading="lazy">
 
-Доучивать модель не пришлось: достаточно было спросить у базы, какой запрос выполняется. Работающая замена среди четырёх дополнительных нашлась больше чем трети неудачных запросов. Безошибочный выбор прибавил бы ещё пункта четыре.
+Модель мы не доучивали, просто спросили у базы, какой запрос выполняется. Больше чем для трети неудачных запросов среди четырёх дополнительных нашёлся работающий. Безошибочный выбор прибавил бы ещё пункта четыре.
 
-Почти для половины вопросов среди пяти кандидатов нет ни одного верного, и выбирать тут не из чего. Помогли бы модель побольше, ключи схемы и часть значений из базы на входе.
+Но почти для половины вопросов среди пяти кандидатов нет ни одного верного, и тут выбирай не выбирай. Помогли бы модель побольше, ключи схемы и часть значений из базы на входе.
 
 ## 11. Почему же победили декодеры
 {: id="11-why-decoder-only-models-won-anyway"}
 
-В сравнении, которое провели сами авторы T5, первым пришёл энкодер-декодер: «На всех задачах лучше всего показала себя архитектура энкодер-декодер, которую обучали восстанавливать текст». А спустя три года все самые большие модели были декодерами. На то нашлись три причины.
+Авторы T5 сами сравнивали архитектуры, и первым у них пришёл энкодер-декодер: «На всех задачах лучше всего показала себя архитектура энкодер-декодер, которую обучали восстанавливать текст». А спустя три года все самые большие модели были декодерами. Как так вышло?
 
-Первая в том, что именно измеряли. Авторы T5 измеряли перенос обучения: модель предобучают, а потом дообучают под каждую задачу. А модели, которые потом вышли вперёд, получали задачу прямо в промпте, без всякого дообучения.
+Во-первых, измеряли разное. Авторы T5 измеряли перенос обучения: модель предобучают, а потом дообучают под каждую задачу. А модели, которые потом вышли вперёд, получали задачу прямо в промпте, без всякого дообучения.
 
 Участники проекта BigScience сравнили оба случая, прежде чем выбрать архитектуру BLOOM. На 170 млрд токенов они обучили модели с 5 млрд параметров. Сразу после предобучения лучше всех справлялся каузальный декодер, а после дообучения на многих задачах вперёд выходил энкодер-декодер, который учили восстанавливать спрятанные токены <sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: Wang, T., Roberts, A., Hesslow, D., Le Scao, T., et al. (2022). What language model architecture and pretraining objective work best for zero-shot generalization? ICML 2022.">11</a>]</sup>. В отчёте о BLOOM сказано: «все передовые языковые модели, в которых больше 100 миллиардов параметров, состоят из одного каузального декодера» <sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: BigScience Workshop (2022). BLOOM: a 176B-parameter open-access multilingual language model. arXiv:2211.05100.">12</a>]</sup>.
 
-Вторая причина в памяти. Каждый токен проходит только через одну стопку, поэтому вычислений энкодеру-декодеру нужно примерно столько же, сколько одиночному декодеру, у которого параметров вдвое меньше. Но хранить нужно обе стопки, а это вдвое больше памяти.
+Во-вторых, память. Каждый токен проходит только через одну половину модели, поэтому вычислений энкодеру-декодеру нужно примерно столько же, сколько одиночному декодеру, у которого параметров вдвое меньше. Но хранить нужно обе половины, а это вдвое больше памяти.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/cost-light.png" width="760" alt="Вычислений на токен у обоих поровну, а памяти энкодеру-декодеру нужно вдвое больше. У одиночного декодера одна стопка из P параметров, и через неё проходят все токены. У энкодера-декодера две стопки по P параметров: входные токены идут через энкодер, выходные через декодер, и каждый встречает те же P параметров" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/cost-dark.png" width="760" alt="Вычислений на токен у обоих поровну, а памяти энкодеру-декодеру нужно вдвое больше. У одиночного декодера одна стопка из P параметров, и через неё проходят все токены. У энкодера-декодера две стопки по P параметров: входные токены идут через энкодер, выходные через декодер, и каждый встречает те же P параметров" loading="lazy">
 
-Третья причина в том, сколько пользы извлекают из каждого токена. Порча отрезков учит T5 только на тех 15 % токенов, что вырезаны, а языковое моделирование почти на всех. Первый автор статьи о [UL2](https://arxiv.org/abs/2205.05131) называет это нехваткой «встреч с функцией потерь» (loss exposure) <sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Tay, Y. (2024). What happened to BERT &amp; T5? On Transformer encoders, PrefixLM and denoising objectives.">13</a>]</sup>.
+В-третьих, T5 учится на меньшей части текста. Порча отрезков даёт ему только те 15 % токенов, что вырезаны, а языковое моделирование учит почти на всех. Первый автор статьи о [UL2](https://arxiv.org/abs/2205.05131) называет это нехваткой «встреч с функцией потерь» (loss exposure) <sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Tay, Y. (2024). What happened to BERT &amp; T5? On Transformer encoders, PrefixLM and denoising objectives.">13</a>]</sup>.
 
-Есть и инженерный довод, но он наш собственный, статьи за ним нет: одна стопка проще. Разговор в чате растёт одной последовательностью, и декодер читает его весь с одним KV-кэшем. А энкодеру-декодеру надо решать, что считать входом, и заново кодировать этот вход, пока разговор растёт. Потом под одиночный декодер написали быстрый код для видеокарт, серверы и инструменты дообучения, и он стал ещё дешевле.
+Есть и инженерный довод, но он наш собственный, статьи за ним нет: один декодер проще. Разговор в чате растёт одной последовательностью, и декодер читает его весь с одним KV-кэшем. А энкодеру-декодеру надо решать, что считать входом, и заново кодировать этот вход, пока разговор растёт. Потом под одиночный декодер написали быстрый код для видеокарт, серверы и инструменты дообучения, и он стал ещё дешевле.
 
-В 2025 году вопрос открыли заново. Google превратил предобученные декодеры Gemma 2 в энкодеры-декодеры и сообщил, что при сходном бюджете на инференс после предобучения они не уступают таким же одиночным декодерам, а после дообучения «существенно их превосходят» <sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Zhang, B., Moiseev, F., Ainslie, J., et al. (2025). Encoder-decoder Gemma: improving the quality-efficiency trade-off via adaptation. arXiv:2504.06225.">14</a>]</sup>. В декабре того же года вышла мультимодальная [T5Gemma 2](https://arxiv.org/abs/2512.14856).
+В 2025 году к этому вопросу вернулись. Google превратил предобученные декодеры Gemma 2 в энкодеры-декодеры и сообщил, что при сходном бюджете на инференс после предобучения они не уступают таким же одиночным декодерам, а после дообучения «существенно их превосходят» <sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Zhang, B., Moiseev, F., Ainslie, J., et al. (2025). Encoder-decoder Gemma: improving the quality-efficiency trade-off via adaptation. arXiv:2504.06225.">14</a>]</sup>. В декабре того же года вышла мультимодальная [T5Gemma 2](https://arxiv.org/abs/2512.14856).
 
-## 12. Где энкодер-декодер хорош и сегодня
+## 12. Для чего энкодер-декодер подходит сегодня
 {: id="12-where-the-encoderdecoder-is-the-right-tool-today"}
 
-Там, где весь вход дан заранее, а выход пишется по нему. Таково распознавание речи: на входе звук, на выходе текст, и Whisper построен как энкодер-декодер <sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Источник 15: Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., &amp; Sutskever, I. (2022). Robust speech recognition via large-scale weak supervision. arXiv:2212.04356.">15</a>]</sup>. Таков и перевод, где работают [NLLB-200](https://arxiv.org/abs/2207.04672) от Meta и модели MarianMT от Helsinki-NLP.
+Для задач, где весь вход дан заранее, а выход пишется по нему. Например, для распознавания речи: на входе звук, на выходе текст, и Whisper построен как энкодер-декодер <sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Источник 15: Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., &amp; Sutskever, I. (2022). Robust speech recognition via large-scale weak supervision. arXiv:2212.04356.">15</a>]</sup>. Или для перевода, там работают [NLLB-200](https://arxiv.org/abs/2207.04672) от Meta и модели MarianMT от Helsinki-NLP.
 
-Рисованию по описанию хватает и половины: замороженный энкодер T5-XXL превращает промпт в векторы для Imagen, Stable Diffusion 3 и [FLUX.1](https://github.com/black-forest-labs/flux). Авторы Imagen обнаружили, что «увеличение текстового энкодера даёт гораздо больше, чем увеличение U-Net», самой рисующей сети <sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Источник 16: Saharia, C., Chan, W., Saxena, S., et al. (2022). Photorealistic text-to-image diffusion models with deep language understanding. NeurIPS 2022.">16</a>]</sup>. Авторы Stable Diffusion 3 увидели, что без T5 почти ничего не теряется, пока в промпте не просят вывести на картинке какую-нибудь надпись <sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Источник 17: Esser, P., Kulal, S., Blattmann, A., et al. (2024). Scaling rectified flow transformers for high-resolution image synthesis. ICML 2024.">17</a>]</sup>.
+Чтобы рисовать по описанию, хватает одного энкодера: замороженный T5-XXL превращает промпт в векторы для Imagen, Stable Diffusion 3 и [FLUX.1](https://github.com/black-forest-labs/flux). Авторы Imagen обнаружили, что «увеличение текстового энкодера даёт гораздо больше, чем увеличение U-Net», то есть самой рисующей сети <sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Источник 16: Saharia, C., Chan, W., Saxena, S., et al. (2022). Photorealistic text-to-image diffusion models with deep language understanding. NeurIPS 2022.">16</a>]</sup>. А авторы Stable Diffusion 3 увидели, что без T5 почти ничего не теряется, пока в промпте не просят вывести на картинке какую-нибудь надпись <sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Источник 17: Esser, P., Kulal, S., Blattmann, A., et al. (2024). Scaling rectified flow transformers for high-resolution image synthesis. ICML 2024.">17</a>]</sup>.
 
-Сюда же относятся задачи со строгим форматом ответа вроде нашей: превратить вопрос в SQL, разложить документ по полям, отнести заявку в поддержку к одной из категорий. Маленький энкодер-декодер, дообученный на нескольких тысячах примеров, решает их дёшево.
+Подходит он и для задач со строгим форматом ответа вроде нашей: превратить вопрос в SQL или, скажем, разложить документ по полям. Маленький энкодер-декодер, дообученный на нескольких тысячах примеров, решает их дёшево.
 
-Не годится он для свободного разговора и для обучения на примерах прямо в промпте. Люди беседуют с декодерами, а что изменилось у декодеров внутри со времён GPT-2, расскажет урок 6.
+А для свободного разговора и для обучения на примерах прямо в промпте он не годится. Разговаривают люди с декодерами, и что в них изменилось со времён GPT-2, увидим в уроке 6.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/passport-light.png" width="760" alt="Паспорт T5 умещается на одной карточке. Опубликован в октябре 2019 года, Google. Энкодер-декодер. Предобучение: порча отрезков на C4, а в версии 1.0 ещё и смесь размеченных задач. Внимание двунаправленное в энкодере, каузальное и перекрёстное в декодере. Эмбеддингов позиций нет, вместо них у каждой головы выученные поправки по 32 корзинам расстояний с логарифмическим шагом. Нормализация перед каждой частью, только масштаб, без среднего и без смещения. Активация ReLU в версии 1.0, GELU с вентилем начиная с версии 1.1. Словарь SentencePiece без знака «меньше» и фигурных скобок, в матрице эмбеддингов 32 128 строк. Размеры 60, 220 и 770 млн, 3 и 11 млрд параметров. Хорош для перевода, извлечения данных, SQL и как энкодер текста. Не годится для свободного разговора, долгой генерации и обучения на примерах в промпте" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/passport-dark.png" width="760" alt="Паспорт T5 умещается на одной карточке. Опубликован в октябре 2019 года, Google. Энкодер-декодер. Предобучение: порча отрезков на C4, а в версии 1.0 ещё и смесь размеченных задач. Внимание двунаправленное в энкодере, каузальное и перекрёстное в декодере. Эмбеддингов позиций нет, вместо них у каждой головы выученные поправки по 32 корзинам расстояний с логарифмическим шагом. Нормализация перед каждой частью, только масштаб, без среднего и без смещения. Активация ReLU в версии 1.0, GELU с вентилем начиная с версии 1.1. Словарь SentencePiece без знака «меньше» и фигурных скобок, в матрице эмбеддингов 32 128 строк. Размеры 60, 220 и 770 млн, 3 и 11 млрд параметров. Хорош для перевода, извлечения данных, SQL и как энкодер текста. Не годится для свободного разговора, долгой генерации и обучения на примерах в промпте" loading="lazy">
+И коротко всё о T5:
+
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/05/ru/passport-light.png" width="760" alt="Главное о T5 в одной таблице. Опубликован в октябре 2019 года, Google. Энкодер-декодер. Предобучение: порча отрезков на C4, а в версии 1.0 ещё и смесь размеченных задач. Внимание двунаправленное в энкодере, каузальное и перекрёстное в декодере. Эмбеддингов позиций нет, вместо них у каждой головы выученные поправки по 32 корзинам расстояний с логарифмическим шагом. Нормализация перед каждой частью, только масштаб, без среднего и без смещения. Активация ReLU в версии 1.0, GELU с вентилем начиная с версии 1.1. Словарь SentencePiece без знака «меньше» и фигурных скобок, в матрице эмбеддингов 32 128 строк. Размеры 60, 220 и 770 млн, 3 и 11 млрд параметров. Хорош для перевода, извлечения данных, SQL и как энкодер текста. Не годится для свободного разговора, долгой генерации и обучения на примерах в промпте" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/05/ru/passport-dark.png" width="760" alt="Главное о T5 в одной таблице. Опубликован в октябре 2019 года, Google. Энкодер-декодер. Предобучение: порча отрезков на C4, а в версии 1.0 ещё и смесь размеченных задач. Внимание двунаправленное в энкодере, каузальное и перекрёстное в декодере. Эмбеддингов позиций нет, вместо них у каждой головы выученные поправки по 32 корзинам расстояний с логарифмическим шагом. Нормализация перед каждой частью, только масштаб, без среднего и без смещения. Активация ReLU в версии 1.0, GELU с вентилем начиная с версии 1.1. Словарь SentencePiece без знака «меньше» и фигурных скобок, в матрице эмбеддингов 32 128 строк. Размеры 60, 220 и 770 млн, 3 и 11 млрд параметров. Хорош для перевода, извлечения данных, SQL и как энкодер текста. Не годится для свободного разговора, долгой генерации и обучения на примерах в промпте" loading="lazy">
 
 ## Источники
 {: id="references"}

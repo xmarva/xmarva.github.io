@@ -18,31 +18,33 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 2 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-02-roberta-modernbert">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a02_modernbert.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-Через девять месяцев после BERT команда из Facebook AI и Вашингтонского университета обучила его заново. Все слои и головы остались на своих местах, изменилось только воспитание: учили дольше, на большем объёме текста, батчами покрупнее и без одной из двух обучающих игр.
+Через девять месяцев после BERT в Facebook AI и Вашингтонском университете взяли и обучили его заново. В самой модели не поменяли ничего, ни одного слоя, ни одной головы. Просто учили дольше, на большем объёме текста, батчами покрупнее и на одной задаче вместо двух. Получилась RoBERTa.
 
-Вывод авторы вынесли в аннотацию: BERT «был сильно недоучен и способен сравняться с любой моделью, вышедшей после него, а то и превзойти её»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M., Zettlemoyer, L., &amp; Stoyanov, V. (2019). RoBERTa: a robustly optimized BERT pretraining approach. arXiv:1907.11692.">1</a>]</sup>.
+И этого хватило. BERT, пишут авторы, «был сильно недоучен и способен сравняться с любой моделью, вышедшей после него, а то и превзойти её»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M., Zettlemoyer, L., &amp; Stoyanov, V. (2019). RoBERTa: a robustly optimized BERT pretraining approach. arXiv:1907.11692.">1</a>]</sup>.
 
-Следующие пять лет энкодеры меняли по частям. ELECTRA сменила задачу, на которой модель учится. DeBERTa пересмотрела то, как внимание видит позиции. До самого блока руки дошли только в декабре 2024 года: ModernBERT собрал его из деталей, которые к тому времени стали обычными в больших языковых моделях.
+Следующие пять лет энкодеры меняли понемногу. В ELECTRA поменяли задачу, на которой модель учится, в DeBERTa то, как внимание учитывает позиции. А сам блок трансформера переделали только в декабре 2024 года, в ModernBERT. Взяли для него то, что к тому времени уже стало обычным в больших языковых моделях.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/hero-light.png" width="760" alt="Что изменил каждый энкодер после BERT. RoBERTa в 2019 году взялась за рецепт обучения, ELECTRA в 2020 за обучающую задачу, DeBERTa в 2020 за внимание, а ModernBERT в 2024 пересобрал весь блок" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/hero-dark.png" width="760" alt="Что изменил каждый энкодер после BERT. RoBERTa в 2019 году взялась за рецепт обучения, ELECTRA в 2020 за обучающую задачу, DeBERTa в 2020 за внимание, а ModernBERT в 2024 пересобрал весь блок" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/hero-light.png" width="760" alt="Что изменил каждый энкодер после BERT. RoBERTa в 2019 году изменила способ обучения, ELECTRA в 2020 обучающую задачу, DeBERTa в 2020 внимание, а ModernBERT в 2024 весь блок" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/hero-dark.png" width="760" alt="Что изменил каждый энкодер после BERT. RoBERTa в 2019 году изменила способ обучения, ELECTRA в 2020 обучающую задачу, DeBERTa в 2020 внимание, а ModernBERT в 2024 весь блок" loading="lazy">
 
-Мы повторим в коде каждую из этих перемен, загрузим в свои RoBERTa, DeBERTa и ModernBERT настоящие веса и сверим ответы с библиотечными. А потом дадим четырём поколениям энкодеров работу, хорошо знакомую инженерам: разбирать обращения пользователей на GitHub (там они называются issues) и отличать ошибки от просьб о новых возможностях, вопросов и замечаний к документации. Причём в проектах, которых модели никогда не видели.
+Мы повторим в коде каждое из этих изменений, загрузим в свои RoBERTa, DeBERTa и ModernBERT настоящие веса и сверим ответы с библиотечными.
+
+А потом дадим четырём поколениям энкодеров обычную для инженера работу: разбирать обращения пользователей на GitHub, там они называются issues. Одни сообщают об ошибке, другие просят новую возможность, третьи что-то спрашивают или жалуются на документацию. Причём для проверки возьмём проекты, на которых мы их не учили.
 
 **Что мы сделаем**
 
-1. Загрузим RoBERTa в BERT из первого урока, поправив его в двух мелочах, и посмотрим, что байтовый BPE делает с кодом.
-2. Научим модель ловить подменённые токены, как это делает ELECTRA, и устроим ей на T4 гонку с маскированной языковой моделью.
+1. Загрузим веса RoBERTa в BERT из первого урока, поправив его в двух местах, и посмотрим, как байтовый BPE режет код.
+2. Научим модель находить подменённые токены, как это делает ELECTRA, и сравним её с маскированной языковой моделью. На обучение дадим поровну, по восемь минут на T4.
 3. Напишем раздельное внимание DeBERTa и узнаем, зачем для его проверки нужен float64.
-4. Напишем ModernBERT с вращательными позициями, слоем GeGLU и локальным вниманием, которое чередуется с глобальным.
-5. Дообучим BERT, RoBERTa, DeBERTa-v3 и ModernBERT разбирать обращения в незнакомых репозиториях и измерим, много ли даёт чтение обращения целиком.
+4. Напишем ModernBERT с вращательными позициями и слоем GeGLU. Внимание в большинстве его слоёв видит только соседние токены.
+5. Дообучим BERT, RoBERTa, DeBERTa-v3 и ModernBERT разбирать обращения в незнакомых репозиториях. И проверим, станет ли лучше, если читать вчетверо больше текста.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает четыре предобученных энкодера и обращения из тринадцати открытых проектов, на T4 он работает около часа.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает четыре предобученных энкодера и обращения из тринадцати открытых проектов. На T4 всё вместе займёт около часа.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Ещё он определяет, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -99,13 +101,13 @@ if device == "cuda":
 ## 1. RoBERTa, тот же BERT, но доученный
 {: id="1-roberta-the-same-bert-trained-properly"}
 
-Авторы RoBERTa перебрали одно за другим решения, принятые при обучении BERT, и больше всего пользы принесли самые незатейливые перемены. BERT учили батчами по 256 последовательностей, RoBERTa по 8000. BERT прочёл 16 ГБ текста, RoBERTa «больше 160 ГБ», да и читала она дольше.
+Авторы RoBERTa перебрали одно за другим решения, с которыми обучали BERT, и посмотрели, что из них важно. Больше всего помогло самое простое. BERT учили батчами по 256 последовательностей, RoBERTa по 8000. BERT прочёл 16 ГБ текста, RoBERTa «больше 160 ГБ», да и учили её дольше.
 
-Затеи похитрее дали меньше. Для BERT слова прятали заранее, ещё при подготовке данных. RoBERTa выбирает их заново всякий раз, когда последовательность идёт в дело, как `mask_tokens` из первого урока, и результат вышел «сравнимым или чуть лучшим».
+Идеи похитрее дали меньше. Для BERT слова, которые надо спрятать, выбирали заранее, ещё при подготовке данных. Для RoBERTa их выбирают заново каждый раз, когда текст попадает в батч, так же работает `mask_tokens` из первого урока. Результат вышел «сравнимым или чуть лучшим». Ну, хотя бы не хуже.
 
-Выбросили и вторую игру BERT, где настоящее следующее предложение надо было отличить от случайного. Результаты «остались прежними или слегка улучшились», и вместо пар предложений на вход пошли сплошные куски текста.
+А вторую задачу BERT, отличать настоящее следующее предложение от случайного, просто выбросили. Результаты «остались прежними или слегка улучшились». Пары предложений стали не нужны, и теперь модель читает сплошные куски текста.
 
-Раз архитектура у RoBERTa та же, наш BERT из первого урока должен принять её веса. Он их и принимает, если поправить две мелочи. Вот эта модель ещё раз, в одной ячейке:
+Раз архитектура у RoBERTa та же, её веса должны подойти нашему BERT из первого урока. И они подходят, если поправить две мелочи. Вот эта модель ещё раз, в одной ячейке:
 
 ```python
 class Embeddings(nn.Module):
@@ -167,9 +169,9 @@ class Encoder(nn.Module):
         return x
 ```
 
-Первая мелочь отмечена комментарием в коде: позиции RoBERTa нумерует с двойки, поэтому в таблице их 514, а нулевая и первая никогда не используются. Вторая видна по размеру таблицы сегментов. Сегмент остался один, ведь пары предложений нужны были только для заброшенной игры.
+Первая мелочь отмечена комментарием в коде. RoBERTa считает позиции с двойки, поэтому в таблице 514 позиций, а нулевая и первая никогда не используются. Вторую видно по таблице сегментов. У BERT сегментов было два, по одному на каждое предложение пары, а здесь остался один. Пар-то больше нет.
 
-Осталось сопоставить имена тензоров и сравнить ответы с моделью из `transformers`:
+Имена тензоров у RoBERTa другие, поэтому сопоставим их с нашими, загрузим веса и сравним ответы с моделью из `transformers`:
 
 ```python
 def roberta_names(config):
@@ -216,11 +218,11 @@ del reference
 
 <pre class="tfs-printed" markdown="0"><code>largest difference from Hugging Face&#x27;s RoBERTa: 5.7e-06</code></pre>
 
-Токенизатор у RoBERTa тоже другой. WordPiece, которым пользуется BERT, режет текст на знакомые ему кусочки, а незнакомый символ превращает в `[UNK]`. Этот токен один для всего незнакомого, и для эмодзи, и для редкого иероглифа.
+Токенизатор у RoBERTa тоже другой. У BERT это WordPiece, он режет текст на кусочки из своего словаря. Если попался символ, которого в словаре нет, всё слово превращается в `[UNK]`, и что там было, эмодзи или редкий иероглиф, модель уже не узнает.
 
-RoBERTa взяла у GPT-2 **байтовый BPE** (byte-level BPE). Текст сначала превращают в байты, а разных байтов всего 256, и для каждого в словаре есть свой токен. Байты, которые часто стоят рядом, склеены в токены подлиннее, вплоть до целых слов. Записать так можно что угодно, поэтому неизвестных символов для RoBERTa не бывает.
+RoBERTa взяла у GPT-2 **байтовый BPE** (byte-level BPE). Он сначала превращает текст в байты. Разных байтов всего 256, и у каждого есть свой токен в словаре, поэтому записать можно вообще что угодно, и неизвестных символов не бывает. А байты, которые часто стоят рядом, склеены в токены подлиннее, иногда в целые слова.
 
-Выглядят такие токены непривычно. Значком `Ġ` отмечен токен, который начинается с пробела, а пара вроде `Ã¯` показывает побайтно одну букву, *ï*, занявшую два байта.
+Выглядят такие токены странновато. `Ġ` в начале значит, что токен начинается с пробела. А `Ã¯` — это одна буква *ï*. Она занимает два байта, и каждый байт напечатан отдельно.
 
 ```python
 bert_tokenizer = AutoTokenizer.from_pretrained("google-bert/bert-base-uncased")
@@ -242,23 +244,27 @@ byte BPE: 0 unknown tokens</code></pre>
 
 <img class="tfs-output" src="/assets/posts/arch/02/ru/output-01.png" alt="WordPiece заменяет незнакомое токеном [UNK], а байтовый BPE разбирает его на байты. Оба токенизатора нарезали строку кода с ракетой в комментарии и строку с диакритикой и греческим словом. Токен [UNK] достался одной ракете" loading="lazy">
 
-WordPiece к тому же перевёл всё в строчные буквы и снял диакритику. Байтовый BPE хранит текст точь-в-точь, но то, что встречал редко, крошит на мелкие кусочки, порой до отдельных байтов одного символа. В обращениях на GitHub проза, код, трассировки стека и эмодзи идут вперемежку, и для них разница существенная.
+WordPiece ещё и перевёл всё в строчные буквы и выкинул диакритику. Байтовый BPE хранит текст как есть, зато редкие символы режет очень мелко, иногда на отдельные байты. Эмодзи с ракетой, например, он разрезал на три токена. А в обращениях на GitHub полно кода, трассировок стека и эмодзи, так что разница там заметная.
 
 ## 2. ELECTRA учится на каждом токене
 {: id="2-electra-learning-from-every-token"}
 
-При маскировании модель учится только на тех 15 % токенов, которые от неё спрятали, а остальные 85 % читает для контекста. ELECTRA, созданная в Стэнфорде и Google, игру перевернула<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Clark, K., Luong, M.-T., Le, Q. V., &amp; Manning, C. D. (2020). ELECTRA: pre-training text encoders as discriminators rather than generators. ICLR 2020.">2</a>]</sup>. Небольшая маскированная языковая модель, **генератор**, вписывает на место масок собственные догадки.
+Когда модель учат на маскировании, она учится только на тех 15 % токенов, которые от неё спрятали. Остальные 85 % нужны ей просто для контекста. Жалко же! В Стэнфорде и Google придумали, как учить модель на всех токенах, и назвали её ELECTRA<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Clark, K., Luong, M.-T., Le, Q. V., &amp; Manning, C. D. (2020). ELECTRA: pre-training text encoders as discriminators rather than generators. ICLR 2020.">2</a>]</sup>.
 
-Дальше вступает **дискриминатор**, модель, ради которой всё затеяно. Он читает результат и о *каждом* токене говорит, исходный это токен или подменённый. Называется это **распознаванием подменённых токенов** (replaced token detection). Самым громким его успехом стала маленькая модель, которую обучали «на одной видеокарте 4 дня, и она превзошла GPT (на обучение которой ушло в 30 раз больше вычислений)». Речь о самой первой GPT, 2018 года.
+Работает это так. Сначала небольшая маскированная языковая модель, **генератор**, вписывает на место масок свои догадки.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/electra-light.png" width="760" alt="Генератор заполняет пропуски, а дискриминатор ищет подмену. В предложении прячут несколько токенов, маленький генератор вписывает на их место правдоподобные слова и иногда угадывает верное. Дискриминатор читает результат и помечает каждый токен как исходный или подменённый, поэтому учится на всех" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/electra-dark.png" width="760" alt="Генератор заполняет пропуски, а дискриминатор ищет подмену. В предложении прячут несколько токенов, маленький генератор вписывает на их место правдоподобные слова и иногда угадывает верное. Дискриминатор читает результат и помечает каждый токен как исходный или подменённый, поэтому учится на всех" loading="lazy">
+Потом вторая модель, **дискриминатор**, читает то, что получилось, и про *каждый* токен говорит, исходный он или подменённый. Ради неё всё и затеяли. Называется это **распознаванием подменённых токенов** (replaced token detection).
 
-Обмануть дискриминатор генератор не старается: его обучают как самую обычную маскированную языковую модель. Он и невелик, в статье советуют брать от четверти до половины дискриминатора. Догадки у него всё равно достаточно хороши, чтобы подмена не бросалась в глаза, а случайно угаданное верное слово считается исходным. После предобучения генератор выбрасывают.
+Самый известный результат у маленькой ELECTRA. Её обучали «на одной видеокарте 4 дня, и она превзошла GPT (на обучение которой ушло в 30 раз больше вычислений)». Речь о самой первой GPT, 2018 года.
 
-Что это даёт, проверим сами. Предобучим с нуля два маленьких энкодера, каждый на своей задаче, отведём им поровну минут на одной и той же видеокарте, а потом сравним их на разборе обращений.
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/electra-light.png" width="760" alt="Генератор заполняет пропуски, а дискриминатор находит подменённые токены. В предложении прячут несколько токенов, маленький генератор вписывает на их место правдоподобные слова и иногда угадывает верное. Дискриминатор читает результат и помечает каждый токен как исходный или подменённый, поэтому учится на всех" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/electra-dark.png" width="760" alt="Генератор заполняет пропуски, а дискриминатор находит подменённые токены. В предложении прячут несколько токенов, маленький генератор вписывает на их место правдоподобные слова и иногда угадывает верное. Дискриминатор читает результат и помечает каждый токен как исходный или подменённый, поэтому учится на всех" loading="lazy">
 
-Учиться они будут на самих обращениях с GitHub. В наборе данных собраны обращения семнадцати крупных проектов вместе с метками<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: open-index (2026). Open GitHub issues. Hugging Face dataset, ODC-By.">3</a>]</sup>, мы возьмём тринадцать. Метки каждый проект раздаёт по-своему, поэтому мы сведём их к четырём видам: *bug* (ошибка), *docs* (документация), *feature* (новая возможность) и *question* (вопрос).
+Обмануть дискриминатор генератор не пытается, его обучают как самую обычную маскированную языковую модель. Он и небольшой, в статье советуют делать его в два-четыре раза меньше дискриминатора. Догадки у него всё равно неплохие, сразу подмену не заметишь. А если он случайно угадал верное слово, оно считается исходным. После предобучения генератор выбрасывают.
+
+Проверим, что это даёт. Возьмём два маленьких энкодера, предобучим каждый с нуля на своей задаче и дадим им поровну времени на одной и той же видеокарте. А потом сравним, как они разбирают обращения.
+
+Учиться они будут на самих обращениях с GitHub. Есть набор данных, в котором собраны обращения семнадцати крупных проектов вместе с метками<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: open-index (2026). Open GitHub issues. Hugging Face dataset, ODC-By.">3</a>]</sup>, мы возьмём из них тринадцать. Метки в каждом проекте свои, поэтому сведём их к четырём видам: *bug* (ошибка), *docs* (документация), *feature* (новая возможность) и *question* (вопрос).
 
 ```python
 ISSUES = "open-index/open-github-issues"
@@ -309,7 +315,7 @@ table(pd.crosstab(issues["repo"], issues["kind"], margins=True).reset_index())
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">repo</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">bug</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">docs</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">feature</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">All</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ClickHouse/ClickHouse</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,429</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">456</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,570</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,362</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16,817</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">etcd-io/etcd</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">850</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">183</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">690</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">449</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,172</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">facebook/react</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,417</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">579</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">501</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,497</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">golang/go</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,137</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7,899</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11,082</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">kubernetes/kubernetes</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14,636</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,034</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,025</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,316</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">24,011</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">microsoft/TypeScript</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11,119</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">316</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,702</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,315</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">21,452</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">moby/moby</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3,054</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">506</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,952</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,160</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7,672</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">pingcap/tidb</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11,258</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,956</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">972</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19,197</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">python/cpython</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27,473</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,944</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13,204</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">47,621</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">redis/redis</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">189</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">490</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">rust-lang/rust</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19,965</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">918</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6,934</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">27,817</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">swiftlang/swift</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14,161</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,469</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">23</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">15,683</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">vuejs/core</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">957</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">411</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,377</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">All</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">113,508</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13,555</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">58,591</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">12,234</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">197,888</td></tr></tbody></table></div>
 
-Проекты из `TEST_REPOS` оставляем только для проверки: ни при предобучении, ни при дообучении модели не увидят из них ни одного обращения. Оба энкодера предобучаются на обращениях из обучающих проектов, нарезанных на куски по 128 токенов.
+Проекты из `TEST_REPOS` отложим для проверки. Ни при предобучении, ни при дообучении мы не покажем моделям ни одного обращения оттуда. Предобучать оба энкодера будем на обращениях из остальных восьми проектов, их разрежем на куски по 128 токенов.
 
 ```python
 train_text = issues.loc[issues["repo"].isin(TRAIN_REPOS), "text"]
@@ -330,7 +336,9 @@ print(f"{len(corpus):,} pieces of 128 tokens, {real_tokens / 1e6:.1f}M real toke
 
 <pre class="tfs-printed" markdown="0"><code>221,157 pieces of 128 tokens, 27.0M real tokens</code></pre>
 
-Энкодеры — близнецы: оба BERT в миниатюре, 4 слоя шириной 256, и начальные веса выбраны так же, как у настоящего. Маскированной языковой модели достаётся голова из первого урока. Генератором ELECTRA служит энкодер в один слой, а таблица эмбеддингов слов у него с дискриминатором общая. Голова генератора предсказывает слова, голова дискриминатора выдаёт на каждый токен одно число, *подменён или нет*.
+Оба энкодера — это маленький BERT: 4 слоя шириной 256, и начальные веса выбраны так же, как у настоящего. К первому добавим голову маскированной языковой модели из первого урока.
+
+Второму нужен ещё генератор. Это энкодер всего из одного слоя, а таблица эмбеддингов слов у него с дискриминатором общая. Голова генератора предсказывает слова, а голова дискриминатора выдаёт на каждый токен одно число, *подменён или нет*.
 
 ```python
 TINY = dict(vocab_size=len(bert_tokenizer), hidden_size=256, num_hidden_layers=4,
@@ -379,9 +387,11 @@ def mask_tokens(ids, generator, rate=0.15):
     return masked, chosen
 ```
 
-Дальше по одному шагу обучения на каждой из двух задач. Маскированная языковая модель считает потерю только на выбранных позициях. ELECTRA прогоняет генератор по тексту с масками, для каждой выбранной позиции вытягивает слово по предсказанным им вероятностям и просит дискриминатор найти подмены среди всех токенов, кроме заполнителей, которыми короткий кусок дополняют до нужной длины (padding).
+Теперь напишем шаг обучения для каждой задачи. У маскированной языковой модели потеря считается только на выбранных позициях.
 
-Потерю дискриминатора в статье умножают на пятьдесят: ответить «да» или «нет» о токене гораздо легче, чем выбрать одно слово из 30 000, и потери на таких ответах куда меньше.
+У ELECTRA шаг длиннее. Генератор читает текст с масками, и для каждой выбранной позиции мы берём случайное слово по тем вероятностям, которые он предсказал. Потом дискриминатор ищет подмены среди всех токенов, кроме заполнителей (padding). Ими короткий кусок дополняют до нужной длины.
+
+Потерю дискриминатора в статье умножают на пятьдесят. Ответить про токен «да» или «нет» гораздо легче, чем выбрать одно слово из 30 000, поэтому и потеря у дискриминатора намного меньше.
 
 ```python
 def mlm_step(models, ids, generator):
@@ -452,11 +462,13 @@ print(f"{MINUTES} minutes each: masked LM made {mlm_steps:,} steps, "
 
 <pre class="tfs-printed" markdown="0"><code>8 minutes each: masked LM made 2,661 steps, ELECTRA 2,143</code></pre>
 
-Шаг ELECTRA дороже, потому что работают сразу два энкодера, и за те же минуты шагов у неё набралось меньше. Чему каждый энкодер научился, проверим двумя способами.
+На каждом шаге ELECTRA работают сразу два энкодера, поэтому за те же восемь минут шагов у неё получилось меньше. Теперь проверим, чему научилась каждая модель.
 
-В первом сам энкодер больше не учится. Берём векторы, которые он выдаёт для целых обращений, как есть, а сверху ставим линейный классификатор и учим его определять вид на 4000 размеченных обращений.
+Сначала заморозим энкодер, то есть учить его больше не будем. Он выдаёт для каждого обращения вектор, а мы на 4000 размеченных обращений учим линейный классификатор определять по этому вектору вид обращения.
 
-Второй повторяет то, как энкодерами пользуются на практике, то есть дообучение. Размеченных обращений на него даём всего 400, по сотне на каждый вид, потому что предобучение нужнее всего там, где разметки мало. Из-за этой разницы сравнивать числа можно только внутри столбца. Соревноваться будет и третий энкодер, со случайными весами.
+Потом сделаем так, как обычно делают на практике, то есть дообучим сам энкодер. Размеченных обращений дадим всего 400, по сотне на каждый вид, потому что предобучение нужнее всего там, где разметки мало. А для сравнения возьмём ещё энкодер со случайными весами.
+
+Размеченных обращений в этих двух проверках разное количество, поэтому сравнивать числа можно только внутри столбца.
 
 ```python
 def balanced(frame, per_kind, seed):
@@ -574,26 +586,28 @@ table(pd.DataFrame(race))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">pre-training</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">steps</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">frozen + linear probe</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">fine-tuned on 400 issues</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">none, random weights</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.30</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">masked LM</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,661</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.49</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ELECTRA</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,143</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td></tr></tbody></table></div>
 
-В двух правых столбцах стоит macro F1: для каждого вида обращений точность и полноту сводят в одно число, F1, а потом четыре числа усредняют.
+В двух правых столбцах стоит macro F1. Для каждого вида обращений точность (precision) и полноту (recall) сводят в одно число, F1, а потом берут среднее по четырём видам.
 
-Начнём со столбца *frozen + linear probe*, где энкодер заморожен, а учится только линейный классификатор. Необученный энкодер даёт каждому слову случайный, но всегда похожий на себя вектор, и классификатор угадывает по ним гораздо чаще, чем наугад: вид обращения часто выдают уже слова, которые в нём попались. За восемь минут предобучения замороженные векторы ни у одного из двух энкодеров лучше не стали.
+Сначала столбец *frozen + linear probe*, где энкодер заморожен и учится только линейный классификатор. Энкодер, который вообще ничему не учили, справился тут не хуже остальных. Обидно.
 
-Польза видна там, где энкодер дообучают на скудной разметке. Маскированная языковая модель далеко обошла случайные веса, 0,49 против 0,30. ELECTRA в нашей гонке почти не помогла: 0,32.
+Как так? Векторы слов у него случайные, но у одного и того же слова они всегда похожи. Классификатору этого хватает, чтобы угадывать гораздо чаще, чем наугад, ведь вид обращения часто понятен просто по словам. А за восемь минут предобучения замороженные векторы лучше не стали, ни у одного энкодера, ни у другого.
 
-Самую маленькую ELECTRA из статьи обучали на видеокарте четыре дня, раз в семьсот дольше, чем нашу. И генератор у неё уступал дискриминатору в ширине, а у нас они одной ширины. Преимущество, о котором пишут авторы, измерено в тех условиях.
+Польза от предобучения видна, когда энкодер дообучают на маленькой разметке. У маскированной языковой модели 0,49, а у случайных весов 0,30. ELECTRA у нас почти не помогла, у неё 0,32.
+
+Это не значит, что в статье про ELECTRA всё неправда. Самую маленькую ELECTRA из статьи обучали на видеокарте четыре дня, это раз в семьсот дольше, чем нашу. Да и генератор там был у́же дискриминатора, а у нас они одной ширины. Своё преимущество ELECTRA показала в тех условиях, а не в наших.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
 
-Наша гонка рассказывает только о первых восьми минутах, и в них победило обычное маскирование. Повторяется история RoBERTa: по короткому обучению о самой идее судить рано.
+У нас за восемь минут обычное маскирование научило модель большему, чем подмена токенов. А что было бы за четыре дня, мы не проверяли. С BERT ведь вышло так же: пока модель недоучена, о самой идее судить рано.
 </div>
 
-## 3. DeBERTa хранит слово и место порознь
+## 3. DeBERTa хранит слово и позицию отдельно
 {: id="3-deberta-positions-as-vectors-of-their-own"}
 
-BERT складывает вектор позиции с вектором слова ещё на входе, и с этой минуты у токена один вектор, в котором перемешано, что это за слово и где оно стоит.
+BERT ещё на входе складывает вектор слова с вектором позиции. Дальше у токена всего один вектор, и в нём перемешано, что это за слово и где оно стоит.
 
-DeBERTa из Microsoft их не смешивает, и такое внимание авторы назвали раздельным (disentangled attention)<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: He, P., Liu, X., Gao, J., &amp; Chen, W. (2020). DeBERTa: decoding-enhanced BERT with disentangled attention. ICLR 2021.">4</a>]</sup>. Позиции у неё относительные: в счёт идёт расстояние от одного токена до другого. Оценка внимания между токенами $$i$$ и $$j$$ в каждом слое складывается из трёх частей:
+В Microsoft сделали DeBERTa, которая слово с позицией не смешивает. Такое внимание авторы назвали раздельным (disentangled attention)<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: He, P., Liu, X., Gao, J., &amp; Chen, W. (2020). DeBERTa: decoding-enhanced BERT with disentangled attention. ICLR 2021.">4</a>]</sup>. Позиции у неё относительные, то есть модель смотрит на расстояние от одного токена до другого. Оценка внимания между токенами $$i$$ и $$j$$ в каждом слое складывается из трёх частей:
 
 $$
 A_{ij} = \underbrace{q_i^{c} \cdot k_j^{c}}_{\text{содержание к содержанию}}
@@ -602,18 +616,18 @@ A_{ij} = \underbrace{q_i^{c} \cdot k_j^{c}}_{\text{содержание к со�
 \qquad \text{и всё умножено на } \frac{1}{\sqrt{3d}} .
 $$
 
-Здесь $$q^c, k^c$$ — обычные запросы и ключи токенов. Запросы и ключи $$q^r, k^r$$ получены теми же матрицами проекций, только из таблицы эмбеддингов относительных позиций, а $$\delta(i, j)$$ — корзина (bucket), в которую попало расстояние от $$i$$ до $$j$$.
+Здесь $$q^c, k^c$$ — обычные запросы и ключи токенов. Запросы и ключи $$q^r, k^r$$ получены из таблицы эмбеддингов относительных позиций, причём в v3, которую мы сейчас напишем, теми же матрицами проекций. Расстояния в этой таблице разложены по группам, их называют корзинами (bucket), и $$\delta(i, j)$$ обозначает корзину, в которую попало расстояние от $$i$$ до $$j$$.
 
-Вторая часть спрашивает: «Что это слово ищет на таком расстоянии?» Третья: «Что вон то слово может предложить на таком расстоянии?» Под корнем стоит 3 вместо 1, потому что складываются три слагаемых.
+Первая часть такая же, как в BERT. Вторая зависит от того, какое слово смотрит и на какое расстояние. Третья от того, на какое слово смотрят и с какого расстояния. Под корнем стоит 3 вместо 1, потому что складываются три части.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/deberta-light.png" width="760" alt="Оценка внимания в DeBERTa складывается из трёх частей. Содержание к содержанию, как в BERT; содержание к позиции, то есть запрос первого токена и ключ расстояния до второго; позиция к содержанию, то есть ключ второго токена и запрос того же расстояния, отсчитанного с другой стороны" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/deberta-dark.png" width="760" alt="Оценка внимания в DeBERTa складывается из трёх частей. Содержание к содержанию, как в BERT; содержание к позиции, то есть запрос первого токена и ключ расстояния до второго; позиция к содержанию, то есть ключ второго токена и запрос того же расстояния, отсчитанного с другой стороны" loading="lazy">
 
-В конце 2020 года DeBERTa с 1,5 млрд параметров превзошла человеческий результат на SuperGLUE, тесте, который нарочно составляли так, чтобы моделям пришлось туго: 89,9 против 89,8. Объявляя о победе, Microsoft сама же оговорилась, что модель «никоим образом не достигает человеческого уровня в понимании естественного языка»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Microsoft Research, 2021. microsoft.com.">5</a>]</sup>.
+В конце 2020 года DeBERTa с 1,5 млрд параметров обошла людей на SuperGLUE, тесте, который специально составляли так, чтобы моделям было трудно. Получилось 89,9 против 89,8. На одну десятую, но обошла! Правда, в Microsoft сразу оговорились, что модель «никоим образом не достигает человеческого уровня в понимании естественного языка»<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Microsoft Research, 2021. microsoft.com.">5</a>]</sup>.
 
-Собирать мы будем третью версию, DeBERTa-v3. Предобучали её по способу ELECTRA, на подменённых токенах, так что приём, проигравший в нашей короткой гонке, дойдёт до финала вместе с ней.
+Мы напишем третью версию, DeBERTa-v3. Предобучали её, кстати, как ELECTRA, на подменённых токенах. Да, тем самым способом, который у нас только что проиграл.
 
-Расстояния она раскладывает по корзинам, по 256 в каждую сторону. До 128 токенов у каждого расстояния корзина своя, а дальше корзины становятся всё шире по логарифму. Поэтому и на входах длиннее 512 токенов, каких модель при обучении не видела, она отличит близкое от далёкого:
+Корзин у неё по 256 в каждую сторону. До 128 токенов у каждого расстояния корзина своя, а дальше корзины становятся всё шире по логарифму, и в одну попадает сразу много расстояний. Поэтому модель отличит близкое от далёкого и на входах длиннее 512 токенов, хотя при обучении таких не видела:
 
 ```python
 def log_buckets(relative, buckets=256, max_position=512):
@@ -635,9 +649,9 @@ ax.set_ylabel("bucket")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/02/ru/output-02.png" alt="До 128 токенов у каждого расстояния своя корзина, а дальше корзины укрупняются. Слева направо растёт расстояние от запроса до ключа в токенах, снизу вверх номер корзины. В середине линия прямая, по краям она загибается логарифмом. За номером 256 корзин у модели уже нет, и все такие расстояния попадают в крайнюю" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/02/ru/output-02.png" alt="До 128 токенов у каждого расстояния своя корзина, а дальше в одну корзину попадает всё больше расстояний. Слева направо растёт расстояние от запроса до ключа в токенах, снизу вверх номер корзины. В середине линия прямая, по краям она загибается логарифмом. За номером 256 корзин у модели уже нет, и все такие расстояния попадают в крайнюю" loading="lazy">
 
-В остальном слой DeBERTa-v3 повторяет слой BERT: нормализация после сложения и GELU. А абсолютных позиций в v3 нет нигде, даже на входе.
+Всё остальное в слое DeBERTa-v3 как в BERT: и нормализация после сложения, и GELU. А абсолютных позиций в v3 нет вообще, даже на входе.
 
 ```python
 class DebertaLayer(Layer):
@@ -681,7 +695,7 @@ class Deberta(nn.Module):
         return x
 ```
 
-Веса DeBERTa-v3 Microsoft опубликовала файлом pickle из PyTorch, а в pickle можно спрятать и вредоносный код. С `weights_only=True` загрузчик возьмёт только тензоры, а всё остальное отвергнет.
+Веса DeBERTa-v3 в Microsoft выложили файлом pickle из PyTorch, а в pickle можно спрятать и вредоносный код. Поэтому загружаем их с `weights_only=True`. Так загрузчик возьмёт только тензоры, а всё остальное отвергнет.
 
 ```python
 DEBERTA = "microsoft/deberta-v3-base"
@@ -723,24 +737,26 @@ del reference, deberta, deberta_weights
 <pre class="tfs-printed" markdown="0"><code>float32: largest difference 1.7e-05, largest activation 9.5
 float64: largest difference 3.1e-07, largest activation 9.5</code></pre>
 
-Во float32 две реализации расходятся в пятом знаке после запятой, а во float64 в седьмом, в полсотни раз меньше. Ошибка в формуле от смены точности никуда бы не делась, значит, расходилось округление. Наши сорок строк и есть DeBERTa.
+Во float32 наша модель расходится с библиотечной в пятом знаке после запятой, а во float64 в седьмом, это в полсотни раз меньше. Ошибка в формуле от смены точности никуда бы не делась. Значит, дело в округлении, и наши сорок строк — это и есть DeBERTa.
 
-Явный `.to(dtype)` стоит в этом цикле неспроста. Зачем он нужен, я поняла, только когда сама споткнулась.
+А `.to(dtype)` в этом цикле стоит не просто так. Зачем он нужен, я поняла, только когда сама споткнулась.
 
 <div class="callout callout-warn" markdown="1">
-<p class="callout-label">Ловушка</p>
+<p class="callout-label">Осторожно</p>
 
-Веса DeBERTa-v3 в Microsoft сохранили во float16, а свежие версии `transformers` загружают модель с той точностью, с какой записан чекпойнт. Если сравнивать без приведения типов, эталон молча считает с половинной точностью, и модели расходятся уже во втором знаке после запятой, а выглядит это в точности как ошибка в коде внимания. Отличить одно от другого проще всего проверкой во float64.
+Веса DeBERTa-v3 в Microsoft сохранили во float16, а свежие версии `transformers` загружают модель с той точностью, с какой записан чекпойнт. Если не привести типы, библиотечная модель будет считать с половинной точностью и ничего вам об этом не скажет. Модели разойдутся уже во втором знаке после запятой, и выглядит это точно как ошибка в коде внимания. Отличить одно от другого проще всего проверкой во float64.
 </div>
 
-## 4. ModernBERT собран из деталей LLM
+## 4. Что ModernBERT взял у LLM
 {: id="4-modernbert-an-encoder-rebuilt-from-llm-parts"}
 
-Больше четырёх лет после DeBERTa улучшения доставались в основном декодерам, моделям вроде GPT и Llama. ModernBERT, который сделали в Answer.AI и LightOn, перенёс эти улучшения в энкодер<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Warner, B., Chaffin, A., Clavié, B., Weller, O., Hallström, O., Taghadouini, S., Gallagher, A., Biswas, R., Ladhak, F., Aarsen, T., Cooper, N., Adams, G., Howard, J., &amp; Poli, I. (2024). Smarter, better, faster, longer: a modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. arXiv:2412.13663.">6</a>]</sup>.
+После DeBERTa больше четырёх лет улучшали в основном декодеры, то есть модели вроде GPT и Llama. А потом в Answer.AI и LightOn перенесли эти улучшения в энкодер, и получился ModernBERT<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Warner, B., Chaffin, A., Clavié, B., Weller, O., Hallström, O., Taghadouini, S., Gallagher, A., Biswas, R., Ladhak, F., Aarsen, T., Cooper, N., Adams, G., Howard, J., &amp; Poli, I. (2024). Smarter, better, faster, longer: a modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. arXiv:2412.13663.">6</a>]</sup>.
 
-Почти все детали его блока есть в Llama, которую мы собирали в пятом уроке курса «Трансформеры с нуля». Это нормализация перед подслоем (pre-norm), вращательные позиции (RoPE) вместо выученных и полносвязный слой с вентилем (GeGLU, родной брат SwiGLU из Llama). Смещений (bias) нет нигде, кроме последнего слоя, который выставляет оценки словам словаря.
+Почти всё, что есть в его блоке, есть и в Llama. Мы собирали её в пятом уроке курса «Трансформеры с нуля». Нормализация стоит перед подслоем (pre-norm), а позиции вращательные (RoPE) вместо выученных. Полносвязный слой с вентилем называется GeGLU, это та же SwiGLU из Llama, только с функцией GELU. Смещений (bias) нет нигде, кроме последнего слоя, который выставляет оценки словам словаря.
 
-Новая деталь одна: большинство слоёв смотрит только в окно из 128 токенов вокруг каждого токена, и лишь каждый третий видит всё. Обучали модель на 2 трлн токенов текста и кода и прятали 30 % токенов вместо прежних 15 %. Авторы называют результат «крупным парето-улучшением по сравнению с прежними энкодерами»: он сразу и лучше, и быстрее.
+Новое здесь только окно. В большинстве слоёв каждый токен смотрит не на весь текст, а на 128 токенов вокруг себя, такие слои называются локальными. Весь текст видит только каждый третий слой, глобальный.
+
+Обучали модель на 2 трлн токенов текста и кода и прятали 30 % токенов вместо прежних 15 %. Авторы называют результат «крупным парето-улучшением по сравнению с прежними энкодерами». По-русски говоря, он сразу и лучше, и быстрее.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/modernbert-light.png" width="760" alt="Каждый третий слой ModernBERT-base видит весь текст. Всего слоёв 22. Глобальные, начиная с первого, используют вращательные позиции с основанием 160 000, остальные видят окно в 128 токенов, и основание у них 10 000. Нормализация стоит перед каждым подслоем, смещений нет, а полносвязная часть устроена как GeGLU" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/modernbert-dark.png" width="760" alt="Каждый третий слой ModernBERT-base видит весь текст. Всего слоёв 22. Глобальные, начиная с первого, используют вращательные позиции с основанием 160 000, остальные видят окно в 128 токенов, и основание у них 10 000. Нормализация стоит перед каждым подслоем, смещений нет, а полносвязная часть устроена как GeGLU" loading="lazy">
@@ -815,7 +831,9 @@ class ModernBert(nn.Module):
         return self.final_norm(x)
 ```
 
-Одна строчка в этом коде страхует от неприятности. Возьмём токен-заполнитель, от которого далеко до любого настоящего. В локальном слое от него спрятаны все ключи: ближние потому, что они и сами заполнители, дальние потому, что не попали в окно. Softmax по одним только $$-\infty$$ даёт `nan`, а `nan`, умноженный на нулевой вес, так и остаётся `nan` и через следующий слой просочился бы в настоящие токены. Поэтому вместо $$-\infty$$ код подставляет самое большое по модулю отрицательное число, какое допускает выбранный тип, и токен, которому не на что смотреть, никому не вредит.
+Одна строчка в этом коде нужна для особого случая. Возьмём токен-заполнитель, от которого далеко до любого настоящего. В локальном слое от него закрыты все ключи: ближние сами заполнители, а дальние не попали в окно. Softmax по одним только $$-\infty$$ даёт `nan`.
+
+А если умножить `nan` на нулевой вес, снова получится `nan`, и через следующий слой он попал бы в настоящие токены. Поэтому вместо $$-\infty$$ код подставляет самое большое по модулю отрицательное число, которое помещается в выбранный тип. Тогда вместо `nan` получаются обычные числа, и настоящим токенам они не вредят.
 
 ```python
 weights = load_file(hf_hub_download(MODERNBERT, "model.safetensors"))
@@ -849,9 +867,9 @@ del reference
 
 <pre class="tfs-printed" markdown="0"><code>403 tokens, largest difference from Hugging Face&#x27;s ModernBERT: 1.6e-04</code></pre>
 
-На 403 токенах наш ModernBERT разошёлся с библиотечным самое большее на 0,00016.
+На 403 токенах наш ModernBERT разошёлся с библиотечным максимум на 0,00016.
 
-Много ли экономит окно? В глобальном слое каждый из $$n$$ токенов смотрит на все $$n$$, в локальном самое большее на 129: на себя и по 64 соседа с каждой стороны. Посчитаем, сколько пар выходит на 22 слоя ModernBERT-base:
+Много ли экономит окно? В глобальном слое каждый из $$n$$ токенов смотрит на все $$n$$, а в локальном максимум на 129: на себя и на 64 соседа с каждой стороны. Посчитаем, сколько таких пар получится во всех 22 слоях ModernBERT-base:
 
 ```python
 rows = []
@@ -865,16 +883,18 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">attended pairs</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">share of an all-global model</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">3M</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">52%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">37M</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">40%</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">552M</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">37%</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Чем длиннее вход, тем ближе локальные слои к бесплатным, и вся цена сводится к восьми глобальным. При 8192 токенах, на той длине, под которую ModernBERT обучали, это 37 % от цены модели, где глобальны все слои.</p>
+<p class="takeaway" markdown="1">Чем длиннее вход, тем большая часть пар приходится на восемь глобальных слоёв. При 8192 токенах, а ModernBERT обучали как раз под такую длину, пар всего 37 % от того, что было бы в модели, где все слои глобальные.</p>
 
-Время эта экономия сберегает там, где есть FlashAttention, быстрая реализация внимания для видеокарт новее нашей T4. Она умеет считать внимание только внутри окна, а у нас маска лишь прячет оценки, которые всё равно вычисляются.
+Но время это сэкономит, только если есть FlashAttention, быстрая реализация внимания для видеокарт новее нашей T4. Она умеет считать внимание только внутри окна. А у нас все оценки всё равно вычисляются, просто лишние потом закрывает маска.
 
 ## 5. Разбираем обращения в чужих проектах
 {: id="5-triage-for-projects-the-model-has-never-seen"}
 
-В любой крупный проект приходит больше обращений, чем сопровождающие успевают прочесть в тот же день, и первым делом про каждое решают, что это такое: ошибка, просьба о новой возможности, вопрос или замечание к документации. Модель, которая хорошо с этим справляется, сберегает людям время. Проверять её надо на проекте, которого не было при обучении, ведь в таком новый инструмент и станут применять.
+В любой крупный проект приходит больше обращений, чем разработчики успевают прочесть в тот же день. И про каждое сначала надо решить, что это такое: ошибка, просьба о новой возможности, вопрос или замечание к документации. Если модель хорошо с этим справляется, она экономит людям время.
 
-Все четыре модели учатся на 6000 размеченных обращений из восьми обучающих проектов, по 1500 каждого вида, а проверяют их на обращениях из пяти незнакомых, по 400 каждого вида. Каждая состоит из предобученного энкодера и головы-классификатора, дообучается две эпохи по общему рецепту и читает первые 256 токенов обращения. Сравнивать их будем снова по macro F1.
+Проверять её надо на проекте, которого не было при обучении. В таком ей потом и работать.
+
+Все четыре модели учатся на 6000 размеченных обращений из восьми обучающих проектов, по 1500 каждого вида. Проверяем их на обращениях из пяти незнакомых проектов, по 400 каждого вида. Каждая модель состоит из предобученного энкодера и головы-классификатора, дообучаем её две эпохи с одними и теми же настройками. От обращения она читает первые 256 токенов. Сравнивать будем снова по macro F1.
 
 ```python
 train_set = balanced(seen, 8 if SMOKE else 1500, SEED + 1)
@@ -976,13 +996,13 @@ ModernBERT: macro F1 0.730</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">macro F1</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">train, min</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">issues/s</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BERT</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">223.35</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">RoBERTa</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.92</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">220.92</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeBERTa-v3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">119.90</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ModernBERT</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">113.90</td></tr></tbody></table></div>
 
-За каждым числом стоит один запуск с одним случайным зерном, а тестовых обращений всего 1600, поэтому разница в один-два пункта тонет в шуме.
+Каждое число здесь получено за один запуск с одним случайным зерном (seed), а тестовых обращений всего 1600. Так что разница в один-два пункта может быть просто шумом.
 
-Порядок в таблице совпал с порядком истории, кто вышел позже, тот и выше, но соседей разделяет не больше полутора пунктов, и по одному запуску ручаться за такой порядок нельзя. Надёжнее разрыв между краями, 0,70 у BERT и 0,73 у DeBERTa-v3 и ModernBERT.
+Порядок в таблице, конечно, красивый: чем новее модель, тем выше результат. Но соседей разделяет не больше полутора пунктов, и по одному запуску ручаться за такой порядок нельзя. Надёжнее разница между краями, 0,70 у BERT и 0,73 у DeBERTa-v3 и ModernBERT.
 
-Работают эти двое на нашей видеокарте примерно вдвое медленнее BERT. Быстрым ModernBERT делают FlashAttention и отказ считать заполнители (unpadding), а на T4 нет ни того ни другого.
+При этом обе работают на нашей видеокарте примерно вдвое медленнее BERT. А как же «и лучше, и быстрее»? Быстрый ModernBERT там, где есть FlashAttention и можно не считать заполнители (unpadding). На T4 нет ни того ни другого.
 
-Есть, однако, и то, что здесь под силу одному ModernBERT. BERT, RoBERTa и DeBERTa-v3 обучали самое большее на 512 токенах, ModernBERT на 8192. Обращения бывают длинными, с журналами и трассировками стека, поэтому дадим ему прочесть вчетверо больше:
+Зато ModernBERT учили читать длинные тексты. BERT, RoBERTa и DeBERTa-v3 обучали максимум на 512 токенах, а его на 8192. Обращения бывают длинными, с журналами и трассировками стека, поэтому дадим ему прочесть вчетверо больше:
 
 ```python
 LONG = f"ModernBERT, {4 * TOKENS:,} tokens"
@@ -1006,11 +1026,11 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/02/ru/output-03.png" alt="Вчетверо больше текста замедлило ModernBERT, но качества не прибавило. Слева направо растёт число обращений, разобранных за секунду на этой видеокарте, снизу вверх macro F1 на незнакомых проектах. BERT и RoBERTa быстрее всех, DeBERTa-v3 и ModernBERT примерно вдвое медленнее и чуть лучше, а ModernBERT с 1024 токенами медленнее всех" loading="lazy">
 
-<p class="takeaway" markdown="1">Больше половины проверочных обращений, 56 %, длиннее 256 токенов. ModernBERT прочёл их полнее, учился и отвечал вчетверо дольше, а macro F1 осталась прежней, 0,73.</p>
+<p class="takeaway" markdown="1">56 % проверочных обращений длиннее 256 токенов, так что прочёл ModernBERT и правда больше. Учился и отвечал он вчетверо дольше, а macro F1 как была 0,73, так и осталась. Правда, и батч здесь вдвое меньше, 8 вместо 16.</p>
 
-Видимо, вид обращения ясен уже по заголовку и первому абзацу, и трассировка стека под ними ничего не добавляет. Длинный контекст окупается там, где ответ разбросан по всему документу, как персональные данные в финансовых документах из первого урока.
+Видимо, вид обращения понятен уже по заголовку и первому абзацу, а трассировка стека под ними ничего не добавляет. Длинный контекст нужен там, где ответ разбросан по всему документу, как персональные данные в финансовых документах из первого урока.
 
-Посмотрим, где ошибается лучшая из моделей, ModernBERT:
+Посмотрим, где ошибается модель с самой высокой macro F1. Это ModernBERT с 1024 токенами, просто в таблице его преимущество не видно из-за округления:
 
 ```python
 best = max(results, key=lambda row: row["macro F1"])["model"]
@@ -1022,27 +1042,31 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/02/ru/output-04.png" alt="Почти треть сообщений об ошибках модель приняла за вопросы. По строкам настоящий вид обращения, по столбцам предсказанный. Верно распознаны 65 % ошибок (bug), 68 % просьб о новых возможностях (feature), 79 % вопросов (question) и 79 % замечаний к документации (docs)" loading="lazy">
 
-Не туда модель относит примерно каждое четвёртое обращение. Подсказывать метку человеку она уже может, расставлять их без присмотра ещё рано. Упрекать её, впрочем, трудно: сообщение об ошибке часто и есть вопрос, «так и должно быть?», да и сами проекты расходятся в том, где кончается одно и начинается другое.
+Примерно каждое четвёртое обращение модель относит не туда. Почти треть сообщений об ошибках, например, она приняла за вопросы. Но ругать её трудно: сообщение об ошибке часто и есть вопрос, «так и должно быть?». Да и сами проекты расходятся в том, где кончается одно и начинается другое.
+
+Подсказывать метку человеку такая модель уже может, а расставлять метки сама пока нет.
 
 ## 6. Какой энкодер взять сегодня
 {: id="6-which-one-to-use-today"}
 
-В день, когда писался этот урок, четыре самые скачиваемые модели на Hugging Face Hub были маленькими энкодерами в духе BERT, которые превращают текст в векторы для поиска, и первую из них за месяц скачали больше ста миллионов раз<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Hugging Face, 2026. huggingface.co.">7</a>]</sup>. О них следующий урок.
+В день, когда я писала этот урок, четыре самые скачиваемые модели на Hugging Face Hub были маленькими энкодерами в духе BERT. Они превращают текст в векторы для поиска, и первую из них за месяц скачали больше ста миллионов раз<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: Hugging Face, 2026. huggingface.co.">7</a>]</sup>. О них следующий урок.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
 
-Если новому проекту нужен энкодер, разумно начать с ModernBERT: он читает длинные входы, учился и на прозе, и на коде и работает быстро там, где есть FlashAttention.
+Если новому проекту нужен энкодер, начните с ModernBERT. Он читает длинные тексты, учился и на прозе, и на коде, а с FlashAttention ещё и работает быстро.
 </div>
 
-DeBERTa-v3 по-прежнему хороша для коротких английских текстов: у нас она шла вровень с ModernBERT и на T4 работала не медленнее, а приёмы её дообучения давно изучены в соревнованиях на Kaggle. RoBERTa и BERT полезно знать ради их потомков, которых на Hub не счесть. Если среди них найдётся модель, уже дообученная под вашу задачу, она часто окажется лучше новой, которую вы сами дообучите на малых данных.
+DeBERTa-v3 по-прежнему хороша для коротких английских текстов. У нас она показала тот же результат, что и ModernBERT, и на T4 работала не медленнее. А как её дообучать, давно выяснили в соревнованиях на Kaggle.
 
-А когда в статье новая архитектура обходит старую, первым делом спросите, так же ли хорошо обучили старую. RoBERTa обошла BERT, не тронув в нём ни одного слоя.
+Ну а RoBERTa и BERT полезно знать, потому что на их основе сделано огромное количество моделей на Hub. Если среди них найдётся уже дообученная под вашу задачу, она часто окажется лучше новой, которую вы сами дообучите на малых данных.
 
-Вот паспорт повзрослевшего BERT:
+И ещё. Если в статье новая архитектура обошла старую, сначала спросите, так же ли хорошо обучили старую. RoBERTa обошла BERT, а ведь в самой модели не поменяли ни одного слоя.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/passport-light.png" width="760" alt="Паспорт ModernBERT. Опубликован в декабре 2024 года, Answer.AI и LightOn. Энкодер. Предобучение: маскированная языковая модель, спрятано 30 % токенов, 2 трлн токенов текста и кода. Внимание чередует глобальные слои и окна в 128 токенов. Позиции вращательные, до 8192 токенов. LayerNorm перед каждым подслоем, смещений нет нигде, кроме выходного слоя. Активация GeGLU. В base 149 млн параметров и 22 слоя, в large 395 млн и 28 слоёв" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/passport-dark.png" width="760" alt="Паспорт ModernBERT. Опубликован в декабре 2024 года, Answer.AI и LightOn. Энкодер. Предобучение: маскированная языковая модель, спрятано 30 % токенов, 2 трлн токенов текста и кода. Внимание чередует глобальные слои и окна в 128 токенов. Позиции вращательные, до 8192 токенов. LayerNorm перед каждым подслоем, смещений нет нигде, кроме выходного слоя. Активация GeGLU. В base 149 млн параметров и 22 слоя, в large 395 млн и 28 слоёв" loading="lazy">
+И коротко всё о ModernBERT:
+
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/02/ru/passport-light.png" width="760" alt="Главное о ModernBERT в одной таблице. Опубликован в декабре 2024 года, Answer.AI и LightOn. Энкодер. Предобучение: маскированная языковая модель, спрятано 30 % токенов, 2 трлн токенов текста и кода. Внимание чередует глобальные слои и окна в 128 токенов. Позиции вращательные, до 8192 токенов. LayerNorm перед каждым подслоем, смещений нет нигде, кроме выходного слоя. Активация GeGLU. В base 149 млн параметров и 22 слоя, в large 395 млн и 28 слоёв" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/02/ru/passport-dark.png" width="760" alt="Главное о ModernBERT в одной таблице. Опубликован в декабре 2024 года, Answer.AI и LightOn. Энкодер. Предобучение: маскированная языковая модель, спрятано 30 % токенов, 2 трлн токенов текста и кода. Внимание чередует глобальные слои и окна в 128 токенов. Позиции вращательные, до 8192 токенов. LayerNorm перед каждым подслоем, смещений нет нигде, кроме выходного слоя. Активация GeGLU. В base 149 млн параметров и 22 слоя, в large 395 млн и 28 слоёв" loading="lazy">
 
 ## Источники
 {: id="references"}

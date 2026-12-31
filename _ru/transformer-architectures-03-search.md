@@ -18,31 +18,31 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 3 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-03-embeddings-search">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a03_search.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-В 2019 году BERT читал по-английски лучше всех, но искать им тексты было безнадёжно медленно. Попросите его найти среди 10 000 предложений два самых близких по смыслу, и он примется читать все пары подряд, а это «около 50 миллионов прогонов модели (~65 часов)».
+В 2019 году BERT понимал английский лучше всех, но искать им тексты было безнадёжно долго. Попросите его найти среди 10 000 предложений два самых похожих, и он начнёт читать все пары подряд, а это «около 50 миллионов прогонов модели (~65 часов)». Почти трое суток на один вопрос.
 
-Нильс Раймерс и Ирина Гуревич из Дармштадтского технического университета изменили в нём одно: научили записывать прочитанное в один-единственный вектор на предложение. Чтобы сравнить два текста, теперь хватало скалярного произведения, и тот же поиск занял «около 5 секунд»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP-IJCNLP 2019.">1</a>]</sup>.
+Нильс Раймерс и Ирина Гуревич из Дармштадтского технического университета придумали, как обойтись без пар. Их модель читает каждое предложение один раз и превращает его в один вектор. А чтобы сравнить два предложения, хватает скалярного произведения. Тот же поиск занял «около 5 секунд»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP-IJCNLP 2019.">1</a>]</sup>.
 
-Сегодня Sentence-BERT под разными именами стоит за большей частью семантического поиска, поиска по смыслу: подбирает документы для RAG-систем, где языковая модель отвечает по найденному, предлагает «похожие статьи», ловит дубликаты. Есть у него и соперники. Самому старому, формуле BM25, тридцать лет, и некоторые нейросети до сих пор ищут хуже неё.
+Сегодня на Sentence-BERT и похожих моделях работает большая часть семантического поиска, то есть поиска по смыслу. Например, они подбирают документы для RAG-систем, где языковая модель отвечает по найденному. Но есть ещё формула BM25. Ей тридцать лет, и некоторые нейросети до сих пор ищут хуже неё.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/hero-light.png" width="760" alt="Выяснить, подходит ли документ к запросу, можно тремя способами. Кросс-энкодер читает оба текста разом и выдаёт оценку. Би-энкодер (Sentence-BERT) превращает каждый текст в один вектор и сравнивает векторы по косинусу, поэтому документы можно закодировать заранее. Позднее взаимодействие (ColBERT) тоже кодирует тексты порознь, но хранит по вектору на токен и складывает лучшие совпадения" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/hero-dark.png" width="760" alt="Выяснить, подходит ли документ к запросу, можно тремя способами. Кросс-энкодер читает оба текста разом и выдаёт оценку. Би-энкодер (Sentence-BERT) превращает каждый текст в один вектор и сравнивает векторы по косинусу, поэтому документы можно закодировать заранее. Позднее взаимодействие (ColBERT) тоже кодирует тексты порознь, но хранит по вектору на токен и складывает лучшие совпадения" loading="lazy">
 
-Мы напишем все три способа сами и сравним на одной задаче: искать статьи о машинном обучении по вопросам, какие задают исследователи.
+Мы напишем все три способа с рисунка и сравним на одной задаче: искать статьи о машинном обучении по вопросам исследователей.
 
 **Что мы сделаем**
 
-1. Напишем BM25, формулу, которую до сих пор обязан обойти любой нейросетевой поиск.
-2. Увидим, почему собственные векторы энкодера для поиска не годятся, и обучим би-энкодер на заголовках и аннотациях самих статей.
-3. Загрузим в тот же код самую скачиваемую модель Hugging Face Hub, выясним, что даёт миллиард обучающих пар, и за десять минут приспособим её к нашему корпусу.
+1. Напишем BM25, формулу, с которой до сих пор сравнивают любой нейросетевой поиск.
+2. Увидим, почему векторы обычного энкодера для поиска не годятся, и обучим би-энкодер на заголовках и аннотациях самих статей.
+3. Загрузим в тот же код самую скачиваемую модель Hugging Face Hub и выясним, что ей дал миллиард обучающих пар. А потом за десять минут доучим её на наших статьях.
 4. Напишем кросс-энкодер и ColBERT и сверим оба с настоящими весами.
-5. Соберём из этих деталей поисковик и измерим, что прибавляет каждая и сколько стоит времени и памяти.
+5. Соберём из всего этого поисковик и измерим, что прибавляет каждая часть и сколько она стоит времени и памяти.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab — в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает пять небольших энкодеров, заголовки и аннотации 64 000 статей, а потом обучит два энкодера, по десять минут каждый. На T4 всё вместе займёт около 45 минут.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Ноутбук скачает пять небольших энкодеров, заголовки и аннотации 64 000 статей и обучит два энкодера, по десять минут каждый. На T4 всё вместе займёт минут 45.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами и знает, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Ещё он определяет, где запущен ноутбук: в Kaggle, в Colab или у вас на компьютере. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -98,9 +98,9 @@ half = torch.float16 if device == "cuda" else torch.float32  # what indexes are 
 ## 1. 597 вопросов к 64 183 статьям
 {: id="1-the-task-597-questions-64183-papers"}
 
-Тест LitSearch придумали в Принстоне, присмотревшись к тому, как исследователи ищут статьи<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ajith, A., Xia, M., Chevalier, A., Goyal, T., Chen, D., &amp; Gao, T. (2024). LitSearch: a retrieval benchmark for scientific literature search. EMNLP 2024.">2</a>]</sup>. Часть из 597 вопросов сочинила GPT-4: ей давали абзацы настоящих статей, в которых цитируют чужие работы, и каждый её вопрос просит найти процитированную. Остальные придумали авторы статей с конференций ACL 2023 и ICLR 2024, и спрашивают они о собственных работах. Каждый вопрос создатели теста проверили вручную.
+Тест LitSearch сделали в Принстоне, чтобы проверять поиск на таких вопросах, какие задают исследователи<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Ajith, A., Xia, M., Chevalier, A., Goyal, T., Chen, D., &amp; Gao, T. (2024). LitSearch: a retrieval benchmark for scientific literature search. EMNLP 2024.">2</a>]</sup>. Их там 597. Часть сочинила GPT-4: ей давали абзацы настоящих статей, в которых цитируют чужие работы, и она придумывала вопрос, по которому надо найти процитированную. Остальные написали авторы статей с конференций ACL 2023 и ICLR 2024, причём спрашивают они о собственных работах. Каждый вопрос создатели теста проверили вручную.
 
-Искать предстоит среди 64 183 статей из ACL Anthology, архива работ по обработке языка, и с конференции ICLR. Полные тексты нам не нужны. Формат Parquet хранит каждый столбец отдельно, поэтому прямо с Hugging Face Hub мы прочтём только заголовки, аннотации и номера статей, около 35 МБ вместо 1,2 ГБ.
+Искать будем среди 64 183 статей из ACL Anthology, архива работ по обработке языка, и с конференции ICLR. Полные тексты нам не нужны, хватит заголовков, аннотаций и номеров статей. Формат Parquet хранит каждый столбец отдельно, поэтому прямо с Hugging Face Hub скачаем только их, около 35 МБ вместо 1,2 ГБ.
 
 ```python
 LITSEARCH = "hf://datasets/princeton-nlp/LitSearch/"
@@ -135,7 +135,7 @@ print(f"{len(questions)} questions keep at least one paper to find, among {len(t
 6,197 papers have neither a title nor an abstract: we drop them
 593 questions keep at least one paper to find, among 57,986</code></pre>
 
-Статьи, у которых нет ни заголовка, ни аннотации, пришлось выбросить, их набралось больше шести тысяч. Осталось 58 000 статей и 593 вопроса, на которые среди них есть ответ. Вот несколько вопросов и статьи, которые по ним надо найти:
+Больше чем у шести тысяч статей нет ни заголовка, ни аннотации, их пришлось выбросить. Осталось 58 000 статей и 593 вопроса, на которые среди них есть ответ. Вот несколько вопросов и статьи, которые по ним надо найти:
 
 ```python
 examples = queries.groupby("query_set").head(1)
@@ -146,15 +146,15 @@ table(pd.DataFrame({"question": examples["query"],
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">the paper it wants</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">set</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are there any research papers on methods to compress large-scale language models using task-agnostic knowledge distillation techniques?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">TinyBERT: Distilling BERT for Natural Language Understanding</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">inline_acl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">*Could you suggest a dataset with legally or ethically contentious content, and labels for acceptable and non-acceptable questions.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SQUARE: A Large-Scale Dataset of Sensitive Questions and Acceptable Responses Created Through Human-Machine Collaboration</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">inline_nonacl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Are there any examples of using dense phrase retrieval systems in the automatic curation of entity dictionaries?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Automatic Creation of Named Entity Recognition Datasets by Querying Phrase Representations</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">manual_acl</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can we reduce visual tokens in vision transformers right from the beginning?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">SparseFormer: Sparse Visual Recognition via Limited Latent Tokens</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">manual_iclr</td></tr></tbody></table></div>
 
-Вопросы звучат так, будто их задал коллега, поймавший вас в коридоре. Первый, например, такой: есть ли работы о том, как сжимать большие языковые модели дистилляцией знаний, не привязанной к задаче? Попадаются и вопросы настолько широкие, что верных ответов у них несколько.
+Вопросы обычные, так можно спросить и коллегу в коридоре. Первый, например, такой: есть ли работы о том, как сжимать большие языковые модели дистилляцией знаний, не привязанной к задаче? Бывают и настолько широкие вопросы, что верных ответов у них несколько.
 
-Заголовки попали в корпус такими, какими их вытащили из PDF: то сплошь заглавными буквами, то с шапкой конференции впереди.
+Заголовки в корпусе такие, какими их вытащили из PDF: то сплошь заглавными буквами, то с названием конференции впереди.
 
-LitSearch судит поисковик по полноте, **recall@k**. Это доля нужных вопросу статей, которые попали в первые *k* результатов. Большинству вопросов нужна одна статья, поэтому recall@5 говорит, как часто она видна на первом экране.
+Измерять будем полноту, **recall@k**. Это доля нужных статей, которые попали в первые *k* результатов. Большинству вопросов нужна одна статья, поэтому recall@5 показывает, как часто она видна на первом экране.
 
-Тест трудный. В статье о нём и поиск Google, и инструменты, сделанные специально для исследователей, отстали от лучшего нейросетевого поиска, самое большее на 32 пункта полноты.
+Тест трудный. В статье о нём и Google, и инструменты, сделанные специально для исследователей, отстали от лучшего нейросетевого поиска, максимум на 32 пункта полноты.
 
-Рядом с полнотой будем записывать цену: сколько миллисекунд уходит на вопрос и сколько места занимает индекс.
+Ещё будем записывать, сколько миллисекунд уходит на вопрос и сколько места занимает индекс.
 
 ```python
 results = []
@@ -173,25 +173,25 @@ def evaluate(name, scores, seconds, index_bytes):
     return table(pd.DataFrame([row]))
 ```
 
-## 2. BM25 считает слова с умом
+## 2. Как BM25 считает слова
 {: id="2-bm25-counting-words-carefully"}
 
-До нейросетей поисковые системы судили о документе по словам, которые есть и в нём, и в запросе. Большинство сошлось на формуле **BM25** из системы Okapi, которую Стивен Робертсон строил в 1990-х в Лондонском городском университете<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., &amp; Gatford, M. (1995). Okapi at TREC-3. The Third Text REtrieval Conference (TREC-3), NIST SP 500-226.">3</a>]</sup>. Lucene, Elasticsearch и OpenSearch по-прежнему ранжируют документы по ней, если не попросить их о другом.
+До нейросетей поиск судил о документе по словам, которые есть и в нём, и в запросе. Чаще всего для этого брали формулу **BM25** из системы Okapi, которую Стивен Робертсон делал в 1990-х в Лондонском городском университете<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., &amp; Gatford, M. (1995). Okapi at TREC-3. The Third Text REtrieval Conference (TREC-3), NIST SP 500-226.">3</a>]</sup>. Lucene, Elasticsearch и OpenSearch и сейчас сортируют документы по ней, если не попросить о другом.
 
-За формулой стоит обыкновенный здравый смысл. Редкое слово говорит больше частого. Если слово встретилось во второй раз, это неспроста, а двадцатый уже мало что прибавляет. Длинная аннотация упоминает больше слов просто потому, что она длинная, и за те же баллы ей положено повторять их чаще.
+Идея простая. Редкое слово говорит о документе больше, чем частое. Если слово встретилось дважды, это вряд ли случайно, а вот двадцатый повтор уже мало что добавляет. И ещё в длинной аннотации больше слов просто потому, что она длинная, поэтому за те же баллы ей надо повторять их чаще.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/bm25-light.png" width="760" alt="BM25 складывает оценку из слов запроса, а вклад каждого слова зависит от его редкости, числа повторов и длины документа. Чем реже слово в коллекции, тем оно дороже (IDF, обратная частота документа). Каждый следующий повтор прибавляет меньше предыдущего, за это отвечает k1. Длину документа сравнивают со средней, этим управляет b, чтобы длинные документы не побеждали простым повторением" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/bm25-dark.png" width="760" alt="BM25 складывает оценку из слов запроса, а вклад каждого слова зависит от его редкости, числа повторов и длины документа. Чем реже слово в коллекции, тем оно дороже (IDF, обратная частота документа). Каждый следующий повтор прибавляет меньше предыдущего, за это отвечает k1. Длину документа сравнивают со средней, этим управляет b, чтобы длинные документы не побеждали простым повторением" loading="lazy">
 
-Для запроса $$q$$ и документа $$d$$ всё это записывают так:
+Для запроса $$q$$ и документа $$d$$ это записывают так:
 
 $$\text{BM25}(q, d) = \sum_{w \in q} \text{IDF}(w) \cdot
 \frac{f(w, d)\,(k_1 + 1)}{f(w, d) + k_1 \left(1 - b + b\,\frac{|d|}{\text{avgdl}}\right)},
 \qquad \text{IDF}(w) = \ln\left(1 + \frac{N - n(w) + 0{,}5}{n(w) + 0{,}5}\right)$$
 
-Слово встретилось в документе $$f(w, d)$$ раз, в самом документе $$\lvert d \rvert$$ слов, а в среднем по коллекции avgdl. Всего документов $$N$$, и в $$n(w)$$ из них это слово есть. От $$k_1$$ зависит, как быстро обесцениваются повторы, а от $$b$$ — насколько строго спрашивают с длинных документов.
+Слово встретилось в документе $$f(w, d)$$ раз, в самом документе $$\lvert d \rvert$$ слов, а в среднем по коллекции avgdl. Всего документов $$N$$, и в $$n(w)$$ из них это слово есть. Чем больше $$k_1$$, тем больше прибавляют повторы, а чем больше $$b$$, тем сильнее длина документа снижает оценку.
 
-Чтобы не перебирать все документы, строят **инвертированный индекс** (inverted index): для каждого слова в нём записано, в каких документах оно есть и сколько раз.
+Чтобы не перебирать все документы, строят **инвертированный индекс** (inverted index). В нём для каждого слова записано, в каких документах оно есть и сколько раз.
 
 ```python
 STOP = set("""a an and are as at be been by can for from has have in into is it its
@@ -241,7 +241,7 @@ print(f"index: {len(bm25.index):,} words, {postings:,} postings, "
 
 <pre class="tfs-printed" markdown="0"><code>index: 107,892 words, 4,346,702 postings, built in 9 s</code></pre>
 
-Вот какие слова BM25 счёл важными в первом вопросе, о сжатии языковых моделей. *Methods* («методы») и *models* («модели») встречаются в тысячах аннотаций и весят мало. Держится запрос на редких: *compress* («сжать»), *distillation* («дистилляция») и *agnostic* (половинка выражения *task-agnostic*, «независимый от задачи»).
+Посмотрим, какие слова BM25 счёл важными в первом вопросе, о сжатии языковых моделей. *Methods* («методы») и *models* («модели») встречаются в тысячах аннотаций и весят мало. Больше всего весят редкие: *compress* («сжать»), *distillation* («дистилляция») и *agnostic*, половинка выражения *task-agnostic* («независимый от задачи»).
 
 ```python
 query = questions[0]
@@ -267,7 +267,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/ru/output-02.png" alt="Каждый новый повтор слова прибавляет к оценке меньше предыдущего. Слева направо растёт число повторов в документе, снизу вверх — множитель при IDF. Чем длиннее документ, тем ниже его кривая" loading="lazy">
 
-Выше $$k_1 + 1 = 2{,}2$$ множитель не поднимется, сколько ни тверди одно и то же слово. А документу вдвое длиннее среднего, чтобы набрать те же баллы, придётся повторить его почти вдвое чаще. Можно искать:
+Выше $$k_1 + 1 = 2{,}2$$ множитель не поднимется, сколько ни повторяй одно и то же слово. А если документ вдвое длиннее среднего, слово в нём надо повторить почти вдвое чаще, чтобы набрать те же баллы. Теперь можно искать:
 
 ```python
 start = time.time()
@@ -277,18 +277,20 @@ evaluate("BM25", bm25_scores, time.time() - start, postings * 8)  # int32 id + f
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.77</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Без обучения, без видеокарты и с двумя параметрами на всё про всё BM25 ставит нужную статью в первую пятёрку почти для половины вопросов: recall@5 равна 0,45.</p>
+<p class="takeaway" markdown="1">Ни обучения, ни видеокарты, всего два параметра, и почти для половины вопросов BM25 ставит нужную статью в первую пятёрку. Recall@5 равна 0,45.</p>
 
-## 3. Векторы энкодера сбились в узкий конус
+## 3. Почему векторы энкодера не годятся для поиска
 {: id="3-an-encoders-own-vectors-a-crowd-in-a-narrow-cone"}
 
-Как сделать из энкодера поисковик? Первым делом хочется усреднить векторы, которые он вычислил для токенов текста, и сравнивать эти средние по косинусу.
+Как искать с помощью энкодера? Первым делом хочется усреднить векторы, которые он вычислил для токенов текста, и сравнивать эти средние по косинусу.
 
-Раймерс и Гуревич испытали этот способ на BERT и обнаружили, что «эмбеддинги предложений получаются довольно плохие, часто хуже, чем усреднённые эмбеддинги GloVe». В их тестах на смысловое сходство усреднённые векторы BERT набрали 54,8 балла, вектор `[CLS]`, служебного токена в начале текста, всего 29,2, а простое среднее векторов слов GloVe, известных с 2014 года, — 61,3. Почему так вышло, сейчас увидим.
+Раймерс и Гуревич попробовали так с BERT и увидели, что «эмбеддинги предложений получаются довольно плохие, часто хуже, чем усреднённые эмбеддинги GloVe». А GloVe, между прочим, 2014 года, и в ней просто по вектору на слово.
 
-Возьмём **MiniLM-L6**, маленький энкодер с архитектурой BERT. Сначала в Microsoft дистиллировали модель покрупнее и получили MiniLM, у которой 12 слоёв шириной 384<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Wang, W., Wei, F., Dong, L., Bao, H., Yang, N., &amp; Zhou, M. (2020). MiniLM: deep self-attention distillation for task-agnostic compression of pre-trained transformers. NeurIPS 2020.">4</a>]</sup>, а потом Нильс Раймерс оставил в ней каждый второй слой. Параметров в ней впятеро меньше, чем в BERT-base.
+В их тестах на смысловое сходство среднее векторов GloVe набрало 61,3 балла, среднее векторов BERT 54,8, а вектор `[CLS]`, служебного токена в начале текста, всего 29,2. Сейчас увидим почему.
 
-Её загрузит наш BERT из второго урока. Вернём ему только номера сегментов: они различают два текста и понадобятся кросс-энкодеру в разделе 6.
+Возьмём **MiniLM-L6**, маленький энкодер с архитектурой BERT. Сначала в Microsoft дистиллировали модель покрупнее и получили MiniLM, у неё 12 слоёв шириной 384<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: Wang, W., Wei, F., Dong, L., Bao, H., Yang, N., &amp; Zhou, M. (2020). MiniLM: deep self-attention distillation for task-agnostic compression of pre-trained transformers. NeurIPS 2020.">4</a>]</sup>. А потом Нильс Раймерс оставил в ней каждый второй слой. Параметров получилось впятеро меньше, чем в BERT-base.
+
+Загрузим её в наш BERT из второго урока. Вернём ему только номера сегментов: они различают два текста и понадобятся кросс-энкодеру в разделе 6.
 
 ```python
 class Embeddings(nn.Module):
@@ -349,7 +351,7 @@ class Encoder(nn.Module):
         return x
 ```
 
-Внутри каждой модели этого урока сидит BERT, поэтому загрузчик у нас один, а всё, что лежит в чекпойнте помимо энкодера, он вернёт отдельно.
+Внутри каждой модели этого урока есть BERT, поэтому загрузчик у нас один. Всё, что лежит в чекпойнте кроме энкодера, он вернёт отдельно.
 
 ```python
 PARTS = {"q": "attention.self.query", "k": "attention.self.key",
@@ -397,9 +399,9 @@ print(f"{sum(p.numel() for p in base.parameters()) / 1e6:.1f}M parameters")
 
 <pre class="tfs-printed" markdown="0"><code>22.6M parameters</code></pre>
 
-**Эмбеддингом** текста называют один вектор на весь текст. Мы получим его усреднением (**mean pooling**): возьмём среднее векторов токенов, пропустив дополнение (padding), и приведём его к единичной длине. Тогда скалярное произведение двух эмбеддингов сразу даст их косинус.
+**Эмбеддингом** текста называют один вектор на весь текст. Получим его усреднением (**mean pooling**): возьмём среднее векторов токенов, пропустив заполнители (padding), и приведём его к единичной длине. Тогда скалярное произведение двух эмбеддингов сразу даст их косинус.
 
-Перед нарезкой на батчи статьи отсортированы по длине: дополнять их нужно меньше, и кодирование идёт примерно вдвое быстрее.
+Статьи перед этим сортируем по длине. Так в батчах меньше заполнителей, и кодирование идёт примерно вдвое быстрее.
 
 ```python
 def pool(hidden, padding, how):
@@ -446,7 +448,7 @@ print(f"{len(texts):,} papers encoded in {time.time() - start:.0f} s")
 
 <pre class="tfs-printed" markdown="0"><code>57,986 papers encoded in 105 s</code></pre>
 
-Полный провал: из 593 вопросов свою статью практически ни один не нашёл даже в первой двадцатке. Почему, видно по косинусам случайных пар статей и вопросов с нужными им статьями:
+Полный провал. Из 593 вопросов практически ни один не нашёл свою статью даже в первой двадцатке. Посмотрим, какие косинусы у случайных пар статей и какие у вопросов с нужными им статьями:
 
 ```python
 def cosines(docs, found, n=4000):
@@ -475,11 +477,11 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/ru/output-03.png" alt="Для MiniLM-L6 сразу после предобучения все тексты на одно лицо. Оба холмика жмутся к правому краю шкалы, у случайных пар статей ещё правее, чем у вопросов с их статьями" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/ru/output-03.png" alt="Для MiniLM-L6 сразу после предобучения почти все тексты похожи друг на друга. Обе группы косинусов стоят у правого края шкалы, у случайных пар статей ещё правее, чем у вопросов с их статьями" loading="lazy">
 
-У двух случайных аннотаций косинус около 0,95, а у вопроса и статьи, которую он ищет, около 0,85. Вопросу до собственного ответа дальше, чем одной случайной аннотации до другой: векторы ясно говорят, кто перед нами, аннотация или вопрос, а о чём текст, по ним едва разберёшь.
+У двух случайных статей косинус около 0,95, а у вопроса и статьи, которую он ищет, около 0,85. То есть вопрос дальше от своего ответа, чем одна случайная статья от другой. По таким векторам легко отличить вопрос от аннотации, а вот о чём текст, по ним почти не понять.
 
-К тому же все они сбились в кучу. В работе [Ethayarajh (2019)](https://arxiv.org/abs/1909.00512) то же самое нашли почти в каждом слое BERT, ELMo и GPT-2: их представления **анизотропны**, вместо того чтобы разойтись по всем направлениям, они «занимают в векторном пространстве узкий конус».
+К тому же все они направлены почти в одну сторону. В работе [Ethayarajh (2019)](https://arxiv.org/abs/1909.00512) то же самое нашли почти в каждом слое BERT, ELMo и GPT-2. Их векторы **анизотропны**, то есть они не расходятся по всем направлениям, а «занимают в векторном пространстве узкий конус».
 
 Вот статьи, которые такая модель чаще всего ставит в первую пятёрку:
 
@@ -497,37 +499,37 @@ for paper, count in Counter(top5.flatten().tolist()).most_common(3):
   79 questions get: (no title) We detail methods for entity span identification and entity c
   70 questions get: Can language models capture syntactic associations without surface cues?</code></pre>
 
-В пятёрках 593 вопросов без малого три тысячи мест, и заняли их всего 556 статей. *Why Neural Translations are the Right Length* («Почему у нейросетевых переводов правильная длина») попала в пятёрку к 82 вопросам, о чём бы в них ни спрашивали. Такая точка сидит недалеко от середины толпы, а потому близка сразу ко всем. Специалисты по поиску называют такие точки **хабами** (hubs).
+В пятёрках 593 вопросов почти три тысячи мест, и на все хватило 556 статей. *Why Neural Translations are the Right Length* («Почему у нейросетевых переводов правильная длина») попала в пятёрку к 82 вопросам, о чём бы они ни были. Вектор такой статьи лежит недалеко от среднего всех векторов, поэтому он близок сразу ко всем. В поиске такие точки называют **хабами** (hubs).
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
 
-Ни BERT, пока он угадывал спрятанные слова, ни MiniLM, пока она подражала модели покрупнее, никто не просил сближать тексты, похожие по смыслу, и разводить остальные. Сравнению энкодер надо учить отдельно.
+BERT учили угадывать спрятанные слова, а MiniLM повторять ответы модели покрупнее. Делать векторы похожих по смыслу текстов близкими, а остальных далёкими их никто не просил. Сравнению энкодер надо учить отдельно.
 </div>
 
 ## 4. Sentence-BERT учит энкодер сравнивать
 {: id="4-sentence-bert-teaching-an-encoder-to-compare"}
 
-Устроен Sentence-BERT просто: один и тот же энкодер читает каждый текст отдельно, а сверху стоит усреднение. Такую модель называют **би-энкодером**. Вся новизна в обучении. В 2019 году Sentence-BERT учился на парах предложений из наборов SNLI и MultiNLI, где люди отметили, следует ли одно предложение из другого или противоречит ему.
+Устроен Sentence-BERT просто. Один и тот же энкодер читает каждый текст отдельно, а сверху стоит усреднение, такую модель называют **би-энкодером**. Новое здесь только обучение. В 2019 году Sentence-BERT учили на парах предложений из наборов SNLI и MultiNLI, где люди отметили, следует ли одно предложение из другого или противоречит ему.
 
-Сегодня принято **контрастивное обучение с отрицательными примерами из того же батча** (in-batch negatives). Ему нужны только пары текстов, которые подходят друг другу: вопрос и ответ на него, заголовок и аннотация. Так обучали Smart Reply, подсказки для ответа на письма в почте Google<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Henderson, M., Al-Rfou, R., Strope, B., Sung, Y., Lukács, L., Guo, R., Kumar, S., Miklos, B., &amp; Kurzweil, R. (2017). Efficient natural language response suggestion for Smart Reply. arXiv:1705.00652.">5</a>]</sup>, а после работы Dense Passage Retrieval этот приём стал в поиске общепринятым<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W. (2020). Dense passage retrieval for open-domain question answering. EMNLP 2020.">6</a>]</sup>.
+Сейчас обычно берут **контрастивное обучение с отрицательными примерами из того же батча** (in-batch negatives). Для него нужны только пары текстов, которые подходят друг другу, например вопрос и ответ на него. Так обучали Smart Reply, подсказки для ответа на письма в почте Google<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Источник 5: Henderson, M., Al-Rfou, R., Strope, B., Sung, Y., Lukács, L., Guo, R., Kumar, S., Miklos, B., &amp; Kurzweil, R. (2017). Efficient natural language response suggestion for Smart Reply. arXiv:1705.00652.">5</a>]</sup>, а после работы Dense Passage Retrieval этот приём стал в поиске общепринятым<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Источник 6: Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., &amp; Yih, W. (2020). Dense passage retrieval for open-domain question answering. EMNLP 2020.">6</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/inbatch-light.png" width="760" alt="Неправильные ответы каждому заголовку поставляют соседи по батчу. Здесь в батче четыре статьи, и каждый заголовок сравнивают с каждой аннотацией. Верные пары стоят на диагонали, все прочие клетки неверны, и функция потерь считает перекрёстную энтропию по каждой строке матрицы сходства" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/inbatch-dark.png" width="760" alt="Неправильные ответы каждому заголовку поставляют соседи по батчу. Здесь в батче четыре статьи, и каждый заголовок сравнивают с каждой аннотацией. Верные пары стоят на диагонали, все прочие клетки неверны, и функция потерь считает перекрёстную энтропию по каждой строке матрицы сходства" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/inbatch-light.png" width="760" alt="Неправильные ответы для каждого заголовка берут из того же батча. Здесь в батче четыре статьи, и каждый заголовок сравнивают с каждой аннотацией. Верные пары стоят на диагонали, все прочие клетки неверны, и функция потерь считает перекрёстную энтропию по каждой строке матрицы сходства" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/inbatch-dark.png" width="760" alt="Неправильные ответы для каждого заголовка берут из того же батча. Здесь в батче четыре статьи, и каждый заголовок сравнивают с каждой аннотацией. Верные пары стоят на диагонали, все прочие клетки неверны, и функция потерь считает перекрёстную энтропию по каждой строке матрицы сходства" loading="lazy">
 
-Пусть в батче $$B$$ пар $$(t_i, a_i)$$. Функция потерь требует, чтобы каждый заголовок узнал среди $$B$$ аннотаций свою. Получается обычная классификация на $$B$$ классов:
+Пусть в батче $$B$$ пар $$(t_i, a_i)$$, заголовок и аннотация. Каждый заголовок должен найти среди $$B$$ аннотаций свою. Получается обычная классификация на $$B$$ классов:
 
 $$\mathcal{L} = -\frac{1}{B} \sum_{i=1}^{B} \log
 \frac{\exp\left(s \cdot \cos(t_i, a_i)\right)}{\sum_{j=1}^{B} \exp\left(s \cdot \cos(t_i, a_j)\right)}$$
 
-Эту функцию потерь называют InfoNCE<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.">7</a>]</sup>, multiple negatives ranking loss или NT-Xent. Косинусы лежат в отрезке $$[-1, 1]$$, и, если их не растянуть, softmax по ним выйдет слишком плоским. Поэтому их умножают на $$s = 20$$ (это то же, что температура 0,05), как принято в библиотеке sentence-transformers.
+Эту функцию потерь называют InfoNCE<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Источник 7: van den Oord, A., Li, Y., &amp; Vinyals, O. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.">7</a>]</sup>, multiple negatives ranking loss или NT-Xent. Косинусы лежат в отрезке $$[-1, 1]$$, и если взять от них softmax как есть, он получится слишком плоским. Поэтому их умножают на $$s = 20$$, как принято в библиотеке sentence-transformers. Это то же, что температура 0,05.
 
-Парами у нас служат заголовки и аннотации самого корпуса. Вопросов LitSearch модель при обучении не увидит ни одного.
+Пары возьмём из самого корпуса, заголовок и аннотацию каждой статьи. Вопросов LitSearch модель при обучении не увидит ни одного.
 
 <div class="callout" markdown="1">
 <p class="callout-label">На практике</p>
 
-У компании, которой нужен поиск по собственным документам, редко найдутся тысячи размеченных запросов. Зато документы есть всегда, а у документов есть строение: заголовок и текст, вопрос и ответ в службе поддержки, описание функции (docstring) и её код.
+Если компании нужен поиск по собственным документам, тысяч размеченных запросов у неё, скорее всего, нет. Зато есть сами документы, и пары в них уже готовы: заголовок и текст, вопрос и ответ в службе поддержки, описание функции (docstring) и её код.
 </div>
 
 ```python
@@ -598,9 +600,9 @@ plt.show()
 <pre class="tfs-printed" markdown="0"><code>55,631 title–abstract pairs, 868 steps of 128
 trained in 529 s</code></pre>
 
-<img class="tfs-output" src="/assets/posts/arch/03/ru/output-04.png" alt="За несколько сотен шагов заголовки научились узнавать свои аннотации. Слева потеря падает примерно с 4,6 до 0,4, справа доля заголовков, нашедших свою аннотацию среди 128, вырастает почти с нуля до 0,9" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/ru/output-04.png" alt="За несколько сотен шагов модель научилась находить аннотацию по заголовку. Слева потеря падает примерно с 4,6 до 0,4, справа доля заголовков, нашедших свою аннотацию среди 128, вырастает почти с нуля до 0,9" loading="lazy">
 
-К концу обучения заголовок находит свою аннотацию среди 128 в девяти случаях из десяти. Проверим её на вопросах LitSearch:
+К концу обучения заголовок находит свою аннотацию среди 128 в девяти случаях из десяти. Проверим модель на вопросах LitSearch:
 
 ```python
 student_docs, student_scores = dense_search("MiniLM-L6, trained here", student)
@@ -608,9 +610,9 @@ student_docs, student_scores = dense_search("MiniLM-L6, trained here", student)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-За десять минут модель поднялась с нуля почти до трети вопросов. До BM25 ей всё ещё далеко: заголовок всё-таки не вопрос, да и 55 000 пар — не так уж много.
+За десять минут модель поднялась с нуля почти до трети вопросов. До BM25 ей всё ещё далеко: заголовок всё-таки не вопрос, да и 55 000 пар не так уж много.
 
-Вот матрица сходства для восьми статей, на которых модель только что училась. На диагонали заголовок встречает собственную аннотацию.
+Вот косинусы для восьми статей, на которых модель только что училась. На диагонали стоит заголовок и его собственная аннотация.
 
 ```python
 sample = both[:8]
@@ -632,20 +634,20 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/ru/output-05.png" alt="Шесть заголовков из восьми ближе всего к собственной аннотации. В строках заголовки, в столбцах аннотации; чем темнее клетка, тем больше косинус. Промахнулись четвёртый и седьмой, у остальных самая тёмная клетка стоит на диагонали" loading="lazy">
 
-Тёмные клетки вне диагонали появились неспроста. Две статьи о федеративном обучении, при котором данные не свозят в одно место (строки 3 и 5), оказались близки к аннотациям друг друга, а этого от поисковика и ждут.
+Тёмные клетки есть и вне диагонали, и это правильно. В строках 3 и 5 две статьи о федеративном обучении, при котором данные не собирают в одном месте. Они оказались близки к аннотациям друг друга, а этого от поисковика и ждут.
 
-<img class="tfs-output" src="/assets/posts/arch/03/ru/output-06.png" alt="После обучения вопросы со своими статьями отделились от случайных пар. Слева, до обучения, обе группы жмутся к правому краю. Справа, после обучения, они разошлись" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/ru/output-06.png" alt="После обучения косинусы вопросов со своими статьями заметно больше, чем у случайных пар. Слева, до обучения, обе группы стоят у правого края. Справа, после обучения, они разошлись" loading="lazy">
 
-Конус раскрылся: у случайных пар косинусы разбрелись вокруг нуля, а у вопросов с нужными статьями держатся около 0,5.
+Теперь косинусы уже разные: у случайных пар они около нуля, а у вопросов с нужными статьями около 0,5.
 
 ## 5. Что даёт миллиард пар
 {: id="5-what-a-billion-pairs-buy"}
 
-За последний месяц перед этим уроком модель эмбеддингов **all-MiniLM-L6-v2** скачали 184 миллиона раз, больше, чем любую другую модель на Hugging Face Hub, чем бы та ни занималась.
+Модель эмбеддингов **all-MiniLM-L6-v2** за последний месяц перед этим уроком скачали 184 миллиона раз. Больше, чем любую другую модель на Hugging Face Hub, вообще любую.
 
-Судя по карточке модели на Hugging Face, архитектура, начальные веса и функция потерь у неё те же, что у нашей. Различаются данные и размах обучения. Пар набралось 1 170 060 424, из Reddit, Stack Exchange, WikiAnswers, PAQ и других мест, и среди них 41 769 185 заголовков с аннотациями из S2ORC, корпуса научных статей. Это наша задача, только в 750 раз крупнее.
+Судя по карточке модели на Hugging Face, архитектура, начальные веса и функция потерь у неё те же, что у нашей. А вот пар набралось 1 170 060 424, из Reddit, Stack Exchange и других мест. Среди них 41 769 185 заголовков с аннотациями из S2ORC, корпуса научных статей. То есть это наша же задача, только в 750 раз крупнее.
 
-Загрузим веса в наш код и сверим его с `BertModel` из Hugging Face:
+Загрузим её веса в наш код и сверим его с `BertModel` из Hugging Face:
 
 ```python
 MINILM = "sentence-transformers/all-MiniLM-L6-v2"
@@ -668,9 +670,9 @@ minilm_docs, minilm_scores = dense_search("all-MiniLM-L6-v2", minilm)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-Десять пунктов прибавки к нашей десятиминутной модели, и всё равно на три ниже BM25. Вот и вся польза от миллиарда чужих пар.
+Это на десять пунктов больше, чем у нашей десятиминутной модели, и всё равно на три меньше, чем у BM25. Миллиард пар, а формула из девяностых всё ещё впереди.
 
-Модель обучали с усреднением векторов, а мы для проверки возьмём у неё вектор `[CLS]`, так тоже часто делают:
+Эту модель обучали с усреднением векторов, а мы для проверки возьмём у неё вектор `[CLS]`, так тоже часто делают:
 
 ```python
 _ = dense_search("all-MiniLM-L6-v2, [CLS] instead of the mean", minilm, "cls")
@@ -679,12 +681,12 @@ _ = dense_search("all-MiniLM-L6-v2, [CLS] instead of the mean", minilm, "cls")
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, [CLS] instead of the mean</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
 <div class="callout callout-warn" markdown="1">
-<p class="callout-label">Ловушка</p>
+<p class="callout-label">Осторожно</p>
 
-Двенадцати пунктов как не бывало, и ни ошибки, ни предупреждения. К весам модели всегда прилагается способ свести векторы токенов в один (pooling), и какой именно, написано в карточке.
+Двенадцати пунктов как не бывало, и ни ошибки, ни предупреждения. У каждой модели свой способ сделать из векторов токенов один (pooling), и какой именно, написано в её карточке.
 </div>
 
-Что, если доучить эту общую модель на наших 55 000 пар, точно так же, как мы только что учили сырую MiniLM?
+А что, если доучить эту готовую модель на наших 55 000 пар, точно так же, как мы только что учили MiniLM-L6?
 
 ```python
 adapted, _ = load_encoder(MINILM)
@@ -700,13 +702,13 @@ adapted_docs, adapted_scores = dense_search("all-MiniLM-L6-v2, adapted here", ad
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">44.53</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Десять минут такого обучения подняли all-MiniLM-L6-v2 с 0,42 до 0,51, выше BM25.</p>
+<p class="takeaway" markdown="1">Десять минут такого обучения подняли all-MiniLM-L6-v2 с 0,42 до 0,51, и это уже выше BM25.</p>
 
-Чужие пары научили модель сравнивать тексты вообще, а наши — тексты этого корпуса.
+На чужих парах модель научилась сравнивать тексты вообще, а на наших — тексты именно этого корпуса.
 
-Модели **BGE** из Пекинской академии искусственного интеллекта — следующее поколение той же идеи<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. Архитектура снова от BERT, но предобучение нацелено на поиск, пары отобрали почище, а под конец модель доучили на размеченных данных. У модели размера base 12 слоёв шириной 768.
+Модели **BGE** из Пекинской академии искусственного интеллекта сделаны по той же идее, только позже<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Источник 8: Xiao, S., Liu, Z., Zhang, P., Muennighoff, N., Lian, D., &amp; Nie, J.-Y. (2023). C-Pack: packed resources for general Chinese embeddings. SIGIR 2024.">8</a>]</sup>. Архитектура опять от BERT, но предобучали её специально для поиска, пары отобрали почище, а под конец модель доучили на размеченных данных. У модели размера base 12 слоёв шириной 768.
 
-В её карточке есть две оговорки, мимо которых легко проскочить. Эмбеддингом служит вектор `[CLS]`, а запрос, в отличие от документа, полагается начинать с инструкции. Без неё карточка обещает «небольшое ухудшение». Испытаем модель сначала по карточке, а потом наперекор ей, с усреднением и без инструкции:
+В её карточке есть две оговорки, которые легко пропустить. Эмбеддингом служит вектор `[CLS]`, а запрос, в отличие от документа, надо начинать с инструкции. Без неё карточка обещает «небольшое ухудшение». Сделаем сначала по карточке, а потом назло ей, с усреднением и без инструкции:
 
 ```python
 BGE = "BAAI/bge-base-en-v1.5"
@@ -725,7 +727,7 @@ _ = dense_search("bge-base-en-v1.5, mean pooling, no instruction", bge,
 
 Индекс у bge-base-en-v1.5 вдвое больше, чем у MiniLM, время на вопрос втрое, а результат, 0,50, не лучше, чем у маленькой модели, дообученной на нашем корпусе.
 
-Наперекор карточке bge ищет не хуже: ей, в отличие от all-MiniLM-L6-v2, безразлично, как из многих векторов делают один. Без проверки этого не угадать. Все испытанные модели в одной таблице:
+И назло карточке bge ищет не хуже. У all-MiniLM-L6-v2 смена усреднения на `[CLS]` отняла двенадцать пунктов, а этой всё равно. Заранее такое не угадать, только проверить. Все модели в одной таблице:
 
 ```python
 table(pd.DataFrame(results))
@@ -736,15 +738,15 @@ table(pd.DataFrame(results))
 ## 6. Кросс-энкодер читает вопрос и статью вместе
 {: id="6-the-cross-encoder-reading-the-question-and-the-paper-together"}
 
-Би-энкодер никогда не видит запрос и документ одновременно. Он сравнивает два конспекта, составленные независимо друг от друга.
+Би-энкодер никогда не видит запрос и документ вместе. Он сравнивает два вектора, которые вычислил по отдельности.
 
-**Кросс-энкодер** — это обычный BERT, который читает пару текстов, как в уроке 1. Запрос и документ идут одной последовательностью, `[CLS] query [SEP] document [SEP]`, две её части различаются номерами сегментов, и в каждом слое каждый токен запроса смотрит на каждый токен документа. Классификатор наверху превращает вектор `[CLS]` в одно число, оценку того, насколько документ подходит к запросу.
+**Кросс-энкодер** — это обычный BERT, который читает пару текстов, как в уроке 1. Запрос и документ идут одной последовательностью, `[CLS] query [SEP] document [SEP]`, и различаются номерами сегментов. В каждом слое каждый токен запроса смотрит на каждый токен документа. А классификатор наверху превращает вектор `[CLS]` в одно число, оценку того, насколько документ подходит к запросу.
 
-Из трёх архитектур эта самая точная и самая дорогая: пока запрос не пришёл, вычислять нечего. Чтобы оценить для одного вопроса все 58 000 статей, понадобилось бы 58 000 прогонов энкодера.
+Это самый точный способ из трёх и самый дорогой, потому что заранее ничего не вычислишь. Чтобы оценить для одного вопроса все 58 000 статей, нужно 58 000 прогонов энкодера.
 
-Поэтому кросс-энкодер работает **переранжировщиком** (reranker): быстрый поиск приводит несколько десятков кандидатов, а он расставляет их заново. Одна из первых побед BERT в поиске была именно такой, он переставлял то, что нашёл BM25<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>.
+Поэтому кросс-энкодер работает **переранжировщиком** (reranker). Быстрый поиск находит несколько десятков кандидатов, а кросс-энкодер расставляет их заново. Одна из первых удач BERT в поиске была как раз такой, он переставлял то, что нашёл BM25<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Источник 9: Nogueira, R., &amp; Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.">9</a>]</sup>.
 
-Возьмём `cross-encoder/ms-marco-MiniLM-L6-v2`, ту же шестислойную MiniLM, но обученную на MS MARCO. В этом наборе лежат настоящие запросы к Bing, и к каждому приложены отрывки, в которых ответ отметили люди. Кроме энкодера, в модели есть **пулер**, линейный слой с tanh поверх вектора `[CLS]`, и классификатор с единственным выходом.
+Возьмём `cross-encoder/ms-marco-MiniLM-L6-v2`, ту же шестислойную MiniLM, но обученную на MS MARCO. В этом наборе лежат настоящие запросы к Bing, и к каждому приложены отрывки, в которых ответ отметили люди. Кроме энкодера, в модели есть **пулер**, линейный слой с tanh поверх вектора `[CLS]`, и классификатор с одним выходом.
 
 ```python
 class CrossEncoder(nn.Module):
@@ -785,9 +787,9 @@ print(reranker_tokenizer.convert_ids_to_tokens(pair["input_ids"][0])[:24])
 <pre class="tfs-printed" markdown="0"><code>Hugging Face: [ 1.074 -9.094]  ours: [ 1.074 -9.094]
 [&#x27;[CLS]&#x27;, &#x27;are&#x27;, &#x27;there&#x27;, &#x27;any&#x27;, &#x27;research&#x27;, &#x27;papers&#x27;, &#x27;on&#x27;, &#x27;methods&#x27;, &#x27;to&#x27;, &#x27;com&#x27;, &#x27;##press&#x27;, &#x27;large&#x27;, &#x27;-&#x27;, &#x27;scale&#x27;, &#x27;language&#x27;, &#x27;models&#x27;, &#x27;using&#x27;, &#x27;task&#x27;, &#x27;-&#x27;, &#x27;ag&#x27;, &#x27;##nostic&#x27;, &#x27;knowledge&#x27;, &#x27;di&#x27;, &#x27;##sti&#x27;]</code></pre>
 
-В первой паре вопрос стоит рядом со статьёй, которую он ищет, во второй — с посторонней. Нужная статья получила 1,07, посторонняя −9,09. Это логиты, и важен только их порядок.
+В первой паре вопрос и статья, которую он ищет, во второй тот же вопрос и посторонняя статья. Нужная получила 1,07, посторонняя −9,09. Это логиты, и важно только, какой из них больше.
 
-Переранжировщик берёт 50 лучших статей, найденных на первой ступени, и ставит им собственные оценки; всё, что стояло ниже 50-го места, ниже и остаётся.
+Переранжировщик берёт 50 лучших статей, которые нашёл быстрый поиск, и ставит им свои оценки. Всё, что стояло ниже 50-го места, ниже и остаётся.
 
 ```python
 @torch.no_grad()
@@ -814,27 +816,27 @@ reranked_minilm = rerank("all-MiniLM-L6-v2 → reranker", minilm_scores.to(devic
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2 → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Переранжировщик поднимает all-MiniLM-L6-v2 с 0,42 до 0,54: он прочёл каждого из 50 кандидатов вместе с вопросом, и ещё примерно для 70 вопросов нужная статья попала в первую пятёрку.</p>
+<p class="takeaway" markdown="1">Переранжировщик поднял all-MiniLM-L6-v2 с 0,42 до 0,54. Он прочёл каждого из 50 кандидатов вместе с вопросом, и ещё примерно для 70 вопросов нужная статья попала в первую пятёрку.</p>
 
-На вопрос у него уходит 131 мс, в пятьсот раз больше, чем у поиска, который нашёл кандидатов.
+Правда, на вопрос у него уходит 131 мс, в пятьсот раз больше, чем у поиска, который нашёл кандидатов.
 
-## 7. ColBERT помнит каждый токен
+## 7. ColBERT хранит вектор каждого токена
 {: id="7-colbert-a-vector-for-every-token"}
 
-Между двумя крайностями расположилось **позднее взаимодействие** (late interaction), которое придумали в Стэнфорде Омар Хаттаб и Матей Захария<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Khattab, O., &amp; Zaharia, M. (2020). ColBERT: efficient and effective passage search via contextualized late interaction over BERT. SIGIR 2020.">10</a>]</sup>. Их ColBERT, как и би-энкодер, кодирует запрос и документ порознь, поэтому документы можно проиндексировать заранее. Но он бережёт вектор каждого токена. Линейный слой ужимает этот вектор с 768 чисел до 128, после чего его приводят к единичной длине.
+Есть и способ посередине, **позднее взаимодействие** (late interaction). Его придумали в Стэнфорде Омар Хаттаб и Матей Захария<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Источник 10: Khattab, O., &amp; Zaharia, M. (2020). ColBERT: efficient and effective passage search via contextualized late interaction over BERT. SIGIR 2020.">10</a>]</sup>. Их ColBERT, как и би-энкодер, кодирует запрос и документ отдельно, поэтому документы можно проиндексировать заранее. Только вектор он хранит для каждого токена. Линейный слой сжимает этот вектор с 768 чисел до 128, а потом его приводят к единичной длине.
 
-Встречаются запрос и документ только в самом конце, в операции **MaxSim**: каждый токен запроса находит самый похожий на себя токен документа, а сумма этих лучших совпадений становится оценкой документа.
+Запрос с документом ColBERT сравнивает в самом конце, эта операция называется **MaxSim**. Для каждого токена запроса он берёт самый похожий токен документа и складывает эти лучшие совпадения. Сумма и есть оценка документа.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/maxsim-light.png" width="760" alt="MaxSim находит каждому токену запроса самый похожий токен документа и складывает эти максимумы. Здесь rotary выбирает rotation, position находит position, и даже токены [MASK], которыми дополнен запрос, ищут себе пару" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/maxsim-dark.png" width="760" alt="MaxSim находит каждому токену запроса самый похожий токен документа и складывает эти максимумы. Здесь rotary выбирает rotation, position находит position, и даже токены [MASK], которыми дополнен запрос, ищут себе пару" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/maxsim-light.png" width="760" alt="MaxSim находит каждому токену запроса самый похожий токен документа и складывает эти максимумы. Здесь rotary выбирает rotation, position находит position, и даже токены [MASK], которыми дополнен запрос, находят себе совпадение" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/maxsim-dark.png" width="760" alt="MaxSim находит каждому токену запроса самый похожий токен документа и складывает эти максимумы. Здесь rotary выбирает rotation, position находит position, и даже токены [MASK], которыми дополнен запрос, находят себе совпадение" loading="lazy">
 
 $$\text{score}(q, d) = \sum_{i \in q} \max_{j \in d} \cos(q_i, d_j)$$
 
 По словам авторов, поиск вышел «на два порядка быстрее», чем с переранжировщиком на основе BERT.
 
-Чтобы загрузить настоящую модель, ColBERTv2<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: Santhanam, K., Khattab, O., Saad-Falcon, J., Potts, C., &amp; Zaharia, M. (2022). ColBERTv2: effective and efficient retrieval via lightweight late interaction. NAACL 2022.">11</a>]</sup>, надо знать несколько мелочей. Энкодер в ней — BERT-base. Сразу после `[CLS]` у запроса стоит один токен-метка, у документа другой, и код ColBERT записывает их в свободные ячейки словаря BERT, `[unused0]` и `[unused1]`. Токены документа, которые состоят из знаков препинания, в индекс не попадают.
+Чтобы загрузить настоящую модель, ColBERTv2<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Источник 11: Santhanam, K., Khattab, O., Saad-Falcon, J., Potts, C., &amp; Zaharia, M. (2022). ColBERTv2: effective and efficient retrieval via lightweight late interaction. NAACL 2022.">11</a>]</sup>, надо знать несколько мелочей. Энкодер в ней BERT-base. Сразу после `[CLS]` у запроса стоит один токен-метка, у документа другой, для них в коде ColBERT взяли свободные места в словаре BERT, `[unused0]` и `[unused1]`. А токены документа, которые состоят из знаков препинания, в индекс не попадают.
 
-Запрос всегда занимает 32 токена, и место, которое осталось после вопроса, заполняют токены `[MASK]`. Слова вопроса на них не смотрят, но сами маски на слова вопроса смотрят, и их выходные векторы тоже участвуют в MaxSim. В статье это названо **обогащением запроса** (query augmentation): маски превращаются в дополнительные, размытые слова, и модель вкладывает в них то, что вопрос подразумевал.
+Запрос всегда занимает 32 токена, и место, которое осталось после вопроса, заполняют токены `[MASK]`. Слова вопроса на них не смотрят, но сами маски на слова вопроса смотрят, и их выходные векторы тоже участвуют в MaxSim. В статье это названо **обогащением запроса** (query augmentation). Маски работают как дополнительные слова, в них модель записывает то, что вопрос подразумевал, но прямо не сказал.
 
 ```python
 class ColBERT(nn.Module):
@@ -893,7 +895,7 @@ def colbert_documents(texts, length=180):
 
 <pre class="tfs-printed" markdown="0"><code>ColBERTv2&#x27;s encoder, largest difference from Hugging Face: 2.1e-06</code></pre>
 
-Посмотрим на MaxSim в деле, на первом вопросе и статье, которую он ищет. В строках токены вопроса, в столбцах заголовок и начало аннотации, а самая тёмная клетка строки показывает лучшее совпадение. В сумму попадёт оно, если дальше в аннотации не найдётся токена поближе.
+Посмотрим, как MaxSim работает на первом вопросе и статье, которую он ищет. В строках токены вопроса, в столбцах заголовок и начало аннотации, а самая тёмная клетка строки показывает лучшее совпадение. Оно и попадёт в сумму, если дальше в аннотации не найдётся токен поближе.
 
 ```python
 q_vectors, q_ids = colbert_queries(questions[:1])
@@ -911,16 +913,16 @@ print(", ".join(f"{q}→{d_tokens[shown[j]]}" for q, j in zip(q_tokens[2:n_words
                                                           similarity.argmax(1)[2:-1])))
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/03/ru/output-07.png" alt="Самые тёмные клетки достались одинаковым токенам вопроса и статьи. Токены language, models, di и ##sti находят в статье самих себя, ##llation находит ##lling, а large выбирает tiny" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/03/ru/output-07.png" alt="Самые тёмные клетки там, где токены вопроса и статьи одинаковые. Токены language, models, di и ##sti находят в статье самих себя, ##llation находит ##lling, а large выбирает tiny" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>best match of each question token:
 are→the, there→are, any→the, research→natural, papers→[unused1], on→of, methods→of, to→of, com→pre, ##press→##sti, large→tiny, -→of, scale→models, language→language, models→models, using→of, task→tasks, -→[CLS], ag→natural, ##nostic→bert, knowledge→understanding, di→di, ##sti→##sti, ##llation→##lling, techniques→of, ?→models</code></pre>
 
-Сильнее всего совпали одинаковые и почти одинаковые кусочки слов: *di*, *##sti* и *##llation* нашли *di*, *##sti* и *##lling* из *TinyBERT: Distilling BERT*, а *language* и *models* отыскали самих себя. Находят друг друга и слова, которые пишутся совсем по-разному: *large* («большой») выбирает *tiny* («крошечный»), оба о размере.
+Сильнее всего совпали одинаковые и почти одинаковые кусочки слов. *di*, *##sti* и *##llation* нашли *di*, *##sti* и *##lling* из *TinyBERT: Distilling BERT*, а *language* и *models* нашли самих себя. Но совпадают и слова, которые пишутся совсем по-разному. *large* («большой») выбирает *tiny* («крошечный»). Ну а что, оба о размере.
 
-Служебные слова вопроса, *are*, *there*, *on* и *to*, довольствуются служебными же. Такие найдутся в любой статье, поэтому на порядок статей влияют мало.
+Служебным словам вопроса, *are*, *there*, *on* и *to*, достаются тоже служебные. Такие есть в любой статье, поэтому на порядок статей они влияют мало.
 
-Теперь весь корпус. Для каждой статьи индекс хранит до 180 векторов по 128 чисел. На видеокарте можно позволить себе полный перебор и для каждого вопроса посчитать MaxSim со всеми статьями, блок за блоком.
+Теперь весь корпус. Для каждой статьи индекс хранит до 180 векторов по 128 чисел. На видеокарте можно просто посчитать MaxSim каждого вопроса со всеми статьями, блок за блоком.
 
 ```python
 start = time.time()
@@ -958,21 +960,25 @@ evaluate("ColBERTv2", colbert_scores, time.time() - start, n_vectors * 128 * 2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">index, MB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ColBERTv2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">13.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,043.55</td></tr></tbody></table></div>
 
-ColBERTv2 набрал 0,47, больше BM25 и all-MiniLM-L6-v2, но меньше bge и дообученной MiniLM. Как и переранжировщик, он учился на веб-запросах MS MARCO, а вопросов о научных статьях не видел. Платит он индексом: восемь миллионов векторов в float16 занимают 2 ГБ, в двадцать с лишним раз больше, чем у bge.
+ColBERTv2 набрал 0,47, больше BM25 и all-MiniLM-L6-v2, но меньше bge и дообученной MiniLM. Как и переранжировщик, он учился на веб-запросах MS MARCO, а вопросов о научных статьях не видел.
 
-На вопрос у ColBERT уходит 14 мс, у переранжировщика 131. До двух порядков из статьи далеко, но и сравнение у нас другое: наш переранжировщик маленький, в шесть слоёв, и читает всего 50 кандидатов, а ColBERT перебирает весь корпус.
+И места ему надо очень много. Восемь миллионов векторов в float16 занимают 2 ГБ, в двадцать с лишним раз больше, чем индекс bge.
+
+На вопрос у ColBERT уходит 14 мс, у переранжировщика 131. А где обещанные два порядка? У нас просто другое сравнение. Наш переранжировщик маленький, в шесть слоёв, и читает всего 50 кандидатов, а ColBERT перебирает весь корпус.
 
 ## 8. Собираем поисковик
 {: id="8-a-search-engine"}
 
-Ошибаются все эти способы в разных местах. BM25 неоткуда знать, что *сжатие модели* и *дистилляция* — родня, а эмбеддинг может проглядеть, что вопрос называет конкретный набор данных.
+Ошибаются все эти способы в разных местах. BM25 не может знать, что *сжатие модели* и *дистилляция* — почти об одном и том же, а эмбеддинг может не заметить, что в вопросе назван конкретный набор данных.
 
-Проще всего соединить рейтинги **слиянием по обратным рангам** (reciprocal rank fusion)<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: Cormack, G. V., Clarke, C. L. A., &amp; Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.">12</a>]</sup>. Каждая статья получает $$\sum_r 1 / (60 + \text{ранг}_r)$$, где сумма берётся по всем рейтингам $$r$$, в которые она попала. Число 60 сглаживает разницу между местами: первое весит всего в 2,6 раза больше сотого. Обучать здесь нечего, калибровать оценки незачем: у баллов BM25 и косинусов нет общей шкалы, а места в рейтинге сравнимы сами собой.
+Проще всего соединить рейтинги **слиянием по обратным рангам** (reciprocal rank fusion)<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Источник 12: Cormack, G. V., Clarke, C. L. A., &amp; Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.">12</a>]</sup>. Каждая статья получает $$\sum_r 1 / (60 + \text{ранг}_r)$$, где сумма берётся по всем рейтингам $$r$$, в которые она попала. Число 60 сглаживает разницу между местами: первое весит всего в 2,6 раза больше сотого.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/pipeline-light.png" width="760" alt="Поисковик идёт от дешёвых ступеней к дорогой. BM25 ищет среди всех статей по словам, би-энкодер по смыслу, и каждый отдаёт первую сотню. Слияние по обратным рангам соединяет два рейтинга, кросс-энкодер читает запрос вместе с каждым из 50 лучших кандидатов, и остаются пять статей. Второго слияния, порядка кросс-энкодера с порядком гибрида, на схеме нет" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/pipeline-dark.png" width="760" alt="Поисковик идёт от дешёвых ступеней к дорогой. BM25 ищет среди всех статей по словам, би-энкодер по смыслу, и каждый отдаёт первую сотню. Слияние по обратным рангам соединяет два рейтинга, кросс-энкодер читает запрос вместе с каждым из 50 лучших кандидатов, и остаются пять статей. Второго слияния, порядка кросс-энкодера с порядком гибрида, на схеме нет" loading="lazy">
+Обучать здесь нечего, приводить оценки к одной шкале тоже не надо. Баллы BM25 с косинусами не сравнишь, а места в рейтинге сравнить можно.
 
-Рейтинг, который выходит из слияния BM25 и би-энкодера, называют **гибридом**. На схеме последнее слово за кросс-энкодером, а в коде мы испытаем ещё один шаг: сольём его порядок с порядком гибрида.
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/pipeline-light.png" width="760" alt="Сначала поисковик ищет быстро по всем статьям, а потом медленно и точно среди 50 лучших. BM25 ищет среди всех статей по словам, би-энкодер по смыслу, и каждый отдаёт первую сотню. Слияние по обратным рангам соединяет два рейтинга, кросс-энкодер читает запрос вместе с каждым из 50 лучших кандидатов, и остаются пять статей. Второго слияния, порядка кросс-энкодера с порядком гибрида, на схеме нет" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/pipeline-dark.png" width="760" alt="Сначала поисковик ищет быстро по всем статьям, а потом медленно и точно среди 50 лучших. BM25 ищет среди всех статей по словам, би-энкодер по смыслу, и каждый отдаёт первую сотню. Слияние по обратным рангам соединяет два рейтинга, кросс-энкодер читает запрос вместе с каждым из 50 лучших кандидатов, и остаются пять статей. Второго слияния, порядка кросс-энкодера с порядком гибрида, на схеме нет" loading="lazy">
+
+Рейтинг, который получается из слияния BM25 и би-энкодера, называют **гибридом**. На схеме порядок в конце определяет кросс-энкодер, а в коде мы попробуем ещё один шаг: сольём его порядок с порядком гибрида.
 
 ```python
 def fuse(*rankings, k=60, depth=100):
@@ -1001,13 +1007,13 @@ table(pd.DataFrame(results).drop(columns=["ms per question", "index, MB"]))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@5</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">recall@20</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.45</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.60</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, as pre-trained</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.46</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, [CLS] instead of the mean</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.43</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.65</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bge-base-en-v1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">bge-base-en-v1.5, mean pooling, no instruction</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.51</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.66</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">all-MiniLM-L6-v2 → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.64</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">ColBERTv2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.62</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM-L6, trained here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.47</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.63</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + all-MiniLM-L6-v2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.53</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.68</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + all-MiniLM-L6-v2, adapted here</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.70</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + bge-base-en-v1.5</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.69</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM adapted → reranker</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.55</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.71</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">BM25 + MiniLM adapted + reranker, fused</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.73</td></tr></tbody></table></div>
 
-Выгоднее всего оказалось слияние. BM25 + all-MiniLM-L6-v2 даёт 0,53, на одиннадцать пунктов больше, чем модель в одиночку, и на восемь больше, чем BM25, потому что каждый находит то, что проглядел другой. Даже наша десятиминутная модель, у которой самой по себе 0,32, прибавляет BM25 два пункта.
+Больше всего дало слияние. BM25 + all-MiniLM-L6-v2 набирает 0,53, на одиннадцать пунктов больше, чем модель в одиночку, и на восемь больше, чем BM25, потому что каждый находит то, что пропустил другой. Даже наша десятиминутная модель, у которой самой по себе 0,32, прибавляет BM25 два пункта.
 
-С дообученной MiniLM гибрид доходит до 0,56, не хуже, чем bge вместе с BM25. Переранжировщик поверх него первую пятёрку не улучшает: кандидаты и без того хороши, а сам он учился на запросах к Bing и о научных статьях судит не лучше гибрида.
+С дообученной MiniLM гибрид доходит до 0,56, не хуже, чем bge вместе с BM25. А вот переранжировщик поверх него первую пятёрку не улучшает. Кандидаты и так хорошие, а сам он учился на запросах к Bing и о научных статьях судит не лучше гибрида.
 
-<p class="takeaway" markdown="1">Лучший результат урока выходит, если слить порядок переранжировщика с порядком гибрида: 0,59 в первой пятёрке и 0,73 в первой двадцатке.</p>
+<p class="takeaway" markdown="1">Лучший результат урока получается, если слить порядок переранжировщика с порядком гибрида: 0,59 в первой пятёрке и 0,73 в первой двадцатке.</p>
 
-Своего индекса ни слияние, ни переранжировщик не заводят, поэтому время и память поисковика складываются из времени и памяти его частей. Поставим их рядом с качеством:
+Своего индекса ни у слияния, ни у переранжировщика нет, поэтому время и память поисковика складываются из времени и памяти его частей. Посмотрим на них рядом с качеством:
 
 ```python
 frame = pd.DataFrame(results).set_index("method")
@@ -1044,9 +1050,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/03/ru/output-08.png" alt="Собранный поисковик точнее всех, но и медленнее всех. Снизу вверх растёт recall@5, слева направо на левом графике миллисекунды на вопрос, на правом размер индекса в мегабайтах, шкалы логарифмические. У поисковика 0,59 и больше 100 мс на вопрос, у дообученной all-MiniLM-L6-v2 и bge-base-en-v1.5 около 0,5, а больше всего памяти, около 2000 МБ, требует ColBERTv2" loading="lazy">
 
-Почти всё время поисковика, около 130 мс на вопрос, уходит на переранжировщик. Все прочие способы отвечают примерно за миллисекунду или быстрее, кроме ColBERT с его 14 мс.
+Почти всё время поисковика, около 130 мс на вопрос, уходит на переранжировщик. Остальные отвечают примерно за миллисекунду или быстрее, кроме ColBERT с его 14 мс.
 
-Теперь посмотрим, где способы расходятся. На 13 вопросах BM25 ставит верную статью в первую тройку, а дообученная MiniLM — ниже 50-го места; обратных случаев 22. В таблице по три примера каждого рода и место верной статьи у BM25, у MiniLM и у собранного поисковика (`engine`).
+Теперь посмотрим, где способы расходятся. На 13 вопросах BM25 ставит верную статью в первую тройку, а дообученная MiniLM ниже 50-го места. Обратных случаев больше, 22. В таблице по три примера каждого вида и место верной статьи у BM25, у MiniLM и у нашего поисковика (`engine`).
 
 ```python
 def first_rank(scores):
@@ -1070,16 +1076,18 @@ display(table(pd.concat([words_win.head(3), meaning_wins.head(3)])))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">question</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">BM25</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">MiniLM</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">engine</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">In the context of natural language processing, I am looking for research that explores the relationship between a model&#x27;s prediction entropy and its tendencies to copy existing text versus generating novel content. Can you recommend a paper?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">162</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">How to achieve zero-shot lip reading?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">187</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Is there any work that allows large numbers of model outputs to be encoded and compared by causal language models in a single forward pass?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">846</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can you recommend a conversational QA dataset where the human questioner does not have access to the evidence passage to simulate a more real-world information-seeking environment?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">155</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">23</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Can you suggest any literature that explores the idea of training neural networks to translate text passages into related questions?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">When using pretrained transformer models for generating sentence embeddings, I&#x27;ve heard different strategies such as mean pooling and using the CLS token&#x27;s embedding. What study shows that mean pooling outperforms CLS in semantic similarity tasks?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td></tr></tbody></table></div>
 
-BM25 побеждает, когда вопрос держится на редком точном выражении: *zero-shot lip reading* (чтение по губам без единого обучающего примера), *prediction entropy* (энтропия предсказаний). Дообученная модель берёт своё на пересказе. Вопрос о сетях, которые учатся «превращать отрывки текста в вопросы по ним», ищет статью *Learning to Ask: Neural Question Generation for Reading Comprehension*. Кроме *neural* и служебного *to*, общих слов с её заголовком в нём нет: *questions* и *question* для нашего BM25 разные слова.
+BM25 выигрывает, когда в вопросе есть редкое точное выражение: *zero-shot lip reading* (чтение по губам без единого обучающего примера) или *prediction entropy* (энтропия предсказаний). А дообученная модель выигрывает, когда статью пересказали другими словами.
 
-Слияние сберегает большую часть того, что нашли оба, хотя и не всё. Статью о наборе данных QuAC MiniLM поставила второй, а в поисковике та съехала на 23-е место. У BM25 она стояла 155-й, а слияние берёт из каждого рейтинга только первую сотню.
+Вот вопрос о сетях, которые учатся «превращать отрывки текста в вопросы по ним». Он ищет статью *Learning to Ask: Neural Question Generation for Reading Comprehension*. Общего с её заголовком в нём только *neural* и служебное *to*: *questions* и *question* для нашего BM25 разные слова.
 
-Последний вопрос в таблице касается самого этого урока: какая работа показала, что при сравнении предложений по смыслу усреднение лучше `[CLS]`? Верный ответ — статья о Sentence-BERT. MiniLM ставит её третьей, BM25 пятьдесят девятой, а собранный поисковик шестнадцатой, и на первом экране вы бы её не увидели.
+Слияние сохраняет большую часть того, что нашли оба, но не всё. Статью о наборе данных QuAC MiniLM поставила второй, а в поисковике она оказалась на 23-м месте. У BM25 она стояла 155-й, а слияние берёт из каждого рейтинга только первую сотню.
+
+Последний вопрос в таблице как раз про этот урок. Какая работа показала, что при сравнении предложений по смыслу усреднение лучше `[CLS]`? Верный ответ — статья о Sentence-BERT. MiniLM ставит её третьей, BM25 пятьдесят девятой, а наш поисковик шестнадцатой. В уроке о Sentence-BERT статью о Sentence-BERT на первом экране не найти.
 
 ## 9. Ваш собственный поисковик
 {: id="9-your-own-search-engine"}
 
-Обернём поисковик в функцию, которая принимает вопрос обычными словами и возвращает статьи, и спросим её о работах, на которых построен этот курс.
+Обернём поисковик в функцию: на входе вопрос обычными словами, на выходе статьи. И спросим её о работах, на которых построен этот курс.
 
 ```python
 @torch.no_grad()
@@ -1145,27 +1153,29 @@ late interaction retrieval with compressed token vectors
 
 В трёх случаях из пяти нужная статья стоит первой. ELECTRA попала в список дважды, потому что и в корпусе она лежит дважды.
 
-Второй вопрос описывал DeBERTa, у которой для содержания токена и для его места заведены отдельные векторы. Поисковик ответил более ранней работой Шоу с соавторами и другими способами кодировать позиции, самой DeBERTa среди ответов нет. Вопрос об узком конусе прошёл мимо статьи, где этот конус нашли, хотя в корпусе она есть: поисковик предпочёл работы о семантике BERT, в которых больше слов из вопроса.
+Второй вопрос был о DeBERTa, у которой отдельные векторы для содержания токена и для его места. Самой DeBERTa среди ответов нет, вместо неё поисковик нашёл более раннюю работу Шоу с соавторами и другие способы кодировать позиции.
+
+А на вопрос об узком конусе он не показал статью, в которой этот конус нашли, хотя в корпусе она есть. Выбрал работы о семантике BERT, в них больше слов из вопроса.
 
 ## 10. Что выбрать сегодня
 {: id="10-which-one-to-use-today"}
 
-BM25 оставляйте всегда: он находит имена, числа, коды и редкие термины, которые эмбеддинг смешивает с похожими. Добавьте к нему би-энкодер, который ловит пересказ, и слейте два рейтинга, это обойдётся в один вектор на документ.
+BM25 оставляйте всегда. Он находит имена, числа, коды и редкие термины, которые эмбеддинг путает с похожими. Добавьте к нему би-энкодер, он найдёт статью, даже если её пересказали другими словами. И слейте два рейтинга, это стоит всего один вектор на документ.
 
 Кросс-энкодер берите, если готовы ждать лишнюю десятую долю секунды на каждом запросе, и сливайте его порядок с прежним. Слабый поиск он у нас поднял на двенадцать пунктов и сам, а сильному гибриду помог только так.
 
-ColBERT сравнивает токен с токеном уже на первой ступени и расплачивается памятью. Сжатие остатков (residual compression) в ColBERTv2 уменьшает этот индекс «в 6–10 раз», а движок PLAID ищет по нему быстрее обычного ColBERTv2, самое большее «в 7 раз на GPU и в 45 раз на CPU»<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
+ColBERT сравнивает токен с токеном уже в первом поиске, и памяти на это нужно много. Сжатие остатков (residual compression) в ColBERTv2 уменьшает индекс «в 6–10 раз», а движок PLAID ищет по нему быстрее обычного ColBERTv2, максимум «в 7 раз на GPU и в 45 раз на CPU»<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Источник 13: Santhanam, K., Khattab, O., Potts, C., &amp; Zaharia, M. (2022). PLAID: an efficient engine for late interaction retrieval. CIKM 2022.">13</a>]</sup>.
 
-Модель эмбеддингов теперь выбирают по таблице лидеров вроде MTEB<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Muennighoff, N., Tazi, N., Magne, L., &amp; Reimers, N. (2022). MTEB: massive text embedding benchmark. EACL 2023.">14</a>]</sup>, а потом проверяют выбор на собственных данных, потому что задачи в таблице чужие. С 2024 года верхние места в ней занимают по большей части уже декодеры: большие языковые модели вроде NV-Embed и Qwen3-Embedding, переученные по тому же контрастивному рецепту.
+Модель эмбеддингов сейчас выбирают по таблице лидеров вроде MTEB<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Источник 14: Muennighoff, N., Tazi, N., Magne, L., &amp; Reimers, N. (2022). MTEB: massive text embedding benchmark. EACL 2023.">14</a>]</sup>, а потом проверяют на своих данных, потому что задачи в таблице чужие. С 2024 года первые места в ней занимают в основном уже декодеры. Это большие языковые модели вроде NV-Embed и Qwen3-Embedding, которые доучили тем же контрастивным обучением.
 
-И на самом LitSearch лучшей моделью эмбеддингов в статье оказалась одна из них, GritLM на 7 миллиардов параметров, с recall@5 около 0,75. Считали его, правда, только на узких вопросах, без широких, поэтому рядом с нашими 0,59 это число не поставишь. О декодерах и пойдёт речь в следующих уроках.
+И на самом LitSearch лучшей моделью эмбеддингов в статье стала одна из них, GritLM на 7 миллиардов параметров, с recall@5 около 0,75. Правда, считали его только на узких вопросах, без широких, поэтому сравнивать это число с нашими 0,59 нельзя. О декодерах и поговорим в следующих уроках.
 
-Но прежде чем покупать модель побольше, посмотрите, какие данные уже лежат у вас под рукой. Десять минут обучения на заголовках и аннотациях самого корпуса, без разметки и без единого запроса, прибавили общей модели девять пунктов.
+Но прежде чем брать модель побольше, посмотрите, какие данные у вас уже есть. Десять минут обучения на заголовках и аннотациях самого корпуса, без разметки и без единого запроса, прибавили готовой модели девять пунктов.
 
-Вот паспорт Sentence-BERT:
+И коротко всё о Sentence-BERT:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/passport-light.png" width="760" alt="Всё главное о Sentence-BERT умещается на одной карточке. Опубликован в августе 2019 года, Раймерс и Гуревич, Дармштадтский технический университет. Би-энкодер на основе BERT или RoBERTa. На выходе один вектор на текст, среднее векторов его токенов, сравнивают по косинусу. В 2019 году обучался примерно на миллионе пар из SNLI и MultiNLI, сегодня обучают контрастивно, с отрицательными примерами из батча, на числе пар до миллиарда. Родственники: кросс-энкодер и ColBERT. Хорош для поиска по смыслу, подбора документов в RAG, кластеризации и поиска дубликатов, не годится для точных имён и чисел" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/passport-dark.png" width="760" alt="Всё главное о Sentence-BERT умещается на одной карточке. Опубликован в августе 2019 года, Раймерс и Гуревич, Дармштадтский технический университет. Би-энкодер на основе BERT или RoBERTa. На выходе один вектор на текст, среднее векторов его токенов, сравнивают по косинусу. В 2019 году обучался примерно на миллионе пар из SNLI и MultiNLI, сегодня обучают контрастивно, с отрицательными примерами из батча, на числе пар до миллиарда. Родственники: кросс-энкодер и ColBERT. Хорош для поиска по смыслу, подбора документов в RAG, кластеризации и поиска дубликатов, не годится для точных имён и чисел" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/03/ru/passport-light.png" width="760" alt="Главное о Sentence-BERT в одной таблице. Опубликован в августе 2019 года, Раймерс и Гуревич, Дармштадтский технический университет. Би-энкодер на основе BERT или RoBERTa. На выходе один вектор на текст, среднее векторов его токенов, сравнивают по косинусу. В 2019 году обучался примерно на миллионе пар из SNLI и MultiNLI, сегодня обучают контрастивно, с отрицательными примерами из батча, на числе пар до миллиарда. Похожие модели: кросс-энкодер и ColBERT. Хорош для поиска по смыслу, подбора документов в RAG, кластеризации и поиска дубликатов, не годится для точных имён и чисел" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/03/ru/passport-dark.png" width="760" alt="Главное о Sentence-BERT в одной таблице. Опубликован в августе 2019 года, Раймерс и Гуревич, Дармштадтский технический университет. Би-энкодер на основе BERT или RoBERTa. На выходе один вектор на текст, среднее векторов его токенов, сравнивают по косинусу. В 2019 году обучался примерно на миллионе пар из SNLI и MultiNLI, сегодня обучают контрастивно, с отрицательными примерами из батча, на числе пар до миллиарда. Похожие модели: кросс-энкодер и ColBERT. Хорош для поиска по смыслу, подбора документов в RAG, кластеризации и поиска дубликатов, не годится для точных имён и чисел" loading="lazy">
 
 ## Источники
 {: id="references"}

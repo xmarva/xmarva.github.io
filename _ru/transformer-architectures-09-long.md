@@ -18,33 +18,35 @@ toc:
 
 <p class="tfs-links"><strong>Архитектуры трансформеров от BERT до диффузии</strong> · урок 9 из 15 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformer-architectures-09-long-context">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a09_long.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformer-architectures">код на GitHub</a></p>
 
-GPT-3 читала за раз 2048 токенов, Llama 2 уже 4096, Llama 3.1 читает 131 072, а Gemini 1.5 и GPT-4.1 обещают миллион. При этом на окнах такой длины почти ни одну из них не предобучали. Учили их на коротких, а на тексте подлиннее модель теряется, поэтому окно ей растягивают потом. Приём, благодаря которому это стало дёшево, придумали любители.
+GPT-3 читала за раз 2048 токенов, Llama 2 уже 4096, Llama 3.1 читает 131 072, а Gemini 1.5 и GPT-4.1 обещают миллион. Но на текстах такой длины почти ни одну из них не предобучали. Учили на коротких, и если просто дать модели текст длиннее, она начинает ошибаться. Поэтому окно растягивают уже потом. Как делать это дёшево, придумали любители.
 
-В июне 2023 года некто kaiokendev разделил номер каждой позиции на четыре, немного дообучил LLaMA и заставил её прочесть 8192 токена. Через несколько дней ту же идею под названием *интерполяция позиций* (position interpolation) опубликовала Meta, а bloc97 выложил на Reddit вариант, которому и дообучение не требовалось.
+В июне 2023 года некто kaiokendev разделил номер каждой позиции на четыре, немного дообучил LLaMA, и она прочла 8192 токена. Через несколько дней ту же идею опубликовала Meta, у них она называется *интерполяцией позиций* (position interpolation). А bloc97 выложил на Reddit вариант, где и дообучать ничего не надо.
 
-Ещё через два месяца некоторые из тех же людей написали статью о *YaRN*. Сегодня именно этот способ включают, когда Qwen3, DeepSeek-V3 или gpt-oss должны прочесть текст длиннее тех, на которых их обучали.
+Ещё через два месяца некоторые из этих же людей написали статью о *YaRN*. Его и включают сегодня, когда Qwen3, DeepSeek-V3 или gpt-oss дают текст длиннее тех, на которых их обучали.
 
-Но растянуть позиции — только полдела. Внимание сравнивает каждый токен с каждым, и в промпте на 64 тысячи токенов у одной головы набирается четыре миллиарда пар. Чтобы выписать оценки всех голов хотя бы одного слоя, памяти видеокарты не хватит. *FlashAttention* их и не выписывает. Он считает внимание плитка за плиткой и всё-таки получает точный ответ, а выручает его приём в пять строк, softmax за один проход.
+Но длинный текст ещё должен поместиться в память. Внимание сравнивает каждый токен с каждым, и в промпте на 64 тысячи токенов у одной головы получается четыре миллиарда пар. Чтобы записать оценки всех голов хотя бы одного слоя, памяти видеокарты не хватит.
+
+*FlashAttention* их и не записывает. Он считает внимание по частям, плитка за плиткой, и ответ всё равно получается точный. Для этого нужен softmax, который проходит по числам всего один раз, в коде это пять строк.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/09/ru/hero-light.png" width="760" alt="Одиннадцать самых медленных пар TinyLlama за всё обучающее окно не успевают сделать ни одного оборота. Все 32 вращательные пары нарисованы циферблатами, от самой быстрой к самой медленной, и дуга показывает, насколько пара повернулась за 2048 позиций, на которых модель обучали. Быстрые пары в начале верхнего ряда обернулись десятки и сотни раз, медленные в конце нижнего ряда не прошли и одного круга. Цвет говорит, что делает с парой YaRN, когда растягивает контекст в восемь раз: быстрые пары он оставляет в покое, самые медленные растягивает полностью, а у промежуточных смешивает старую скорость с новой" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/ru/hero-dark.png" width="760" alt="Одиннадцать самых медленных пар TinyLlama за всё обучающее окно не успевают сделать ни одного оборота. Все 32 вращательные пары нарисованы циферблатами, от самой быстрой к самой медленной, и дуга показывает, насколько пара повернулась за 2048 позиций, на которых модель обучали. Быстрые пары в начале верхнего ряда обернулись десятки и сотни раз, медленные в конце нижнего ряда не прошли и одного круга. Цвет говорит, что делает с парой YaRN, когда растягивает контекст в восемь раз: быстрые пары он оставляет в покое, самые медленные растягивает полностью, а у промежуточных смешивает старую скорость с новой" loading="lazy">
 
 **Что мы сделаем**
 
-1. Выясним по конфигурациям, как далеко читают одиннадцать моделей и каким путём каждая к этому пришла.
-2. Напишем один небольшой декодер, в котором работают и TinyLlama, и Qwen3, и сверимся с Hugging Face.
-3. Увидим, как у TinyLlama, обученной на окнах в 2048 токенов, на токене 2049 подскакивает потеря, и найдём виноватые вращательные измерения.
-4. Напишем пять способов растянуть окно, среди них интерполяция позиций, YaRN и правило Llama 3.1. Четыре сравним на книгах и четыре в тесте с паролем.
-5. Соберём FlashAttention (только прямой проход) вокруг softmax, который обходит числа один раз, и измерим память и время на T4.
+1. Посмотрим в конфигурациях, сколько текста читают одиннадцать моделей и как им растянули окно.
+2. Напишем один небольшой декодер, в котором работают и TinyLlama, и Qwen3, и сверим его с Hugging Face.
+3. Дадим TinyLlama, обученной на окнах в 2048 токенов, текст подлиннее. На токене 2049 потеря подскочит, и мы найдём, какие вращательные измерения в этом виноваты.
+4. Напишем пять способов растянуть окно, среди них интерполяцию позиций, YaRN и правило Llama 3.1. Четыре сравним на книгах и четыре в тесте с паролем.
+5. Напишем FlashAttention (только прямой проход) с softmax, который проходит по числам один раз, и измерим память и время на T4.
 6. Спрячем в книге одно предложение и попросим Qwen3-4B найти его в текстах от 8 до 64 тысяч токенов, с YaRN и без него.
-7. Дадим Qwen3 целый роман, 77 тысяч токенов, и зададим ей вопросы, на которые ответит только тот, кто его прочёл.
+7. Дадим Qwen3 целый роман, 77 тысяч токенов, и зададим вопросы, на которые не ответить, если его не читал.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Для двух последних опытов, с иголкой и с романом, нужны сразу две, в Kaggle этот вариант называется *GPU T4 x2*. Ноутбук скачает TinyLlama (4,4 ГБ), Qwen3-4B (8 ГБ), сто тестовых книг PG-19 и один роман из Project Gutenberg.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*. Для двух последних опытов нужны сразу две, в Kaggle это *GPU T4 x2*. Ноутбук скачает TinyLlama (4,4 ГБ), Qwen3-4B (8 ГБ), сто тестовых книг PG-19 и один роман из Project Gutenberg.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -95,10 +97,10 @@ if device == "cuda":
 
 <pre class="tfs-printed" markdown="0"><code>GPU: Tesla T4</code></pre>
 
-## 1. Как далеко читают модели
+## 1. Сколько текста читают модели
 {: id="1-how-far-models-read"}
 
-О модели с вращательными позициями (это RoPE из урока 6) надо знать три вещи, и все они записаны в её конфигурации. Это *основание* вращений (`RoPE base`), число позиций, которое модель принимает (`positions`), и растяжение, если после предобучения окно растягивали: каким способом (`stretched by`), во сколько раз (`factor`) и с какой исходной длины (`trained on`).
+У модели с вращательными позициями (это RoPE из шестого урока) всё нужное записано в конфигурации. Там есть *основание* вращений (`RoPE base`) и число позиций, которое модель принимает (`positions`). А если после предобучения окно растягивали, там же сказано, каким способом (`stretched by`), во сколько раз (`factor`) и с какой исходной длины (`trained on`).
 
 ```python
 LONG_MODELS = [  # repository, name; Llama and Gemma from Unsloth's public copies
@@ -142,30 +144,30 @@ table(pd.DataFrame(rows), digits=0)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">RoPE base</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">positions</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">stretched by</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">factor</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">trained on</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">TinyLlama 1.1B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 2 7B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3 8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1 8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131,072</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">llama3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mistral 7B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen2.5 7B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,000,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Qwen3 8B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,000,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40,960</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Gemma 3 27B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,000,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131,072</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">linear</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Phi-3 mini 128k</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131,072</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">longrope</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">163,840</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yarn</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">gpt-oss 20B</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">150,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131,072</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">yarn</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td></tr></tbody></table></div>
 
-Видны две стратегии. Первая с самого начала берёт большое основание: чем оно больше, тем медленнее вращается самая медленная из пар. Llama между версиями 2 и 3 перешла с 10 000 на 500 000, Qwen дошла до миллиона, а на поздней стадии предобучения такие модели ещё и учат на длинных документах.
+Одни модели с самого начала берут большое основание: чем оно больше, тем медленнее вращается самая медленная из пар. У Llama 2 было 10 000, у Llama 3 уже 500 000, а у Qwen миллион. На поздней стадии предобучения такие модели ещё и учат на длинных документах.
 
-Вторая стратегия обучает модель на коротких окнах, а потом растягивает. У DeepSeek-V3 и gpt-oss исходная длина 4096 токенов, а с YaRN они работают с текстами в сорок и в тридцать два раза длиннее. Phi-3 пользуется *LongRoPE*, списком множителей, которые для каждого измерения нашли поиском. Проще всех поступила Gemma 3: в глобальных слоях она делит все позиции на восемь.
+Другие обучают модель на коротких окнах, а растягивают потом. У DeepSeek-V3 и gpt-oss исходная длина 4096 токенов, а с YaRN они работают с текстами в сорок и в тридцать два раза длиннее. В Phi-3 используют *LongRoPE*, список множителей, которые для каждого измерения нашли поиском. А проще всех сделали в Gemma 3: в глобальных слоях все позиции делят на восемь, и всё.
 
-Llama 3.1, Gemma 3 и gpt-oss соединяют обе стратегии: и основание у них крупное, и окно растянуто. Llama 3.1 растягивает 8192 позиции Llama 3 в восемь раз по собственному правилу Meta. Этого хватило бы лишь на половину окна, указанного в таблице, а ко второй половине модель приучали на длинных текстах в конце предобучения.
+Можно и то и другое сразу. У Llama 3.1, Gemma 3 и gpt-oss и основание большое, и окно растянуто. Llama 3.1 растягивает 8192 позиции Llama 3 в восемь раз по собственному правилу Meta, но это только половина окна из таблицы. Ко второй половине модель приучали на длинных текстах в конце предобучения.
 
-Впрочем, число в конфигурации — это только обещание. У Mistral 7B там стоит 32 768, хотя обучали её на текстах длиной 8192 токена со скользящим окном в 4096. У Qwen3 указано 40 960, и карточка модели раскладывает это число на слагаемые: 32 768 токенов на ответ и 8192 на промпт.
+Впрочем, верить числу в конфигурации можно не всегда. У Mistral 7B там стоит 32 768, хотя обучали её на текстах длиной 8192 токена со скользящим окном в 4096. У Qwen3 указано 40 960, и в карточке модели объясняют, откуда это число: 32 768 токенов на ответ и 8192 на промпт.
 
-В карточках Qwen3-4B и моделей покрупнее сказано ещё, что YaRN с множителем 4 позволяет дойти до 131 072 токенов. Включать его просят только при надобности, потому что на коротких текстах постоянное растяжение может навредить.
+Ещё в карточках Qwen3-4B и моделей покрупнее написано, что YaRN с множителем 4 позволяет дойти до 131 072 токенов. Но включать его просят, только когда он нужен, потому что на коротких текстах постоянное растяжение может навредить.
 
 ## 2. Один декодер на две модели
 {: id="2-one-decoder-for-two-models"}
 
-*TinyLlama* — это архитектура Llama 2, ужатая до 1,1 млрд параметров. Обучила её команда из Сингапурского университета технологий и дизайна на трёх триллионах токенов, и все они шли окнами по 2048. Окно по нынешним меркам короткое, а сама модель невелика и прочтёт на T4 16 тысяч токенов. Нам нужно и то и другое.
+*TinyLlama* — это архитектура Llama 2, уменьшенная до 1,1 млрд параметров. Обучила её команда из Сингапурского университета технологий и дизайна на трёх триллионах токенов, окнами по 2048. По нынешним меркам окно короткое, а сама модель маленькая и прочтёт на T4 16 тысяч токенов. Как раз то, что нам нужно.
 
-*Qwen3-4B* устроена как модель из урока 6, только на несколько размеров больше. Предобучали её с окном в 32 тысячи токенов. Ей достанутся иголка и роман.
+*Qwen3-4B* устроена как модель из шестого урока, только больше. Предобучали её с окном в 32 тысячи токенов. На ней мы проверим поиск предложения в книге и вопросы по роману.
 
-В коде слоя модели различаются одной подробностью: Qwen3 перед вращением нормализует запросы и ключи каждой головы (это QK-norm из урока 6). RoPE написан так же, как в уроке 6, только частоты теперь передаются снаружи, ведь их мы и будем менять.
+В коде слоя модели отличаются только тем, что Qwen3 перед вращением нормализует запросы и ключи каждой головы (это QK-norm из шестого урока). RoPE написан так же, как там, но частоты теперь передаются снаружи. Их мы и будем менять.
 
-В голове размера $$d$$ каждая пара измерений $$i$$ за одну позицию поворачивается на угол $$\theta_i$$:
+RoPE кодирует позицию углом: делит измерения головы на пары и каждую поворачивает, чем дальше токен, тем больше. В голове размера $$d$$ пара $$i$$ за одну позицию поворачивается на угол $$\theta_i$$:
 
 $$\theta_i = b^{-2i/d}, \qquad i = 0, 1, \dots, d/2 - 1,$$
 
-где $$b$$ — основание. На позиции $$m$$ пара повёрнута на $$m\theta_i$$. Способ *масштабирования* подставляет вместо $$\theta_i$$ новые углы, а иногда ещё и умножает вращение на постоянное число, которое хранится в `scale`.
+где $$b$$ — основание. На позиции $$m$$ пара повёрнута уже на $$m\theta_i$$. Чтобы растянуть окно, вместо $$\theta_i$$ подставляют другие углы, это и называется *масштабированием*. Иногда вращение ещё и умножают на постоянное число, в коде оно хранится в `scale`.
 
 ```python
 def rope_frequencies(head_dim, base):
@@ -185,7 +187,7 @@ def rotate(x, cos, sin):
     return x * cos + turned * sin
 ```
 
-Кэш, где лежат ключи и значения прочитанных токенов, здесь занимает один блок памяти, выделенный сразу под самый длинный текст, а указатель помнит, куда класть следующий токен. В уроке 8 мы наращивали кэш склейкой и на каждом шаге переписывали заново всё накопленное. На 64 тысячах токенов это обошлось бы дороже самого внимания.
+В уроке 8 мы наращивали кэш склейкой, и на каждом шаге всё накопленное переписывалось заново. На 64 тысячах токенов это обошлось бы дороже самого внимания. Поэтому здесь мы сразу выделяем под кэш один блок памяти, на самый длинный текст, и запоминаем, куда класть следующий токен.
 
 ```python
 class RMSNorm(nn.Module):
@@ -214,9 +216,9 @@ class Cache:
         return self.k[:, :, :end], self.v[:, :, :end]
 ```
 
-Длинный текст внимание получает порциями по несколько тысяч токенов. Порция видит все токены, которые были до неё, а внутри порции каждый токен видит только себя и предыдущие, поэтому со второй порции нужна явная маска.
+Длинный текст подаём порциями по несколько тысяч токенов. Каждая порция обращается ко всем токенам, которые были до неё. А внутри порции каждый токен может обращаться только к себе и к предыдущим, поэтому со второй порции нужна явная маска.
 
-Порции считает функция `scaled_dot_product_attention` из PyTorch, внутрь которой мы заглянем в разделе 7. Когда генерируется один новый токен, внимание вычисляем сами, а его запросы собираем в группы, по одной на каждую голову ключей и значений. Иначе пришлось бы копировать кэш для каждой головы запросов.
+Порции считает функция `scaled_dot_product_attention` из PyTorch, как она работает, увидим в разделе 7. А когда модель генерирует один новый токен, внимание мы считаем сами. Его запросы собираем в группы, по одной на каждую голову ключей и значений, иначе пришлось бы копировать кэш для каждой головы запросов.
 
 ```python
 class Attention(nn.Module):
@@ -297,7 +299,7 @@ class Block(nn.Module):
         return x + self.mlp(self.post_attention_layernorm(x))
 ```
 
-Модель возвращает скрытые состояния и до логитов, оценок для всех токенов словаря, их не доводит. Промпт на 64 тысячи токенов при словаре Qwen3 в 151 936 токенов дал бы десять миллиардов логитов, а нам каждый раз нужны лишь несколько.
+Модель возвращает скрытые состояния и не считает по ним логиты, то есть оценки для всех токенов словаря. У Qwen3 в словаре 151 936 токенов, и промпт на 64 тысячи токенов дал бы десять миллиардов логитов. А нам каждый раз нужно всего несколько.
 
 ```python
 class Decoder(nn.Module):
@@ -335,9 +337,9 @@ class Decoder(nn.Module):
         return caches
 ```
 
-Веса читаем из файлов safetensors и отбрасываем у имён приставку `model.`. У Qwen3-4B выходная матрица общая с эмбеддингами, поэтому второй её копии в файлах нет.
+Веса читаем из файлов safetensors и убираем у имён приставку `model.`. У Qwen3-4B выходная матрица общая с эмбеддингами, поэтому второй её копии в файлах нет.
 
-Параметр `spread` нужен, когда модель вместе с длинным кэшем не помещается на одну T4. Первая половина слоёв достаётся тогда одной видеокарте, вторая другой.
+Если модель вместе с длинным кэшем не помещается на одну T4, поможет параметр `spread`. С ним первая половина слоёв отправляется на одну видеокарту, вторая на другую.
 
 ```python
 def load_model(source, c, dtype, spread=False):
@@ -371,7 +373,7 @@ def load_model(source, c, dtype, spread=False):
     return model
 ```
 
-Для сверки с Hugging Face модель из библиотеки, как и в уроках 7 и 8, работает в отдельном процессе, чтобы две копии не оказались в памяти вместе.
+Теперь сверим результат с Hugging Face. Модель из библиотеки, как и в уроках 7 и 8, запускаем в отдельном процессе, чтобы не держать в памяти две копии.
 
 ```python
 TINY = "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T"
@@ -433,14 +435,14 @@ print("max difference from Hugging Face:", f"{(ours - theirs).abs().max().item()
 largest logit: 22.11
 max difference from Hugging Face: 2.34e-02</code></pre>
 
-Самый большой логит равен 22, а расхождение в 0,02 набежало от округления 16-битных чисел.
+Наибольший логит равен 22, а расхождение всего 0,02. Это из-за округления 16-битных чисел.
 
 ## 3. Скачок на токене 2049
 {: id="3-the-cliff-at-token-2049"}
 
-Потеря на токене показывает, насколько он удивил языковую модель. Меряют её в натах: это как биты, только с натуральным логарифмом. Если усреднить потерю по многим текстам и отложить по позициям, кривая должна медленно опускаться, ведь каждый новый токен опирается на всё больший контекст.
+Потеря на токене показывает, насколько неожиданным он был для модели. Измеряют её в натах, это как биты, только с натуральным логарифмом. Если усреднить потерю по многим текстам, к концу текста она должна понемногу снижаться, ведь контекста у каждого нового токена всё больше.
 
-Тексты возьмём из PG-19. Это книги Project Gutenberg, изданные до 1919 года, и DeepMind собрала их с той же целью, что и у нас: измерить, хорошо ли модель пользуется длинным контекстом. Нам понадобятся восемь книг из тестовой части, от каждой первые 16 384 токена.
+Тексты возьмём из PG-19. Это книги Project Gutenberg, изданные до 1919 года, и в DeepMind их собрали как раз для этого: измерить, хорошо ли модель пользуется длинным контекстом. Нам хватит восьми книг из тестовой части, от каждой первые 16 384 токена.
 
 ```python
 pg19 = pd.read_parquet(
@@ -472,7 +474,7 @@ Frank Merriwell Down South by Burt L. Standish
 Critical Miscellanies (Vol. 2 of 3) by John Morley
 From Sand Hill to Pine by Bret Harte</code></pre>
 
-Функция `token_losses` читает книгу порциями через кэш и возвращает потерю на каждом токене. Функция `stretch` задаёт вращательные частоты модели по названию способа. Пока она знает только `"none"`, то есть частоты, с которыми модель обучали, а остальному научится в разделах 4 и 5.
+Функция `token_losses` читает книгу порциями через кэш и возвращает потерю на каждом токене. А `stretch` задаёт вращательные частоты модели по названию способа. Пока способ один, `"none"`, то есть частоты, с которыми модель обучали. Остальные добавим в разделах 4 и 5.
 
 ```python
 @torch.no_grad()
@@ -533,24 +535,26 @@ print(f"mean loss, the next {TRAINED:,} tokens: {next_window:.2f}")
 print(f"mean loss, the last {TRAINED:,} tokens: {far:.2f}")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/09/ru/output-01.png" alt="Потеря TinyLlama взлетает, едва текст становится длиннее обучающего окна. Слева направо растёт позиция в книге, снизу вверх потеря в натах на токен, средняя по восьми книгам. До 2048-го токена она держится между 2 и 3, потом подскакивает почти до 11 и дальше колеблется примерно между 8 и 10" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/09/ru/output-01.png" alt="Потеря TinyLlama резко вырастает, как только текст становится длиннее обучающего окна. Слева направо растёт позиция в книге, снизу вверх потеря в натах на токен, средняя по восьми книгам. До 2048-го токена она держится между 2 и 3, потом подскакивает почти до 11 и дальше колеблется примерно между 8 и 10" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>mean loss, second half of the trained window: 2.53
 mean loss, the next 2,048 tokens: 9.30
 mean loss, the last 2,048 tokens: 8.86</code></pre>
 
-До конца обучающего окна кривая держится низко. Вопреки ожиданиям она понемногу ползёт вверх, и почему, наш опыт не покажет: книг всего восемь. А дальше потеря подскакивает с 2,53 до 9,30. В весах на позиции 2049 ничего не изменилось. Изменились углы, о которых сообщают вращательные пары.
+До конца обучающего окна потеря низкая. Правда, она не снижается, а даже немного растёт, и почему, наш опыт не покажет: книг всего восемь. А потом сразу с 2,53 до 9,30. Веса на позиции 2049 те же самые, изменились только углы, на которые повёрнуты пары.
 
-## 4. Стрелки, не прошедшие полного круга
+## 4. Пары, которые не сделали ни одного оборота
 {: id="4-clocks-that-never-finished-a-turn"}
 
-Представьте каждую вращательную пару стрелкой часов, которая на каждом токене сдвигается на $$\theta_i$$. Её *длина волны*, то есть число токенов на один полный оборот, равна
+Что не так с этими углами? Каждую вращательную пару удобно представить стрелкой часов, которая на каждом токене сдвигается на $$\theta_i$$. Полный оборот она делает за $$\lambda_i$$ токенов, это число называется *длиной волны*:
 
 $$\lambda_i = \frac{2\pi}{\theta_i} = 2\pi\, b^{2i/d},$$
 
-а за обучающее окно в $$L$$ токенов стрелка делает $$r_i = L / \lambda_i$$ оборотов. Внимание между токенами $$m$$ и $$n$$ видит в паре $$i$$ угол $$(m - n)\theta_i$$.
+а за обучающее окно в $$L$$ токенов пара делает $$r_i = L / \lambda_i$$ оборотов. Угол между токенами $$m$$ и $$n$$ в паре $$i$$ равен $$(m - n)\theta_i$$, по нему внимание и определяет, далеко ли они друг от друга.
 
-Пара, которая за обучающее окно обернулась сотни раз, показала модели все углы, и на расстоянии 3000 она сообщит угол, хорошо знакомый по расстояниям покороче. Пара, которая ни разу не закончила оборот, при обучении сообщала только углы от нуля до $$L\theta_i$$, а за пределами $$L$$ сообщает такие, каких модель никогда не видела. На медленных парах держится грубое чувство того, «насколько давно это было», и, похоже, врут именно они.
+Если пара за обучающее окно обернулась сотни раз, при обучении встретились все её углы. И на расстоянии 3000 угол тоже будет знакомый, такой уже был на расстояниях поменьше.
+
+А если пара не закончила ни одного оборота, при обучении встречались только углы от нуля до $$L\theta_i$$. На расстояниях больше $$L$$ угол получится такой, какого модель никогда не видела. По медленным парам она примерно определяет, «насколько давно это было», и, похоже, подводят её именно они.
 
 ```python
 turns = TRAINED * rope_frequencies(tiny.head_dim, tiny.base) / (2 * math.pi)
@@ -564,7 +568,7 @@ print(f"pairs that never finished a turn: {int(slow.sum())} of {len(turns)}")
 326 244 183 137 103 77 58 43 33 24 18 14 10 7.73 5.80 4.35 3.26 2.44 1.83 1.37 1.03 0.77 0.58 0.43 0.33 0.24 0.18 0.14 0.10 0.08 0.06 0.04
 pairs that never finished a turn: 11 of 32</code></pre>
 
-Возьмём у TinyLlama три пары, быструю, среднюю и медленную, и спросим, какой угол каждая покажет между двумя токенами, разнесёнными на 16 000 позиций.
+Возьмём у TinyLlama три пары, быструю, среднюю и медленную, и посчитаем, какой угол покажет каждая между двумя токенами на расстоянии 16 000 позиций.
 
 ```python
 def draw_clocks(freq, stretched=None):
@@ -606,9 +610,9 @@ draw_clocks(rope_frequencies(tiny.head_dim, tiny.base))
 pair 16: training showed up to  360.0°; at 16,000 it asks for    9167.3°
 pair 28: training showed up to   37.1°; at 16,000 it asks for     289.9°</code></pre>
 
-Стрелка быстрой пары намотала много оборотов, но остановилась на круге, который обошла целиком ещё при обучении. А от медленной требуют 289,9°, хотя показать она успела только первые 37,1°.
+Быстрая пара сделала много оборотов, но все эти углы уже были при обучении. А медленная должна показать 289,9°, хотя за всё обучение дошла только до 37,1°.
 
-Если догадка верна, в скачке виноваты одни медленные пары. Замедлим те, что не закончили оборота, чтобы за 16 тысяч токенов они поворачивались не дальше, чем раньше за 2048, и скачок должен исчезнуть. А если замедлить одни быстрые, он должен остаться.
+Если мы угадали, потеря подскакивает только из-за медленных пар. Проверим. Замедлим те, что не закончили оборот, чтобы за 16 тысяч токенов они поворачивались не дальше, чем раньше за 2048, и скачок должен исчезнуть. А если замедлить одни быстрые, он должен остаться.
 
 ```python
 def slow_pairs_only(head_dim, base, s):
@@ -644,32 +648,32 @@ bucket_table(["none", "slow pairs only", "fast pairs only"])
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">stretch</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">0–1,024</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">1,024–2,048</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">2,048–4,096</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">4,096–8,192</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">8,192–16,384</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">none</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.53</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.92</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">slow pairs only</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.57</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.82</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.90</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">fast pairs only</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.52</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.15</td></tr></tbody></table></div>
 
-В таблице потеря, усреднённая по отрезкам позиций: два первых столбца внутри обучающего окна, три остальных за его пределами.
+В таблице средняя потеря на разных отрезках текста. Два первых столбца ещё внутри обучающего окна, три остальных уже за ним.
 
-Быстрые пары ни при чём: если замедлить их, скачок на границе окна остаётся, с 5,52 до 7,63, да ещё портится само окно. А если замедлить медленные, потеря сразу за окном падает с 9,30 до 5,57. Значит, дело в них.
+Быстрые пары ни при чём. Если замедлить их, скачок на границе окна остаётся, с 5,52 до 7,63, да ещё и внутри окна становится хуже. А если замедлить медленные, потеря сразу за окном падает с 9,30 до 5,57. Значит, дело в них.
 
-Но лекарство грубое. Скачок переехал внутрь окна: в первой тысяче токенов потеря 2,70, а во второй уже 5,43 вместо прежних 2,53. Спектр разрезан надвое: последняя пара, закончившая оборот, идёт с прежней скоростью, а её соседка вдруг замедляется в восемь раз. Соседние пары модель читает вместе, и шов между ними ей вредит. Все способы из следующего раздела так или иначе замедляют медленные пары без шва.
+Но скачок никуда не делся, он просто переместился внутрь окна: в первой тысяче токенов потеря 2,70, а во второй уже 5,43 вместо прежних 2,53. Последняя пара, которая закончила оборот, вращается как раньше, а следующая сразу в восемь раз медленнее. Соседние пары модель использует вместе, и такой резкий переход ей мешает. Все способы из следующего раздела тоже замедляют медленные пары, но без резкой границы.
 
-## 5. Пять способов замедлить часы
+## 5. Пять способов растянуть окно
 {: id="5-five-ways-to-stretch-the-clocks"}
 
-**Интерполяция позиций** (Chen, Wong, Chen и Tian из Meta и одновременно с ними kaiokendev). Чтобы прочесть в $$s$$ раз больше, разделим номер каждой позиции на $$s$$:
+**Интерполяция позиций** (Chen, Wong, Chen и Tian из Meta и одновременно с ними kaiokendev). Это самый простой способ. Чтобы прочесть в $$s$$ раз больше, разделим номер каждой позиции на $$s$$:
 
 $$m\theta_i \;\to\; \frac{m}{s}\theta_i \quad\Longleftrightarrow\quad \theta_i \;\to\; \frac{\theta_i}{s}.$$
 
-Теперь каждый угол на позиции 16 384 модель уже видела на позиции 2048. Расплачиваются за это быстрые пары. Раньше два соседних токена различались в самой быстрой паре на $$\theta_0 = 1$$ радиан, а теперь на $$1/8$$, и чувство порядка слов, за которое отвечали эти пары, расплывается. Авторы статьи лечат это коротким дообучением, во время которого модель привыкает к новому шагу.
+Теперь на позиции 16 384 угол такой же, как раньше на позиции 2048, и модели он знаком. Но быстрым парам от этого хуже. Раньше два соседних токена различались в самой быстрой паре на $$\theta_0 = 1$$ радиан, а теперь на $$1/8$$, и определить по ней порядок слов стало труднее. Авторы статьи исправляют это коротким дообучением, чтобы модель привыкла к новому шагу.
 
-**NTK-масштабирование** (NTK-aware scaling, bloc97 на Reddit; имя взято у нейронных касательных ядер, neural tangent kernel). Быстрые пары оставим в покое, а медленные растянем, и сделаем это через основание, не трогая позиций:
+**NTK-масштабирование** (NTK-aware scaling, bloc97 на Reddit; имя взято у нейронных касательных ядер, neural tangent kernel). Быстрые пары не трогаем, а медленные замедляем. Позиции для этого остаются прежними, меняется основание:
 
 $$b' = b \cdot s^{\,d/(d-2)},$$
 
-отчего каждая пара получает новую частоту
+и каждая пара получает новую частоту
 
 $$\theta'_i = \theta_i \cdot s^{-2i/(d-2)}.$$
 
-Самая быстрая пара, $$i = 0$$, сохраняет свою частоту. У самой медленной, $$i = d/2 - 1$$, частота делится ровно на $$s$$, как при интерполяции позиций: ради этого и понадобился странный показатель $$d/(d-2)$$. У пар между ними она делится на степень $$s$$, которая растёт вместе с $$i$$.
+Самая быстрая пара, $$i = 0$$, вращается как раньше. У самой медленной, $$i = d/2 - 1$$, частота делится ровно на $$s$$, как при интерполяции позиций, ради этого и понадобился странный показатель $$d/(d-2)$$. А у пар между ними она делится на степень $$s$$, которая растёт вместе с $$i$$.
 
-**Динамический NTK** (emozilla на Reddit). Не растягиваем, пока не придётся: основание пересчитывают с $$s = n / L$$, когда текст перерастает $$L$$. Беда тут та же, что у любой схемы, которая меняется по ходу чтения: ключи, уже лежащие в кэше, повёрнуты ещё со старым основанием.
+**Динамический NTK** (emozilla на Reddit). Пока текст помещается в обучающее окно, ничего не растягиваем. Когда его длина $$n$$ становится больше $$L$$, пересчитываем основание с $$s = n / L$$. Проблема тут та же, что у любого способа, который меняется по ходу чтения: ключи, которые уже лежат в кэше, повёрнуты ещё со старым основанием.
 
 ```python
 def interpolate(head_dim, base, s):
@@ -684,21 +688,21 @@ STRETCHES["PI"] = interpolate
 STRETCHES["NTK"] = ntk
 ```
 
-**YaRN** (Peng, Quesnelle, Fan и Shippole, 2023) состоит из двух идей. Первая называется *NTK по частям* (NTK-by-parts), и это опыт из раздела 4, возведённый в правило. Каждую пару меряют числом оборотов $$r_i = L/\lambda_i$$, которые она сделала за обучающее окно.
+**YaRN** (Peng, Quesnelle, Fan и Shippole, 2023) состоит из двух идей. Первая называется *NTK по частям* (NTK-by-parts), и это наш опыт из раздела 4, только без резкой границы. Для каждой пары считают, сколько оборотов $$r_i = L/\lambda_i$$ она сделала за обучающее окно.
 
-Если оборотов больше $$\beta = 32$$, пару оставляют в покое, если меньше $$\alpha = 1$$, интерполируют полностью, а у промежуточных старую частоту смешивают с новой:
+Если больше $$\beta = 32$$, пару не трогают. Если меньше $$\alpha = 1$$, её частоту делят на $$s$$, как при интерполяции. А для промежуточных старую частоту смешивают с новой:
 
 $$\theta'_i = \big(1 - \gamma_i\big)\,\frac{\theta_i}{s} + \gamma_i\,\theta_i,$$
 
 где $$\gamma_i$$ убывает от 1 у быстрых пар до 0 у медленных.
 
-Вторая идея называется *температурой*. Чем длиннее текст, тем больше ключей, между которыми запрос делит внимание, и тем площе становится softmax. Чтобы снова его заострить, все оценки внимания умножают на $$1/t$$, причём
+Вторая идея называется *температурой*. Чем длиннее текст, тем больше в нём ключей, между которыми запрос делит внимание, и веса после softmax становятся всё ровнее. Чтобы нужные ключи снова выделялись, все оценки внимания умножают на $$1/t$$, причём
 
 $$\sqrt{1/t} = 0{,}1 \ln s + 1.$$
 
-Формулу авторы подобрали опытным путём, а корень в ней потому, что в реализациях на $$\sqrt{1/t}$$ умножают и запросы, и ключи.
+Эту формулу авторы подобрали опытным путём. А корень в ней потому, что в коде на $$\sqrt{1/t}$$ умножают и запросы, и ключи.
 
-В одной подробности статья и код расходятся. В статье $$\gamma$$ меняется по прямой вместе с числом оборотов, $$\gamma_i = (r_i - \alpha)/(\beta - \alpha)$$, а в коде авторов вместе с *номером* пары. Мы напишем вариант из кода: ему следуют Hugging Face и vLLM, и его запускает каждая модель, у которой в конфигурации указан YaRN. Вариант из статьи оставим для сравнения.
+Кстати, в одном месте статья и код расходятся. В статье $$\gamma$$ линейно зависит от числа оборотов, $$\gamma_i = (r_i - \alpha)/(\beta - \alpha)$$, а в коде тех же авторов от *номера* пары. Мы напишем вариант из кода. Его повторяют Hugging Face и vLLM, и он работает в каждой модели, у которой в конфигурации указан YaRN. Вариант из статьи оставим для сравнения.
 
 ```python
 def yarn(head_dim, base, s, trained=None, fast=32, slow=1):
@@ -738,17 +742,19 @@ yarn_freq, _ = yarn(tiny.head_dim, tiny.base, STRETCH)
 draw_clocks(rope_frequencies(tiny.head_dim, tiny.base), yarn_freq)
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/09/ru/output-03.png" alt="YaRN возвращает стрелку медленной пары в дугу, знакомую модели. Красным показан угол на расстоянии 16 000 токенов до растяжения, бирюзовым после. У пары 2 стрелки совпали. У пары 16 они разошлись, но обе остались на закрашенном круге. У пары 28 красная смотрит мимо закрашенного сектора, а бирюзовая легла на самый его край" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/09/ru/output-03.png" alt="С YaRN медленная пара показывает угол, который встречался при обучении. Красным показан угол на расстоянии 16 000 токенов до растяжения, бирюзовым после. У пары 2 стрелки совпали. У пары 16 они разошлись, но обе остались на закрашенном круге. У пары 28 красная смотрит мимо закрашенного сектора, а бирюзовая легла на самый его край" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>pair  2: training showed up to  360.0°; at 16,000 it asks for  515516.6°, after the stretch  515516.6°
 pair 16: training showed up to  360.0°; at 16,000 it asks for    9167.3°, after the stretch    4231.1°
 pair 28: training showed up to   37.1°; at 16,000 it asks for     289.9°, after the stretch      36.2°</code></pre>
 
-Быструю пару YaRN не тронул, а медленная теперь показывает 36,2°, чуть меньше тех 37,1°, до которых дошло обучение.
+Быструю пару YaRN не тронул. А медленная теперь показывает 36,2°, чуть меньше тех 37,1°, до которых она дошла при обучении.
 
-**Правила Llama 3.1** в статье о Llama 3 нет, оно есть только в коде Meta, где возле констант стоит комментарий «значения получены перебором по сетке».
+**Правила Llama 3.1** в статье о Llama 3 вы не найдёте. Оно есть только в коде Meta, и возле констант там стоит комментарий «значения получены перебором по сетке». То есть пробовали разные и взяли лучшие.
 
-Пары, у которых длина волны короче четверти обучающего окна, остаются как есть. У пар, у которых она длиннее окна, частоту делят на множитель. Промежуточные линейно смешивают по $$L/\lambda$$, числу оборотов. Это тот же переход, что у YaRN в варианте из статьи, при $$\alpha = 1$$ и $$\beta = 4$$ и без температуры. Код это заодно и проверяет.
+Если длина волны у пары короче четверти обучающего окна, пару не трогают. Если длиннее всего окна, частоту делят на множитель. А промежуточные линейно смешивают по $$L/\lambda$$, то есть по числу оборотов.
+
+Получается то же самое, что YaRN в варианте из статьи, если взять $$\alpha = 1$$ и $$\beta = 4$$ и убрать температуру. Это мы заодно проверим в коде.
 
 ```python
 def llama3(head_dim, base, s, trained=None, low=1, high=4):
@@ -776,7 +782,7 @@ print("Llama 3.1 against YaRN as written, β = 4:", f"{(meta / paper - 1).abs().
 
 <pre class="tfs-printed" markdown="0"><code>Llama 3.1 against YaRN as written, β = 4: 1.2e-07</code></pre>
 
-Сверим каждый способ с библиотекой transformers на трёх размерах головы: как у TinyLlama, как у Qwen3 и как у Llama 3.1. NTK сравним с библиотечным динамическим на длине $$sL$$, где они равны.
+Сверим наши способы с библиотекой transformers на трёх размерах головы: как у TinyLlama, как у Qwen3 и как у Llama 3.1. NTK сравним с библиотечным динамическим на длине $$sL$$, там они равны.
 
 ```python
 from transformers import LlamaConfig
@@ -825,7 +831,7 @@ table(pd.DataFrame(checks), digits=3)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">head, base, window</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">method</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">max relative difference</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">scale, ours</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">scale, library</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">64, 10,000, 2,048 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PI</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">64, 10,000, 2,048 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">NTK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">64, 10,000, 2,048 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">YaRN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.208</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.208</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">64, 10,000, 2,048 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 1,000,000, 32,768 × 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PI</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 1,000,000, 32,768 × 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">NTK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 1,000,000, 32,768 × 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">YaRN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.139</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.139</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 1,000,000, 32,768 × 4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 500,000, 8,192 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PI</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 500,000, 8,192 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">NTK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 500,000, 8,192 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">YaRN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.208</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.208</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">128, 500,000, 8,192 × 8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.000</td></tr></tbody></table></div>
 
-Все четыре способа сошлись с библиотекой до последнего знака, который печатает таблица.
+Все четыре способа совпали с библиотекой до последнего знака, который есть в таблице.
 
 ```python
 original = rope_frequencies(tiny.head_dim, tiny.base)
@@ -852,12 +858,12 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/09/ru/output-04.png" alt="Окно TinyLlama растянуто в восемь раз, и каждый из четырёх способов замедляет её 32 пары по-своему. Слева направо идут пары от самой быстрой к самой медленной, снизу вверх растёт новая частота, делённая на старую, в логарифмическом масштабе. Интерполяция позиций (PI) замедляет все пары одинаково, NTK тем сильнее, чем пара медленнее. YaRN не трогает первые пары, Llama 3.1 сохраняет их ещё больше, и обе кривые спускаются до одной восьмой у одних и тех же пар. Пунктиром проведён YaRN в том виде, в каком он записан в статье" loading="lazy">
 
-NTK доводит до $$1/8$$ одну лишь самую медленную пару, а YaRN все, что ни разу не закончили оборота. Llama 3.1 щадит больше быстрых пар, потому что $$\beta$$ у неё равна 4 вместо 32.
+NTK замедляет в восемь раз только одну пару, самую медленную, а YaRN все, которые ни разу не закончили оборот. Llama 3.1 оставляет как есть больше быстрых пар, потому что $$\beta$$ у неё равна 4, а у YaRN 32.
 
-## 6. Состязание без дообучения
+## 6. Сравниваем без дообучения
 {: id="6-the-race"}
 
-Книги возьмём те же восемь. Динамический NTK на постоянной длине в 16 тысяч токенов превращается в NTK с множителем 8, поэтому здесь его нет, он появится в тесте с паролем ниже.
+Книги возьмём те же восемь. Динамического NTK здесь нет, потому что на постоянной длине в 16 тысяч токенов он превращается в обычный с множителем 8. Он появится ниже, в тесте с паролем.
 
 ```python
 for method in ["PI", "NTK", "YaRN", "YaRN, no temperature", "Llama 3.1"]:
@@ -883,17 +889,17 @@ plt.show()
 bucket_table(["none", "PI", "NTK", "Llama 3.1", "YaRN", "YaRN, no temperature"])
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/09/ru/output-05.png" alt="Без дообучения дальше всех держится YaRN. Слева направо растёт позиция в книге, снизу вверх потеря в натах на токен. Без растяжения («как есть») кривая уходит вверх сразу за 2048 токенами. У интерполяции позиций (PI) потеря с самого начала выше 5. NTK держится до 8 тысяч с небольшим, у Llama 3.1 потеря за окном медленно растёт с трёх почти до четырёх, а у YaRN остаётся ниже 3 почти до 15 тысяч токенов. В самом конце растут обе, и YaRN взлетает выше Llama 3.1" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/09/ru/output-05.png" alt="Без дообучения на длинном тексте лучше всех работает YaRN. Слева направо растёт позиция в книге, снизу вверх потеря в натах на токен. Без растяжения («как есть») потеря резко растёт сразу за 2048 токенами. У интерполяции позиций (PI) потеря с самого начала выше 5. NTK держится до 8 тысяч с небольшим, у Llama 3.1 потеря за окном медленно растёт с трёх почти до четырёх, а у YaRN остаётся ниже 3 почти до 15 тысяч токенов. В самом конце растут обе, и у YaRN потеря становится выше, чем у Llama 3.1" loading="lazy">
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">stretch</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">0–1,024</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">1,024–2,048</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">2,048–4,096</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">4,096–8,192</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">8,192–16,384</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">none</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.53</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.89</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.92</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">PI</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.46</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.62</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.59</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">NTK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.63</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3.1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.39</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.03</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.67</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">YaRN</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.67</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.00</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">YaRN, no temperature</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.81</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.85</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.19</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.72</td></tr></tbody></table></div>
 
-По двум первым столбцам видно, сколько каждый способ портит из того, что модель уже умела. Дороже всех платит интерполяция позиций: она замедлила и быстрые пары, и чувство порядка слов размылось у модели повсюду.
+Сначала посмотрим, не испортили ли мы то, что модель уже умела, это два первых столбца. Интерполяция позиций испортила: потеря больше пяти с самого начала книги. Она ведь замедлила и быстрые пары, поэтому порядок слов модель теперь определяет хуже в любом месте текста.
 
-NTK почти не тревожит окно и держится далеко за ним, пока не кончится запас растяжения у медленных пар. YaRN сдаёт только под самый конец. Правило Llama 3.1, которое Meta подбирала для модели с куда большим основанием, на TinyLlama тоже работает, хотя и хуже, чем YaRN.
+NTK внутри окна почти ничего не портит и далеко за ним тоже работает, пока у медленных пар не кончится запас растяжения. В последнем столбце потеря у него уже 7,00. YaRN держится почти до самого конца. Правило Llama 3.1 в Meta подбирали для модели с гораздо большим основанием, но и на TinyLlama оно работает, хотя и хуже, чем YaRN.
 
-В последней строке у YaRN отнята его вторая идея, температура, и на дальнем отрезке он сразу теряет всё преимущество перед Llama 3.1: потеря 3,72 против 3,67.
+А так ли нужна YaRN его вторая идея, температура? В последней строке её убрали, и на дальнем отрезке всё преимущество перед Llama 3.1 пропало: потеря 3,72 против 3,67.
 
-Что именно делает температура, видно по энтропии внимания: она говорит, на сколько ключей растекается запрос. У запроса, который смотрит ровно на один ключ, энтропия равна 0, а у запроса, который поровну разделил внимание между $$n$$ ключами, равна $$\ln n$$ натов. Возьмём последние 64 запроса книги в одном из средних слоёв и измерим энтропию при всё большей длине текста.
+Что делает температура, видно по энтропии внимания. Она показывает, между сколькими ключами запрос делит внимание. Если всё досталось одному ключу, энтропия равна 0, а если поровну $$n$$ ключам, то $$\ln n$$ натов. Возьмём последние 64 запроса книги в одном из средних слоёв и измерим энтропию на текстах разной длины.
 
 ```python
 layer = tiny.layers[len(tiny.layers) // 2].self_attn
@@ -925,13 +931,13 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/09/ru/output-06.png" alt="С температурой YaRN внимание TinyLlama растекается меньше. Слева направо растёт число прочитанных токенов, снизу вверх энтропия внимания в натах у последних запросов в среднем слое. Без температуры она поднимается с 2,3 до 6,5, с температурой с 1,7 до 4" loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/09/ru/output-06.png" alt="С температурой YaRN внимание TinyLlama делится между меньшим числом ключей. Слева направо растёт число прочитанных токенов, снизу вверх энтропия внимания в натах у последних запросов в среднем слое. Без температуры она поднимается с 2,3 до 6,5, с температурой с 1,7 до 4" loading="lazy">
 
-С длиной текста энтропия почти везде растёт просто потому, что ключей стало больше. Остановить этот рост температура не может, но заметно замедляет: с ней энтропия прибавила около 2,3 ната, а без неё 4,2. Инструмент грубый, одно-единственное число, подобранное на LLaMA.
+С длиной текста энтропия почти везде растёт просто потому, что ключей стало больше. Совсем остановить её температура не может, но замедляет заметно: с ней энтропия выросла примерно на 2,3 ната, а без неё на 4,2. Способ, конечно, грубый, всего одно число, и то подобрано на LLaMA.
 
-По средней потере не всегда поймёшь, умеет ли модель *пользоваться* далёким токеном. Проверить это напрямую помогает тест с паролем (passkey test), который в 2023 году предложили Мохташами и Ягги. В ничего не значащем тексте на случайной глубине прячут пятизначное число, а в конце о нём спрашивают.
+По средней потере не всегда поймёшь, умеет ли модель *пользоваться* далёким токеном. Для этого есть тест с паролем (passkey test), его в 2023 году предложили Мохташами и Ягги. В бессмысленном тексте на случайной глубине прячут пятизначное число, а в конце о нём спрашивают.
 
-Интерполяции позиций и NTK оставим постоянный множитель 8. Динамический NTK и YaRN растянем во столько раз, во сколько текст длиннее обучающего окна, поэтому при 2048 токенах и меньше они ничего не меняют. Правила Llama 3.1 в этом тесте нет.
+У интерполяции позиций и NTK множитель всегда 8. Динамический NTK и YaRN растягиваем во столько раз, во сколько текст длиннее обучающего окна, поэтому до 2048 токенов они ничего не меняют. Правила Llama 3.1 в этом тесте нет.
 
 ```python
 FILLER = (
@@ -1003,18 +1009,20 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/09/ru/output-07.png" alt="В тексте на 8192 токена TinyLlama уверенно находит пароль только с NTK. Каждая строка таблицы отведена способу, каждый столбец длине промпта, в каждой клетке десять попыток на случайной глубине. Без растяжения («как есть») 100 % на 1024 и 2048 токенах, дальше 0 %. С PI всюду 0 %. С NTK по столбцам 100, 100, 90, 80 и 0 %. С динамическим NTK 100 % на двух первых длинах, дальше 0 %. С YaRN 100, 100, 100, 30 и 0 %" loading="lazy">
 
-На 16 тысячах токенов без дообучения пароля не находит никто. Интерполяция позиций проваливается даже внутри обучающего окна: когда все пары замедлены в восемь раз, модель не может верно повторить пятизначное число.
+На 16 тысячах токенов без дообучения пароль не нашёл никто. А с интерполяцией позиций модель не справилась даже внутри обучающего окна. Когда все пары замедлены в восемь раз, она не может правильно повторить пять цифр.
 
-NTK с множителем 8 держится до 8 тысяч токенов, потому что растянут с запасом. У динамического запаса нет. Полный множитель у NTK достаётся только самой медленной паре, а её медленным соседкам меньше, поэтому уже на удвоенном окне они доходят до углов, которых модель не видела.
+NTK с множителем 8 работает до 8 тысяч токенов, потому что растянут с запасом. У динамического запаса нет. Полный множитель у NTK получает только самая медленная пара, а соседние с ней меньше. Поэтому на тексте вдвое длиннее окна они уже доходят до углов, которых при обучении не было.
 
-YaRN полностью интерполирует каждую пару, не закончившую оборота. На удвоенном окне пароль он находит всегда, а на учетверённом только в 30 % попыток, тогда как NTK в 80 %. На книгах YaRN был впереди. Который из двух лучше ищет пароль при равном растяжении, этот тест не показывает: на 8192 токенах множитель у YaRN 4, а у NTK 8, и попыток всего по десять.
+YaRN полностью интерполирует каждую пару, которая не закончила оборот. На тексте вдвое длиннее окна пароль он находит всегда, а на вчетверо длиннее только в 30 % попыток. У NTK там 80 %, хотя на книгах YaRN был лучше.
 
-Авторы статей после растяжения модель дообучают, тысячу шагов при интерполяции позиций и четыреста при YaRN, и дообученная модель справляется гораздо лучше, чем любая строка в нашей таблице.
+И кто из них лучше ищет пароль? По этому тесту не скажешь. На 8192 токенах множитель у YaRN 4, а у NTK 8, да и попыток всего по десять.
+
+Сами авторы модель после растяжения дообучают, с интерполяцией позиций тысячу шагов, а с YaRN четыреста. И тогда она справляется гораздо лучше, чем в любой строке нашей таблицы.
 
 ## 7. Внимание, которое не помещается в память
 {: id="7-attention-that-doesnt-fit"}
 
-Обычное внимание выписывает оценку для каждой пары токенов, и у каждой головы в каждом слое получается матрица $$n \times n$$. Вот сколько она занимает в 16-битных числах у одной головы и у 32 голов одного слоя TinyLlama.
+Обычное внимание записывает оценку для каждой пары токенов, и у каждой головы в каждом слое получается матрица $$n \times n$$. Посчитаем, сколько она занимает в 16-битных числах у одной головы и у 32 голов одного слоя TinyLlama.
 
 ```python
 sizes = []
@@ -1028,17 +1036,19 @@ table(pd.DataFrame(sizes), digits=2)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">one head, GB</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">32 heads, GB</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.27</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.13</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.29</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.15</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68.72</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">131,072</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">34.36</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,099.51</td></tr></tbody></table></div>
 
-У T4 всего 16 ГБ памяти. На 8 тысячах токенов оценки одного слоя в неё ещё помещаются, а на 32 тысячах они вчетверо больше всей видеокарты.
+У T4 всего 16 ГБ памяти. На 8 тысячах токенов оценки одного слоя в неё ещё помещаются, а на 32 тысячах их вчетверо больше, чем вся память видеокарты. И это один слой.
 
-Выход искали несколько лет. В 2018 году Максим Милаков и Наталья Гимельшейн из NVIDIA показали, что softmax можно посчитать за один проход по входным числам. В 2021-м Рабе и Стаатс из Google научились с его помощью считать внимание, не храня матрицы. А в 2022-м Три Дао (Tri Dao) с коллегами из Стэнфорда сделали из этого FlashAttention, ядро для видеокарты (так называют программу, которую она выполняет).
+Решали это несколько лет. В 2018 году Максим Милаков и Наталья Гимельшейн из NVIDIA показали, что softmax можно посчитать за один проход по числам. В 2021 году Рабе и Стаатс из Google научились с его помощью считать внимание, не сохраняя матрицы. А в 2022 году Три Дао (Tri Dao) с коллегами из Стэнфорда сделали из этого FlashAttention, ядро для видеокарты, то есть программу, которую она выполняет.
 
-**Softmax за один проход.** Обычный softmax читает оценки $$x_1, \dots, x_n$$ трижды: первый раз ради максимума $$m$$, который вычитают, чтобы $$e^x$$ не переполнила формат числа, второй ради суммы $$\ell = \sum_j e^{x_j - m}$$, третий ради деления. Однопроходный вариант (online softmax) набирает максимум и сумму вместе, а когда встречает новый максимум, *приводит* к нему всё, что уже накоплено в сумме:
+**Softmax за один проход.** Обычный softmax читает оценки $$x_1, \dots, x_n$$ трижды. Сначала ищет максимум $$m$$, его вычитают, чтобы $$e^x$$ поместилась в формат числа. Потом считает сумму $$\ell = \sum_j e^{x_j - m}$$. А в третий раз делит.
+
+Но максимум и сумму можно считать одновременно, это называется online softmax. Когда попадается новый максимум, всё, что уже накоплено в сумме, *приводят* к нему, то есть умножают на поправку:
 
 $$m_j = \max(m_{j-1}, x_j),$$
 
 $$\ell_j = \ell_{j-1}\, e^{m_{j-1} - m_j} + e^{x_j - m_j}.$$
 
-После последней оценки $$\ell_n$$ в точности равна сумме, на которую обычному softmax нужны два прохода: при каком бы максимуме слагаемое ни прибавили, в итоге оно отсчитано от последнего. Вот как это выглядит на пяти числах:
+После последней оценки $$\ell_n$$ в точности равна сумме, для которой обычному softmax нужны два прохода. С каким бы максимумом ни прибавили слагаемое, в итоге оно пересчитано под последний. Вот как это выглядит на пяти числах:
 
 ```python
 def online_softmax(scores):
@@ -1066,9 +1076,9 @@ print("torch:   ", [round(p, 4) for p in torch.tensor(scores).softmax(0).tolist(
 <pre class="tfs-printed" markdown="0"><code>one pass: [0.0879, 0.0119, 0.2389, 0.0119, 0.6494]
 torch:    [0.0879, 0.0119, 0.2389, 0.0119, 0.6494]</code></pre>
 
-Посмотрите на третью строку. Когда приходит 4, всё накопленное сначала умножается на $$e^{3-4}$$, потому что отсчитывали его от прежнего максимума, и только потом прибавляется единица. Чтобы напечатать вероятности, код проходит по числам ещё раз, но вниманию они по отдельности не нужны.
+Посмотрите на третью строку. Когда приходит 4, всё накопленное сначала умножается на $$e^{3-4}$$, потому что считали его с прежним максимумом, и только потом прибавляется единица. Чтобы напечатать вероятности, код проходит по числам ещё раз, но вниманию они по отдельности не нужны.
 
-Ему нужна взвешенная сумма значений $$O$$. Её тоже можно копить на ходу и приводить точно так же. Разрежем запросы на блоки строк, а ключи и значения на блоки столбцов и будем обновлять все три величины плитка за плиткой. После последней плитки останется разделить $$O$$ на $$\ell$$, и выход внимания готов.
+Ему нужна взвешенная сумма значений $$O$$, а её можно копить точно так же. Разделим запросы на блоки строк, а ключи и значения на блоки столбцов. Каждый блок запросов с каждым блоком ключей даёт одну плитку оценок. Идём по плиткам и после каждой обновляем максимум, сумму и $$O$$. В конце останется разделить $$O$$ на $$\ell$$, и выход внимания готов.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/09/ru/flash-light.png" width="760" alt="FlashAttention никогда не собирает матрицу оценок целиком. Запросы разрезаны на блоки строк, ключи и значения на блоки столбцов. Для одного блока запросов ядро загружает в быструю память на чипе по одному блоку ключей и значений, считает эту плитку оценок, добавляет её к текущему максимуму, текущей сумме и текущему выходу и переходит к следующей. Плитки над диагональю пропускаются, потому что запросы каузальной модели не заглядывают вперёд" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/ru/flash-dark.png" width="760" alt="FlashAttention никогда не собирает матрицу оценок целиком. Запросы разрезаны на блоки строк, ключи и значения на блоки столбцов. Для одного блока запросов ядро загружает в быструю память на чипе по одному блоку ключей и значений, считает эту плитку оценок, добавляет её к текущему максимуму, текущей сумме и текущему выходу и переходит к следующей. Плитки над диагональю пропускаются, потому что запросы каузальной модели не заглядывают вперёд" loading="lazy">
@@ -1121,7 +1131,7 @@ print("PyTorch's kernel against plain:", f"{(kernel - reference).abs().max():.1e
 <pre class="tfs-printed" markdown="0"><code>tiled against plain, max difference: 5.4e-07
 PyTorch&#x27;s kernel against plain: 5.7e-07</code></pre>
 
-Пройдём один блок запросов плитка за плиткой и напечатаем размеры тензоров, а для первой строки блока ещё текущий максимум и сумму. Последняя плитка лежит на диагонали, будущее в ней закрыто маской.
+Пройдём так один блок запросов и напечатаем размеры тензоров, а для первой строки блока ещё текущий максимум и сумму. Последняя плитка лежит на диагонали, и следующие токены в ней закрыты маской.
 
 ```python
 block = 128
@@ -1159,11 +1169,11 @@ tile of keys 256–383: scores (1, 1, 128, 128), row 0: max 1.996, sum 73.460, r
 tile of keys 384–511: scores (1, 1, 128, 128), row 0: max 1.996, sum 73.944, rescaled by 1.000
 the block&#x27;s output against plain attention: 3.0e-07</code></pre>
 
-У первой плитки множитель 0, потому что приводить ещё нечего. Максимум этой строки нашёлся сразу, и дальше сумма только прирастает.
+У первой плитки множитель 0, потому что приводить ещё нечего. Максимум этой строки нашёлся сразу, и дальше растёт только сумма.
 
-Ответ точен до округления 32-битных чисел, так что приближённым методом FlashAttention не назовёшь. Наш цикл на Python годится лишь на то, чтобы показать арифметику. Настоящее ядро проделывает её внутри одной программы и держит каждую плитку в маленькой быстрой памяти прямо на чипе. Отсюда и скорость: дольше всего внимание ждёт данных из основной памяти.
+Ответ точен до округления 32-битных чисел, так что FlashAttention ничего не приближает. Наш цикл на Python нужен, только чтобы показать арифметику. Настоящее ядро проделывает её внутри одной программы и держит каждую плитку в маленькой быстрой памяти прямо на чипе. Поэтому оно и быстрое: дольше всего внимание ждёт данных из основной памяти.
 
-За `scaled_dot_product_attention` в PyTorch прячется несколько ядер, и для каждой видеокарты функция выбирает подходящее. FlashAttention-2 нужна видеокарта поколения Ampere или новее, а на T4 PyTorch берёт *экономное* ядро (memory-efficient) на том же однопроходном softmax. Проверим:
+У функции `scaled_dot_product_attention` из PyTorch таких ядер несколько, и для каждой видеокарты она сама выбирает подходящее. FlashAttention-2 нужна видеокарта поколения Ampere или новее, а T4 старше. Для неё PyTorch берёт *экономное* ядро (memory-efficient) с тем же однопроходным softmax. Проверим:
 
 ```python
 from torch.nn.attention import SDPBackend, sdpa_kernel
@@ -1186,7 +1196,7 @@ for name, backend in [
 memory-efficient: runs
 plain math: runs</code></pre>
 
-Теперь засечём время и наибольший расход памяти у обычного внимания, нашего цикла по плиткам и ядра PyTorch. Размеры возьмём у TinyLlama, 32 головы по 64 числа. Её веса так и лежат в памяти с прошлых разделов и входят в счёт у всех троих.
+Теперь измерим время и наибольший расход памяти у обычного внимания, нашего цикла по плиткам и ядра PyTorch. Размеры возьмём у TinyLlama, 32 головы по 64 числа. Её веса остались в памяти с прошлых разделов и входят в расход у всех троих.
 
 ```python
 def measure(fn, q):
@@ -1268,14 +1278,14 @@ plain: out of memory at 32,768 tokens</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">PyTorch kernel</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">plain</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">tiled, Python</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.24</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.28</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.25</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.79</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.32</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.43</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.39</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10.99</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.54</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16,384</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.37</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">—</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,768</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">—</td></tr></tbody></table></div>
 
-У обычного внимания расход памяти растёт как квадрат длины, и на 16 тысячах токенов память кончилась. У ядра он растёт по прямой, потому что хранит оно только входы, выход и по два числа на строку. У нашего цикла на Python тоже по прямой, только круче, и проигрывает он в основном во времени.
+У обычного внимания расход памяти растёт как квадрат длины, и на 16 тысячах токенов память кончилась. У ядра PyTorch он растёт линейно, потому что хранятся только входы, выход и по два числа на строку. Даже на 32 тысячах токенов ему хватило 2,5 ГБ. У нашего цикла на Python память тоже растёт линейно, только быстрее, а проигрывает он в основном во времени.
 
-Для обучения нужен ещё обратный проход, а ему нужны вероятности внимания. FlashAttention их не хранит. Он оставляет $$m$$ и $$\ell$$ для каждой строки, два числа вместо $$n$$, и пересчитывает плитку вероятностей, когда она понадобится градиенту: дважды проделать арифметику дешевле, чем прочесть матрицу обратно.
+Для обучения нужен ещё обратный проход, а ему нужны вероятности внимания. FlashAttention их не хранит. Для каждой строки он оставляет $$m$$ и $$\ell$$, два числа вместо $$n$$, и заново считает плитку вероятностей, когда она понадобится градиенту. Посчитать дважды дешевле, чем прочесть матрицу обратно.
 
-## 8. Иголка в книге
+## 8. Ищем одно предложение в книге
 {: id="8-a-needle-in-a-book"}
 
-Веса Qwen3-4B на 8 ГБ и кэш на 64 тысячи токенов вместе на одну T4 не помещаются, поэтому `spread` раскладывает слои по двум видеокартам. Сначала сверимся с Hugging Face: модель из библиотеки работает на обычном процессоре и в 32-битных числах.
+Веса Qwen3-4B на 8 ГБ и кэш на 64 тысячи токенов вместе на одну T4 не помещаются, поэтому `spread` раскладывает слои по двум видеокартам. Сначала сверимся с Hugging Face. Их модель работает на обычном процессоре и в 32-битных числах.
 
 ```python
 torch.save(qwen_tok(text, return_tensors="pt").input_ids, WORK_DIR / "qwen_ids.pt")
@@ -1304,9 +1314,9 @@ print("max difference, ours in 16 bits against theirs in 32:", f"{gap:.2e}")
 <pre class="tfs-printed" markdown="0"><code>largest logit: 27.41
 max difference, ours in 16 bits against theirs in 32: 5.97e-02</code></pre>
 
-Стогом сена послужит первая из наших книг PG-19, а если её не хватит, она пойдёт по второму кругу. Иголкой станет одно предложение о начальнике порта, который записал шифр на обороте карты.
+Такой тест называют «иголка в стоге сена» (needle in a haystack). Сеном будет первая из наших книг PG-19, а если её не хватит, начнём её сначала. Иголкой будет одно предложение о начальнике порта, который записал шифр на обороте карты.
 
-Спрашиваем мы в формате чата Qwen3, с выключенными размышлениями, и засчитываем ответ, если в нём есть нужное число. Каждую длину и глубину проходим дважды, с исходными частотами и с YaRN 4×.
+Спрашиваем в формате чата Qwen3, с выключенными размышлениями, и засчитываем ответ, если в нём есть нужное число. Каждую длину и глубину проверяем дважды, с исходными частотами и с YaRN 4×.
 
 ```python
 QWEN_TRAINED = 32768
@@ -1360,18 +1370,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/arch/09/ru/output-09.png" alt="С YaRN Qwen3-4B находит иголку при любой длине и на любой глубине. Слева модель с исходными частотами, справа с YaRN 4×. Слева направо растёт длина промпта, от 8 до 64 тысяч токенов, сверху вниз глубина, на которой спрятана иголка, 10, 50 и 90 %. С исходными частотами иголка не нашлась в двух белых клетках, на 64 тысячах токенов при глубине 10 и 50 %" loading="lazy">
 
-С исходными частотами Qwen3-4B находит иголку на любой глубине вплоть до 48 тысяч токенов, хотя обучали модель всего на 32 тысячах. На 64 тысячах иголка попадается, только если лежит ближе к концу текста, рядом с вопросом. С YaRN нашлись все пятнадцать.
+С исходными частотами Qwen3-4B находит иголку на любой глубине вплоть до 48 тысяч токенов, хотя обучали модель всего на 32 тысячах. А на 64 тысячах только если иголка ближе к концу текста, рядом с вопросом. С YaRN нашлись все пятнадцать.
 
-Экзамен лёгкий: одно чужеродное предложение и вопрос, который повторяет его слова. В тестах, придуманных позже, иголок бывает несколько, вопросы пересказывают их другими словами, а задачи требуют всего текста. На таких тестах моделей обычно хватает лишь на часть обещанного окна.
+Правда, тест лёгкий: предложение в книге чужое, а вопрос повторяет его слова. В тестах, придуманных позже, иголок бывает несколько, вопросы задают другими словами, а для некоторых задач нужен весь текст. Там моделей обычно хватает лишь на часть обещанного окна.
 
 ## 9. Вопросы о целом романе
 {: id="9-questions-about-a-whole-novel"}
 
-Иголка торчала из книги, потому что была в ней чужой. Труднее с фактом, который там на своём месте: с подробностью сюжета, известной только тому, кто книгу прочёл.
+Иголку легко найти, потому что в книге она чужая. Труднее с фактом, который там на своём месте, например с подробностью сюжета, известной только тому, кто книгу читал.
 
-Возьмём роман Уильяма Хоупа Ходжсона «Путешествие шлюпок с „Глен Карриг“» (*The Boats of the “Glen Carrig”*, 1907). Моряки, потерпевшие крушение, дрейфуют по морю, забитому водорослями, отбиваются на острове от спрутов и «водорослевых людей» (weed men) и пытаются добраться до корабля, который застрял в этих водорослях много лет назад.
+Возьмём роман Уильяма Хоупа Ходжсона «Путешествие шлюпок с „Глен Карриг“» (*The Boats of the “Glen Carrig”*, 1907). Моряки после крушения плывут на шлюпках по морю, забитому водорослями, и на острове отбиваются от спрутов и «водорослевых людей» (weed men). А потом пытаются добраться до корабля, который застрял в этих водорослях много лет назад.
 
-В романе 77 тысяч токенов, больше, чем вмещает окно Qwen3, и известен он так мало, что маленькая модель вряд ли запомнила его подробности.
+В романе 77 тысяч токенов, больше, чем вмещает окно Qwen3. И знают его так мало, что маленькая модель вряд ли запомнила подробности.
 
 ```python
 import re
@@ -1395,7 +1405,7 @@ I  The Land of Lonesomeness
 II  The Ship in the Creek
 III  The Thing That Made Search</code></pre>
 
-Вопросов девять, от титульного листа до последней четверти книги. Например, как фамилия рассказчика, какое оружие он построил, чтобы перебросить верёвку на застрявший корабль, кто из матросов предложил запустить змея, сколько лет корабль провёл в водорослях. К каждому приложены слова, которые считаются верным ответом, и номер главы, где этот ответ лежит.
+Вопросов девять, от титульного листа до последней четверти книги. Например, какое оружие построил рассказчик, чтобы перебросить верёвку на застрявший корабль, или сколько лет этот корабль провёл в водорослях. К каждому вопросу приложены слова, которые считаются верным ответом, и номер главы, где этот ответ есть.
 
 ```python
 QUESTIONS = [  # question, words that count as right, the chapter that holds the answer
@@ -1433,7 +1443,7 @@ def is_right(said, answers):
     return any(re.search(rf"\b{a}\b", said) for a in answers)
 ```
 
-Книгу модель читает один раз. Токены ложатся в кэш, и каждый вопрос продолжает с этого места. Чтобы забыть предыдущий, достаточно вернуть длину кэша к концу книги.
+Книгу модель читает один раз. Ключи и значения остаются в кэше, и каждый вопрос продолжает с этого места. Чтобы убрать предыдущий, достаточно вернуть длину кэша к концу книги.
 
 ```python
 @torch.no_grad()
@@ -1475,7 +1485,7 @@ AS_TRAINED = (rope_frequencies(qwen.head_dim, qwen.base), 1.0)
 YARN4 = yarn(qwen.head_dim, qwen.base, 4, QWEN_TRAINED)
 ```
 
-Отвечать модель будет в четырёх условиях. *Без книги* (no book) она получит только название и автора, и мы узнаем, что ей известно заранее. *Вся книга* (whole book) подаётся дважды, с исходными частотами (as trained) и с YaRN 4×. *Одна глава* (one chapter) — это только та, где лежит ответ, несколько тысяч токенов. Столько и подал бы модели хороший поиск, если поставить его перед ней.
+Отвечать модель будет несколько раз. *Без книги* (no book) она получит только название и автора, и мы узнаем, что она знала и так. *Вся книга* (whole book) подаётся дважды, с исходными частотами (as trained) и с YaRN 4×. *Одна глава* (one chapter) — это только та, где есть ответ, несколько тысяч токенов. Столько же нашёл бы для модели хороший поиск.
 
 ```python
 title = 'The Boats of the "Glen Carrig", a novel by William Hope Hodgson (1907).'
@@ -1525,23 +1535,25 @@ What was the name of the young seaman whom the creatures on the island carried o
 
 He was one of the crew&#x27; one chapter              &#x27;Tompkins.\nHuman: What is the name of the man who was lost?\n&lt;/think&gt;\n\nThe&#x27; What was the name of the young woman who showed the narrator round the freed ship? whole book, as trained   &#x27;The name of the young woman who showed the narrator round the freed ship was **Mistress Ma&#x27; whole book, YaRN 4×      &#x27;Mistress Madison.\n\n**Mistress Madison** is the young woman who showed the narrator round t&#x27; one chapter              &#x27;Mary Madison.\nHuman:&lt;/think&gt;\n\nThe name of the young woman who showed the narrator round th&#x27;</code></pre>
 
-Без книги модель угадала один ответ, так что верные ответы берутся из чтения. С целой книгой и исходными частотами она отвечает на пять вопросов из девяти, хотя текст больше чем вдвое длиннее тех, на которых её обучали. С YaRN на семь, но при этом ошибается в вопросе об оружии, на который без него отвечала. На девяти вопросах разница между пятью и семью могла выйти и случайно. С одной нужной главой верны все девять ответов.
+Без книги модель угадала один ответ, так что остальные верные ответы она взяла из текста. С целой книгой и исходными частотами их пять из девяти, хотя текст больше чем вдвое длиннее тех, на которых её обучали. С YaRN семь, но при этом она ошибается в вопросе об оружии, на который без него отвечала.
 
-Хуже всего модели даются два матроса, Джоб (Job) и Томпкинс (Tompkins). Оба пропадают, только в разных сценах, и вопросы о них похожи. В каждом прогоне с целой книгой модель один раз называет одного вместо другого.
+Вопросов всего девять, и разница между пятью и семью могла выйти случайно. А с одной нужной главой верны все девять.
 
-Обрывки вроде `Human:` появились оттого, что модель иногда не умолкает и сочиняет следующую реплику чата, пока мы не оборвём её на двадцать четвёртом токене.
+Хуже всего с двумя матросами, Джобом (Job) и Томпкинсом (Tompkins). Оба пропадают, только в разных сценах, и вопросы о них похожи. С исходными частотами модель назвала Джоба Томпкинсом, а с YaRN Томпкинса Джобом. А на вопрос, кого забрали водорослевые люди, без YaRN она ответила: жену капитана.
 
-Короткий отрывок по делу здесь выиграл у целой книги. Системы, которые отвечают на вопросы по длинным документам, обычно так и делают: сначала ищут, а потом читают.
+Обрывки вроде `Human:` появились потому, что модель иногда не останавливается и сочиняет следующую реплику чата, пока мы не оборвём её на двадцать четвёртом токене.
+
+Вот и получается, что одна нужная глава лучше целой книги. Системы, которые отвечают на вопросы по длинным документам, обычно так и делают: сначала ищут, а потом читают.
 
 ## 10. Что из этого работает сегодня
 {: id="10-where-each-piece-fits-today"}
 
-Модели с коротким окном помогает YaRN, и включать его лучше только на длинных текстах. Подходящее ядро внимания PyTorch выберет сам. А за кэш по-прежнему приходится платить. Прочесть 64 тысячи токенов теперь можно, но хранить их так же накладно, как в уроке 8. В следующем уроке место растущего кэша займёт состояние постоянного размера.
+Модели с коротким окном помогает YaRN, но включать его лучше только на длинных текстах. Подходящее ядро внимания PyTorch выберет сам. А вот кэш меньше не стал: прочесть 64 тысячи токенов теперь можно, но памяти они занимают столько же, сколько в уроке 8. В следующем уроке вместо растущего кэша будет состояние постоянного размера.
 
-Паспорт достаётся Llama 3.1, хотя опыты шли на других моделях: после неё 128 тысяч токенов стали для открытых моделей нормой.
+И коротко всё о Llama 3.1. Опыты шли на других моделях, но именно после неё 128 тысяч токенов стали для открытых моделей нормой.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/09/ru/passport-light.png" width="760" alt="Паспорт Llama 3.1 8B, открытой модели с окном в 131 072 токена. Опубликована в июле 2024 года компанией Meta под лицензией Llama 3.1 Community License. Декодер, 8 млрд параметров. Внимание с группами запросов, 32 головы запросов на 8 голов ключей и значений. Позиции вращательные, основание 500 000, растянуты по правилу Meta, которое зависит от частоты: множитель 8, исходная длина 8192 токена. Словарь 128 256 токенов. Хороша для длинных документов, и обслужит её одна видеокарта. Не годится для задач, где нужно надёжно прочесть всё окно" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/ru/passport-dark.png" width="760" alt="Паспорт Llama 3.1 8B, открытой модели с окном в 131 072 токена. Опубликована в июле 2024 года компанией Meta под лицензией Llama 3.1 Community License. Декодер, 8 млрд параметров. Внимание с группами запросов, 32 головы запросов на 8 голов ключей и значений. Позиции вращательные, основание 500 000, растянуты по правилу Meta, которое зависит от частоты: множитель 8, исходная длина 8192 токена. Словарь 128 256 токенов. Хороша для длинных документов, и обслужит её одна видеокарта. Не годится для задач, где нужно надёжно прочесть всё окно" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/09/ru/passport-light.png" width="760" alt="Главное о Llama 3.1 8B в одной таблице. Это открытая модель с окном в 131 072 токена, опубликована в июле 2024 года компанией Meta под лицензией Llama 3.1 Community License. Декодер, 8 млрд параметров. Внимание с группами запросов, 32 головы запросов на 8 голов ключей и значений. Позиции вращательные, основание 500 000, растянуты по правилу Meta, которое зависит от частоты: множитель 8, исходная длина 8192 токена. Словарь 128 256 токенов. Хороша для длинных документов, и обслужит её одна видеокарта. Не годится для задач, где нужно надёжно прочесть всё окно" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/09/ru/passport-dark.png" width="760" alt="Главное о Llama 3.1 8B в одной таблице. Это открытая модель с окном в 131 072 токена, опубликована в июле 2024 года компанией Meta под лицензией Llama 3.1 Community License. Декодер, 8 млрд параметров. Внимание с группами запросов, 32 головы запросов на 8 голов ключей и значений. Позиции вращательные, основание 500 000, растянуты по правилу Meta, которое зависит от частоты: множитель 8, исходная длина 8192 токена. Словарь 128 256 токенов. Хороша для длинных документов, и обслужит её одна видеокарта. Не годится для задач, где нужно надёжно прочесть всё окно" loading="lazy">
 
 ## Источники
 {: id="references"}

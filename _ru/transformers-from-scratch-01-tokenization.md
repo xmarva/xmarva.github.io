@@ -18,31 +18,31 @@ toc:
 
 <p class="tfs-links"><strong>Трансформеры с нуля до продакшена</strong> · урок 1 из 10 · <a href="/teaching/transformers-from-scratch/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-01-tokenization">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/01_tokenization.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">код на GitHub</a></p>
 
-Был вопрос, на котором чат-боты раз за разом позорились: *сколько букв r в слове strawberry?* Со стороны похоже, что модель не умеет считать.
+Был один вопрос, на котором чат-боты раз за разом ошибались: *сколько букв r в слове strawberry?* Неужели модель не умеет считать до трёх?
 
-Но букв ей никто не показывал. Вот что доходит до GPT-4o, когда вы задаёте этот вопрос по-английски:
+Дело в другом: букв ей никто не показывал. Вот что получает GPT-4o, когда вы задаёте этот вопрос по-английски:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/hero-light.png" width="760" alt="Вопрос о буквах доходит до GPT-4o уже без букв. Восемь токенов, под каждым целый номер, и слово « strawberry» вместе с пробелом впереди уместилось в один токен с номером 101830" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/hero-dark.png" width="760" alt="Вопрос о буквах доходит до GPT-4o уже без букв. Восемь токенов, под каждым целый номер, и слово « strawberry» вместе с пробелом впереди уместилось в один токен с номером 101830" loading="lazy">
 
-Модель получает восемь целых чисел. Каждое из них — номер *токена*, кусочка текста из заранее составленного списка. О буквах внутри кусочка модель узнаёт окольными путями, из тех редких мест в обучающих текстах, где кто-нибудь написал слово по буквам.
+Восемь целых чисел, и всё. Каждое из них — номер *токена*, кусочка текста из заранее составленного списка. Какие буквы внутри кусочка, модель узнаёт только косвенно: из редких мест в обучающих текстах, где кто-нибудь написал слово по буквам.
 
-Текст в числа превращает *токенизатор*. Его строят раньше самой модели, на огромной груде текстов, а потом замораживают. От его списка кусочков зависит, сколько стоит запрос, с какими языками модель поладит и что она сумеет посчитать.
+Текст в числа превращает *токенизатор*. Его строят раньше самой модели, на огромном количестве текстов, и потом уже не меняют. От него зависит, сколько стоит запрос, с какими языками модель хорошо справится и сможет ли она, например, посчитать буквы.
 
-На этом курсе мы соберём *трансформер*, нейросеть того же рода, что работает внутри GPT, и научим его переводить с английского на русский. Начнём с токенизатора, которым он будет читать и писать. Русский для такого урока находка: с ним токенизаторы, выросшие главным образом на английских текстах, обходятся скверно, и хорошо видно почему.
+На этом курсе мы соберём *трансформер*, нейросеть того же рода, что и внутри GPT, и научим его переводить с английского на русский. Начнём с токенизатора, без него трансформер не сможет ни читать, ни писать. Русский здесь очень кстати. Токенизаторы, которые строили в основном на английских текстах, справляются с ним плохо, и хорошо видно почему.
 
 **Что мы сделаем**
 
-1. Посмотрим, как режут текст токенизаторы GPT-2, GPT-4, Llama 3, DeepSeek-V3 и GPT-4o.
-2. Подготовим англо-русский корпус и разделим его на обучающие, валидационные и тестовые данные без утечек.
-3. С нуля напишем BPE (byte-pair encoding, попарное слияние байтов), алгоритм, на котором построены все эти токенизаторы.
+1. Посмотрим, как делят текст токенизаторы GPT-2, GPT-4, Llama 3, DeepSeek-V3 и GPT-4o.
+2. Подготовим англо-русский корпус, то есть набор предложений с переводами, и разделим его на обучающие, валидационные и тестовые данные без утечек.
+3. С нуля напишем BPE (byte-pair encoding, попарное слияние байтов). На этом алгоритме построены все эти токенизаторы.
 4. Обучим токенизатор курса с помощью библиотеки `tokenizers` от Hugging Face и сравним его с токенизатором GPT-4o.
 
-**Что понадобится**: Python и немного pandas. Видеокарта не нужна, ноутбук Jupyter с кодом урока выполняется минут за десять на бесплатной машине Kaggle или Colab.
+**Что понадобится**: Python и немного pandas. Видеокарта не нужна. Ноутбук Jupyter с кодом урока выполняется минут за десять на бесплатной машине Kaggle или Colab.
 
 ## Подготовка {#setup}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -83,7 +83,9 @@ from tokenizers import pre_tokenizers, trainers
 ## 1. Как устроены токенизаторы настоящих моделей
 {: id="1-inside-the-tokenizers-of-real-models"}
 
-На Hugging Face Hub, всеобщем складе моделей и данных, лежит `Xenova/gpt-4o`: токенизатор GPT-4o, переложенный из библиотеки `tiktoken`, где его держит сама OpenAI, в библиотеку `tokenizers`, которой мы будем пользоваться весь курс. Токены выходят те же самые. Скачивается один JSON-файл примерно на 10 МБ, в нём и правила, и словарь. Дадим ему вопрос о клубнике и напечатаем номера токенов:
+Токенизатор GPT-4o можно скачать и посмотреть, что у него внутри. Сама OpenAI держит его в библиотеке `tiktoken`, а на Hugging Face Hub, сайте с моделями и данными, есть его копия `Xenova/gpt-4o` для библиотеки `tokenizers`. Этой библиотекой мы будем пользоваться весь курс, а токены получаются те же самые.
+
+Скачивается один JSON-файл примерно на 10 МБ, в нём и правила, и словарь. Дадим токенизатору вопрос о клубнике и напечатаем номера токенов:
 
 ```python
 gpt4o = Tokenizer.from_pretrained("Xenova/gpt-4o")
@@ -94,9 +96,9 @@ print(gpt4o.encode(question).ids)
 
 <pre class="tfs-printed" markdown="0"><code>[5299, 1991, 428, 885, 553, 306, 101830, 30]</code></pre>
 
-Числа те же, что и на картинке, а `decode` восстанавливает по ним текст.
+Числа те же, что и на картинке. Обратно в текст их превращает `decode`.
 
-Функция ниже раскодирует номера по одному, чтобы стало видно, какой кусочек прячется за каждым. Дадим ей пять написаний одного слова:
+Какой кусочек стоит за каждым номером? Функция ниже раскодирует номера по одному. Дадим ей одно слово, написанное пятью способами:
 
 ```python
 def show_tokens(tokenizer, texts):
@@ -116,19 +118,19 @@ show_tokens(gpt4o, spellings)
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-01.png" alt="Пять написаний слова strawberry, и под каждым токеном GPT-4o его номер" loading="lazy">
 
-Значок `␣` отмечает пробел внутри токена. В середине предложения перед словом стоит пробел, и всё слово умещается в один токен. В самом начале сообщения пробела нет, и слово распадается на три: `st`, `raw` и `berry`. У слова с заглавной буквы свой номер, у множественного числа свой, а набранное одними заглавными рассыпается на четыре куска.
+Значок `␣` — это пробел внутри токена. В середине предложения перед словом стоит пробел, и слово вместе с ним помещается в один токен. В самом начале сообщения пробела нет, и слово делится на три токена: `st`, `raw` и `berry`. У слова с заглавной буквы свой номер, у множественного числа свой. А если набрать всё заглавными, выйдет целых четыре куска.
 
-Ни один номер в этих пяти рядах не повторился, и числа ничем не выдают, что слово всё время одно. Модель догадывается об этом по тому, как токены употребляются. А пробел приклеивают к следующему слову из экономии: на каждом слове выгадывается по токену.
+Ни один номер в этих пяти рядах не повторился. По числам совсем не видно, что слово всё время одно и то же, и модель узнаёт об этом только по тому, как токены употребляют в текстах. А пробел присоединяют к следующему слову ради экономии, иначе на каждое слово уходило бы на токен больше.
 
 ### Одно предложение на двух языках {#the-same-sentence-in-two-languages}
 
-В токенах измеряют цену запроса к API, скорость генерации и длину контекста (сколько текста модель видит сразу). Одинаково ли дорога одна и та же мысль на разных языках? Возьмём английское предложение и его русский перевод:
+Когда вы обращаетесь к модели через API, вы платите за токены. В токенах измеряют и скорость генерации, и длину контекста, то есть сколько текста модель видит сразу. Одинаково ли стоит одна и та же мысль на разных языках? Возьмём английское предложение и его русский перевод:
 
 > The researcher said she was exhausted.
 >
 > Исследовательница сказала, что вымоталась.
 
-Посчитаем в них токены пятью токенизаторами моделей, вышедших с 2019 по 2024 год. (Meta пускает в свои репозитории только после регистрации, поэтому токенизатор Llama 3 мы возьмём из открытой копии Llama 3.2: он у этих версий общий.)
+Посчитаем, сколько в них токенов у пяти моделей, которые вышли с 2019 по 2024 год. (Meta пускает в свои репозитории только после регистрации, поэтому токенизатор Llama 3 мы возьмём из открытой копии Llama 3.2, он у этих версий общий.)
 
 ```python
 LLM_TOKENIZERS = {
@@ -167,7 +169,7 @@ table(example_counts)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">model</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">vocabulary</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Russian</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-2 (2019)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">50,257</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">46</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-4 (2023)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100,263</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">19</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Llama 3 (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128,256</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DeepSeek-V3 (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">128,815</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">14</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">GPT-4o (2024)</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11</td></tr></tbody></table></div>
 
-В столбце `vocabulary` размер словаря, в двух последних число токенов в каждом предложении. Английский на всех графиках курса бирюзовый, а русский малиновый:
+В столбце `vocabulary` размер словаря, то есть сколько всего разных токенов есть у токенизатора. В двух последних число токенов в каждом предложении. Покажем их и на графике. Английский на всех графиках курса бирюзовый, а русский малиновый:
 
 ```python
 def plot_token_counts(counts, title):
@@ -196,25 +198,25 @@ def plot_token_counts(counts, title):
 plot_token_counts(example_counts, "One sentence, two languages, five tokenizers")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-02.png" alt="Русское предложение дороже английского у всех пяти токенизаторов" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-02.png" alt="У всех пяти токенизаторов русское предложение занимает больше токенов, чем английское." loading="lazy">
 
-Пока словари росли с пятидесяти тысяч кусочков до двухсот, места для частых кусочков многих языков прибавлялось, и русское предложение сжалось с 46 токенов до 11. Английское всюду занимает 7, так что разрыв сократился, но не исчез.
+Английскому предложению везде хватает 7 токенов. А русское у GPT-2 занимает 46, у GPT-4o уже 11. Словари за это время выросли с пятидесяти тысяч кусочков до двухсот, и в них поместилось больше частых кусочков из разных языков. Разница сократилась, но никуда не делась.
 
-У этой наценки есть имя, *налог на токены* (token tax). [Петров с соавторами (2023)](https://arxiv.org/abs/2305.15425) подсчитали её для сотен языков. Один и тот же текст может занять на другом языке до 15 раз больше токенов, чем на английском.
+У неё даже есть название, *налог на токены* (token tax). [Петров с соавторами (2023)](https://arxiv.org/abs/2305.15425) посчитали его для сотен языков. Один и тот же текст на другом языке может занять до 15 раз больше токенов, чем на английском. И платить за него придётся во столько же раз больше.
 
-Посмотрим, откуда у GPT-2 берётся 46 токенов. Вот первое русское слово:
+Но откуда у GPT-2 целых 46 токенов? Посмотрим на первое русское слово:
 
 ```python
 show_tokens(llm_tokenizers["GPT-2 (2019)"], ["Исследовательница"])
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-03.png" alt="GPT-2 режет слово «Исследовательница» почти по буквам, а некоторые буквы и пополам" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-03.png" alt="GPT-2 делит слово «Исследовательница» почти по буквам, а некоторые буквы ещё и пополам." loading="lazy">
 
-Каждый значок `�` — обломок буквы, который сам по себе прочесть нельзя. GPT-2 режет на куски *байты*, а русская буква в UTF-8 занимает их два.
+Видите значки `�`? Это половинки букв, сами по себе они не читаются. GPT-2 делит на куски *байты*, а русская буква в кодировке UTF-8 занимает два байта.
 
-Склеивать байты в куски подлиннее токенизатор GPT-2 учился на текстах из интернета, откуда OpenAI намеренно убрала страницы не на английском. Поэтому русские байты редко склеиваются у него во что-нибудь длиннее буквы.
+Какие байты соединять в куски подлиннее, токенизатор GPT-2 узнал по текстам из интернета. Страницы не на английском OpenAI оттуда намеренно убрала. Поэтому русские байты у него редко соединяются во что-нибудь длиннее буквы.
 
-GPT-4o тоже работает с байтами, но среди 200 000 кусочков нашлось место и русским буквам, и слогам, и целым словам. Возьмём слово из нашего предложения и ещё одно:
+GPT-4o тоже работает с байтами, но в её 200 000 кусочков поместились и русские буквы, и слоги, и целые слова. Возьмём слово из нашего предложения и ещё одно:
 
 ```python
 show_tokens(gpt4o, [" вымоталась", " недопонимание"])
@@ -222,21 +224,23 @@ show_tokens(gpt4o, [" вымоталась", " недопонимание"])
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-04.png" alt="У GPT-4o на «вымоталась» уходит три токена, на «недопонимание» пять" loading="lazy">
 
-Во втором слове мы слышим приставку `недо`, основу `понима` и конец `ние`, который делает из глагола существительное. GPT-4o режет слово четыре раза и ни разу не попадает на шов. Токенизатору известны одни частоты, да и те лишь по текстам, на которых его построили.
+Мы бы разделили второе слово на приставку `недо`, основу `понима` и `ние`, которое делает из глагола существительное. У GPT-4o четыре границы, и ни одна не попала куда надо. О частях слова токенизатор ничего не знает. Он знает только, какие куски часто встречались в текстах, на которых его построили.
 
-Для переводчика мы построим свой, на английских и русских предложениях. Путь от текста к числам в нём состоит из четырёх шагов:
+Для переводчика мы построим свой токенизатор, на английских и русских предложениях. Вот как он будет превращать текст в числа:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/pipeline-light.png" width="760" alt="Дорога от текста к числам. Сырой текст нормализуют и разбивают на слова, BPE сливает буквы в кусочки слов, а те превращаются в целые номера, которые и читает модель" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/pipeline-dark.png" width="760" alt="Дорога от текста к числам. Сырой текст нормализуют и разбивают на слова, BPE сливает буквы в кусочки слов, а те превращаются в целые номера, которые и читает модель" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/pipeline-light.png" width="760" alt="Как текст превращается в числа. Сырой текст нормализуют и разбивают на слова, BPE сливает буквы в кусочки слов, а кусочки заменяют целыми номерами, их и получает модель." loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/pipeline-dark.png" width="760" alt="Как текст превращается в числа. Сырой текст нормализуют и разбивают на слова, BPE сливает буквы в кусочки слов, а кусочки заменяют целыми номерами, их и получает модель." loading="lazy">
 
-*Нормализация* приводит текст к единому виду: одинаковые кавычки, одинаковые пробелы. Пять готовых токенизаторов этот шаг пропускают и берут текст как есть, а нам он понадобится. Но сначала раздобудем тексты, на которых токенизатор будет учиться.
+Первым идёт шаг, который называется *нормализация*. Она приводит текст к единому виду: одинаковые кавычки, одинаковые пробелы. Пять готовых токенизаторов её пропускают и берут текст как есть, а нам она понадобится. Но сначала нужны тексты, на которых токенизатор будет учиться.
 
-## 2. Данные и вездесущий Том
+## 2. Данные для обучения и проверки
 {: id="2-the-data"}
 
-По-японски [Tatoeba](https://tatoeba.org) значит «например». Собирать предложения с переводами начала в 2006 году Транг Хо, и с тех пор коллекцию пополняют добровольцы. Предложения там короткие и житейские, маленькому переводчику как раз по силам.
+Предложения возьмём из [Tatoeba](https://tatoeba.org). По-японски это значит «например». Собирать предложения с переводами начала в 2006 году Транг Хо, и с тех пор коллекцию пополняют добровольцы. Предложения там короткие и житейские, маленькому переводчику как раз по силам.
 
-Нам понадобятся два набора. На *обучающих данных* модель учится, это англо-русские пары, подготовленные проектом sentence-transformers. На *тестовых* её потом проверяют. Их мы возьмём из [Tatoeba Translation Challenge](https://arxiv.org/abs/2010.06354) (Tiedemann, 2020), открытого теста, на котором в [четвёртом уроке](/blog/2026/transformers-from-scratch-04-evaluation/) наша модель померится силами с опубликованными переводчиками. Обе загрузки привязаны к точной версии, чтобы числа в ноутбуке не менялись вслед за источниками.
+Нам понадобятся два набора. На *обучающих данных* модель учится, это англо-русские пары, которые подготовил проект sentence-transformers. На *тестовых* её потом проверяют. Их возьмём из открытого теста [Tatoeba Translation Challenge](https://arxiv.org/abs/2010.06354) (Tiedemann, 2020), на нём в [четвёртом уроке](/blog/2026/transformers-from-scratch-04-evaluation/) мы сравним нашу модель с опубликованными переводчиками.
+
+Обе загрузки привязаны к точной версии. Если авторы что-то поменяют, числа в ноутбуке останутся прежними.
 
 ```python
 TRAIN_REVISION = "cec1343ab5a7a8befe99af4a2d0ca847b6c84743"
@@ -251,7 +255,7 @@ train_raw = dataset.to_pandas()
 train_raw = train_raw.rename(columns={"english": "en", "non_english": "ru"})
 ```
 
-Тестовые данные хранятся в обычном текстовом файле, по четыре поля в строке: коды двух языков, английское предложение и его русский перевод. Прочтём его, напечатаем размеры обоих наборов и шесть случайных обучающих пар:
+Тестовые данные лежат в обычном текстовом файле. В каждой строке четыре поля: коды двух языков, английское предложение и его русский перевод. Прочитаем файл, напечатаем размеры обоих наборов и шесть случайных обучающих пар:
 
 ```python
 TEST_URL = (
@@ -279,7 +283,9 @@ test pairs: 36385</code></pre>
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tom says that he knows you.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том говорит, что знает тебя.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Do you want us to help?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хотите, мы поможем?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Mary said that she&#x27;d come.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мэри сказала, что придёт.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Do you think Cookie would be a good name for a dog?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Как ты думаешь, Куки - хорошая кличка для собаки?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">A lot of people think Buenos Aires is located in Brazil.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Многие думают, что Буэнос-Айрес находится в Бразилии.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">What you&#x27;re saying now has nothing to do with the question.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">То, что ты сейчас говоришь, не имеет отношения к вопросу.</td></tr></tbody></table></div>
 
-Прежде чем что-нибудь чистить, данные нужно почитать. У каждого корпуса свои причуды, и самую знаменитую причуду Tatoeba зовут Том. Самые плодовитые авторы, не раздумывая, берут в герои своих примеров его, а в героини Мэри. Том до того намозолил всем глаза, что в 2019 году проект [обсуждал, не запретить ли обоих](https://blog.tatoeba.org/2019/08/should-we-stop-sentences-with-tom-and.html). Решили не запрещать. Посчитаем, в какой доле английских предложений встречается каждый:
+Прежде чем чистить данные, их нужно почитать. В Tatoeba вы сразу заметите Тома. Самые плодовитые авторы пишут свои примеры про него, а если нужна героиня, то про Мэри. Том всем так надоел, что в 2019 году проект [обсуждал, не запретить ли обоих](https://blog.tatoeba.org/2019/08/should-we-stop-sentences-with-tom-and.html). Решили не запрещать.
+
+Посчитаем, в какой доле английских предложений встречается каждый:
 
 ```python
 for name in ["Tom", "Mary"]:
@@ -290,11 +296,11 @@ for name in ["Tom", "Mary"]:
 <pre class="tfs-printed" markdown="0"><code>Tom appears in 22.8% of the English sentences
 Mary appears in 4.5% of the English sentences</code></pre>
 
-По-русски Том склоняется, и нам встретятся *Том*, *Тома*, *Тому*, *Томом* и *о Томе*. Падежи наш переводчик выучит во многом на одном-единственном имени, и предложения о Томе будет переводить куда лучше, чем о ком-нибудь другом.
+По-русски Том ещё и склоняется, так что нам встретятся *Том*, *Тома*, *Тому*, *Томом* и *о Томе*. Падежи наш переводчик выучит во многом на одном этом имени. И предложения о Томе будет переводить куда лучше, чем о ком-нибудь другом.
 
 ### Одна фраза и двадцать пять переводов {#one-sentence-many-translations}
 
-У одного английского предложения часто бывает несколько русских переводов, да и одно русское может переводить несколько английских. Посчитаем, сколько переводов приходится на английское предложение в среднем:
+У одного английского предложения часто бывает несколько русских переводов. И наоборот, одно русское может переводить несколько английских. Посчитаем, сколько переводов приходится на английское предложение в среднем:
 
 ```python
 translations_per_sentence = train_raw.groupby("en").size()
@@ -306,7 +312,7 @@ print("translations per sentence, on average:", round(translations_per_sentence.
 <pre class="tfs-printed" markdown="0"><code>distinct English sentences: 378850
 translations per sentence, on average: 1.43</code></pre>
 
-И взглянем на рекордсмена:
+А вот у какого предложения переводов больше всего:
 
 ```python
 champion = translations_per_sentence.idxmax()
@@ -324,9 +330,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-05.png" alt="Двадцать пять русских переводов фразы «He’s stupid.»" loading="lazy">
 
-Неверных переводов здесь нет, они расходятся в тоне, образности и степени грубости. Запомните эту картинку до четвёртого урока: метрика, которая сверяет ответ модели с единственным образцом, наказывает за совершенно правильные ответы.
+Неверных переводов здесь нет, просто одни грубее, другие образнее. Запомните эту картинку до четвёртого урока. Там будет метрика, которая сверяет ответ модели с одним-единственным образцом и снижает оценку даже совершенно правильным ответам.
 
-Разнобой переводов скажется и раньше, когда мы станем делить данные на части. Но сначала уборка.
+Из-за таких переводов будет непросто и разделить данные на части, но об этом чуть позже. Сначала приведём текст в порядок.
 
 ### Нормализация {#normalization}
 
@@ -345,12 +351,12 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">character</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Unicode name</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">count</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">&quot;</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">17,843</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">«</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">LEFT-POINTING DOUBLE ANGLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,211</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">»</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,210</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">„</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">DOUBLE LOW-9 QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">6</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">“</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">LEFT DOUBLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">83</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">”</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">RIGHT DOUBLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">78</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">&#x27;</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">APOSTROPHE</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">191,728</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">‘</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">LEFT SINGLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">33</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">’</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">RIGHT SINGLE QUOTATION MARK</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">292</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">-</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">HYPHEN-MINUS</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,740</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">–</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">EN DASH</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">383</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">—</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">EM DASH</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">5,224</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">HORIZONTAL ELLIPSIS</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">26</td></tr></tbody></table></div>
 
-Иногда это дело вкуса: кому `«ёлочки»`, кому `"прямые кавычки"`. А иногда разницы вообще не видно. Буква `й` может храниться как один знак, а может как `и`, за которой следует комбинируемая кратка, значок, который шрифт рисует поверх предыдущей буквы.
+Иногда это дело вкуса: кому-то нравятся `«ёлочки»`, кому-то `"прямые кавычки"`. А иногда разницы вообще не видно. Вот буква `й`. Она может храниться как один знак, а может как два: сначала `и`, а за ней комбинируемая кратка, значок, который шрифт рисует поверх предыдущей буквы.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/normalization-light.png" width="760" alt="Две записи одной и той же буквы й. Слева один символ U+0439, справа буква и U+0438 с комбинируемой краткой U+0306; NFKC превращает вторую запись в первую" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/normalization-dark.png" width="760" alt="Две записи одной и той же буквы й. Слева один символ U+0439, справа буква и U+0438 с комбинируемой краткой U+0306; NFKC превращает вторую запись в первую" loading="lazy">
 
-Читатель в обоих случаях видит одну букву, а Python видит две разные строки:
+Мы в обоих случаях видим одну и ту же букву. А Python видит две разные строки:
 
 ```python
 one_code_point = "\u0439"
@@ -365,9 +371,9 @@ print(len(one_code_point), len(two_code_points))
 False
 1 2</code></pre>
 
-Строки не равны, в первой один знак, во второй два. Токенизатор, который об этом не знает, заведёт на одну букву два токена, и модель будет дважды учить одно и то же.
+Строки не равны, в первой один знак, во второй два. Если токенизатор об этом не знает, он заведёт на одну букву два токена, и модель будет дважды учить одно и то же.
 
-На такой случай в Unicode придуманы *нормальные формы*. Одна из них, *NFKC*, собирает букву и её надстрочный знак воедино. Заодно она заменяет обычными подстрочные цифры, неразрывные пробелы и многоточие из одного знака `…`:
+На такой случай в Unicode есть *нормальные формы*, то есть правила, по которым разные записи приводят к одной. Мы возьмём форму *NFKC*. Она соединяет букву и значок над ней в один знак. Заодно она заменяет обычными подстрочные цифры, неразрывные пробелы и многоточие из одного знака `…`:
 
 ```python
 print(unicodedata.normalize("NFKC", two_code_points) == one_code_point)
@@ -380,14 +386,14 @@ print(repr(unicodedata.normalize("NFKC", "two" + nbsp + "words")))
 H2O
 &#x27;two words&#x27;</code></pre>
 
-К NFKC мы добавим четыре решения от себя:
+К NFKC добавим четыре своих правила:
 
-1. Убираем комбинируемые знаки, пережившие NFKC: в некоторых предложениях Tatoeba проставлены ударения (`То́му`), а к правописанию они не относятся.
-2. Все кавычки и апострофы делаем прямыми, а тире всюду длинным, `—`.
+1. Убираем комбинируемые знаки, которые остались после NFKC. В некоторых предложениях Tatoeba проставлены ударения (`То́му`), а на письме их обычно не ставят.
+2. Все кавычки и апострофы делаем прямыми, а все тире длинными, `—`.
 3. Дефис между пробелами считаем тире.
-4. Несколько пробелов подряд сжимаем в один.
+4. Несколько пробелов подряд заменяем одним.
 
-Модель получит эти решения в наследство: чего не станет здесь, того она никогда не сможет ни прочесть, ни написать.
+Тут надо быть осторожнее. Чего не останется после нормализации, того модель никогда не сможет ни прочитать, ни написать. Наша, например, никогда не напишет кавычки-ёлочки.
 
 ```python
 QUOTES = {"«": '"', "»": '"', "„": '"', "“": '"', "”": '"', "‘": "'", "’": "'", "–": "—"}
@@ -408,7 +414,7 @@ def normalize(text):
     return text.strip()
 ```
 
-Прежде чем доверить этой функции миллион предложений, испытаем её на четырёх:
+Функция будет обрабатывать миллион предложений, поэтому сначала испытаем её на четырёх:
 
 ```python
 examples = [
@@ -426,7 +432,7 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">before</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">after</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Он сказал: «Я не знаю».</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Он сказал: &quot;Я не знаю&quot;.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">То́му было нечего пить.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Тому было нечего пить.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Wait a second - what?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Wait a second — what?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">It’s 5 o’clock…</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">It&#x27;s 5 o&#x27;clock...</td></tr></tbody></table></div>
 
-Пропустим через неё обе стороны обоих наборов и посчитаем, сколько обучающих предложений изменилось:
+Работает. Теперь обработаем обе стороны обоих наборов и посчитаем, сколько обучающих предложений изменилось:
 
 ```python
 train = train_raw.copy()
@@ -447,7 +453,7 @@ print("changed:", changed, "of", 2 * len(train), "training sentences")
 
 ### Нужные фильтры и один лишний {#filters-and-one-we-dont-apply}
 
-Пару мы выбрасываем, когда она явно испорчена: на английскую сторону затесалась кириллица, на русской её нет совсем или в предложении больше 40 слов. Последнее в Tatoeba верный знак, что среди предложений заблудился целый абзац. Каждая проверка ниже даёт столбец из `True` и `False`, по значению на пару:
+Пару мы выбрасываем, когда она явно испорчена: в английском предложении есть кириллица или в русском её совсем нет. Предложения длиннее 40 слов тоже не берём: в Tatoeba это верный знак, что вместо предложения туда попал целый абзац. Каждая проверка ниже даёт столбец из `True` и `False`, по одному значению на пару:
 
 ```python
 CYRILLIC = r"[а-яё]"
@@ -470,7 +476,7 @@ print("longer than 40 words:", too_long.sum())
 no Cyrillic on the Russian side: 0
 longer than 40 words: 243</code></pre>
 
-Вот две пары с кириллицей на английской стороне:
+Вот две пары, где в английском предложении нашлась кириллица:
 
 ```python
 table(train[cyrillic_in_english].head(2))
@@ -478,9 +484,9 @@ table(train[cyrillic_in_english].head(2))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You have added a comment, not a translation. To add a translation, click on the &quot;あ→а&quot; icon above the sentence.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Вы добавили комментарий, а не перевод. Чтобы добавить перевод, щёлкните по значку &quot;あ→а&quot; над предложением.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I sent her birthday present bу post.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я послал ей подарок ко дню рождения по почте.</td></tr></tbody></table></div>
 
-Первая просочилась из интерфейса самой Tatoeba: значок `あ→а` кончается кириллической `а`. Вторая прячет опечатку, которой глазами не увидеть. В `bу post` буква `у` русская.
+Первая попала туда из интерфейса самой Tatoeba, и значок `あ→а` в ней кончается кириллической `а`. А во второй опечатка, которую глазами не увидеть. В `bу post` буква `у` русская.
 
-Для модели это разные символы, поэтому испорченные пары мы выбросим, а следом и повторы: после нормализации некоторые пары стали одинаковыми.
+Для модели это разные символы, поэтому испорченные пары мы выбросим. И повторы тоже: после нормализации некоторые пары стали одинаковыми.
 
 ```python
 broken = cyrillic_in_english | no_cyrillic_in_russian | too_long
@@ -493,7 +499,7 @@ print("duplicates removed:", size_before - len(train))
 
 <pre class="tfs-printed" markdown="0"><code>duplicates removed: 66</code></pre>
 
-Готовя данные для перевода, часто отсеивают и пары, где одна сторона втрое длиннее другой. Считается, что предложения там перепутаны. Прежде чем применять чужой рецепт, посмотрим, что он выбросит:
+Когда готовят данные для перевода, часто выбрасывают ещё и пары, где одна сторона втрое длиннее другой. Считается, что предложения там перепутаны. Но сначала посмотрим, что именно мы бы выбросили:
 
 ```python
 length_ratio = train.en.str.len() / train.ru.str.len()
@@ -507,13 +513,13 @@ table(flagged.sample(min(6, len(flagged)), random_state=SEED))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">en</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">ru</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">At ease.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Чувствуйте себя непринуждённо.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">The volume is over there.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Том там.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Is she sleeping?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Спит?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">You took the words right out of my mouth.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">С языка снял.</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Is it too small?</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Мал?</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I&#x27;m the one who&#x27;s right.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Прав я.</td></tr></tbody></table></div>
 
-Большей частью это хорошие переводы, короткие разговорные ответы и идиомы вроде «С языка снял». (В «Том там» речь для разнообразия о книге.) Фильтр придумали для грязных корпусов, выкачанных из интернета, а Tatoeba пишут люди, так что эти пары мы оставим.
+А переводы-то в основном хорошие! Это короткие разговорные ответы и идиомы вроде «С языка снял». (В «Том там» речь для разнообразия о книге.) Такой фильтр придумали для корпусов, которые автоматически собирают из интернета, в них много мусора. Tatoeba пишут люди, так что эти пары мы оставим.
 
-### Подглядывать в тест нельзя {#the-test-set-must-stay-unseen}
+### Убираем из обучения тестовые предложения {#the-test-set-must-stay-unseen}
 
-Тестовые данные Tatoeba нарезали из той же груды предложений, что и наши обучающие. Если тестовое предложение попалось и при обучении, модель может просто вспомнить ответ, и о качестве перевода оценка уже ничего не скажет. Это называется *загрязнением данных*.
+Тестовые предложения взяли из той же Tatoeba, что и наши обучающие. Если тестовое предложение попалось и при обучении, модель может просто вспомнить ответ. Тогда оценка уже ничего не скажет о качестве перевода. Это называется *загрязнением данных*.
 
-Сравнивать строки точь-в-точь мало: `Хватит!` и `хватит.` для нас одно и то же предложение. Поэтому сличать мы будем *отпечатки*. В отпечатке все буквы строчные, нет ни знаков препинания, ни пробелов, а `ё` заменена на `е`, потому что точки над ней ставят когда как.
+Сравнивать строки точь-в-точь мало: `Хватит!` и `хватит.` для нас одно и то же предложение. Поэтому для каждого предложения сделаем *отпечаток* и сравнивать будем отпечатки. В отпечатке все буквы строчные, нет ни знаков препинания, ни пробелов. А ещё `ё` заменена на `е`, потому что точки над ней ставят когда как.
 
 ```python
 def fingerprint(text):
@@ -527,7 +533,7 @@ print(fingerprint("Хватит!"), fingerprint("хватит."), fingerprint("�
 
 <pre class="tfs-printed" markdown="0"><code>хватит хватит тыбезнадежна</code></pre>
 
-Обучающая пара считается утечкой, если отпечаток её английского или русского предложения совпал с отпечатком какого-нибудь тестового. Сравним оба способа, а потом выбросим всё, что нашли отпечатки:
+Обучающую пару считаем утечкой, если отпечаток её английского или русского предложения совпал с отпечатком какого-нибудь тестового. Попробуем сравнить и строки, и отпечатки, а потом выбросим всё, что нашли по отпечаткам:
 
 ```python
 test_en_prints = set(test.en.map(fingerprint))
@@ -552,20 +558,22 @@ print("training pairs left:", len(train))
   fingerprints: 22873
 training pairs left: 518463</code></pre>
 
-Отпечатки поймали на несколько сотен пар больше, чем точное сравнение строк.
+По отпечаткам нашлось на несколько сотен пар больше, чем по точному совпадению строк.
 
 ### Валидация без утечек {#a-validation-split-that-doesnt-leak}
 
-Нужны ещё и *валидационные данные*. Модель на них не учится, по ним выбирают настройки и решают, когда остановить обучение. Обычно для этого откладывают пары наугад, скажем 2 %. У нас так делать нельзя, и на настоящих парах из наших данных видно почему. Каждая линия соединяет предложение с его переводом:
+Нужны ещё и *валидационные данные*. Модель на них не учится, по ним выбирают настройки и решают, когда остановить обучение. Обычно для этого откладывают случайные пары, скажем 2 %. У нас так нельзя, и вот почему. На картинке настоящие пары из наших данных, каждая линия соединяет предложение с его переводом:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/leakage-light.png" width="760" alt="Случайное разделение даёт утечку, а разделение целыми группами нет. Слева пара «Cut it out!» / «Прекрати!» ушла в валидацию, хотя оба её предложения остались и в обучающих парах; справа вся группа целиком оказалась в валидации" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/leakage-dark.png" width="760" alt="Случайное разделение даёт утечку, а разделение целыми группами нет. Слева пара «Cut it out!» / «Прекрати!» ушла в валидацию, хотя оба её предложения остались и в обучающих парах; справа вся группа целиком оказалась в валидации" loading="lazy">
 
-Слева пара `Cut it out!` → `Прекрати!` ушла в валидацию, а оба её предложения остались в обучении, в составе других пар. На проверке модель просто вспомнит нужный ответ.
+Слева пара `Cut it out!` → `Прекрати!` ушла в валидацию. Но оба её предложения остались и в обучении, только в составе других пар. На проверке модель просто вспомнит нужный ответ.
 
-Поэтому делить данные будем группами предложений, которые связаны переводом напрямую или через посредников. Если считать предложения вершинами графа, а пары рёбрами, такие группы называются *связными компонентами*. Искать их удобно с помощью *системы непересекающихся множеств* (union-find), классической структуры данных.
+Поэтому делить данные будем целыми группами. Два предложения попадают в одну группу, если они связаны переводом, напрямую или через другие предложения. Если считать предложения вершинами графа, а пары рёбрами, такие группы называются *связными компонентами*. Искать их удобно с помощью *системы непересекающихся множеств* (union-find), есть такая классическая структура данных.
 
-Поначалу каждое предложение само себе группа. У каждого записан «родитель» из той же группы, и если подниматься от родителя к родителю, придёшь к *корню*, представителю группы. Чтобы узнать, в одной ли группе два предложения, достаточно сравнить их корни. Каждая пара сообщает, что её предложения должны быть вместе, и мы подвешиваем корень одной группы к корню другой.
+Вначале каждое предложение само себе группа. У каждого записан «родитель» из той же группы. Если переходить от родителя к родителю, придёшь к *корню*, он у всей группы один. Поэтому, чтобы узнать, в одной ли группе два предложения, достаточно сравнить их корни.
+
+Предложения из одной пары должны быть вместе. Поэтому для каждой пары берём корни двух групп и записываем один родителем другого.
 
 ```python
 class UnionFind:
@@ -594,12 +602,12 @@ class UnionFind:
             self.parent[root_a] = root_b  # the two groups become one
 ```
 
-За скорость отвечает второй цикл в `find`. Без него цепочка родителей может сильно вытянуться, и каждый поиск будет проходить её из конца в конец. С ним каждый поиск укорачивает дорогу для всех, кто придёт следом:
+Второй цикл в `find` нужен для скорости. Без него цепочка родителей может стать очень длинной, и каждый поиск будет проходить её с начала до конца. А с ним после поиска все предложения, которые в нём встретились, указывают прямо на корень. В следующий раз искать придётся меньше:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/union-find-light.png" width="820" alt="Сжатие путей укорачивает дорогу к корню. Слева поиск find идёт от «Cut it out!» через «Перестань!» и «Прекрати!» к корню «Прекрати это!»; справа, уже после поиска, «Cut it out!» и «Перестань!» указывают прямо на корень" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/union-find-dark.png" width="820" alt="Сжатие путей укорачивает дорогу к корню. Слева поиск find идёт от «Cut it out!» через «Перестань!» и «Прекрати!» к корню «Прекрати это!»; справа, уже после поиска, «Cut it out!» и «Перестань!» указывают прямо на корень" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/union-find-light.png" width="820" alt="После поиска все предложения, которые в нём встретились, указывают прямо на корень. Слева поиск find идёт от «Cut it out!» через «Перестань!» и «Прекрати!» к корню «Прекрати это!»; справа, уже после поиска, «Cut it out!» и «Перестань!» указывают прямо на корень." loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/union-find-dark.png" width="820" alt="После поиска все предложения, которые в нём встретились, указывают прямо на корень. Слева поиск find идёт от «Cut it out!» через «Перестань!» и «Прекрати!» к корню «Прекрати это!»; справа, уже после поиска, «Cut it out!» и «Перестань!» указывают прямо на корень." loading="lazy">
 
-Проверим на восьми парах вокруг `Cut it out!` и одной посторонней. Предложение хранится вместе с языком, `("en", "Stop it.")`, потому что имя или число может встретиться на обеих сторонах.
+Проверим на восьми парах вокруг `Cut it out!` и одной посторонней. Вместе с предложением храним его язык, `("en", "Stop it.")`, потому что имя или число может встретиться на обеих сторонах.
 
 ```python
 example_pairs = [
@@ -627,9 +635,9 @@ table(pd.DataFrame(rows))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">English</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">Russian</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">group (its root)</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Cut it out!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Перестань!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Stop it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Перестань!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Cut it out!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Прекрати!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Stop that!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Прекрати!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Stop it.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Прекрати это!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Stop that!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Прекрати это!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Cut it out!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Enough!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Хватит!</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">I&#x27;m hungry.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я голоден.</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Я голоден.</td></tr></tbody></table></div>
 
-Восемь пар сошлись в одну группу, посторонняя осталась сама по себе. Дерево с рисунка получилось здесь на полпути, после шестой пары, а седьмая подвесила его к `Хватит!`, поэтому в таблице корень уже другой.
+Восемь пар попали в одну группу, посторонняя осталась сама по себе. Корень здесь, правда, другой, чем на рисунке. На рисунке дерево после шестой пары, а седьмая сделала корнем `Хватит!`.
 
-Теперь возьмём все обучающие пары, каждой поставим метку её группы и посчитаем, сколько вышло групп и какая самая большая:
+Теперь возьмём все обучающие пары, каждой поставим метку её группы и посчитаем, сколько получилось групп и какая самая большая:
 
 ```python
 start = time.perf_counter()
@@ -656,7 +664,7 @@ groups: 324245
 groups with more than one pair: 106467
 pairs in the largest group: 84</code></pre>
 
-В трети групп больше одной пары, а в самой большой их 84. Это целое семейство способов велеть человеку прекратить или убираться прочь, вот его часть:
+В трети групп больше одной пары, а в самой большой их 84. Это всевозможные способы велеть человеку прекратить или уйти. Вот часть из них:
 
 ```python
 largest = train[train.group == group_sizes.idxmax()]
@@ -672,7 +680,7 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-07.png" alt="Русские предложения из той же группы" loading="lazy">
 
-Сравним два способа разделения. Функция `leak_rate` считает долю валидационных пар, у которых английское или русское предложение встречается где-нибудь и в обучающих данных:
+Сравним два способа разделить данные. Функция `leak_rate` считает долю валидационных пар, у которых английское или русское предложение встречается где-нибудь и в обучающих данных:
 
 ```python
 def leak_rate(train_part, valid_part):
@@ -682,7 +690,7 @@ def leak_rate(train_part, valid_part):
     return leaked.mean()
 ```
 
-Сначала делим наугад. Каждая пара с вероятностью 2 % отправляется в валидацию.
+Сначала разделим случайно. Каждая пара с вероятностью 2 % попадает в валидацию.
 
 ```python
 VAL_SHARE = 0.02
@@ -695,7 +703,7 @@ print(f"random split: {random_leak:.1%} of validation pairs leak")
 
 <pre class="tfs-printed" markdown="0"><code>random split: 57.2% of validation pairs leak</code></pre>
 
-Больше половины валидации утекло. Теперь выбираем 2 % групп, и в валидацию уходят все их пары до единой.
+Больше половины валидационных пар с утечкой, на такой проверке модель могла бы отвечать по памяти. Теперь выберем 2 % групп и отправим в валидацию все их пары.
 
 ```python
 all_groups = train.group.unique()
@@ -716,15 +724,15 @@ print("train:", len(train), "validation:", len(valid), "test:", len(test))
 <pre class="tfs-printed" markdown="0"><code>split by groups: 0.0% of validation pairs leak
 train: 508093 validation: 10370 test: 36385</code></pre>
 
-Ни одной общей строки, а в валидации набралось чуть больше десяти тысяч пар. Сравнивали мы, правда, сами строки, без отпечатков, так что `Хватит!` и `Хватит.` ещё могли оказаться по разные стороны.
+Ни одной общей строки, а в валидации набралось чуть больше десяти тысяч пар. Правда, сравнивали мы сами строки, без отпечатков. Так что `Хватит!` и `Хватит.` всё ещё могли попасть в разные части.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
 
-Делить данные нужно по тому, что не должно оказаться с обеих сторон сразу. У нас это предложения. Медицинские снимки пришлось бы делить по пациентам, а код по репозиториям.
+Подумайте, что не должно оказаться в обеих частях сразу, и делите данные по этому признаку. У нас это предложения. Медицинские снимки пришлось бы делить по пациентам, а код по репозиториям.
 </div>
 
-Сохраним все три части в файлы. В конце урока мы их опубликуем, чтобы второй урок начался с этих же предложений.
+Сохраним все три части в файлы. В конце урока мы их опубликуем, и второй урок начнётся с этих же предложений.
 
 ```python
 DATA_DIR = WORK_DIR / "data"
@@ -739,12 +747,12 @@ print(sorted(path.name for path in DATA_DIR.iterdir()))
 
 <pre class="tfs-printed" markdown="0"><code>[&#x27;test.parquet&#x27;, &#x27;train.parquet&#x27;, &#x27;validation.parquet&#x27;]</code></pre>
 
-## 3. Чем не угодили слова и буквы
+## 3. Почему не слова и не буквы
 {: id="3-why-not-words-and-why-not-characters"}
 
-Раньше, чем BPE, в голову приходят два решения: по токену на слово или по токену на букву. Пробовали оба, и оба подводят.
+Зачем вообще нужен какой-то BPE? Можно же завести по токену на каждое слово. Или по токену на букву. Пробовали и так, и так, и оба способа подводят.
 
-Словарный токенизатор даёт номер каждому отдельному слову, а новые слова никогда не кончаются. Будем читать обучающие данные и через каждую тысячу слов записывать, сколько среди прочитанных разных:
+Начнём со слов. Каждому нужен свой номер, а новые слова никогда не кончаются. Проверим: будем читать обучающие данные и через каждую тысячу слов записывать, сколько среди прочитанных разных:
 
 ```python
 WORD = re.compile(r"\w+")  # a run of letters or digits
@@ -768,13 +776,13 @@ shuffled = train.sample(frac=1, random_state=SEED)
 growth = {"en": vocabulary_growth(shuffled.en), "ru": vocabulary_growth(shuffled.ru)}
 ```
 
-Чем больше прочитано, тем реже попадаются новые слова, но совсем они не иссякают. Это наблюдение называется *законом Хипса*:
+Чем больше прочитано, тем реже попадаются новые слова, но совсем они не кончаются. Это наблюдение называется *законом Хипса*:
 
 $$V(N) = K N^{\beta}, \qquad 0 < \beta < 1,$$
 
-где $$N$$ — число прочитанных слов, $$V(N)$$ — число разных слов среди них, а $$K$$ и $$\beta$$ свои у каждого языка и текста. Чем больше $$\beta$$, тем быстрее прибывают новые словоформы. При $$\beta = 0{,}5$$ вчетверо больший текст удваивает словарь.
+где $$N$$ — число прочитанных слов, $$V(N)$$ показывает, сколько среди них разных, а $$K$$ и $$\beta$$ свои у каждого языка и текста. Чем больше $$\beta$$, тем быстрее появляются новые словоформы. Например, при $$\beta = 0{,}5$$ в тексте вчетверо длиннее разных слов будет вдвое больше.
 
-В логарифмах закон превращается в прямую с наклоном $$\beta$$, её и проведёт через наши точки функция `np.polyfit`. На графике подсчёты нарисованы сплошной линией, найденный закон пунктиром:
+Если взять логарифмы, закон превращается в прямую с наклоном $$\beta$$. Её проведёт через наши точки функция `np.polyfit`. На графике сплошной линией показано, что мы насчитали, а пунктиром сам закон:
 
 ```python
 fig, ax = plt.subplots()
@@ -794,11 +802,11 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-08.png" alt="Сколько ни читай, русские словоформы всё прибывают, и быстрее английских" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-08.png" alt="Новые русские словоформы не кончаются и появляются быстрее английских." loading="lazy">
 
-Для английского $$\beta$$ вышла 0,43, для русского 0,53, и под конец русский словарь втрое больше английского, хотя самих слов на русской стороне меньше. Виновата морфология. В словах `понимать, понимаю, понимаешь, понимание, недопонимание, понимания, …` словарный токенизатор видит ряд посторонних друг другу строк, а английский во многих из этих случаев обходится одним `understand`.
+Для английского $$\beta$$ вышла 0,43, для русского 0,53. В конце русский словарь втрое больше английского, хотя самих слов на русской стороне меньше. Всё из-за морфологии. Для словарного токенизатора `понимать, понимаю, понимаешь, понимание, недопонимание, понимания, …` — это просто разные строки, никак друг с другом не связанные. А английский во многих из этих случаев обходится одним `understand`.
 
-За быстрым ростом тянется длинный хвост редких слов. Посчитаем, какая доля разных слов встречается во всех обучающих данных один-единственный раз. Лингвисты называют их *hapax legomena*, «сказанное однажды»:
+Многие слова ещё и встречаются очень редко. Посчитаем, какая доля разных слов попалась во всех обучающих данных всего один раз. У лингвистов для таких слов есть название *hapax legomena*, «сказанное однажды»:
 
 ```python
 word_freqs = {}
@@ -818,7 +826,7 @@ for lang in ["en", "ru"]:
 <pre class="tfs-printed" markdown="0"><code>en: 33% of distinct words occur once
 ru: 42% of distinct words occur once</code></pre>
 
-С одного раза модель ничего о слове не узнает. Да и сам словарь где-нибудь придётся оборвать. Оставим 30 000 самых частых обучающих слов: английские поместятся все, а русские нет. И посмотрим, какая доля валидационных слов осталась *вне словаря* (out-of-vocabulary, OOV):
+С одного раза модель ничего о слове не узнает. Да и словарь нельзя увеличивать бесконечно. Оставим 30 000 самых частых обучающих слов: английские поместятся все, а русские нет. И посмотрим, какая доля валидационных слов оказалась *вне словаря* (out-of-vocabulary, OOV):
 
 ```python
 def oov_rate(counts, valid_sentences, size=30_000):
@@ -843,11 +851,11 @@ for lang in ["en", "ru"]:
 <pre class="tfs-printed" markdown="0"><code>en: 0.35% of validation words are unknown
 ru: 3.33% of validation words are unknown</code></pre>
 
-<p class="takeaway" markdown="1">Словарю неизвестны 3,33 % русских слов, почти в десять раз больше, чем английских с их 0,35 %.</p>
+<p class="takeaway" markdown="1">В словаре не нашлось 3,33 % русских слов. Английских всего 0,35 %, почти в десять раз меньше.</p>
 
-Всякое незнакомое слово превращается в одну и ту же заглушку, и ни прочесть его, ни написать модель уже не может. В русском под неё попадают те самые редкие формы, без которых переводчику не обойтись.
+Любое незнакомое слово заменяется одной и той же заглушкой. Ни прочитать его, ни написать модель уже не может. А в русском под замену попадают как раз редкие формы, без которых переводчику не обойтись.
 
-Можно удариться в другую крайность и завести по токену на букву. Незнакомых слов не станет, но последовательности сильно вытянутся:
+Хорошо, тогда по токену на букву. Незнакомых слов не будет, но последовательности станут намного длиннее:
 
 ```python
 for lang in ["en", "ru"]:
@@ -862,36 +870,36 @@ for lang in ["en", "ru"]:
 ru: 31.0 characters, 5.4 words per sentence;
     5.7 times longer in characters</code></pre>
 
-В буквах английское предложение впятеро длиннее, чем в словах, а русское почти вшестеро. Во [втором уроке](/blog/2026/transformers-from-scratch-02-transformer/) мы увидим, что внимание, главный механизм трансформера, сравнивает каждую позицию с каждой. Поэтому его цена растёт как квадрат длины последовательности $$T$$:
+В буквах английское предложение впятеро длиннее, чем в словах, а русское почти вшестеро. Чем это плохо? Главный механизм трансформера, внимание, сравнивает каждую позицию с каждой, мы увидим это во [втором уроке](/blog/2026/transformers-from-scratch-02-transformer/). Поэтому его цена растёт как квадрат длины последовательности $$T$$:
 
 $$\text{цена} \propto T^2 \quad\Rightarrow\quad \frac{\text{цена}_{\text{буквы}}}{\text{цена}_{\text{слова}}} =
 \left(\frac{T_{\text{буквы}}}{T_{\text{слова}}}\right)^2.$$
 
-При наших соотношениях буквенная модель платит за внимание в десятки раз больше словарной, а прежде чем взяться за смысл, ей ещё нужно выучить правописание.
+Получается, что с буквами внимание обходится в десятки раз дороже, чем со словами. А модели, прежде чем взяться за смысл, ещё нужно выучить правописание.
 
-*Подсловная* токенизация предлагает сделку. Частые слова остаются целыми, редкие складываются из частых кусочков, и любую строку можно записать, на худой конец по буквам. Находить такие кусочки чаще всего поручают BPE.
+Можно сделать иначе. Частые слова оставить целыми, а редкие складывать из частых кусочков. Тогда можно записать любую строку, в крайнем случае по буквам. Это называется *подсловной* токенизацией, и кусочки для неё чаще всего находят с помощью BPE.
 
 ## 4. BPE с нуля
 {: id="4-bpe-from-scratch"}
 
-BPE придумал в 1994 году Филип Гейдж, чтобы сжимать файлы. Рецепт короткий: находим самую частую пару соседних байтов, везде заменяем её байтом, который в файле не встречается, и повторяем.
+BPE придумал в 1994 году Филип Гейдж, чтобы сжимать файлы. Находим самую частую пару соседних байтов, везде заменяем её байтом, которого в файле нет, и повторяем. Вот и весь алгоритм.
 
-В 2016 году [Зеннрих, Хэддоу и Бёрч](https://arxiv.org/abs/1508.07909) заметили, что та же процедура, если напустить её на буквы слов, находит кусочки, удачные для перевода. С её помощью построены и все пять токенизаторов из первого раздела.
+В 2016 году [Зеннрих, Хэддоу и Бёрч](https://arxiv.org/abs/1508.07909) проделали то же самое с буквами в словах и получили кусочки, удобные для перевода. Так построены и все пять токенизаторов из первого раздела.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/bpe-loop-light.png" width="560" alt="Четыре шага, по которым кружит обучение BPE. Посчитать пары соседних символов, взять самую частую, слить её везде, добавить новый символ в словарь и повторять, пока словарь не заполнится" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/bpe-loop-dark.png" width="560" alt="Четыре шага, по которым кружит обучение BPE. Посчитать пары соседних символов, взять самую частую, слить её везде, добавить новый символ в словарь и повторять, пока словарь не заполнится" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/bpe-loop-light.png" width="560" alt="Обучение BPE повторяет четыре шага. Посчитать пары соседних символов, взять самую частую, слить её везде, добавить новый символ в словарь и повторять, пока словарь не заполнится." loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/bpe-loop-dark.png" width="560" alt="Обучение BPE повторяет четыре шага. Посчитать пары соседних символов, взять самую частую, слить её везде, добавить новый символ в словарь и повторять, пока словарь не заполнится." loading="lazy">
 
-Начинаем со слов, записанных по буквам, и каждую букву называем *символом*. Дальше раз за разом сливаем самую частую пару соседних символов в один новый и заносим его в словарь.
+Сначала каждое слово записано по буквам, и каждую букву мы называем *символом*. Берём самую частую пару соседних символов, сливаем её в один новый символ и добавляем его в словарь. И так много раз подряд.
 
-Частые слова в конце концов срастаются в один символ, потому что сливать их части было выгодно снова и снова. Редкие так и остаются в кусках, но эти куски годятся и для других слов.
+Частые слова в конце концов становятся одним символом, потому что их части сливали снова и снова. Редкие так и остаются в кусках, но эти куски годятся и для других слов.
 
 ### Предварительное разбиение {#pre-tokenization}
 
-Слияния никогда не переходят границу слова, поэтому сначала текст разбивают на слова и знаки препинания. Пробел остаётся при слове, которое за ним следует, и записывается как `▁`: так принято в токенизаторе SentencePiece ([Кудо и Ричардсон, 2018](https://arxiv.org/abs/1808.06226)).
+Слияния никогда не переходят границу слова, поэтому сначала текст разбивают на слова и знаки препинания. Пробел остаётся при слове, которое стоит за ним, и записывается как `▁`. Так принято в токенизаторе SentencePiece ([Кудо и Ричардсон, 2018](https://arxiv.org/abs/1808.06226)).
 
-Тот же приём мы видели у GPT-4o в `␣strawberry`. Модель по пробелу отличает начало слова от середины, а чтобы раскодировать текст, достаточно склеить всё подряд.
+У GPT-4o мы видели то же самое, `␣strawberry`. По пробелу модель отличает начало слова от середины. Да и раскодировать текст просто, достаточно соединить все токены подряд.
 
-Режет текст *регулярное выражение*, шаблон для поиска в строке. В нём два варианта. Первый, <code markdown="0">&nbsp;?\w+</code>, ловит буквы и цифры с пробелом впереди или без него. Второй, <code markdown="0">&nbsp;?[^\w\s]+</code>, так же ловит знаки препинания. Перед самым первым словом функция `pretokenize` ставит пробел сама, чтобы оно не отличалось от остальных.
+Делит текст *регулярное выражение*, то есть шаблон для поиска в строке. В нём два варианта. Первый, <code markdown="0">&nbsp;?\w+</code>, находит буквы и цифры с пробелом впереди или без него. Второй, <code markdown="0">&nbsp;?[^\w\s]+</code>, так же находит знаки препинания. Перед самым первым словом функция `pretokenize` ставит пробел сама, чтобы оно не отличалось от остальных.
 
 ```python
 PRE_TOKEN = re.compile(r" ?\w+| ?[^\w\s]+")
@@ -911,7 +919,7 @@ print(pretokenize("Let's go — now!"))
 
 ### Считаем пары на игрушечном корпусе {#counting-pairs-on-a-toy-corpus}
 
-Миллион предложений пока подождёт. Возьмём три слова, где всё можно пересчитать на пальцах. Слово хранится как кортеж своих символов, а рядом стоит его частота. Функция `pair_counts` складывает частоты всех соседних пар, и мы напечатаем пять самых частых:
+Миллион предложений пока подождёт. Возьмём три слова, на них всё можно пересчитать вручную. Слово хранится как кортеж своих символов, а рядом записано, сколько раз оно встретилось. Функция `pair_counts` складывает частоты всех соседних пар, и мы напечатаем пять самых частых:
 
 ```python
 toy = {
@@ -938,17 +946,17 @@ pair_counts(toy).most_common(5)
  ((&#x27;и&#x27;, &#x27;м&#x27;), 12),
  ((&#x27;м&#x27;, &#x27;а&#x27;), 12)]</code></pre>
 
-Побеждает `н` + `и`. В слове `понимание` (оно попалось пять раз) эта пара стоит дважды, в слове `недопонимание` (три раза) тоже дважды, а в `понимать` (четыре раза) единожды. Выходит $$2 \cdot 5 + 2 \cdot 3 + 1 \cdot 4 = 20$$.
+Чаще всех встречается `н` + `и`. Слово `понимание` попалось пять раз, и эта пара стоит в нём дважды. В слове `недопонимание` (три раза) тоже дважды, а в `понимать` (четыре раза) один раз. Получается $$2 \cdot 5 + 2 \cdot 3 + 1 \cdot 4 = 20$$.
 
-То же самое в общем виде. Пусть $$f(w)$$ — частота слова $$w$$ в корпусе, а $$n_{ab}(w)$$ — сколько раз в его нынешней записи сразу за символом $$a$$ стоит символ $$b$$. Тогда частота пары равна
+Теперь то же самое в общем виде. Пусть $$f(w)$$ — частота слова $$w$$ в корпусе, а $$n_{ab}(w)$$ показывает, сколько раз в его нынешней записи сразу за символом $$a$$ стоит символ $$b$$. Тогда частота пары равна
 
 $$c(a, b) = \sum_{w} f(w)\, n_{ab}(w),$$
 
-и на каждом шаге сливается пара
+и на каждом шаге мы сливаем самую частую пару
 
 $$(a^*, b^*) = \operatorname*{arg\,max}_{(a, b)} c(a, b).$$
 
-За победителем в нашем списке идут сразу четыре пары с одной и той же частотой, 12. На случай ничьей нужно твёрдое правило, чтобы один и тот же корпус всегда давал один и тот же токенизатор. Годится любое. Мы возьмём пару, которую считает большей Python, а он сравнивает строки по кодам символов Unicode:
+Следом в нашем списке стоят сразу четыре пары с одинаковой частотой, 12. Какую из них сливать? Подойдёт любое правило, лишь бы один и тот же корпус всегда давал один и тот же токенизатор. Мы возьмём пару, которую считает большей Python, а он сравнивает строки по кодам символов Unicode:
 
 ```python
 def most_frequent_pair(counts):
@@ -964,7 +972,7 @@ most_frequent_pair(pair_counts(toy))
 
 <pre class="tfs-printed" markdown="0"><code>(&#x27;н&#x27;, &#x27;и&#x27;)</code></pre>
 
-Чтобы слить пару, проходим слово слева направо и записываем его заново:
+Чтобы слить пару, идём по слову слева направо и записываем его заново:
 
 ```python
 def merge_word(word, pair):
@@ -990,7 +998,7 @@ plt.show()
 
 ### Обучение в лоб {#the-straightforward-trainer}
 
-Обучение повторяет эти шаги по кругу. Сделаем шесть слияний на игрушечном корпусе:
+Дальше всё это просто повторяется. Сделаем шесть слияний на игрушечном корпусе:
 
 ```python
 def train_bpe_simple(words, n_merges):
@@ -1019,9 +1027,9 @@ train_bpe_simple(toy, 6)
  (&#x27;поним&#x27;, &#x27;а&#x27;),
  (&#x27;▁&#x27;, &#x27;понима&#x27;)]</code></pre>
 
-Новые слияния вырастают из прежних. Появилось `ни`, за ним `по`, вместе они дали неожиданное `пони`, и так далее, пока не сложилась вся основа `▁понима`.
+Новые слияния собираются из прежних. Сначала появилось `ни`, потом `по`, а вместе они дали `пони`. Да, внутри слова «понимание» нашёлся пони. Ещё три слияния, и сложилась вся основа `▁понима`.
 
-Теперь возьмём настоящую выборку, посчитаем слова в 40 000 предложений, английских и русских вместе, и сделаем 300 слияний.
+Теперь возьмём настоящие тексты. Посчитаем слова в 40 000 предложений, английских и русских вместе, и сделаем 300 слияний.
 
 ```python
 def word_counts(sentences):
@@ -1064,22 +1072,22 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/01/ru/output-10.png" alt="Первые тридцать слияний на 40 000 предложений" loading="lazy">
 
-Начала слов вроде `▁t`, `▁н`, `▁п` идут вперемешку с частыми слогами обоих языков, а со второго ряда попадаются и целые короткие слова. В третьем уже сложился `▁Том`.
+Начала слов вроде `▁t`, `▁н`, `▁п` стоят здесь вперемешку с частыми слогами обоих языков. Есть и целые короткие слова. А в третьем ряду уже сложился `▁Том`, вот что значит попасть в каждое пятое предложение.
 
-Во втором ряду `▁T` как будто стоит дважды, но одна из этих букв латинская `T`, а другая русская `Т`, с которой начинается `Том`. Выглядят они одинаково, а для программы это разные символы, как и `у` в `bу post`.
+Во втором ряду `▁T` как будто стоит дважды. Но одна из этих букв латинская `T`, а другая русская `Т`, с которой начинается `Том`. Выглядят они одинаково, а для программы это разные символы, как и `у` в `bу post`.
 
-Всё работает верно, но медленно. При каждом слиянии заново пересчитываются все пары во всех словах, и обучение занимает время $$O(M \cdot L)$$, где $$M$$ — число слияний, а $$L$$ — общее число символов во всех разных словах. На полных данных вырастут оба множителя.
+Всё работает верно, но медленно. При каждом слиянии мы заново пересчитываем все пары во всех словах. Обучение занимает время $$O(M \cdot L)$$, где $$M$$ — число слияний, а $$L$$ общее число символов во всех разных словах. На полных данных вырастет и то, и другое.
 
 ### Обучение без лишнего пересчёта {#the-incremental-trainer}
 
-Большая часть этого пересчёта напрасна, потому что одно слияние меняет мало. Вот слово из игрушечного корпуса до и после слияния `н` + `и`:
+Большую часть можно и не пересчитывать, потому что одно слияние меняет мало. Вот слово из игрушечного корпуса до и после слияния `н` + `и`:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/bpe-update-light.png" width="760" alt="Одно слияние задевает в слове всего несколько пар. После слияния н + и в слове ▁понимать, которое встречается 4 раза, пары (о, н), (н, и), (и, м) теряют по 4, новые пары (о, ни), (ни, м) получают по 4, у остальных счёт прежний" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/bpe-update-dark.png" width="760" alt="Одно слияние задевает в слове всего несколько пар. После слияния н + и в слове ▁понимать, которое встречается 4 раза, пары (о, н), (н, и), (и, м) теряют по 4, новые пары (о, ни), (ни, м) получают по 4, у остальных счёт прежний" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/bpe-update-light.png" width="760" alt="Одно слияние меняет в слове всего несколько пар. После слияния н + и в слове ▁понимать, которое встречается 4 раза, пары (о, н), (н, и), (и, м) теряют по 4, новые пары (о, ни), (ни, м) получают по 4, у остальных счёт прежний." loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/bpe-update-dark.png" width="760" alt="Одно слияние меняет в слове всего несколько пар. После слияния н + и в слове ▁понимать, которое встречается 4 раза, пары (о, н), (н, и), (и, м) теряют по 4, новые пары (о, ни), (ни, м) получают по 4, у остальных счёт прежний." loading="lazy">
 
-Меняются только те пары, которых слияние коснулось, и только в тех словах, где есть сливаемая пара. Поэтому будем хранить между шагами две таблицы. `pair_freq` помнит, сколько раз каждая пара встречается в корпусе, а `words_with_pair` — в каких словах она есть.
+Меняются только те пары, которых коснулось слияние, и только в тех словах, где есть сливаемая пара. Поэтому будем хранить между шагами две таблицы. В `pair_freq` записано, сколько раз каждая пара встречается в корпусе, а в `words_with_pair` номера слов, где она есть.
 
-После слияния заходим только в затронутые слова: `remove_pairs` вынимает из таблиц все пары слова, слово переписывается, и `add_pairs` заносит новые.
+После слияния берём только затронутые слова. Функция `remove_pairs` убирает из таблиц все пары слова, потом слово переписывается, и `add_pairs` добавляет новые.
 
 ```python
 def train_bpe(word_freqs, n_merges):
@@ -1120,7 +1128,7 @@ def train_bpe(word_freqs, n_merges):
     return merges, final_spelling
 ```
 
-Быстрый алгоритм хорош, только если считает то же самое. Проверим на тех же словах и с тем же числом слияний:
+Быстрый алгоритм годится, только если считает то же самое. Проверим на тех же словах и с тем же числом слияний:
 
 ```python
 start = time.perf_counter()
@@ -1137,7 +1145,7 @@ print(round(simple_seconds / fast_seconds), "times faster")
 simple: 12.0 s, incremental: 0.46 s
 26 times faster</code></pre>
 
-Слияния совпали до единого, а времени ушло в 26 раз меньше. С такой скоростью можно браться за полные обучающие данные и 8000 слияний. Словарь у двух языков будет общий, и модель потом сможет завести на оба одну таблицу векторов (о ней речь в шестом разделе).
+Слияния совпали все до одного, а времени ушло в 26 раз меньше. С такой скоростью можно взять все обучающие данные и сделать 8000 слияний. Словарь у двух языков будет общий, и модели потом хватит на оба одной таблицы векторов (о ней раздел 6).
 
 ```python
 N_MERGES = 8_000
@@ -1160,13 +1168,13 @@ print("          =", vocabulary_size, "symbols")
 vocabulary: 242 characters + 8000 merges
           = 8242 symbols</code></pre>
 
-В словаре лежат 242 буквы и знака, какие встретились в данных, и по одному новому символу на каждое из 8000 слияний.
+В словаре 242 буквы и знака, которые встретились в данных, и ещё по одному новому символу на каждое из 8000 слияний.
 
 ### Кодирование повторяет слияния по порядку {#encoding-replay-the-merges-in-order}
 
-Чтобы разбить на токены новый текст, считать уже ничего не нужно. В каждом слове находим соседнюю пару, которую при обучении слили раньше всех (номер слияния называют *рангом*), сливаем её и повторяем, пока в слове не останется ни одной пары из таблицы слияний.
+Чтобы разбить на токены новый текст, считать уже ничего не нужно. В каждом слове находим соседнюю пару, которую при обучении слили раньше всех (номер слияния называют *рангом*), и сливаем её. Повторяем, пока в слове не останется ни одной пары из таблицы слияний.
 
-Порядок важен потому, что слияния опираются друг на друга. Кусочек `▁недо` существует только благодаря тому, что раньше были слиты `▁н`, `▁не` и `до`. Проследим за всем словом:
+Порядок важен, потому что одни слияния собраны из других. Кусочек `▁недо` получился только потому, что раньше слили `▁н`, `▁не` и `до`. Проследим за всем словом:
 
 ```python
 ranks = {}
@@ -1201,9 +1209,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-11.png" alt="Как из букв складывается «недопонимание», слияние за слиянием" loading="lazy">
 
-Каждая строка показывает одно слияние, и тёмным выделен только что возникший символ. Последняя строка и есть токены слова.
+В каждой строке одно слияние, и тёмным выделен символ, который только что появился. Последняя строка и есть токены слова.
 
-Если повторять слияния по рангу, должна получиться в точности та запись, к которой пришло обучение. Проверим это на всех словах обучающих данных:
+Если повторять слияния по рангу, должна получиться точно такая же запись, как при обучении. Проверим это на всех словах обучающих данных:
 
 ```python
 mismatches = []
@@ -1217,7 +1225,7 @@ print("encoding reproduces the training segmentation for all", len(segmentation)
 
 <pre class="tfs-printed" markdown="0"><code>encoding reproduces the training segmentation for all 119567 words</code></pre>
 
-Чтобы закодировать предложение, нужны предварительное разбиение и `encode_word`, а чтобы раскодировать, достаточно склеить токены и вернуть пробелы на место `▁`. Прогоним туда и обратно все валидационные данные, убедимся, что по дороге ничего не потерялось, и напечатаем токены нашего предложения:
+Теперь можно кодировать целые предложения. Разбиваем текст на слова и каждое отдаём `encode_word`. А чтобы раскодировать, соединяем токены и возвращаем пробелы на место `▁`. Закодируем и раскодируем все валидационные данные, убедимся, что ничего не потерялось, и напечатаем токены нашего предложения:
 
 ```python
 def encode(text):
@@ -1240,9 +1248,9 @@ print(encode(RU_EXAMPLE))
 
 <pre class="tfs-printed" markdown="0"><code>[&#x27;▁И&#x27;, &#x27;сс&#x27;, &#x27;ледо&#x27;, &#x27;ва&#x27;, &#x27;тель&#x27;, &#x27;ница&#x27;, &#x27;▁сказала&#x27;, &#x27;,&#x27;, &#x27;▁что&#x27;, &#x27;▁вы&#x27;, &#x27;мо&#x27;, &#x27;т&#x27;, &#x27;алась&#x27;, &#x27;.&#x27;]</code></pre>
 
-### До чего BPE дошёл сам {#what-the-merges-learned}
+### Какие части слов нашёл BPE {#what-the-merges-learned}
 
-Никто не рассказывал BPE о приставках и суффиксах. Некоторые он всё-таки нашёл, потому что частая морфема (значимая часть слова) заодно и частая строка:
+О приставках и суффиксах BPE никто не рассказывал. Некоторые он всё-таки нашёл, потому что частая морфема (значимая часть слова) заодно и частая строка:
 
 ```python
 words = [
@@ -1258,23 +1266,23 @@ token_chips(segmented, labels=[word[1:] for word in words], size=11)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/output-12.png" alt="Шесть слов, разрезанных по выученным слияниям" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/output-12.png" alt="Шесть слов, разделённых на токены выученными слияниями." loading="lazy">
 
-Местами кажется, что резал лингвист. Вот приставка `недо`, вот `ница`, которая делает из *исследователя* исследовательницу. А местами не кажется (`st` + `and`).
+Местами кажется, что слова делил лингвист. Вот приставка `недо`, вот `ница`, с которой *исследователь* становится исследовательницей. А местами не кажется (`st` + `and`).
 
 ## 5. Рабочий токенизатор
 {: id="5-the-production-tokenizer"}
 
-Наш токенизатор легко читать, и считает он верно. Но в настоящем сервисе он был бы медленным и хрупким: нормализация лежит в одной функции, разбиение в другой, и ничто не заставит сервер вызвать их точно так же, как при обучении.
+Наш токенизатор легко читать, и считает он верно. Но для настоящего сервиса он слишком медленный. Да и ошибиться с ним легко: нормализация лежит в одной функции, разбиение в другой, и ничто не заставит сервер вызвать их точно так же, как при обучении.
 
-Библиотека [`tokenizers`](https://huggingface.co/docs/tokenizers) от Hugging Face, написанная на Rust, складывает всю цепочку в один объект, который сохраняется одним файлом:
+Библиотека [`tokenizers`](https://huggingface.co/docs/tokenizers) от Hugging Face написана на Rust. Она хранит все эти шаги в одном объекте, который сохраняется одним файлом:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/hf-tokenizer-light.png" width="760" alt="Токенизатор Hugging Face вмещает всю цепочку. Нормализатор, предварительное разбиение и модель BPE кодируют текст, декодер раскодирует; каждая ступень заменяет одну функцию из урока, а всё вместе лежит в файле tokenizer.json" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/hf-tokenizer-dark.png" width="760" alt="Токенизатор Hugging Face вмещает всю цепочку. Нормализатор, предварительное разбиение и модель BPE кодируют текст, декодер раскодирует; каждая ступень заменяет одну функцию из урока, а всё вместе лежит в файле tokenizer.json" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/hf-tokenizer-light.png" width="760" alt="Токенизатор Hugging Face хранит все шаги в одном файле. Нормализатор, предварительное разбиение и модель BPE кодируют текст, декодер раскодирует; каждая часть заменяет одну функцию из урока, а всё вместе лежит в файле tokenizer.json." loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/hf-tokenizer-dark.png" width="760" alt="Токенизатор Hugging Face хранит все шаги в одном файле. Нормализатор, предварительное разбиение и модель BPE кодируют текст, декодер раскодирует; каждая часть заменяет одну функцию из урока, а всё вместе лежит в файле tokenizer.json." loading="lazy">
 
-Пять таких файлов вы уже скачали в первом разделе. Для нас главное, что в такой файл можно положить и нормализацию. Тогда обучение, оценка и работающий сервис не смогут нормализовать текст каждый по-своему.
+Пять таких файлов вы уже скачали в первом разделе. Для нас главное, что в файл можно положить и нормализацию. Тогда и при обучении, и при оценке, и в работающем сервисе текст будет нормализован одинаково.
 
-С нормализатора и начнём. Соберём его из тех же решений, что и `normalize`:
+С неё и начнём. Правила те же, что и в `normalize`:
 
 ```python
 hf_normalizer = normalizers.Sequence(
@@ -1293,7 +1301,7 @@ print(hf_normalizer.normalize_str("Он сказал:   «Я не знаю» - �
 
 <pre class="tfs-printed" markdown="0"><code>Он сказал: &quot;Я не знаю&quot; — и ушёл...</code></pre>
 
-Одного предложения мало, сверим его с `normalize` на всех сырых предложениях, какие у нас есть:
+Одного предложения мало. Сравним нормализатор с `normalize` на всех сырых предложениях, какие у нас есть:
 
 ```python
 raw_sentences = pd.concat([train_raw.en, train_raw.ru, test_raw.en, test_raw.ru])
@@ -1309,7 +1317,7 @@ print("identical normalization on all", len(raw_sentences), "raw sentences")
 
 <pre class="tfs-printed" markdown="0"><code>identical normalization on all 1156102 raw sentences</code></pre>
 
-Затем предварительное разбиение. Слова и знаки препинания разделяет то же регулярное выражение, а `Metaspace` превращает пробелы в `▁`. Сверить с нашей функцией надо и его: у Python и у библиотеки на Rust разные мнения о том, считать ли буквами комбинируемые знаки и подстрочные цифры. К счастью, нормализатор убирает их первым делом.
+Дальше предварительное разбиение. Слова и знаки препинания разделяет то же регулярное выражение, а `Metaspace` превращает пробелы в `▁`. С нашей функцией нужно сравнить и его, потому что Python и библиотека на Rust по-разному решают, считать ли буквами комбинируемые знаки и подстрочные цифры. К счастью, нормализатор убирает их раньше.
 
 ```python
 hf_pre_tokenizer = pre_tokenizers.Sequence(
@@ -1333,11 +1341,11 @@ print("identical pre-tokenization on all", len(normalized_sentences), "sentences
 
 <pre class="tfs-printed" markdown="0"><code>identical pre-tokenization on all 1109696 sentences</code></pre>
 
-Ещё токенизатору нужны четыре служебных токена, они получат номера от 0 до 3. `<pad>` дополняет короткие предложения в батче, то есть в пачке, которую модель обрабатывает за раз. `<unk>` стоит вместо символа, которого при обучении не было. `<bos>` и `<eos>` отмечают начало и конец предложения.
+Ещё токенизатору нужны четыре служебных токена, они получат номера от 0 до 3. Модель обрабатывает предложения пачками, их называют батчами, и короткие предложения в батче приходится дополнять токеном `<pad>`. Токен `<unk>` стоит вместо символа, которого при обучении не было. А `<bos>` и `<eos>` отмечают начало и конец предложения.
 
-Токеном `<unk>` мы платим за то, что начали с символов, тогда как GPT-2 начинает с байтов: эмодзи в нашем словаре нет, а иероглифов нашлось всего два. Для переводчика между двумя языками обмен выгодный, ведь ни одну букву не разрубают пополам.
+GPT-2 начинает с байтов, и токен для незнакомых символов ей не нужен: байтами записывается что угодно. Мы начали с символов, поэтому без `<unk>` не обойтись. Эмодзи в нашем словаре нет, а иероглифов нашлось всего два. Зато ни одна буква у нас не делится пополам, и для переводчика между двумя языками это выгодно.
 
-Обучим токенизатор на 16 000 токенов (откуда взялось это число, расскажет раздел 6) и разрежем им наше предложение:
+Обучим токенизатор на 16 000 токенов (откуда взялось это число, расскажу в разделе 6) и разделим им наше предложение:
 
 ```python
 SPECIAL_TOKENS = ["<pad>", "<unk>", "<bos>", "<eos>"]
@@ -1373,9 +1381,9 @@ print(tokenizer.encode(RU_EXAMPLE).tokens)
 <pre class="tfs-printed" markdown="0"><code>vocabulary of 16000 trained in 19.3 s
 [&#x27;▁И&#x27;, &#x27;сс&#x27;, &#x27;ледо&#x27;, &#x27;ватель&#x27;, &#x27;ница&#x27;, &#x27;▁сказала&#x27;, &#x27;,&#x27;, &#x27;▁что&#x27;, &#x27;▁вы&#x27;, &#x27;мот&#x27;, &#x27;алась&#x27;, &#x27;.&#x27;]</code></pre>
 
-Библиотека на Rust за 19 секунд собрала словарь вдвое больше нашего, да ещё и сама нормализовала и разбила на слова миллион предложений. Нашему коду понадобилось 15 секунд, но слова ему передали уже посчитанными.
+Библиотека на Rust за 19 секунд собрала словарь вдвое больше нашего. Да ещё и сама нормализовала и разбила на слова миллион предложений. Нашему коду понадобилось 15 секунд, но слова ему передали уже посчитанными.
 
-Слияния тоже должны совпасть всюду, где не расходятся правила. А правил разных два: Hugging Face иначе выбирает между одинаково частыми парами и пропускает пары, встретившиеся лишь однажды (`min_frequency=2`). Сличим первую тысячу:
+Слияния должны совпасть везде, где одинаковы правила. А правила немного разные. Hugging Face иначе выбирает между одинаково частыми парами и пропускает пары, которые встретились всего один раз (`min_frequency=2`). Сравним первую тысячу:
 
 ```python
 saved = json.loads(tokenizer.to_str())
@@ -1402,7 +1410,7 @@ the lists first differ at merge 339
 Hugging Face merged (&#x27;р&#x27;, &#x27;ы&#x27;)
 and we merged (&#x27;▁го&#x27;, &#x27;вори&#x27;)</code></pre>
 
-Совпали 998 из 1000. Посчитаем, как часто встречались обе пары в ту минуту, когда программы разошлись впервые:
+Совпали 998 из 1000. Посчитаем, как часто встречались обе пары в тот момент, когда программы впервые выбрали разное:
 
 ```python
 earlier_ranks = {}
@@ -1423,9 +1431,9 @@ print("our pair:", ours, "occurred", counts_then[ours], "times")
 <pre class="tfs-printed" markdown="0"><code>Hugging Face&#x27;s pair: (&#x27;р&#x27;, &#x27;ы&#x27;) occurred 11268 times
 our pair: (&#x27;▁го&#x27;, &#x27;вори&#x27;) occurred 11268 times</code></pre>
 
-Ничья, по 11 268 раз, и каждая программа рассудила её по своему правилу.
+Ничья, по 11 268 раз. Каждая программа выбрала пару по своему правилу.
 
-Последняя проверка. Дадим токенизатору сырой, ненормализованный текст, и после раскодирования должно вернуться нормализованное предложение:
+Последняя проверка. Дадим токенизатору сырой, ненормализованный текст. После раскодирования должно вернуться нормализованное предложение:
 
 ```python
 messy = "  Он сказал:   «Я не  знаю» - и ушёл…"
@@ -1443,22 +1451,22 @@ assert [tokenizer.token_to_id(token) for token in SPECIAL_TOKENS] == [0, 1, 2, 3
 ## 6. Сколько нужно токенов
 {: id="6-how-many-tokens"}
 
-Почему токенов в словаре 16 000, если у GPT-4o их 200 000? Чем больше словарь, тем короче последовательности, но достаётся это не даром. Первым слоем в модели стоит *таблица эмбеддингов*, где каждому токену отведён выученный вектор:
+Почему токенов в словаре 16 000, если у GPT-4o их 200 000? Чем больше словарь, тем короче последовательности. Но и модель становится больше. Первым слоем в ней стоит *таблица эмбеддингов*, где у каждого токена есть свой выученный вектор:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/01/ru/embedding-light.png" width="760" alt="У каждого токена своя строка в таблице эмбеддингов. Номер токена выбирает строку, то есть вектор из d_model выученных чисел; всего в таблице |V| × d_model параметров" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/01/ru/embedding-dark.png" width="760" alt="У каждого токена своя строка в таблице эмбеддингов. Номер токена выбирает строку, то есть вектор из d_model выученных чисел; всего в таблице |V| × d_model параметров" loading="lazy">
 
-Параметрами называют числа, которые модель выучивает. В таблице их столько:
+Параметры — это числа, которые модель выучивает. В таблице их столько:
 
 $$\text{параметры эмбеддингов} = \lvert\mathcal{V}\rvert \cdot d_{\text{model}},$$
 
-где $$\lvert\mathcal{V}\rvert$$ — размер словаря, а $$d_{\text{model}}$$ — длина вектора. Последний слой точно такого же размера, потому что на каждой выходной позиции модель оценивает все токены словаря. (Во втором уроке мы поставим на оба места одну и ту же таблицу.)
+где $$\lvert\mathcal{V}\rvert$$ — размер словаря, а $$d_{\text{model}}$$ длина вектора. Последний слой точно такого же размера, потому что на каждой выходной позиции модель оценивает все токены словаря. (Во втором уроке мы поставим на оба места одну и ту же таблицу.)
 
-Большой словарь плох не только ценой. Редкому токену достаётся мало примеров, и его строка в таблице остаётся недоученной.
+Большой словарь плох не только размером. Редкий токен почти не попадается модели при обучении, и его вектор в таблице остаётся недоученным.
 
-Самого знаменитого из таких недоучек зовут <code markdown="0">&nbsp;SolidGoldMagikarp</code>. Так подписывался один пользователь Reddit, и в текстах, по которым строили токенизатор GPT-2, это имя мелькало так часто, что заслужило собственный токен. А вот в тексты, на которых потом учили модели, оно, судя по всему, почти не попало.
+Самый известный из таких токенов — <code markdown="0">&nbsp;SolidGoldMagikarp</code>. Так подписывался один пользователь Reddit. В текстах, по которым строили токенизатор GPT-2, это имя встречалось так часто, что получило собственный токен. А вот в тексты, на которых потом учили модели, оно, судя по всему, почти не попало.
 
-В 2023 году [Рамблоу и Уоткинс](https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation) обнаружили, что модели GPT-3 с тем же токенизатором не способны даже повторить это слово и вместо него пишут что-нибудь постороннее. В словаре GPT-2 оно есть и сейчас:
+В 2023 году [Рамблоу и Уоткинс](https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation) обнаружили, что модели GPT-3 с тем же токенизатором не могут даже повторить это слово и вместо него пишут что-нибудь постороннее. В словаре GPT-2 оно есть и сейчас:
 
 ```python
 show_tokens(llm_tokenizers["GPT-2 (2019)"], [" SolidGoldMagikarp"])
@@ -1466,7 +1474,7 @@ show_tokens(llm_tokenizers["GPT-2 (2019)"], [" SolidGoldMagikarp"])
 
 <img class="tfs-output" src="/assets/posts/tfs/01/output-13.png" alt="SolidGoldMagikarp в словаре GPT-2 до сих пор один токен" loading="lazy">
 
-Измерим и выигрыш, и цену: сколько токенов в среднем уходит на валидационное предложение при разных размерах словаря и сколько параметров занимает таблица. Длина вектора у нашей модели будет $$d_{\text{model}} = 256$$.
+Какой же размер выбрать? Посмотрим, сколько токенов в среднем уходит на валидационное предложение при разных размерах словаря и сколько параметров занимает таблица. Длина вектора у нашей модели будет $$d_{\text{model}} = 256$$.
 
 ```python
 def tokens_per_sentence(tokenizer, sentences):
@@ -1496,7 +1504,7 @@ table(sweep)
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">vocabulary</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">embedding parameters</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">English tokens</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Russian tokens</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">512,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10.93</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">11.89</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,024,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">9.71</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">10.11</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2,048,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.80</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4,096,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.52</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.97</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8,192,000</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8.27</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">7.43</td></tr></tbody></table></div>
 
-На графике те же средние, пунктир отмечает наш выбор:
+На графике те же средние, пунктиром отмечен наш выбор:
 
 ```python
 fig, ax = plt.subplots()
@@ -1515,17 +1523,17 @@ ax.legend()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-14.png" alt="Чем больше словарь, тем меньше пользы от его роста" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-14.png" alt="Чем больше словарь, тем меньше токенов экономит его удвоение." loading="lazy">
 
-С каждым удвоением словаря токенов экономится всё меньше, а таблица всякий раз вырастает вдвое. Точной границы здесь нет. Шаг с 8000 до 16 000 сберёг 0,44 токена на английском предложении и 0,83 на русском, и на нём я остановилась.
+С каждым удвоением словаря токенов экономится всё меньше, а таблица каждый раз вырастает вдвое. Точной границы здесь нет. Шаг с 8000 до 16 000 сэкономил 0,44 токена на английском предложении и 0,83 на русском, и на нём я остановилась.
 
-<p class="takeaway" markdown="1">Следующий шаг, до 32 000, сберёг бы четверть токена на английском предложении и половину на русском, а параметров в таблице стало бы восемь миллионов вместо четырёх.</p>
+<p class="takeaway" markdown="1">Следующий шаг, до 32 000, сэкономил бы четверть токена на английском предложении и половину на русском. А параметров в таблице стало бы восемь миллионов вместо четырёх.</p>
 
-Модели с миллиардами параметров могут позволить себе 200 000 токенов, потому что рядом со всем остальным даже такая таблица невелика.
+Модели с миллиардами параметров могут позволить себе 200 000 токенов: по сравнению со всем остальным даже такая таблица невелика.
 
 ### И снова налог на токены {#the-token-tax-revisited}
 
-Поставим наш токенизатор рядом с пятью из первого раздела и посчитаем токены на всех валидационных данных:
+Сравним наш токенизатор с пятью из первого раздела. Посчитаем токены на всех валидационных данных:
 
 ```python
 contenders = dict(llm_tokenizers)
@@ -1545,13 +1553,13 @@ validation_counts = pd.DataFrame(rows)
 plot_token_counts(validation_counts, "Average tokens per validation sentence")
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-15.png" alt="На русском наш токенизатор тратит меньше всех, на английском чуть больше остальных" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-15.png" alt="На русском наш токенизатор тратит меньше всех токенов, на английском чуть больше остальных." loading="lazy">
 
-<p class="takeaway" markdown="1">На русском нашему токенизатору нужно меньше токенов, чем любому другому на графике: в среднем 7,97 на предложение против 9,62 у GPT-4o, хотя словарь у него меньше в двенадцать раз.</p>
+<p class="takeaway" markdown="1">На русском нашему токенизатору нужно меньше токенов, чем любому другому на графике: в среднем 7,97 на предложение, а у GPT-4o 9,62. При этом словарь у него меньше в двенадцать раз.</p>
 
-OpenAI мы не перехитрили. Наш токенизатор учился на таких же текстах и только на этих двух языках, а их токенизатор обслуживает ещё код, математику и десятки других языков. На английском мы немного хуже всех остальных: 16 000 токенов приходится делить между двумя языками.
+Мы что, обошли OpenAI? Нет. Наш токенизатор учился на таких же текстах и только на этих двух языках. А их токенизатор должен работать ещё с кодом, математикой и десятками других языков. На английском мы, кстати, немного хуже всех остальных: 16 000 токенов приходится делить между двумя языками.
 
-И напоследок слово из первого раздела. Сверху его режет GPT-4o, снизу мы:
+И напоследок слово из первого раздела. Сверху его делит GPT-4o, снизу мы:
 
 ```python
 gpt4o_ids = gpt4o.encode(" недопонимание").ids
@@ -1562,13 +1570,13 @@ token_chips([gpt4o_pieces, our_pieces], labels=["GPT-4o", "ours"])
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-16.png" alt="Как режут «недопонимание» GPT-4o и наш токенизатор" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/01/ru/output-16.png" alt="Как делят «недопонимание» GPT-4o и наш токенизатор." loading="lazy">
 
-Наш попал на оба шва, после `недо` и перед `ние`, и только основу разрубил надвое. О грамматике он знает не больше, чем GPT-4o, просто половина предложений, на которых он учился, русские.
+Наш попал на обе границы, после `недо` и перед `ние`, и только основу разделил надвое. О грамматике он знает не больше, чем GPT-4o. Просто половина предложений, на которых он учился, русские.
 
 ### Сохраняем и публикуем {#save-and-publish}
 
-Весь токенизатор помещается в одном JSON-файле. Если сохранить его и загрузить обратно, токены должны получиться те же:
+Весь токенизатор помещается в одном JSON-файле. Сохраним его, загрузим обратно и проверим, что токены получаются те же:
 
 ```python
 TOKENIZER_PATH = WORK_DIR / "tokenizer.json"
@@ -1578,9 +1586,9 @@ reloaded = Tokenizer.from_file(str(TOKENIZER_PATH))
 assert reloaded.encode(RU_EXAMPLE).ids == tokenizer.encode(RU_EXAMPLE).ids
 ```
 
-Следующие уроки скачивают токенизатор и все три части данных с Hugging Face Hub, поэтому начать можно с любого. Чтобы опубликовать свои, запишите в переменную окружения `TFS_HUB_USER` имя пользователя на Hugging Face и добавьте ключ доступа (access token) с правом записи как секрет `HF_TOKEN`. В Kaggle для этого есть меню *Add-ons → Secrets*, в Colab значок ключа на боковой панели.
+Следующие уроки скачивают токенизатор и все три части данных с Hugging Face Hub, поэтому начать можно с любого. Хотите опубликовать свои? Запишите в переменную окружения `TFS_HUB_USER` имя пользователя на Hugging Face и добавьте ключ доступа (access token) с правом записи как секрет `HF_TOKEN`. В Kaggle для этого есть меню *Add-ons → Secrets*, в Colab значок ключа на боковой панели.
 
-И данным, и токенизатору полагается карточка: что это, откуда взято и как сделано.
+И данным, и токенизатору нужна карточка: что это, откуда взято и как сделано.
 
 ```python
 DATASET_CARD = f"""---
@@ -1641,7 +1649,7 @@ Trained on sentences from [Tatoeba](https://tatoeba.org), CC BY 2.0 FR.
 """
 ````
 
-Осталось всё это загрузить. Без имени и ключа код только напомнит, откуда возьмёт данные второй урок:
+Осталось всё это загрузить. Если имени и ключа нет, код просто напомнит, откуда возьмёт данные второй урок:
 
 ```python
 HUB_USER = os.environ.get("TFS_HUB_USER")
@@ -1689,7 +1697,7 @@ else:
 <pre class="tfs-printed" markdown="0"><code>not publishing; lesson 2 downloads the course&#x27;s copies:
 xmarva/tfs-tatoeba-en-ru and xmarva/tfs-bpe-en-ru-16k</code></pre>
 
-Во втором уроке мы построим модель, которая будет эти токены читать.
+Во втором уроке построим модель, которая будет эти токены читать.
 
 ## Источники {#references}
 
