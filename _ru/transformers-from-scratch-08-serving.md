@@ -18,35 +18,39 @@ toc:
 
 <p class="tfs-links"><strong>Трансформеры с нуля до продакшена</strong> · урок 8 из 10 · <a href="/teaching/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/transformers-from-scratch-08-serving-under-load">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/08_serving.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/transformers-from-scratch">код на GitHub</a></p>
 
-Превратите модель в сервис, и судить о ней станут по секундомеру. В ноябре 2006 года Грег Линден, который когда-то построил систему рекомендаций Amazon, выступал в Стэнфорде. На одном из его слайдов стояло «+100 мс → −1 % продаж @ Amazon», а рядом «+500 мс → −20 % трафика @ Google»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Linden, G. (2006). Make Data Useful, a talk at Stanford. The slide with Amazon&#x27;s 100 ms and Google&#x27;s 500 ms.">1</a>]</sup>.
+Когда модель становится сервисом, первым делом все замечают, быстро ли она отвечает. В ноябре 2006 года Грег Линден, который когда-то построил систему рекомендаций Amazon, выступал в Стэнфорде. На одном из его слайдов было написано «+100 мс → −1 % продаж @ Amazon», а рядом «+500 мс → −20 % трафика @ Google»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Linden, G. (2006). Make Data Useful, a talk at Stanford. The slide with Amazon&#x27;s 100 ms and Google&#x27;s 500 ms.">1</a>]</sup>.
 
-С тех пор эти две строчки цитируют без устали, а оговорку к ним чаще всего опускают: в опыте Google на странице показывали ещё и тридцать результатов вместо десяти. Через три года Google поставил чистый опыт, и добавочные 100–400 мс обошлись поиску в 0,2–0,6 % запросов<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Brutlag, J. (2009). Speed Matters for Google Web Search. Google.">2</a>]</sup>. До легенды далеко, но эффект есть.
+Эти две строчки цитируют до сих пор, а оговорку к ним чаще всего пропускают. В опыте Google на странице показывали ещё и тридцать результатов вместо десяти. Вот и гадай, из-за чего ушли люди.
 
-А ещё сервис спрашивают сразу многие. Запрос, который в одиночку выполняется быстро, может застрять в очереди за чужими, и пользователю всё равно, считают его ответ или ещё только собираются.
+Через три года Google поставил чистый опыт, и добавочные 100–400 мс обошлись поиску в 0,2–0,6 % запросов<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Brutlag, J. (2009). Speed Matters for Google Web Search. Google.">2</a>]</sup>. Не двадцать процентов, конечно, но эффект есть.
 
-Даже редкая медлительность обходится дорого. Дин и Баррозу в статье о том, как обслуживает запросы Google, приводят такой расчёт. Пусть для ответа пользователю нужны сто серверов и каждый из них медлит один раз из ста. Тогда ждать медленного придётся 63 % пользователей<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Dean, J., Barroso, L. A. (2013). The Tail at Scale. Communications of the ACM 56(2).">3</a>]</sup>. Поэтому одного среднего нам мало, следить мы будем и за самыми медленными запросами.
+А ещё к сервису обращаются сразу многие. Запрос, который в одиночку выполняется быстро, может долго простоять в очереди за чужими. Пользователю всё равно, считают его ответ или ещё не начали.
+
+Даже если медленно отвечает один запрос из ста, страдают от этого очень многие. Дин и Баррозу в статье о том, как обслуживает запросы Google, приводят такой расчёт. Пусть для ответа пользователю нужны сто серверов и каждый из них медлит один раз из ста. Тогда ждать придётся 63 % пользователей<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Dean, J., Barroso, L. A. (2013). The Tail at Scale. Communications of the ACM 56(2).">3</a>]</sup>. Поэтому одного среднего нам мало, следить мы будем и за самыми медленными запросами.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/hero-light.png" width="760" alt="Чем больше серверов должен дождаться запрос, тем чаще он медленный. При одном сервере медленных запросов 1 %, при десяти около 10 %, при ста 63 %" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/hero-dark.png" width="760" alt="Чем больше серверов должен дождаться запрос, тем чаще он медленный. При одном сервере медленных запросов 1 %, при десяти около 10 %, при ста 63 %" loading="lazy">
 
-Поставим perevod за HTTP API, чтобы любая программа могла прислать ему по сети английский текст и получить русский, и измерим его под нагрузкой. По дороге модель научится переводить пачки предложений в несколько раз быстрее, а квантование, на которое обычно надеются, ей не поможет. Задержкой же, когда запросов станет много, будет распоряжаться очередь.
+Мы сделаем для perevod HTTP API: любая программа сможет прислать ему по сети английский текст и получить русский. И измерим, что с ним будет под нагрузкой.
+
+По дороге научим модель переводить пачки предложений в несколько раз быстрее. Попробуем и квантование, на которое обычно надеются, но нам оно не поможет. А когда запросов станет много, задержка будет зависеть в основном от очереди.
 
 **Что мы сделаем**
 
-1. Засечём время у настоящего переводчика и у нашего и выясним, на что оно уходит.
-2. Перенесём KV-кэш из пятого урока в лучевой поиск perevod и убедимся, что ни один перевод от этого не изменился.
-3. Попробуем квантование до int8, увидим по измерениям, что этой модели оно не помогает, и поймём почему.
-4. Построим сервис на FastAPI, нагрузим его так, как нагружают пользователи, и сравним кривые с теорией очередей.
+1. Измерим, как быстро переводят готовый переводчик и наш, и разберёмся, на что уходит время.
+2. Добавим в лучевой поиск perevod KV-кэш из пятого урока и проверим, что ни один перевод от этого не изменился.
+3. Попробуем квантование до int8 и поймём, почему этой модели оно не помогает.
+4. Построим сервис на FastAPI, нагрузим его так, как нагружают настоящие пользователи, и сравним кривые с теорией очередей.
 5. Научим сервер переводить ожидающие запросы одной пачкой (динамический батчинг), добавим страницу на Gradio и выпустим perevod 0.2.0.
 
-**Что понадобится**: обычный процессор, как и на седьмом уроке. Ноутбук скачивает opus-mt (300 МБ) для сравнения и модель седьмого урока (40 МБ), а работает примерно четверть часа. Больше половины этого срока занимают нагрузочные испытания: они идут в реальном времени, и поторопить их нельзя.
+**Что понадобится**: обычный процессор, как и на седьмом уроке. Ноутбук скачает opus-mt (300 МБ) для сравнения и модель седьмого урока (40 МБ), а работать будет примерно четверть часа. Больше половины этого времени займут нагрузочные испытания. Ускорить их нельзя, они идут в реальном времени.
 
-На своём компьютере сервис можно вдобавок открыть в браузере, а в Kaggle и Colab ноутбук обращается к нему из Python.
+На своём компьютере сервис можно ещё и открыть в браузере, а в Kaggle и Colab ноутбук обращается к нему из Python.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и таблицы. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и таблицы. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -98,7 +102,7 @@ threads PyTorch uses: 2</code></pre>
 ## 1. Сколько длится перевод
 {: id="1-how-long-a-translation-takes"}
 
-Начнём с настоящего переводчика на этой же машине. Модель opus-mt-en-ru, с которой мы сравниваем себя с четвёртого урока, — трансформер Marian с шестью слоями в энкодере и шестью в декодере, обученный на миллионах пар предложений. Переводить она будет по одному предложению, как пришлось бы сервису, к которому запросы приходят поодиночке, лучевым поиском с четырьмя гипотезами:
+Начнём с готового переводчика на этой же машине. С моделью opus-mt-en-ru мы сравниваем себя с четвёртого урока. Это трансформер Marian, шесть слоёв в энкодере и шесть в декодере, обученный на миллионах пар предложений. Переводить он будет по одному предложению, как пришлось бы сервису, к которому запросы приходят поодиночке. Лучевой поиск возьмём с четырьмя гипотезами:
 
 ```python
 from transformers import MarianMTModel, MarianTokenizer
@@ -138,7 +142,7 @@ print(f"opus-mt: {n_opus / 1e6:.0f}M parameters, "
 
 <pre class="tfs-printed" markdown="0"><code>opus-mt: 77M parameters, median 264 ms per sentence</code></pre>
 
-Теперь perevod, пакет седьмого урока. Его исходники лежат в репозитории курса, и мы возьмём оттуда наш прошлый выпуск, по его тегу. Хватит одной папки `perevod/`: копия выйдет небольшой, а работать мы весь урок будем только в ней.
+Теперь perevod, пакет седьмого урока. Его исходники лежат в репозитории курса, и мы возьмём оттуда прошлый выпуск, по его тегу. Хватит одной папки `perevod/`. Копия получится небольшая, и весь урок мы будем работать только в ней.
 
 ```python
 REPO = WORK_DIR / "course"
@@ -175,14 +179,14 @@ print(f"perevod {perevod.__version__}: {n_ours / 1e6:.1f}M parameters, "
   Building wheel for perevod (pyproject.toml) ... done
 perevod 0.1.0: 9.6M parameters, median 73 ms</code></pre>
 
-Наша модель в восемь раз меньше, но быстрее только в три с половиной раза. Одна из причин в том, что `generate` у opus-mt хранит KV-кэш, приём из пятого урока, а у perevod 0.1.0 кэша нет.
+Наша модель в восемь раз меньше, а быстрее только в три с половиной раза. Отчасти потому, что `generate` у opus-mt хранит KV-кэш, как мы делали на пятом уроке, а у perevod 0.1.0 кэша нет.
 
-Меньше десятой доли секунды на предложение. Но время перевода зависит от его длины, а запросы не станут дожидаться друг друга: новый приходит, когда прежний ещё считается.
+Меньше десятой доли секунды на предложение. Можно было бы и успокоиться, но длинные предложения переводятся дольше, а запросы не станут дожидаться друг друга. Новый придёт, когда прежний ещё считается.
 
 ## 2. На что уходит время
 {: id="2-where-a-translation-spends-its-time"}
 
-Перевод складывается из двух очень разных вычислений. Энкодер читает английское предложение один раз, все позиции параллельно. Декодер пишет по-русски по одному токену, и каждый токен стоит ещё одного прохода через декодер. Засечём время обоих на одном длинном предложении:
+Перевод состоит из двух очень разных вычислений. Энкодер читает английское предложение один раз, все позиции параллельно. Декодер пишет по-русски по одному токену, и ради каждого токена его приходится запускать ещё раз. Измерим время обоих на одном длинном предложении:
 
 ```python
 from perevod import decoding
@@ -211,30 +215,32 @@ print(f"decoder step 1: {plain_steps[0]:.1f} ms, step 100: {plain_steps[99]:.1f}
 <pre class="tfs-printed" markdown="0"><code>encoder: 6.6 ms for 39 tokens
 decoder step 1: 5.4 ms, step 100: 16.5 ms</code></pre>
 
-Все 39 английских токенов энкодер прочитывает примерно за то же время, за какое декодер делает один шаг. А шагов у декодера столько, сколько в переводе русских токенов, так что основное время уходит на него. И чем длиннее становится перевод, тем медленнее каждый новый шаг.
+Энкодер прочитал все 39 английских токенов примерно за то же время, за какое декодер делает один шаг. А шагов у декодера столько, сколько в переводе русских токенов, поэтому основное время уходит на него. И чем длиннее становится перевод, тем медленнее каждый новый шаг.
 
-Декодер каждый раз получает всё, что уже написано, и ради оценок одного следующего токена заново обсчитывает все предыдущие позиции. На шаге $$t$$ это $$t$$ позиций, а на весь перевод из $$T$$ токенов
+Почему медленнее? Декодер каждый раз получает всё, что уже написано, и ради оценок одного следующего токена заново считает все предыдущие позиции. На шаге $$t$$ это $$t$$ позиций, а на весь перевод из $$T$$ токенов
 
 $$1 + 2 + \dots + T = \frac{T(T+1)}{2}.$$
 
-Перевод вдвое длиннее требует вчетверо больше позиций. На часах разница скромнее: сотый шаг длится лишь втрое дольше первого, потому что одна короткая последовательность оставляет процессор почти без дела и главную долю времени съедают постоянные расходы на каждый вызов. Но лучевой поиск ведёт сразу четыре гипотезы, четыре варианта перевода, на каждое предложение батча, и там время зависит прежде всего от числа позиций.
+Перевод вдвое длиннее требует вчетверо больше позиций. По часам разница меньше: сотый шаг длится лишь втрое дольше первого. Одна короткая последовательность процессор почти не загружает, и больше всего времени уходит на постоянные расходы при каждом вызове.
 
-На пятом уроке мы избавили жадное декодирование от этих повторов с помощью **KV-кэша**. Седьмой урок перенёс в пакет самое простое декодирование, без кэша, а у лучевого поиска, которым пакет переводит по умолчанию, его никогда и не было.
+Но лучевой поиск ведёт для каждого предложения в батче сразу четыре гипотезы, четыре варианта перевода. Там время зависит прежде всего от числа позиций.
 
-## 3. KV-кэш переезжает в пакет
+На пятом уроке мы избавили жадное декодирование от этих повторов с помощью **KV-кэша**. А в пакет на седьмом уроке попало самое простое декодирование, без кэша. У лучевого поиска, которым пакет переводит по умолчанию, кэша вообще никогда не было.
+
+## 3. Добавляем в пакет KV-кэш
 {: id="3-the-kv-cache-in-the-package"}
 
-На шаге $$t$$ новому токену, чтобы посчитать внимание, нужны ключи и значения всех предыдущих позиций. Однажды посчитанные, они больше не меняются, поэтому мы храним их для каждого слоя и считаем только ключ и значение нового токена. Ключи и значения перекрёстного внимания зависят от одного лишь исходного предложения, их достаточно посчитать один раз.
+На шаге $$t$$ новому токену для внимания нужны ключи и значения всех предыдущих позиций. Они уже посчитаны и больше не изменятся. Поэтому мы сохраним их для каждого слоя, а считать будем только ключ и значение нового токена. С перекрёстным вниманием ещё проще: его ключи и значения зависят только от исходного предложения, их достаточно посчитать один раз.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/kv-step-light.png" width="760" alt="Пятый шаг декодирования без кэша и с кэшем. Без кэша декодер обсчитывает все пять токенов. С кэшем он обсчитывает один пятый, дописывает его ключ и значение в кэш и смотрит на все пять" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/kv-step-dark.png" width="760" alt="Пятый шаг декодирования без кэша и с кэшем. Без кэша декодер обсчитывает все пять токенов. С кэшем он обсчитывает один пятый, дописывает его ключ и значение в кэш и смотрит на все пять" loading="lazy">
 
-Лучевой поиск добавляет трудность, которой на пятом уроке не было. После каждого шага уцелевших отбирают заново, и у одной гипотезы могут остаться две наследницы, а у другой ни одной. Каждый уцелевший луч продолжает историю своего родителя, значит, и в кэше ему положена родительская строка:
+У лучевого поиска есть трудность, которой на пятом уроке не было. После каждого шага он отбирает лучшие продолжения, и бывает, что два из них продолжают одну и ту же гипотезу, а какую-то не продолжает ни одно. Поэтому кэш приходится переставлять. Каждая новая гипотеза должна получить в нём строку той, которую она продолжает:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/beam-reorder-light.png" width="760" alt="После каждого шага кэш следует за уцелевшими гипотезами. В поиске с тремя лучами три лучших продолжения выросли из строк 0, 0 и 2, а гипотеза из строки 1 выбыла. Кэш собирают заново по индексу [0, 0, 2]" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/beam-reorder-dark.png" width="760" alt="После каждого шага кэш следует за уцелевшими гипотезами. В поиске с тремя лучами три лучших продолжения выросли из строк 0, 0 и 2, а гипотеза из строки 1 выбыла. Кэш собирают заново по индексу [0, 0, 2]" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/beam-reorder-light.png" width="760" alt="После каждого шага строки кэша переставляются вслед за гипотезами, которые остались в поиске. В поиске с тремя лучами три лучших продолжения получились из строк 0, 0 и 2, а гипотеза из строки 1 выбыла. Кэш собирают заново по индексу [0, 0, 2]" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/beam-reorder-dark.png" width="760" alt="После каждого шага строки кэша переставляются вслед за гипотезами, которые остались в поиске. В поиске с тремя лучами три лучших продолжения получились из строк 0, 0 и 2, а гипотеза из строки 1 выбыла. Кэш собирают заново по индексу [0, 0, 2]" loading="lazy">
 
-Вот новый `decoding.py` пакета perevod. Вспомогательные функции в начале файла остались от седьмого урока:
+Вот новый `decoding.py` пакета perevod. Вспомогательные функции в начале файла остались с седьмого урока:
 
 ```python
 %%writefile perevod/src/perevod/decoding.py
@@ -278,9 +284,9 @@ def length_penalty(length, alpha=0.6):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/src/perevod/decoding.py</code></pre>
 
-Функция `attend` выполняет один подслой внимания для последнего токена. Работает она с модулями `Attention` самой модели, так что веса прежние, новый только порядок действий.
+Функция `attend` выполняет один подслой внимания для последнего токена. Она пользуется модулями `Attention` самой модели, так что веса те же, изменился только порядок действий.
 
-В самовнимании она дописывает ключ и значение этого токена в кэш. Каузальная маска не нужна: считается один новый токен, а в кэше лежат только те, что были до него. Для перекрёстного внимания кэш считают один раз и помечают словом `"fixed"`, чтобы к нему ничего не дописывали:
+В самовнимании она дописывает ключ и значение этого токена в кэш. Каузальная маска не нужна: мы считаем один новый токен, а в кэше лежат только те, что были до него. Для перекрёстного внимания кэш считается один раз. Мы помечаем его словом `"fixed"`, чтобы к нему ничего не дописывали:
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -307,7 +313,7 @@ def attend(attention, x, cache, mask, angles):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-Функция `decode_step` прогоняет декодер из `model.py` для одного токена. Вычисления модели записаны здесь второй раз, и если изменится `model.py`, придётся менять и эту функцию. Забудете, и два декодера разойдутся, но тогда упадёт эталонный тест седьмого урока.
+Функция `decode_step` прогоняет один токен через декодер из `model.py`. Вычисления модели записаны здесь второй раз, и если изменится `model.py`, придётся менять и эту функцию. А если забудете? Два декодера начнут считать по-разному, и упадёт эталонный тест седьмого урока.
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -339,7 +345,7 @@ def decode_step(model, token, memory_mask, caches, position):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-Функция `reorder` переставляет сохранённые ключи и значения вслед за гипотезами, как на картинке выше. Исходного текста это тоже касается, иначе он отстал бы от своего предложения.
+Функция `reorder` переставляет сохранённые ключи и значения вслед за гипотезами, как на картинке выше. Ключи и значения исходного предложения она переставляет тоже, иначе гипотеза переводила бы чужое.
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -402,7 +408,7 @@ def greedy(model, tokenizer, sentences, max_tokens=128, batch_size=256):
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-Лучевой поиск шаг в шаг повторяет третий урок, а перемен в нём две: гипотеза помнит свою строку в кэше, и перед каждым шагом строки кэша переставляются.
+Лучевой поиск почти такой же, как на третьем уроке. Только теперь гипотеза помнит свою строку в кэше, и перед каждым шагом эти строки переставляются.
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -433,7 +439,7 @@ def beam_search(model, tokenizer, sentences, beam_size=4, alpha=0.6, max_tokens=
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-После первого шага единственная строка предложения в кэше размножается на все гипотезы, а готовые предложения потом уносят свои строки с собой:
+После первого шага единственная строка предложения в кэше копируется для всех его гипотез. А когда предложение готово, его строки из кэша пропадают:
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -479,7 +485,7 @@ def beam_search(model, tokenizer, sentences, beam_size=4, alpha=0.6, max_tokens=
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-Под конец каждое предложение получает лучшую из своих гипотез по оценке с поправкой на длину, как на третьем уроке:
+В конце для каждого предложения выбираем лучшую гипотезу по оценке с поправкой на длину, как на третьем уроке:
 
 ```python
 %%writefile -a perevod/src/perevod/decoding.py
@@ -497,7 +503,7 @@ def beam_search(model, tokenizer, sentences, beam_size=4, alpha=0.6, max_tokens=
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/decoding.py</code></pre>
 
-Теперь в файле новый код, а в установленном пакете всё ещё старый, и ненадолго это нам на руку. Старый модуль уже импортирован под именем `decoding`, а новый файл можно загрузить рядом под другим именем.
+В файле теперь новый код, а в установленном пакете всё ещё старый. Нам это и нужно, сможем их сравнить. Старый модуль уже импортирован под именем `decoding`, а новый файл загрузим рядом под другим именем.
 
 ```python
 def load_module(name, path):
@@ -516,7 +522,7 @@ print("new:", new.__file__)
 <pre class="tfs-printed" markdown="0"><code>old: /usr/local/lib/python3.13/dist-packages/perevod/decoding.py
 new: /kaggle/working/tfs/course/perevod/src/perevod/decoding.py</code></pre>
 
-Кэш не вправе изменить ни одного перевода. Проверим это с лучевым поиском на 500 предложениях из тестовых данных и на 30 из новостного набора, знакомого по седьмому уроку. Старый код против нового:
+Кэш не должен изменить ни одного перевода. Проверим это с лучевым поиском на 500 предложениях из тестовых данных и на 30 из новостного набора, который был у нас на седьмом уроке. Старый код против нового:
 
 ```python
 from sacrebleu.utils import get_source_file
@@ -542,11 +548,11 @@ display(table(speed))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">test set</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">sentences</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">without the cache, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">with it, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">faster</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">Tatoeba</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">500</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">22.56</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.54</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">WMT20 news</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">30</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">68.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.77</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">18.16</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">Переводы те же, слово в слово, но батчами до 64 предложений они готовы на Tatoeba в 4,54 раза быстрее, а на новостях в 18,16 раза.</p>
+<p class="takeaway" markdown="1">Переводы те же, слово в слово. Но батчами до 64 предложений Tatoeba переводится в 4,54 раза быстрее, а новости в 18,16 раза.</p>
 
-Так выглядит $$T^2$$ в деле. Предложения в Tatoeba короткие, и пересчитать несколько шагов недорого, а новостное тянется на десятки шагов, и там пересчёт съедает почти всё время.
+Вот что такое $$T^2$$. Предложения в Tatoeba короткие, пересчитать несколько шагов недорого. А новостное предложение — это десятки шагов, и там почти всё время уходило на пересчёт.
 
-Когда предложения идут по одному, выигрыш куда скромнее. Без кэша медиана была 73 мс, а с кэшем сервис из раздела 7 покажет 50 мс (предложения там другие, так что сравнение грубое). Перевод короткий, пересчитывать почти нечего, а постоянные расходы на вызов никуда не делись. На одном длинном предложении из раздела 2 видно, что даёт кэш на каждом шаге:
+Когда предложения идут по одному, выигрыш гораздо меньше. Без кэша медиана была 73 мс, а с кэшем сервис из раздела 7 покажет 50 мс (предложения там другие, так что сравнение грубое). Перевод короткий, пересчитывать почти нечего, а постоянные расходы на вызов остались. Чтобы увидеть, сколько кэш экономит на каждом шаге, вернёмся к длинному предложению из раздела 2:
 
 ```python
 with torch.inference_mode():
@@ -574,12 +580,12 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/tfs/08/ru/output-01.png" alt="С KV-кэшем шаг декодирования не дорожает. Когда всё пересчитывается заново, время шага растёт от 5 с небольшим миллисекунд до 16–17 к сотому шагу, а с кэшем держится между 3 и 4" loading="lazy">
 
-## 4. Квантование до int8, которое не окупилось
+## 4. Квантование до int8 не помогло
 {: id="4-int8-quantization-measured"}
 
-Другое известное средство ускорить модель называется **квантованием**: веса хранят 8-битными целыми вместо 32-битных чисел с плавающей запятой и умножают тоже в целых. Каждая матрица весов получает свой масштаб $$s$$, при котором $$w \approx s \cdot q$$, а $$q$$ принимает целые значения от −128 до 127.
+Есть и другой известный способ ускорить модель, **квантование**. Веса хранят 8-битными целыми, а не 32-битными числами с плавающей запятой, и умножают тоже в целых. У каждой матрицы весов свой масштаб $$s$$, при котором $$w \approx s \cdot q$$, а $$q$$ принимает целые значения от −128 до 127.
 
-Динамическое квантование в PyTorch умещается в один вызов. Веса каждого `nn.Linear` превращаются в int8 раз и навсегда, а вход измеряют и масштабируют заново при каждом вызове, умножают в целых числах и переводят результат обратно<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
+Динамическое квантование в PyTorch умещается в один вызов. Веса каждого `nn.Linear` превращаются в int8 один раз. А вход приходится измерять и масштабировать при каждом вызове, потом умножать в целых числах и переводить результат обратно<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
 
 ```python
 from torch.ao.quantization import quantize_dynamic
@@ -606,21 +612,21 @@ print(f"int8:    {int8_seconds:.1f} s, chrF {int8_chrf:.1f}, {changed} of {len(s
 <pre class="tfs-printed" markdown="0"><code>float32: 4.9 s, chrF 61.0
 int8:    4.8 s, chrF 59.9, 178 of 500 translations changed</code></pre>
 
-Скорость прежняя, а качество просело: изменилось больше трети переводов, и chrF потеряла один пункт. Ускорение, которое сулит int8, берётся из умножения больших матриц. Посчитаем, на что уходит работа одного шага декодирования в нашей модели:
+Скорость прежняя. Зато изменилось больше трети переводов, и chrF потеряла один пункт. Куда же делось ускорение? int8 помогает быстрее умножать большие матрицы. Посчитаем, на что уходит работа одного шага декодирования в нашей модели:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/step-flops-light.png" width="760" alt="Больше половины работы одного шага уходит на выходную проекцию. Ей достаётся 59 % умножений со сложением, больше, чем всему остальному вместе. Динамическое квантование переводит в int8 только слои nn.Linear, а выходная проекция, которая пользуется матрицей эмбеддингов, остаётся во float32" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/step-flops-dark.png" width="760" alt="Больше половины работы одного шага уходит на выходную проекцию. Ей достаётся 59 % умножений со сложением, больше, чем всему остальному вместе. Динамическое квантование переводит в int8 только слои nn.Linear, а выходная проекция, которая пользуется матрицей эмбеддингов, остаётся во float32" loading="lazy">
 
-Даже если бы int8 сделал все `nn.Linear` бесплатными, больше половины работы осталось бы во float32. А слои, до которых квантование всё-таки дотягивается, шириной всего 256. На таких маленьких целочисленная арифметика не успевает отыграть расходы на измерение и масштабирование входа.
+Даже если бы int8 сделал все `nn.Linear` бесплатными, больше половины работы осталось бы во float32. Да и слои, которые квантование всё-таки меняет, шириной всего 256. На таких маленьких целочисленная арифметика не успевает окупить измерение и масштабирование входа.
 
-На модели такого размера и на таком процессоре квантование портит качество и скорости не прибавляет, поэтому в perevod 0.2.0 его нет.
+На модели такого размера и на таком процессоре квантование портит качество и скорости не прибавляет. Поэтому в perevod 0.2.0 его нет.
 
 ## 5. Батчи и потоки
 {: id="5-batches-and-threads"}
 
-Процессор любит матрицы покрупнее. Постоянные расходы на вызов и чтение весов из памяти оплачиваются один раз на батч, а поодиночке за них платило бы каждое предложение. Измерим **пропускную способность** perevod, то есть сколько предложений он переводит за секунду, при батчах разного размера.
+Крупные матрицы процессору умножать выгоднее. На сам вызов и на чтение весов из памяти время тратится один раз на весь батч, а не на каждое предложение. Измерим **пропускную способность** perevod, то есть сколько предложений он переводит за секунду, при батчах разного размера.
 
-`beam_search` собирает в батч предложения похожей длины, чтобы ни одно не дожидалось соседа, который намного длиннее, так что числа ниже описывают лучший случай:
+`beam_search` собирает в батч предложения похожей длины, чтобы ни одно не ждало соседа, который намного длиннее. Так что числа ниже описывают лучший случай:
 
 ```python
 sentences = list(test.sample(256, random_state=SEED + 1).en)
@@ -637,11 +643,11 @@ display(table(by_batch, digits=1))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">batch</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">sentences per second</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">ms per batch</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">18.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">54.2</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">28.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">70.7</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">43.0</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">93.0</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">8</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">56.3</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">142.2</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">16</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">72.2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">221.6</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">32</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">82.6</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">387.4</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">83.4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">767.2</td></tr></tbody></table></div>
 
-<p class="takeaway" markdown="1">От одного предложения к шестнадцати пропускная способность растёт вчетверо, с 18 предложений в секунду до 72. Батч из шестнадцати переводится всего в четыре раза дольше одного предложения.</p>
+<p class="takeaway" markdown="1">Батч из шестнадцати переводится всего в четыре раза дольше одного предложения. Поэтому пропускная способность растёт вчетверо, с 18 предложений в секунду до 72.</p>
 
-На этом держится вся вторая половина урока. Дальше ждать приходится дольше, а выигрыш мал: батч из 32 выдаёт на 14 % больше предложений в секунду, но переводится в 1,75 раза дольше, а при 64 прибавки уже почти нет. Поэтому батчи сервера остановятся на шестнадцати.
+На этом построена вся вторая половина урока. А дальше батч увеличивать почти незачем. Батч из 32 выдаёт на 14 % больше предложений в секунду, но ждать его приходится в 1,75 раза дольше, а при 64 прибавки уже почти нет. Поэтому на сервере мы остановимся на шестнадцати.
 
-PyTorch делит умножение матриц ещё и между потоками процессора. Напрашивается мысль, что чем потоков больше, тем лучше:
+Ещё PyTorch делит умножение матриц между потоками процессора. Значит, чем потоков больше, тем лучше?
 
 ```python
 threads_before = torch.get_num_threads()
@@ -657,25 +663,25 @@ display(table(pd.DataFrame(rows)))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">threads</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">seconds</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.34</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.08</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.15</td></tr></tbody></table></div>
 
-В бесплатном сеансе Kaggle Python видит четыре ядра, но физических среди них два, и на каждом по два аппаратных потока, которые большей частью просто сменяют друг друга. PyTorch запускает по потоку на физическое ядро, и четыре потока ничего к двум не добавляют.
+Нет, четыре потока ничего не добавили к двум. В бесплатном сеансе Kaggle Python видит четыре ядра, но физических среди них два. На каждом по два аппаратных потока, и работают они большей частью по очереди. PyTorch об этом знает и сам запускает по потоку на физическое ядро.
 
-Здесь PyTorch с числом потоков угадал, а на другой машине может и промахнуться. Контейнер Docker, запущенный с `--cpus=2`, всё равно показывает процессу все ядра хозяйской машины, и PyTorch заводит по потоку на каждое физическое. Проверьте это число там, где будет работать сервис, и если оно неверное, задайте своё: вызовом `torch.set_num_threads(n)` в коде или переменной окружения `OMP_NUM_THREADS`, пока процесс ещё не запущен<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Источник 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
+Здесь PyTorch с числом потоков угадал, а на другой машине может и промахнуться. Контейнер Docker, запущенный с `--cpus=2`, всё равно показывает процессу все ядра машины, и PyTorch заводит по потоку на каждое физическое. Проверьте это число там, где будет работать сервис. Если оно неверное, задайте своё: вызовом `torch.set_num_threads(n)` в коде или переменной окружения `OMP_NUM_THREADS`, пока процесс ещё не запущен<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Источник 4: PyTorch: dynamic quantization, CPU threading.">4</a>]</sup>.
 
 ## 6. Сервис на FastAPI
 {: id="6-a-fastapi-service"}
 
-Командная строка загружает модель при каждом вызове, а загрузка, как мы измерили на седьмом уроке, обходится дороже самого перевода. **Сервис** загружает её один раз и отвечает на запросы по HTTP, тому же протоколу, по которому браузер получает страницы.
+Командная строка загружает модель при каждом вызове, а загрузка, как мы измерили на седьмом уроке, занимает больше времени, чем сам перевод. **Сервис** загружает модель один раз и потом отвечает на запросы по HTTP. По этому же протоколу браузер получает страницы.
 
-В Python сервис складывается из двух частей. Сервер, у нас это [uvicorn](https://www.uvicorn.org), слушает **порт** (номер, по которому программы находят друг друга на одном компьютере), разбирает HTTP и передаёт каждый запрос приложению. А что ответить, решает само приложение, написанное на [FastAPI](https://fastapi.tiangolo.com).
+В Python сервис состоит из двух частей. Первая — это сервер, у нас [uvicorn](https://www.uvicorn.org). Он слушает **порт** (номер, по которому программы находят друг друга на одном компьютере), разбирает HTTP и передаёт каждый запрос приложению. А что ответить, решает само приложение, написанное на [FastAPI](https://fastapi.tiangolo.com).
 
-Функция приложения, которую вызывают для определённого адреса, называется **обработчиком** (handler). У нас их два. На `/translate` присылают текст запросом POST, которым в HTTP отправляют данные, в формате JSON вида `{"text": "..."}`. А на `/health` приходит GET, запрос без данных, и в ответ любой узнаёт, что сервис работает.
+Функция приложения, которую вызывают для определённого адреса, называется **обработчиком** (handler). У нас их два. На `/translate` присылают текст в формате JSON вида `{"text": "..."}`. Делают это запросом POST, которым в HTTP отправляют данные. А на `/health` приходит GET, запрос без данных, и по ответу видно, что сервис работает.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/service-light.png" width="760" alt="Путь запроса через perevod-server. Запрос приходит в uvicorn и FastAPI, там его проверяют и ставят в очередь; батчер забирает всё, что пришло за несколько миллисекунд, переводит одним батчем в отдельном потоке и возвращает каждому его собственный перевод" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/service-dark.png" width="760" alt="Путь запроса через perevod-server. Запрос приходит в uvicorn и FastAPI, там его проверяют и ставят в очередь; батчер забирает всё, что пришло за несколько миллисекунд, переводит одним батчем в отдельном потоке и возвращает каждому его собственный перевод" loading="lazy">
 
-FastAPI опирается на pydantic, который превращает класс с типизированными полями в проверку. Если тело запроса под описание не подходит, его отвергнут, с объяснением, раньше, чем начнёт работать наш код.
+Проверяет запросы библиотека pydantic, на которую опирается FastAPI. Мы описываем класс, указываем типы полей, и она сама сверяет с ними тело запроса. Если что-то не подходит, запрос отклонят, с объяснением, раньше, чем начнёт работать наш код.
 
-Модель читает не больше 256 токенов, по-английски это около тысячи знаков, поэтому более длинный текст API не примет. Граница приблизительная: текст покороче, но из редких слов и чисел, всё ещё может не уместиться, и perevod его обрежет. Настоящий сервис считал бы токены и разбивал текст на предложения.
+Модель читает не больше 256 токенов, по-английски это около тысячи знаков, поэтому более длинный текст API не примет. Граница приблизительная. Текст покороче, но из редких слов и чисел, всё ещё может не уместиться, и perevod его обрежет. Настоящий сервис считал бы токены и разбивал текст на предложения.
 
 ```python
 %%writefile perevod/src/perevod/server.py
@@ -702,15 +708,17 @@ class TranslateResponse(BaseModel):
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/src/perevod/server.py</code></pre>
 
-Открытых запросов бывает много сразу, а модель должна получать их батчами, по одному батчу за раз. Между запросами и моделью стоит очередь из asyncio, той части Python, на которой работает uvicorn. У asyncio свой словарь, и без трёх слов из него в коде сервера ничего не разобрать.
+Открытых запросов бывает много сразу, а модель должна получать их батчами, по одному батчу за раз. Поэтому между запросами и моделью стоит очередь из asyncio, той части Python, на которой работает uvicorn. В asyncio есть три слова, без которых в коде сервера ничего не понять.
 
-Первое слово — **цикл событий** (event loop), один-единственный поток, который жонглирует всеми открытыми запросами: в нём uvicorn и выполняет приложение. Второе слово, **корутина**, означает функцию, объявленную через `async def`. На каждом `await` (в ожидании сети, очереди, таймера) она останавливается и пропускает вперёд других. Так один процесс держит сотни запросов, обходясь без сотен потоков.
+**Цикл событий** (event loop) — это единственный поток, который занимается всеми открытыми запросами. В нём uvicorn и выполняет приложение.
 
-Есть у этого устройства и оборотная сторона: код, который считает и ни разу не уступает место, останавливает весь цикл. Перевод длиной в 60 мс заморозил бы на 60 мс все остальные запросы. Поэтому модель работает в отдельном потоке, через `asyncio.to_thread`, а цикл ждёт её, как ждёт сеть.
+**Корутина** — это функция, объявленная через `async def`. На каждом `await` (когда ждёт сеть, очередь или таймер) она останавливается, и цикл занимается другими. Так один процесс обслуживает сотни запросов без сотен потоков.
 
-Третье слово, **future**, обозначает коробку для результата, которого ещё нет: `await answer` стоит на месте, пока кто-нибудь не вызовет `answer.set_result(...)`, а потом возвращает то, что туда положили.
+Неприятность в том, что код, который долго считает и ни разу не останавливается, задерживает весь цикл. Пока модель 60 мс переводит одно предложение, остальные запросы 60 мс стоят. Поэтому она работает в отдельном потоке, через `asyncio.to_thread`, а цикл ждёт её так же, как ждёт сеть.
 
-Из этих трёх слов и собран **батчер**, сборщик батчей. Каждый запрос кладёт в очередь свой текст вместе с пустым future и ждёт, когда тот наполнится:
+Третье слово, **future**, означает объект для результата, которого ещё нет. Строка `await answer` ждёт, пока кто-нибудь не вызовет `answer.set_result(...)`, а потом возвращает то, что туда записали.
+
+Из всего этого мы и соберём **батчер**, сборщик батчей. Каждый запрос кладёт в очередь свой текст вместе с пустым future и ждёт, когда в нём появится перевод:
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -736,7 +744,7 @@ class Batcher:
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/server.py</code></pre>
 
-Батчер забирает из очереди первый запрос, когда бы тот ни пришёл, а за ним всё, что подоспеет за `max_wait` секунд (потом `wait_for` перестаёт ждать), но не больше `max_batch` запросов. При `max_batch=1` получается простая очередь, по одному запросу за раз. Теми же двумя настройками собирает батчи и сервер инференса NVIDIA Triton<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Источник 5: NVIDIA Triton: dynamic batcher.">5</a>]</sup>.
+Батчер забирает из очереди первый запрос, сколько бы его ни пришлось ждать, а за ним всё, что придёт за `max_wait` секунд (потом `wait_for` перестаёт ждать), но не больше `max_batch` запросов. При `max_batch=1` получается простая очередь, по одному запросу за раз. Сервер инференса NVIDIA Triton собирает батчи точно так же, по двум настройкам<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Источник 5: NVIDIA Triton: dynamic batcher.">5</a>]</sup>.
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -757,9 +765,9 @@ class Batcher:
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/server.py</code></pre>
 
-Каждый собранный батч переводится в отдельном потоке, и каждому запросу батчер отдаёт его собственный перевод. Если перевод сорвался, ошибку получат все запросы батча, и никто не останется ждать вечно.
+Каждый собранный батч переводится в отдельном потоке, и каждый запрос получает свой собственный перевод. Если перевод сорвался, ошибку получат все запросы батча, и никто не останется ждать вечно.
 
-Проверки `done()` в коде ниже защищают от случая похитрее. Тот, кто спрашивал, мог перестать ждать, скажем, по таймауту, и тогда после него остаётся отменённый future. Попытка положить туда результат вызвала бы ошибку и оборвала `run()`. Все следующие запросы ждали бы тогда вечно, а `/health` как ни в чём не бывало отвечал бы «ok».
+А зачем в коде ниже проверки `done()`? Тот, кто прислал запрос, мог перестать ждать, скажем, по таймауту, и от него остался отменённый future. Попытка записать туда результат вызвала бы ошибку и оборвала `run()`. Все следующие запросы ждали бы тогда вечно, а `/health` по-прежнему отвечал бы «ok».
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -783,7 +791,7 @@ class Batcher:
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/server.py</code></pre>
 
-Дальше само приложение. Функция `lifespan` выполняется при запуске сервера и при его остановке: она один раз загружает модель, запускает батчер фоновой задачей рядом с обработчиками (`create_task`), а в конце эту задачу отменяет. Переключатель `demo` подключает страницу на Gradio из раздела 9.
+Дальше само приложение. Функция `lifespan` выполняется при запуске сервера и при его остановке. Она один раз загружает модель, запускает батчер фоновой задачей рядом с обработчиками (`create_task`), а в конце эту задачу отменяет. Параметр `demo` подключает страницу на Gradio из раздела 9.
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -821,7 +829,7 @@ def create_app(model=MODEL, revision=None, max_batch=16, max_wait=0.005, demo=Fa
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/server.py</code></pre>
 
-Запускать всё это будет команда `perevod-server`, а настройки батчера станут её параметрами:
+Запускать сервер будет команда `perevod-server`. Настройки батчера станут её параметрами:
 
 ```python
 %%writefile -a perevod/src/perevod/server.py
@@ -850,9 +858,9 @@ if __name__ == "__main__":
 
 <pre class="tfs-printed" markdown="0"><code>Appending to perevod/src/perevod/server.py</code></pre>
 
-Серверу нужны свои зависимости, но навязывать их всем незачем. FastAPI и uvicorn собраны в отдельный набор `serve`, и pip поставит их, только если приписать его к имени пакета: `perevod[serve]`.
+Серверу нужны свои зависимости, но ставить их всем незачем. FastAPI и uvicorn собраны в отдельный набор `serve`, и pip поставит их, только если приписать его к имени пакета: `perevod[serve]`.
 
-Версия становится 0.2.0. На седьмом уроке она была записана дважды, и при первом же выпуске записи могли разойтись. Теперь `pyproject.toml` объявляет версию динамической (`dynamic`), а hatchling, собирая wheel, читает её из `__init__.py`:
+Версия становится 0.2.0. На седьмом уроке она была записана дважды, и при первом же выпуске записи могли разойтись. Теперь в `pyproject.toml` версия объявлена динамической (`dynamic`), а hatchling, когда собирает wheel, читает её из `__init__.py`:
 
 ```python
 write("perevod/pyproject.toml", """
@@ -916,7 +924,7 @@ def __getattr__(name):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/src/perevod/__init__.py</code></pre>
 
-Дальше мы будем менять пакет на ходу, поэтому ставим его в редактируемом режиме (editable), с указателем на `perevod/src` вместо копии:
+Дальше мы будем менять пакет на ходу, поэтому поставим его в редактируемом режиме (editable). Тогда pip не копирует файлы, а указывает на `perevod/src`:
 
 ```python
 !{sys.executable} -m pip install -q -e "./perevod[serve]"
@@ -965,9 +973,9 @@ print(refused.status_code, refused.json()["detail"][0]["msg"])
 <pre class="tfs-printed" markdown="0"><code>200 {&#x27;translation&#x27;: &#x27;Никто меня не понимает.&#x27;}
 422 String should have at most 1000 characters</code></pre>
 
-На первый запрос пришёл перевод с кодом 200, «всё в порядке». На слишком длинный текст сервис ответил кодом 422, которым HTTP сообщает «запрос понятен, но его содержимое не годится», и внятно объяснил причину. Наш код этого запроса даже не видел: FastAPI отверг его, сверившись с описанием `TranslateRequest`.
+На первый запрос пришёл перевод с кодом 200, «всё в порядке». На слишком длинный текст сервис ответил кодом 422 и объяснил почему. В HTTP этот код значит «запрос понятен, но его содержимое не подходит». Наш код этого запроса даже не видел: FastAPI сверил его с описанием `TranslateRequest` и отклонил сам.
 
-По тем же описаниям FastAPI строит `/docs`, интерактивную страницу, где любой может попробовать отправить запрос (на своём компьютере откройте в браузере http://127.0.0.1:8001/docs), и `/openapi.json`, описание для машин, по которому можно сгенерировать клиентов на других языках программирования:
+По тем же описаниям FastAPI строит интерактивную страницу `/docs`, где любой может попробовать отправить запрос. На своём компьютере откройте в браузере http://127.0.0.1:8001/docs. А ещё он строит `/openapi.json`, описание для программ. По нему можно сгенерировать клиентов на других языках программирования:
 
 ```python
 spec = httpx.get("http://127.0.0.1:8001/openapi.json").json()
@@ -979,19 +987,21 @@ for path, operations in spec["paths"].items():
 <pre class="tfs-printed" markdown="0"><code>POST /translate - Translate
 GET /health - Health</code></pre>
 
-## 7. Нагрузочное тестирование без самообмана
+## 7. Как нагрузить сервис и не обмануть себя
 {: id="7-load-testing-without-fooling-yourself"}
 
-Быстро ли отвечает сервис, когда им пользуются многие? Первым на ум приходит простой цикл: он отправляет запрос, ждёт ответа, записывает время и отправляет следующий, а чтобы изобразить толпу, таких циклов запускают несколько, параллельно.
+Быстро ли отвечает сервис, когда им пользуются многие? Первым в голову приходит простой цикл. Он отправляет запрос, ждёт ответа, записывает время и отправляет следующий. А чтобы изобразить толпу, таких циклов запускают несколько, параллельно.
 
-Так работают инструменты с «виртуальными пользователями», например Locust или обычные группы потоков (thread groups) в JMeter. Гил Тене придумал имя тому, что в этом способе неладно: **согласованный пропуск** (coordinated omission)<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Источник 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>. Испытатель перестаёт слать запросы именно тогда, когда сервер тормозит, будто они сговорились. Настоящие пользователи с сервером не сговариваются и продолжают приходить.
+Так работают инструменты с «виртуальными пользователями», например Locust или обычные группы потоков (thread groups) в JMeter. Плохо то, что они перестают слать запросы именно тогда, когда сервер тормозит. Настоящие пользователи о его трудностях не знают и продолжают приходить. Гил Тене назвал эту ошибку **согласованным пропуском** (coordinated omission)<sup class="cite">[<a href="#ref-6" id="cite-7" data-ref="6" aria-label="Источник 6: Tene, G. (2013). Coordinated Omission, on the mechanical-sympathy list; and the talk How NOT to Measure Latency (2015).">6</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/omission-light.png" width="760" alt="Одну и ту же заминку два испытателя видят по-разному. Сервер замирает на секунду. Среди запросов, которые приходят в своём темпе, медленных оказывается четверть, а испытатель, который ждёт ответов, записывает один медленный запрос из тридцати двух" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/omission-dark.png" width="760" alt="Одну и ту же заминку два испытателя видят по-разному. Сервер замирает на секунду. Среди запросов, которые приходят в своём темпе, медленных оказывается четверть, а испытатель, который ждёт ответов, записывает один медленный запрос из тридцати двух" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/omission-light.png" width="760" alt="Если испытатель ждёт ответов, он почти не заметит, что сервер останавливался. Сервер замирает на секунду. Среди запросов, которые приходят в своём темпе, медленных оказывается четверть, а испытатель, который ждёт ответов, записывает один медленный запрос из тридцати двух" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/omission-dark.png" width="760" alt="Если испытатель ждёт ответов, он почти не заметит, что сервер останавливался. Сервер замирает на секунду. Среди запросов, которые приходят в своём темпе, медленных оказывается четверть, а испытатель, который ждёт ответов, записывает один медленный запрос из тридцати двух" loading="lazy">
 
-Выручает испытание с **открытым потоком запросов** (open loop, или открытая модель нагрузки). Время отправки каждого запроса назначают заранее, не оглядываясь на ответы, а задержку отсчитывают от того мгновения, когда запросу *полагалось* уйти.
+Поэтому испытывать сервис надо **открытым потоком запросов** (open loop, или открытая модель нагрузки). Время отправки каждого запроса назначают заранее, что бы там сервер ни отвечал. А задержку считают от момента, когда запрос *должен был* уйти.
 
-Так устроены [wrk2](https://github.com/giltene/wrk2), который Тене написал ровно для этого, и те режимы [k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/), где задают частоту запросов (arrival-rate executors). Когда пользователи приходят независимо друг от друга со средней частотой $$\lambda$$, их хорошо описывает **пуассоновский поток**. Промежутки между приходами в нём распределены экспоненциально со средним $$1/\lambda$$: коротких много, длинных мало.
+Так устроены [wrk2](https://github.com/giltene/wrk2), который Тене написал ровно для этого, и те режимы [k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/), где задают частоту запросов (arrival-rate executors).
+
+Осталось решить, в какие моменты отправлять. Когда пользователи приходят независимо друг от друга со средней частотой $$\lambda$$, их хорошо описывает **пуассоновский поток**. Промежутки между приходами в нём распределены экспоненциально со средним $$1/\lambda$$: коротких много, длинных мало.
 
 ```python
 def arrival_times(rate, seconds, seed):
@@ -1023,11 +1033,11 @@ async def load_test(url, rate, seconds, sentences, seed=0):
         return np.array(await asyncio.gather(*tasks))
 ```
 
-Каждому запросу отведена своя корутина: она спит до назначенного времени, а потом отправляет запрос. Функция `gather` запускает их все вместе. Если сервер медлит, корутины друг друга не ждут, совсем как пользователи.
+У каждого запроса своя корутина. Она ждёт до назначенного времени, а потом отправляет запрос. Функция `gather` запускает их все вместе. Если сервер медлит, корутины друг друга не ждут, как не стали бы ждать и пользователи.
 
-Два упрощения простительны уроку, но не настоящему выпуску. Генератор нагрузки делит с сервером два ядра, а в настоящем испытании его запускают на другой машине. И `raise_for_status` прекращает всё на первой же ошибке, хотя ошибки полагается считать наравне с задержками: у сервера, который быстро отвечает кодом 500 («внутренняя ошибка»), задержка превосходная.
+Для урока мы кое-что упростили, но перед настоящим выпуском так делать нельзя. Генератор нагрузки делит с сервером два ядра, а запускать его надо на другой машине. И `raise_for_status` прекращает всё на первой же ошибке, хотя ошибки полагается считать наравне с задержками. Сервер, который быстро отвечает кодом 500 («внутренняя ошибка»), по задержке просто отличный.
 
-Начнём со **времени обслуживания** (service time): сколько сервер тратит на один запрос, когда никаких других нет. Для этого единственного измерения лучше всего подходит только что раскритикованный цикл с ожиданием (closed loop, или закрытая модель нагрузки). Очереди при нём не бывает. Возьмём пятьсот предложений из тех, что пойдут в испытание под нагрузкой, в том же порядке:
+Начнём со **времени обслуживания** (service time): сколько сервер тратит на один запрос, когда никаких других нет. И тут как раз пригодится цикл с ожиданием (closed loop, или закрытая модель нагрузки), который мы только что ругали. Очереди при нём не бывает. Возьмём пятьсот предложений из тех, что пойдут в испытание под нагрузкой, в том же порядке:
 
 ```python
 traffic = list(test.sample(2_000, random_state=SEED + 2).en)
@@ -1058,15 +1068,17 @@ the slowest, 777 ms:
 I have not read it, but someone who has read the book &quot;On the origin of species&quot; by Charles Darwin guarantees that he claims that all living beings — plants, insects, reptiles, birds, dinosaurs, whales, man — descend from a common ancestor, from which they evolved, diversifying according to a law he calls &quot;natural selection&quot;.
 Руководителями, которые утверждают, что он утверждает, что он утверждает, что он заявляет, что он утверждает, что он говорит, что не умеет читать все, которые предвзяваются в том, что он говорит, что он говорит, что всё равно что предлагал в том, что он говорит, что он говорит, что всё, что подслушивает, что он говорит, что он говорит, что всё, по происхождению, из которых предшествует, что он намеревает, что он не читает в том, что он утверждает, что он говорит, что он</code></pre>
 
-Половина запросов укладывается в 50 мс, а один из ста занимает больше четверти секунды. На самый медленный ушло 777 мс, в пятнадцать раз больше медианы, и по переводу видно почему. На длинном предложении о Дарвине модель зациклилась, «он утверждает, что он утверждает…», и твердила своё, пока не упёрлась в предел из 128 токенов, а каждый токен стоит ещё одного шага декодера.
+Половина запросов укладывается в 50 мс, а один из ста занимает больше четверти секунды. На самый медленный ушло 777 мс, в пятнадцать раз больше медианы. Это длинное предложение о Дарвине.
 
-Сервер мог бы обуздать такие запросы, разрешив ответу быть лишь в несколько раз длиннее входа. В perevod этого нет, потому что ограничение изменило бы переводы, а нынешний выпуск обещает не менять ни одного.
+Прочитайте его перевод. Модель зациклилась, «он утверждает, что он утверждает…», и повторяла это, пока не дошла до предела в 128 токенов. А каждый токен — это ещё один шаг декодера.
+
+Сервер мог бы ограничить такие запросы и разрешить ответу быть лишь в несколько раз длиннее входа. В perevod этого нет. От такого ограничения изменились бы переводы, а этот выпуск обещает не менять ни одного.
 
 У сервиса, который отвечает на запросы по одному, есть предел: $$\mu = 1/S$$ запросов в секунду, где $$S$$ — среднее время обслуживания. Испытаем его на разных долях этого предела, от 20 до 95 %, по тридцать секунд на каждой.
 
-Для каждой нагрузки напечатаем два **процентиля** задержки. Медианой, p50, называют задержку, в которую укладывается половина запросов. В 90-й процентиль, p90, укладываются девять запросов из десяти, а каждый десятый пользователь ждёт дольше.
+Для каждой нагрузки напечатаем два **процентиля** задержки. Медиана, p50, — это задержка, в которую укладывается половина запросов. В 90-й процентиль, p90, укладываются девять запросов из десяти, а каждый десятый пользователь ждёт дольше.
 
-Медлительности «один раз из ста» у Дина и Баррозу соответствует 99-й процентиль. Но за тридцать секунд наберётся самое большее несколько сотен запросов, и он держался бы на считаных самых медленных. Перед настоящим выпуском нагрузку дают много минут подряд.
+«Один раз из ста», как у Дина и Баррозу, — это 99-й процентиль. Но за тридцать секунд придёт самое большее несколько сотен запросов, и он зависел бы от нескольких самых медленных. Перед настоящим выпуском нагрузку дают много минут подряд.
 
 ```python
 LOADS = [0.2, 0.4, 0.6, 0.7, 0.8, 0.9, 0.95]
@@ -1087,11 +1099,11 @@ for load in LOADS:
  15.0 requests/s, 90% of capacity: p50    192 ms, p90    719 ms
  15.8 requests/s, 95% of capacity: p50    366 ms, p90    874 ms</code></pre>
 
-При нагрузке в пятую часть предела сервер отвечает примерно за время обслуживания: медиана равна 59 мс. Первым сдвигается хвост, то есть самые медленные запросы. При 60 % медиана выросла на 40 %, а 90-й процентиль удвоился.
+При нагрузке в пятую часть предела сервер отвечает примерно за время обслуживания, медиана равна 59 мс. Дальше первыми замедляются и без того медленные запросы. При 60 % медиана выросла на 40 %, а 90-й процентиль удвоился.
 
-<p class="takeaway" markdown="1">При 95 % медиана задержки в семь раз больше медианы времени обслуживания, и один запрос из десяти ждёт почти секунду, хотя модель работает ровно с той же скоростью, что и раньше. Всё остальное время ушло на очередь.</p>
+<p class="takeaway" markdown="1">При 95 % медиана задержки в семь раз больше медианы времени обслуживания, и один запрос из десяти ждёт почти секунду. А модель работает ровно с той же скоростью, что и раньше. Всё остальное время ушло на очередь.</p>
 
-Одна точка выбивается из ряда: при 80 % испытание вышло хуже, чем при 90 %, и каждый десятый запрос ждал полторы секунды или дольше.
+Одна точка выбивается из ряда. При 80 % испытание вышло хуже, чем при 90 %, и каждый десятый запрос ждал полторы секунды или дольше. Мы к ней ещё вернёмся.
 
 Прежде чем браться за теорию, проверим одну вещь. Машину мы делим с другими, и облачный процессор может замедлиться или ускориться прямо посреди измерений. Прогоним ещё раз первые сто предложений, по одному:
 
@@ -1109,25 +1121,25 @@ print(f"the same 100 sentences: {before:.0f} ms before the load tests, "
 
 <pre class="tfs-printed" markdown="0"><code>the same 100 sentences: 55 ms before the load tests, 54 ms after</code></pre>
 
-Скорость до и после одна и та же. Везло так не всегда. В одном из прогонов, на которых писался этот урок, машина сначала тратила на предложение в полтора раза больше обычного, к испытаниям под нагрузкой разогналась, и предсказания вблизи предела оказались завышены в три-пять раз. Повторный замер сразу бы это показал.
+Скорость до и после одна и та же. Везло так не всегда. В одном из прогонов, на которых писался этот урок, машина сначала тратила на предложение в полтора раза больше обычного, а к испытаниям под нагрузкой разогналась. Предсказания вблизи предела оказались завышены в три-пять раз. Повторный замер сразу бы это показал.
 
-Нашу кривую предсказывает теория массового обслуживания, она же теория очередей. Проще всего её формулы выглядят для средней задержки, её дальше и будем сравнивать.
+Нашу кривую предсказывает теория массового обслуживания, она же теория очередей. Проще всего в ней формулы для средней задержки, поэтому дальше будем сравнивать средние.
 
-Самая простая модель называется **очередью M/M/1** (Harchol-Balter, 2013), по знаку на каждое условие: запросы приходят пуассоновским потоком с частотой $$\lambda$$, время обслуживания распределено экспоненциально со средним $$S = 1/\mu$$, сервер один.
+Самая простая модель называется **очередью M/M/1** (Harchol-Balter, 2013). Каждый знак в названии — это условие: запросы приходят пуассоновским потоком с частотой $$\lambda$$, время обслуживания распределено экспоненциально со средним $$S = 1/\mu$$, сервер один.
 
-**Загрузка** $$\rho = \lambda / \mu$$ показывает, какую долю времени сервер занят. Она обязана оставаться меньше 1, иначе очередь растёт без конца. Среднее время, которое запрос проводит в системе, вместе с ожиданием, тогда равно
+**Загрузка** $$\rho = \lambda / \mu$$ показывает, какую долю времени сервер занят. Она обязана оставаться меньше 1, иначе очередь растёт без конца. Тогда среднее время, которое запрос проводит в системе вместе с ожиданием, равно
 
 $$\mathbb{E}[T] = \frac{1}{\mu - \lambda} = \frac{S}{1 - \rho}.$$
 
-Всё дело в множителе $$1/(1 - \rho)$$. При $$\rho = 0{,}5$$ запрос проводит в системе в среднем два своих времени обслуживания, при $$0{,}9$$ десять, при $$0{,}99$$ сто. Поэтому сервисы рассчитывают с запасом: и в самый горячий час загрузка часто держится около 60–70 %.
+Главное здесь множитель $$1/(1 - \rho)$$. При $$\rho = 0{,}5$$ запрос проводит в системе в среднем два своих времени обслуживания, при $$0{,}9$$ уже десять, а при $$0{,}99$$ целых сто. Поэтому сервисы рассчитывают с запасом. Даже в час пик загрузка часто держится около 60–70 %.
 
-Настоящее время обслуживания редко распределено экспоненциально. Приближение Кингмана сохраняет тот же множитель и вводит поправку на то, как сильно это время разбросано<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Источник 7: Kingman, J. F. C. (1961). The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4).">7</a>]</sup>:
+Настоящее время обслуживания редко распределено экспоненциально. В приближении Кингмана множитель тот же, но есть ещё поправка на то, как сильно это время разбросано<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Источник 7: Kingman, J. F. C. (1961). The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4).">7</a>]</sup>:
 
 $$\mathbb{E}[T] \approx S + \frac{\rho}{1 - \rho} \cdot \frac{c_a^2 + c_s^2}{2} \cdot S,$$
 
 где $$c_a$$ и $$c_s$$ — коэффициенты вариации (стандартное отклонение, делённое на среднее) для промежутков между приходами и для времени обслуживания.
 
-У пуассоновского потока $$c_a = 1$$, и тогда приближение становится точным: это формула Поллачека–Хинчина для одного сервера с любым распределением времени обслуживания. Если и обслуживание экспоненциальное, то $$c_s = 1$$, и получается формула M/M/1. А вот что выходит у нас по пятистам измерениям:
+У пуассоновского потока $$c_a = 1$$, и приближение становится точным. Это формула Поллачека–Хинчина для одного сервера с любым распределением времени обслуживания. Если и обслуживание экспоненциальное, то $$c_s = 1$$, и получается формула M/M/1. Подставим наши пятьсот измерений:
 
 ```python
 c_s = service_times.std() / service_times.mean()
@@ -1146,15 +1158,17 @@ display(table(theory, digits=0))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">load, %</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">measured mean, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">M/M/1, ms</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">Kingman, ms</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">20</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">72</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">75</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">74</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">40</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">88</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">100</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">96</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">60</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">122</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">150</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">142</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">70</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">189</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">200</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">188</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">80</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">532</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">300</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">279</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">90</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">311</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">601</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">552</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">95</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">439</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,201</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1,098</td></tr></tbody></table></div>
 
-При 90 и 95 % измеренные средние в 1,8 и в 2,5 раза меньше предсказанных по Кингману, а при 80 % почти вдвое больше. Формула тут не виновата: вблизи предела тридцати секунд слишком мало.
+При 90 и 95 % измеренные средние в 1,8 и в 2,5 раза меньше предсказанных по Кингману, а при 80 % почти вдвое больше. Формула тут не виновата. Вблизи предела тридцати секунд слишком мало.
 
-Обе формулы описывают очередь в **установившемся режиме** (steady state), когда она проработала достаточно долго, чтобы забыть, с чего начинала. Наши испытания начинаются с пустой очереди, а забывает она вблизи предела медленно. Срок этот называется временем релаксации<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Источник 8: Morse, P. M. (1955). Stochastic Properties of Waiting Lines. Operations Research 3(3). The relaxation time of a queue.">8</a>]</sup>: для M/M/1 при нагрузке 80 % это около 90 времён обслуживания, при 90 % уже 380, а при 95 % целых 1560 (формула есть в коде ниже).
+Обе формулы описывают очередь в **установившемся режиме** (steady state), когда она проработала так долго, что уже неважно, с чего она начинала. А наши испытания начинаются с пустой очереди, и вблизи предела это сказывается долго.
 
-К тому же приходят запросы случайно. Если они хлынут в самом начале, вырастет завал, а вместе с ним и среднее за всё испытание.
+Сколько именно, говорит время релаксации<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Источник 8: Morse, P. M. (1955). Stochastic Properties of Waiting Lines. Operations Research 3(3). The relaxation time of a queue.">8</a>]</sup>. Для M/M/1 при нагрузке 80 % это около 90 времён обслуживания, при 90 % уже 380, а при 95 % целых 1560 (формула есть в коде ниже).
 
-Насколько велик этот разброс, можно посчитать без сервера. Очередь, где отвечают по порядку, подчиняется **рекурсии Линдли**<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Источник 9: Lindley, D. V. (1952). The theory of queues with a single server. Proceedings of the Cambridge Philosophical Society 48(2).">9</a>]</sup>: обслуживание запроса начинается, когда он пришёл или когда закончился предыдущий, смотря что случится позже.
+К тому же приходят запросы случайно. Если в самом начале их придёт много, вырастет очередь, а вместе с ней и среднее за всё испытание.
 
-Сначала в точности повторим каждое из наших испытаний: возьмём те же моменты прихода, а для каждого запроса то время обслуживания, которое измерили на его предложении. Потом двести раз разыграем испытание с новыми моментами прихода, а время обслуживания станем брать наугад из измеренных пятисот:
+Насколько велик этот разброс, можно посчитать без сервера. Если отвечать по порядку, время каждого ответа вычисляет **рекурсия Линдли**<sup class="cite">[<a href="#ref-9" id="cite-10" data-ref="9" aria-label="Источник 9: Lindley, D. V. (1952). The theory of queues with a single server. Proceedings of the Cambridge Philosophical Society 48(2).">9</a>]</sup>: обслуживание запроса начинается, когда он пришёл или когда закончился предыдущий, смотря что случится позже.
+
+Сначала в точности повторим каждое из наших испытаний. Моменты прихода возьмём те же, а для каждого запроса то время обслуживания, которое измерили на его предложении. Потом двести раз разыграем испытание с новыми моментами прихода, а время обслуживания будем брать наугад из измеренных пятисот:
 
 ```python
 def simulated_mean(arrivals, service_times):
@@ -1216,33 +1230,33 @@ ax.legend(frameon=False)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/08/ru/output-02.png" alt="Чем ближе нагрузка к пределу, тем больше задержка и тем сильнее расходятся испытания. Кривая Кингмана и пунктир M/M/1 почти совпадают, измеренные средние держатся их до загрузки 0,7. Бледные полосы показывают, куда попадают 8 из 10 разыгранных испытаний; точка при 0,8 лежит выше своей полосы, а крестики, повторы испытаний, накрывают измеренные точки" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/08/ru/output-02.png" alt="Чем ближе нагрузка к пределу, тем больше задержка и тем сильнее расходятся испытания. Кривая Кингмана и пунктир M/M/1 почти совпадают, измеренные средние близки к ним до загрузки 0,7. Бледные полосы показывают, куда попадают 8 из 10 разыгранных испытаний. Точка при 0,8 лежит выше своей полосы, а крестики, то есть повторы испытаний, почти совпадают с измеренными точками" loading="lazy">
 
-До 70 % предела измеренные средние держатся рядом с кривыми, а выше испытания расходятся широко. Сами кривые почти сливаются, потому что наше время обслуживания разбросано почти так же, как экспоненциальное, $$c_s = 0{,}91$$: сказываются редкие очень долгие переводы вроде дарвиновского.
+До 70 % предела измеренные средние держатся рядом с кривыми, а выше испытания сильно расходятся. Сами кривые почти сливаются. Наше время обслуживания разбросано почти так же, как экспоненциальное, $$c_s = 0{,}91$$, и всё из-за редких очень долгих переводов вроде того, о Дарвине.
 
-Точку при 80 %, которая не попала даже в свою полосу, объясняют повторы. Десяток строк арифметики, в которых никакого сервера нет, воспроизводит все измеренные средние с точностью до 7 %, и эту точку вместе со всеми.
+Вот теперь вернёмся к странной точке при 80 %, которая не попала даже в свою полосу. Десяток строк арифметики, в которых никакого сервера нет, воспроизводит и её, и все остальные средние с точностью до 7 %. Значит, сервер не сломался.
 
-По моментам прихода видно, что тогда случилось. Между 18-й и 21-й секундой запросов пришло на четверть больше, чем сервер способен обслужить, и среди них оказались два из самых медленных, в том числе тот самый Дарвин. Очередь, которую они создали, разбиралась почти до конца испытания.
+Что тогда случилось, видно по моментам прихода. Между 18-й и 21-й секундой запросов пришло на четверть больше, чем сервер способен обслужить, и среди них оказались два из самых медленных. В том числе тот самый Дарвин. Очередь после них разбиралась почти до конца испытания.
 
-При 90 % те же два предложения пришли как раз перед затишьем, и через три секунды от их очереди не осталось и следа. Наш сервер ведёт себя как обыкновенная очередь, а итог тридцати секунд во многом зависит от везения.
+При 90 % те же два предложения пришли перед тем, как запросов стало меньше, и через три секунды от их очереди ничего не осталось. Наш сервер ведёт себя как обыкновенная очередь, а итог тридцати секунд во многом зависит от везения.
 
-Отсюда два практических правила. Примерно до 70 % предела короткое испытание ошибается обычно не больше чем раза в полтора. У самого предела оно может показать почти что угодно: при 95 % восемь испытаний из десяти попадают в промежуток от четверти установившегося среднего по формуле Кингмана до значения чуть выше него.
+И можно ли тогда верить короткому испытанию? Примерно до 70 % предела можно, оно ошибается обычно не больше чем раза в полтора. А у самого предела оно может показать почти что угодно. При 95 % восемь испытаний из десяти попадают в промежуток от четверти установившегося среднего по формуле Кингмана до значения чуть выше него.
 
-Тридцать секунд — это треть времени релаксации при 95 %. Вблизи предела испытывайте долго или много раз и только потом верьте числу.
+Тридцать секунд — это треть времени релаксации при 95 %. Поэтому вблизи предела испытывайте долго или много раз.
 
 ## 8. Динамический батчинг
 {: id="8-dynamic-batching"}
 
-Запросы, которые ждут в очереди, — уже готовый батч, а батч из шестнадцати, как показал раздел 5, стоит всего вчетверо дороже одного предложения. Батчеру из раздела 6 остаётся взять вместе первый запрос и всё, что подойдёт за несколько миллисекунд, и перевести разом.
+Запросы, которые ждут в очереди, — это уже готовый батч. А батч из шестнадцати, как показал раздел 5, переводится всего вчетверо дольше одного предложения. Батчеру из раздела 6 остаётся взять вместе первый запрос и всё, что подойдёт за несколько миллисекунд, и перевести разом.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/tfs/08/ru/batching-light.png" width="760" alt="С динамическим батчингом очередь разбирается за несколько батчей. Если отвечать по одному, каждый запрос ждёт всех, кто пришёл раньше. С батчингом запросы, которые приходят, пока переводится один батч, вместе попадают в следующий" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/tfs/08/ru/batching-dark.png" width="760" alt="С динамическим батчингом очередь разбирается за несколько батчей. Если отвечать по одному, каждый запрос ждёт всех, кто пришёл раньше. С батчингом запросы, которые приходят, пока переводится один батч, вместе попадают в следующий" loading="lazy">
 
-Платит за это первый запрос батча: даже свободный сервер заставит его подождать, хотя и не дольше `max_wait`.
+Хуже станет только первому запросу батча. Даже свободный сервер заставит его подождать, хотя и не дольше `max_wait`.
 
-В разделе 5 батчи по шестнадцать предложений подняли пропускную способность примерно вчетверо. У сервера выйдет хуже: в батч попадает всё, что пришло, короткие предложения вперемешку с длинными, и каждый запрос ждёт самого длинного. Разумно рассчитывать, что предел окажется в два-четыре раза выше прежнего.
+В разделе 5 батчи по шестнадцать предложений подняли пропускную способность примерно вчетверо. У сервера выйдет хуже. В батч попадает всё, что пришло, короткие предложения вперемешку с длинными, и каждый запрос ждёт самого длинного. Так что предел, скорее всего, окажется в два-четыре раза выше прежнего.
 
-Вот тот же сервер с батчами до шестнадцати, при тех же нагрузках и с теми же моментами прихода, а ещё при нагрузках, которых раньше он бы не вынес:
+Вот тот же сервер с батчами до шестнадцати, при тех же нагрузках и с теми же моментами прихода. А ещё добавим нагрузки, которых раньше он бы не выдержал:
 
 ```python
 server.terminate()
@@ -1292,32 +1306,32 @@ ax.legend(frameon=False, fontsize=8)
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/tfs/08/ru/output-03.png" alt="С динамическим батчингом сервер выносит нагрузки далеко за прежним пределом. По одному запросу (малиновые линии) он доходит почти до пунктира, который отмечает этот предел, и задержка взлетает; с батчами до 16 (бирюзовые линии) испытания продолжаются до 50 запросов в секунду, и медиана поднимается за 1000 мс только в последнем. Сплошными линиями показана медиана, штриховыми 90-й процентиль, шкала задержки логарифмическая" loading="lazy">
+<img class="tfs-output" src="/assets/posts/tfs/08/ru/output-03.png" alt="С динамическим батчингом сервер выдерживает нагрузку намного выше прежнего предела. По одному запросу (малиновые линии) он доходит почти до пунктира, который отмечает этот предел, и задержка резко растёт. С батчами до 16 (бирюзовые линии) испытания продолжаются до 50 запросов в секунду, и медиана поднимается за 1000 мс только в последнем. Сплошными линиями показана медиана, штриховыми 90-й процентиль, шкала задержки логарифмическая" loading="lazy">
 
-При 20 % прежнего предела оба сервера отвечают почти одинаково: пять миллисекунд ожидания, которые добавляет `max_wait`, теряются в разбросе измерений. При 95 % медиана падает с 366 мс до 104, а 90-й процентиль с 874 мс до 228.
+При 20 % прежнего предела оба сервера отвечают почти одинаково. Пять миллисекунд ожидания, которые добавляет `max_wait`, меньше разброса измерений. А при 95 % медиана падает с 366 мс до 104, а 90-й процентиль с 874 мс до 228.
 
-Теперь сервер выдерживает и нагрузки, с которыми раньше не справлялся. При двух прежних пределах медиана равна 265 мс. При двух с половиной задержка ползёт вверх, а при трёх очередь растёт всё время, пока длится испытание.
+Теперь сервер выдерживает и нагрузки, с которыми раньше не справлялся. При двух прежних пределах медиана равна 265 мс. При двух с половиной задержка заметно растёт, а при трёх очередь удлиняется всё время, пока идёт испытание.
 
-<p class="takeaway" markdown="1">Предел отодвинулся примерно в два с половиной раза. В прогноз это укладывается, а до четырёх раз из раздела 5 не дотягивает, потому что батч ждёт самого длинного своего предложения.</p>
+<p class="takeaway" markdown="1">Предел вырос примерно в два с половиной раза, как мы и рассчитывали. До четырёх раз из раздела 5 сервер не дотягивает, потому что батч ждёт самого длинного своего предложения.</p>
 
-Осталось выбрать две настройки, и измерения выше подсказывают как. `max_wait` прибавляется к задержке, когда сервер простаивает, а под нагрузкой мало заметен, потому что очередь успевает наполнить батч, пока модель работает. Пусть он составляет малую долю времени обслуживания.
+Осталось выбрать две настройки, и помогут в этом измерения выше. `max_wait` прибавляется к задержке, когда сервер простаивает. Под нагрузкой он мало заметен, потому что очередь успевает наполнить батч, пока модель работает. Пусть он составляет малую долю времени обслуживания.
 
-`max_batch` лучше поставить там, где пропускная способность уже растёт медленнее, чем время батча. В разделе 5 это случилось после шестнадцати.
+`max_batch` ставьте там, где пропускная способность почти перестаёт расти. В разделе 5 это случилось после шестнадцати. Дальше предложений в секунду почти не прибавится, а ждать каждому запросу придётся весь батч.
 
 <div class="callout" markdown="1">
 <p class="callout-label">На практике</p>
 
-Одного этот сервер не умеет: отказывать. Его очередь ничем не ограничена, поэтому за пределом задержка растёт, пока длится перегрузка, и последние точки на графике говорят скорее о длине испытания, чем о сервере. Рабочий сервис ограничивает свою очередь, а на запросы, которые принять не может, отвечает кодом 503, «зайдите позже».
+Одного этот сервер не умеет: отказывать. Его очередь ничем не ограничена, поэтому за пределом задержка растёт, пока длится перегрузка. Последние точки на графике говорят скорее о длине испытания, чем о сервере. Рабочий сервис ограничивает свою очередь, а на запросы, которые принять не может, отвечает кодом 503, «зайдите позже».
 </div>
 
-Серверы больших языковых моделей идут дальше по тому же пути. На один запрос LLM порождает сотни токенов, и если дожидаться, пока закончится весь батч, короткие ответы застрянут за длинными. Поэтому vLLM и его предшественники собирают батчи на уровне отдельных шагов декодирования: законченная последовательность покидает батч сразу после своего последнего токена, а на следующем шаге в него входит новая<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Источник 10: Yu, G.-I. et al. (2022). Orca: A Distributed Serving System for Transformer-Based Generative Models. OSDI. Iteration-level scheduling.">10</a>, <a href="#ref-11" id="cite-12" data-ref="11" aria-label="Источник 11: Kwon, W. et al. (2023). Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP. vLLM.">11</a>]</sup>.
+Серверы больших языковых моделей делают ещё один шаг. На один запрос LLM пишет сотни токенов, и если дожидаться, пока закончится весь батч, короткие ответы застрянут за длинными. Поэтому vLLM и его предшественники собирают батчи заново на каждом шаге декодирования. Законченная последовательность покидает батч сразу после своего последнего токена, а на следующем шаге в него входит новая<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Источник 10: Yu, G.-I. et al. (2022). Orca: A Distributed Serving System for Transformer-Based Generative Models. OSDI. Iteration-level scheduling.">10</a>, <a href="#ref-11" id="cite-12" data-ref="11" aria-label="Источник 11: Kwon, W. et al. (2023). Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP. vLLM.">11</a>]</sup>.
 
-Наши предложения коротки, и батчи из целых запросов для них в самый раз.
+Наши предложения короткие, так что хватит и батчей из целых запросов.
 
 ## 9. Страница на Gradio
 {: id="9-a-gradio-page"}
 
-API рассчитан на программы, а людям удобнее страница с полем для текста. [Gradio](https://www.gradio.app/docs) строит такую из нескольких строк кода. Жить она может в том же приложении FastAPI, и тогда у страницы и API общая модель и общая очередь:
+API рассчитан на программы, а людям удобнее страница с полем для текста. На [Gradio](https://www.gradio.app/docs) такую можно сделать в несколько строк. Работать она может в том же приложении FastAPI, и тогда у страницы и API общая модель и общая очередь:
 
 ```python
 %%writefile perevod/src/perevod/demo.py
@@ -1352,9 +1366,9 @@ def build_demo(app):
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/src/perevod/demo.py</code></pre>
 
-Страница переводит через `app.state.batcher`, поэтому люди на странице и программы, которые вызывают API, стоят в одной очереди и попадают в одни и те же батчи. Держится это равноправие на одном аргументе. Gradio пропускает нажатия кнопок через собственную очередь, по умолчанию по одному, а с `concurrency_limit=None` отдаёт их все сразу нашей.
+Страница переводит через `app.state.batcher`. Поэтому люди на странице и программы, которые вызывают API, стоят в одной очереди и попадают в одни и те же батчи. Для этого понадобился всего один аргумент. Gradio пропускает нажатия кнопок через собственную очередь, по умолчанию по одному, а с `concurrency_limit=None` отдаёт их все сразу нашей.
 
-Gradio тянет за собой много чужого кода, поэтому вынесен в отдельный набор зависимостей, `demo`, а страницу включает только ключ `--demo`.
+Вместе с Gradio ставится много чужого кода, поэтому он вынесен в отдельный набор зависимостей, `demo`. А страницу включает только ключ `--demo`.
 
 <img class="tfs-figure" src="/assets/posts/tfs/08/gradio.png" width="700" alt="Страница perevod на Gradio. На ней поле с английским предложением «My brother lives in a small town by the sea.», под ним поле с русским «Мой брат живёт в маленьком городке у моря.», кнопка Translate и четыре предложения для примера" loading="lazy">
 
@@ -1382,16 +1396,16 @@ ERROR: pip&#x27;s dependency resolver does not currently take into account all t
 dopamine-rl 4.1.2 requires gym&lt;=0.25.2, but you have gym 0.26.2 which is incompatible.
 the page: 200 | the API: {&#x27;translation&#x27;: &#x27;Ты видишь сны?&#x27;}</code></pre>
 
-Код 200 значит, что страница открылась, а рядом ответил и API. Ошибка pip о `dopamine-rl` и `gym`, которую вы увидите в Kaggle, касается пакетов самого Kaggle.
+Код 200 значит, что страница открылась, а рядом ответил и API. Ошибка pip о `dopamine-rl` и `gym`, которую вы увидите в Kaggle, касается пакетов самого Kaggle. perevod тут ни при чём.
 
 ## 10. Тесты и выпуск 0.2.0
 {: id="10-tests-and-the-release-of-020"}
 
-Сервер получает собственные тесты, на крошечной модели седьмого урока. Само приложение работает прямо в процессе pytest: `TestClient` из FastAPI вызывает его без сети и выполняет его lifespan, так что батчер там настоящий.
+Напишем тесты и для сервера, на крошечной модели седьмого урока. Само приложение работает прямо в процессе pytest. `TestClient` из FastAPI вызывает его без сети и выполняет его lifespan, так что батчер там настоящий.
 
-Важнее всех последний тест: каждый запрос, попавший в общий батч, обязан получить обратно свой собственный перевод. Это баг седьмого урока «переводы возвращаются не в том порядке», только этажом выше: здесь один пользователь получил бы перевод другого.
+Важнее всех последний тест: каждый запрос из общего батча обязан получить обратно свой собственный перевод. На седьмом уроке мы уже ловили баг «переводы возвращаются не в том порядке». Здесь из-за него один пользователь получил бы перевод чужого текста.
 
-`TestClient` отправляет один запрос и ждёт ответа, поэтому двух запросов в один батч ему не собрать. Последний тест обходится без него и отправляет все четыре сразу, из асинхронного клиента HTTPX. Через `ASGITransport` тот вызывает приложение напрямую, без uvicorn и без сети, но lifespan при этом не выполняется, поэтому тест входит в него сам.
+`TestClient` отправляет один запрос и ждёт ответа, поэтому двух запросов в один батч ему не собрать. Последний тест обходится без него и отправляет все четыре сразу, из асинхронного клиента HTTPX. Через `ASGITransport` тот вызывает приложение напрямую, без uvicorn и без сети. Но lifespan при этом не выполняется, поэтому тест запускает его сам.
 
 ```python
 %%writefile perevod/tests/test_server.py
@@ -1446,7 +1460,7 @@ def test_requests_in_one_batch_get_their_own_translations(tiny_dir, pairs):
 
 <pre class="tfs-printed" markdown="0"><code>Writing perevod/tests/test_server.py</code></pre>
 
-Седьмой урок оставил нам две бреши, и пора их закрыть. Первая в тестах: проверка, что одинаковый вход даёт одинаковый перевод, пропустила невыключенный дропаут, когда крошечная модель вызубрила свои четыре пары. Теперь будет и прямая, в конце файла:
+С седьмого урока остались два слабых места. Первое в тестах. Когда крошечная модель выучила свои четыре пары, проверка, что одинаковый вход даёт одинаковый перевод, пропустила невыключенный дропаут. Теперь будет и прямая, в конце файла:
 
 ```python
 %%writefile perevod/tests/test_translator.py
@@ -1480,9 +1494,9 @@ def test_the_translator_switches_dropout_off(translator):
 
 <pre class="tfs-printed" markdown="0"><code>Overwriting perevod/tests/test_translator.py</code></pre>
 
-Вторая брешь в CI. Задание с wheel запускало только `perevod --version`, а эта команда не загружает ни PyTorch, ни код модели, и wheel, в котором забыли `decoding.py`, прошёл бы проверку без единого замечания.
+Второе в CI. Задание с wheel запускало только `perevod --version`, а эта команда не загружает ни PyTorch, ни код модели. Если забыть положить в wheel `decoding.py`, она всё равно сработает.
 
-Теперь это задание ставит wheel вместе с набором зависимостей для тестов и прогоняет на нём быстрые тесты из папки, которая лежит вне исходников. А задание, которое проверяет качество, запускается сразу, как кто-нибудь поставит на пулл-реквест метку `model`:
+Теперь это задание ставит wheel вместе с набором зависимостей для тестов и прогоняет на нём быстрые тесты из папки, которая лежит вне исходников. А задание, которое проверяет качество, запускается сразу, как только кто-нибудь поставит на пулл-реквест метку `model`:
 
 ```python
 write(".github/workflows/perevod.yml", """
@@ -1575,9 +1589,9 @@ jobs:
 26 passed in 12.65s
 </code></pre>
 
-Прошли все. Эталонный тест подтвердил, что на двенадцати эталонных предложениях лучевой поиск с кэшем выдаёт ровно то же, что выдавал 0.1.0, а раздел 3 сличил слово в слово ещё 530.
+Прошли все. Эталонный тест подтвердил, что на двенадцати эталонных предложениях лучевой поиск с кэшем выдаёт ровно то же, что выдавал 0.1.0. А в разделе 3 мы сравнили слово в слово ещё 530.
 
-По правилам седьмого урока 0.2.0 — **минорная** версия. В ней есть новое (сервер, страница, скорость) и нет ничего, что изменило бы перевод или сломало вызов, который работал в 0.1.0.
+По правилам седьмого урока 0.2.0 — **минорная** версия. В ней есть новое (сервер, страница, скорость), но ни один перевод не изменился, и всё, что работало в 0.1.0, работает и здесь.
 
 Выпуск состоит из коммита и тега `perevod-v0.2.0` в репозитории курса. На своём компьютере его ставят и запускают так (на Linux без видеокарты добавьте к первой команде `--extra-index-url https://download.pytorch.org/whl/cpu`, иначе pip вместе с PyTorch скачает гигабайты библиотек CUDA):
 
@@ -1586,9 +1600,9 @@ pip install "perevod[demo] @ git+https://github.com/mlsamurai/transformers-from-
 perevod-server --port 8000 --demo
 ```
 
-Приписка `tokenizers<1` нужна потому, что 0.2.0 вышла раньше, чем `tokenizers` 1.0, где методы, на которых держится perevod, переехали в другой класс. Без неё pip возьмёт самую свежую библиотеку, сервер запустится, но на каждую просьбу о переводе ответит ошибкой 500.
+Приписка `tokenizers<1` нужна потому, что 0.2.0 вышла раньше, чем `tokenizers` 1.0, а в ней методы, которые вызывает perevod, перенесли в другой класс. Без приписки pip возьмёт самую свежую библиотеку. Сервер спокойно запустится и на каждую просьбу о переводе будет отвечать ошибкой 500.
 
-Потом откройте в браузере страницу http://127.0.0.1:8000 или описание API http://127.0.0.1:8000/docs, а можно спросить и прямо из терминала:
+Потом откройте в браузере страницу http://127.0.0.1:8000 или описание API http://127.0.0.1:8000/docs. А можно спросить и прямо из терминала:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/translate -H "Content-Type: application/json" -d '{"text": "Hello!"}'
@@ -1597,15 +1611,15 @@ curl -X POST http://127.0.0.1:8000/translate -H "Content-Type: application/json"
 ## 11. Как испытать свою модель
 {: id="11-the-same-for-your-own-model"}
 
-Ничто в этом способе не привязано к perevod. Первым делом измерьте время обслуживания: отправляйте запросы по одному, вплотную друг за другом, на таких же входах, какие шлют ваши пользователи. Отсюда получится предел, $$\mu = 1/S$$. После испытаний измерьте его ещё раз.
+Всё то же самое можно сделать с любой моделью. Первым делом измерьте время обслуживания: отправляйте запросы по одному, вплотную друг за другом, на таких же входах, какие шлют ваши пользователи. Отсюда получится предел, $$\mu = 1/S$$. После испытаний измерьте это время ещё раз.
 
 Потом проведите испытания с открытым потоком запросов при разных нагрузках, от пятой доли $$\mu$$ почти до самого предела. Функции `arrival_times` и `load_test` из этого урока подходят для любого адреса HTTP.
 
-Вблизи предела держите каждую нагрузку много времён релаксации, то есть минуты вместо секунд, отбросьте начало, пока очередь набирается, и вместе с задержками считайте ошибки. Смотрите на медиану и 90-й процентиль, а на 99-й только тогда, когда запросов тысячи.
+Вблизи предела держите каждую нагрузку много времён релаксации, то есть минуты вместо секунд. Начало, пока очередь набирается, отбросьте, а вместе с задержками считайте ошибки. Смотрите на медиану и 90-й процентиль, а на 99-й только тогда, когда запросов тысячи.
 
-Затем нанесите средние на график рядом с кривой Кингмана. Если они лягут на неё, вы понимаете свой сервер и можете предсказать, что с ним станет, когда запросов прибавится.
+Затем нанесите средние на график рядом с кривой Кингмана. Если они совпадут, вы понимаете свой сервер и можете предсказать, что с ним станет, когда запросов прибавится.
 
-Если не лягут, дело не только в очереди: какой-то другой процесс отнимает у сервера процессор или время обслуживания измерено не на тех входах. На самый горячий час закладывайте 60–70 % предела, а если этого не хватает, собирайте батчи и измеряйте заново.
+А если не совпадут, дело не только в очереди. Может быть, какой-то другой процесс отнимает у сервера процессор. Или время обслуживания измерено не на тех входах. На час пик закладывайте 60–70 % предела, а если этого не хватает, собирайте батчи и измеряйте заново.
 
 ## Источники
 {: id="references"}

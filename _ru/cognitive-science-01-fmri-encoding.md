@@ -17,51 +17,53 @@ toc:
 
 <p class="tfs-links"><strong>Вычислительная когнитивная наука</strong> · урок 1 из 21 · <a href="/teaching/computational-cognitive-science/">все уроки</a> · <a href="https://www.kaggle.com/code/qmarva/cognitive-science-01-fmri-encoding-models">запустить в Kaggle</a> · <a href="https://colab.research.google.com/github/mlsamurai/computational-cognitive-science/blob/main/notebooks/colab/c01_fmri_encoding.ipynb">открыть в Colab</a> · <a href="https://github.com/mlsamurai/computational-cognitive-science">код на GitHub</a></p>
 
-Человек лежит в томографе, и в наушниках у него звучит рассказ: «у меня ещё нет прав и я просто выскочила ровно тогда когда было надо». Декодер, которому досталась только запись кровотока в мозге этого человека, пишет: «она не готова она ещё даже не начала учиться водить мне пришлось вытолкнуть её из машины»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Tang, J., LeBel, A., Jain, S., &amp; Huth, A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. Nature Neuroscience, 26, 858–866.">1</a>]</sup>.
+Человек лежит в томографе и слушает в наушниках рассказ: «у меня ещё нет прав и я просто выскочила ровно тогда когда было надо». Декодер, программа, которой дали только запись кровотока в его мозге, пишет: «она не готова она ещё даже не начала учиться водить мне пришлось вытолкнуть её из машины»<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Источник 1: Tang, J., LeBel, A., Jain, S., &amp; Huth, A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. Nature Neuroscience, 26, 858–866.">1</a>]</sup>. Ну, почти.
 
-Декодер показали в мае 2023 года в Техасском университете в Остине, и в новостях это назвали чтением мыслей. Телепат из него, впрочем, посредственный: суть он уловил, а слова по большей части растерял. Учился он примерно на шестнадцати часах записей того же самого человека, а с чужим мозгом справлялся едва лучше, чем наугад. Стоило слушателю отвлечься от рассказа и начать перечислять про себя животных, как терялось почти всё.
+Этот декодер показали в мае 2023 года в Техасском университете в Остине, и в новостях это назвали чтением мыслей. Но мысли он читает так себе: общий смысл передал, а слова почти все другие.
 
-И всё-таки декодер находил смысл рассказов, которых прежде не встречал. Работал он с записью функциональной магнитно-резонансной томографии, *фМРТ*, а её сигнал отстаёт от слов на несколько секунд, да и измеряется всего раз в две секунды.
+Да и учили его на записях того же самого человека, примерно шестнадцать часов. С чужим мозгом он справлялся едва лучше, чем наугад. А если человек отвлекался от рассказа и начинал перечислять про себя животных, расшифровать не удавалось почти ничего.
 
-Держалось всё на **модели кодирования** (encoding model). Она идёт в обратную сторону: по словам, которые слышит человек, предсказывает активность его мозга, кубик за маленьким кубиком. Каждый такой кубик называют **вокселем**.
+И всё-таки он передавал смысл рассказов, которых раньше не встречал. А ведь работал он с записью функциональной магнитно-резонансной томографии, *фМРТ*. Её сигнал отстаёт от слов на несколько секунд, да и измеряют его всего раз в две секунды. Как же это удалось?
 
-Такую модель мы и построим с нуля на открытых записях той же лаборатории. У нас будет один слушатель, около шестнадцати часов рассказов, 81 126 вокселей и списки чисел, которые на каждое услышанное слово выдаёт GPT-2, небольшая языковая модель 2019 года.
+С помощью **модели кодирования** (encoding model). Она делает обратное: по словам, которые слышит человек, предсказывает активность его мозга. На снимке мозг поделён на маленькие кубики, их называют **вокселями**, и для каждого модель даёт своё предсказание.
+
+Такую модель мы и сделаем с нуля на открытых записях той же лаборатории. Слушатель у нас один, рассказов примерно на шестнадцать часов, вокселей 81 126. А слова превратим в числа с помощью GPT-2, небольшой языковой модели 2019 года: на каждое услышанное слово она выдаёт список чисел.
 
 <aside class="tldr" markdown="1">
 <p class="tldr-label">Коротко</p>
 
-Модель кодирования предсказывает отклик фМРТ в каждом вокселе по тому, что человек слышит. Мы подгоним её по шестнадцати часам записей одного слушателя. По числам из GPT-2 она предскажет отклик немалой части коры намного точнее, чем по темпу речи, и точнее, чем по классическим векторам слов. По этим предсказаниям удастся узнать и то, какие двадцать секунд нового рассказа слышал человек.
+Модель кодирования предсказывает по словам рассказа, каким будет сигнал фМРТ в каждом вокселе. Мы обучим её на шестнадцати часах записей одного слушателя. По числам из GPT-2 она предскажет отклик немалой части коры мозга намного точнее, чем по темпу речи, и точнее, чем по классическим векторам слов. А ещё по этим предсказаниям можно узнать, какие двадцать секунд нового рассказа слышал человек.
 
-Модель в двенадцать раз крупнее прибавит к этому несколько процентов. Дополнительные часы записей того же мозга дают гораздо больше.
+Языковая модель в двенадцать раз больше прибавит к точности только несколько процентов. Гораздо полезнее дольше записывать тот же самый мозг.
 
 <div class="stats">
-<div class="stat"><span class="stat-value">16,5 ч</span><span class="stat-label">фМРТ одного человека, который слушал 84 рассказа</span></div>
+<div class="stat"><span class="stat-value">16,5 ч</span><span class="stat-label">записей фМРТ, на которых один человек слушает 84 рассказа</span></div>
 <div class="stat"><span class="stat-value">27 %</span><span class="stat-label">повторяющегося отклика предсказывает один слой GPT-2 в вокселях с самым устойчивым ответом</span></div>
-<div class="stat"><span class="stat-value">97 %</span><span class="stat-label">отрывков нового рассказа по 20 секунд удалось опознать по одному прослушиванию, а наугад вышло бы 3,4 %</span></div>
+<div class="stat"><span class="stat-value">97 %</span><span class="stat-label">отрывков нового рассказа по 20 секунд удалось узнать по одному прослушиванию. Наугад вышло бы 3,4 %</span></div>
 </div>
 </aside>
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/hero-light.png" width="760" alt="Как по словам рассказа предсказывают отклик мозга. Человек в томографе слушает рассказ, и для каждого слова известно, когда оно прозвучало. GPT-2 превращает слово вместе с предыдущими в вектор. Векторы переводят на часы томографа, который делает снимок каждые 2 секунды, и копируют с задержками от 2 до 8 секунд, потому что кровоток отвечает нейронам с опозданием. Для каждого из 81 126 вокселей отдельная гребневая регрессия подбирает веса, которые связывают эти признаки с измеренным откликом, а судят её по тому, насколько точно она предсказывает отклик на рассказ, которого ещё не видела" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/hero-dark.png" width="760" alt="Как по словам рассказа предсказывают отклик мозга. Человек в томографе слушает рассказ, и для каждого слова известно, когда оно прозвучало. GPT-2 превращает слово вместе с предыдущими в вектор. Векторы переводят на часы томографа, который делает снимок каждые 2 секунды, и копируют с задержками от 2 до 8 секунд, потому что кровоток отвечает нейронам с опозданием. Для каждого из 81 126 вокселей отдельная гребневая регрессия подбирает веса, которые связывают эти признаки с измеренным откликом, а судят её по тому, насколько точно она предсказывает отклик на рассказ, которого ещё не видела" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/hero-light.png" width="760" alt="Как по словам рассказа предсказывают отклик мозга. Человек в томографе слушает рассказ, и для каждого слова известно, когда оно прозвучало. GPT-2 превращает слово вместе с предыдущими в вектор. Векторы слов сопоставляют по времени со снимками, которые томограф делает каждые 2 секунды, и копируют с задержками от 2 до 8 секунд, потому что кровоток отвечает нейронам с опозданием. Для каждого из 81 126 вокселей отдельная гребневая регрессия подбирает веса, которые связывают эти признаки с измеренным откликом, а проверяют её по тому, насколько точно она предсказывает отклик на рассказ, которого ещё не видела" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/hero-dark.png" width="760" alt="Как по словам рассказа предсказывают отклик мозга. Человек в томографе слушает рассказ, и для каждого слова известно, когда оно прозвучало. GPT-2 превращает слово вместе с предыдущими в вектор. Векторы слов сопоставляют по времени со снимками, которые томограф делает каждые 2 секунды, и копируют с задержками от 2 до 8 секунд, потому что кровоток отвечает нейронам с опозданием. Для каждого из 81 126 вокселей отдельная гребневая регрессия подбирает веса, которые связывают эти признаки с измеренным откликом, а проверяют её по тому, насколько точно она предсказывает отклик на рассказ, которого ещё не видела" loading="lazy">
 
 **Что мы сделаем**
 
 1. Скачаем шестнадцать часов фМРТ одного человека и точное время каждого слова, которое он слышал.
-2. По десяти прослушиваниям одного рассказа измерим, какая часть сигнала вообще повторяется, и нарисуем это на карте коры.
-3. Переведём слова на часы томографа и сверим результат с кодом самой лаборатории.
-4. Напишем гребневую регрессию сразу для 81 126 вокселей, и по одному темпу слов она сама найдёт запаздывание кровотока.
-5. Узнаем, какой слой GPT-2 лучше всего предсказывает отклик мозга и на что способна та же сеть со случайными весами.
-6. Проверим, сколько в этой оценке от ритма речи, от длины контекста, от размера модели и от числа часов записи.
+2. Один из рассказов он прослушал десять раз. По этим записям узнаем, какая часть сигнала вообще повторяется, и нарисуем её на карте коры.
+3. Сопоставим слова и снимки мозга по времени и сверим результат с кодом самой лаборатории.
+4. Напишем гребневую регрессию сразу для 81 126 вокселей. По одному темпу слов она сама найдёт, на сколько секунд отстаёт кровоток.
+5. Узнаем, какой слой GPT-2 лучше всего предсказывает отклик мозга и что может та же сеть со случайными весами.
+6. Проверим, сколько в этом результате от ритма речи и как он зависит от длины контекста, размера модели и числа часов записи.
 7. По одному только отклику мозга узнаем, какие двадцать секунд нового рассказа слышал человек.
 
-**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, а в Colab в меню *Runtime → Change runtime type → T4 GPU*.
+**Что понадобится**: видеокарта. В Kaggle её включают в меню *Settings → Accelerator → GPU*, в Colab в меню *Runtime → Change runtime type → T4 GPU*.
 
-Ноутбук скачает с OpenNeuro около 20 ГБ откликов фМРТ, а памяти ему хватит примерно 8 ГБ. GPT-2 четырёх размеров и Qwen2.5 загрузим с Hugging Face Hub.
+Ноутбук скачает с OpenNeuro около 20 ГБ откликов фМРТ, а памяти ему хватит примерно 8 ГБ. GPT-2 четырёх размеров и Qwen2.5 возьмём на Hugging Face Hub.
 
 ## Подготовка
 {: id="setup"}
 
-Маленький вспомогательный пакет `tfs` рисует графики и плашки с токенами. Всё, чему учит урок, написано в самом ноутбуке.
+Маленький пакет `tfs` рисует графики и подсвечивает токены. Всё, чему учит урок, написано в самом ноутбуке.
 
 ```python
 import importlib.util
@@ -122,23 +124,29 @@ S3 = "https://s3.amazonaws.com/openneuro.org/ds003020"
 ## 1. От слов к мозгу и обратно
 {: id="1-encoding-and-decoding-in-fmri"}
 
-Чтобы читать слова по мозгу, начинают с модели, которая предсказывает отклик мозга по словам. Из хорошей модели кодирования можно сделать декодер, а получить из декодера модель кодирования гораздо труднее<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Naselaris, T., Kay, K. N., Nishimoto, S., &amp; Gallant, J. L. (2011). Encoding and decoding in fMRI. NeuroImage, 56(2), 400–410.">2</a>]</sup>.
+Чтобы узнать по мозгу, какие слова слышал человек, сначала делают обратное: учатся по словам предсказывать отклик мозга. Из хорошей модели кодирования можно сделать декодер, а наоборот гораздо труднее<sup class="cite">[<a href="#ref-2" id="cite-2" data-ref="2" aria-label="Источник 2: Naselaris, T., Kay, K. N., Nishimoto, S., &amp; Gallant, J. L. (2011). Encoding and decoding in fMRI. NeuroImage, 56(2), 400–410.">2</a>]</sup>.
 
-Так был сделан первый знаменитый декодер. Кендрик Кей с коллегами подогнали модели кодирования зрительной коры по 1750 фотографиям, а потом с их помощью определяли, на какую из 120 новых фотографий смотрит человек. В томограф легли двое из авторов статьи, и у одного из них верно угадали 92 % фотографий, хотя наугад вышло бы 0,8 %<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Kay, K. N., Naselaris, T., Prenger, R. J., &amp; Gallant, J. L. (2008). Identifying natural images from human brain activity. Nature, 452, 352–355.">3</a>]</sup>.
+Первый знаменитый декодер так и появился. Кендрик Кей с коллегами взяли 1750 фотографий и обучили на них модели кодирования зрительной коры. Потом показывали человеку 120 новых фотографий и по отклику мозга определяли, на какую из них он смотрит.
 
-Сто двадцать фотографий можно перебрать, а все возможные предложения не перечислит никто. Поэтому в декодере Джерри Тана, с которого мы начали, слова-кандидаты предлагает языковая модель. Модель кодирования прикидывает, каким откликом мозг встретил бы каждую догадку, и в живых остаются те, чьё предсказание больше всего похоже на настоящую запись. Мы построим то, что на схеме ниже стоит в верхней строке.
+В томограф, кстати, легли двое из самих авторов статьи. У одного из них верно угадали 92 % фотографий, а наугад вышло бы 0,8 %<sup class="cite">[<a href="#ref-3" id="cite-3" data-ref="3" aria-label="Источник 3: Kay, K. N., Naselaris, T., Prenger, R. J., &amp; Gallant, J. L. (2008). Identifying natural images from human brain activity. Nature, 452, 352–355.">3</a>]</sup>.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/encode-decode-light.png" width="760" alt="Декодер ищет слова, а проверяет их модель кодирования. Вверху кодирование идёт от стимула к мозгу: слова становятся признаками, а выученные веса предсказывают отклик каждого вокселя. Внизу декодирование движется обратно. Семантический декодер Тана и его коллег (2023) ведёт поиск, внутри которого работает модель кодирования: языковая модель предлагает продолжения уже расшифрованного текста, модель кодирования предсказывает, какой отклик мозга вызвало бы каждое из них, и остаются кандидаты, чьё предсказание ближе всего к измеренному отклику" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/encode-decode-dark.png" width="760" alt="Декодер ищет слова, а проверяет их модель кодирования. Вверху кодирование идёт от стимула к мозгу: слова становятся признаками, а выученные веса предсказывают отклик каждого вокселя. Внизу декодирование движется обратно. Семантический декодер Тана и его коллег (2023) ведёт поиск, внутри которого работает модель кодирования: языковая модель предлагает продолжения уже расшифрованного текста, модель кодирования предсказывает, какой отклик мозга вызвало бы каждое из них, и остаются кандидаты, чьё предсказание ближе всего к измеренному отклику" loading="lazy">
+Сто двадцать фотографий можно просто перебрать. А все возможные предложения не переберёт никто. Поэтому в декодере Джерри Тана, с которого мы начали, варианты текста предлагает языковая модель. Для каждого варианта модель кодирования предсказывает, какой отклик он вызвал бы в мозге, и остаются те, чьё предсказание больше всего похоже на настоящую запись.
+
+На схеме ниже это нижняя строка. А мы сделаем верхнюю.
+
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/encode-decode-light.png" width="760" alt="Языковая модель предлагает слова, а модель кодирования их проверяет. Вверху кодирование идёт от стимула к мозгу: слова становятся признаками, а выученные веса предсказывают отклик каждого вокселя. Внизу декодирование идёт в обратную сторону. В семантическом декодере Тана и его коллег (2023) языковая модель предлагает продолжения уже расшифрованного текста, модель кодирования предсказывает, какой отклик мозга вызвало бы каждое из них, и остаются варианты, чьё предсказание ближе всего к измеренному отклику" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/encode-decode-dark.png" width="760" alt="Языковая модель предлагает слова, а модель кодирования их проверяет. Вверху кодирование идёт от стимула к мозгу: слова становятся признаками, а выученные веса предсказывают отклик каждого вокселя. Внизу декодирование идёт в обратную сторону. В семантическом декодере Тана и его коллег (2023) языковая модель предлагает продолжения уже расшифрованного текста, модель кодирования предсказывает, какой отклик мозга вызвало бы каждое из них, и остаются варианты, чьё предсказание ближе всего к измеренному отклику" loading="lazy">
 
 ## 2. Шестнадцать часов в томографе
 {: id="2-sixteen-hours-of-stories-heard-in-a-scanner"}
 
-Записи взяты из открытого набора данных, который выложила на OpenNeuro лаборатория Александра Хута<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Люди лежали в томографе и слушали автобиографические рассказы из программ *The Moth Radio Hour* и *Modern Love*, от пяти до пятнадцати минут каждый. Больше от них ничего не требовалось.
+Записи взяты из открытого набора данных, его выложила на OpenNeuro лаборатория Александра Хута<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Источник 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Люди лежали в томографе и слушали автобиографические рассказы из программ *The Moth Radio Hour* и *Modern Love*, от пяти до пятнадцати минут каждый. И всё, больше от них ничего не требовалось.
 
-Восемь человек провели так примерно по шесть часов, а трое из них приходили и дальше. На их записях, примерно по шестнадцать часов с каждого, и учили декодер Тана. Мы возьмём одного из этих троих, UTS01. Раз в 2 секунды томограф делал снимок всего его мозга, вокселями с ребром 2,6 мм, и 81 126 из них вошли в набор. В коде и в статьях такой снимок называется volume.
+Восемь человек провели так примерно по шесть часов. Трое из них приходили и дальше, с каждого набралось примерно по шестнадцать часов, и на этих записях учили декодер Тана. Мы возьмём одного из троих, UTS01.
 
-Один рассказ, в наборе он называется `wheretheressmoke`, за время сеансов проиграли десять раз. Он и будет тестовым. Подгонять по нему мы ничего не станем, зато десять его прослушиваний покажут, какая часть сигнала вообще повторяется.
+Раз в 2 секунды томограф делал снимок всего его мозга, в коде и в статьях такой снимок называется volume. Ребро у вокселя 2,6 мм, а всего в набор вошло 81 126 вокселей.
+
+Один рассказ, в наборе он называется `wheretheressmoke`, ему за время сеансов включили десять раз. На нём мы будем проверять модель, а обучать на нём ничего не станем. Зато по десяти прослушиваниям видно, какая часть сигнала вообще повторяется.
 
 ```python
 def fetch(url, path, attempts=5):
@@ -174,7 +182,7 @@ print(f"scanner time with the stories: {hours:.1f} hours")
 <pre class="tfs-printed" markdown="0"><code>stories: 84
 scanner time with the stories: 16.5 hours</code></pre>
 
-К каждому рассказу приложена расшифровка в формате TextGrid фонетической программы Praat. В ней записаны начало и конец каждого слова и каждой фонемы, и по этой разметке слова и снимки мозга можно поставить на одни часы.
+К каждому рассказу приложена расшифровка в формате TextGrid, это формат фонетической программы Praat. В ней записано, когда началось и когда закончилось каждое слово и каждая фонема. По этим отметкам мы и сопоставим слова со снимками мозга.
 
 ```python
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -196,7 +204,7 @@ print("transcripts by format:", formats)
 
 <pre class="tfs-printed" markdown="0"><code>transcripts by format: {&#x27;long&#x27;: 81, &#x27;chronological&#x27;: 2, &#x27;short&#x27;: 1}</code></pre>
 
-Три расшифровки из 84 записаны в других форматах Praat, и наша функция читает все. Паузы, вдохи и служебные пометки мы выбрасываем, как и лаборатория.
+Три расшифровки из 84 почему-то записаны в других форматах Praat, так что наша функция читает все. Паузы, вдохи и служебные пометки выбрасываем, в лаборатории делали так же.
 
 ```python
 LONG = re.compile(r'xmin = ([\d.]+)\s*\n\s*xmax = ([\d.]+)\s*\n\s*text = "(.*)"')
@@ -269,9 +277,11 @@ table(first.round(2))
 
 <div class="tfs-table-wrap"><table class="tfs-table" style="border-collapse:collapse;font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13.5px;line-height:1.45;margin:4px 0 8px;"><thead><tr><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">start, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:right;">end, s</th><th style="padding:7px 14px;border-bottom:2px solid #B9C0CB;font-weight:600;color:#5B6575;font-size:12px;letter-spacing:0.02em;text-align:left;">word</th></tr></thead><tbody><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.01</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">i</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.14</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">reached</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.50</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">0.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">over</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.69</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">and</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">1.73</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.38</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">secretly</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.42</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">undid</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">2.96</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.10</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">my</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.17</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">3.64</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">seatbelt</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.54</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">and</td></tr><tr><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.66</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;max-width:460px;white-space:normal;">4.84</td><td style="padding:7px 14px;border-bottom:1px solid #E6E9EE;vertical-align:top;text-align:left;max-width:460px;white-space:normal;">when</td></tr></tbody></table></div>
 
-Отклики уже предобработаны. Движения головы исправлены, медленный дрейф убран, с обоих концов каждой записи срезано по 10 снимков, а каждый воксель приведён к z-оценкам, то есть к нулевому среднему и единичному разбросу<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Источник 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>. Снимки идут по строкам, воксели по столбцам. У тестового рассказа отдельно сохранены все десять прослушиваний.
+Отклики уже предобработаны. Движения головы исправлены, медленный дрейф сигнала убран, с обоих концов каждой записи срезано по 10 снимков. А ещё каждый воксель приведён к z-оценкам, то есть среднее у него равно нулю, а разброс единице<sup class="cite">[<a href="#ref-4" id="cite-5" data-ref="4" aria-label="Источник 4: LeBel, A., Wagner, L., Jain, S., et al. (2023). A natural language fMRI dataset for voxelwise encoding models. Scientific Data, 10, 555. Data: OpenNeuro ds003020, CC0; code: HuthLab/deep-fMRI-dataset, MIT.">4</a>]</sup>.
 
-Двадцать гигабайт для диска бесплатного ноутбука многовато, поэтому прочитанные файлы загрузчик удаляет.
+В таблице откликов снимки идут по строкам, воксели по столбцам. У тестового рассказа отдельно сохранены все десять прослушиваний.
+
+Двадцать гигабайт займут на диске бесплатного ноутбука слишком много места, поэтому каждый файл мы читаем и сразу удаляем.
 
 ```python
 SUBJECT = "UTS01"
@@ -317,23 +327,23 @@ volumes of the test story: 291
 its ten listenings: (10, 291, 81126)
 voxels with missing values in some story, set to zero: 10</code></pre>
 
-## 3. Что видит фМРТ
+## 3. Что измеряет фМРТ
 {: id="3-what-fmri-measures-the-bold-signal-and-the-haemodynamic-response"}
 
-Томограф следит за кровью. Когда нейроны на каком-то участке коры трудятся усерднее, приток крови туда растёт сильнее, чем расход кислорода, и кровь в этом месте становится богаче кислородом.
+Активность нейронов томограф напрямую не измеряет, только кровь рядом с ними. Когда нейроны на каком-то участке коры работают активнее, туда приходит больше крови. Кислорода эта кровь приносит больше, чем успевают потратить нейроны, поэтому в этом месте его становится больше обычного.
 
-Гемоглобин с кислородом и гемоглобин без кислорода по-разному искажают магнитное поле томографа, и местный сигнал подрастает, самое большее на несколько процентов. Это и есть сигнал **BOLD** (*blood-oxygen-level dependent*, «зависящий от уровня кислорода в крови»).
+Гемоглобин с кислородом и гемоглобин без кислорода по-разному искажают магнитное поле томографа. Поэтому сигнал в этом месте чуть-чуть растёт, самое большее на несколько процентов. Это и есть сигнал **BOLD** (*blood-oxygen-level dependent*, «зависящий от уровня кислорода в крови»).
 
-Сигнал этот нетороплив. После короткой вспышки активности он добирается до пика за 4–6 секунд, а потом на какое-то время проваливается ниже исходного уровня<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Источник 5: Polimeni, J. R., &amp; Lewis, L. D. (2021). Imaging faster neural dynamics with fast fMRI: a need for updated models of the hemodynamic response. Progress in Neurobiology, 207, 102174.">5</a>, <a href="#ref-6" id="cite-7" data-ref="6" aria-label="Источник 6: Buxton, R. B. (2013). The physics of functional magnetic resonance imaging (fMRI). Reports on Progress in Physics, 76, 096601.">6</a>]</sup>. Форму такого ответа называют **функцией гемодинамического отклика**.
+Сигнал этот медленный. После короткой вспышки активности он растёт 4–6 секунд, а потом на какое-то время опускается ниже исходного уровня<sup class="cite">[<a href="#ref-5" id="cite-6" data-ref="5" aria-label="Источник 5: Polimeni, J. R., &amp; Lewis, L. D. (2021). Imaging faster neural dynamics with fast fMRI: a need for updated models of the hemodynamic response. Progress in Neurobiology, 207, 102174.">5</a>, <a href="#ref-6" id="cite-7" data-ref="6" aria-label="Источник 6: Buxton, R. B. (2013). The physics of functional magnetic resonance imaging (fMRI). Reports on Progress in Physics, 76, 096601.">6</a>]</sup>. Форму такого ответа называют **функцией гемодинамического отклика**.
 
-Рассказчик произносит два-три слова в секунду, так что в любой момент сигнал вокселя складывается из ответов на последнюю дюжину слов, а то и больше.
+А рассказчик за одну секунду успевает произнести два-три слова. Так что в любой момент в сигнале вокселя сложены ответы на дюжину последних слов, а то и больше.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/bold-light.png" width="760" alt="Сигнал BOLD отвечает на несколько секунд позже нейронов. Слева короткая вспышка активности в нулевую секунду и отклик на неё: к этому месту прибывает богатая кислородом кровь, канонический гемодинамический отклик достигает пика примерно через 5 секунд, около 16-й секунды опускается ниже всего, а потом возвращается к исходному уровню. Точками отмечены снимки томографа, по одному каждые 2 секунды. Справа первые 12 секунд рассказа: каждое слово вызывает такой же отклик, а сигнал равен их сумме" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/bold-dark.png" width="760" alt="Сигнал BOLD отвечает на несколько секунд позже нейронов. Слева короткая вспышка активности в нулевую секунду и отклик на неё: к этому месту прибывает богатая кислородом кровь, канонический гемодинамический отклик достигает пика примерно через 5 секунд, около 16-й секунды опускается ниже всего, а потом возвращается к исходному уровню. Точками отмечены снимки томографа, по одному каждые 2 секунды. Справа первые 12 секунд рассказа: каждое слово вызывает такой же отклик, а сигнал равен их сумме" loading="lazy">
 
-Воксель к тому же велик. По оценке Никоса Логотетиса, в типичном вокселе фМРТ объёмом 55 мкл помещается 5,5 миллиона нейронов<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Источник 7: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">7</a>]</sup>. Наши воксели втрое меньше, но и в каждом из них целая толпа, а кровоснабжение у неё одно на всех.
+Да и сам воксель большой. По оценке Никоса Логотетиса, в типичном вокселе фМРТ объёмом 55 мкл помещается 5,5 миллиона нейронов<sup class="cite">[<a href="#ref-7" id="cite-8" data-ref="7" aria-label="Источник 7: Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453, 869–878.">7</a>]</sup>. Наши воксели втрое меньше, но нейронов и в них очень много, а кровь на всех общая.
 
-Сначала узнаем, какая часть записи вообще относится к рассказу. Разделим десять прослушиваний тестового рассказа пополам, по пять, усредним каждую половину и посмотрим, насколько похожи два средних. Делить будем наугад, 50 раз.
+Сначала узнаем, какая часть записи вообще связана с рассказом. Разделим десять прослушиваний тестового рассказа пополам, по пять, усредним каждую половину и посмотрим, насколько похожи два средних. Делить будем случайно и повторим это 50 раз.
 
 ```python
 def correlation(a, b):  # Pearson's r of every column of a with the same column of b
@@ -359,7 +369,7 @@ print(f"median voxel: r = {np.median(split_half):.3f}")
 <pre class="tfs-printed" markdown="0"><code>most repeatable voxel: 37233 split-half r = 0.85
 median voxel: r = 0.061</code></pre>
 
-У медианного вокселя половины друг на друга почти не похожи. Зато у самого устойчивого сходство такое, что его видно глазом:
+У типичного, медианного вокселя половины почти не похожи друг на друга. Зато у самого устойчивого сходство видно просто глазами:
 
 ```python
 seconds = 11 + 2 * np.arange(test_repeats.shape[1])  # the volume's time in the story
@@ -376,24 +386,26 @@ ax.set_title("One voxel, ten listenings of the same story")
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/ru/output-01.png" alt="Один воксель десять раз слушает один и тот же рассказ. Слева направо идут секунды от начала рассказа, снизу вверх растёт отклик в z-оценках; бледными линиями нарисованы отдельные прослушивания, тёмной их среднее" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/ru/output-01.png" alt="Отклик одного вокселя при десяти прослушиваниях одного и того же рассказа. Слева направо идут секунды от начала рассказа, снизу вверх растёт отклик в z-оценках; бледными линиями нарисованы отдельные прослушивания, тёмной их среднее" loading="lazy">
 
-Раз за разом воксель отвечает на рассказ одинаково, и раз за разом поверх ответа ложится новая рябь. Повторяющаяся часть и есть ответ мозга на рассказ. Рябь для любой модели рассказа остаётся шумом.
+При каждом прослушивании воксель отвечает на рассказ одинаково, и каждый раз к этому ответу добавляются случайные колебания. То, что повторяется, и есть ответ мозга на рассказ. А колебания по рассказу не предскажет никакая модель, для неё это шум.
 
 ## 4. Сколько в сигнале шума
 {: id="4-how-much-of-the-signal-is-noise"}
 
-Рябь по рассказу не предскажешь, поэтому корреляция r на тестовом рассказе ни у какой модели не поднимется выше некоторой границы. Эта граница называется **потолком шума** (noise ceiling), и у каждого вокселя она своя. Без неё r, равное 0,3, ни о чём не говорит: для вокселя с потолком 0,35 результат блестящий, а для вокселя с потолком 0,9 слабый.
+Раз шум предсказать нельзя, корреляция r на тестовом рассказе ни у какой модели не поднимется выше некоторой границы. Эта граница называется **потолком шума** (noise ceiling), и у каждого вокселя она своя.
 
-Сходство двух половин показывает, насколько надёжно среднее по пяти прослушиваниям. Но проверять модель мы будем на среднем по всем десяти, а оно надёжнее. Поправку даёт формула Спирмена–Брауна, взятая из двух статей 1910 года, посвящённых, между прочим, измерению умственных способностей<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Источник 8: Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 3(3), 271–295.">8</a>, <a href="#ref-9" id="cite-10" data-ref="9" aria-label="Источник 9: Brown, W. (1910). Some experimental results in the correlation of mental abilities. British Journal of Psychology, 3(3), 296–322.">9</a>]</sup>:
+Поэтому само по себе r, равное 0,3, ни о чём не говорит. Если потолок у вокселя 0,35, это блестящий результат. А если 0,9, то слабый.
+
+Сходство двух половин показывает, насколько надёжно среднее по пяти прослушиваниям. Но проверять модель мы будем на среднем по всем десяти, а оно надёжнее. Пересчитать одно в другое можно по формуле Спирмена–Брауна. Она взята из двух статей 1910 года, и писали их, между прочим, об измерении умственных способностей<sup class="cite">[<a href="#ref-8" id="cite-9" data-ref="8" aria-label="Источник 8: Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 3(3), 271–295.">8</a>, <a href="#ref-9" id="cite-10" data-ref="9" aria-label="Источник 9: Brown, W. (1910). Some experimental results in the correlation of mental abilities. British Journal of Psychology, 3(3), 296–322.">9</a>]</sup>:
 
 $$\rho_{k} = \frac{k\,r}{1 + (k - 1)\,r}$$
 
-Здесь $$r$$ означает корреляцию между двумя половинами, $$k$$ число таких частей в итоговом среднем (у нас их две), а $$\rho_k$$ надёжность полного среднего. При $$k = 2$$ формула превращается в $$2r / (1 + r)$$.
+Здесь $$r$$ означает корреляцию двух половин, $$k$$ число таких частей в итоговом среднем (у нас их две), а $$\rho_k$$ надёжность этого среднего. При $$k = 2$$ получается просто $$2r / (1 + r)$$.
 
-Потолок равен квадратному корню из этой надёжности. Даже безупречная модель предскажет лишь повторяющуюся часть отклика, а корреляция этой части с измеренным средним равна $$\sqrt{\rho_k}$$<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Источник 10: Schoppe, O., Harper, N. S., Willmore, B. D. B., King, A. J., &amp; Schnupp, J. W. H. (2016). Measuring the performance of neural models. Frontiers in Computational Neuroscience, 10.">10</a>, <a href="#ref-11" id="cite-12" data-ref="11" aria-label="Источник 11: van Bree, S., Styrnal, M., &amp; Hebart, M. N. (2026). How much variance does your model explain? A clarifying note on the use of split-half reliability for computing noise ceilings. PLOS Computational Biology, 22(12), e1014999.">11</a>]</sup>.
+Потолок равен квадратному корню из этой надёжности. Почему корню? Даже идеальная модель предскажет только ту часть отклика, которая повторяется, а корреляция этой части с измеренным средним как раз равна $$\sqrt{\rho_k}$$<sup class="cite">[<a href="#ref-10" id="cite-11" data-ref="10" aria-label="Источник 10: Schoppe, O., Harper, N. S., Willmore, B. D. B., King, A. J., &amp; Schnupp, J. W. H. (2016). Measuring the performance of neural models. Frontiers in Computational Neuroscience, 10.">10</a>, <a href="#ref-11" id="cite-12" data-ref="11" aria-label="Источник 11: van Bree, S., Styrnal, M., &amp; Hebart, M. N. (2026). How much variance does your model explain? A clarifying note on the use of split-half reliability for computing noise ceilings. PLOS Computational Biology, 22(12), e1014999.">11</a>]</sup>.
 
-Испытаем формулу на вокселе, который выдумаем сами и чей истинный сигнал нам поэтому известен.
+Проверим формулу на выдуманном вокселе. Его сигнал мы задаём сами, поэтому знаем, каким он был до того, как добавили шум.
 
 ```python
 toy = np.random.default_rng(0)
@@ -411,7 +423,7 @@ print(f"the same, measured against the true signal: {truth:.3f}")
 reliability of the mean of ten, predicted: 0.725
 the same, measured against the true signal: 0.735</code></pre>
 
-Надёжность, предсказанная по половинам, сошлась с той, что измерена по истинному сигналу, с точностью до шума, от которого при 300 отсчётах никуда не деться. Теперь то же самое для 81 126 настоящих вокселей.
+Надёжность, которую формула предсказала по половинам, почти совпала с настоящей. Небольшая разница осталась из-за шума, при 300 отсчётах от него никуда не деться. Теперь то же самое для 81 126 настоящих вокселей.
 
 ```python
 reliability = 2 * split_half / (1 + split_half)
@@ -427,14 +439,14 @@ voxels with a ceiling above 0.3: 58.5%
 voxels with a ceiling above 0.5: 17.7%
 voxels with a ceiling above 0.7: 3.0%</code></pre>
 
-Выше 0,5 потолок лишь у 17,7 % вокселей, примерно у четырнадцати тысяч. Их мы и будем называть **надёжными вокселями**, а главным числом каждой модели станет средняя корреляция по ним. Отобраны они по одним только десяти прослушиваниям, ещё до всякой модели, так что ни одна модель не сможет подобрать себе воксели по вкусу.
+Потолок выше 0,5 только у 17,7 % вокселей, это примерно четырнадцать тысяч. Назовём их **надёжными вокселями** и будем сравнивать модели по средней корреляции на них. Выбрали мы их только по десяти прослушиваниям, ещё до всяких моделей, так что преимущества здесь нет ни у одной.
 
-### Воксели ложатся на карту коры
+### Воксели на карте коры
 {: id="putting-voxels-on-a-map-of-the-cortex"}
 
-Кора похожа на скомканный лист. Лаборатория восстановила лист нашего слушателя по анатомическому снимку и записала его тремя сетками из треугольников: внутренняя поверхность коры, внешняя, или пиальная, и та же кора, разрезанная и расправленная на плоскости. Каждая точка карты получает среднее по вокселям, которые лежат в этом месте между внутренней поверхностью и внешней.
+Кора мозга вся в складках, целиком её так просто не покажешь. Поэтому по анатомическому снимку нашего слушателя лаборатория построила три сетки из треугольников: внутреннюю поверхность коры, внешнюю (её называют пиальной) и ту же кору, разрезанную и расправленную на плоскости. В каждой точке карты стоит среднее по вокселям, которые лежат в этом месте между внутренней поверхностью и внешней.
 
-Дальше идёт код, который рисует карту. Если он вам не нужен, листайте до неё.
+Дальше идёт код, который рисует карту. Если он вам не нужен, листайте сразу до неё.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/surface-light.png" width="760" alt="От вокселей к плоской карте коры. Слева разрез складчатого листа коры, толщина которого между белым веществом и пиальной поверхностью всего несколько миллиметров. Для каждой точки сетки на отрезке между двумя поверхностями берут несколько мест через равные промежутки, находят воксель, в который попало каждое, и усредняют значения. Справа та же сетка, разрезанная и расправленная, даёт карту всей коры одного полушария" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/surface-dark.png" width="760" alt="От вокселей к плоской карте коры. Слева разрез складчатого листа коры, толщина которого между белым веществом и пиальной поверхностью всего несколько миллиметров. Для каждой точки сетки на отрезке между двумя поверхностями берут несколько мест через равные промежутки, находят воксель, в который попало каждое, и усредняют значения. Справа та же сетка, разрезанная и расправленная, даёт карту всей коры одного полушария" loading="lazy">
@@ -499,7 +511,7 @@ for hemi in hemis:
 <pre class="tfs-printed" markdown="0"><code>lh: 134,483 vertices, 100.0% of them see a voxel
 rh: 134,326 vertices, 100.0% of them see a voxel</code></pre>
 
-Контуры отдельных областей обвели на коре этого человека сами авторы данных. Мы переносим их на свою карту.
+Границы областей на коре этого человека обвели сами авторы данных. Мы просто переносим их на свою карту.
 
 ```python
 TOKEN = re.compile(r"[MmLlCcZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
@@ -675,35 +687,35 @@ cortex_map(ceiling, "How well a perfect model of the story could predict each vo
 plt.show()
 ```
 
-Буквами AC на карте подписана слуховая кора, словом Broca зона Брока, а sPMv обозначает речевой участок вентральной премоторной коры. FEF (лобные глазодвигательные поля) и IPS (внутритеменная борозда) ведают вниманием и движениями глаз. Зрительные области PPA, FFA и RSC откликаются на места, лица и сцены.
+Немного о подписях. AC на карте означает слуховую кору, Broca зону Брока, а sPMv речевой участок вентральной премоторной коры. Области FEF (лобные глазодвигательные поля) и IPS (внутритеменная борозда) связаны с вниманием и движениями глаз. PPA, FFA и RSC зрительные, они откликаются на места, лица и сцены.
 
-<img class="tfs-output" src="/assets/posts/cog/01/ru/output-02.png" alt="Насколько точно идеальная модель рассказа предсказала бы отклик каждого вокселя. На плоских картах левого и правого полушарий чем краснее место, тем выше потолок шума; ярче всего слуховая кора (AC), но красные пятна расходятся далеко за её пределы" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/ru/output-02.png" alt="Насколько точно идеальная модель рассказа предсказала бы отклик каждого вокселя. На плоских картах левого и правого полушарий чем краснее место, тем выше потолок шума; ярче всего слуховая кора (AC), но красные места есть и далеко за её пределами" loading="lazy">
 
-Слуховая кора горит ярче всего, как ей и положено: она следит за самим звуком. Но надёжные пятна тянутся и вдоль височной доли, и в теменную кору, и в лобную долю, причём в обоих полушариях.
+Ярче всего слуховая кора, и это понятно: она отвечает на сам звук. Но надёжные воксели есть и вдоль височной доли, и в теменной коре, и в лобной доле, причём в обоих полушариях.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Главное</p>
 
-Корреляция модели с вокселем что-то значит только рядом с потолком этого вокселя. Встретив потолок в статье, проверьте, посчитан ли он по тем же данным, на которых испытывали модель.
+Корреляция модели с вокселем что-то значит, только если рядом указан потолок этого вокселя. Увидите потолок в чужой статье — проверьте, посчитан ли он по тем же данным, на которых проверяли модель.
 </div>
 
-## 5. У слов и у томографа разные часы
+## 5. Как сопоставить слова и снимки по времени
 {: id="5-words-and-brain-volumes-run-on-different-clocks"}
 
-Слова звучат когда придётся, по два-три в секунду, а снимки мозга приходят ровно раз в 2 секунды. Регрессии же нужна одна строка признаков на каждый снимок, поэтому признаки слов сначала придётся перевести на часы томографа.
+Слова звучат когда придётся, по два-три в секунду, а снимки мозга томограф делает ровно раз в 2 секунды. Регрессии нужна одна строка признаков на каждый снимок (признаки — это числа, которыми мы описываем слова). Значит, сначала надо решить, какие слова относятся к какому снимку.
 
-Напрашивается простой способ: сложить слова, попавшие в каждый промежуток длиной 2 секунды. Он работает, но забывает, *когда* внутри промежутка прозвучало слово, и слово у самого края перескакивает из одного снимка в соседний.
+Проще всего сложить все слова, которые попали в каждый промежуток длиной 2 секунды. Это работает, но *когда* именно внутри промежутка прозвучало слово, мы уже не узнаем. А слово у самой границы от малейшего сдвига попадает то в один снимок, то в соседний.
 
-В лаборатории Хута переход сделали плавным. Каждый снимок получает взвешенную сумму слов вокруг своей середины, а веса даёт **фильтр Ланцоша**. Это кривая с горбом посередине и волнами по бокам, которые затухают и через 6 секунд обрываются.
+В лаборатории Хута сделали плавнее. Для каждого снимка берут слова вокруг его середины и складывают их с весами, а веса даёт **фильтр Ланцоша**. У середины снимка они самые большие, дальше колеблются вокруг нуля и затухают, а через 6 секунд обрываются.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/resample-light.png" width="760" alt="Фильтр Ланцоша переводит слова на часы томографа. Слова звучат через неровные промежутки, по несколько в секунду, а томограф делает снимок каждые 2 секунды. Для каждого снимка слова вокруг него взвешивает фильтр Ланцоша, кривая с горбом посередине и затухающими волнами по бокам: слова у середины снимка значат больше всего, слова в нескольких секундах от неё значат мало, иногда с отрицательным весом, а дальше 6 секунд не значат ничего. Признаки снимка равны взвешенной сумме векторов его слов" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/resample-dark.png" width="760" alt="Фильтр Ланцоша переводит слова на часы томографа. Слова звучат через неровные промежутки, по несколько в секунду, а томограф делает снимок каждые 2 секунды. Для каждого снимка слова вокруг него взвешивает фильтр Ланцоша, кривая с горбом посередине и затухающими волнами по бокам: слова у середины снимка значат больше всего, слова в нескольких секундах от неё значат мало, иногда с отрицательным весом, а дальше 6 секунд не значат ничего. Признаки снимка равны взвешенной сумме векторов его слов" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/resample-light.png" width="760" alt="Как фильтр Ланцоша сопоставляет слова и снимки томографа по времени. Слова звучат через неровные промежутки, по несколько в секунду, а томограф делает снимок каждые 2 секунды. Для каждого снимка слова вокруг него складывают с весами, которые даёт фильтр Ланцоша: у середины снимка веса самые большие, в нескольких секундах от неё маленькие, иногда отрицательные, а дальше 6 секунд равны нулю. Признаки снимка равны взвешенной сумме векторов его слов" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/resample-dark.png" width="760" alt="Как фильтр Ланцоша сопоставляет слова и снимки томографа по времени. Слова звучат через неровные промежутки, по несколько в секунду, а томограф делает снимок каждые 2 секунды. Для каждого снимка слова вокруг него складывают с весами, которые даёт фильтр Ланцоша: у середины снимка веса самые большие, в нескольких секундах от неё маленькие, иногда отрицательные, а дальше 6 секунд равны нулю. Признаки снимка равны взвешенной сумме векторов его слов" loading="lazy">
 
 $$L(t) = \frac{a \sin(\pi f t)\,\sin(\pi f t / a)}{\pi^2 f^2 t^2}, \qquad L(0) = 1, \qquad L(t) = 0 \text{ при } \lvert f t\rvert > a$$
 
-Время $$t$$ отсчитывают в секундах от середины снимка до слова. Частота $$f$$ (в коде `cutoff`) равна $$1/2$$ Гц, один цикл на снимок, и потому нули фильтра приходятся на середины соседних снимков. Число $$a = 3$$ говорит, что обрывается он на третьем снимке от середины.
+Время $$t$$ отсчитывают в секундах от середины снимка до слова. Частота $$f$$ (в коде `cutoff`) равна $$1/2$$ Гц, то есть один цикл на снимок, поэтому на серединах соседних снимков фильтр равен нулю. А $$a = 3$$ значит, что он обрывается на третьем снимке от середины.
 
-Веса мы не нормируем: когда рассказчик частит, сумма у снимка и должна быть больше, чем во время паузы.
+Веса мы не нормируем. Когда рассказчик говорит быстро, сумма у снимка и должна быть больше, чем во время паузы.
 
 ```python
 TR = 2.0  # seconds between volumes
@@ -726,7 +738,7 @@ print("weight of a word there: ", lanczos(offsets).round(3))
 <pre class="tfs-printed" markdown="0"><code>seconds from the volume: [0.  0.5 1.  2.  3.  4.  5.  6.  7. ]
 weight of a word there:  [ 1.     0.89   0.608  0.    -0.135 -0.     0.024  0.     0.   ]</code></pre>
 
-Слово в 2 или 4 секундах от середины снимка не весит ничего, а между этими точками слова учитываются частично, некоторые даже с минусом. Построим для каждого рассказа матрицу, где строка соответствует снимку, а столбец слову.
+Слово в 2 или 4 секундах от середины снимка весит ноль. Между этими точками слова учитываются частично, а некоторые даже с минусом. Построим для каждого рассказа матрицу, в ней по строке на каждый снимок и по столбцу на каждое слово.
 
 ```python
 def volume_times(story):  # the centre of every volume, in seconds from the story's start
@@ -750,9 +762,9 @@ print("volumes x words, the test story:", resampler[TEST].shape)
 
 <pre class="tfs-printed" markdown="0"><code>volumes x words, the test story: (311, 1839)</code></pre>
 
-Снимков здесь 311, а в откликах их 291. По десять с каждого края мы отрежем позже, как это уже сделано с откликами.
+Снимков здесь 311, а в откликах их 291. Всё в порядке: в откликах уже срезано по десять снимков с каждого края, и мы потом срежем столько же.
 
-Лаборатория опубликовала свой код, и мы можем сверить с ним наш:
+Лаборатория выложила свой код, так что можно сверить с ним наш:
 
 ```python
 HUTH = "https://raw.githubusercontent.com/HuthLab/deep-fMRI-dataset"
@@ -771,12 +783,14 @@ assert np.allclose(theirs, ours, atol=1e-6)
 
 <pre class="tfs-printed" markdown="0"><code>largest difference from the lab&#x27;s code: 0.0e+00</code></pre>
 
-Разницы нет ни в одном числе.
+Разница ровно ноль, совпало каждое число.
 
-## 6. Первая модель умеет только считать слова
+## 6. Первая модель: только темп речи
 {: id="6-a-first-encoding-model-from-the-rate-of-words"}
 
-Проще всего описать речь её количеством. Подайте в фильтр по 1 на каждое слово, и он вернёт темп слов, то есть сколько их пришлось на каждый снимок. Точно так же фонемы дадут темп фонем. Прежде чем строить модель, посмотрим, как воксель с самым устойчивым откликом следует за темпом слов при разных задержках.
+Проще всего описать речь тем, сколько в ней слов. Если подать в фильтр по единице на каждое слово, он вернёт темп слов, то есть сколько их пришлось на каждый снимок. Из фонем точно так же получится темп фонем.
+
+Но прежде чем обучать модель, возьмём воксель с самым устойчивым откликом и посмотрим, как он связан с темпом слов при разных задержках.
 
 ```python
 word_rate = {s: (resampler[s] @ np.ones(len(words[s])))[TRIM, None] for s in stories}
@@ -796,17 +810,17 @@ print("correlation: ", np.round(lag_r, 2))
 <pre class="tfs-printed" markdown="0"><code>lag, s:       [0, 2, 4, 6, 8, 10, 12, 14]
 correlation:  [-0.07  0.16  0.62  0.27 -0.1  -0.02  0.08 -0.01]</code></pre>
 
-Без задержки корреляция близка к нулю. До пика она добирается через два снимка, примерно через четыре секунды после слов, а к восьмой сходит на нет. Чтобы увидеть запаздывание крови, хватило одного вокселя и простого подсчёта слов.
+Без задержки корреляция близка к нулю. Самая большая она через два снимка, примерно через четыре секунды после слов, а к восьмой секунде от неё почти ничего не остаётся. Вот оно, запаздывание крови. Чтобы его увидеть, хватило одного вокселя и простого подсчёта слов.
 
-### Каждый воксель сам находит свою задержку
+### У каждого вокселя своя задержка
 {: id="delays-instead-of-a-fixed-haemodynamic-response"}
 
-Учесть запаздывание можно жёстко: взять отклик стандартной формы, поставить такой за каждым словом и всё сложить. В лаборатории Хута поступают мягче. Модель получает признаки в нескольких копиях, с задержкой на 1, 2, 3 и 4 снимка, и каждый воксель сам решает, сколько весит каждая.
+Учесть запаздывание можно жёстко: взять отклик стандартной формы, поставить такой после каждого слова и всё сложить. В лаборатории Хута делают мягче. Модель получает признаки в четырёх копиях, с задержкой на 1, 2, 3 и 4 снимка, и для каждого вокселя сама подбирает, сколько весит каждая копия.
 
-Это модель с **конечной импульсной характеристикой** (finite impulse response, FIR). Воксели, где кровь отвечает быстрее или медленнее, находят в ней собственное запаздывание.
+Это модель с **конечной импульсной характеристикой** (finite impulse response, FIR). Где-то кровь отвечает быстрее, где-то медленнее, и для каждого вокселя получается своё запаздывание.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/delays-light.png" width="760" alt="Сдвинутые копии признаков заменяют готовую форму отклика. Признаки каждого снимка скопированы четыре раза со сдвигом от одного до четырёх снимков, то есть от 2 до 8 секунд, и поставлены рядом. Тогда отклик вокселя в момент t равен взвешенной сумме того, что звучало 2, 4, 6 и 8 секунд назад. Гребневая регрессия подбирает все четыре набора весов сразу, поэтому каждый воксель находит своё запаздывание, а веса по задержкам вычерчивают его гемодинамический отклик" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/delays-dark.png" width="760" alt="Сдвинутые копии признаков заменяют готовую форму отклика. Признаки каждого снимка скопированы четыре раза со сдвигом от одного до четырёх снимков, то есть от 2 до 8 секунд, и поставлены рядом. Тогда отклик вокселя в момент t равен взвешенной сумме того, что звучало 2, 4, 6 и 8 секунд назад. Гребневая регрессия подбирает все четыре набора весов сразу, поэтому каждый воксель находит своё запаздывание, а веса по задержкам вычерчивают его гемодинамический отклик" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/cog/01/ru/delays-light.png" width="760" alt="Сдвинутые копии признаков заменяют готовую форму отклика. Признаки каждого снимка скопированы четыре раза со сдвигом от одного до четырёх снимков, то есть от 2 до 8 секунд, и поставлены рядом. Тогда отклик вокселя в момент t равен взвешенной сумме того, что звучало 2, 4, 6 и 8 секунд назад. Гребневая регрессия подбирает все четыре набора весов сразу, поэтому для каждого вокселя получается своё запаздывание, а веса по задержкам показывают его гемодинамический отклик" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/cog/01/ru/delays-dark.png" width="760" alt="Сдвинутые копии признаков заменяют готовую форму отклика. Признаки каждого снимка скопированы четыре раза со сдвигом от одного до четырёх снимков, то есть от 2 до 8 секунд, и поставлены рядом. Тогда отклик вокселя в момент t равен взвешенной сумме того, что звучало 2, 4, 6 и 8 секунд назад. Гребневая регрессия подбирает все четыре набора весов сразу, поэтому для каждого вокселя получается своё запаздывание, а веса по задержкам показывают его гемодинамический отклик" loading="lazy">
 
 ```python
 DELAYS = [1, 2, 3, 4]  # volumes: 2, 4, 6 and 8 seconds
@@ -838,19 +852,19 @@ print(delayed(np.arange(1, 7, dtype=float)[:, None], [1, 2]))
 ### Гребневая регрессия сразу для 81 126 вокселей
 {: id="ridge-regression-for-81126-voxels-at-once"}
 
-У признаков GPT-2 будет по 768 чисел на снимок, а с четырьмя задержками по 3072. Метод наименьших квадратов, получив столько весов, подогнал бы их заодно и под часть шума. **Гребневая регрессия** (ridge) добавляет штраф $$\alpha$$ за величину весов, который прижимает их к нулю, а формула решения почти не меняется:
+Когда мы возьмём признаки из GPT-2, на каждый снимок придётся по 768 чисел, а с четырьмя задержками уже по 3072. Весов так много, что метод наименьших квадратов подогнал бы их заодно и под часть шума. Поэтому берут **гребневую регрессию** (ridge). В ней есть штраф $$\alpha$$ за величину весов, который прижимает их к нулю, а формула решения почти не меняется:
 
 $$\hat W = \left(X^\top X + \alpha I\right)^{-1} X^\top Y$$
 
-Здесь $$X$$ это признаки, $$Y$$ отклики, в обеих матрицах снимки идут по строкам. В $$\hat W$$ каждому вокселю отведён свой столбец весов. Чем больше $$\alpha$$, тем меньше веса и тем осторожнее предсказание. Подходящее $$\alpha$$ у каждого вокселя своё: чем больше в нём шума, тем сильнее надо прижимать его веса.
+В матрице $$X$$ записаны признаки, в $$Y$$ отклики, и в обеих одна строка на снимок. В $$\hat W$$ у каждого вокселя свой столбец весов. Чем больше $$\alpha$$, тем меньше веса и тем осторожнее предсказание. Подходящее $$\alpha$$ у каждого вокселя тоже своё: чем больше в нём шума, тем сильнее надо прижимать веса.
 
-Решать эту систему отдельно для 81 126 вокселей и 19 значений $$\alpha$$ было бы долго. Выручает спектральное разложение $$X^\top X$$:
+Решать эту систему отдельно для 81 126 вокселей и 19 значений $$\alpha$$ было бы долго. Но можно один раз разложить $$X^\top X$$ на собственные векторы и собственные значения, это называется спектральным разложением:
 
 $$X^\top X = V \Lambda V^\top \quad\Rightarrow\quad \hat W = V\,(\Lambda + \alpha I)^{-1}\,V^\top X^\top Y$$
 
-В $$V$$ собраны собственные векторы матрицы $$X^\top X$$, в $$\Lambda$$ — её собственные значения. Когда меняется $$\alpha$$, меняется только диагональ $$(\Lambda + \alpha I)^{-1}$$, а это всего лишь деление каждой строки матрицы $$V^\top X^\top Y$$ на своё число. Поэтому дорогое разложение считают один раз, и оно служит всем вокселям и всем $$\alpha$$.
+В $$V$$ собраны собственные векторы матрицы $$X^\top X$$, в $$\Lambda$$ её собственные значения. Если поменять $$\alpha$$, изменится только диагональ $$(\Lambda + \alpha I)^{-1}$$, а умножить на неё значит просто поделить каждую строку матрицы $$V^\top X^\top Y$$ на своё число. Поэтому долгое разложение мы считаем один раз, и оно подходит для всех вокселей и всех $$\alpha$$.
 
-Проверим алгебру на маленькой задаче, решив её тремя способами:
+Решим маленькую задачу тремя способами и сравним ответы:
 
 ```python
 from sklearn.linear_model import Ridge
@@ -871,9 +885,9 @@ assert np.allclose(direct, eigen) and np.allclose(direct, library)
 <pre class="tfs-printed" markdown="0"><code>normal equations vs eigenvectors: 1.0e-15
 normal equations vs scikit-learn: 4.4e-16</code></pre>
 
-Своё $$\alpha$$ каждый воксель выбирает на десяти обучающих рассказах, которые для этого отложены и называются **валидационными**. Затем веса с этим $$\alpha$$ подгоняются заново по всем обучающим рассказам, для чего понадобится второе разложение, а судят модель на тестовом.
+Чтобы выбрать $$\alpha$$ для каждого вокселя, отложим десять обучающих рассказов, их называют **валидационными**. Потом с выбранным $$\alpha$$ подберём веса заново, уже по всем обучающим рассказам, для этого понадобится второе разложение. А проверять модель будем на тестовом рассказе.
 
-Каждый рассказ целиком попадает либо в одну часть, либо в другую. Соседние снимки сильно коррелируют, и при случайном делении модель набрала бы очки, просто запомнив соседей<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Источник 12: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">12</a>]</sup>.
+Каждый рассказ целиком попадает либо в одну часть, либо в другую. Соседние снимки сильно коррелируют, и если раскидать их по частям случайно, модель получит хорошую оценку просто за то, что запомнила соседей<sup class="cite">[<a href="#ref-12" id="cite-13" data-ref="12" aria-label="Источник 12: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">12</a>]</sup>.
 
 ```python
 train = [s for s in stories if s != TEST]
@@ -972,9 +986,11 @@ print(f"two fits in {time.time() - start:.0f} s")
 word and phoneme rate: mean r 0.042, on reliable voxels 0.106, best 1% of voxels 0.449
 two fits in 5 s</code></pre>
 
-В среднем по всем 81 126 вокселям корреляции малы: большинству из них до количества слов дела нет. На надёжных вокселях они больше, а в лучшем проценте, где воксели следуют за ритмом рассказа, справляется и один темп слов. Фонемы прибавляют ещё. О смысле слов обе модели не знают ничего, поэтому любая модель побогаче должна их обогнать.
+В среднем по всем 81 126 вокселям корреляции маленькие: большинство вокселей с количеством слов почти не связаны. На надёжных корреляции больше, а в лучшем проценте вокселей неплохо справляется даже один темп слов. С фонемами получается ещё чуть точнее.
 
-А что с самими задержками? Дадим модели одиннадцать, от 0 до 20 секунд, и посмотрим, какие веса она выучит для темпа слов в тех вокселях, которые лучше всего предсказывает на валидационных рассказах.
+О смысле слов обе модели не знают ничего. Так что любая модель побогаче должна их обогнать.
+
+А что с задержками? Возьмём их одиннадцать, от 0 до 20 секунд, и посмотрим, какие веса модель выучит для темпа слов. Смотреть будем на те воксели, которые она лучше всего предсказывает на валидационных рассказах.
 
 ```python
 long_delays = list(range(11))  # 0 to 20 seconds
@@ -1002,9 +1018,9 @@ print("learned peak:", peak, "s")
 
 <pre class="tfs-printed" markdown="0"><code>learned peak: 4 s</code></pre>
 
-О крови модели никто не рассказывал. И всё же самый большой вес достался задержке в 4 секунды, всего за секунду до пика кривой из SPM, популярного пакета для анализа фМРТ. А ведь ту кривую подбирали по совсем другим опытам. Правда, ниже нуля выученная кривая ныряет раньше.
+Про кровь модели никто не рассказывал. И всё равно самый большой вес получила задержка в 4 секунды. У стандартной кривой из SPM, популярного пакета для анализа фМРТ, пик всего на секунду позже, а ведь её подбирали по совсем другим опытам. Правда, ниже нуля наша кривая уходит раньше.
 
-Дальше задержек снова четыре, от 2 до 8 секунд. Посмотрим, где на коре хватает одного темпа.
+Дальше задержек снова четыре, от 2 до 8 секунд. Посмотрим, в каких местах коры достаточно одного темпа.
 
 ```python
 title = "Word and phoneme rate predict the auditory cortex and little else"
@@ -1015,20 +1031,20 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-04.png" alt="Темп слов и фонем предсказывает отклик слуховой коры и почти ничего кроме него. На плоских картах обоих полушарий чем фиолетовее место, тем выше корреляция предсказания с откликом на тестовый рассказ, и яркие пятна собрались вокруг слуховой коры (AC)" loading="lazy">
 
-Слуховые области следят за звучанием речи, остальная кора к темпу почти равнодушна.
+По темпу хорошо предсказываются слуховые области, они отвечают на звучание речи. В остальной коре от него толку почти нет.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Для инженеров</p>
 
-Так же считают «оценку сходства с мозгом» (brain score) в статьях о языковых моделях. На все 81 126 вокселей хватает двух спектральных разложений, для выбора штрафа и для окончательных весов, и две подгонки для всей коры занимают на бесплатной видеокарте считаные секунды.
+Точно так же в статьях о языковых моделях считают «оценку сходства с мозгом» (brain score). Спектральных разложений нужно всего два на все 81 126 вокселей, для выбора штрафа и для окончательных весов. Поэтому обе модели для всей коры обучаются на бесплатной видеокарте за считаные секунды.
 </div>
 
 ## 7. Какой слой GPT-2 лучше предсказывает отклик мозга
 {: id="7-gpt-2s-features-predict-the-language-network"}
 
-Теперь дадим модели признаки побогаче. У самой маленькой GPT-2<sup class="cite">[<a href="#ref-13" id="cite-14" data-ref="13" aria-label="Источник 13: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">13</a>]</sup> 12 слоёв и около 124 млн параметров. Каждый слой выдаёт на каждый токен (слово или кусок слова) вектор, список из 768 чисел, в котором учтены все предыдущие токены.
+Теперь возьмём признаки побогаче. У самой маленькой GPT-2<sup class="cite">[<a href="#ref-13" id="cite-14" data-ref="13" aria-label="Источник 13: Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., &amp; Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI.">13</a>]</sup> 12 слоёв и около 124 млн параметров. Каждый слой выдаёт на каждый токен (слово или кусок слова) вектор, список из 768 чисел, и в нём учтены все предыдущие токены.
 
-В расшифровках нет ни заглавных букв, ни знаков препинания, поэтому GPT-2 читает рассказ строчными буквами через пробел.
+В расшифровках нет ни заглавных букв, ни знаков препинания. Ну и GPT-2 прочтёт рассказ так же, строчными буквами через пробел.
 
 ```python
 def word_tokens(tokenizer, story):  # token ids of the story, and where each word ends
@@ -1054,7 +1070,7 @@ print("tokens per word in the test story:", round(len(ids) / len(ends), 2))
 
 <img class="tfs-output" src="/assets/posts/cog/01/output-05.png" alt="Первые шестнадцать токенов тестового рассказа. Под каждой плашкой стоит номер токена, тёмным выделены последние токены слов: слово undid распалось на und и id, а seatbelt на seat и belt" loading="lazy">
 
-Большинству слов хватает одного токена, а длинное или редкое распадается на два. Вектор слова берём с последнего токена, до него модель ещё не видела слова целиком.
+Большинству слов хватает одного токена, а длинное или редкое делится на два. Вектор слова берём с последнего токена, потому что до него модель ещё не видела слово целиком.
 
 ```python
 def batch_of(sequences):  # right-padded ids and the mask that hides the padding
@@ -1081,9 +1097,9 @@ print(windows(1200, 511, 256))
 
 <pre class="tfs-printed" markdown="0"><code>[(0, 0, 511), (256, 511, 767), (512, 767, 1023), (768, 1023, 1200)]</code></pre>
 
-Рассказ длиннее окна GPT-2 в 1024 токена, а слово ближе к концу всё равно должно видеть то, что звучало раньше. Поэтому рассказ проходит через модель внахлёст, окнами по 511 токенов плюс начальный токен GPT-2, и новое окно начинается через каждые 256 токенов.
+Рассказ длиннее окна GPT-2, в которое помещаются 1024 токена. А ближе к концу модель всё равно должна учитывать то, что звучало раньше. Поэтому делим рассказ на окна с перекрытием: в каждом 511 токенов плюс начальный токен GPT-2, и каждое следующее окно начинается на 256 токенов позже.
 
-От каждого окна, кроме первого, остаются только позиции, которых в предыдущих не было. Так любое слово, если оно стоит не в самом начале рассказа, видит позади себя не меньше 255 токенов, пару сотен слов.
+Из каждого окна, кроме первого, берём только те токены, которых в предыдущих не было. Тогда для любого слова, если оно не в самом начале рассказа, модель учитывает не меньше 255 предыдущих токенов, это пара сотен слов.
 
 ```python
 def story_states(model, tokenizer, story, layers, body=511, stride=256, batch=8, half=True):
@@ -1145,9 +1161,9 @@ GPT-2 layer 11: mean r 0.106, on reliable voxels 0.273, best 1% of voxels 0.572
 GPT-2 layer 12: mean r 0.102, on reliable voxels 0.265, best 1% of voxels 0.562
 13 models of 81,126 voxels in 244 s</code></pre>
 
-Любой слой GPT-2 обгоняет темп слов с большим запасом. Чтобы понять, насколько это хорошо, добавим ещё две точки отсчёта. Первая — та же сеть со случайными весами, не обученная ни на одном тексте.
+Любой слой GPT-2 намного лучше темпа слов. А насколько это вообще хорошо? Надо с чем-то сравнить. Для начала возьмём ту же сеть со случайными весами, её не обучали ни на одном тексте.
 
-Вторая называется English1000. Это векторы из работы 2016 года, в которой Хут с коллегами построили семантические карты коры. Вектор слова говорит, как часто оно встречается рядом с 985 распространёнными английскими словами<sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Источник 14: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">14</a>]</sup>.
+А ещё возьмём English1000, векторы слов из работы 2016 года, в которой Хут с коллегами построили семантические карты коры. Вектор слова говорит, как часто оно встречается рядом с 985 распространёнными английскими словами<sup class="cite">[<a href="#ref-14" id="cite-15" data-ref="14" aria-label="Источник 14: Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., &amp; Gallant, J. L. (2016). Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532, 453–458.">14</a>]</sup>. Да, до тысячи немного не хватает.
 
 ```python
 torch.manual_seed(SEED)
@@ -1205,15 +1221,19 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-06.png" alt="Отклик мозга лучше всего предсказывают средние слои GPT-2. Слева направо идут слои, снизу вверх растёт средняя корреляция на надёжных вокселях. Бирюзовая линия GPT-2 поднимается к средним слоям и спадает к последним; ниже лежат English1000, та же сеть без обучения и темп слов и фонем" loading="lazy">
 
-Слой эмбеддингов, простая таблица, которая ничего не знает о контексте, уже обходит English1000. Дальше кривая растёт, лучше всех справляются слои с 7-го по 10-й, а к последним она снова опускается. Разница между слоями невелика, от 0,254 до 0,283, и такой порядок виден только на надёжных вокселях. В среднем по всем вокселям впереди второй слой.
+Слой эмбеддингов — это простая таблица, о контексте она ничего не знает, но и она уже лучше English1000. Дальше кривая растёт, лучше всех предсказывают слои с 7-го по 10-й, а к последним она снова опускается.
 
-Шарлотта Кошто и Жан-Реми Кинг нашли похожее у 100 человек, читавших предложения по-нидерландски: «лучшее соответствие мозгу дают средние слои»<sup class="cite">[<a href="#ref-15" id="cite-16" data-ref="15" aria-label="Источник 15: Caucheteux, C., &amp; King, J.-R. (2022). Brains and algorithms partially converge in natural language processing. Communications Biology, 5, 134.">15</a>]</sup>. Обычно это объясняют тем, что последние слои заняты угадыванием следующего токена, а в средних больше остаётся от того, о чём текст.
+Правда, разница между слоями небольшая, от 0,254 до 0,283, и такой порядок виден только на надёжных вокселях. Если усреднить по всем, впереди второй слой.
 
-Удивляет необученная сеть. Она в жизни не прочла ни слова и всё-таки обходит темп слов и фонем. Вектор у каждого слова в ней случайный, но свой и всегда один и тот же, поэтому в сумме таких векторов есть и ритм речи, и сведения о том, какие слова повторяются. На надёжных вокселях случайные слои к этому ничего не прибавляют, лучше всего там нулевой.
+Шарлотта Кошто и Жан-Реми Кинг нашли похожее у 100 человек, которые читали предложения по-нидерландски: «лучшее соответствие мозгу дают средние слои»<sup class="cite">[<a href="#ref-15" id="cite-16" data-ref="15" aria-label="Источник 15: Caucheteux, C., &amp; King, J.-R. (2022). Brains and algorithms partially converge in natural language processing. Communications Biology, 5, 134.">15</a>]</sup>. Обычно это объясняют так: последние слои заняты предсказанием следующего токена, а в средних остаётся больше сведений о содержании текста.
 
-Мартин Шримпф с коллегами видели такое на 43 моделях: «необученная GPT2-xl достигает средней предсказательной силы ∼51 %, всего на ∼20 % ниже, чем у обученной сети»<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Источник 16: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">16</a>]</sup>. У нас разрыв больше, но случайные веса всё равно набирают даром больше половины корреляции, 0,163 против 0,283 у лучших слоёв.
+А вот необученная сеть удивила. Она в жизни не прочла ни слова и всё-таки обошла темп слов и фонем. Как? Вектор у каждого слова в ней случайный, но свой и всегда один и тот же. Поэтому в сумме таких векторов есть и ритм речи, и сведения о том, какие слова повторяются.
 
-Лучший слой выберем по валидационным рассказам, чтобы тестовый по-прежнему ничего не решал.
+На надёжных вокселях остальные случайные слои к этому ничего не добавляют, лучше всего там нулевой.
+
+Мартин Шримпф с коллегами проверили 43 модели и увидели то же самое: «необученная GPT2-xl достигает средней предсказательной силы ∼51 %, всего на ∼20 % ниже, чем у обученной сети»<sup class="cite">[<a href="#ref-16" id="cite-17" data-ref="16" aria-label="Источник 16: Schrimpf, M., Blank, I. A., Tuckute, G., et al. (2021). The neural architecture of language: integrative modeling converges on predictive processing. PNAS, 118(45), e2105646118.">16</a>]</sup>. У нас разрыв больше. Но больше половины корреляции случайные веса всё равно дают даром: 0,163 против 0,283 у лучших слоёв.
+
+Лучший слой выберем по валидационным рассказам. По тестовому нельзя, на нём мы проверяем результат.
 
 ```python
 scores = {k: results[f"GPT-2 layer {k}"]["r_val"][RELIABLE].mean() for k in layers}
@@ -1229,9 +1249,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-07.png" alt="Восьмой слой GPT-2 предсказывает немалую часть коры, которую затрагивает рассказ. На плоских картах корреляция предсказания с откликом на тестовый рассказ высока вокруг слуховой коры, вдоль височной доли, в теменной коре и в лобной доле обоих полушарий" loading="lazy">
 
-Темп слов зажигал одну слуховую кору, а GPT-2 предсказывает отклик и далеко за её пределами. Примерно там же другие лаборатории другими методами находили области, занятые языком и смыслом.
+По темпу слов удавалось предсказать только слуховую кору, а GPT-2 предсказывает отклик и далеко за её пределами. Примерно в тех же местах другие лаборатории другими методами находили области, связанные с языком и смыслом.
 
-Возьмём с карты два надёжных вокселя: тот, что лучше всех предсказывается по темпу речи, и тот, на котором GPT-2 выигрывает у темпа больше всего.
+Посмотрим поближе на два надёжных вокселя. Один лучше всех предсказывается по темпу речи. На другом GPT-2 больше всего выигрывает у темпа.
 
 ```python
 low_r = results["word and phoneme rate"]["r"]
@@ -1252,9 +1272,9 @@ plt.tight_layout()
 plt.show()
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/ru/output-08.png" alt="Один воксель живёт ритмом речи, другой содержанием рассказа. Красная линия показывает измеренный отклик на тестовый рассказ, бирюзовая предсказание GPT-2. Вверху воксель, который лучше всех предсказывается по темпу слов, у GPT-2 на нём r = 0,71 при потолке 0,94; внизу воксель, где GPT-2 сильнее всего обгоняет темп, у неё там r = 0,54 при потолке 0,73" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/ru/output-08.png" alt="Один воксель отвечает на ритм речи, другой на содержание рассказа. Красная линия показывает измеренный отклик на тестовый рассказ, бирюзовая предсказание GPT-2. Вверху воксель, который лучше всех предсказывается по темпу слов, у GPT-2 на нём r = 0,71 при потолке 0,94; внизу воксель, где GPT-2 больше всего выигрывает у темпа, у неё там r = 0,54 при потолке 0,73" loading="lazy">
 
-Первый воксель следит за звучанием слов. Второй по темпу почти не предсказать, а GPT-2 в общих чертах повторяет его ход. До потолка она не достаёт ни там, ни там. Посмотрим на остальные.
+Первый воксель отвечает на звучание слов. Второй по темпу почти не предсказать, а GPT-2 в общих чертах повторяет его кривую. До потолка она не дотягивает ни там, ни там. А что с остальными?
 
 ```python
 fig, ax = plt.subplots(figsize=(5.4, 4.6))
@@ -1271,20 +1291,22 @@ share = (best_fit["r"][RELIABLE] ** 2).sum() / (ceiling[RELIABLE] ** 2).sum()
 print(f"explainable variance of the reliable voxels that GPT-2 explains: {share:.0%}")
 ```
 
-<img class="tfs-output" src="/assets/posts/cog/01/ru/output-09.png" alt="Как близко GPT-2 подбирается к потолку шума. Слева направо растёт потолок шума, снизу вверх корреляция предсказаний GPT-2 на тестовом рассказе, и чем темнее шестиугольник, тем больше в нём вокселей; пунктирная диагональ отмечает, где модель сравнялась бы с потолком" loading="lazy">
+<img class="tfs-output" src="/assets/posts/cog/01/ru/output-09.png" alt="Насколько корреляция GPT-2 ниже потолка шума. Слева направо растёт потолок шума, снизу вверх корреляция предсказаний GPT-2 на тестовом рассказе, и чем темнее шестиугольник, тем больше в нём вокселей; на пунктирной диагонали модель сравнялась бы с потолком" loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>explainable variance of the reliable voxels that GPT-2 explains: 27%</code></pre>
 
-Из надёжных вокселей над диагональю не поднимается почти ни один, как и положено. Слева, где потолок низок, её перескакивают многие, потому что там и сам потолок, и r измерены неточно.
+Среди надёжных вокселей выше диагонали почти никого, так и должно быть. А вот слева, где потолок низкий, выше неё оказались многие. Модель там лучше идеальной? Нет, просто и сам потолок, и r измерены в этих вокселях неточно.
 
-Вышло 27 %. Столько из доступного идеальной модели рассказа объясняет в надёжных вокселях один слой самой маленькой GPT-2. Мы сложили по этим вокселям квадраты её корреляций и разделили на сумму квадратов их потолков.
+Вышло 27 %. Столько из того, что вообще можно предсказать по рассказу в надёжных вокселях, предсказывает один слой самой маленькой GPT-2. Посчитали мы это так: сложили по этим вокселям квадраты её корреляций и поделили на сумму квадратов их потолков.
 
-## 8. Какая часть оценки держится на ритме речи
+## 8. Сколько в этом результате от ритма речи
 {: id="8-how-much-of-the-score-is-the-rate-of-words"}
 
-Радоваться рано. Эбрахим Фегхи с коллегами взяли популярный набор предложений и нашли, что предсказания GPT2-XL на нём по большей части объясняются длиной предложения, его местом в отрывке и простыми векторами слов<sup class="cite">[<a href="#ref-12" id="cite-18" data-ref="12" aria-label="Источник 12: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">12</a>]</sup>. У наших рассказов свои незатейливые признаки, и первый среди них — темп речи, который отчасти записан и в векторах GPT-2.
+Радоваться рано. Эбрахим Фегхи с коллегами взяли популярный набор предложений и проверили, чем объясняются предсказания GPT2-XL. По большей части длиной предложения, его местом в отрывке и простыми векторами слов<sup class="cite">[<a href="#ref-12" id="cite-18" data-ref="12" aria-label="Источник 12: Feghhi, E., Hadidi, N., Song, B., Blank, I. A., &amp; Kao, J. C. (2024). What are large language models mapping to in the brain? A case against over-reliance on brain scores. arXiv.">12</a>]</sup>.
 
-Проверка называется **разложением дисперсии** (variance partitioning). Подгоним одну модель по темпу слов и фонем, другую по GPT-2 и третью по тому и другому вместе. Корреляцию каждой возведём в квадрат, это и будет доля объяснённой дисперсии $$R^2$$. Всё, что совместная модель объясняет сверх темпа, запишем на счёт одной GPT-2:
+В наших рассказах тоже есть такие простые признаки, и первый из них темп речи. Отчасти он записан и в векторах GPT-2.
+
+Проверить это можно **разложением дисперсии** (variance partitioning). Обучим одну модель на темпе слов и фонем, другую на GPT-2, а третью на том и другом вместе. Корреляцию каждой возведём в квадрат, это и будет доля объяснённой дисперсии $$R^2$$. Всё, что совместная модель объясняет сверх темпа, — это вклад одной GPT-2:
 
 $$R^2_{\text{только GPT-2}} = R^2_{\text{вместе}} - R^2_{\text{темп}}$$
 
@@ -1315,16 +1337,20 @@ reliable voxels, variance the rates and GPT-2 share: 0.027</code></pre>
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-10.png" alt="Что GPT-2 объясняет сверх темпа слов и фонем. На плоских картах чем фиолетовее место, тем больше доля дисперсии, которую объясняет только GPT-2: внутри слуховой коры (AC) она мала, а вокруг неё, в теменной коре и возле зоны Брока, велика" loading="lazy">
 
-То, что GPT-2 объясняет в надёжных вокселях сама, почти втрое больше того, что она делит с темпом. Совместная модель набирает те же 0,282, что и одна GPT-2, так что в среднем темп к GPT-2 ничего не добавляет. На карте видно, что внутри слуховой коры почти всю работу уже сделал темп, а собственная часть GPT-2 лежит вокруг.
+В надёжных вокселях та часть, которую объясняет только GPT-2, почти втрое больше той, что у неё общая с темпом. Совместная модель набрала 0,282, ровно столько же, сколько одна GPT-2. То есть в среднем темп к ней ничего не добавил. На карте видно, что внутри слуховой коры почти всё объясняет уже темп, а GPT-2 добавляет своё вокруг неё.
 
-Говорить так можно только об этих рассказах и об этом слушателе. На предложениях, которые изучал Фегхи, ответ вышел противоположным, поэтому такая проверка нужна в каждой работе.
+Но говорить так можно только об этих рассказах и об этом слушателе. На предложениях, которые изучал Фегхи, вышло наоборот. Так что проверять это нужно в каждой работе.
 
 ## 9. Сколько контекста нужно, чтобы предсказать отклик мозга
 {: id="9-longer-context-helps-the-regions-further-from-the-ear"}
 
-Вектор слова в GPT-2 зависит от слов, которые были до него. Сколько из них важно для мозга, зависит от области. Юлия Лернер с коллегами давали людям слушать рассказ, в котором перемешали слова, предложения или абзацы. Ответы ранней слуховой коры «определялись главным образом тем, что звучало в это самое мгновение», а теменные и лобные области «надёжно отвечали, только когда целые абзацы шли в осмысленном порядке»<sup class="cite">[<a href="#ref-17" id="cite-19" data-ref="17" aria-label="Источник 17: Lerner, Y., Honey, C. J., Silbert, L. J., &amp; Hasson, U. (2011). Topographic mapping of a hierarchy of temporal receptive windows using a narrated story. Journal of Neuroscience, 31(8), 2906–2915.">17</a>]</sup>. Шаили Джайн и Хут увидели то же самое с контекстом языковой модели: слуховая кора предпочитает короткий, области высокого уровня длинный<sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Источник 18: Jain, S., &amp; Huth, A. G. (2018). Incorporating context into language encoding models for fMRI. NeurIPS 2018.">18</a>]</sup>.
+Вектор слова в GPT-2 зависит от слов, которые были до него. А сколько предыдущих слов важно для мозга? Смотря для какой области. Юлия Лернер с коллегами давали людям слушать рассказ, в котором перемешали слова, предложения или абзацы. Ответы ранней слуховой коры «определялись главным образом тем, что звучало в это самое мгновение», а теменные и лобные области «надёжно отвечали, только когда целые абзацы шли в осмысленном порядке»<sup class="cite">[<a href="#ref-17" id="cite-19" data-ref="17" aria-label="Источник 17: Lerner, Y., Honey, C. J., Silbert, L. J., &amp; Hasson, U. (2011). Topographic mapping of a hierarchy of temporal receptive windows using a narrated story. Journal of Neuroscience, 31(8), 2906–2915.">17</a>]</sup>.
 
-Мы спросим проще, обо всех надёжных вокселях сразу. Дадим каждому слову ровно $$n$$ слов контекста, от 1 до 64 (само слово входит в счёт, и при $$n = 1$$ сеть видит только его), и для этого запустим GPT-2 на каждом слове отдельно. Самый длинный контекст, пару сотен слов, у нас уже есть, его давало скользящее окно. Слой берём тот же, лучший.
+Шаили Джайн и Хут увидели то же самое с контекстом языковой модели. Слуховая кора лучше предсказывается с коротким контекстом, области высокого уровня с длинным<sup class="cite">[<a href="#ref-18" id="cite-20" data-ref="18" aria-label="Источник 18: Jain, S., &amp; Huth, A. G. (2018). Incorporating context into language encoding models for fMRI. NeurIPS 2018.">18</a>]</sup>.
+
+Мы спросим проще, обо всех надёжных вокселях сразу. Дадим каждому слову ровно $$n$$ слов контекста, от 1 до 64. Само слово тоже считается, так что при $$n = 1$$ сеть видит только его. GPT-2 при этом придётся запускать на каждом слове отдельно.
+
+Самый длинный контекст, пару сотен слов, у нас уже есть, мы получили его со скользящим окном. Слой берём тот же, лучший.
 
 ```python
 def window_states(model, tokenizer, story, layer, n_words, batch=512):
@@ -1378,14 +1404,18 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-11.png" alt="Чем больше контекста, тем лучше предсказания. Слева направо растёт число слов контекста, которые видит GPT-2, от одного до 64, а последняя точка соответствует скользящему окну от 256 токенов; снизу вверх растёт средняя корреляция на надёжных вокселях, и кривая поднимается от точки к точке" loading="lazy">
 
-У Джайн и Хута сеть LSTM переставала улучшаться после 10–15 слов контекста. GPT-2 прибавляет и после шестидесяти четырёх. Хранит ли сам мозг слова, услышанные десятки секунд назад, или с ними GPT-2 просто точнее понимает нынешнее слово, этот опыт не говорит.
+У Джайн и Хута сеть LSTM переставала улучшаться после 10–15 слов контекста. А GPT-2 становится лучше и после шестидесяти четырёх.
 
-## 10. Больше модель или больше часов
+Значит, мозг помнит слова, которые услышал десятки секунд назад? Может быть. А может, с ними GPT-2 просто точнее понимает нынешнее слово. По этому опыту не узнать.
+
+## 10. Что важнее, размер модели или число часов
 {: id="10-bigger-models-and-more-hours-of-data"}
 
-Осталось проверить, что важнее, размер модели или количество данных. Ричард Антонелло, Адитья Вайдья и Хут меняли и то и другое на тех слушателях из этого набора, которых записывали дольше всего. При переходе от 125 млн параметров к 30 млрд качество кодирования выросло примерно на 15 %, а каждое десятикратное увеличение числа обучающих рассказов поднимало его на 122 %<sup class="cite">[<a href="#ref-19" id="cite-21" data-ref="19" aria-label="Источник 19: Antonello, R., Vaidya, A., &amp; Huth, A. G. (2023). Scaling laws for language encoding models in fMRI. NeurIPS 2023.">19</a>]</sup>.
+Что полезнее, взять модель побольше или записать побольше данных? Ричард Антонелло, Адитья Вайдья и Хут пробовали и то и другое на тех слушателях из этого набора, которых записывали дольше всего. Когда модель выросла со 125 млн параметров до 30 млрд, качество кодирования поднялось примерно на 15 %. А каждое десятикратное увеличение числа обучающих рассказов давало плюс 122 %<sup class="cite">[<a href="#ref-19" id="cite-21" data-ref="19" aria-label="Источник 19: Antonello, R., Vaidya, A., &amp; Huth, A. G. (2023). Scaling laws for language encoding models in fMRI. NeurIPS 2023.">19</a>]</sup>.
 
-Наш бюджет — бесплатная T4, поэтому самой большой моделью будет GPT-2 XL с 1,5 млрд параметров. У каждой модели крупнее первой мы возьмём по два слоя, на половине и на двух третях глубины: восьмой слой маленькой GPT-2 лежит как раз на двух третях. На график попадёт тот из двух, что лучше на самом тестовом рассказе, так что крупным моделям мы немного подыгрываем. Поколение после GPT-2 представит модель 2024 года Qwen2.5 с половиной миллиарда параметров.
+У нас бесплатная T4, поэтому самой большой моделью будет GPT-2 XL, в ней 1,5 млрд параметров. У маленькой GPT-2 мы взяли восьмой слой, это две трети глубины. У моделей крупнее возьмём по два слоя, на половине глубины и на двух третях. На график попадёт тот из двух, что лучше на самом тестовом рассказе, так что крупным моделям мы немного подыгрываем.
+
+И ещё добавим модель поновее. Qwen2.5 вышла в 2024 году, и в нашей версии полмиллиарда параметров.
 
 ```python
 # two layers per model, at a half and two thirds of its depth, where GPT-2's best layers lie
@@ -1440,9 +1470,9 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-12.png" alt="Языковые модели покрупнее предсказывают отклик мозга чуть лучше. Слева направо растёт число параметров, снизу вверх средняя корреляция на надёжных вокселях. У GPT-2 она растёт от самой маленькой версии до Large, а XL уже ничего не прибавляет; фиолетовый ромб показывает Qwen2.5-0.5B, и он стоит чуть ниже кривой" loading="lazy">
 
-XL в двенадцать раз крупнее самой маленькой GPT-2, а корреляция у неё выше лишь на 7 %. Qwen2.5 прочла куда больше текста, но оказалась примерно там же, где была бы GPT-2 её размера.
+XL в двенадцать раз больше самой маленькой GPT-2, а корреляция у неё выше только на 7 %. Qwen2.5 прочла куда больше текста, но предсказывает примерно так же, как предсказывала бы GPT-2 её размера.
 
-Теперь данные. Признаки те же, от самой маленькой GPT-2, а обучающие наборы растут от 5 рассказов до 73, взятых наугад из тех, что не ушли ни на валидацию, ни на проверку.
+Теперь данные. Признаки те же, из самой маленькой GPT-2, а рассказов для обучения берём всё больше, от 5 до 73. Выбираем их наугад из тех, что не ушли ни на валидацию, ни на проверку.
 
 ```python
 pool = [s for s in train if s not in VALIDATION]
@@ -1471,20 +1501,22 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-13.png" alt="Каждое удвоение данных всё ещё помогает. Слева направо растёт число часов фМРТ одного человека в обучающих данных, снизу вверх средняя корреляция на надёжных вокселях; кривая поднимается до самого правого края" loading="lazy">
 
-Часов записи стало больше тоже примерно в двенадцать раз, и корреляция поднялась с 0,205 до 0,279, на 36 %. Это в несколько раз сильнее, чем от такого же роста числа параметров, но далеко до 122 % у Антонелло. Почему, наш опыт не говорит.
+Часов записи стало больше тоже примерно в двенадцать раз, и корреляция выросла с 0,205 до 0,279, на 36 %. Это в несколько раз больше, чем дал такой же рост числа параметров. Правда, до 122 %, как у Антонелло, нам далеко. Почему, из нашего опыта не понять.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Для психологов</p>
 
-Модель кодирования подогнана к одному мозгу, и чем дольше его записывали, тем она точнее. Поэтому в этой области всё дольше записывают одних и тех же немногих людей.
+Модель кодирования обучена на одном мозге, и чем дольше его записывали, тем она точнее. Поэтому в этой области берут немногих людей и записывают их всё дольше и дольше.
 </div>
 
 ## 11. Какие двадцать секунд звучали в наушниках
 {: id="11-which-twenty-seconds-of-the-story-were-they-hearing"}
 
-Теперь пройдём обратный путь, от мозга к рассказу. Разрежем тестовый рассказ на отрывки по 10 или по 20 секунд. Измеренный отклик на каждый отрывок сравним с откликами, которые модель предсказывает для всех отрывков, и выберем самый похожий. Вероятность угадать случайно равна единице, делённой на число отрывков.
+Теперь наоборот, от мозга к рассказу. Разрежем тестовый рассказ на отрывки по 10 или по 20 секунд. Для каждого возьмём измеренный отклик, сравним его с откликами, которые модель предсказывает для всех отрывков, и выберем самый похожий. Вероятность угадать случайно равна единице, делённой на число отрывков.
 
-Воксели возьмём те 5000, которые GPT-2 лучше всего предсказывает на валидационных рассказах, так что тестовый и здесь ничего не выбирает. Темпу речи достанутся они же, и это небольшая фора для GPT-2. А запись мозга будет либо усреднённой по десяти прослушиваниям, либо сделанной за одно: второго у настоящего декодера не будет. В таблице chance означает вероятность угадать случайно, а rates темп слов и фонем.
+Воксели возьмём те 5000, которые GPT-2 лучше всего предсказывает на валидационных рассказах, тестовый и здесь ничего не выбирает. Темп речи проверим на них же, и это небольшая фора для GPT-2.
+
+Запись мозга попробуем и усреднённую по десяти прослушиваниям, и сделанную за одно. Второго-то раза у настоящего декодера не будет. В таблице chance означает вероятность угадать случайно, а rates темп слов и фонем.
 
 ```python
 chosen = np.argsort(-best_fit["r_val"])[:5000]  # picked on validation stories, not the test
@@ -1538,14 +1570,14 @@ plt.show()
 
 <img class="tfs-output" src="/assets/posts/cog/01/ru/output-14.png" alt="С одного прослушивания модель опознаёт почти все отрывки по 20 секунд. Сверху вниз идут отрывки, которые слышал человек, слева направо предсказанные; красная точка отмечает выбор модели. Все точки стоят на диагонали, кроме одной в последней строке, и это 97 % верных ответов" loading="lazy">
 
-Нужные десять секунд среди 58 отрывков GPT-2 находит в 79 % случаев. Темп речи тоже намного обходит случайность, потому что в каждом месте рассказа он меняется по-своему, но до GPT-2 ему далеко. Усреднение десяти прослушиваний ей почти не помогает: в одном уже есть большая часть того, чем модель способна воспользоваться.
+Нужные десять секунд среди 58 отрывков GPT-2 находит в 79 % случаев. По темпу речи тоже получается намного лучше, чем наугад, потому что в каждом месте рассказа он меняется по-своему. Но до GPT-2 ему далеко. А вот усреднять десять прослушиваний для неё почти бесполезно: большая часть того, что ей пригодится, есть уже в одном.
 
-Впрочем, это лишь опознание, выбор среди отрывков, известных заранее. Записать услышанное словами гораздо труднее, и декодеру Тана приходилось самому сочинять кандидатов.
+Правда, здесь мы просто выбирали из готовых отрывков. Записать словами то, что слышал человек, гораздо труднее. Декодеру Тана готовых вариантов никто не давал, ему приходилось придумывать их самому.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Приватность</p>
 
-Без содействия самого человека метод не работает. Нужны многие часы, которые он пролежит неподвижно, слушая рассказы, и модель подгоняется к одному его мозгу. А если он захочет помешать, достаточно перечислять про себя животных. Но авторы оговариваются:
+Без участия самого человека метод не работает. Нужно, чтобы он много часов неподвижно пролежал в томографе и слушал рассказы, и модель потом обучают только на его мозге. А если он захочет помешать, достаточно перечислять про себя животных. Но авторы предупреждают:
 </div>
 
 <blockquote class="pull" markdown="1">
@@ -1557,21 +1589,21 @@ plt.show()
 ## Что этот урок добавляет к карте ума
 {: id="what-this-lesson-adds-to-the-map-of-the-mind"}
 
-Весь курс заполняет одну карту, карту ума: против каждой способности на ней отмечено, есть ли она у сегодняшнего ИИ. Поэтому каждый урок кончается разбором одного утверждения. На этот раз оно такое: языковые модели хорошо моделируют языковую систему мозга.
+Весь курс мы заполняем одну карту, карту ума. На ней записаны разные способности и отмечено, есть ли каждая из них у сегодняшнего ИИ. Поэтому в конце урока мы всегда разбираем одно утверждение. На этот раз такое: языковые модели хорошо моделируют языковую систему мозга.
 
-Доводы «за» вы только что видели сами. Сеть учили только предсказывать следующее слово, а отклик коры на рассказ предсказывается по её признакам гораздо лучше, чем по темпу слов. Этих признаков хватает и на то, чтобы узнать, какое место нового рассказа слышал человек.
+Доводы «за» вы только что видели сами. Сеть учили только предсказывать следующее слово, а отклик коры на рассказ по её признакам предсказывается гораздо лучше, чем по темпу слов. Этих признаков хватает даже на то, чтобы узнать, какое место нового рассказа слышал человек.
 
-Но есть и доводы «против». Больше половины корреляции набирает сеть со случайными весами, а часть того, что предсказывает GPT-2, предсказал бы и темп речи.
+А что против? Больше половины корреляции набирает сеть со случайными весами. И часть того, что предсказывает GPT-2, предсказал бы и темп речи.
 
-Сегодняшний ИИ получает здесь отметку *отчасти*. Языковые модели улавливают многое из того, на что отвечает языковая кора. Сама карта стоит в конце страницы, отметка каждого урока показана на ней цветом.
+Поэтому сегодняшнему ИИ ставим здесь *отчасти*. Языковые модели передают многое из того, на что отвечает языковая кора. Сама карта в конце страницы, отметка каждого урока показана на ней цветом.
 
 <div class="callout" markdown="1">
 <p class="callout-label">Для философов</p>
 
-Модель кодирования проверяет гипотезу о том, какие сведения несёт воксель. Если лучший слой GPT-2 предсказывает его отклик, в вокселе есть сведения, которые есть и в признаках GPT-2. О том, *как* мозг их вычисляет, это ничего не говорит: две системы могут предсказывать выходы друг друга и быть устроены совершенно по-разному.
+Модель кодирования проверяет, какие сведения есть в вокселе. Если лучший слой GPT-2 предсказывает его отклик, значит, в вокселе есть сведения, которые есть и в признаках GPT-2. А *как* мозг их вычисляет, отсюда не узнать: две системы могут предсказывать выходы друг друга и быть устроены совершенно по-разному.
 </div>
 
-В следующем уроке мы заглянем внутрь толпы, которая населяет один воксель. Окажется, что один нейрон коры по сложности вычислений сравним с небольшой глубокой сетью, а мозг учится и без точных градиентов, которых требует обратное распространение ошибки.
+В следующем уроке посмотрим на сами нейроны, которых в каждом вокселе так много. Один нейрон коры по сложности вычислений сравним с небольшой глубокой сетью. А ещё мозг учится и без точных градиентов, которых требует обратное распространение ошибки.
 
 ## Источники
 {: id="references"}
