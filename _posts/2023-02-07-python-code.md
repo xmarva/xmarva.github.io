@@ -380,7 +380,7 @@ When we call `greet("John")`, the default value of `"Hello"` is used for the mes
 
 The Zen of Python is a collection of principles and guidelines for writing good Python code. 
 
-It includes tips on writing simple, clear, and maintainable code and advice on choosing between different solutions. The comments below quote it, except the one about meaningful names, which is my own advice.
+It includes tips on writing simple, clear, and maintainable code and advice on choosing between different solutions.
 
 ```python
 import this
@@ -420,7 +420,7 @@ We follow the Zen of Python by:
 - Keeping data and code flat where possible (e.g. the `flatten` function, which turns a list of lists into one list)
 - Being explicit and transparent in our code (e.g. using return statements)
 
-The Zen says nothing about names, but it does say that readability counts, and a name like `calculate_average_score` helps with that.
+The advice on names is mine. The Zen never mentions them, though it does say that readability counts, and `calculate_average_score` is easier to read than `calc`.
 
 ## 🛠 Refactor Your Code Regularly
 

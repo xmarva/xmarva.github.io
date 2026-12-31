@@ -167,9 +167,9 @@ Now the model's trades. The plain strategy is long when the model gives the next
 
 Without fees, a dollar traded on Bitcoin's forecasts from January 2022 grows to about ten. With 2 bp per side, the fee of a market maker on futures, it loses most of its value; with 5 bp, a taker's fee, it is gone.
 
-The model makes 16 trades a day (switching sides takes two, one to close and one to open), a third of what an hourly round trip would take. Its bar is therefore lower than 63%, and a 53.9% hit rate still does not clear it.
+The model makes 16 trades a day (switching sides takes two, one to close and one to open), a third of what an hourly round trip would take. It can get by with less than 63%, but not with the 53.9% it has.
 
-It is also worse than 53.9% suggests. When the model is right, the hour moves 31.5 bp on average; when it is wrong, 35.6 bp. It is right more often on the small moves and wrong more often on the large ones, so the hit rate overstates the profit, a pattern that every strategy built on small reversals shares. With moves of that size and a taker's fee on 16 trades a day, the model would break even at 58%.
+It is also worse than 53.9% suggests. When the model is right, the hour moves 31.5 bp on average; when it is wrong, 35.6 bp. It is right more often on the small moves and wrong more often on the large ones, so the hit rate overstates the profit, a pattern that every strategy built on small reversals shares. Count that in as well, and the model breaks even at 58%.
 
 The obvious fix is to trade less: keep the current position unless the model's probability crosses a band around one half, say above 0.55 or below 0.45. A wider band means fewer trades and fewer fees, but also acting on fewer of the model's opinions:
 

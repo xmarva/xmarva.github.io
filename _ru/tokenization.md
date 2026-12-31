@@ -56,7 +56,7 @@ from collections import Counter, defaultdict
 
 [Tatoeba](https://tatoeba.org/en/sentences/index) собирает предложения с переводами для тех, кто учит языки. Языков там уже больше 400, а пишут и правят всё добровольцы. Название взято из японского: «татоэба» (例えば) значит «например».
 
-Нам понадобятся только английские предложения и их русские переводы. Они короткие и житейские, вроде «Let's try something.» и «Давайте что-нибудь попробуем!». Скачаем архив с [OPUS](https://opus.nlpl.eu/), собрания параллельных текстов, и сложим пары в объект библиотеки [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading).
+Нам понадобятся только английские предложения и их русские переводы. Они короткие и житейские, вроде «Let's try something.» и «Давайте что-нибудь попробуем!». Скачаем их с [OPUS](https://opus.nlpl.eu/), собрания параллельных текстов, а работать с парами будем через библиотеку [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading).
 
 ```python
 TATOEBA_URL = "https://object.pouta.csc.fi/OPUS-Tatoeba/v2021-07-22/moses/en-ru.txt.zip"

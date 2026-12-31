@@ -191,7 +191,7 @@ His advice "Don't be envious" is a point about which comparison is rational: you
 
 Axelrod summed up the winning character in four words, "nice, retaliatory, forgiving, and clear"<sup class="cite">[<a href="#ref-10" id="cite-19" data-ref="10" aria-label="Reference 10: Axelrod, R. (1984). The Evolution of Cooperation. Basic Books. Chapter 4, The live-and-let-live system in trench warfare in World War I, pp. 73–87.">10</a>]</sup>. Each word names something a moral philosopher would recognise: benevolence, a readiness to resent injury, a willingness to let it go, and the transparency that makes a person predictable.
 
-What game theory adds is that the four belong together. Niceness without retaliation can be exploited, retaliation without forgiveness turns every accident into a feud, and both without clarity are wasted, because the other side cannot learn from them.
+What game theory adds is that the four belong together. Niceness without retaliation is easy to exploit, retaliation without forgiveness turns every accident into a feud, and both without clarity are wasted, because the other side cannot learn from them.
 
 The feud is easy to see once mistakes are allowed, as they always are in life:
 

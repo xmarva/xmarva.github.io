@@ -104,7 +104,7 @@ Los resultados son reales. Con participantes que no habían entrado en el entren
 
 El efecto es modesto, con una *d* de Cohen de 0,20 y 0,18, y si resulta significativo es porque hay casi un millón de respuestas de prueba.
 
-También aguantó en experimentos que no había visto nunca. En la tarea de dos pasos, contada con alfombras mágicas, sacó 0,51, frente a 0,63 de Llama y 0,61 del modelo cognitivo habitual. En veinte problemas de razonamiento lógico, un terreno que los autores «excluyeron a propósito» del entrenamiento, sacó 1,65 frente a 1,92. Este segundo resultado vale menos de lo que parece. Cada problema tiene cinco opciones, y quien elija una al azar saca 1,609, de modo que Centaur le ganó a Llama y perdió contra el azar.
+También aguantó en experimentos que no había visto nunca. En la tarea de dos pasos, contada con alfombras mágicas, sacó 0,51, frente a 0,63 de Llama y 0,61 del modelo cognitivo habitual. En veinte problemas de razonamiento lógico, un terreno que los autores «excluyeron a propósito» del entrenamiento, sacó 1,65 frente a 1,92. Solo que cada problema tiene cinco opciones, y quien elige a ciegas saca 1,609. Centaur le ganó a Llama y perdió contra el azar.
 
 El artículo afirma además cosas más difíciles de comprobar. Las representaciones de Centaur predijeron la actividad cerebral medida con fMRI mejor que las de Llama, aunque en la lectura de oraciones solo en una prueba conjunta, con P = 0,045, y «sin significación estadística en ninguna capa por separado».
 

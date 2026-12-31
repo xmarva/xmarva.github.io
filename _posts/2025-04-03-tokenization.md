@@ -51,7 +51,7 @@ from collections import Counter, defaultdict
 
 ## Loading Data
 
-For demonstration, we will use Tatoeba, a parallel English-Russian corpus. We will download its archive from [OPUS](https://opus.nlpl.eu/), a collection of parallel texts, and keep the sentence pairs in an object of the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. The same collection gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
+We will practise on Tatoeba, a parallel corpus where every English sentence comes with its Russian translation. We will download it from [OPUS](https://opus.nlpl.eu/), a collection of parallel texts, and work with the pairs through the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. Tatoeba also gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
 
 [Tatoeba](https://tatoeba.org/en/sentences/index) is a free collection of translated example sentences for language learners, available in over 400 languages. Its name comes from the Japanese phrase «tatoeba» (例えば), meaning "for example." It is written and maintained by a community of volunteers through open collaboration. Individual contributors are known as Tatoebans.
 

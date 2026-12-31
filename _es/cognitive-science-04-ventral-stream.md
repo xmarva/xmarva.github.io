@@ -1602,7 +1602,7 @@ accuracy against human IT, τA: ρ = -0.16, p = 0.542, 16 networks
 accuracy against monkey IT, τA: ρ = -0.33, p = 0.208, 16 networks
 accuracy against shape bias: ρ = +0.58, p = 0.019, 16 networks</code></pre>
 
-Este es el resultado principal de la lección. Desde AlexNet, con un 56,5% top-1, hasta ViT-H/14, con un 85,7%, la parte de la varianza explicable de IT que predicen las redes se queda siempre entre 0,53 y 0,59. En las dieciséis redes de ImageNet, la correlación de rangos entre esa parte y la exactitud es de +0,27, y con solo dieciséis redes eso no indica relación alguna (p = 0,31). Linsley y sus colegas vieron que sus 135 redes empeoraban como modelos de IT a medida que ganaban exactitud. En las nuestras no hay tal caída, la línea se queda plana.
+Este es el resultado principal de la lección. Desde AlexNet, con un 56,5% top-1, hasta ViT-H/14, con un 85,7%, la parte de la varianza explicable de IT que predicen las redes se queda siempre entre 0,53 y 0,59. En las dieciséis redes de ImageNet, la correlación de rangos entre esa parte y la exactitud es de +0,27, y con solo dieciséis redes eso no indica relación alguna (p = 0,31). Linsley y sus colegas vieron que sus 135 redes empeoraban como modelos de IT a medida que ganaban exactitud. Las nuestras no: la línea se queda plana.
 
 En V4 la relación va ligeramente en sentido contrario (ρ = −0,29), y lo mismo ocurre cuando comparamos la organización de los objetos con la de la IT de las personas y la de los monos (ρ = −0,16 y −0,33).
 

@@ -56,7 +56,7 @@ from collections import Counter, defaultdict
 ## Las frases de Tatoeba
 {: id="loading-data"}
 
-Practicaremos con Tatoeba, un corpus paralelo, en el que cada frase va acompañada de su traducción. Descargaremos el archivo de [OPUS](https://opus.nlpl.eu/), una colección de textos paralelos, y guardaremos las parejas de frases en un objeto de la biblioteca [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading). De esa misma colección sacaron [Artetxe y Schwenk (2019)](https://arxiv.org/abs/1812.10464) las frases de una prueba para modelos multilingües.
+Practicaremos con Tatoeba, un corpus paralelo, en el que cada frase va acompañada de su traducción. Lo descargaremos de [OPUS](https://opus.nlpl.eu/), una colección de textos paralelos, y trabajaremos con las parejas de frases a través de la biblioteca [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading). De Tatoeba sacaron también [Artetxe y Schwenk (2019)](https://arxiv.org/abs/1812.10464) las frases de una prueba para modelos multilingües.
 
 [Tatoeba](https://tatoeba.org/en/sentences/index) es una colección gratuita de frases traducidas para quienes estudian idiomas y abarca más de 400 lenguas. El nombre viene del japonés, donde «tatoeba» (例えば) significa «por ejemplo». La escribe y la cuida, a la vista de todos, una comunidad de voluntarios, los tatoebanos.
 

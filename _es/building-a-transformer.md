@@ -101,7 +101,7 @@ Por el término $$10000^{2i/d_{\text{model}}}$$ la frecuencia va bajando de un p
 #### Cada posición recibe un código único
 {: id="third-this-formula-yields-unique-encodings-for-each-position"}
 
-Para eso se alternan el seno, en los índices pares, y el coseno, en los impares. Con un seno solo no basta, porque la onda pasa por los mismos valores al subir y al bajar. El coseno de la misma frecuencia es distinto en esos dos puntos, y entre los dos señalan sin duda el lugar de la onda. Al cabo de una vuelta entera la pareja se repite, y ahí ayudan las demás frecuencias: cuando las rápidas vuelven a empezar, las lentas ya han avanzado, y no hay dos posiciones con el mismo vector. Además, en un vector tan largo caben sin estorbarse el significado y la posición, y el modelo puede aprender a tratarlos por separado.
+Para eso se alternan el seno, en los índices pares, y el coseno, en los impares. Un seno solo no basta, porque la onda pasa por los mismos valores al subir y al bajar. El coseno de la misma frecuencia es distinto en esos dos puntos, y entre los dos fijan el lugar exacto en la onda. Al cabo de una vuelta entera la pareja se repite, y ahí ayudan las demás frecuencias: cuando las rápidas vuelven a empezar, las lentas ya han avanzado, y no hay dos posiciones con el mismo vector. Además, en un vector tan largo caben sin estorbarse el significado y la posición, y el modelo puede aprender a tratarlos por separado.
 
 ---
 

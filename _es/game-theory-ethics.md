@@ -197,7 +197,7 @@ Su consejo, «No tenga envidia», aclara con quién es racional compararse. Los 
 
 Axelrod resumió el carácter ganador en cuatro rasgos, «amable, pronto a la represalia, indulgente y claro»<sup class="cite">[<a href="#ref-10" id="cite-19" data-ref="10" aria-label="Referencia 10: Axelrod, R. (1984). The Evolution of Cooperation. Basic Books. Chapter 4, The live-and-let-live system in trench warfare in World War I, pp. 73–87.">10</a>]</sup>. Un filósofo moral encontraría en cada uno algo conocido: la benevolencia, la facilidad para indignarse ante un agravio, la voluntad de dejarlo pasar y la transparencia que hace previsible a una persona.
 
-Lo que añade la teoría de juegos es que los cuatro van juntos. De la amabilidad sin represalia es posible aprovecharse, la represalia sin perdón convierte cada accidente en una venganza interminable, y sin claridad las dos se desperdician, porque el otro no puede aprender nada de ellas.
+Lo que añade la teoría de juegos es que los cuatro van juntos. La amabilidad sin represalia se presta a abusos, la represalia sin perdón convierte cada accidente en una venganza interminable, y sin claridad las dos se desperdician, porque el otro no puede aprender nada de ellas.
 
 Cómo nace una venganza así se ve en cuanto los jugadores pueden equivocarse, cosa que en la vida pasa siempre:
 

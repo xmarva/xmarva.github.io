@@ -170,9 +170,9 @@ Volvamos al modelo. La estrategia más simple sigue su pronóstico hora a hora, 
 
 Sin comisiones, un dólar operado con los pronósticos del bitcoin desde enero de 2022 crece hasta casi diez. Con 2 pb por operación, lo que paga en los futuros el *maker*, quien deja puesta una orden y espera, pierde casi todo su valor; con 5 pb, lo que paga el *taker*, se esfuma.
 
-El modelo hace 16 operaciones al día (cambiar de lado son dos, cerrar y abrir), la tercera parte de las que exigiría una ida y vuelta cada hora. Su umbral está, por tanto, por debajo del 63%, y aun así un 53,9% de aciertos no llega.
+El modelo hace 16 operaciones al día (cambiar de lado son dos, cerrar y abrir), la tercera parte de las que exigiría una ida y vuelta cada hora. Le bastaría con menos del 63%, pero no con el 53,9% que tiene.
 
-Además, ese 53,9% es peor de lo que parece. Cuando el modelo acierta, la hora se mueve 31,5 pb en promedio; cuando falla, 35,6. Acierta más en los movimientos pequeños y falla más en los grandes, de modo que la tasa de aciertos exagera la ganancia. Les pasa a todas las estrategias que viven de pequeñas reversiones. Con movimientos de ese tamaño y la comisión de *taker* en 16 operaciones al día, el modelo cubriría los costos con un 58% de aciertos.
+Además, ese 53,9% es peor de lo que parece. Cuando el modelo acierta, la hora se mueve 31,5 pb en promedio; cuando falla, 35,6. Acierta más en los movimientos pequeños y falla más en los grandes, de modo que la tasa de aciertos exagera la ganancia. Les pasa a todas las estrategias que viven de pequeñas reversiones. Si se cuenta también eso, el modelo no cubre los costos hasta acertar el 58% de las veces.
 
 El remedio evidente es operar menos, sin tocar la posición hasta que la probabilidad del modelo se salga de una banda alrededor de un medio, digamos por encima de 0,55 o por debajo de 0,45. Cuanto más ancha es la banda, más operaciones y comisiones se ahorran, y más opiniones del modelo se desperdician:
 
