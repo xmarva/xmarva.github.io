@@ -4,7 +4,7 @@ title: контакты
 permalink: /ru/contact/
 seo_title: Написать автору
 full_title: Написать автору Models of Mind
-seo_description: "Напишите Еве Королевой, автору Models of Mind, об уроке, об ошибке в статье или о вопросе, которому нашлось бы место в блоге."
+seo_description: "Напишите Еве Королевой, автору Models of Mind, если нашли ошибку в статье или хотите о чём-то спросить."
 ---
 
 {% include contact.liquid %}
