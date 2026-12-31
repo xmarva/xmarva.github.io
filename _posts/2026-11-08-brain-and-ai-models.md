@@ -38,12 +38,12 @@ The model read each sentence through GPT-2 and predicted the response from GPT-2
 
 The winners to drive were odd: "People on Insta Be Like, "Gross!"" and "Turin loves me not, nor will." The winners to silence were the dullest sentences imaginable: "We were sitting on the couch."
 
-Read by new people the model had never seen, the drive sentences raised the response of the language network by 85.7% over ordinary sentences and the suppress sentences lowered it by 97.5%, on a standardised scale<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
+Read by new people the model had never seen, the drive sentences raised the response of the language network by 85.7% over ordinary sentences and the suppress sentences lowered it by 97.5%<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Reference 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
 
 A language model had learned enough about one part of the human brain to steer it with the choice of words alone.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/brain-and-ai-models/drive-light.png" width="760" alt="Bars of the language network&#x27;s response in new people. Sentences a GPT-based encoding model chose to drive it, such as People on Insta Be Like, Gross, and Turin loves me not, nor will, raised it by 85.7% over ordinary sentences. Sentences chosen to silence it, such as We were sitting on the couch, lowered it by 97.5%, on a standardised scale" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/brain-and-ai-models/drive-dark.png" width="760" alt="Bars of the language network&#x27;s response in new people. Sentences a GPT-based encoding model chose to drive it, such as People on Insta Be Like, Gross, and Turin loves me not, nor will, raised it by 85.7% over ordinary sentences. Sentences chosen to silence it, such as We were sitting on the couch, lowered it by 97.5%, on a standardised scale" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/brain-and-ai-models/drive-light.png" width="760" alt="Bars of the language network&#x27;s response in new people. Sentences a GPT-based encoding model chose to drive it, such as People on Insta Be Like, Gross, and Turin loves me not, nor will, raised it by 85.7% over ordinary sentences. Sentences chosen to silence it, such as We were sitting on the couch, lowered it by 97.5%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/brain-and-ai-models/drive-dark.png" width="760" alt="Bars of the language network&#x27;s response in new people. Sentences a GPT-based encoding model chose to drive it, such as People on Insta Be Like, Gross, and Turin loves me not, nor will, raised it by 85.7% over ordinary sentences. Sentences chosen to silence it, such as We were sitting on the couch, lowered it by 97.5%" loading="lazy">
 
 That experiment is the best short answer to the question everyone asks about AI and the brain: are they alike? In some places they are alike enough to be useful to each other.
 
@@ -342,7 +342,7 @@ One synapse stores about 4.7 bits<sup class="cite">[<a href="#ref-61" id="cite-6
 
 A list of what the brain has and AI models don't would be long. Five items on it come up again and again in the evidence.
 
-*Learning that never stops.* People learn from one example and keep learning for decades without forgetting what they knew. Models learn from millions of examples, in a separate training phase, and forget when trained further<sup class="cite">[<a href="#ref-39" id="cite-67" data-ref="39" aria-label="Reference 39: Dohare et al., 2024. doi.org.">39</a>]</sup>.
+*Learning that never stops.* People learn from one example and keep learning for decades. They forget too, only slowly, and a new skill rarely wipes out an old one. Models learn from millions of examples, in a separate training phase, and forget when trained further<sup class="cite">[<a href="#ref-39" id="cite-67" data-ref="39" aria-label="Reference 39: Dohare et al., 2024. doi.org.">39</a>]</sup>.
 
 The brain's solution seems to involve two learning systems, a fast hippocampus and a slow cortex, and sleep to move memories between them<sup class="cite">[<a href="#ref-63" id="cite-68" data-ref="63" aria-label="Reference 63: Kumaran et al., 2016. doi.org.">63</a>]</sup>; nothing like that runs in a deployed model.
 

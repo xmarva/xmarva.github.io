@@ -92,7 +92,7 @@ Because of the term $$10000^{2i/d_{\text{model}}}$$ the frequency falls geometri
 
 #### Third, this formula yields unique encodings for each position.
 
-Alternating sine and cosine for even and odd indices solves the uniqueness issue. If we used only sine, different positions could get almost the same values due to the periodicity of the function ($$\sin(pos)$$ equals $$\sin(pos + 2\pi)$$). Adding cosine for neighboring vector components eliminates this symmetry: the combination of $$\sin(f(pos))$$ and $$\cos(f(pos))$$ across different frequencies $$f$$ ensures that each position $$pos$$ has a unique vector. A vector this long also has room for both semantics and position, and the model can learn to process them separately.
+One sine is not enough, because a wave passes through the same values on the way up and on the way down. The cosine of the same frequency differs at those two points, so together they fix the place on the wave. After a full turn the pair repeats, and here the other frequencies help: while the fast pairs start over, the slow ones have moved on, and no two positions end up with the same vector. A vector this long also has room for both semantics and position, and the model can learn to process them separately.
 
 ---
 
@@ -371,7 +371,7 @@ The **final output layer** `fc_out` projects from the model dimension $$d_{\text
 
 $$\text{output} = W_{\text{out}} \cdot \text{dec\_output} + b_{\text{out}}$$
 
-A Softmax (not explicitly shown in code, but implied in the loss function) is applied to these logits to produce a probability distribution over the vocabulary, from which the next word is selected.
+Softmax turns these logits into a probability distribution over the vocabulary, and the next word is selected from it. You won't find it in the code. In training the loss function, for example `nn.CrossEntropyLoss`, applies it by itself; when you generate text there is no loss, so you apply it yourself.
 
 ```python
 class Transformer(nn.Module):

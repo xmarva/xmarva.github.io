@@ -87,7 +87,7 @@ The picture that shows calibration is the *reliability diagram*. Take all the fo
 
 If you have ever trained a classifier and checked whether its predicted probabilities can be trusted, you have drawn this picture already; modern neural networks are famously overconfident on it<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Guo, C., Pleiss, G., Sun, Y., &amp; Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML 2017.">8</a>]</sup>, and how to bin the forecasts is a small science of its own<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Dimitriadis, T., Gneiting, T., &amp; Jordan, A. I. (2021). Stable reliability diagrams for probabilistic classifiers. PNAS, 118(8), e2016191118.">9</a>]</sup>.
 
-Calibration is not enough. A forecaster who always announces the *base rate*, the share of all events that happen, is perfectly calibrated and perfectly useless. About 34% of Polymarket's markets resolve Yes, so saying "34%" about every market is calibrated: of all the markets you said it about, 34% happened.
+Calibration is not enough. A forecaster who always announces the *base rate*, the share of all events that happen, is perfectly calibrated and perfectly useless. On about 34% of Polymarket's markets the first of the two outcomes wins, so giving it "34%" every time is calibrated: of all the markets you said it about, 34% went that way.
 
 What a good forecaster adds is *resolution*, forecasts that move away from the base rate in the right direction, high for the events that happen and low for those that don't.
 
@@ -153,16 +153,18 @@ Thousands can.
 
 Polymarket publishes everything needed to check it. Its Gamma API lists every event and market with its question, its tags, the dollars traded and the final outcome; its order-book API returns the price history of every outcome token.
 
-I took every event that closed from 2024 to the end of October 2026 with at least &#36;1,000 traded: 2,959,534 binary markets that resolved cleanly to Yes or No. (The API records only a few thousand markets before 2024, and I leave them out of the counts.)
+I took every event that closed from 2024 to the end of October 2026 with at least &#36;1,000 traded: 2,959,534 markets that resolved cleanly to one of their two outcomes. (The API records only a few thousand markets before 2024, and I leave them out of the counts.)
 
 About 0.4% of markets with more than &#36;10,000 traded resolved 50-50, the platform's answer to a question that turned out ambiguous, and I set those aside.
 
 ### What Polymarket has become
 
-<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/population-light.png" width="760" alt="Stacked bars of resolved Polymarket markets by the year they closed and topic: 2024: 12,964, 2025: 193,734, 2026: 2,752,836. 34% of all of them resolved Yes" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/population-dark.png" width="760" alt="Stacked bars of resolved Polymarket markets by the year they closed and topic: 2024: 12,964, 2025: 193,734, 2026: 2,752,836. 34% of all of them resolved Yes" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/polymarket-accuracy/population-light.png" width="760" alt="Stacked bars of resolved Polymarket markets by the year they closed and topic: 2024: 12,964, 2025: 193,734, 2026: 2,752,836. The first of the two outcomes won on 34% of them" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/polymarket-accuracy/population-dark.png" width="760" alt="Stacked bars of resolved Polymarket markets by the year they closed and topic: 2024: 12,964, 2025: 193,734, 2026: 2,752,836. The first of the two outcomes won on 34% of them" loading="lazy">
 
 Polymarket in 2026 is mostly a sports book. One football match can carry a dozen markets (the winner, the handicap, the total goals), and sports make up 73% of all the markets that closed this year.
+
+This also explains the "34% resolved Yes" in the chart. Yes there means the first of the two outcomes, and almost two thirds of the markets ask which of two teams will win, whether there will be many goals or few, whether Bitcoin will go up or down. Where the answers really are Yes and No, Yes wins only 23% of the time.
 
 Next come the short crypto markets that ask whether Bitcoin will be higher at the end of the next fifteen minutes, hour or day, 11%, and science and weather questions, 6%. Politics, the subject of nearly every article about prediction markets, is 2% of the count.
 

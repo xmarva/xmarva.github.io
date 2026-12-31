@@ -479,7 +479,7 @@ del reference
 <pre class="tfs-printed" markdown="0"><code>largest difference, hidden states: 8.4e-05
 largest difference, word scores:   1.1e-04</code></pre>
 
-The differences are rounding: the two implementations add the same numbers in a different order. Our sixty lines
+The differences are rounding: the two implementations add the same numbers in a different order. Our eighty lines
 are BERT.
 
 ## 5. Filling in the blanks

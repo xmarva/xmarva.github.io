@@ -22,7 +22,7 @@ toc:
 
 The thought experiments, from Mary's room to fading qualia, are tools for finding out which kind of physicalist you are. The scientific theories disagree about where in the brain consciousness lives, and the first preregistered head-to-head test, published in 2025, found key predictions of both leading theories wrong.
 
-Meanwhile the question has become practical: in hospitals, where a quarter of patients who seem unresponsive turn out to follow instructions, and in AI.
+Meanwhile the question has become practical: in AI, and in hospitals, where a 2024 study found that a quarter of the patients who seemed unresponsive could follow instructions.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">62%</span><span class="stat-label">of philosophers say there is a hard problem of consciousness; 52% lean physicalist</span></div>

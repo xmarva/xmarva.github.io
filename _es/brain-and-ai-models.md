@@ -40,12 +40,12 @@ El modelo pasaba cada oración por GPT-2 y, con la actividad interna de GPT-2, c
 
 Las que más prometían excitarla eran rarezas como «La gente de Insta, en modo “¡Puaj!”» y «Turín no me ama, ni me amará». Las elegidas para silenciarla eran lo más soso que se pueda imaginar: «Estábamos sentados en el sofá».
 
-Se las dieron a leer a personas nuevas, de las que el modelo no sabía nada. Las raras subieron la respuesta de la red del lenguaje un 85,7% respecto a las oraciones corrientes, y las sosas la bajaron un 97,5%, en una escala estandarizada<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
+Se las dieron a leer a personas nuevas, de las que el modelo no sabía nada. Las raras subieron la respuesta de la red del lenguaje un 85,7% respecto a las oraciones corrientes, y las sosas la bajaron un 97,5%<sup class="cite">[<a href="#ref-1" id="cite-1" data-ref="1" aria-label="Referencia 1: Tuckute et al., 2024. doi.org.">1</a>]</sup>.
 
 Un modelo de lenguaje había aprendido lo bastante sobre una parte del cerebro humano como para gobernarla a fuerza de escoger palabras.
 
-<img class="tfs-figure tfs-light" src="/assets/posts/brain-and-ai-models/es/drive-light.png" width="760" alt="Cómo respondió la red del lenguaje de personas nuevas a las oraciones que eligió un modelo basado en GPT. Las elegidas para excitarla, como «La gente de Insta, en modo “¡Puaj!”» y «Turín no me ama, ni me amará», subieron la respuesta un 85,7% respecto a las oraciones corrientes. Las elegidas para silenciarla, como «Estábamos sentados en el sofá», la bajaron un 97,5%, en una escala estandarizada" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/brain-and-ai-models/es/drive-dark.png" width="760" alt="Cómo respondió la red del lenguaje de personas nuevas a las oraciones que eligió un modelo basado en GPT. Las elegidas para excitarla, como «La gente de Insta, en modo “¡Puaj!”» y «Turín no me ama, ni me amará», subieron la respuesta un 85,7% respecto a las oraciones corrientes. Las elegidas para silenciarla, como «Estábamos sentados en el sofá», la bajaron un 97,5%, en una escala estandarizada" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/brain-and-ai-models/es/drive-light.png" width="760" alt="Cómo respondió la red del lenguaje de personas nuevas a las oraciones que eligió un modelo basado en GPT. Las elegidas para excitarla, como «La gente de Insta, en modo “¡Puaj!”» y «Turín no me ama, ni me amará», subieron la respuesta un 85,7% respecto a las oraciones corrientes. Las elegidas para silenciarla, como «Estábamos sentados en el sofá», la bajaron un 97,5%" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/brain-and-ai-models/es/drive-dark.png" width="760" alt="Cómo respondió la red del lenguaje de personas nuevas a las oraciones que eligió un modelo basado en GPT. Las elegidas para excitarla, como «La gente de Insta, en modo “¡Puaj!”» y «Turín no me ama, ni me amará», subieron la respuesta un 85,7% respecto a las oraciones corrientes. Las elegidas para silenciarla, como «Estábamos sentados en el sofá», la bajaron un 97,5%" loading="lazy">
 
 Todo el mundo pregunta si la IA y el cerebro se parecen, y ese experimento es la mejor respuesta corta que hay. En algunas cosas se parecen lo bastante como para serse útiles el uno al otro.
 
@@ -361,7 +361,7 @@ Una sinapsis guarda unos 4,7 bits<sup class="cite">[<a href="#ref-61" id="cite-6
 
 La lista de lo que tiene el cerebro y les falta a los modelos de IA sería larga. Hay cinco cosas que aparecen en los estudios una y otra vez.
 
-*Un aprendizaje que no se acaba.* La gente aprende con un solo ejemplo y sigue aprendiendo durante décadas sin olvidar lo que sabía. Los modelos aprenden con millones de ejemplos, en una fase de entrenamiento aparte, y olvidan cuando se los vuelve a entrenar<sup class="cite">[<a href="#ref-39" id="cite-67" data-ref="39" aria-label="Referencia 39: Dohare et al., 2024. doi.org.">39</a>]</sup>.
+*Un aprendizaje que no se acaba.* La gente aprende con un solo ejemplo y sigue aprendiendo durante décadas. También olvida, pero despacio, y una habilidad nueva rara vez borra otra vieja. Los modelos aprenden con millones de ejemplos, en una fase de entrenamiento aparte, y olvidan cuando se los vuelve a entrenar<sup class="cite">[<a href="#ref-39" id="cite-67" data-ref="39" aria-label="Referencia 39: Dohare et al., 2024. doi.org.">39</a>]</sup>.
 
 El cerebro parece resolverlo con dos sistemas de aprendizaje, un hipocampo rápido y una corteza lenta, y con el sueño, que pasa los recuerdos del uno a la otra<sup class="cite">[<a href="#ref-63" id="cite-68" data-ref="63" aria-label="Referencia 63: Kumaran et al., 2016. doi.org.">63</a>]</sup>. En un modelo en servicio no hay nada parecido.
 

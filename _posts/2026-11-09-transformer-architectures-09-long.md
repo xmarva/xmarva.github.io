@@ -159,7 +159,7 @@ The second is to train short and stretch: DeepSeek-V3 and gpt-oss were pretraine
 
 Gemma 3 divides all positions by eight in its global layers, the simplest method of all. Most of the big ones do both.
 
-A config's number is a promise, not a measurement. Mistral 7B's says 32,768, while the model was trained on 8,192 tokens with a sliding window of 4,096. Qwen3's says 40,960, which its card explains as 32,768 tokens to read and 8,192 to write.
+A config's number is a promise, not a measurement. Mistral 7B's says 32,768, while the model was trained on 8,192 tokens with a sliding window of 4,096. Qwen3's says 40,960, which its card explains as 32,768 tokens for the answer and 8,192 for the prompt.
 
 The cards of Qwen3-4B and the larger models add that YaRN with a factor of 4 reaches 131,072, and ask you to switch it on only when you need it, because a static stretch can hurt short texts. Section 8 tests that.
 

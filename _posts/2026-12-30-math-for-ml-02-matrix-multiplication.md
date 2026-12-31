@@ -993,7 +993,8 @@ The weights are $$\frac12$$, $$\frac12 i$$ and sums of the two, with a plus or a
 −1. They don't count as multiplications, since halving a large block costs no more than adding two.
 
 There is a catch, though. With $$i$$ inside, the 48 products are products of complex numbers, and each of them costs
-at least three ordinary ones. A month after the announcement Jean-Guillaume Dumas, Clément Pernet and Alexandre
+at least three ordinary ones. For tables of ordinary numbers that makes at least 144 multiplications, against the school
+method's 64. A month after the announcement Jean-Guillaume Dumas, Clément Pernet and Alexandre
 Sedoglavic published a version [without $$i$$](https://arxiv.org/abs/2506.13242), also with 48.
 
 Strassen's seven products can be learned by heart in an evening. Here are AlphaEvolve's 48, drawn in the same way but without the weights. Every group of three squares is one multiplication: which cells it takes from the first table, which from the second, and where the product goes.

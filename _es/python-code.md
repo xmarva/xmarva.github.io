@@ -391,7 +391,7 @@ En la llamada `greet("John")` se usa ese valor por defecto, `"Hello"`. En `greet
 
 El Zen de Python es una colección de principios sobre cómo se escribe buen código en este lenguaje.
 
-Defiende el código sencillo, claro y fácil de mantener, y da consejos para elegir entre varias soluciones:
+Defiende el código sencillo, claro y fácil de mantener, y da consejos para elegir entre varias soluciones. Los comentarios del ejemplo lo citan, menos el de los nombres, que es un consejo mío:
 
 ```python
 import this
@@ -428,9 +428,10 @@ def calculate_average_score(scores):
 Esos principios se notan en varios detalles del ejemplo:
 
 - El código va directo al grano (la función `sort_data`).
-- Las variables y las funciones tienen nombres que se entienden (`calculate_average_score`).
 - Las estructuras son planas siempre que se puede (`flatten` convierte una lista de listas en una sola).
 - Todo se dice de forma explícita, sin sobrentendidos (los resultados se devuelven con `return`).
+
+De los nombres el Zen no dice nada, pero sí dice que la legibilidad cuenta, y a eso ayuda un nombre como `calculate_average_score`.
 
 ## Refactorizar con regularidad
 {: id="-refactor-your-code-regularly"}

@@ -464,7 +464,7 @@ del reference
 <pre class="tfs-printed" markdown="0"><code>largest difference, hidden states: 8.4e-05
 largest difference, word scores:   1.1e-04</code></pre>
 
-Son diferencias de redondeo, porque las dos implementaciones suman los mismos números en distinto orden. Nuestras sesenta líneas son BERT.
+Son diferencias de redondeo, porque las dos implementaciones suman los mismos números en distinto orden. Nuestras ochenta líneas son BERT.
 
 ## 5. Rellenar los huecos
 {: id="5-filling-in-the-blanks"}

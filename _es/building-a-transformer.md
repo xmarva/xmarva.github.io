@@ -101,7 +101,7 @@ Por el término $$10000^{2i/d_{\text{model}}}$$ la frecuencia va bajando de un p
 #### Cada posición recibe un código único
 {: id="third-this-formula-yields-unique-encodings-for-each-position"}
 
-Para eso se alternan el seno, en los índices pares, y el coseno, en los impares. Si todo fueran senos, a dos posiciones distintas podrían tocarles valores casi iguales, porque la función es periódica ($$\sin(pos)$$ y $$\sin(pos + 2\pi)$$ coinciden). El coseno de al lado rompe esa simetría, y la combinación de $$\sin(f(pos))$$ y $$\cos(f(pos))$$ con muchas frecuencias $$f$$ le da a cada posición $$pos$$ un vector propio. Además, en un vector tan largo caben sin estorbarse el significado y la posición, y el modelo puede aprender a tratarlos por separado.
+Para eso se alternan el seno, en los índices pares, y el coseno, en los impares. Con un seno solo no basta, porque la onda pasa por los mismos valores al subir y al bajar. El coseno de la misma frecuencia es distinto en esos dos puntos, y entre los dos señalan sin duda el lugar de la onda. Al cabo de una vuelta entera la pareja se repite, y ahí ayudan las demás frecuencias: cuando las rápidas vuelven a empezar, las lentas ya han avanzado, y no hay dos posiciones con el mismo vector. Además, en un vector tan largo caben sin estorbarse el significado y la posición, y el modelo puede aprender a tratarlos por separado.
 
 ---
 
@@ -387,7 +387,7 @@ La **capa de salida**, `fc_out`, pasa de la dimensión del modelo, $$d_{\text{mo
 
 $$\text{output} = W_{\text{out}} \cdot \text{dec\_output} + b_{\text{out}}$$
 
-Softmax, que en el código no aparece porque va dentro de la función de pérdida, convierte los logits en una distribución de probabilidad sobre todo el vocabulario, y de ella sale la palabra siguiente.
+Softmax convierte los logits en una distribución de probabilidad sobre todo el vocabulario, y de ella sale la palabra siguiente. En el código no aparece. Durante el entrenamiento la aplica por su cuenta la función de pérdida, por ejemplo `nn.CrossEntropyLoss`; al generar texto no hay pérdida que calcular, y tiene que aplicarla usted.
 
 ```python
 class Transformer(nn.Module):

@@ -158,7 +158,7 @@ La segunda estrategia es entrenar con textos cortos y estirar la ventana despué
 
 Gemma 3 divide entre ocho todas las posiciones de sus capas globales, que es el método más sencillo de todos. La mayoría de los modelos grandes combina las dos estrategias.
 
-El número de la configuración es una promesa, y hay que leerlo como se leen las promesas. El de Mistral 7B dice 32 768, aunque el modelo se entrenó con 8192 tokens y una ventana deslizante de 4096. El de Qwen3 dice 40 960, que según la ficha del modelo son 32 768 tokens para leer y 8192 para escribir.
+El número de la configuración es una promesa, y hay que leerlo como se leen las promesas. El de Mistral 7B dice 32 768, aunque el modelo se entrenó con 8192 tokens y una ventana deslizante de 4096. El de Qwen3 dice 40 960, que según la ficha del modelo son 32 768 tokens para la respuesta y 8192 para el prompt.
 
 Las fichas de Qwen3-4B y de sus hermanos mayores añaden que YaRN con factor 4 llega a 131 072, y piden activarlo solo cuando haga falta, porque un estiramiento fijo puede perjudicar los textos cortos. Lo pondremos a prueba en la sección 8.
 

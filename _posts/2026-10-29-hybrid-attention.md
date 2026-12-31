@@ -24,7 +24,7 @@ In Qwen3-Next, Kimi Linear and the other hybrids, most layers are recurrent: the
 
 A few layers of full attention bring the lookups back, though where they sit matters: in a small recall test the same four layers recalled every value with attention second and far fewer with it last.
 
-What a hybrid saves is the cache, four to ten times over, and that pays off where contexts are long and many conversations share a GPU.
+What a hybrid saves is the cache: it shrinks fourfold if every fourth layer keeps full attention, eightfold if every eighth does. That pays off where contexts are long and many conversations share a GPU.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">3 GiB</span><span class="stat-label">cache of Qwen3-Next for one 128K-token conversation, against 32 GiB for Qwen3-32B</span></div>
@@ -335,7 +335,7 @@ Kimi Linear's 6.3 times, quoted above, comes from exactly that. The attention la
 
 A hybrid pays off when contexts are long and there are many of them: agents that carry long transcripts of tool calls, reasoning models that write tens of thousands of tokens, questions over long documents, a server holding hundreds of such conversations at once.
 
-There the cache is most of the memory and reading it is most of the decoding time, and cutting it by a factor of four to ten changes how many users one GPU can serve.
+There the cache is most of the memory and reading it is most of the decoding time, and cutting it by a factor of four to eight changes how many users one GPU can serve.
 
 At short contexts the gain is smaller than the headlines suggest. According to Qwen, the decoding throughput of Qwen3-Next is nearly 4 times that of Qwen3-32B at 4K tokens and over 10 times beyond 32K<sup class="cite">[<a href="#ref-17" id="cite-27" data-ref="17" aria-label="Reference 17: Qwen Team (2025). Qwen3-Next: towards ultimate training &amp; inference efficiency. Alibaba Cloud blog.">17</a>]</sup>.
 

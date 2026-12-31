@@ -191,13 +191,13 @@ Entre las seis apenas ganan partidas. El *Extorsionador*, una de las estrategias
 
 No pierde ninguna partida y acaba undécimo. Su gemela generosa, construida para no sacar nunca más que su rival, no gana ninguna y acaba primera<sup class="cite">[<a href="#ref-16" id="cite-18" data-ref="16" aria-label="Referencia 16: Stewart, A. J., &amp; Plotkin, J. B. (2013). From extortion to generosity, evolution in the Iterated Prisoner&#x27;s Dilemma. PNAS, 110(38), 15348–15353.">16</a>]</sup>.
 
-Axelrod lo explica por la manera de responder del toma y daca. En ninguna partida puede sacar más que su rival, porque devuelve las traiciones de una en una y siempre después de recibirlas. Si ganó los torneos, fue porque le iba razonablemente bien con todo el mundo.
+Axelrod lo explica por la manera de responder del toma y daca. En ninguna partida puede sacar más que su rival, porque devuelve las traiciones de una en una y siempre después de recibirlas. Si ganó los torneos de Axelrod, fue porque le iba razonablemente bien con todo el mundo. En el mío, tan pequeño, queda solo cuarto, detrás de las dos estrategias generosas y de *cooperar siempre*. Quién gana depende de quién más juega.
 
 Su consejo, «No tenga envidia», aclara con quién es racional compararse. Los puntos propios se miden con los de quienes están en la misma posición, y los de la persona de enfrente no cuentan.
 
 Axelrod resumió el carácter ganador en cuatro rasgos, «amable, pronto a la represalia, indulgente y claro»<sup class="cite">[<a href="#ref-10" id="cite-19" data-ref="10" aria-label="Referencia 10: Axelrod, R. (1984). The Evolution of Cooperation. Basic Books. Chapter 4, The live-and-let-live system in trench warfare in World War I, pp. 73–87.">10</a>]</sup>. Un filósofo moral encontraría en cada uno algo conocido: la benevolencia, la facilidad para indignarse ante un agravio, la voluntad de dejarlo pasar y la transparencia que hace previsible a una persona.
 
-Lo que añade la teoría de juegos es que los cuatro van juntos. De la amabilidad sin represalia se aprovecha cualquiera, la represalia sin perdón convierte cada accidente en una venganza interminable, y sin claridad las dos se desperdician, porque el otro no puede aprender nada de ellas.
+Lo que añade la teoría de juegos es que los cuatro van juntos. De la amabilidad sin represalia es posible aprovecharse, la represalia sin perdón convierte cada accidente en una venganza interminable, y sin claridad las dos se desperdician, porque el otro no puede aprender nada de ellas.
 
 Cómo nace una venganza así se ve en cuanto los jugadores pueden equivocarse, cosa que en la vida pasa siempre:
 

@@ -24,7 +24,7 @@ En Qwen3-Next, Kimi Linear y los demás modelos híbridos, la mayoría de las ca
 
 Unas pocas capas de atención completa devuelven la capacidad de buscar, aunque importa dónde se coloquen. En una prueba pequeña, las mismas cuatro capas recordaron todos los valores con la atención en segundo lugar y muchos menos con la atención en el último.
 
-Lo que ahorra un híbrido es caché, que queda entre cuatro y diez veces más pequeña, y el ahorro se nota donde los contextos son largos y muchas conversaciones comparten una GPU.
+Lo que ahorra un híbrido es caché. Queda cuatro veces más pequeña si una de cada cuatro capas conserva la atención completa, y ocho veces si la conserva una de cada ocho. El ahorro se nota donde los contextos son largos y muchas conversaciones comparten una GPU.
 
 <div class="stats">
 <div class="stat"><span class="stat-value">3 GiB</span><span class="stat-label">ocupa la caché de Qwen3-Next en una conversación de 128K tokens, frente a los 32 GiB de Qwen3-32B</span></div>
@@ -346,7 +346,7 @@ De ahí salen las 6,3 veces de Kimi Linear que cité antes. Las capas de atenci�
 
 Un híbrido compensa cuando los contextos son largos y hay muchos. Es el caso de los agentes que arrastran largas transcripciones de llamadas a herramientas, de los modelos de razonamiento que escriben decenas de miles de tokens, de las preguntas sobre documentos extensos y de un servidor con cientos de conversaciones así abiertas a la vez.
 
-Ahí la caché ocupa la mayor parte de la memoria y leerla se lleva la mayor parte del tiempo de decodificación, de modo que, si se encoge entre cuatro y diez veces, una misma GPU da para más usuarios.
+Ahí la caché ocupa la mayor parte de la memoria y leerla se lleva la mayor parte del tiempo de decodificación, de modo que, si se encoge entre cuatro y ocho veces, una misma GPU da para más usuarios.
 
 Con contextos cortos se gana menos de lo que sugieren los titulares. Según Qwen, el caudal de decodificación de Qwen3-Next es casi 4 veces el de Qwen3-32B con 4K tokens, y más de 10 veces pasados los 32K<sup class="cite">[<a href="#ref-17" id="cite-27" data-ref="17" aria-label="Referencia 17: Qwen Team (2025). Qwen3-Next: towards ultimate training &amp; inference efficiency. Alibaba Cloud blog.">17</a>]</sup>.
 

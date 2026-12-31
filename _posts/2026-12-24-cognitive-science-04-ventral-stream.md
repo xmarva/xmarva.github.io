@@ -1636,7 +1636,7 @@ accuracy against human IT, τA: ρ = -0.16, p = 0.542, 16 networks
 accuracy against monkey IT, τA: ρ = -0.33, p = 0.208, 16 networks
 accuracy against shape bias: ρ = +0.58, p = 0.019, 16 networks</code></pre>
 
-This is the lesson's main result. From AlexNet at 56.5% top-1 to ViT-H/14 at 85.7%, the share of IT's explainable variance the networks predict stays between 0.53 and 0.59, and its rank correlation with accuracy across the sixteen ImageNet networks is +0.27, which for sixteen networks is no evidence of a relation at all (p = 0.31).
+This is the lesson's main result. From AlexNet at 56.5% top-1 to ViT-H/14 at 85.7%, the share of IT's explainable variance the networks predict stays between 0.53 and 0.59, and its rank correlation with accuracy across the sixteen ImageNet networks is +0.27, which for sixteen networks is no evidence of a relation at all (p = 0.31). Linsley and colleagues saw their 135 networks get worse at IT as they got more accurate. Ours don't: the line stays flat.
 
 V4 drifts slightly the other way (ρ = −0.29), and so does the match to the arrangement of objects in human and monkey IT (ρ = −0.16 and −0.33).
 
