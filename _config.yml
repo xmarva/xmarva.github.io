@@ -6,7 +6,7 @@ title: Models of Mind # the blog's name: the header, page titles, the feed and t
 first_name: Eva
 middle_name:
 last_name: Koroleva
-email: eva.v.koroleva@gmail.com
+email: eva@evakoroleva.com
 description: >- # ">-" folds the lines below into one and drops the trailing newline (which broke the Schema.org JSON)
   Eva Koroleva's blog on machine learning and the mind: long reads with code and real data, and open courses on Transformers and cognitive science.
 home_title: Eva Koroleva on machine learning, LLMs and the mind # shown after the blog's name in the home page's title
