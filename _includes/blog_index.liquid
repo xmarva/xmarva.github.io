@@ -19,7 +19,7 @@
 {% endcomment %}
 {% if include.pinned %}
   {% comment %} made before the lists below, since the form's own lang.liquid sets texts again {% endcomment %}
-  {% capture subscription %}{% include newsletter.liquid slim=true %}{% endcapture %}
+  {% capture subscription %}{% include newsletter.liquid slim=true neuron=true %}{% endcapture %}
 {% endif %}
 {% if names %}{% assign texts = own_texts | sort: 'date' | reverse %}{% else %}{% assign texts = site.posts %}{% endif %}
 {% assign pins = texts | where: 'featured', true | sort: 'pin_order' %}
