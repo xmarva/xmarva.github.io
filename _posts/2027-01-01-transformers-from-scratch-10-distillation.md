@@ -1224,7 +1224,7 @@ plt.show()
 If you have a small model of your own, I'd go in this order.
 
 1. **Read what your teacher writes before you train on it.** A few random pairs and one simple count took minutes, and
-   they saved us from a student that translates half of what you give it.
+   they saved us from a student that can lose the second sentence when you give it two.
 2. **Give it new sentences.** They did more for the small model than anything else on the list. Take them from where the
    model is going to work. If it's for letters to a support desk, those are the letters your teacher should translate.
 3. **Make it bigger, if your users can wait.** 22.7 million weights got the best score of all, and every sentence costs
