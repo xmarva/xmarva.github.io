@@ -64,7 +64,7 @@ courses: # by id: the texts of _data/courses.yml in Spanish; parts, lessons, sho
       - "Paquete, pruebas, CI"
       - "Servicio bajo carga"
       - "Imagen de Docker"
-      - ""
+      - "Destilación y datos"
     notes:
       - "Qué les llega a GPT-4o y a Llama 3 cuando usted les escribe, y por qué la misma frase cuesta más tokens en ruso que en inglés. Después limpiamos un corpus de traducciones, lo repartimos sin que los datos de prueba se filtren al entrenamiento y escribimos BPE a mano."
       - "Montamos pieza a pieza el codificador y el decodificador del artículo de 2017, con su atención, sus máscaras y sus posiciones, y comparamos cada parte con modelos de verdad. De paso se aclara por qué la atención se divide entre √d_k."
@@ -75,7 +75,7 @@ courses: # by id: the texts of _data/courses.yml in Spanish; parts, lessons, sho
       - "El modelo sale del notebook convertido en un paquete que se instala con un comando y se usa desde la terminal. Para saber si las pruebas sirven, estropeamos el código a propósito; GitHub Actions las repite con cada cambio. En la ficha queda escrito lo que el traductor no sabe hacer."
       - "El traductor queda detrás de una API HTTP y lo medimos como lo viven sus usuarios, con solicitudes que llegan sin esperar a que termine la anterior. Las cifras se comparan con la teoría de colas. Los lotes dinámicos se ganan el puesto; la cuantización int8, tan famosa, aquí no compensa."
       - "El mismo Dockerfile, construido dos veces, da dos imágenes distintas. Averiguamos por qué, quitamos las causas una por una y ponemos a la CI a reconstruir la imagen y comparar los bytes. El modelo, exportado a ONNX, traduce además en el navegador, sin servidor."
-      - "Un modelo grande que le enseñe, textos sintéticos de su terreno, más parámetros o varios modelos trabajando juntos. Probamos qué le sirve más a un traductor pequeño, con NLLB y los LLM como vara de medir."
+      - "¿Qué ayuda más a un traductor pequeño? Probamos con las traducciones de otro modelo, con frases nuevas, con más entrenamiento, con un modelo más grande y con varios a la vez. De paso vemos qué errores de su profesor aprende el alumno."
   arch:
     title: "Arquitecturas Transformer, de BERT a la difusión"
     badge: "Arquitecturas"
