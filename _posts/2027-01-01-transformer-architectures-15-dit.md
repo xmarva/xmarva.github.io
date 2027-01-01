@@ -477,7 +477,7 @@ gap = torch.cdist(drawn_perfect, collection).min(dim=1).values
 print(f"from a perfect drawing to the nearest original: {gap.median():.4f} (median)")
 ```
 
-<img class="tfs-output" src="/assets/posts/arch/15/output-07.png" alt="The perfect model only repeats its collection. Left, 150 points; in the middle, 1,500 drawings of the perfect model, all of them on the same 150 points; right, 1,500 drawings of the network, which fill in the butterfly between them." loading="lazy">
+<img class="tfs-output" src="/assets/posts/arch/15/output-07.png" alt="The perfect model only repeats its collection. Left, 150 points; in the middle, 1,500 drawings of the perfect model, nearly all of them on the same 150 points; right, 1,500 drawings of the network, which fill in the butterfly between them." loading="lazy">
 
 <pre class="tfs-printed" markdown="0"><code>from a perfect drawing to the nearest original: 0.0000 (median)</code></pre>
 
@@ -889,7 +889,7 @@ In the paper's table the best score belongs to a mere 1.5, an FID of 2.27 agains
 
 FID, the Fréchet distance, compares two crowds, tens of thousands of drawings and a great many photos, and it punishes bad pictures and a lack of variety alike. Guidance mends the first and spoils the second, so a little of it is best.
 
-The pictures the authors picked to show you were drawn with 4. Nobody looks at tens of thousands of drawings. You look at one, and you want it to be a good one.
+The 256×256 pictures the authors picked to show you were drawn with 4. Nobody looks at tens of thousands of drawings. You look at one, and you want it to be a good one.
 
 Look at one drawing from the inside. The upper row is what the network is given, the lower one what it believes the
 finished picture to be, at ten moments out of fifty.
@@ -1498,9 +1498,12 @@ the largest in the paper: width 2,432, blocks weigh 8.1 billion</code></pre>
 
 Two and eight billion, as announced.
 
-The rest of the paper is an enormous tournament. Sixty-one ways of adding noise and choosing the moments were trained and ranked, and only one beat the old way consistently, straight lines with the moments picked mostly from the middle.
+The rest of the paper is an enormous tournament. Sixty-one ways of adding noise and choosing the moments were trained
+and ranked. Only straight lines with unevenly picked moments beat the old way, and the best of them picks its moments
+mostly from the middle.
 
-For large pictures the moments are moved closer to the noise, for 1024×1024 by $$t' = 3t / (1 + 2t)$$. Neighbouring pixels of a large picture say almost the same thing, so it takes more noise to hide it.
+For large pictures the moments are moved closer to the noise, for 1024×1024 by $$t' = 3t / (1 + 2t)$$. Neighbouring
+pixels of a large picture say almost the same thing, so it takes more noise to hide it.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/arch/15/times-light.png" width="760" alt="Which moments a model practises on. Uniform sampling takes all moments equally. Stable Diffusion 3 draws a normal number and squeezes it with a sigmoid, so the middle of the road comes up most often. With the shift of 3 used at 1024 pixels the curve moves towards noise" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/arch/15/times-dark.png" width="760" alt="Which moments a model practises on. Uniform sampling takes all moments equally. Stable Diffusion 3 draws a normal number and squeezes it with a sigmoid, so the middle of the road comes up most often. With the shift of 3 used at 1024 pixels the curve moves towards noise" loading="lazy">
@@ -1696,15 +1699,12 @@ Representation autoencoders go further, throw out the compressor of section 1 an
 
 FLUX.2 klein 4B, Qwen-Image and Z-Image are under Apache 2.0, and if you're building something, start with these.
 
-DiT's passport, and the family tree, with its last branch:
+DiT's passport:
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/15/passport-light.png" width="760" alt="DiT-XL/2&#x27;s passport. Published December 2022 by William Peebles at UC Berkeley and Saining Xie at New York University; weights CC BY-NC 4.0. A Transformer encoder with 28 blocks of width 1,152 and 675 million parameters. In: a noisy latent of 4 by 32 by 32, a time and one of 1,000 ImageNet classes. Out: the noise and its variance. Good at pictures of a known class; not for prompts in words" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/15/passport-dark.png" width="760" alt="DiT-XL/2&#x27;s passport. Published December 2022 by William Peebles at UC Berkeley and Saining Xie at New York University; weights CC BY-NC 4.0. A Transformer encoder with 28 blocks of width 1,152 and 675 million parameters. In: a noisy latent of 4 by 32 by 32, a time and one of 1,000 ImageNet classes. Out: the noise and its variance. Good at pictures of a known class; not for prompts in words" loading="lazy">
+<img class="tfs-figure tfs-light" src="/assets/posts/arch/15/passport-light.png" width="760" alt="DiT-XL/2&#x27;s passport. Published December 2022 by William Peebles at UC Berkeley and Saining Xie at New York University; weights CC BY-NC 4.0. A Transformer encoder with 28 blocks of width 1,152 and 675 million parameters. In: a noisy latent of 4 by 32 by 32, a time and one of 1,000 ImageNet classes. Out: the noise and the variance of the step. Good at pictures of a known class; not for prompts in words" loading="lazy">
+<img class="tfs-figure tfs-dark" src="/assets/posts/arch/15/passport-dark.png" width="760" alt="DiT-XL/2&#x27;s passport. Published December 2022 by William Peebles at UC Berkeley and Saining Xie at New York University; weights CC BY-NC 4.0. A Transformer encoder with 28 blocks of width 1,152 and 675 million parameters. In: a noisy latent of 4 by 32 by 32, a time and one of 1,000 ImageNet classes. Out: the noise and the variance of the step. Good at pictures of a known class; not for prompts in words" loading="lazy">
 
-<img class="tfs-figure tfs-light" src="/assets/posts/arch/15/family-light.png" width="760" alt="The Transformer&#x27;s family as this course covers it, lesson 15, diffusion transformers, highlighted. From the 2017 Transformer: encoders (BERT, RoBERTa to ModernBERT, embeddings and search), decoders (GPT, modern LLMs, mixture of experts, the KV cache and latent attention, long context, Mamba and hybrids), encoder–decoders (T5 and BART, Whisper) and models beyond text (ViT, CLIP and SigLIP, vision–language models, diffusion transformers)" loading="lazy">
-<img class="tfs-figure tfs-dark" src="/assets/posts/arch/15/family-dark.png" width="760" alt="The Transformer&#x27;s family as this course covers it, lesson 15, diffusion transformers, highlighted. From the 2017 Transformer: encoders (BERT, RoBERTa to ModernBERT, embeddings and search), decoders (GPT, modern LLMs, mixture of experts, the KV cache and latent attention, long context, Mamba and hybrids), encoder–decoders (T5 and BART, Whisper) and models beyond text (ViT, CLIP and SigLIP, vision–language models, diffusion transformers)" loading="lazy">
-
-The tree is complete. In lesson 1 a Transformer guessed the word under a mask.
+The course is complete. In lesson 1 a Transformer guessed the word under a mask.
 
 Fourteen lessons later it's given a whole picture under noise and guesses what was there. It's the same game, if you think about it, only with the mask spread thinly over everything.
 
