@@ -30,6 +30,7 @@
 /blog/2026/transformer-architectures-11-vit/: "Vision Transformer (ViT) from scratch in PyTorch"
 /blog/2026/transformer-architectures-12-clip/: "CLIP vs SigLIP in PyTorch, contrastive and sigmoid losses"
 /blog/2026/transformer-architectures-13-vlm/: "How vision-language models work, from LLaVA to Qwen2-VL"
+/blog/2027/transformer-architectures-15-dit/: "Diffusion Transformers (DiT) from scratch in PyTorch"
 /blog/2026/transformer-architectures-14-whisper/: "Whisper speech recognition from scratch in PyTorch"
 /blog/2026/transformers-from-scratch-01-tokenization/: "How LLM tokenization works, and BPE from scratch"
 /blog/2026/transformers-from-scratch-02-transformer/: "Transformer from scratch in PyTorch, line by line"

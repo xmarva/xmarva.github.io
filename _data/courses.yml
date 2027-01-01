@@ -276,7 +276,12 @@
       cover: assets/img/teaching/arch-14.png
     - title: "Diffusion Transformers from DiT to Stable Diffusion 3"
       spine: "Diffusion"
-      about: "Denoising diffusion and flow matching, the adaLN-Zero block, a small DiT trained on butterflies, and the MM-DiT of Stable Diffusion 3."
+      short: "DiT and SD3"
+      about: "Flow matching and the DiT block written from scratch and checked against Meta's DiT-XL/2. A small DiT trained on a thousand butterflies and tested for copying, the MM-DiT of Stable Diffusion 3, and FLUX.2 klein."
+      url: /blog/2027/transformer-architectures-15-dit/
+      kaggle: https://www.kaggle.com/code/qmarva/transformer-architectures-15-dit-and-sd3
+      colab: https://colab.research.google.com/github/mlsamurai/transformer-architectures/blob/main/notebooks/colab/a15_dit.ipynb
+      cover: assets/img/teaching/arch-15.png
 
 - id: cog
   slug: computational-cognitive-science
