@@ -48,7 +48,7 @@ The Analytical Engine has no pretensions whatever to originate anything. It can 
 
 In 1950 Alan Turing answered with a question that turns the objection on the people making it: "Who can be certain that 'original work' that he has done was not simply the growth of the seed planted in him by teaching…"<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Reference 5: Turing, A. M. (1950). Computing machinery and intelligence. Mind, 59(236), 433–460.">5</a>]</sup>.
 
-That is the question here. Not whether a machine can create something from nothing, but whether anyone can: what a brain does when a person has a new idea, how much of it is recombining what was already there, where recombination runs out, and what the measurements of machine creativity actually show.
+That is the question here, whether anyone at all can create something from nothing: what a brain does when a person has a new idea, how much of it is recombining what was already there, where recombination runs out, and what the measurements of machine creativity actually show.
 
 ## What counts as creative
 
@@ -58,14 +58,14 @@ The philosopher Margaret Boden, who has written about creativity and AI since th
 
 Boden makes two distinctions that clear up much of the argument about machines. The first is between ideas that are new to the person who has them, *P-creativity*, and ideas that are new to the world, "for the first time in human history", *H-creativity*.
 
-A child who works out for herself that there is no largest prime number is P-creative; Euclid, who proved it first, was H-creative. The second distinction is between three ways of being creative at all:
+A child who works out for herself that there is no largest prime number is P-creative; Euclid, who proved it first, was H-creative. The second distinction is between three ways of being creative at all.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/creative-ai/boden-light.png" width="760" alt="Margaret Boden&#x27;s three kinds of creativity drawn on a space of ideas. Combinational: two familiar ideas from distant parts of the space are joined. Exploratory: a path inside the space&#x27;s rules reaches a place nobody visited. Transformational: one rule of the space changes, and ideas that were impossible become possible" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/creative-ai/boden-dark.png" width="760" alt="Margaret Boden&#x27;s three kinds of creativity drawn on a space of ideas. Combinational: two familiar ideas from distant parts of the space are joined. Exploratory: a path inside the space&#x27;s rules reaches a place nobody visited. Transformational: one rule of the space changes, and ideas that were impossible become possible" loading="lazy">
 
-- *Combinational* creativity is "making unfamiliar combinations of familiar ideas": a metaphor, a pun, a collage.
-- *Exploratory* creativity works inside a conceptual space, the set of possibilities that a style or a set of rules allows, and reaches places in it nobody had been.
-- *Transformational* creativity changes the space itself, so that "thoughts are now possible which previously… were literally inconceivable."
+*Combinational* creativity is "making unfamiliar combinations of familiar ideas": a metaphor, a pun, a collage. *Exploratory* creativity works inside a conceptual space, the set of possibilities that a style or a set of rules allows, and reaches places in it nobody had been.
+
+*Transformational* creativity changes the space itself, so that "thoughts are now possible which previously… were literally inconceivable."
 
 Move 37 was exploratory. The rules of Go did not change; the move was always legal. What changed was that a player had looked, and evaluated, where generations of professionals had learned not to look.
 
@@ -104,7 +104,7 @@ Modern experiments find something more interesting. Congenitally blind adults un
 
 They are less likely to say that a banana is yellow, but they know what colours are for and how they relate. "Living among people who talk about color is sufficient for color understanding"<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Kim, J. S., Aheimer, B., Montané Manrara, V., &amp; Bedny, M. (2021). Shared understanding of color among sighted and blind adults. PNAS, 118(33), e2020192118.">14</a>]</sup>.
 
-Knowing about a colour is not seeing it, though. An experiment published in April 2025 showed five people a colour nobody had seen before.
+Seeing a colour is something more, though. An experiment published in April 2025 showed five people a colour nobody had seen before.
 
 A team at Berkeley built a system that aims laser microdoses at individually mapped cones in the retina and tried to stimulate only the M cones, the ones most sensitive to green. Natural light never does that: every wavelength that excites M cones also excites L cones.
 
@@ -113,19 +113,19 @@ The subjects described the result, which the authors named olo, as "blue-green o
 <img class="tfs-figure tfs-light" src="/assets/posts/creative-ai/olo-light.png" width="760" alt="The MacLeod-Boynton chromaticity diagram. Every colour ordinary light can produce lies inside the spectral locus, where l runs from about 0.52 to 0.97; a signal from the M cones alone sits at l = 0, far outside it" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/creative-ai/olo-dark.png" width="760" alt="The MacLeod-Boynton chromaticity diagram. Every colour ordinary light can produce lies inside the spectral locus, where l runs from about 0.52 to 0.97; a signal from the M cones alone sits at l = 0, far outside it" loading="lazy">
 
-Olo is not a new hue but a saturation no ordinary light can produce; the authors call it "a partial expansion of colorspace." Nobody could have imagined it in advance, and nobody did. It arrived through a new input.
+Olo is a blue-green at a saturation no ordinary light can produce; the authors call it "a partial expansion of colorspace." Nobody could have imagined it in advance, and nobody did. It arrived through a new input.
 
 There is even a hint that the input then extends imagination: after seeing "forbidden" colours such as reddish-green under special viewing conditions, "two subjects noted independently that reddish-green and yellowish-blue colors could now be imagined"<sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Reference 16: Billock, V. A., Gleason, G. A., &amp; Tsou, B. H. (2001). Perception of forbidden colors in retinally stabilized equiluminant images. JOSA A, 18(10), 2398–2403.">16</a>]</sup>, although whether such colours are really seen is disputed<sup class="cite">[<a href="#ref-17" id="cite-17" data-ref="17" aria-label="Reference 17: Hsieh, P.-J., &amp; Tse, P. U. (2006). Illusory color mixing upon perceptual fading and filling-in does not result in &#x27;forbidden colors&#x27;. Vision Research, 46(14), 2251–2258.">17</a>]</sup>.
 
 Image generators show the same boundary in their own way. They combine concepts they have learned, with what the DALL·E authors called "a rudimentary ability to compose unusual concepts"<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Reference 18: Ramesh, A., et al. (2021). Zero-shot text-to-image generation. ICML.">18</a>]</sup>, and they render a concept well only if they saw it often: across models including Stable Diffusion, linear improvements on a concept took "exponentially more data" about it<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Reference 19: Udandarao, V., et al. (2024). No &quot;zero-shot&quot; without exponential data: pretraining concept frequency determines multimodal model performance. arXiv:2404.04125.">19</a>]</sup>.
 
-A genuinely new object can be taught to them from "only 3-5 images"<sup class="cite">[<a href="#ref-20" id="cite-20" data-ref="20" aria-label="Reference 20: Gal, R., et al. (2022). An image is worth one word: personalizing text-to-image generation using textual inversion. arXiv:2208.01618.">20</a>]</sup>: a new input, again.
+A genuinely new object can be taught to them from "only 3-5 images"<sup class="cite">[<a href="#ref-20" id="cite-20" data-ref="20" aria-label="Reference 20: Gal, R., et al. (2022). An image is worth one word: personalizing text-to-image generation using textual inversion. arXiv:2208.01618.">20</a>]</sup>, and those images are, again, a new input.
 
 ## Generate, then select
 
 In 1960 the psychologist Donald Campbell proposed that creative thought works like evolution: *blind variation and selective retention*, many candidates produced without foresight and a few kept<sup class="cite">[<a href="#ref-21" id="cite-21" data-ref="21" aria-label="Reference 21: Campbell, D. T. (1960). Blind variation and selective retention in creative thought as in other knowledge processes. Psychological Review, 67(6), 380–400.">21</a>]</sup>.
 
-Dean Keith Simonton has defended the theory for decades<sup class="cite">[<a href="#ref-22" id="cite-22" data-ref="22" aria-label="Reference 22: Simonton, D. K. (2011). Creativity and discovery as blind variation: Campbell&#x27;s (1960) BVSR model after the half-century mark. Review of General Psychology, 15(2), 158–174.">22</a>]</sup>, others argue it does not fit how ideas actually develop<sup class="cite">[<a href="#ref-23" id="cite-23" data-ref="23" aria-label="Reference 23: Gabora, L. (2011). An analysis of the blind variation and selective retention theory of creativity. Creativity Research Journal, 23(2), 155–165.">23</a>]</sup>, and in 2013, half a century on, Simonton himself found it still "without any resolution of the controversy"<sup class="cite">[<a href="#ref-24" id="cite-24" data-ref="24" aria-label="Reference 24: Simonton, D. K. (2013). Creative thought as blind variation and selective retention: why creativity is inversely related to sightedness. Journal of Theoretical and Philosophical Psychology, 33(4), 253–266.">24</a>]</sup> . More than sixty years have passed by now, and the core distinction has stuck: producing candidates and choosing among them are different jobs.
+Dean Keith Simonton has defended the theory for decades<sup class="cite">[<a href="#ref-22" id="cite-22" data-ref="22" aria-label="Reference 22: Simonton, D. K. (2011). Creativity and discovery as blind variation: Campbell&#x27;s (1960) BVSR model after the half-century mark. Review of General Psychology, 15(2), 158–174.">22</a>]</sup>, others argue it does not fit how ideas actually develop<sup class="cite">[<a href="#ref-23" id="cite-23" data-ref="23" aria-label="Reference 23: Gabora, L. (2011). An analysis of the blind variation and selective retention theory of creativity. Creativity Research Journal, 23(2), 155–165.">23</a>]</sup>, and in 2013, half a century on, Simonton himself found it still "without any resolution of the controversy"<sup class="cite">[<a href="#ref-24" id="cite-24" data-ref="24" aria-label="Reference 24: Simonton, D. K. (2013). Creative thought as blind variation and selective retention: why creativity is inversely related to sightedness. Journal of Theoretical and Philosophical Psychology, 33(4), 253–266.">24</a>]</sup>. More than sixty years have passed by now, and the core distinction has stuck: producing candidates and choosing among them are different jobs.
 
 The brain seems to split them between networks that usually work against each other. The *default mode network* is active when attention turns inward, to memories, plans and daydreams. The *executive control network* holds a goal and checks progress toward it.
 
@@ -136,13 +136,13 @@ The *salience network* decides which of the two the moment calls for. In creativ
 
 In 2018 the same group scanned 163 people while they thought of unusual uses for objects and found a pattern of connections among these three networks that predicted the originality of the ideas of people the model had not seen, with a correlation of 0.30<sup class="cite">[<a href="#ref-26" id="cite-26" data-ref="26" aria-label="Reference 26: Beaty, R. E., et al. (2018). Robust prediction of individual creative ability from brain functional connectivity. PNAS, 115(5), 1087–1092.">26</a>]</sup>.
 
-It held in samples from Austria and China, at 0.35, 0.28 and 0.13. These are modest numbers: brain connectivity tells you something about a person's creativity, not much.
+It held in samples from Austria and China, at 0.35, 0.28 and 0.13. These are modest numbers: brain connectivity tells you only a little about a person's creativity.
 
 The best-known finding about letting go is also less simple than its retellings. Charles Limb and Allen Braun scanned six jazz pianists improvising and playing memorized music.
 
 Improvisation showed "extensive deactivation of dorsolateral prefrontal and lateral orbital regions with focal activation of the medial prefrontal (frontal polar) cortex"<sup class="cite">[<a href="#ref-27" id="cite-27" data-ref="27" aria-label="Reference 27: Limb, C. J., &amp; Braun, A. R. (2008). Neural substrates of spontaneous musical performance: an fMRI study of jazz improvisation. PLoS ONE, 3(2), e1679.">27</a>]</sup>: parts of the brain that monitor behaviour went quiet, a part linked to self-expression switched on.
 
-Later studies found that the involvement of the dorsolateral prefrontal cortex depends on the task and on expertise<sup class="cite">[<a href="#ref-28" id="cite-28" data-ref="28" aria-label="Reference 28: Pinho, A. L., Ullén, F., Castelo-Branco, M., Fransson, P., &amp; de Manzano, Ö. (2016). Addressing a paradox: dual strategies for creative performance in introspective and extrospective networks. Cerebral Cortex, 26(7), 3052–3063.">28</a>]</sup>. Creativity is not switching control off; it is choosing when control applies.
+Later studies found that the involvement of the dorsolateral prefrontal cortex depends on the task and on expertise<sup class="cite">[<a href="#ref-28" id="cite-28" data-ref="28" aria-label="Reference 28: Pinho, A. L., Ullén, F., Castelo-Branco, M., Fransson, P., &amp; de Manzano, Ö. (2016). Addressing a paradox: dual strategies for creative performance in introspective and extrospective networks. Cerebral Cortex, 26(7), 3052–3063.">28</a>]</sup>. Creativity is a matter of choosing when control applies.
 
 Machines have the same two jobs. AlphaGo's networks were trained first on games between strong human players, then by playing against themselves; a search over continuations decided which of the proposed moves was worth playing<sup class="cite">[<a href="#ref-29" id="cite-29" data-ref="29" aria-label="Reference 29: Silver, D., et al. (2016). Mastering the game of Go with deep neural networks and tree search. Nature, 529, 484–489.">29</a>]</sup>.
 
@@ -199,7 +199,7 @@ And words carry more of the world than the objection assumes. The blind adults a
 
 GPT-4's judgments of similarity between colours recover "the color wheel", agreeing with human judgments at r = 0.79 when it is given only the colour words<sup class="cite">[<a href="#ref-38" id="cite-38" data-ref="38" aria-label="Reference 38: Marjieh, R., et al. (2024). Large language models predict human sensory judgments across six modalities. Scientific Reports, 14, 21445.">38</a>]</sup>; in [another post](/blog/2025/minds-as-computers/) I measured how much of the same structure sits inside a small open model.
 
-What words cannot carry is olo. The difference between people and models here is not that one recombines and the other does not. It is in the inputs: a person's stream of experience keeps bringing things no text describes.
+What words cannot carry is olo. People and models both recombine, and the difference between them is in the inputs: a person's stream of experience keeps bringing things no text describes.
 
 ## Who does the selecting
 

@@ -36,9 +36,9 @@ Most of a serving engine's machinery exists for such batches, from a paged KV ca
 
 Open the price list of a large model API and compare two columns. On [Anthropic's](https://platform.claude.com/docs/en/about-claude/pricing), an output token costs five times as much as an input token, for every model on the list.
 
-An input token the provider has already seen, a cache hit, costs a tenth of a fresh one or less. These ratios are not a marketing decision.
+An input token the provider has already seen, a cache hit, costs a tenth of a fresh one or less.
 
-They are the physics of a GPU running a transformer, handed down to you: reading a prompt is cheap, writing an answer is expensive, and remembering a conversation takes memory that someone has to pay for.
+These ratios are the physics of a GPU running a transformer, handed down to you: reading a prompt is cheap, writing an answer is expensive, and remembering a conversation takes memory that someone has to pay for.
 
 You can watch the same physics from the other side. I took a model with one and a half billion parameters, [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), put it on the free T4 GPU that Kaggle gives everyone, and let it generate text for one user. `nvidia-smi` reported the GPU 100% busy.
 
@@ -66,10 +66,9 @@ Reading the prompt took 275 ms, about 3,700 tokens per second. Each token of the
 
 <p class="takeaway" markdown="1">The answer is sixteen times shorter than the prompt and took eight times longer.</p>
 
-Two numbers describe how fast a request feels, one per phase:
+Two numbers describe how fast a request feels, one per phase. *Time to first token (TTFT)* is the wait before anything appears: the time in the queue plus the prefill, so it grows with the prompt.
 
-- *Time to first token (TTFT)*: the wait before anything appears. It is the time in the queue plus the prefill, so it grows with the prompt.
-- *Time per output token (TPOT)*, also called inter-token latency: the pace of the stream after that. It is one decoding step.
+*Time per output token (TPOT)*, also called inter-token latency, is the pace of the stream after that. It is the length of one decoding step.
 
 A third number describes the service rather than one user: *throughput*, tokens per second over all requests together.
 
@@ -79,7 +78,8 @@ The price list now reads differently. An input token goes through the prefill to
 
 An output token gets a forward pass of its own. The next section is about why that pass costs so much.
 
-## Why decoding is slow: the memory wall
+## Decoding is slow because of the memory wall
+{: id="why-decoding-is-slow-the-memory-wall"}
 
 A GPU has two resources that matter here. It does arithmetic, measured in floating-point operations per second, and it moves data between its memory and its compute units, measured in bytes per second. From the datasheets:
 
@@ -149,7 +149,7 @@ print(f"{decode_ceiling(8.03e9, 2, 3.35e12):.0f} tokens/s")  # Llama 3.1 8B, bf1
 
 Real engines land below it: attention adds the reads of the KV cache, and no kernel reaches the datasheet's bandwidth.
 
-*What `nvidia-smi` measures.* Its GPU-Util is, in [NVIDIA's words](https://docs.nvidia.com/deploy/nvidia-smi/index.html), the "percent of time over the past sample period during which one or more kernels was executing on the GPU". It counts time, not work.
+*What `nvidia-smi` measures.* Its GPU-Util is, in [NVIDIA's words](https://docs.nvidia.com/deploy/nvidia-smi/index.html), the "percent of time over the past sample period during which one or more kernels was executing on the GPU". It counts the time during which anything at all was running.
 
 A kernel that streams weights at full bandwidth while the tensor cores stand idle counts as 100%. In the same runs another column of `nvidia-smi`, memory utilization, the share of time memory was being read or written, was closer to the truth: 100% for one sequence, 36% for 1,024.
 
@@ -161,7 +161,8 @@ The model and the kernels are the same. The difference is that Python launches h
 
 Serving engines record the decoding step once as a [CUDA graph](https://developer.nvidia.com/blog/cuda-graphs/) and replay the whole step with a single launch; vLLM does it by default, for a range of batch sizes. On a small model the launches can cost more than the math.
 
-## The KV cache: what the model has to remember
+## What the KV cache has to remember
+{: id="the-kv-cache-what-the-model-has-to-remember"}
 
 Attention lets a new token look at every token before it, and for that it needs their keys and values in every layer. Those don't change once computed, since a causal model never lets an early token see a later one, so the engine keeps them.
 
@@ -215,10 +216,11 @@ Llama 2 7B and Llama 3.1 8B have the same hidden size and differ fourfold. A for
 <img class="tfs-figure tfs-light" src="/assets/posts/inference-optimization/attention-variants-light.png" width="760" alt="Four ways to give attention heads their keys and values. Multi-head attention: every query head has its own key and value head. Grouped-query attention: a group of query heads shares one. Multi-query attention: all heads share a single one. Multi-head latent attention: the cache holds one small latent vector per token, and every head&#x27;s keys and values are computed from it" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/inference-optimization/attention-variants-dark.png" width="760" alt="Four ways to give attention heads their keys and values. Multi-head attention: every query head has its own key and value head. Grouped-query attention: a group of query heads shares one. Multi-query attention: all heads share a single one. Multi-head latent attention: the cache holds one small latent vector per token, and every head&#x27;s keys and values are computed from it" loading="lazy">
 
-- *Multi-head attention (MHA)*, the original design: every query head has its own key and value head.
-- *Multi-query attention (MQA)*, [Shazeer, 2019](https://arxiv.org/abs/1911.02150): all heads share one key and one value. The cache shrinks by the number of heads, and quality suffers somewhat.
-- *Grouped-query attention (GQA)*, [Ainslie et al., 2023](https://arxiv.org/abs/2305.13245), the middle ground: each group of query heads shares a key-value head. Llama 3 has 8 of them for 32 or 64 query heads. The authors also show that an existing MHA model can be converted with further training on 5% of its original pre-training compute.
-- *Multi-head latent attention (MLA)*, from [DeepSeek-V2](https://arxiv.org/abs/2405.04434): the cache holds one compressed vector per token and layer, 512 numbers in DeepSeek-V3, plus 64 for the part of the key that carries the position. Each head's keys and values are computed from that vector when attention needs them. DeepSeek-V3 caches 69 KiB per token; with ordinary attention over its 128 heads it would need 4,880 KiB, seventy times more.
+In the original design, *multi-head attention (MHA)*, every query head has its own key and value head. In *multi-query attention (MQA)* ([Shazeer, 2019](https://arxiv.org/abs/1911.02150)) all heads share one key and one value. The cache shrinks by the number of heads, and quality suffers somewhat.
+
+*Grouped-query attention (GQA)* ([Ainslie et al., 2023](https://arxiv.org/abs/2305.13245)) is the middle ground: each group of query heads shares a key-value head. Llama 3 has 8 of them for 32 or 64 query heads. The authors also show that an existing MHA model can be converted with further training on 5% of its original pre-training compute.
+
+In *multi-head latent attention (MLA)*, from [DeepSeek-V2](https://arxiv.org/abs/2405.04434), the cache holds one compressed vector per token and layer, 512 numbers in DeepSeek-V3, plus 64 for the part of the key that carries the position. Each head's keys and values are computed from that vector when attention needs them. DeepSeek-V3 caches 69 KiB per token; with ordinary attention over its 128 heads it would need 4,880 KiB, seventy times more.
 
 About a number that travels with MLA: DeepSeek-V2 "reduces the KV cache by 93.3%", but that compares the whole deployed model with DeepSeek 67B, and the deployed cache is also quantized to about 6 bits per number. Counting numbers alone, MLA gives 82%: 60 layers of 576 against 95 layers of $$2 \cdot 8 \cdot 128$$.
 
@@ -302,7 +304,8 @@ the average number of requests in the system, $$L$$, equals their arrival rate $
 
 If each brings a 4,096-token context to Llama 3.1 8B, their cache takes $$120 \cdot 4096 \cdot 128\ \text{KiB} = 60\ \text{GiB}$$. One H100 has room for about 57 GiB next to the weights (see <a class="arrow-link" href="#fewer-bytes-per-weight-quantization">the next section</a>). Such a service hits preemptions at its average load, before any peak.
 
-## Fewer bytes per weight: quantization
+## Quantization stores weights in fewer bytes
+{: id="fewer-bytes-per-weight-quantization"}
 
 Decoding reads every weight at every step, so a weight stored in fewer bytes is read sooner. In the memory-bound regime the gain is direct: half the bytes, up to twice the tokens per second. Quantization also frees memory for the cache, and on large models that is often the bigger win:
 
@@ -313,11 +316,13 @@ Llama 3.1 70B in 16 bits barely fits on two H100s. With 90% of their memory give
 
 In 4 bits the model fits on one GPU with room for 128,000 tokens. The bars leave out the engine's memory for activations and the scales that quantized formats store, so real numbers are somewhat lower.
 
-The methods differ in what they quantize:
+The methods differ in what they quantize.
 
-- *Weights only.* Weights are stored in 4 or 8 bits and multiplied in 16. [GPTQ](https://arxiv.org/abs/2210.17323) chooses how to round each weight using second-order information and quantizes a 175B model in about four GPU hours. [AWQ](https://arxiv.org/abs/2306.00978) observes that "protecting only 1% salient weights can greatly reduce quantization error", finds those weights from activation statistics, and protects them by scaling rather than by keeping them in higher precision. Weight-only formats speed up memory-bound decoding. At large batches, where the step is compute-bound, unpacking the weights is extra work, and they can be slower than 16 bits.
-- *Weights and activations.* With both in 8 bits, the GPU's 8-bit arithmetic does the multiplication too. [LLM.int8()](https://arxiv.org/abs/2208.07339) showed why this is hard: from about 6.7B parameters, a few hidden dimensions carry values far larger than all the others, in every layer. The method keeps those dimensions in 16 bits and multiplies the rest, more than 99.9% of the values, in 8. On H100s, FP8 doubles the dense tensor throughput, from 989 to 1,979 TFLOPS, so the prefill gets faster as well.
-- *The KV cache.* Stored in 8 bits, it takes half the memory, and twice the context or twice the batch fits.
+*Weights only.* Weights are stored in 4 or 8 bits and multiplied in 16. [GPTQ](https://arxiv.org/abs/2210.17323) chooses how to round each weight using second-order information and quantizes a 175B model in about four GPU hours. [AWQ](https://arxiv.org/abs/2306.00978) observes that "protecting only 1% salient weights can greatly reduce quantization error", finds those weights from activation statistics, and protects them by scaling rather than by keeping them in higher precision. Weight-only formats speed up memory-bound decoding. At large batches, where the step is compute-bound, unpacking the weights is extra work, and they can be slower than 16 bits.
+
+*Weights and activations.* With both in 8 bits, the GPU's 8-bit arithmetic does the multiplication too. [LLM.int8()](https://arxiv.org/abs/2208.07339) showed why this is hard: from about 6.7B parameters, a few hidden dimensions carry values far larger than all the others, in every layer. The method keeps those dimensions in 16 bits and multiplies the rest, more than 99.9% of the values, in 8. On H100s, FP8 doubles the dense tensor throughput, from 989 to 1,979 TFLOPS, so the prefill gets faster as well.
+
+*The KV cache.* Stored in 8 bits, it takes half the memory, and twice the context or twice the batch fits.
 
 How much quality a format costs depends on the model, the method and the task.
 
@@ -327,7 +332,8 @@ How much quality a format costs depends on the model, the method and the task.
 Measure a quantized model on your own task, before and after: an average over general text, such as perplexity, can hide losses in exactly the cases you care about, such as arithmetic, code or a less common language.
 </div>
 
-## Guessing ahead: speculative decoding
+## Speculative decoding guesses ahead
+{: id="guessing-ahead-speculative-decoding"}
 
 The roofline has a strange gift. A decoding step reads all the weights to produce one token, and reading them to check five tokens costs about the same, because the step is memory-bound either way.
 
@@ -383,9 +389,9 @@ Speculative decoding buys latency when the load is light; measure it under the l
 
 The prefill computes attention between every pair of prompt tokens. Written plainly, attention puts the score matrix, $$T \times T$$ for every head, into GPU memory, and reads it back for the softmax and again for the weighted sum of values.
 
-[FlashAttention](https://arxiv.org/abs/2205.14135) computes the same result in tiles that fit in the on-chip SRAM and never writes the full matrix out. It is exact, not an approximation, and its authors measured attention 7.6 times faster on GPT-2.
+[FlashAttention](https://arxiv.org/abs/2205.14135) computes the same result in tiles that fit in the on-chip SRAM and never writes the full matrix out. The result is exact, and its authors measured attention 7.6 times faster on GPT-2.
 
-The quadratic part is visible on the T4: an 8,192-token prompt took 9.9 s to read, 4.2 times as long as 4,096 tokens, so at that length attention, not the weights, sets the time.
+The quadratic part is visible on the T4: an 8,192-token prompt took 9.9 s to read, 4.2 times as long as 4,096 tokens, so at that length it is attention that sets the time.
 
 Decoding has one query per sequence and no large matrix to avoid; its cost is reading the cache, as the measurement above showed. What matters is how many of the GPU's cores share that reading.
 
@@ -454,7 +460,7 @@ Count tokens as well as requests, since a request with a 100,000-token prompt ta
 
 A new replica is slow to start. Llama 3.1 70B in bf16 is 141 GB; at 1 GB/s from network storage, reading it takes more than two minutes, before the engine has captured its CUDA graphs and warmed up.
 
-Keep the weights close to the GPUs, keep a warm replica in reserve, and scale out when the queue starts to grow, not when it is already long.
+Keep the weights close to the GPUs, keep a warm replica in reserve, and scale out as soon as the queue starts to grow.
 
 *What to watch.* vLLM exports the essentials as Prometheus metrics<sup class="cite">[<a href="#ref-1" id="cite-5" data-ref="1" aria-label="Reference 1: vLLM: automatic prefix caching, preemption, metrics.">1</a>]</sup>: `vllm:num_requests_waiting` and `vllm:num_requests_running`, `vllm:kv_cache_usage_perc`, `vllm:num_preemptions`, `vllm:time_to_first_token_seconds`, `vllm:inter_token_latency_seconds`, and `vllm:prefix_cache_hits` against `vllm:prefix_cache_queries`.
 

@@ -18,7 +18,13 @@ toc:
 <aside class="tldr" markdown="1">
 <p class="tldr-label">In short</p>
 
-After surgery on the lower, middle part of his frontal lobes, Elliot kept a superior IQ and a flawless memory and could no longer run his life; Damasio summed it up as "to know but not to feel". His somatic marker hypothesis puts the missing piece in the body: bodily states that similar situations produced before mark options as bad or good, sometimes below awareness. The Iowa Gambling Task seemed to show such signals guiding healthy players before they knew the rules; later studies found that players knew more than they had been asked, and that people without bodily feedback played normally. The deficit after damage to the ventromedial prefrontal cortex is real; whether the missing ingredient is a signal from, or about, the body is the open question.
+After surgery on the lower, middle part of his frontal lobes, Elliot kept a superior IQ and a flawless memory and could no longer run his life; Damasio summed it up as "to know but not to feel".
+
+His somatic marker hypothesis puts the missing piece in the body: bodily states that similar situations produced before mark options as bad or good, sometimes below awareness.
+
+The Iowa Gambling Task seemed to show such signals guiding healthy players before they knew the rules; later studies found that players knew more than they had been asked, and that people without bodily feedback played normally.
+
+The deficit after damage to the ventromedial prefrontal cortex is real; whether the missing ingredient is a signal from, or about, the body is the open question.
 </aside>
 
 Elliot had been, in Antonio Damasio's words, "a good husband and father, had a job with a business firm, and had been a role model for younger siblings and colleagues." Then a tumour the size of a small orange grew above his eye sockets and pressed on both frontal lobes from below.
@@ -33,7 +39,7 @@ In one test, a psychologist on Damasio's team asked him to come up with ways to 
 
 Damasio summed up Elliot's condition in six words: "to know but not to feel" (p. 45). His book *Descartes' Error* (1994) built a theory on that phrase.
 
-Emotion, it says, is not the enemy of good decisions but part of the machinery that makes them, and the part that was missing in Elliot was a signal from the body. This post goes through the theory, the experiment that made it famous, the experiments that challenged it, and what is left.
+Emotion, it says, is part of the machinery that makes good decisions, and the part that was missing in Elliot was a signal from the body. This post goes through the theory, the experiment that made it famous, the experiments that challenged it, and what is left.
 
 ## Two patients
 
@@ -62,7 +68,7 @@ The region at the centre of the story is the *ventromedial prefrontal cortex* (v
 
 Damasio's question was what the vmPFC contributes that IQ tests do not measure. His answer is the *somatic marker hypothesis*<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Damasio, A. R. (1996). The somatic marker hypothesis and the possible functions of the prefrontal cortex. Philosophical Transactions of the Royal Society B, 351, 1413–1420.">8</a>]</sup>.
 
-When we consider an option, the brain does not only compute its consequences. It also re-evokes the bodily state that similar situations produced in the past: a tightening, a flicker of something like fear or relief. That state *marks* the option.
+When we consider an option, the brain computes its consequences and also re-evokes the bodily state that similar situations produced in the past: a tightening, a flicker of something like fear or relief. That state *marks* the option.
 
 A bad marker works as "an alarm signal", a good one as "an incentive signal", and when the process runs below awareness it is a "biasing signal" that tilts the choice before reasoning finishes.
 
@@ -72,7 +78,7 @@ A bad marker works as "an alarm signal", a good one as "an incentive signal", an
 The vmPFC, on this view, stores the links between kinds of situations and the bodily states they led to, and without it a person can still reason about options but nothing makes one of them feel worse than another. Elliot's afternoon spent choosing a filing principle is what deciding looks like when every option weighs the same.
 </div>
 
-The word *somatic*, from the Greek *sōma*, body, is literal, but not in the way it is often retold. The signals do not have to travel to the body and back. Damasio describes two routes:
+The word *somatic*, from the Greek *sōma*, body, is literal, though retellings often make the signals travel to the body and back every time. Damasio describes two routes:
 
 <img class="tfs-figure tfs-light" src="/assets/posts/antonio-damasio/loops-light.png" width="760" alt="Damasio&#x27;s two loops. In the body loop, a situation evokes, through the ventromedial prefrontal cortex and the amygdala, a change in the body, which the somatosensory cortices and the insula register, biasing the decision. In the as-if body loop, the prefrontal cortex signals the somatosensory cortices directly, the body being bypassed" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/antonio-damasio/loops-dark.png" width="760" alt="Damasio&#x27;s two loops. In the body loop, a situation evokes, through the ventromedial prefrontal cortex and the amygdala, a change in the body, which the somatosensory cortices and the insula register, biasing the decision. In the as-if body loop, the prefrontal cortex signals the somatosensory cortices directly, the body being bypassed" loading="lazy">
@@ -133,7 +139,7 @@ Over the next decade the hypothesis drew careful criticism, most of it about the
 
 Conscious knowledge appeared at least as early as good choices, so there was no need to invoke unconscious bodily biases to explain them, though they did not show that such biases are absent.
 
-*The sweating may track risk, not badness.* In the standard game the bad decks are also the ones with the largest swings. Ian Tomb and colleagues built a version in which the good decks had the largest swings, and anticipatory skin responses followed the swings, not the outcome<sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Reference 15: Tomb, I., Hauser, M., Deldin, P., &amp; Caramazza, A. (2002). Do somatic markers mediate decisions on the gambling task? Nature Neuroscience, 5, 1103–1104.">15</a>]</sup>.
+*The sweating may track risk.* In the standard game the bad decks are also the ones with the largest swings. Ian Tomb and colleagues built a version in which the good decks had the largest swings, and there, too, anticipatory skin responses followed the swings<sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Reference 15: Tomb, I., Hauser, M., Deldin, P., &amp; Caramazza, A. (2002). Do somatic markers mediate decisions on the gambling task? Nature Neuroscience, 5, 1103–1104.">15</a>]</sup>.
 
 *People without bodily feedback play normally.* Patients with pure autonomic failure, whose nervous system no longer produces the bodily changes the body loop needs, "were unimpaired" on the gambling task; they did slightly better than controls<sup class="cite">[<a href="#ref-16" id="cite-16" data-ref="16" aria-label="Reference 16: Heims, H. C., Critchley, H. D., Dolan, R., Mathias, C. J., &amp; Cipolotti, L. (2004). Social and motivational functioning is not critically dependent on feedback of autonomic responses. Neuropsychologia, 42, 1979–1988.">16</a>]</sup>. The as-if loop can absorb this result, but it then becomes hard to say what observation could count against the theory.
 
@@ -149,7 +155,7 @@ Barnaby Dunn and colleagues reviewed the whole literature in 2006. Studies outsi
 
 ## What remains
 
-The criticism hit the mechanism, not the observation. Damage to the vmPFC really does leave people intelligent and unable to run their lives, and the deficit shows up in the lab.
+The observation survived the criticism. Damage to the vmPFC really does leave people intelligent and unable to run their lives, and the deficit shows up in the lab.
 
 What is disputed is the claim that the missing ingredient is a signal from, or about, the body, and that it works below awareness. Elliot's phrase still describes his condition; whether "feel" there means a bodily state, an expectation of value, or the ability to update one, is the open question.
 

@@ -80,7 +80,7 @@ For a symbol system the puzzle is a set of expressions, one per arrangement on t
 
 The search finds what people find by trial and error: there are only ten safe arrangements, and two shortest solutions that differ in whether the wolf or the cabbage goes over first.
 
-Newell and Simon's claim is that this is not an analogy for what you did when you solved the puzzle as a child. It is a description of it, written at a different level of detail.
+Newell and Simon meant this literally: the search is a description of what you did when you solved the puzzle as a child, written at a different level of detail.
 
 ## A language of thought
 
@@ -101,7 +101,7 @@ One rule joins two sentences with $$\wedge$$; another replaces a name by a varia
 <img class="tfs-figure tfs-light" src="/assets/posts/minds-as-computers/derivation-light.png" width="760" alt="A derivation in a language of thought: from Ga and Fa the rule of conjunction gives (Ga ∧ Fa), and existential introduction gives ∃x (Gx ∧ Fx). The rules look only at the shapes of the formulas. Of all 16 ways to assign G and F to two people, the premises are true in 4, and the conclusion is true in each of them. A rule that is not sound, from ∃x (Gx ∧ Fx) to Gb, fails in 2 worlds" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/minds-as-computers/derivation-dark.png" width="760" alt="A derivation in a language of thought: from Ga and Fa the rule of conjunction gives (Ga ∧ Fa), and existential introduction gives ∃x (Gx ∧ Fx). The rules look only at the shapes of the formulas. Of all 16 ways to assign G and F to two people, the premises are true in 4, and the conclusion is true in each of them. A rule that is not sound, from ∃x (Gx ∧ Fx) to Gb, fails in 2 worlds" loading="lazy">
 
-The check on the right is the whole point. Over every way the world could be, as far as these sentences can tell, the rules never lead from truths to a falsehood.
+The check on the right goes over every way the world could be, as far as these sentences can tell, and the rules never lead from truths to a falsehood.
 
 A rule that is not sound, such as concluding $$Gb$$ from "someone is tall and red-haired", fails in some world, and a well-built system simply does not have it.
 
@@ -141,11 +141,13 @@ The room runs a program for understanding Chinese, Searle says, and nothing in i
 
 *Weak AI*, the use of computers to model and test theories of the mind, he had no quarrel with.
 
-Searle listed the replies he had already heard and answered each one in the same paper:
+Searle listed the replies he had already heard and answered each one in the same paper.
 
-- *The systems reply*: you do not understand Chinese, but the whole system, you plus the book plus the paper, does. Searle: then memorize the book and do the lookups in your head. Now you are the whole system, and you still understand nothing.
-- *The robot reply*: put the program in a robot with cameras and arms, so its symbols connect to things. Searle: the man in the room now also receives symbols from cameras and sends symbols to motors. Still shapes.
-- *The brain simulator reply*: make the program simulate the firing of a Chinese speaker's neurons. Searle: simulate it with water pipes and valves, operated by the man. The pipes do not understand Chinese either.
+*The systems reply*: you do not understand Chinese, but the whole system, you plus the book plus the paper, does. Searle: then memorize the book and do the lookups in your head. Now you are the whole system, and you still understand nothing.
+
+*The robot reply*: put the program in a robot with cameras and arms, so its symbols connect to things. Searle: the man in the room now also receives symbols from cameras and sends symbols to motors. Still shapes.
+
+*The brain simulator reply*: make the program simulate the firing of a Chinese speaker's neurons. Searle: simulate it with water pipes and valves, operated by the man. The pipes do not understand Chinese either.
 
 The argument is still argued about. One line of reply, from Paul and Patricia Churchland, is that intuitions about rooms are a poor guide to large systems: a person waving a magnet in a dark room produces electromagnetic waves too slow to see, and would conclude, wrongly, that light is not electromagnetism<sup class="cite">[<a href="#ref-12" id="cite-12" data-ref="12" aria-label="Reference 12: Churchland, P. M., &amp; Churchland, P. S. (1990). Could a machine think? Scientific American, 262(1), 32–37.">12</a>]</sup>.
 
@@ -159,7 +161,7 @@ What Searle established beyond doubt is narrower than his conclusion, and still 
 
 ## Where do symbols get their meaning?
 
-Stevan Harnad sharpened Searle's point into a problem that any theory has to solve, not just computational ones<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Harnad, S. (1990). The symbol grounding problem. Physica D, 42(1–3), 335–346.">14</a>]</sup>. Imagine trying to learn Chinese from a Chinese-Chinese dictionary.
+Stevan Harnad sharpened Searle's point into a problem that any theory has to solve, computational or otherwise<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Harnad, S. (1990). The symbol grounding problem. Physica D, 42(1–3), 335–346.">14</a>]</sup>. Imagine trying to learn Chinese from a Chinese-Chinese dictionary.
 
 Every word is defined by other words, which are defined by other words, and you go round forever without touching anything. This is the *symbol grounding problem*: how do the symbols of a system come to be about things in the world, rather than only about each other?
 
@@ -193,9 +195,9 @@ Text is not as cut off from the world as the dictionary image suggests, because 
 
 Asked how similar colour words are, they produce a map that resembles the colour space of sighted people<sup class="cite">[<a href="#ref-18" id="cite-18" data-ref="18" aria-label="Reference 18: Saysani, A., Corballis, M. C., &amp; Corballis, P. M. (2018). Colour envisioned: concepts of colour in the blind and sighted. Visual Cognition, 26(5), 382–392.">18</a>]</sup>, and they share sighted people's understanding of what colours are for, learned from "living among people who talk about color"<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Reference 19: Kim, J. S., Aheimer, B., Montané Manrara, V., &amp; Bedny, M. (2021). Shared understanding of color among sighted and blind adults. PNAS, 118(33), e2020192118.">19</a>]</sup>.
 
-None of this answers Searle. A geometry of colour words is not the experience of red, and a system can have the first without the second. What it does change is the shape of the argument.
+None of this answers Searle. A geometry of colour words is not the experience of red, and a system can have the first without the second.
 
-The question is no longer whether meaning can come from symbols alone, yes or no, but how much of it does, and which part can only come from somewhere else.
+It does turn a yes-or-no question, whether meaning can come from symbols alone, into a question of degree: how much of it does, and which part can only come from somewhere else.
 
 ## Networks, systematicity and language models
 
@@ -211,15 +213,15 @@ Something similar shows up inside sequence models. A transformer trained only on
 
 Read as "my stones and the opponent's" rather than "black and white", the board can be recovered by a simple linear probe with 99.6% accuracy<sup class="cite">[<a href="#ref-23" id="cite-23" data-ref="23" aria-label="Reference 23: Nanda, N., Lee, A., &amp; Wattenberg, M. (2023). Emergent linear representations in world models of self-supervised sequence models. BlackboxNLP.">23</a>]</sup>. Othello is a toy world, fully determined by the moves, so this shows structure rather than reference to anything outside the text.
 
-But it does show that such a network is not only associating surface forms. It builds structured states and computes with them, which is closer to what Fodor asked for than either side expected.
+But it does show a network that builds structured states and computes with them, which is closer to what Fodor asked for than either side expected.
 
 ## What the metaphor leaves out
 
-The computational theory never lacked critics who thought it was looking in the wrong place. Hubert Dreyfus argued from the 1970s that human expertise rests on embodied know-how, not explicit rules<sup class="cite">[<a href="#ref-24" id="cite-24" data-ref="24" aria-label="Reference 24: Dreyfus, H. L. (1972). What Computers Can&#x27;t Do. Harper &amp; Row.">24</a>]</sup>.
+The computational theory never lacked critics who thought it was looking in the wrong place. Hubert Dreyfus argued from the 1970s that human expertise rests on embodied know-how that no set of explicit rules captures<sup class="cite">[<a href="#ref-24" id="cite-24" data-ref="24" aria-label="Reference 24: Dreyfus, H. L. (1972). What Computers Can&#x27;t Do. Harper &amp; Row.">24</a>]</sup>.
 
 The enactive tradition of Francisco Varela, Evan Thompson and Eleanor Rosch put the body and its activity at the centre<sup class="cite">[<a href="#ref-25" id="cite-25" data-ref="25" aria-label="Reference 25: Varela, F. J., Thompson, E., &amp; Rosch, E. (1991). The Embodied Mind. MIT Press.">25</a>]</sup>. More recent *predictive processing* theories describe the brain as a hierarchy that predicts its own sensory input and learns from the errors<sup class="cite">[<a href="#ref-26" id="cite-26" data-ref="26" aria-label="Reference 26: Clark, A. (2013). Whatever next? Predictive brains, situated agents, and the future of cognitive science. Behavioral and Brain Sciences, 36(3), 181–204.">26</a>, <a href="#ref-27" id="cite-27" data-ref="27" aria-label="Reference 27: Friston, K. (2010). The free-energy principle: a unified brain theory? Nature Reviews Neuroscience, 11(2), 127–138.">27</a>]</sup>.
 
-Notice, though, that most of these are still computational at Marr's first two levels. They disagree about what is computed and in what format, not about whether the mind computes.
+Most of these are still computational at Marr's first two levels: they agree that the mind computes and disagree about what is computed and in what format.
 
 The numbers also remind you how different the hardware is. A human brain has about 86 billion neurons<sup class="cite">[<a href="#ref-28" id="cite-28" data-ref="28" aria-label="Reference 28: Azevedo, F. A. C., et al. (2009). Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. Journal of Comparative Neurology, 513(5), 532–541.">28</a>]</sup>, weighs about 2% of the body and uses about 20% of its oxygen<sup class="cite">[<a href="#ref-29" id="cite-29" data-ref="29" aria-label="Reference 29: Raichle, M. E., &amp; Gusnard, D. A. (2002). Appraising the brain&#x27;s energy budget. PNAS, 99(16), 10237–10239.">29</a>]</sup>.
 
@@ -229,7 +231,7 @@ Which brings back the test. The interrogators who picked GPT-4.5 over a person w
 
 Turing proposed the game because he found "Can machines think?" "too meaningless to deserve discussion", and behaviour was all anyone could go on. Seventy-five years later that is no longer true.
 
-We can open the model, read off the board it keeps for Othello or the geometry it keeps for colour, and ask how much of a mind is in there, piece by piece. Searle's room had no windows. This one does.
+We can open the model, read off the board it keeps for Othello or the geometry it keeps for colour, and ask how much of a mind is in there, piece by piece.
 
 ## References
 

@@ -57,7 +57,7 @@ Start with a definition. If a creature's model of the world assigns probability 
 
 $$\Im(o) = -\ln p(o).$$
 
-An observation the model expects, with probability near 1, has surprisal near 0; an improbable one has large surprisal. Surprisal is a property of the observation relative to a model, not a feeling.
+An observation the model expects, with probability near 1, has surprisal near 0; an improbable one has large surprisal. Surprisal is a property of the observation relative to a model, and nobody has to feel anything.
 
 A fish's model of its world assigns high probability to being wet, so being on dry land is highly surprising, in this technical sense and in every other.
 
@@ -70,7 +70,7 @@ Entropy is average surprisal, and if the system is *ergodic*, if averaging over 
 <div class="callout callout-warn" markdown="1">
 <p class="callout-label">Two traps</p>
 
-This entropy is the Shannon entropy of a probability distribution, not the entropy of thermodynamics; living things don't violate the second law, they keep their own states ordered while exporting disorder to their surroundings. And ergodicity is an assumption, not a fact about organisms, which do grow, age and die.
+This entropy is the Shannon entropy of a probability distribution. It is easy to confuse with the entropy of thermodynamics; living things don't violate the second law, they keep their own states ordered while exporting disorder to their surroundings. And ergodicity is only an assumption about organisms, which do grow, age and die.
 </div>
 
 ## Variational free energy and the ELBO
@@ -121,7 +121,7 @@ The formula has the same shape as the Helmholtz free energy of statistical physi
 
 ## Predictive coding and precision
 
-Free energy says what perception optimises, not how a brain could do it. To get a mechanism, Friston assumes that the generative model is Gaussian: an observation is a prediction from the hidden cause plus noise, and the cause has a bell-shaped prior.
+Free energy says what perception optimises and leaves open how a brain could do it. To get a mechanism, Friston assumes that the generative model is Gaussian: an observation is a prediction from the hidden cause plus noise, and the cause has a bell-shaped prior.
 
 Then free energy turns, up to constants, into a sum of squared *prediction errors*, each weighted by its *precision*, the inverse of its variance<sup class="cite">[<a href="#ref-9" id="cite-11" data-ref="9" aria-label="Reference 9: Bogacz, 2017. doi.org.">9</a>]</sup>:
 
@@ -142,12 +142,12 @@ The left panel is the exact answer, computed by Bayes' rule on a grid. The right
 
 It settles near 1.57, at the peak of the exact posterior. Bogacz's text: "it rapidly converges to the value of ϕ≈1.6, which is also the value that maximizes the exact posterior probability."
 
-The guess finds the most probable size, not the average one, which is about 1.48 for this lopsided posterior; a single number cannot carry uncertainty, which is one of the approximations the scheme pays for its simplicity.
+The guess finds the most probable size. The average one is about 1.48, because this posterior is lopsided; a single number cannot carry uncertainty, which is one of the approximations the scheme pays for its simplicity.
 
 <details class="method" markdown="1">
 <summary>How the charts in this post are computed</summary>
 
-They come from the formulas above, not from the papers' figures. For the bound, the joint probability of Bogacz's example, a normal prior on the size with mean 3 and variance 1 times a normal likelihood of the light with mean $$v^2$$ and variance 1, is evaluated on a fine grid of sizes.
+They are computed from the formulas above. For the bound, the joint probability of Bogacz's example, a normal prior on the size with mean 3 and variance 1 times a normal likelihood of the light with mean $$v^2$$ and variance 1, is evaluated on a fine grid of sizes.
 
 Surprisal is minus the log of its integral, and free energy is the integral of $$q(v)\,[\ln q(v) - \ln p(u, v)]$$ for each Gaussian belief $$q$$.
 
@@ -163,7 +163,7 @@ Precision is the most interesting knob in the scheme. It sets how loudly each er
 
 Turn up the precision of the senses and the guess follows the data; turn up the precision of the prior and the guess follows expectations. In Friston's account attention *is* precision: attending to something means trusting its prediction errors more.
 
-<p class="takeaway" markdown="1">With Gaussian assumptions, minimising free energy is gradient descent on prediction errors weighted by precision. It finds the most probable cause, not a full posterior.</p>
+<p class="takeaway" markdown="1">With Gaussian assumptions, minimising free energy is gradient descent on prediction errors weighted by precision. It finds the most probable cause and leaves out the rest of the posterior.</p>
 
 ## Active inference and expected free energy
 
@@ -198,7 +198,7 @@ Expected free energy adds a second answer: a dark room is maximally ambiguous, s
 
 ## Markov blankets
 
-The principle's most ambitious version starts from physics, not brains. It asks: what does it take for anything to exist as something separate from its surroundings?
+The principle's most ambitious version starts from physics and asks: what does it take for anything to exist as something separate from its surroundings?
 
 In probability, a *Markov blanket* of a variable is a set of other variables that, once known, makes everything else irrelevant to it. In a Bayesian network it is the variable's parents, children and its children's other parents, a notion due to Judea Pearl.
 
@@ -260,7 +260,7 @@ Samuel Gershman put it most precisely: "FEP does not have a fixed set of distinc
 
 Biehl, Pollock and Kanai showed by counterexample that the original "free energy lemma, when taken at face value, is wrong", while noting that this doesn't settle whether the general idea is worth pursuing<sup class="cite">[<a href="#ref-32" id="cite-36" data-ref="32" aria-label="Reference 32: Biehl et al., 2021. doi.org.">32</a>]</sup>.
 
-*Curiosity is put in, not derived.* Millidge, Tschantz and Buckley showed that the natural extension of free energy into the future discourages exploration rather than encouraging it: "exploration does not directly follow from free energy minimization into the future"<sup class="cite">[<a href="#ref-33" id="cite-37" data-ref="33" aria-label="Reference 33: Millidge et al., 2021. doi.org.">33</a>]</sup>. Expected free energy is a choice, not a consequence.
+*Curiosity is put in by hand.* Millidge, Tschantz and Buckley showed that the natural extension of free energy into the future discourages exploration rather than encouraging it: "exploration does not directly follow from free energy minimization into the future"<sup class="cite">[<a href="#ref-33" id="cite-37" data-ref="33" aria-label="Reference 33: Millidge et al., 2021. doi.org.">33</a>]</sup>. Expected free energy is a separate choice.
 
 *In AI, it hasn't yet won anything.* Comparisons of active-inference agents with reinforcement learning are mostly on small problems, and one careful study found that among deep active-inference models, "the models able to solve the dSprites environment are the ones that maximize rewards"<sup class="cite">[<a href="#ref-34" id="cite-38" data-ref="34" aria-label="Reference 34: Champion et al., 2024. doi.org.">34</a>]</sup>.
 

@@ -40,7 +40,7 @@ The two most influential scientific theories of consciousness had agreed in adva
 
 If you work in machine learning or engineering, you probably think the question is settled in principle: consciousness is something the brain does, the details are for neuroscience, and philosophers who talk about a "hard problem" are making a mystery out of a gap in the data.
 
-This post is written for you. It is not an argument against physicalism. It is an argument that physicalism is a family of positions that disagree about the most interesting question, and that the thought experiments philosophers use are the fastest way to find out which member of the family you are.
+This post is written for you, and it leaves physicalism standing. Its argument is that physicalism is a family of positions that disagree about the most interesting question, and that the thought experiments philosophers use are the fastest way to find out which member of the family you are.
 
 ## What is the hard problem of consciousness?
 
@@ -50,7 +50,7 @@ Bats find their way by echolocation, and imagining hanging upside down in a cave
 
 Every subjective fact is tied to a point of view, Nagel argued, while physical science works by abandoning points of view.
 
-Nagel did not conclude that physicalism is false. He wrote: "It would be a mistake to conclude that physicalism must be false." His point was that we don't understand *how* it could be true, as a pre-Socratic philosopher who said that matter is energy would not have understood what he was saying.
+Nagel wrote: "It would be a mistake to conclude that physicalism must be false." His point was that we don't understand *how* it could be true, as a pre-Socratic philosopher who said that matter is energy would not have understood what he was saying.
 
 In 1995 David Chalmers sharpened this into a distinction that gave the field its vocabulary<sup class="cite">[<a href="#ref-4" id="cite-4" data-ref="4" aria-label="Reference 4: Chalmers, 1995. consc.net.">4</a>]</sup>. The *easy problems* of consciousness are to explain functions: how we discriminate stimuli and react to them, integrate information, report our mental states, focus attention, control behaviour deliberately, and differ awake from asleep.
 
@@ -61,7 +61,7 @@ They are easy only in the sense that we know what an explanation would look like
 
 Twelve years earlier Joseph Levine had put the same worry as a gap in explanation rather than in reality<sup class="cite">[<a href="#ref-5" id="cite-5" data-ref="5" aria-label="Reference 5: Levine, 1983. informationphilosopher.com.">5</a>]</sup>. "Heat is the motion of molecules" explains: once you know how molecules move, you see why anything with that motion warms your hand and melts ice.
 
-"Pain is the firing of C-fibres" explains why pain makes you wince and withdraw, and leaves something out: "what is left unexplained by the discovery of C-fiber firing is why pain should feel the way it does!" Levine was explicit that this doesn't show materialism false. It shows that the identity, even if true, doesn't explain.
+"Pain is the firing of C-fibres" explains why pain makes you wince and withdraw, and leaves something out: "what is left unexplained by the discovery of C-fiber firing is why pain should feel the way it does!" Levine was explicit that materialism may still be true; the identity, even then, doesn't explain.
 
 One more distinction prevents a lot of confusion, especially in conversations about AI. Ned Block separated *access consciousness*, information that is available to reasoning and to the control of speech and action, from *phenomenal consciousness*: "Phenomenal consciousness is experience; the phenomenally conscious aspect of a state is what it is like to be in that state"<sup class="cite">[<a href="#ref-6" id="cite-6" data-ref="6" aria-label="Reference 6: Block, 1995. doi.org.">6</a>]</sup>.
 
@@ -71,7 +71,7 @@ Access is a function and could be engineered. Phenomenal consciousness is what t
 
 The slogan can be true and still not do the job you want from it. Here is why, in four steps.
 
-First, it states a thesis and doesn't explain anything. When J. J. C. Smart defended the identity of sensations with brain processes in 1959, he offered it as a hypothesis supported by simplicity, not as an explanation of why brain processes feel like something<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Smart, 1959. doi.org.">7</a>]</sup>.
+First, it states a thesis and doesn't explain anything. When J. J. C. Smart defended the identity of sensations with brain processes in 1959, he offered it as a hypothesis supported by simplicity, and it leaves open why brain processes feel like something<sup class="cite">[<a href="#ref-7" id="cite-7" data-ref="7" aria-label="Reference 7: Smart, 1959. doi.org.">7</a>]</sup>.
 
 Second, "what the brain does" is ambiguous between the two main kinds of physicalism. Is it the brain's *function*, the pattern of causes and effects, which a silicon copy or a nation of people with radios could reproduce?
 
@@ -113,7 +113,7 @@ By 1995 he had concluded that if experiences were epiphenomenal, causing nothing
 
 ### Philosophical zombies
 
-A philosophical zombie is not a robot that acts conscious. It is an exact physical duplicate of you, atom for atom, that behaves exactly as you do, says the same things, including "I'm conscious", and has no experience at all: "There is nothing it is like to be a zombie"<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Chalmers, 1996. global.oup.com.">14</a>]</sup>.
+A philosophical zombie is an exact physical duplicate of you, atom for atom, that behaves exactly as you do, says the same things, including "I'm conscious", and has no experience at all: "There is nothing it is like to be a zombie"<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Chalmers, 1996. global.oup.com.">14</a>]</sup>.
 
 Nobody thinks zombies exist. The argument is about whether they are possible: if a zombie world is conceivable in a strict sense, then it is possible, and if it is possible, the physical facts don't fix the facts about experience, and physicalism is false<sup class="cite">[<a href="#ref-15" id="cite-15" data-ref="15" aria-label="Reference 15: Kirk, 2023. plato.stanford.edu.">15</a>]</sup>.
 
@@ -146,7 +146,7 @@ Each citizen gets a two-way radio and follows instructions that together impleme
 
 If functionalism is right, the system has your mental states, including the felt ones. Is anybody there, besides a billion people with radios? (Block chose China because it "has a billion inhabitants", not, as is often said, because that matches the number of neurons; a brain has about 86 billion.)
 
-Most people's intuition says no one is there. The functionalist replies that intuitions about huge, slow systems are unreliable, and that the mind would belong to the system, not to any citizen.
+Most people's intuition says no one is there. The functionalist replies that intuitions about huge, slow systems are unreliable, and that the mind would belong to the system as a whole.
 
 ### Fading and dancing qualia
 
@@ -178,7 +178,7 @@ The thought experiments sort people into positions, and the positions are easies
 
 *Illusionism*, defended by Keith Frankish and in its classic form by Daniel Dennett, is the most radical physicalism and the most often misunderstood. "This is the view that phenomenal consciousness, as usually conceived, is illusory"<sup class="cite">[<a href="#ref-19" id="cite-19" data-ref="19" aria-label="Reference 19: Frankish, 2016. keithfrankish.com.">19</a>]</sup>.
 
-Illusionists don't deny that you see, feel pain or have experiences in the everyday sense. They deny that experiences have the special properties philosophers attribute to them, intrinsic, private, ineffable qualities, and say that introspection misrepresents ordinary physical states as having them.
+Illusionists agree that you see, feel pain and have experiences in the everyday sense. They deny that experiences have the special properties philosophers attribute to them, intrinsic, private, ineffable qualities, and say that introspection misrepresents ordinary physical states as having them.
 
 The hard problem becomes the *illusion problem*: why do experiences seem to have phenomenal properties? Frankish is candid about the cost: if zombies lack only phenomenal consciousness in the philosophers' technical sense, then "in this technical sense, we are zombies."
 
@@ -194,7 +194,7 @@ The *identity theory* of the 1950s said that sensations are brain processes, as 
 
 *Functionalism* answered by identifying a mental state with its role in the system rather than with its stuff, which makes minds possible in any substrate, including silicon. It is the most popular single answer among philosophers, at 33% on the survey's question about consciousness, ahead of dualism at 22% and identity theory at 13%.
 
-The most common way physicalists handle the hard problem today is the *phenomenal-concept strategy* of Brian Loar and David Papineau. The gap between experience and brain is real, but it is a gap between two kinds of concept, not two kinds of thing: one we get by having an experience, the other from theory.
+The most common way physicalists handle the hard problem today is the *phenomenal-concept strategy* of Brian Loar and David Papineau. The gap between experience and brain is real, but it is a gap between two kinds of concept: one we get by having an experience, the other from theory.
 
 Two concepts can pick out one thing without our being able to see that they do, as "water" and "H₂O" did.
 
@@ -276,7 +276,7 @@ For the global workspace, the category of the object was decodable in prefrontal
 
 The consortium's summary: the results "align with some predictions of IIT and GNWT, while substantially challenging key tenets of both theories."
 
-Two lessons came out of it, and neither is the one the headlines wanted. First, the experiment tested where and when each theory expects activity in the brain, not its core definition of consciousness; as the authors wrote, theorists "could respond to challenging data by modifying the proposed biological implementation while retaining the mathematical or computational core".
+Two lessons came out of it, and neither is the one the headlines wanted. First, the experiment tested where and when each theory expects activity in the brain and left its core definition of consciousness untested; as the authors wrote, theorists "could respond to challenging data by modifying the proposed biological implementation while retaining the mathematical or computational core".
 
 Second, the early press coverage, which presented the results as a win for integrated information, provoked 124 researchers to sign a letter calling the theory pseudoscience, and a public dispute that ended up in *Nature Neuroscience*<sup class="cite">[<a href="#ref-36" id="cite-37" data-ref="36" aria-label="Reference 36: IIT-Concerned et al., 2025. doi.org.">36</a>, <a href="#ref-37" id="cite-38" data-ref="37" aria-label="Reference 37: Tononi et al., 2025. doi.org.">37</a>]</sup>.
 
@@ -292,7 +292,7 @@ Her brain lit up in the motor and spatial areas that light up in healthy volunte
 
 In 2024 a study at six centres tested 353 adults with disorders of consciousness. Of the 241 who showed no observable response to commands, 60, a quarter, performed the imagery tasks in fMRI or EEG<sup class="cite">[<a href="#ref-40" id="cite-41" data-ref="40" aria-label="Reference 40: Bodien et al., 2024. doi.org.">40</a>]</sup>.
 
-The group included patients in coma and in a minimally conscious state, not only vegetative ones, and the tests missed many patients who could respond. But a quarter is a lot of people misjudged.
+The group included patients in coma and in a minimally conscious state as well as vegetative ones, and the tests missed many patients who could respond. But a quarter is a lot of people misjudged.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/theories-of-consciousness/patients-light.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on those tests" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/theories-of-consciousness/patients-dark.png" width="760" alt="Two grids of squares. Of 241 patients with no response to commands at the bedside, 60 performed the mental imagery tasks on fMRI or EEG. Of 112 patients who did follow commands at the bedside, only 43 showed it on those tests" loading="lazy">
@@ -313,13 +313,13 @@ They checked current systems against the list and concluded: "Our analysis sugge
 
 Chalmers put numbers on his uncertainty, explicitly as illustrations: under 10% for current language models, and 25% or more that within a decade there will be extended systems, with senses, memory, a workspace and agency, that are conscious<sup class="cite">[<a href="#ref-44" id="cite-45" data-ref="44" aria-label="Reference 44: Chalmers, 2023. arxiv.org.">44</a>]</sup>.
 
-Integrated information theory gives the opposite answer for a different reason: a conventional computer would "experience next to nothing" whatever it computes, because what matters is the causal structure of the hardware, not the software<sup class="cite">[<a href="#ref-45" id="cite-46" data-ref="45" aria-label="Reference 45: Tononi &amp; Koch, 2015. doi.org.">45</a>]</sup>.
+Integrated information theory gives the opposite answer for a different reason: a conventional computer would "experience next to nothing" whatever it computes, because what matters is the causal structure of the hardware, whatever software runs on it<sup class="cite">[<a href="#ref-45" id="cite-46" data-ref="45" aria-label="Reference 45: Tononi &amp; Koch, 2015. doi.org.">45</a>]</sup>.
 
 Seth argues that consciousness may depend on being alive, so "real artificial consciousness is unlikely along current trajectories"<sup class="cite">[<a href="#ref-46" id="cite-47" data-ref="46" aria-label="Reference 46: Seth, 2025. doi.org.">46</a>]</sup>; in October 2026 he, Block and Tononi wrote together that they "feel that consciousness in AI is extraordinarily unlikely" in today's digital systems<sup class="cite">[<a href="#ref-47" id="cite-48" data-ref="47" aria-label="Reference 47: Seth et al., 2026. doi.org.">47</a>]</sup>.
 
 Meanwhile the functional side keeps moving. In July 2026 interpretability researchers at Anthropic reported that language models "maintain a small, privileged set of representations bearing some of the functional hallmarks of conscious access", something like a global workspace<sup class="cite">[<a href="#ref-48" id="cite-49" data-ref="48" aria-label="Reference 48: Gurnee et al., 2026. arxiv.org.">48</a>]</sup>.
 
-That is a claim about access, Block's first kind of consciousness, not about experience, and it is exactly the kind of finding that each position will read differently: as a step toward machine consciousness, as irrelevant to it, or as a model of how a system comes to believe it is conscious.
+That is a claim about access, Block's first kind of consciousness. It leaves experience open, and it is exactly the kind of finding that each position will read differently: as a step toward machine consciousness, as irrelevant to it, or as a model of how a system comes to believe it is conscious.
 
 The last reading is the one Chalmers himself recommends as common ground. The *meta-problem* of consciousness is "the problem of explaining why we think that there is a problem of consciousness"<sup class="cite">[<a href="#ref-21" id="cite-50" data-ref="21" aria-label="Reference 21: Chalmers, 2018. consc.net.">21</a>]</sup>.
 
@@ -331,13 +331,13 @@ Chalmers wrote that if he were a materialist, he would be an illusionist. An ill
 
 Five conclusions seem fair.
 
-The hard problem is not a gap in the data. It is the observation that explaining every function of the brain, which is the job of neuroscience, leaves open why the functions are felt.
+The hard problem is the observation that explaining every function of the brain, which is the job of neuroscience, leaves open why the functions are felt.
 
 You can deny that this is a further question, as type-A physicalists do, but then denying it is your theory of consciousness, and you should be ready to defend it.
 
-"Physicalism" is a decision, not a theory. Within it you still have to choose whether consciousness is its function or its biology, whether the hard problem is real and how to deal with it, and the choice decides what you think about machines.
+"Physicalism" is only the first decision. Within it you still have to choose whether consciousness is its function or its biology, whether the hard problem is real and how to deal with it, and the choice decides what you think about machines.
 
-The thought experiments are tools for finding your position, not proofs. Mary's room converted its own author. The fading-qualia argument for silicon consciousness came from a dualist.
+The thought experiments are tools for finding your position, and none of them is a proof. Mary's room converted its own author. The fading-qualia argument for silicon consciousness came from a dualist.
 
 The science is progressing, mostly by eliminating things. Report is not experience, prefrontal cortex is not obviously where content lives, and neither of the two theories put to the first preregistered test came out of it intact.
 

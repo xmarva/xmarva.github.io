@@ -25,7 +25,7 @@ It meets in a cramped place inside the network, where a couple of dozen words fi
 Training decides which words get there. A scratchpad helps when the head isn't enough, and tools bring in news from outside. Claude still invents facts, tells you wrongly how it added two numbers, and judges worse than an expert where it has nothing to check itself against.
 
 <div class="stats">
-<div class="stat"><span class="stat-value">8 → 6</span><span class="stat-label">Claude's answer about the legs of "the animal that spins webs" after the *spider* inside it was swapped for an *ant*</span></div>
+<div class="stat"><span class="stat-value">8 → 6</span><span class="stat-label">Claude's answer about the legs of "the animal that spins webs" after the <em>spider</em> inside it was swapped for an <em>ant</em></span></div>
 <div class="stat"><span class="stat-value">≤ 10%</span><span class="stat-label">of the model's internal activity belongs to the words without which it fails two-step questions</span></div>
 <div class="stat"><span class="stat-value">4 min → 12 h</span><span class="stat-label">of human work in tasks Claude finishes half the time, from March 2024 to February 2026</span></div>
 </div>
@@ -105,7 +105,7 @@ Qwen was made at Alibaba and has read a great deal of Chinese. At layer 27 *spid
 
 For the next five layers *legs* is ahead, and only at layer 33 does the eight reach first place. The model did all of this on the last blank space of the question, before writing a single character.
 
-Getting to the spider is only half the job. The smaller sister, Qwen3-4B, kept it in first place almost to the exit then wavered between six and eight, and said: "6. The animal is a spider." Anyone who has stood at a blackboard will sympathise.
+Getting to the spider is only half the job. The smaller sister, Qwen3-4B, kept it in first place almost to the exit, then wavered between six and eight, and said: "6. The animal is a spider." Anyone who has stood at a blackboard will sympathise.
 
 One spider proves nothing. The authors put ninety such questions next to their code, and in 58 of them I was able to swap the hidden step.
 
