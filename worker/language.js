@@ -15,13 +15,14 @@ const COUNTRIES = {
   'pt-br': 'BR PT AO MZ CV GW ST',
   de: 'DE AT CH LI',
 };
-const SITES = ['https://evakoroleva.com/', 'https://korolevalab.com/', 'https://modelsofmind.com/'];
+/** With everything below them, such as gotha.korolevalab.com. */
+const SITES = /^https:\/\/(?:[a-z]+\.)*(?:evakoroleva|korolevalab|modelsofmind)\.com\//;
 
 /** A person opens a page in the browser, and does not come from one of the three sites. */
 function arrives({ method, headers }) {
   const from = headers.get('Referer') ?? '';
   return method === 'GET' && headers.get('Sec-Fetch-Dest') === 'document' && ['none', 'cross-site'].includes(headers.get('Sec-Fetch-Site'))
-    && !SITES.some((site) => from.startsWith(site)) && !/bot\/|crawl|spider/i.test(headers.get('User-Agent') ?? '');
+    && !SITES.test(from) && !/bot\/|crawl|spider/i.test(headers.get('User-Agent') ?? '');
 }
 
 /** The page in the language of the visitor's country, or null to answer with the page that was asked for. */
