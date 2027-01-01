@@ -131,9 +131,14 @@
       kaggle: https://www.kaggle.com/code/qmarva/transformers-from-scratch-09-reproducible-docker
       colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/09_docker.ipynb
       cover: assets/img/teaching/tfs-09.png
-    - title: "Making the translator better with distillation and more data"
+    - title: "Making a small translator better with distillation and more data"
       spine: "Distillation and data"
-      about: "Which helps a small translator most, distillation from a bigger model, synthetic data from its domain, a bigger student or an ensemble. NLLB and LLMs serve as reference points."
+      short: "Model distillation"
+      about: "What helps a small translator most: another model's translations, soft targets, new sentences, more training, a bigger model or an ensemble. And which of its teacher's mistakes the student learns along the way."
+      url: /blog/2027/transformers-from-scratch-10-distillation/
+      kaggle: https://www.kaggle.com/code/qmarva/transformers-from-scratch-10-model-distillation
+      colab: https://colab.research.google.com/github/mlsamurai/transformers-from-scratch/blob/main/notebooks/colab/10_distillation.ipynb
+      cover: assets/img/teaching/tfs-10.png
 
 - id: arch
   slug: transformer-architectures
