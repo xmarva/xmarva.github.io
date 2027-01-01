@@ -37,6 +37,7 @@
 /blog/2026/transformers-from-scratch-04-evaluation/: "Machine translation evaluation with BLEU, chrF and COMET"
 /blog/2026/transformers-from-scratch-05-llama/: "Llama architecture with RoPE, RMSNorm and SwiGLU in PyTorch"
 /blog/2026/transformers-from-scratch-08-serving/: "Serve a Transformer with FastAPI and measure its latency"
+/blog/2027/transformers-from-scratch-10-distillation/: "Knowledge distillation for a small translation model"
 /projects/3d-floorplan-reconstruction/: "3D floor plan reconstruction with neural networks"
 /projects/ai-fashion-virtual-try-on-app/: "AI virtual try-on app with diffusion and 3D bodies"
 /projects/cashierless-store/: "Cashierless store with computer vision and ceiling cameras"
