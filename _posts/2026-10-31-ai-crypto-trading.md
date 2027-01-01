@@ -188,7 +188,8 @@ The edge is real, and it belongs to whoever pays the least for trading. A market
 
 This backtest is also generous: it assumes trades at the exact closing price of the hour, with no delay and no slippage beyond the fee. The real numbers would be worse.
 
-## What can be predicted: volatility
+## Volatility can be predicted
+{: id="what-can-be-predicted-volatility"}
 
 The other curve of the autocorrelation chart, the one that stayed high, is where forecasting works. Realized variance is the sum of squared 5-minute returns over a day,
 
@@ -254,7 +255,7 @@ Their deflated Sharpe ratio turns this into a test: it asks how likely the best 
 
 Applied to the best rule of my grid, the in-sample Sharpe ratio of 1.81 is below the 2.04 that the best of 792 trials would be expected to reach by luck, given how much their results differ, and the probability that its true Sharpe ratio is above zero comes out at 35%.
 
-That rule, a crossover of 12- and 24-hour averages on Dogecoin, did well afterwards anyway, with a Sharpe ratio of 1.21. A deflated Sharpe ratio is a probability, not a verdict; what it says is that the backtest alone was not evidence.
+That rule, a crossover of 12- and 24-hour averages on Dogecoin, did well afterwards anyway, with a Sharpe ratio of 1.21. A deflated Sharpe ratio is only a probability; what it says is that the backtest alone was not evidence.
 
 The same arithmetic applies to every published result. Harvey, Liu and Zhu counted at least 316 factors that academic papers had tested to explain stock returns and concluded that, after so much searching, a new one should have a t-statistic above 3 rather than the usual 2 to be taken seriously<sup class="cite">[<a href="#ref-8" id="cite-8" data-ref="8" aria-label="Reference 8: Harvey, C. R., Liu, Y., &amp; Zhu, H. (2016). … and the cross-section of expected returns. Review of Financial Studies, 29(1), 5–68.">8</a>]</sup>.
 
@@ -268,7 +269,7 @@ $$\mathrm{SE}\big(\widehat{SR}\big) \approx \sqrt{\frac{365}{D}},$$
 
 so 17 days of Alpha Arena give an uncertainty of about 4.6. A model would have needed an annualized Sharpe ratio above 9 to stand out from zero.
 
-Trading more often does not help: the precision is set by calendar time, not by the number of decisions<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Lo, A. W. (2002). The statistics of Sharpe ratios. Financial Analysts Journal, 58(4), 36–52.">9</a>]</sup>. To show that a strategy has a Sharpe ratio of 1, the usual level of a good one, takes about four years of daily returns.
+Trading more often does not help: the precision is set by calendar time, however many decisions fit into it<sup class="cite">[<a href="#ref-9" id="cite-9" data-ref="9" aria-label="Reference 9: Lo, A. W. (2002). The statistics of Sharpe ratios. Financial Analysts Journal, 58(4), 36–52.">9</a>]</sup>. To show that a strategy has a Sharpe ratio of 1, the usual level of a good one, takes about four years of daily returns.
 
 The academic benchmarks of LLM traders run into the same wall. AI-Trader tested six models on ten coins for two weeks of November 2025; five of the six did worse than an index of the same coins<sup class="cite">[<a href="#ref-10" id="cite-10" data-ref="10" aria-label="Reference 10: Fan, T., Yang, Y., Jiang, Y., Zhang, Y., Chen, Y., &amp; Huang, C. (2025). AI-Trader: benchmarking autonomous agents in real-time financial markets. arXiv.">10</a>]</sup>.
 
@@ -278,7 +279,7 @@ LiveTradeBench found that a model's rank on general benchmarks says nothing abou
 
 The largest record I know of is the least flattering. A company that runs two fleets of LLM agents published six months of their trades; on Hyperliquid, 500 to 600 user-created agents lost money, won 41% of their round trips against 50% for comparable human retail traders, and used a median leverage of 5 regardless of how volatile the market was.
 
-Liquidations were 3.2% of the closed positions and 74% of the gross loss<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Reference 13: Barton, T. J., et al. (2026). What LLM trading agents actually do in production: a six-month, population-scale record from two fleets. arXiv.">13</a>]</sup>. It is the operator's own paper, which makes the result harder, not easier, to dismiss.
+Liquidations were 3.2% of the closed positions and 74% of the gross loss<sup class="cite">[<a href="#ref-13" id="cite-13" data-ref="13" aria-label="Reference 13: Barton, T. J., et al. (2026). What LLM trading agents actually do in production: a six-month, population-scale record from two fleets. arXiv.">13</a>]</sup>. It is the operator's own paper, which makes the result harder to dismiss.
 
 Longer tests are possible only on history, and history brings in a problem specific to language models. A model trained on text up to some date has read what happened before it. An LLM asked in 2026 whether to buy Bitcoin on 1 March 2020 may simply remember what came next.
 
@@ -321,7 +322,7 @@ Trading OLMo 2's monthly answers turns a dollar into 245 between January 2018 an
 
 <p class="takeaway" markdown="1">Across the seven models, the strategy multiplied money by 8 to 245 before each model's release and by 0.54 to 1.31 after it.</p>
 
-This is not a curiosity. Lopez-Lira, Tang and Zhu asked GPT-4o for daily levels of the S&P 500: before its training cutoff the error was 0.61%, after it 16.87%.
+Others have measured the same thing. Lopez-Lira, Tang and Zhu asked GPT-4o for daily levels of the S&P 500: before its training cutoff the error was 0.61%, after it 16.87%.
 
 Telling the model to ignore what it knows did not help, and anonymizing companies did not either: from an earnings call with the names removed, it identified Apple, Meta and Microsoft every time<sup class="cite">[<a href="#ref-14" id="cite-14" data-ref="14" aria-label="Reference 14: Lopez-Lira, A., Tang, Y., &amp; Zhu, M. (2025). The memorization problem: can we trust LLMs&#x27; economic forecasts?. arXiv.">14</a>]</sup>.
 
@@ -384,7 +385,7 @@ In crypto, "AI agent" first meant something other than a trading system. In 2024
 
 Tokens of other "AI agents" followed, and at their peak around the turn of 2025 they were worth about &#36;16 billion together; most have since fallen by more than 90%<sup class="cite">[<a href="#ref-30" id="cite-30" data-ref="30" aria-label="Reference 30: CoinGecko (2025). AI agent market map: hype ends, technology continues. With Tiger Research.">30</a>]</sup>. In August 2026 the founder of ai16z, a token once worth &#36;2.4 billion, wrote: "The token is dead. Completely"<sup class="cite">[<a href="#ref-31" id="cite-31" data-ref="31" aria-label="Reference 31: CoinDesk (2026). AI agent token once worth &amp;#36;2.4 billion ends with founder calling it dead. 5 August 2026.">31</a>]</sup>.
 
-The agents themselves outlived their tokens, and the interesting question about them is not price but security. A program that reads the internet and can move money is a new kind of target, because everything it reads is text, and a language model treats text as a possible instruction.
+The agents themselves outlived their tokens, and the interesting question about them now is security. A program that reads the internet and can move money is a new kind of target, because everything it reads is text, and a language model treats text as a possible instruction.
 
 The first public demonstration was a game. Freysa was an agent with a wallet and one rule, never to send the money; players paid a rising fee per message to try to talk it into doing so.
 
@@ -427,7 +428,7 @@ AI technology can't predict the future or sudden market changes.
 <cite>US Commodity Futures Trading Commission, customer advisory</cite>
 </blockquote>
 
-Its main example was Mirror Trading International, which collected at least 29,421 bitcoin, worth &#36;1.7 billion, from about 23,000 Americans for a trading "bot"<sup class="cite">[<a href="#ref-44" id="cite-44" data-ref="44" aria-label="Reference 44: Commodity Futures Trading Commission (2022). CFTC charges South African pool operator and CEO with &amp;#36;1.7 billion fraud involving bitcoin. Press release 8549-22.">44</a>]</sup>. In the advisory's words, "in reality, very little money was actually traded." The schemes of 2026 have updated the vocabulary, not the method.
+Its main example was Mirror Trading International, which collected at least 29,421 bitcoin, worth &#36;1.7 billion, from about 23,000 Americans for a trading "bot"<sup class="cite">[<a href="#ref-44" id="cite-44" data-ref="44" aria-label="Reference 44: Commodity Futures Trading Commission (2022). CFTC charges South African pool operator and CEO with &amp;#36;1.7 billion fraud involving bitcoin. Press release 8549-22.">44</a>]</sup>. In the advisory's words, "in reality, very little money was actually traded." The schemes of 2026 have updated only the vocabulary.
 
 In September the SEC charged two groups that sold access to AI trading bots and signals through WhatsApp; of one of them it wrote that "there were no AI trading bots and deposited funds never were used to earn returns for investors"<sup class="cite">[<a href="#ref-4" id="cite-45" data-ref="4" aria-label="Reference 4: U.S. Securities and Exchange Commission (2026). SEC charges multiple entities in fraud schemes totaling at least &amp;#36;15 million that used WhatsApp and other platforms to lure investors. Press release 2026-95.">4</a>]</sup>.
 
@@ -476,9 +477,9 @@ These forecasts size positions, set quotes, route orders and keep a leveraged bo
 
 Direction is a different matter. Short-horizon patterns exist, like the hourly reversal my model found, and other studies find them too: hit rates of 51 to 56% for Bitcoin from one minute to an hour ahead, with every model losing money once a round trip costs 30 bp<sup class="cite">[<a href="#ref-52" id="cite-53" data-ref="52" aria-label="Reference 52: Jaquart, P., Dann, D., &amp; Weinhardt, C. (2021). Short-term bitcoin market prediction via machine learning. Journal of Finance and Data Science, 7, 45–66.">52</a>]</sup>; on hourly Bitcoin bars from 2018 to 2026, models that earned 74 to 182% a year before costs lost 64 to 99% after a cost of 10 bp per trade<sup class="cite">[<a href="#ref-53" id="cite-54" data-ref="53" aria-label="Reference 53: Bysik, A., &amp; Ślepaczuk, R. (2026). Machine learning-based bitcoin trading under transaction costs: evidence from walk-forward forecasting. arXiv.">53</a>]</sup>.
 
-Such an edge belongs to whoever trades most cheaply, which means market makers, not someone paying taker fees through an API.
+Such an edge belongs to whoever trades most cheaply, which means market makers.
 
-Language models are good research assistants, programmers and readers of documents. As autonomous traders they have not shown skill in any test long and clean enough to tell, they remember the history they are tested on, and an agent with keys is a security problem before it is a trading strategy.
+Language models are good research assistants, programmers and readers of documents. As autonomous traders they have not shown skill in any test long and clean enough to tell, and they remember the history they are tested on.
 
 For an ML engineer moving into this field, the habits that matter are the ones markets punish for skipping: splitting by time with a gap, putting costs into the evaluation and not after it, counting how many variants were tried, thinking of a Sharpe ratio as an estimate with a standard error, and testing language models only on dates after their training.
 

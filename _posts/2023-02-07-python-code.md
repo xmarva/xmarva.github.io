@@ -10,23 +10,14 @@ categories: [code]
 featured: false
 ---
 
-Python is a fantastic programming language!
+Python is a lovely language, and it is very easy to write a mess in it.
 
-It can be used for many things, like building websites, exploring data, and teaching machines to learn.
+The interpreter doesn't care whether you called a variable `w`, or whether a function has a single word of explanation. The person who opens this code in six months will care, and most often that person is you. Here are nine habits that will help them. The examples are tiny on purpose.
 
-If you already know Python or are just beginning, writing code that is strong, easy to read, and easy to keep up with is important. 
+## Meaningful names
+{: id="-use-meaningful-naming-conventions"}
 
-In this blog post, we’ll look at the basic rules for writing great Python code and share some tips to help you make your programs even better.
-
-## 📚 Use Meaningful Naming Conventions
-
-One of the most important aspects of good Python code is meaningful naming conventions.
-
-Choosing descriptive and concise names for variables, functions, and classes can help make your code more readable and understandable.
-
-Using proper naming conventions can also help you avoid naming conflicts, reduce the risk of errors, and simplify maintenance.
-
-For example, these are bad variable names:
+These names tell you nothing:
 
 ```python
 x = 5
@@ -35,7 +26,8 @@ z = x + y
 w = z * 2
 ```
 
-And these are better ones:
+The code computes the right answer. What exactly it computes is known only to the author, and not for long. Here are the same variables with proper names:
+
 ```python
 first_number = 5
 second_number = 10
@@ -43,11 +35,7 @@ sum_of_numbers = first_number + second_number
 double_sum = sum_of_numbers * 2
 ```
 
-This includes using proper indentation, white space, line breaks, and following a code style guide like the PEP 8 style guide.
-
-Clear, organized code makes it easier to understand and modify and reduces the risk of errors.
-
-Here’s an example of lousy code organization:
+Code is also hard to read when it is cramped. The PEP 8 style guide says where indentation, spaces and blank lines should go, and it is easier to accept it once than to argue about every space. Here is some code with everything piled together:
 
 ```python
 def calc_sum(a, b, c, d):
@@ -69,7 +57,7 @@ def process_data(a, b, c, d):
     print("Quotient: ", q)
 ```
 
-And here’s an example of good code organization:
+And the same code, tidied up. I never got round to the names `s`, `p` and `q`, so those are yours to fix:
 
 ```python
 def calc_sum(a, b, c, d):
@@ -100,13 +88,12 @@ def process_data(a, b, c, d):
     return results
 ```
 
-## 💬 Write Comments
+There are blank lines between the functions now (PEP 8 even asks for two). And `process_data` no longer prints anything: it returns a dictionary, so you can show the results, save them or check them in a test.
 
-Adding comments to your code is a great way to explain what it does and provide context for other developers.
+## Useful comments
+{: id="-write-comments"}
 
-Comments should be used to explain complex code, provide additional information about the purpose of the code, and describe your thought process.
-
-Writing comments can also help you better understand your code when you return to it later.
+A comment belongs in a difficult place, to explain why the code is there and why it is written this way. First, an unfortunate example:
 
 ```python
 def calc_sum(a, b):
@@ -119,9 +106,7 @@ def calc_difference(a, b):
     return a - b
 ```
 
-The comments are not very descriptive or helpful in understanding the purpose of the functions.
-
-The first comment is trivial and adds no additional information. The second one would at best repeat the function name, and it is wrong: it announces a sum where the code subtracts.
+The first comment states the obvious. The second would at best repeat the function's name, and it is wrong: it announces a sum where the code subtracts. This is better:
 
 ```python
 def calc_sum(a, b):
@@ -139,19 +124,16 @@ def calc_difference(a, b):
     return a - b
 ```
 
-The comments provide a clear and concise explanation of the purpose and behaviour of each function.
+The description has moved inside the function, where it is called a *docstring*, and everything in it is true. It says what the function does, what arguments it takes and what it returns. For adding two numbers this is probably too much; in a longer function it will save somebody time.
 
-The use of docstrings makes it easy to understand what the functions do and what arguments they take in. This makes the code more readable and maintainable.
+Leave the comments inside the code for what neither the name nor the docstring can say: why it is done this way.
 
-## 🧰 Use Modules and Packages
+## Modules and packages
+{: id="-use-modules-and-packages"}
 
-Modules and packages are a great way to organize your code into reusable blocks. 
+Before writing something yourself, look in the Python Standard Library: the module you need may already be there. Arrange your own code so that everything about one task lives in one place.
 
-They allow you to group related code together and make it easier to manage, understand, and maintain.
-
-The Python Standard Library is an good resource for finding pre-existing modules and packages. You can import it into your programs to save time and effort.
-
-Consider a project to build a simple weather application that provides a given city’s current temperature and conditions. We can structure the project as follows:
+Take an application that shows the current temperature and conditions in a given city. The project can be laid out like this:
 
 ```
 weather_app/
@@ -163,7 +145,7 @@ weather_app/
         data_processing.py
 ```
 
-`weather.py` is the main module that the user interacts with, which provides a single function to get the current weather information (the lines that import `utils` are left out):
+The user works with the main module, `weather.py`. It has a single function, which reports the weather (the lines that import `utils` are left out):
 
 ```python
 def get_current_weather(city: str) -> dict:
@@ -182,9 +164,7 @@ def get_current_weather(city: str) -> dict:
     return processed_data
 ```
 
-The utils package contains two modules, `api.py` and `data_processing.py`, which contain helper functions to retrieve the raw weather data from an API and to process the raw data into a more readable format, respectively. 
-
-These modules can be reused across different projects, so it makes sense to organize them into a separate package.
+The `utils` package holds two modules with helper functions. `api.py` fetches the raw weather data from an API, and `data_processing.py` turns it into something readable. Both may come in handy in other projects, which is why they live separately:
 
 ```python
 # api.py
@@ -216,12 +196,12 @@ def process_weather_data(raw_data: dict) -> dict:
     return processed_data
 ```
 
-## 🧪 Test Your Code
-Testing your code helps you catch bugs and ensure that your code works as expected.
+## Tests
+{: id="-test-your-code"}
 
-Writing test cases is also an good way to document your code and help others understand it. Try all possible scenarios when testing your code, including edge cases and error conditions.
+A test runs your code and compares the answer with the one you expected. It is also a kind of documentation, because it shows how to call a function and what comes back.
 
-Consider a module `calculator.py` that implements a simple calculator with basic arithmetic operations. We can write test cases for each operation using a testing framework such as `unittest`.
+Take a module `calculator.py`, a simple calculator, and write one test per operation with the `unittest` library:
 
 ```python
 import unittest
@@ -248,11 +228,9 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
-Each test case tests a single operation in the calculator module and uses the `assertEqual` method to verify that the result of the operation is as expected. 
+`assertEqual` compares the result with the expected one, and if they differ, the test fails. In a real project, test the edge cases and the errors too. This one is asking for a test of division by zero.
 
-If any test fails, an error will be raised, and the test result will be reported as failed.
-
-For debugging we can use the `print` function to print the intermediate results or the values of variables in the code, or use a debugger such as `pdb` to step through the code and inspect the values of variables.
+If a test fails and you can't see why, print the intermediate values with `print`, or take a debugger such as `pdb`. The program will stop at the line with `set_trace` and wait while you look at the variables (`p result`) and step to the next line (`n`):
 
 ```python
 import calculator
@@ -263,13 +241,10 @@ pdb.set_trace() # Set a breakpoint
 print(result)
 ```
 
-## 📜 Document Your Code
+## Documentation in plain words
+{: id="-document-your-code"}
 
-Documenting your code with docstrings can help others understand what it does and how it works. 
-
-Docstrings should provide a high-level overview of the code, including its purpose, usage, and limitations. 
-
-They should also be written in a clear and natural language style.
+Classes have docstrings too. A class says what it is for and what attributes it has, and each of its methods gets a docstring of its own. Write them the way you would explain the code to a colleague:
 
 ```python
 class Circle:
@@ -308,17 +283,12 @@ class Circle:
         return 2 * 3.14 * self.radius
 ```
 
-The class has a docstring explaining its purpose and the attributes it has. 
+Mention what the code can't do as well. This one, for example, ought to admit that it rounds π to 3.14.
 
-Each method has its docstring explaining what it does and what arguments it takes and returns. 
+## Exceptions
+{: id="-handle-exceptions-gracefully"}
 
-This makes the code easier to understand and maintain and more accessible for others to use and build upon.
-
-## 💥 Handle Exceptions Gracefully
-
-Handling exceptions in your code is essential for ensuring that it continues to run even when unexpected events occur. 
-
-Use `try` and `except` statements to handle exceptions and provide helpful error messages that explain what went wrong and how to fix it.
+A file is missing, the network is down, the user typed a zero. If the program has to carry on after that, the exception must be caught, and Python has `try` and `except` for this:
 
 ```python
 try:
@@ -330,11 +300,9 @@ except ZeroDivisionError as error:
     print("Please provide a non-zero value for division")
 ```
 
-The code inside the `try` block divides by zero, and Python raises a `ZeroDivisionError` exception. 
+The code in the `try` block divides by zero and raises a `ZeroDivisionError`. The `except` block catches it and tells the user what went wrong and how to fix it, and the program keeps running.
 
-The `except` block handles the exception and prints a helpful error message to the user. 
-
-This way, the program can continue running even when an unexpected error occurs.
+There can be several such blocks:
 
 ```python
 try:
@@ -350,19 +318,12 @@ except Exception as error:
     print("An unexpected error occurred:", error)
 ```
 
-In this example, the code inside the try block may raise a `FileNotFoundError` or any other exception.
+The first `except` deals with the missing file and says what to correct. The second catches everything else and prints a general message. The order matters: Python takes the first block that fits, so the specific case goes before the general one.
 
-The first `except` block handles the FileNotFoundError and provides a helpful error message for the user. 
+## Keyword arguments
+{: id="-use-keyword-arguments"}
 
-The second `except` block handles any other exceptions that may occur and provides a generic error message. 
-
-This way the program can continue running even when unexpected errors occur and provide helpful error messages to the user.
-
-## 🔑 Use Keyword Arguments
-
-In Python an argument can have a default value, and the caller can pass it by name, as a keyword argument. Both make your code more readable and flexible.
-
-Using keyword arguments can also help you reduce the number of lines of code in your programs and make them easier to understand.
+A function's arguments can have default values, and the caller can pass them by name:
 
 ```python
 def greet(name, message="Hello"):
@@ -372,15 +333,12 @@ greet("John") # Output: Hello, John!
 greet("Jane", message="Hi") # Output: Hi, Jane!
 ```
 
-In this example, the greet function takes in two arguments: name and message. The message argument has a default value of "Hello".
+In `greet("John")` there is no greeting, so the function uses the default, `"Hello"`. In `greet("Jane", message="Hi")` the greeting is passed by name, and you can see at once what `"Hi"` is for. The more arguments a function has, the more this helps.
 
-When we call `greet("John")`, the default value of `"Hello"` is used for the message argument. But when we call `greet("Jane", message="Hi")`, the keyword argument is used instead, and the output is `"Hi, Jane!"`.
+## The Zen of Python
+{: id="️-follow-the-zen-of-python"}
 
-## 🧘‍♀️ Follow the Zen of Python
-
-The Zen of Python is a collection of principles and guidelines for writing good Python code. 
-
-It includes tips on writing simple, clear, and maintainable code and advice on choosing between different solutions.
+Type `import this`, and Python prints its own Zen, a set of short rules for writing good code in it. I put some of them into the comments below. The advice on names is mine: the Zen never mentions them, though it does say that readability counts.
 
 ```python
 import this
@@ -414,21 +372,14 @@ def calculate_average_score(scores):
     return total / count
 ```
 
-We follow the Zen of Python by:
+`sort_data` is simple because the built-in `sort` does all the work. Just remember that it changes the list you pass in; if you still need the old order, use `sorted`.
 
-- Writing straightforward code (e.g. the `sort_data` function)
-- Keeping data and code flat where possible (e.g. the `flatten` function, which turns a list of lists into one list)
-- Being explicit and transparent in our code (e.g. using return statements)
+`flatten` turns a list of lists into one flat list, which is easier to work with. And `calculate_average_score` tells you what it returns before you look inside, which `calc` would not.
 
-The advice on names is mine. The Zen never mentions them, though it does say that readability counts, and `calculate_average_score` is easier to read than `calc`.
+## Refactoring
+{: id="-refactor-your-code-regularly"}
 
-## 🛠 Refactor Your Code Regularly
-
-Refactoring is improving the structure and quality of your code without changing its external behaviour. 
-
-It can help you identify areas that need improvement and make your code more maintainable over time. This can be especially important in projects with a long lifespan or requiring continuous updates.
-
-So you can simplify complex sections, make your code more efficient, and eliminate any redundant or unnecessary parts. You can also take advantage of new features or libraries that have become available since you wrote the original code.
+Refactoring improves the code on the inside while it behaves the same on the outside. Complicated parts get simpler, and whatever is redundant or repeated goes:
 
 ```python
 # Original code
@@ -443,4 +394,4 @@ def calculate_sum(numbers):
     return sum(numbers)
 ```
 
-We have refactored the `calculate_sum` function to use the built-in sum function instead of manually iterating over the numbers and adding them up. This code is more efficient and readable and takes advantage of a built-in feature of Python that can perform the same calculation.
+`calculate_sum` used to go through the numbers and add them up itself, and now the built-in `sum` does it. The code is shorter and faster. Whether the result is still exactly the same is a question for the tests.

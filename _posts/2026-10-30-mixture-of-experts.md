@@ -78,7 +78,7 @@ $$p = \mathrm{softmax}(W_r\, x), \qquad \mathcal{T} = \text{the } k \text{ large
 
 Term by term: $$W_r$$ is an $$E \times d$$ matrix, so the router is a single linear layer, tiny next to the experts. $$p_i$$ is how much the router trusts expert $$i$$ with this token.
 
-$$\mathcal{T}$$ is the set of the $$k$$ chosen experts; the others are not computed at all, which is the whole point. The weights are the chosen probabilities divided by their sum, so they add up to one, and each $$E_i$$ is an ordinary SwiGLU network, only narrower than the dense one.
+$$\mathcal{T}$$ is the set of the $$k$$ chosen experts; the others are not computed at all, and that is where the saving comes from. The weights are the chosen probabilities divided by their sum, so they add up to one, and each $$E_i$$ is an ordinary SwiGLU network, only narrower than the dense one.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/mixture-of-experts/moe-layer-light.png" width="760" alt="A dense feed-forward layer next to a mixture of experts. In the dense layer every token passes through all 768 hidden units. In the mixture, a router scores 8 experts of 384 hidden units each for the token, the token goes to the 2 best, and its output is their outputs added with the router&#x27;s weights. The token passes through 768 hidden units in both, but the mixture holds 3072" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/mixture-of-experts/moe-layer-dark.png" width="760" alt="A dense feed-forward layer next to a mixture of experts. In the dense layer every token passes through all 768 hidden units. In the mixture, a router scores 8 experts of 384 hidden units each for the token, the token goes to the 2 best, and its output is their outputs added with the router&#x27;s weights. The token passes through 768 hidden units in both, but the mixture holds 3072" loading="lazy">
@@ -328,7 +328,7 @@ OpenAI made gpt-oss-120b fit on one GPU by storing the experts, which hold "90+%
 
 A model with all its experts in memory reads only a few of them for each token. At a batch of one, the case of a chatbot on a laptop, a decoding step reads the attention weights and $$k$$ experts per layer and nothing else.
 
-Decoding is limited by how fast weights come from memory, not by arithmetic, so the step costs about as much as in a dense model of the active size.
+Decoding is limited by how fast weights come from memory, so the step costs about as much as in a dense model of the active size.
 
 This is why models like Qwen3-30B-A3B are popular on laptops: they need the memory of a 30-billion-parameter model but read only about 3 billion parameters per token. llama.cpp even has options to keep the experts in the computer's main memory while the rest of the model sits on the GPU, `--cpu-moe` for all of them and `--n-cpu-moe N` for the first N layers<sup class="cite">[<a href="#ref-18" id="cite-27" data-ref="18" aria-label="Reference 18: llama.cpp (2025). llama : add --n-cpu-moe option. Pull request #15077.">18</a>]</sup>; the GPU then holds what every token needs, and each token reads only its few experts from the slower memory.
 

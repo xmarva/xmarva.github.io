@@ -178,7 +178,8 @@ Inside a chunk of 64 tokens, the writes depend on each other only through a smal
 
 The chunked form is exact. My plain-PyTorch version of it agrees with the token-by-token loop to $$1.4 \times 10^{-15}$$ in double precision, with the gate or without it, and it is what the experiments below train with. Production models use the Triton kernels of [flash-linear-attention](https://github.com/fla-org/flash-linear-attention), which do the same thing much faster.
 
-## A test of memory: associative recall
+## Testing memory with associative recall
+{: id="a-test-of-memory-associative-recall"}
 
 The language modelling loss says little about memory, because much of predicting the next word needs little of it. A more direct test asks a model to remember what it was told. In multi-query associative recall, a sequence lists key-value pairs and then asks for the values of the keys in a shuffled order<sup class="cite">[<a href="#ref-11" id="cite-11" data-ref="11" aria-label="Reference 11: Arora, S., et al. (2023). Zoology: measuring and improving recall in efficient language models. ICLR 2024.">11</a>]</sup>:
 
@@ -309,7 +310,7 @@ The recurrent layer pays off only where the cache grows large, and a single laye
 
 I timed one layer with 16 heads of 128 dimensions, with about half the state of a Gated DeltaNet layer in Qwen3-Next, in two situations: reading a prompt of $$n$$ tokens at once, and writing one new token after $$n$$ tokens.
 
-Softmax attention runs through PyTorch's fused attention kernel in half precision. Gated DeltaNet runs my plain-PyTorch chunked version in single precision, a Python loop over chunks of 64. The comparison is tilted against the recurrent layer on purpose: if it wins anyway, it wins on arithmetic, not on engineering.
+Softmax attention runs through PyTorch's fused attention kernel in half precision. Gated DeltaNet runs my plain-PyTorch chunked version in single precision, a Python loop over chunks of 64. The comparison is tilted against the recurrent layer on purpose: if it wins anyway, it wins on arithmetic alone.
 
 <img class="tfs-figure tfs-light" src="/assets/posts/hybrid-attention/prefill-light.png" width="760" alt="Time for one layer with 16 heads of 128 to read a prompt, on a Tesla T4, on logarithmic axes. Softmax attention takes 0.18 ms for 512 tokens and 1,579 ms for 65,536; the chunked Gated DeltaNet in plain PyTorch takes 3.0 ms and 377 ms. Attention is faster up to 8K tokens, the recurrent layer from 16K on" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/hybrid-attention/prefill-dark.png" width="760" alt="Time for one layer with 16 heads of 128 to read a prompt, on a Tesla T4, on logarithmic axes. Softmax attention takes 0.18 ms for 512 tokens and 1,579 ms for 65,536; the chunked Gated DeltaNet in plain PyTorch takes 3.0 ms and 377 ms. Attention is faster up to 8K tokens, the recurrent layer from 16K on" loading="lazy">

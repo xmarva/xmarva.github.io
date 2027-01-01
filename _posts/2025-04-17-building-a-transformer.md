@@ -14,13 +14,14 @@ og_image: https://modelsofmind.com/assets/posts/tfs/02/cover.png
 
 *This post is from the first version of my Transformer course. The current course builds the Transformer again, line by line, and checks it against real models: [A Transformer from scratch in PyTorch](/blog/2026/transformers-from-scratch-02-transformer/).*
 
-## Building a Transformer
+## A model that reads everything at once
+{: id="building-a-transformer"}
 
-The Transformer architecture marked a revolutionary step in sequence processing. Unlike traditional models such as RNNs and LSTMs, which handle data sequentially, the Transformer uses an attention mechanism that enables parallel processing of the entire sequence. This significantly accelerates training and improves performance.
+Earlier neural networks, RNNs and LSTMs, read a sequence one element at a time, from beginning to end. The Transformer, described in the 2017 paper *Attention Is All You Need*, processes the whole sequence at once, in parallel, and so it trains much faster.
 
-The key innovation of the Transformer is the use of **self-attention**, which allows the model to effectively take into account the context of each word or token, regardless of its position in the sequence. This architecture has become the foundation of many modern models, including BERT, GPT, and others, and has greatly improved the quality of solutions in the field of natural language processing.
+What makes this possible is *self-attention*: for every word the model can take any other word into account, wherever it stands. BERT and GPT are built on this architecture. Here we will put it together layer by layer.
 
-We'll need to install several libraries (and import even more), and the number of dependencies will only grow as we move forward. You can ignore these setup cells and just run them — the main focus should be on the core code.
+First, install and import the libraries. You can run these two cells without reading them; the model itself needs only `torch` and `math`.
 
 ```python
 %%capture
@@ -56,49 +57,50 @@ from altair import Chart
 alt.data_transformers.disable_max_rows()
 ```
 
-## Positional Encoding
+## How the model knows the order of words
+{: id="positional-encoding"}
 
-Transformer models work with numbers. To process text, it must be converted into a numerical format that the model can understand and work with. The first step is to convert text into tokens — for more details, see the notebook on tokenization. Tokens represented as vectors are called **embeddings**.
+A Transformer works with numbers. So the text is first cut into tokens (the [post on tokenization](/blog/2025/tokenization/) shows how), and each token becomes a vector. This vector is called an *embedding*, and it holds the meaning of a word or a part of a word.
 
-**Embeddings** are numerical vectors that capture the semantic meaning of words or subwords.
+RNNs and LSTMs knew the order of words without any help, since they went through them one after another. A Transformer reads everything at once, and without information about position it could not tell "dog bites man" from "man bites dog". In Russian the case endings would often give the answer away; in English only the order does.
 
-Before the Transformer architecture, sequence-processing models like RNNs and LSTMs handled data sequentially, inherently preserving the order of elements. However, their computational inefficiency due to step-by-step processing and poor parallelization led researchers to seek alternatives.
-
-The Transformer overcame these limitations with a fully parallel approach. However, without positional information, the model wouldn't be able to distinguish between sentences with the same words in different orders. In Russian, word relationships are often expressed via case endings, but in English and many other languages, word order is crucial.
-
-**Positional Encoding** is the mechanism in the Transformer architecture that enables the model to account for the order of words in a sequence.
-
-Positional Encoding adds special signals (positional encodings) to the token embeddings based on their position in the sequence. These encodings have the same dimensionality as the embeddings so that they can be summed together. This additional information allows the model to distinguish, for instance, between the word "cat" at position 1 and "cat" at position 5, even if their semantic embeddings are identical. The encoding uses a formula that combines sine and cosine functions at different frequencies:
+This is what *positional encoding* is for. To each token's embedding we add another vector of the same length, which depends only on the place in the sequence. Now "cat" at position 1 differs from "cat" at position 5. The vector is computed with sines and cosines of different frequencies:
 
 $$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right), \quad PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
-where $$pos$$ is the position, $$d_{\text{model}}$$ is the embedding dimensionality, and $$i$$ is the index of the pair of vector components, since they go in pairs.
+where $$pos$$ is the position, $$d_{\text{model}}$$ is the length of the embedding, and $$i$$ is the index of the pair of vector components, since they go in pairs.
 
-The core idea is that these sinusoidal functions allow the model to pay attention to **relative positions**.
+### What this strange formula is good for
+{: id="why-does-this-strange-formula-encode-relative-positions"}
 
-### Why does this strange formula encode relative positions?
+#### It shows how far apart two words are
+{: id="first-the-model-can-generalize-to-sequences-longer-than-those-seen-during-training"}
 
-#### First, the model can generalize to sequences longer than those seen during training.
-
-Imagine that each position in a sequence is a point on a number line. If we generate signals for position $$pos$$ using sine and cosine, then the signals for position $$pos + k$$ can be expressed as a combination of the original values. For example, using the angle addition formula:
+The vector for position $$pos$$ is made of sines and cosines, and the vector for position $$pos + k$$ can be put together from the same values. This is the school formula for the sine of a sum:
 
 $$\sin(pos + k) = \sin(pos)\cos(k) + \cos(pos)\sin(k)$$
 
-A shift of $$k$$ positions can be expressed as a weighted sum of the original sine and cosine values. This allows the model to infer that a word "three positions later" is related to the original word, even if it never saw such a long sequence during training.
+A shift of $$k$$ positions is a weighted sum of the original sine and cosine, and the weights depend only on $$k$$. So "three positions later" looks the same to the model at the beginning of a text and at the end. The authors of the paper hoped that this would also let it handle sequences longer than those it was trained on.
 
-#### Second, the distance between any two time steps is consistent across the sequence.
+#### Some numbers in the vector change fast and others slowly
+{: id="second-the-distance-between-any-two-time-steps-is-consistent-across-the-sequence"}
 
-Because of the term $$10000^{2i/d_{\text{model}}}$$ the frequency falls geometrically from one pair of components to the next, so different parts of the positional vector capture different levels of positional detail. For small $$i$$ (early vector components), the denominator is close to 1, and the sine and cosine arguments grow quickly with $$pos$$. This creates high-frequency oscillations that tell even neighboring positions apart (e.g., 101 and 102). For larger $$i$$, the denominator becomes large, the argument grows slowly, and low-frequency oscillations emerge. They help distinguish between distant positions, for example, the beginning of the text (positions 1–100) versus the middle (positions 101–200).
+Because of the term $$10000^{2i/d_{\text{model}}}$$ the frequency falls geometrically from one pair of components to the next. At the beginning of the vector, where $$i$$ is small, the denominator is close to 1 and the oscillations are fast. They tell even neighbours apart, such as positions 101 and 102.
 
-#### Third, this formula yields unique encodings for each position.
+Further along the vector the oscillations slow down. They no longer separate neighbours, but they do separate distant places, the first hundred positions from the second, say.
 
-One sine is not enough, because a wave passes through the same values on the way up and on the way down. The cosine of the same frequency differs at those two points, so together they fix the place on the wave. After a full turn the pair repeats, and here the other frequencies help: while the fast pairs start over, the slow ones have moved on, and no two positions end up with the same vector. A vector this long also has room for both semantics and position, and the model can learn to process them separately.
+#### Every position gets its own code
+{: id="third-this-formula-yields-unique-encodings-for-each-position"}
+
+One sine is not enough, because a wave passes through the same values on the way up and on the way down. The cosine of the same frequency differs at those two points, so together they fix the place on the wave.
+
+After a full turn the pair repeats, and here the other frequencies help: while the fast pairs start over, the slow ones have moved on, and no two positions end up with the same vector.
 
 ---
 
-The sum $$\text{Embedding} + PE$$ is possible because word embeddings and positional encodings have the same dimensionality $$d_{\text{model}}$$. This addition requires no trainable parameters: the model receives a combined signal where the word's semantics are modulated by its position. Gradients flow through this operation without distortion, as the derivative of a sum is the sum of the derivatives. As a result, during training, the model automatically learns to adjust both the semantic embeddings and the use of positional information (via attention), without conflicting signals.
+The addition itself needs no trainable parameters. In a vector this long there is room for both meaning and position, and the model learns to use them separately.
 
-While it's also possible to use **learned positional embeddings**, the sinusoidal version was chosen in the original paper because its authors hoped it would let the model extrapolate to sequence lengths not seen during training. Experiments have shown that both versions yield nearly identical results.
+The encodings can also be learned during training, like the embeddings. The authors tried both and got nearly identical results.
 
 ```python
 class PositionalEncoding(nn.Module):
@@ -120,101 +122,87 @@ class PositionalEncoding(nn.Module):
         return self.dropout(x)
 ```
 
-## Attention, Self-Attention, Multi-Head Attention
+The `Dropout` layer, here and below, zeroes a random part of the numbers during training so that the model doesn't learn the examples by heart.
 
-### Attention
+## Attention
+{: id="attention-self-attention-multi-head-attention"}
 
-**Attention** is a mechanism that allows a model to weigh the importance of different elements in the input sequence.
+### Queries, keys and values around a table
+{: id="attention"}
 
-It can be described as a function that takes a **query** and a set of **key-value** pairs, and produces an output — a weighted sum of the values. The weight assigned to each value is computed based on a compatibility function between the query and the corresponding key.
-
-Imagine you're at a table with 50 experts. At the start, none of them knows anything about themselves or each other, but their goal during the meeting is to figure out:
-
-* $$V$$: what they themselves know (their **Value** — knowledge/opinion),
-* $$K$$: the best way to describe what they're good at (their **Key**),
-* $$Q$$: the best way to express what information they're looking for (their **Query**).
-
-If we used only $$Q$$ and $$K$$, the model wouldn't be able to transform the discovered dependencies into new features. The matrix $$V$$ adds flexibility, allowing the model to reweight values according to context.
-
-Let's say you're one of those experts. You have a question (query), such as:
+Imagine you are at a table with 50 experts, and everyone has a question for the others. Yours is this:
 
 > "I need an opinion on Japanese cars."
 
-You look around. Each expert has published a short description (key), for example:
+This is your *query*, $$Q$$. In front of each expert stands a card with a short description, and this is the expert's *key*, $$K$$. One says "I'm a mechanic specializing in Japanese cars", another "I'm a chef who knows Italian cuisine", a third "I'm a driver who owned a Subaru". What an expert will say when asked is the *value*, $$V$$.
 
-* "I'm a mechanic specializing in Japanese cars"
-* "I'm a chef who knows Italian cuisine"
-* "I'm a driver who owned a Subaru"
+You compare your query with the keys of the others. The better a key matches, the more attention you pay. The mechanic will probably get the largest weight and the driver a smaller one, while the chef can keep quiet for now. You add up everything you hear with these weights, and that is your answer.
 
-You compare your query against the keys of the others. If someone's key matches well, you pay more attention to their value (opinion). You'll likely give the most weight to the mechanic and less to the driver.
+*Attention* works the same way. It is a function that takes a query and a set of key-value pairs and returns a weighted sum of the values. The queries and keys only decide whom to listen to, and what is heard comes from the values, which is why there are three matrices and two would not do.
 
-As training progresses, you refine your query. Maybe next time, you realize you're not interested in Japanese cars, but in **Italian sewing machines**. And it turns out the chef, initially thinking they specialize in Italian food, actually knows sewing machines well.
-
-So, you update the attention weights accordingly and learn to listen to the right expert.
+The model learns to write the queries and the cards by itself. In the course of training the chef may well rewrite the card: it turns out that what they really know is Italian sewing machines.
 
 ---
 
-### **Self-Attention**
+### Self-attention step by step
+{: id="self-attention"}
 
-**Self-attention** is a type of attention mechanism used in Transformers where the queries, keys, and values come from the same sequence. The original Transformer uses **Scaled Dot-Product Attention**, which works as follows:
+Attention is called *self-attention* when the queries, keys and values all come from the same sequence. The original Transformer uses *scaled dot-product attention*. The name is long, and the steps are few.
 
-1. **Create query, key, and value vectors**. For each input vector $$x$$ (e.g., a word embedding), three vectors are computed:
+For each input vector $$x$$, a word's embedding for example, we compute a query, a key and a value:
 
 $$Q = xW_q,\quad K = xW_k,\quad V = xW_v$$
 
-Here, $$W_q$$, $$W_k$$, and $$W_v$$ are trainable weight matrices. The dimensions of $$Q$$ and $$K$$ must match: $$d_k$$.
+Here $$W_q$$, $$W_k$$ and $$W_v$$ are trainable weight matrices. $$Q$$ and $$K$$ must have the same length, which is called $$d_k$$.
 
-2. **Compute scores.** For each query vector $$Q_i$$ (corresponding to position $$i$$), scores are computed with all keys $$K_j$$ using the dot product:
+The query $$Q_i$$ of position $$i$$ is multiplied by every key $$K_j$$ with the dot product. The larger the result, the better the key matches:
 
 $$\text{score}(i, j) = Q_i \cdot K_j^T$$
 
-3. **Scale the scores.** To prevent large dot product values with high dimensions, the scores are divided by $$\sqrt{d_k}$$:
+The longer the vectors, the larger the dot products, and with large scores the softmax in the next step would give almost all the weight to one word. The gradients would then become tiny and learning would stall. So the scores are divided by $$\sqrt{d_k}$$:
 
 $$\text{scaled\_score}(i, j) = \frac{Q_i \cdot K_j^T}{\sqrt{d_k}}$$
 
-4. **Apply Softmax.** Each row of scores is passed through Softmax for normalization:
+Softmax turns each row of scores into shares that add up to one. These are the attention weights:
 
 $$\alpha_{ij} = \text{softmax}\left( \frac{Q_i \cdot K_j^T}{\sqrt{d_k}} \right)$$
 
-The resulting $$\alpha_{ij}$$ are the attention weights.
-
-5. **Compute the weighted sum of values.** Each value vector $$V_j$$ is multiplied by the attention weight $$\alpha_{ij}$$ and aggregated:
+What is left is to add up the values $$V_j$$ with these weights:
 
 $$\text{Attention}(Q_i, K, V) = \sum_j \alpha_{ij} V_j$$
 
-6. **Form the output vector.** The result is a vector containing contextual information relevant to position $$i$$. For the entire sequence:
+The result is a new vector for position $$i$$, with the context taken into account. For the whole sequence, all the steps fit into one formula:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left( \frac{QK^T}{\sqrt{d_k}} \right)V$$
 
-In practice, all computations are done in parallel using matrix operations, making the mechanism efficient and scalable.
+These are matrix operations, so all the positions are computed in parallel.
 
 ---
 
-### **Multi-Head Attention**
+### Why attention has several heads
+{: id="multi-head-attention"}
 
-**Multi-Head Attention** is an extension of self-attention. While single-head attention focuses on one type of dependency (e.g., syntax or semantics), multi-head attention enables the model to capture multiple aspects of context simultaneously: grammatical relationships, anaphora, semantic parallels, etc.
+One may need to know different things about the same word: which verb it agrees with, what the pronoun next to it refers to. So attention is computed in several copies, called *heads*, and each can learn to look for something of its own. Together they are called *multi-head attention*.
 
-Let the input be an embedding matrix $$X \in \mathbb{R}^{n \times d_{\text{model}}}$$, where $$n$$ is the sequence length and $$d_{\text{model}}$$ is the embedding dimension.
-
-The idea remains the same: for each attention head $$h \in \{1, \dots, H\}$$, the input $$X$$ is projected into queries, keys, and values via trainable matrices:
+Let the input be a matrix of embeddings $$X \in \mathbb{R}^{n \times d_{\text{model}}}$$, where $$n$$ is the length of the sequence and $$d_{\text{model}}$$ is the length of an embedding. For each head $$h \in \{1, \dots, H\}$$ the input $$X$$ becomes queries, keys and values as before, only now each head has its own trainable matrices:
 
 $$Q_h = X W_h^Q,\quad K_h = X W_h^K,\quad V_h = X W_h^V$$
 
-Typically, $$d_k = d_v = \frac{d_{\text{model}}}{H}$$ so that concatenating all heads results in the original dimension $$d_{\text{model}}$$.
-
-Each head performs standard attention:
+Usually $$d_k = d_v = \frac{d_{\text{model}}}{H}$$, so that all the heads joined together give back the original length $$d_{\text{model}}$$. Each head computes the attention we have just taken apart:
 
 $$\text{Attention}_h(Q_h, K_h, V_h) = \text{softmax}\left( \frac{Q_h K_h^T}{\sqrt{d_k}} \right) V_h$$
 
-The outputs from all $$H$$ heads are concatenated along the last dimension:
+The outputs of all $$H$$ heads are joined along the last dimension:
 
 $$\text{Concat}( \text{head}_1, \dots, \text{head}_H ) \in \mathbb{R}^{n \times (H \cdot d_v)}$$
 
-This combined output is projected back into $$d_{\text{model}}$$ using a final linear layer:
+A final linear layer mixes what the different heads have found and returns a vector of length $$d_{\text{model}}$$:
 
 $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_H) W^O$$
 
-where $$W^O \in \mathbb{R}^{(H \cdot d_v) \times d_{\text{model}}}$$ is a trainable weight matrix of the final output projection layer.
+where $$W^O \in \mathbb{R}^{(H \cdot d_v) \times d_{\text{model}}}$$ is the trainable weight matrix of that layer.
+
+In the code the matrices of all the heads are stored as one large matrix each, `W_q`, `W_k` and `W_v`, and `view` divides the result into heads:
 
 ```python
 class MultiHeadAttention(nn.Module):
@@ -257,18 +245,14 @@ class MultiHeadAttention(nn.Module):
         return output
 ```
 
-## FeedForward
+## The feed-forward network
+{: id="feedforward"}
 
-Imagine that after passing through the Multi-Head Attention mechanism, the information for each word or token has become richer and more contextualized. Attention has blended information from different tokens to better understand each one in the context of the sentence. But now, this enriched information needs to be **processed and refined individually** for each token.
+Attention gathers information for each token from the others. The *feed-forward network* (FFN) then processes it for each token separately. It comes after attention in every layer of the encoder and the decoder.
 
-That's the role of the **FeedForward Network (FFN)**, which comes after the attention layer in each encoder and decoder block.
+It is a small network: two linear transformations with a non-linear activation function between them, usually *ReLU*, which replaces negative numbers with zero. The same network is applied to every token.
 
-An FFN consists of two linear transformations. Between these two linear layers, there's a non-linear activation function — usually **ReLU**. Simply put, it's a small two-layer neural network.
-
-One of the key features of the FFN in the Transformer is that it is **applied position-wise**. This means the *same* feedforward network is applied **independently** to the representation of **each token** in the sequence.
-
-The dimension of the inner layer in the FFN is typically **larger** than the model dimension ($$d_{\text{model}}$$). In the original *"Attention Is All You Need"* paper, this inner dimension ($$d_{\text{ff}}$$) was **four times larger** than $$d_{\text{model}}$$ — that is, 2048 vs. 512 for the base model. However, other ratios may be used, such as doubling the size.
-
+Its inner layer is usually wider than the model. In *Attention Is All You Need* the inner width, $$d_{\text{ff}}$$, is four times $$d_{\text{model}}$$, 2048 against 512 for the base model. Other ratios, such as doubling, are possible too.
 
 ```python
 class FeedForward(nn.Module):
@@ -284,20 +268,14 @@ class FeedForward(nn.Module):
         return x
 ```
 
-## EncoderLayer
+## The encoder
+{: id="encoderlayer"}
 
-Most competitive sequence transformation models follow an **encoder-decoder** structure.
+The original Transformer translated from one language to another and had two halves. The *encoder* reads the input sequence and builds a vector for each token with the context taken into account. The *decoder* uses these vectors to write the translation.
 
-The **encoder** receives the input and builds its representation (i.e., its features).
+The encoder is a stack of identical layers, 6 of them in the original paper. Each layer has two parts that we already know, multi-head self-attention and the feed-forward network.
 
-The encoder is composed of a stack of **identical layers**. The original paper uses a stack of **6 such layers**, though the number can vary. Each encoder layer consists of **two sub-layers**:
-
-1. A **Multi-Head Self-Attention** mechanism
-2. A **Feed-Forward Network (FFN)** — which we discussed earlier
-
-Each of these sub-layers is wrapped in a **residual connection**, followed by a **layer normalization** step.
-
-Residual connections help ensure smooth gradient flow when training very deep models and preserve information from the original input sequence.
+Each part has a *residual connection*: its input is added to its output. This makes it easier for gradients to pass through a deep model during training and keeps what was in the original sequence. After the addition comes *layer normalization*, which keeps the numbers within a reasonable range.
 
 ```python
 class EncoderLayer(nn.Module):
@@ -320,17 +298,18 @@ class EncoderLayer(nn.Module):
         return x
 ```
 
-## DecoderLayer
+## The decoder
+{: id="decoderlayer"}
 
-The **decoder** uses the encoder's embeddings along with other inputs to generate the **target sequence**.
+The decoder is also a stack of identical layers, usually as many as in the encoder. To self-attention and the feed-forward network each of them adds a third part, *encoder-decoder attention*, also called cross-attention.
 
-Like the encoder, the decoder is composed of a **stack of identical layers**, typically matching the encoder in depth.
+Its queries come from the decoder, its keys and values from the encoder. This is how the decoder looks at the right places of the source text while it chooses the next word of the translation.
 
-In addition to the two sub-layers found in the encoder (Multi-Head Self-Attention and Feed-Forward Network), each decoder layer includes a **third sub-layer**: **Encoder-Decoder Attention**. This allows the decoder to focus on relevant parts of the input sequence — that is, the encoder's output.
+Self-attention in the decoder is modified. No position may look at later ones, or during training the model would see the answer. A *mask* takes care of this: before the softmax it replaces the scores of the forbidden connections with $$-\infty$$ (in the code, with minus a billion).
 
-The self-attention sub-layer in the decoder is **modified** to prevent attending to **future positions**. This is implemented by **masking** — setting the scores corresponding to illegal connections in the Softmax input to $$-\infty$$. This ensures that predictions for position $$i$$ depend only on known outputs at positions less than $$i$$.
+During training the decoder's input is also shifted one token to the right, so the prediction for position $$i$$ depends only on the known outputs at positions less than $$i$$.
 
-As in the encoder, **residual connections** and **layer normalization** are applied around each sub-layer.
+Residual connections and layer normalization surround each part, as in the encoder.
 
 ```python
 class DecoderLayer(nn.Module):
@@ -359,15 +338,12 @@ class DecoderLayer(nn.Module):
         return x
 ```
 
-## Transformer
+## The whole Transformer
+{: id="transformer"}
 
-Once all the components of the Transformer — the encoder, decoder, attention mechanisms, and positional encodings — are implemented, the final step is to combine them into a single model that can be trained on sequence pairs (e.g., source text and its translation).
+Now all of this goes into one model that can be trained on pairs of sequences, such as a text and its translation. The encoder and the decoder each have `num_layers` layers, `EncoderLayer` and `DecoderLayer`.
 
-The **encoder** and **decoder** are each constructed as a **stack of `num_layers` layers**. Each `EncoderLayer` in the encoder sequentially refines the input representations: self-attention captures global dependencies, the feed-forward network introduces non-linearity, and residual connections with layer normalization ensure stability.
-
-Similarly, each `DecoderLayer` applies masked self-attention, cross-attention to the encoder output, and a feed-forward network. Repeating these layers multiple times allows the model to iteratively refine representations — as if it is "re-reading" the data at different levels of abstraction.
-
-The **final output layer** `fc_out` projects from the model dimension $$d_{\text{model}}$$ to the size of the target language vocabulary. This projection interprets the decoder's output vectors as **logits** — unnormalized scores for each token in the vocabulary:
+The last layer, `fc_out`, turns a vector of length $$d_{\text{model}}$$ into a vector as long as the vocabulary of the target language. The numbers in it are called *logits*, and they are the scores of all the tokens in the vocabulary, not yet normalized:
 
 $$\text{output} = W_{\text{out}} \cdot \text{dec\_output} + b_{\text{out}}$$
 
@@ -401,7 +377,10 @@ class Transformer(nn.Module):
         return output
 ```
 
-## Testing Transformer (just run it)
+## Checking the shapes
+{: id="testing-transformer-just-run-it"}
+
+This test passes random numbers through each part and checks that the outputs have the right shapes. Don't expect a translation, because nobody has trained the model yet:
 
 ```python
 def test_transformer():

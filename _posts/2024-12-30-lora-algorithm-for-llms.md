@@ -72,9 +72,10 @@ The rank is also the dimension of the space spanned by the columns of $$W$$, and
 
 The middle panel matters most for what follows. Its rank is 2, but $$\sigma_2 = 0.03$$: it is a rank-one map plus a correction too small to see.
 
-Rank is a cliff, singular values are a slope. Matrices that come out of training are almost never exactly low-rank, but they are often close to it, and the singular values say how close.
+Matrices that come out of training are almost never exactly low-rank, but they are often close to it, and the singular values say how close.
 
-### Rank one: read one direction, write one direction
+### A rank-one matrix reads one direction and writes one
+{: id="rank-one-read-one-direction-write-one-direction"}
 
 The simplest nonzero matrix is the product of a column and a row, $$u v^\top$$. Applied to $$x$$ it gives
 
@@ -130,7 +131,7 @@ The squares matter. The plain sum $$\sigma_{k+1} + \sigma_{k+2} + \dots$$ is the
 <img class="tfs-figure tfs-light" src="/assets/posts/lora-algorithm-for-llms/eckart-young-light.png" width="760" alt="Left: the singular values of the photograph on log axes, falling from 241 to 0.0005. Right: the error of the rank-k approximation. The measured error of the truncated SVD lies exactly on the curve computed from the remaining singular values, and keeping k random directions instead is far worse" loading="lazy">
 <img class="tfs-figure tfs-dark" src="/assets/posts/lora-algorithm-for-llms/eckart-young-dark.png" width="760" alt="Left: the singular values of the photograph on log axes, falling from 241 to 0.0005. Right: the error of the rank-k approximation. The measured error of the truncated SVD lies exactly on the curve computed from the remaining singular values, and keeping k random directions instead is far worse" loading="lazy">
 
-The dots are errors measured by subtracting $$M_k$$ from the photograph; the line is computed from the singular values alone, without looking at the approximation. They coincide, as the theorem says. The squares show what is lost by choosing the directions badly: keep 64 random directions instead of the best 64, and the error is 93%, not 7%.
+The dots are errors measured by subtracting $$M_k$$ from the photograph; the line is computed from the singular values alone, without looking at the approximation. They coincide, as the theorem says. The squares show what is lost by choosing the directions badly: keep 64 random directions instead of the best 64, and the error grows from 7% to 93%.
 
 <div class="callout callout-key" markdown="1">
 <p class="callout-label">Key point</p>
@@ -283,11 +284,7 @@ It also explains a remark of Hu et al.: "When optimizing with Adam, tuning α is
 
 All of this can be checked on a real model. I fine-tuned `bert-base-uncased` on SST-2, sentences from film reviews labelled positive or negative<sup class="cite">[<a href="#ref-9" id="cite-11" data-ref="9" aria-label="Reference 9: Socher et al., 2013. aclanthology.org.">9</a>]</sup>, with LoRA on the query and value projections of all 12 layers. For reference, full fine-tuning of all 110 million parameters reaches 91.4%.
 
-The runs differ only in the algebra:
-
-- the rank, from 1 to 256;
-- the scale, $$\alpha / r$$ with $$\alpha = 16$$ as in the paper, or $$\alpha' / \sqrt{r}$$ with $$\alpha'$$ chosen so that the two agree at $$r = 8$$;
-- which factor learns, and how fast.
+The runs differ only in the algebra. I vary the rank, from 1 to 256; the scale, $$\alpha / r$$ with $$\alpha = 16$$ as in the paper, or $$\alpha' / \sqrt{r}$$ with $$\alpha'$$ chosen so that the two agree at $$r = 8$$; and which factor learns, and how fast.
 
 <details class="method" markdown="1">
 <summary>The training setup: data, optimizer, seeds and the code</summary>
@@ -404,7 +401,8 @@ And the two updates mostly point to different places: only 16% of full fine-tuni
 
 Biderman et al. draw the same line between the two questions: "the rank needed to reconstruct the weight matrix is higher than the rank needed for a downstream task."
 
-## After training: merge, swap, add
+## Merging, swapping and adding updates
+{: id="after-training-merge-swap-add"}
 
 When training ends, $$\gamma BA$$ is just a matrix of the same shape as $$W_0$$. Adding it in, $$W = W_0 + \gamma BA$$, gives an ordinary model with no extra layers and no extra cost at inference: "no inference latency … by construction", in the paper's words.
 
@@ -427,9 +425,11 @@ $$
 
 so "stacking" adapters adds nothing a larger rank could not do. The algebra of the sum is exact; whether the sum *works* is a different question.
 
-- Gabriel Ilharco and colleagues added whole fine-tuning updates ("task vectors") for different image tasks. They found the updates "typically close to orthogonal", and speculated that this is what lets them be added "with minimal interference"<sup class="cite">[<a href="#ref-13" id="cite-15" data-ref="13" aria-label="Reference 13: Ilharco et al., 2023. arxiv.org.">13</a>]</sup>.
-- When updates do overlap, they fight. TIES-Merging traces the losses to redundant changes and to disagreements in sign<sup class="cite">[<a href="#ref-14" id="cite-16" data-ref="14" aria-label="Reference 14: Yadav et al., 2023. arxiv.org.">14</a>]</sup>.
-- LoraHub learns weights for combining LoRA modules from a few examples, and mixes the factors, $$(\sum_i w_i B_i)(\sum_j w_j A_j)$$<sup class="cite">[<a href="#ref-15" id="cite-17" data-ref="15" aria-label="Reference 15: Huang et al., 2023. arxiv.org.">15</a>]</sup>. That is not the same as mixing the updates: the product expands into $$\sum_i w_i^2 B_i A_i$$ plus cross terms $$w_i w_j B_i A_j$$ that belong to neither adapter.
+Gabriel Ilharco and colleagues added whole fine-tuning updates ("task vectors") for different image tasks. They found the updates "typically close to orthogonal", and speculated that this is what lets them be added "with minimal interference"<sup class="cite">[<a href="#ref-13" id="cite-15" data-ref="13" aria-label="Reference 13: Ilharco et al., 2023. arxiv.org.">13</a>]</sup>.
+
+When updates do overlap, they fight. TIES-Merging traces the losses to redundant changes and to disagreements in sign<sup class="cite">[<a href="#ref-14" id="cite-16" data-ref="14" aria-label="Reference 14: Yadav et al., 2023. arxiv.org.">14</a>]</sup>.
+
+LoraHub learns weights for combining LoRA modules from a few examples, and mixes the factors, $$(\sum_i w_i B_i)(\sum_j w_j A_j)$$<sup class="cite">[<a href="#ref-15" id="cite-17" data-ref="15" aria-label="Reference 15: Huang et al., 2023. arxiv.org.">15</a>]</sup>. That is not the same as mixing the updates: the product expands into $$\sum_i w_i^2 B_i A_i$$ plus cross terms $$w_i w_j B_i A_j$$ that belong to neither adapter.
 
 ## The family
 
@@ -459,11 +459,8 @@ LoftQ uses the same theorem to choose $$B$$ and $$A$$ so that they compensate fo
 
 *QLoRA* leaves the algebra alone and changes the storage: the frozen $$W_0$$ is kept in 4 bits, the factors in 16, so a 65-billion-parameter model can be fine-tuned on one 48 GB GPU<sup class="cite">[<a href="#ref-20" id="cite-30" data-ref="20" aria-label="Reference 20: Dettmers et al., 2023. arxiv.org.">20</a>]</sup>.
 
-## Summing up
-
-LoRA rests on one inequality, $$\operatorname{rank}(BA) \le r$$, and one theorem, Eckart and Young's, which says what a matrix of rank $$r$$ can and cannot hold.
-
-The rest follows from writing the update as a product: gradients that see the full gradient through two narrow windows, a start that must set one factor to zero and not both, and a scale that quietly decides how fast each rank learns.
+## What the measurements say
+{: id="summing-up"}
 
 On BERT and SST-2 the measurements side with both camps. A rank between 1 and 8 gets within little more than a point of full fine-tuning, as Hu et al. found on GPT-3. And the original $$\alpha / r$$ makes higher ranks look useless when, scaled by $$\alpha / \sqrt{r}$$, they keep improving.
 

@@ -12,19 +12,18 @@ og_image: https://modelsofmind.com/assets/posts/tfs/01/cover.png
 
 *This post is from the first version of my Transformer course. The current course covers the same ground from scratch, with every number checked and the tokenizers of GPT-4o and Llama 3 taken apart: [Tokenization and BPE from scratch](/blog/2026/transformers-from-scratch-01-tokenization/).*
 
-## Tokenization
+## Why text is cut into pieces
+{: id="tokenization"}
 
 [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=plastic&logo=kaggle&logoColor=white)](https://www.kaggle.com/code/qmarva/1-bpe-tokenization-algorithm-eng?scriptVersionId=231677033) [![Colab](https://img.shields.io/badge/Colab-F9AB00?style=plastic&logo=google-colab&logoColor=white)](https://colab.research.google.com/drive/1lmfuMdC8v-lXL_MuyC0uBewdLLCTQzCO?usp=sharing)
 
-Tokenization is a fundamental stage in natural language processing, the task of which is to split text into meaningful units (tokens).
+Almost any work with language starts the same way. Before a model can take a text, the text has to be cut into pieces, *tokens*. A piece can be a word, a part of a word or a single character.
 
-These units can be words, parts of words, or even characters. Historically, simple methods were used: splitting by spaces, regular expressions for extracting words and punctuation, manual rules for handling abbreviations. However, such approaches scaled poorly for languages with rich morphology (e.g., Russian or Finnish) and complex word combinations.
+People used to manage with simple tools. They split text at the spaces, found punctuation with regular expressions and wrote rules for abbreviations by hand. In Russian or Finnish, where every word has many forms, this worked badly. Even ordinary text had its "gooood" and its sentences in two languages at once.
 
-Traditional tokenization methods like space splitting or manual rules often prove ineffective in real-world scenarios: they struggle with typos, rare words, and multilingual texts. For example, words like "gooood" or mixed languages in a single sentence can break a classical tokenizer.
+Today most models cut text into *subwords*. The best known algorithm for it is [BPE (byte-pair encoding)](https://arxiv.org/pdf/1508.07909). The name comes from a method of compressing files, though here we will merge characters. First we will write it ourselves, and then take a ready-made tokenizer from the Hugging Face library.
 
-In modern NLP, subword tokenization algorithms like [BPE (Byte Pair Encoding)](https://arxiv.org/pdf/1508.07909) dominate, balancing the semantic integrity of tokens with efficient vocabulary usage. In this notebook, we will examine the BPE algorithm in detail and learn to work with tokenizers from the Hugging Face library.
-
-First, we will import all libraries and functions needed for this notebook.
+We start by importing everything we need:
 
 ```python
 import io
@@ -49,15 +48,12 @@ from collections import Counter, defaultdict
 
 ---
 
-## Loading Data
+## Sentences from Tatoeba
+{: id="loading-data"}
 
-We will practise on Tatoeba, a parallel corpus where every English sentence comes with its Russian translation. We will download it from [OPUS](https://opus.nlpl.eu/), a collection of parallel texts, and work with the pairs through the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library. Tatoeba also gave [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) the sentences of a test for multilingual models.
+[Tatoeba](https://tatoeba.org/en/sentences/index) is a free collection of example sentences with translations for people who are learning languages. It covers more than 400 of them and is written and corrected by volunteers, who are known as Tatoebans. The name is Japanese: «tatoeba» (例えば) means "for example". [Artetxe and Schwenk (2019)](https://arxiv.org/abs/1812.10464) took sentences from it for a test of multilingual models.
 
-[Tatoeba](https://tatoeba.org/en/sentences/index) is a free collection of translated example sentences for language learners, available in over 400 languages. Its name comes from the Japanese phrase «tatoeba» (例えば), meaning "for example." It is written and maintained by a community of volunteers through open collaboration. Individual contributors are known as Tatoebans.
-
-We will use only the English and Russian subsets. All examples in this dataset are short everyday phrases: "Let's try something." → "Давайте что-нибудь попробуем!".
-
-This format is convenient for training transformers, which work with sequences of limited length. In this notebook, we will not delve into transformer architecture but focus on text data preprocessing.
+We need only the English sentences and their Russian translations. They are short and everyday: "Let's try something." → "Давайте что-нибудь попробуем!". We will download them from [OPUS](https://opus.nlpl.eu/), a collection of parallel texts, and work with the pairs through the [Hugging Face Datasets](http://huggingface.co/docs/datasets/loading) library.
 
 ```python
 TATOEBA_URL = "https://object.pouta.csc.fi/OPUS-Tatoeba/v2021-07-22/moses/en-ru.txt.zip"
@@ -93,13 +89,10 @@ dataset = load_translation_dataset()
 
 ---
 
-## Data Analysis
+## How long the sentences are
+{: id="data-analysis"}
 
-Let's take a quick look at the dataset to understand what we're dealing with. We won't dive deep into data analysis methods but will examine basic statistics.
-
-The `analyze_dataset` function shows that the average length of English sentences is 7.2 words, Russian — 6.2. The maximum lengths (30 and 28 words) indicate the presence of outliers that may require truncation.
-
-The histograms show right-skewed distributions: most sentences are shorter than 15 words. These observations influence model hyperparameter choices, e.g., `max_length=64` provides padding headroom even if actual sequences are shorter.
+The function `analyze_dataset` counts the words in the first thousand pairs and draws two histograms:
 
 ```python
 def analyze_dataset(dataset, n_samples: int = 1000):
@@ -141,15 +134,18 @@ def analyze_dataset(dataset, n_samples: int = 1000):
 max_sentence_length = analyze_dataset(dataset)
 ```
 
+An English sentence has 7.2 words on average, a Russian one 6.2. Most are shorter than 15 words. The longest English sentence has 30 words, the longest Russian one 28.
+
+We need this because later every sentence will be brought to the same length, and that length has to be chosen now. There will be more tokens than words, so I take `max_length=64`, with room to spare. Shorter sentences will be filled up with empty tokens.
+
 ---
 
-## Simple Tokenizer
+## A simple tokenizer first
+{: id="simple-tokenizer"}
 
-Now we will write a `BaseTokenizer` class for text preprocessing, building a token vocabulary, and collecting token frequency statistics. This class will serve as the foundation for more complex tokenizers and provide a common structure for processing text data.
+We start with a class called `BaseTokenizer`. It prepares the text, sets up the vocabulary and counts how often each token occurs. BPE will inherit all of this.
 
-We declare the class using the [@dataclass](https://docs.python.org/3/library/dataclasses.html) decorator to auto-generate the constructor. Parameters we need: `language` (text language), `vocab_size` (max vocabulary size), `min_freq` (minimum frequency for including a token in the vocabulary), and `special_tokens` (list of special tokens).
-
-If `special_tokens` are not specified, default values are used: `<PAD>`, `<UNK>`, `<BOS>`, `<EOS>`.
+The [@dataclass](https://docs.python.org/3/library/dataclasses.html) decorator writes the constructor for us. What is left is to list the parameters: the language of the text (`language`), the largest size of the vocabulary (`vocab_size`), the lowest frequency at which a token gets into it (`min_freq`), and the list of special tokens (`special_tokens`).
 
 ```python
 @dataclass
@@ -160,7 +156,9 @@ class BaseTokenizer:
     special_tokens: List[str] = None
 ```
 
-The `__post_init__` method is called immediately after object initialization. Here, we initialize the `token2id` and `id2token` dictionaries that map tokens to their numeric IDs. Special tokens must be added to the vocabulary first. For example, `<PAD>` gets ID 0, `<UNK>` — 1, etc.
+If `special_tokens` is not given, there will be four. `<PAD>` fills empty places, `<UNK>` stands for an unknown symbol, and `<BOS>` and `<EOS>` mark the beginning and the end of the text.
+
+They get their numbers before all the others, in the method `__post_init__`, which runs right after the object is created. So `<PAD>` is always 0 and `<UNK>` is always 1. The dictionary `token2id` turns a token into its number, and `id2token` turns the number back into the token.
 
 ```python
 def __post_init__(self):
@@ -169,14 +167,9 @@ def __post_init__(self):
     self.id2token = {idx: token for idx, token in enumerate(self.special_tokens)}
 ```
 
-The `preprocess_text` method is used to preprocess text. We will convert text to lowercase and split it into tokens using a regular expression.
+The method `preprocess_text` lowercases the text and cuts it with the regular expression `r"\w+[\w']*|['’][a-z]+|[^\w\s]"`. It looks frightening, but it comes apart into three pieces.
 
-The pattern `r"\w+[\w']*|['’][a-z]+|[^\w\s]"` captures:
-- Words with apostrophes (e.g., `don't` → `["don't"]`).
-- Contractions starting with an apostrophe (e.g., `'s` → `["'s"]`).
-- Individual punctuation marks (e.g., `"!"` → `["!"]`).
-
-Note that the regex may not cover all edge cases (e.g., emojis or compound symbols), requiring modification for specific tasks.
+The first finds words, including those with an apostrophe inside (`don't` → `["don't"]`). The second finds contractions that begin with an apostrophe (`'s` → `["'s"]`), and the third finds single punctuation marks (`"!"` → `["!"]`). It won't cover every case: emoji and compound symbols may come out strange.
 
 ```python
 def preprocess_text(self, text: str) -> List[str]:
@@ -184,9 +177,9 @@ def preprocess_text(self, text: str) -> List[str]:
     return tokens
 ```
 
-The `get_stats` method collects token frequency statistics. For each text in the `examples` list, the `preprocess_text` function is called, then the `Counter` is updated.
+The method `get_stats` counts how many times each token occurred. For the list `["Hello, world!"]` it returns a counter with the keys `["hello", ",", "world", "!"]`.
 
-For example, the text `"Hello, world!"` returns a counter with keys `["hello", ",", "world", "!"]` and their frequencies. Its counts can be used to select tokens for the vocabulary based on `min_freq` and `vocab_size`. Our teaching code accepts both parameters but doesn't do that selection.
+Such a counter can be used to choose tokens for the vocabulary, according to `min_freq` and `vocab_size`. Our teaching code accepts both parameters but doesn't do that selection.
 
 ```python
 def get_stats(self, examples: List[str]) -> Counter:
@@ -197,7 +190,7 @@ def get_stats(self, examples: List[str]) -> Counter:
     return counter
 ```
 
-Below, we consolidate all code into a single class:
+Now everything goes into one class:
 
 ```python
 @dataclass
@@ -229,9 +222,7 @@ en_tokenizer = BaseTokenizer(language='en', vocab_size=32000)
 ru_tokenizer = BaseTokenizer(language='ru', vocab_size=32000)
 ```
 
-In reality, this basic approach has many drawbacks. For example, converting text to lowercase may lose case information. Additionally, this tokenization ignores word morphology, leading to issues with rare words or homonyms.
-
-Let's write an `analyze_token_statistics` function to count unique tokens and their frequencies.
+The function `analyze_token_statistics` counts the unique tokens and shows the most frequent ones:
 
 ```python
 def analyze_token_statistics(dataset, tokenizer: BaseTokenizer, n_samples: int = 1000):
@@ -254,33 +245,33 @@ en_stats = analyze_token_statistics(dataset, en_tokenizer)
 ru_stats = analyze_token_statistics(dataset, ru_tokenizer)
 ```
 
-The difference in token counts for English (1337) and Russian (2065) stems from language features: Russian has richer morphology (endings, prefixes) and more word forms. The dominance of punctuation (. and , in the top) suggests the need for their pre-filtering or separate handling.
+A thousand English sentences hold 1337 unique tokens, the Russian ones 2065. Russian has more prefixes and endings, and so more forms of each word. The full stop and the comma are at the top in both languages. The quotation mark `"` is more frequent in the English half, 146 times, probably because of how the sentences were translated.
 
-Interestingly, the `"` token appears more frequently in English (146 times) — likely due to translation specifics in Tatoeba.
+This tokenizer has two weak points. It lowercases everything, so the difference between a name and a common word may be lost.
 
-Critically, this approach does not split words into subword units, leaving rare words intact and inflating vocabulary size. For comparison, we will explore the BPE tokenizer in subsequent experiments.
+And it never divides a word. Every rare form takes its own place in the vocabulary, and a word that was not in the training text stays unknown. BPE takes care of the second problem.
 
 ---
 
-## BPE Tokenization Algorithm
+## How BPE works
+{: id="bpe-tokenization-algorithm"}
 
-Now let's examine how the **BPE (Byte Pair Encoding)** tokenizer works. The core idea is to iteratively merge the most frequent character or token pairs, gradually forming a subword vocabulary. This efficiently handles rare and complex words by splitting them into known components.
+*BPE* finds the most frequent pair of neighbouring symbols and merges it into one token, again and again, and does nothing else. Frequent pairs of letters merge first, then pairs of pairs, and little by little a vocabulary of subwords builds up. A rare word is taken apart into pieces the tokenizer knows. And since everything starts from single characters, it works for any language and any alphabet.
 
-### BPETokenizer Class
+### The BPETokenizer class
+{: id="bpetokenizer-class"}
 
-First, declare the class with the `@dataclass` decorator. Since it inherits from `BaseTokenizer`, it already includes parameters `language`, `vocab_size`, `min_freq`, and `special_tokens`.
+It inherits from `BaseTokenizer`, so the parameters `language`, `vocab_size`, `min_freq` and `special_tokens` are already there.
 
 ```python
 @dataclass
 class BPETokenizer(BaseTokenizer):
 ```
 
-### Initialization
+### The initial state
+{: id="initialization"}
 
-The `__post_init__` method is called after object creation. Here we:
-1. Call the parent `__post_init__` to initialize base structures like `token2id`.
-2. Add a `merges` dictionary to store character pairs and their merged versions (e.g., `('h', 'e')` → `'he'`).
-3. Initialize `vocab` with special tokens.
+The method `__post_init__` first calls the parent's, which sets up the shared dictionaries such as `token2id`. Then it adds a dictionary, `merges`, which will record which pair became what (`('h', 'e')` → `'he'`), and a set, `vocab`. All the tokens will go into that set during training; for now it holds only the special ones.
 
 ```python
 def __post_init__(self):
@@ -289,9 +280,10 @@ def __post_init__(self):
     self.vocab = set(self.special_tokens)
 ```
 
-### Generating Character Pairs
+### Pairs of neighbouring characters
+{: id="generating-character-pairs"}
 
-The `get_pairs` method splits a word into consecutive character pairs. For example, the word `['h', 'e', 'l', 'l', 'o']` returns pairs `[('h', 'e'), ('e', 'l'), ('l', 'l'), ('l', 'o')]`. These pairs are analyzed during training to find the most frequent combinations.
+The method `get_pairs` splits a word into pairs of neighbours. From `['h', 'e', 'l', 'l', 'o']` it returns `[('h', 'e'), ('e', 'l'), ('l', 'l'), ('l', 'o')]`. Among such pairs we will look for the most frequent one.
 
 ```python
 def get_pairs(self, word: List[str]) -> List[Tuple[str, str]]:
@@ -300,13 +292,10 @@ def get_pairs(self, word: List[str]) -> List[Tuple[str, str]]:
 
 ---
 
-## Training the Tokenizer
+## Training the tokenizer
+{: id="training-the-tokenizer"}
 
-The `train` method is the core of BPE. It has several stages:
-
-**Collect Initial Statistics:**
-- Split each token into characters and count character sequence frequencies. For example, token `"hello"` becomes `['h', 'e', 'l', 'l', 'o']`, and its frequency increments the counter for `'h e l l o'`.
-- Collect all unique characters from the text.
+The tokenizer is trained by the method `train`. It starts by dividing each token into characters and counting how often the token occurs: `"hello"` is written as `'h e l l o'`, and every time it turns up in the text, its counter goes up by one. Along the way the method collects all the different characters it has met.
 
 ```python
 word_freqs = defaultdict(int)
@@ -320,8 +309,7 @@ for text in texts:
         all_chars.update(chars)
 ```
 
-**Adding Characters to Vocabulary:**
-- Each unique character (e.g., `'h'`, `'e'`) is added to `token2id` and `vocab` if not already present. This ensures even individual characters have IDs.
+Every character gets a number of its own, so it can be written down even if it never merges with anything.
 
 ```python
 for char in sorted(all_chars):
@@ -332,11 +320,9 @@ for char in sorted(all_chars):
         self.vocab.add(char)
 ```
 
-**Main Merge Loop:**
-- Each iteration counts the frequency of all possible character pairs in the current word representations. For example, the word `'h e l l o'` has pairs `('h', 'e')`, `('e', 'l')`, etc.
-- Select the most frequent pair (e.g., `('l', 'l')` for `hello`) and create a new token `'ll'`.
-- Update `merges`, `vocab`, `token2id`, and `id2token`.
-- Recalculate word frequencies by replacing the selected pair with the new token. For example, `'h e l l o'` becomes `'h e ll o'` after merging `('l', 'l')`.
+Then the loop of merges begins. At each step the method counts all the pairs of neighbours and takes the most frequent one.
+
+Say it is `('l', 'l')` from the word `hello`. The new token `'ll'` goes into `merges`, `vocab`, `token2id` and `id2token`, and the words are rewritten: `'h e l l o'` becomes `'h e ll o'`. At the next step `'ll'` can become part of a pair itself.
 
 ```python
 for step in tqdm(range(num_merges)):
@@ -381,20 +367,16 @@ for step in tqdm(range(num_merges)):
     word_freqs = new_word_freqs
 ```
 
-If `num_merges` is too high and pairs are exhausted early, training stops. The full class below also prints its progress every 1000 iterations, to track vocabulary growth.
+The parameter `num_merges` sets the number of merges: the more there are, the larger the pieces. If the pairs run out earlier, training stops. The full class below also prints its progress every 1000 iterations.
 
 ---
 
-### Text Tokenization
+### Turning text into tokens
+{: id="text-tokenization"}
 
-The `tokenize` method converts text to token IDs:
-1. Text is split into tokens via `preprocess_text`.
-2. The `<BOS>` special token is prepended.
-3. For each token (e.g., `"hello"`):
-   - Characters are split into `['h', 'e', 'l', 'l', 'o']`.
-   - Merges from `merges` are applied iteratively. For example, if `('l', 'l')` is in `merges`, the character list becomes `['h', 'e', 'll', 'o']`, then remaining pairs are checked.
-   - Unknown characters (e.g., `'#'`) are replaced with `<UNK>`.
-4. The `<EOS>` token is appended.
+The method `tokenize` turns text into numbers. It cuts the text with `preprocess_text`, splits each token into characters and merges them using `merges`. If `('l', 'l')` is there, `['h', 'e', 'l', 'l', 'o']` becomes `['h', 'e', 'll', 'o']`, and then the remaining pairs have their turn.
+
+A character that is not in the vocabulary (`'#'`, say) is replaced with `<UNK>`. `<BOS>` goes in front of the result and `<EOS>` after it.
 
 ```python
 def tokenize(self, text: str) -> List[int]:
@@ -438,7 +420,9 @@ def tokenize(self, text: str) -> List[int]:
     return result
 ```
 
-During tokenization the word is read left to right, and the **first** pair found in `merges` is merged. For example, if `merges` contains `('h', 'e')` and `('e', 'l')`, the one that comes first in the word wins, even if it was learned later. So the result can differ from the splits the training arrived at.
+One thing here is simplified. The word is read left to right, and the *first* pair found in `merges` is merged. If `merges` contains both `('h', 'e')` and `('e', 'l')`, the one that comes first in the word wins, even if it was learned later. So the result can differ from the splits the training arrived at.
+
+Here is the whole class:
 
 ```python
 @dataclass
@@ -560,11 +544,7 @@ class BPETokenizer(BaseTokenizer):
         return result
 ```
 
-When applying the tokenizer to convert text to tokens, the algorithm first splits text into base characters, then iteratively merges character pairs using the built merge dictionary. Each word in the text is represented as a sequence of subwords (or tokens) created during training.
-
-The number of merges (`num_merges` parameter) determines how many times the algorithm will merge characters into new tokens. More merges create larger, more informative tokens. However, excessive merges can lead to loss of fine-grained details.
-
-This algorithm performs well with large text corpora and helps models handle rare or unseen words by replacing them with subwords from more frequent character combinations. Additionally, BPE works with any language, even those with unusual or complex alphabets, as it starts from base characters.
+Now we train two tokenizers, one English and one Russian, on 80,000 sentences, with 3,000 merges each:
 
 ```python
 en_bpe = BPETokenizer(language='en', vocab_size=32000)
@@ -581,6 +561,8 @@ ru_bpe.train(ru_texts, num_merges=3000)
 print(f"English vocabulary size: {len(en_bpe.token2id)}")
 print(f"Russian vocabulary size: {len(ru_bpe.token2id)}")
 ```
+
+And look at what becomes of the first sentence in the dataset:
 
 ```python
 def test_tokenization(text: str, tokenizer: BPETokenizer):
@@ -606,19 +588,18 @@ print("\nRussian tokenization:")
 ru_tokens = test_tokenization(ru_sample, ru_bpe)
 ```
 
-Overall, BPE effectively addresses rare and complex words, improving tokenization quality and NLP model performance.
+It contains the word "useless", which our tokenizer cuts into "us", "el" and "ess". In its translation, "бесполезно", it finds "бес", the Russian for a demon, followed by "пол", "ез" and "но". The program knows nothing about the boundaries of morphemes, and 3,000 merges is not many.
 
-However, even after training, artifacts remain. For example, "useless" splits into ["us", "el", "ess"], and "бесполезно" into ["бес", "пол", "ез", "но"]. This stems from the limited number of merges and the lack of explicit morpheme boundary consideration in our educational implementation.
-
-In production tokenizers (e.g., Hugging Face's), such issues are mitigated by pretraining on massive corpora and tens of thousands of merges.
+In real tokenizers, Hugging Face's among them, this happens less often: they learn from enormous corpora and make tens of thousands of merges.
 
 ---
 
-## Batch Preparation
+## Preparing batches
+{: id="batch-preparation"}
 
-The `prepare_batch` function converts tokenized sequences into NumPy arrays suitable for training. Each sentence is padded to a fixed length (`max_length=64`) with the `<PAD>` token, and attention masks tell the model to ignore these "empty" positions.
+A model learns from batches of sentences, and all the sentences in a batch must have the same length. The function `prepare_batch` fills the short ones up to `max_length=64` with the `<PAD>` token and cuts the ones that are too long. A sentence of 24 tokens becomes a vector of length 64 whose last 40 elements are zeros, the number of `<PAD>`.
 
-For example, a sentence with 24 tokens becomes a vector of length 64, where the last 40 elements are zeros (ID `<PAD>`). Masking is critical for transformers, as the attention mechanism would otherwise account for meaningless padding tokens, distorting weights.
+Together with the tokens the function returns an attention mask, with ones where there are real tokens and zeros in the empty places. Without it, attention would take the padding for words.
 
 ```python
 def prepare_batch(batch: List[Dict],
@@ -667,7 +648,10 @@ def prepare_batch(batch: List[Dict],
 
 ---
 
-## Tokenizer verification
+## Checking the tokenizer
+{: id="tokenizer-verification"}
+
+We put five sentences into a batch. Each array should have five rows of 64 numbers, and the zeros in the mask should begin where the sentence ends:
 
 ```python
 test_samples = dataset['train'].select(range(5))
@@ -682,6 +666,8 @@ print(prepared_data['src_tokens'][0])
 print("\nCorresponding mask:")
 print(prepared_data['src_mask'][0])
 ```
+
+This function shows one sentence on its way from words to numbers. It also prints the first five merges the tokenizer learned:
 
 ```python
 def verify_bpe_tokenization(tokenizer: BPETokenizer, text: str):
@@ -713,11 +699,12 @@ verify_bpe_tokenization(en_bpe, dataset['train'][0]['translation']['en'])
 
 ---
 
-## Hugging Face Tokenizers
+## A ready-made tokenizer from Hugging Face
+{: id="hugging-face-tokenizers"}
 
-All this seems quite complex. Our current tokenizer works imperfectly and is slow. Fortunately, programmers avoid reinventing the wheel. In practice, it's much easier to use a ready-made tokenizer via `AutoTokenizer` from the `transformers` library.
+Our tokenizer is slow, and it cuts words strangely, as we have seen. For real work it is much easier to take a ready-made one, with `AutoTokenizer` from the `transformers` library.
 
-The `opus-mt-en-ru` model already has a subword vocabulary built for the language pair, though with another algorithm, Unigram from the SentencePiece library. The tokenizer automatically adds special tokens, keeps case, and handles rare symbols. When processing the dataset, the `map` function applies tokenization to the examples in batches, which speeds up the work.
+The model `opus-mt-en-ru` already has a subword vocabulary built for this pair of languages, though with another algorithm, Unigram from the SentencePiece library. Its tokenizer adds the special tokens itself, keeps capital letters and copes with rare symbols. The `map` function applies it to the whole dataset in batches, which is faster.
 
 ```python
 from transformers import AutoTokenizer
@@ -774,7 +761,10 @@ processed_data, hf_tokenizer = prepare_data_with_hf(dataset)
 
 ---
 
-## Comparing Tokenizers
+## What the model receives
+{: id="comparing-tokenizers"}
+
+Let's print what our tokenizer prepares for the model next to what the ready-made one does:
 
 ```python
 def print_custom_bpe_data_shape(prepared_data):
@@ -818,3 +808,5 @@ print_custom_bpe_data_shape(prepared_data)
 processed_data, hf_tokenizer = prepare_data_with_hf(dataset)
 print_hf_data_details(processed_data, hf_tokenizer)
 ```
+
+The data are built the same way, as token numbers and a mask for the English side and for the Russian side. Ours are padded to 64 tokens, and these to 128. The Russian numbers are also called `labels` here, because they are what the model will learn to predict.
